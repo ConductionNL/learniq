@@ -52,15 +52,12 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\ConferenceSlotClaimInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Service\ConferenceBookingMode;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -76,6 +73,8 @@ use Throwable;
  * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
  */
 class ConferenceSlotBookingStamp implements IEventListener {
+
+	use ListenerReads;
 
 	private const REGISTER = 'learniq';
 
@@ -335,7 +334,7 @@ class ConferenceSlotBookingStamp implements IEventListener {
 			'tenant_id' => self::text(value: ($round['tenant_id'] ?? null)),
 			// Who booked it, for the guardian's notice of a pupil's own booking.
 			'bookedBy' => $bookedBy,
-			'bookedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'bookedAt' => date(DATE_ATOM),
 		];
 	}//end bookingStamp()
 
@@ -390,33 +389,14 @@ class ConferenceSlotBookingStamp implements IEventListener {
 	 * @return array<string, mixed>|null
 	 */
 	private function roundOfSlot(string $slotId): ?array {
-		$found = $this->objectService->find(
-			id: $slotId,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: self::SLOT_SCHEMA),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($found === null) {
+		$slot = $this->findRowAsSystem(register: self::REGISTER, schema: self::SLOT_SCHEMA, id: $slotId);
+		if ($slot === null) {
 			return null;
 		}
 
-		$slot = $found->jsonSerialize();
 		$roundId = self::text(value: ($slot['conferenceRoundId'] ?? null));
-		if ($roundId === '') {
-			return null;
-		}
 
-		$round = $this->objectService->find(
-			id: $roundId,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: self::ROUND_SCHEMA),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($round === null) {
-			return null;
-		}
-
-		return $round->jsonSerialize();
+		return $this->findRowAsSystem(register: self::REGISTER, schema: self::ROUND_SCHEMA, id: $roundId);
 	}//end roundOfSlot()
 
 	/**

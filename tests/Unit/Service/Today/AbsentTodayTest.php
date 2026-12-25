@@ -29,6 +29,7 @@ use OCA\Learniq\Service\Today\LessonFacts;
 #[CoversClass(AbsentToday::class)]
 #[UsesClass(LessonsToday::class)]
 #[UsesClass(LessonFacts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceFinder::class)]
 class AbsentTodayTest extends TestCase {
 
 	/**

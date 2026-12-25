@@ -26,6 +26,8 @@ test.describe('Timetables', () => {
 		const teacher = `docent-${suffix}`
 		const cohortId = await createObject(page, 'cohort', {
 			name: `TV ${suffix}`,
+			period: 'Q1',
+			academicYear: '2026-2027',
 			teacherIds: [teacher],
 			learnerIds: [],
 		})

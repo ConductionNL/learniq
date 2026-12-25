@@ -43,7 +43,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Service\HourDayLines;
 use OCA\Learniq\Support\SerialisedRow;
@@ -216,7 +215,7 @@ class HourWeekSubmissionStamp implements IEventListener {
 		$stamp['submittedBy'] = $learnerRef;
 		$stamp['submittedAt'] = $this->text(value: ($payload['submittedAt'] ?? null));
 		if ($stamp['submittedAt'] === '') {
-			$stamp['submittedAt'] = (new DateTimeImmutable())->format('Y-m-d\TH:i:sP');
+			$stamp['submittedAt'] = date(DATE_ATOM);
 		}
 
 		return $stamp;

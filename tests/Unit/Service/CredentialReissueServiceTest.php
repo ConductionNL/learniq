@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Kernel\Contracts\CertificatePdfDelegationServiceInterface;
+use OCA\Learniq\Service\CredentialRebuild;
 use OCA\Learniq\Service\CredentialReissueService;
 use OCA\Learniq\Service\CredentialSigningService;
 use OCA\Learniq\Service\EuropassIssuer;
@@ -43,6 +44,7 @@ use RuntimeException;
  * doubles, the transition is recorded with the data it writes.
  *
  * @covers \OCA\Learniq\Service\CredentialReissueService
+ * @covers \OCA\Learniq\Service\CredentialRebuild
  * @uses   \OCA\Learniq\Service\CredentialReissueRun
  * @uses   \OCA\Learniq\Service\ReissueDecision
  * @uses   \OCA\Learniq\Service\CredentialPage
@@ -254,11 +256,9 @@ class CredentialReissueServiceTest extends TestCase {
 		return new CredentialReissueService(
 			objects: $objects,
 			transitions: $transitions,
-			signer: $signer,
-			europass: $europass,
+			rebuild: new CredentialRebuild(objects: $objects, signer: $signer, europass: $europass, logger: $logger, certificatePdf: $certificatePdf),
 			config: $config,
-			logger: $logger,
-			certificatePdf: $certificatePdf
+			logger: $logger
 		);
 	}//end service()
 

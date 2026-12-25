@@ -212,6 +212,8 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * a missing organisation is refused before anything is dispatched.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-identity/spec.md#scenario-only-a-guardian-profile-can-be-invited
 	 */
 	public function testBadInputIsRefusedWithoutDispatching(): void {
 		$pupil = array_merge($this->guardianProfile(), ['roles' => ['learner']]);

@@ -331,18 +331,8 @@ class PokActivationGuard implements LifecycleGuardInterface {
 	 */
 	private function fetchSignatures(array $pok): array {
 		$subjectFilters = $this->signatureFilters(pok: $pok);
-		$raw = $this->objectService->findAll(
-			[
-				'filters' => array_merge(
-					$subjectFilters,
-					[
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => self::POK_SIGNATURE_SCHEMA,
-					]
-				),
-				'limit' => 200,
-			]
-		);
+		$schemaFilters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::POK_SIGNATURE_SCHEMA];
+		$raw = $this->objectService->findAll(['filters' => array_merge($subjectFilters, $schemaFilters), 'limit' => 200]);
 
 		return $this->signatureRows(raw: $raw);
 	}//end fetchSignatures()

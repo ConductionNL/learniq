@@ -33,7 +33,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -156,8 +155,8 @@ class CheckInWindowStamp implements IEventListener {
 		return [
 			'openedBy' => ($this->userSession->getUser()?->getUID() ?? null),
 			'tenant_id' => ($session['tenant_id'] ?? null),
-			'opensAt' => $opens->format(DateTimeInterface::ATOM),
-			'closesAt' => $closes->format(DateTimeInterface::ATOM),
+			'opensAt' => $opens->format(DATE_ATOM),
+			'closesAt' => $closes->format(DATE_ATOM),
 			'lateAfterMinutes' => self::lateAfter(payload: $payload),
 		];
 	}//end createStamp()

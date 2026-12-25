@@ -123,23 +123,9 @@ final class ExamFacts {
 	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#T3
 	 */
 	public function resultsPerSitting(array $exam): array {
-		$counts = [];
-		foreach (($exam['results'] ?? []) as $result) {
-			$sitting = (string)($result['examSittingId'] ?? '');
-			if ($sitting !== '' && self::unestablished(result: $result) === true) {
-				$counts[$sitting] = (($counts[$sitting] ?? 0) + 1);
-			}
-		}
-
-		$titles = [];
-		foreach (($exam['exams'] ?? []) as $row) {
-			$titles[self::idOf(row: $row)] = trim((string)($row['title'] ?? ''));
-		}
-
-		$sittings = [];
-		foreach (($exam['sittings'] ?? []) as $row) {
-			$sittings[self::idOf(row: $row)] = $row;
-		}
+		$counts = self::unestablishedPerSitting(results: ($exam['results'] ?? []));
+		$titles = self::titlesOf(exams: ($exam['exams'] ?? []));
+		$sittings = self::byId(rows: ($exam['sittings'] ?? []));
 
 		$rows = [];
 		foreach ($counts as $sittingId => $count) {
@@ -156,6 +142,57 @@ final class ExamFacts {
 
 		return $rows;
 	}//end resultsPerSitting()
+
+	/**
+	 * How many results per sitting are not established yet.
+	 *
+	 * @param list<array<string, mixed>> $results The published grade entries.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function unestablishedPerSitting(array $results): array {
+		$counts = [];
+		foreach ($results as $result) {
+			$sitting = (string)($result['examSittingId'] ?? '');
+			if ($sitting !== '' && self::unestablished(result: $result) === true) {
+				$counts[$sitting] = (($counts[$sitting] ?? 0) + 1);
+			}
+		}
+
+		return $counts;
+	}//end unestablishedPerSitting()
+
+	/**
+	 * The exams' trimmed titles by exam id.
+	 *
+	 * @param list<array<string, mixed>> $exams The exams.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function titlesOf(array $exams): array {
+		$titles = [];
+		foreach ($exams as $row) {
+			$titles[self::idOf(row: $row)] = trim((string)($row['title'] ?? ''));
+		}
+
+		return $titles;
+	}//end titlesOf()
+
+	/**
+	 * Rows by their id.
+	 *
+	 * @param list<array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function byId(array $rows): array {
+		$byId = [];
+		foreach ($rows as $row) {
+			$byId[self::idOf(row: $row)] = $row;
+		}
+
+		return $byId;
+	}//end byId()
 
 	/**
 	 * The open items of the committee's next meeting: undecided objections, results to establish, exemption requests to decide.

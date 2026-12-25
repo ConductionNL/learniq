@@ -527,7 +527,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 * @throws RuntimeException When the stored portal carries no id.
 	 */
 	private function fill(array $existing, array $portal): string {
-		$merged = self::filledFields(existing: $existing, portal: $portal);
+		$merged = (new PortalFill())->filledFields(existing: $existing, portal: $portal, fillable: self::FILLABLE);
 		if ($merged === $existing) {
 			return 'unchanged';
 		}
@@ -543,70 +543,6 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 
 		return 'filled';
 	}//end fill()
-
-	/**
-	 * The stored portal with the declared value in every empty fillable field.
-	 *
-	 * A field is only set when its value changes, so a portal with nothing to
-	 * fill comes back identical.
-	 *
-	 * @param array<string, mixed> $existing The portal as stored.
-	 * @param array<string, mixed> $portal   The declared portal, theme resolved.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function filledFields(array $existing, array $portal): array {
-		$merged = $existing;
-		foreach (self::FILLABLE as $key) {
-			if (array_key_exists($key, $portal) === false) {
-				continue;
-			}
-
-			$next = self::fillValue(current: ($existing[$key] ?? null), declared: $portal[$key]);
-			if ($next !== ($existing[$key] ?? null)) {
-				$merged[$key] = $next;
-			}
-		}
-
-		return $merged;
-	}//end filledFields()
-
-	/**
-	 * The value a field gets: the declared one when the stored one is empty,
-	 * key by key for a settings object.
-	 *
-	 * @param mixed $current  The stored value.
-	 * @param mixed $declared The declared value.
-	 *
-	 * @return mixed
-	 */
-	private static function fillValue(mixed $current, mixed $declared): mixed {
-		if (self::isEmpty(value: $current) === true) {
-			return $declared;
-		}
-
-		if (self::areSettingsObjects(current: $current, declared: $declared) === true) {
-			foreach ($declared as $key => $value) {
-				$current[$key] = self::fillValue(current: ($current[$key] ?? null), declared: $value);
-			}
-		}
-
-		return $current;
-	}//end fillValue()
-
-	/**
-	 * Whether both values are settings objects (keyed arrays), which are
-	 * filled key by key; a list is kept whole.
-	 *
-	 * @param mixed $current  The stored value.
-	 * @param mixed $declared The declared value.
-	 *
-	 * @return bool
-	 */
-	private static function areSettingsObjects(mixed $current, mixed $declared): bool {
-		return is_array($current) === true && is_array($declared) === true
-			&& array_is_list($current) === false && array_is_list($declared) === false;
-	}//end areSettingsObjects()
 
 	/**
 	 * Whether a stored value counts as not set.

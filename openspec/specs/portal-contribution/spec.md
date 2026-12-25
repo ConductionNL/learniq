@@ -185,6 +185,8 @@ submittedByRef`, `scopeClaim: guardianRef`, `via` identical to the read collecti
 scope — the guard `portal-parent`'s own deferral comment named as this action's blocker.
 
 #### Scenario: A guardian reports an absence for their own child
+
+<!-- @e2e exclude covered by PortalPermissionAnswerTest::testAGuardianAnswersForHerOwnChild (phpunit) -->
 - **GIVEN** a guardian who is a `guardianRef` on a child's `LearnerProfile`
 - **WHEN** they call `createExcuseRequest` with that child's `learnerRef` in the create body
 - **THEN** the write succeeds, with `submittedByRef` server-stamped to the guardian's own UUID
@@ -243,6 +245,8 @@ collection MUST scope by the same scalar `learnerRef` and expose `learnerRef` in
 - **AND** `attachmentRefs` is in the action's `fields`
 
 #### Scenario: Submissions are scoped by one learnerRef
+
+<!-- @e2e exclude covered by PortalContributionProviderTest::testStudentManifestShape, PortalContributionProviderTest::testStudentCreateActionsWhitelistIntakeFields, PortalContributionProviderTest::testManifestMatchesRegisterSchemas (phpunit) -->
 
 - **GIVEN** a student subject
 - **WHEN** portaliq reads the `studentSubmissions` collection or runs `createSubmission`
@@ -351,6 +355,8 @@ The parent audience MUST declare "My children" as the record page of `parentChil
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: Another child's record is refused
+
+<!-- @e2e exclude covered by PortalPermissionAnswerTest::testAnotherChildIsRefused (phpunit) -->
 - GIVEN a record link to a pupil who is not one of Fatima's children
 - WHEN she follows it
 - THEN nothing of that pupil opens, because the server never returns that row
@@ -457,6 +463,9 @@ Each example portal declaration MUST declare `accountLabel`, `footer.contact`, `
 `LearnerProfile.groupLabel` MUST hold the group of the pupil's newest active enrolment and, when that group's first teacher has a display name of their own, " · " and that name. It MUST be written whenever a learner profile is saved, and again after an enrolment of that pupil is created or changes group, state or group name. The write MUST happen after the request, and MUST NOT happen when the line did not move. The guardian's child page MUST declare `group` and `records.subtitleFields: [groupLabel]`, and the children cards and the switcher MUST show the line.
 
 #### Scenario: Vera reads as "Groep 7 · Meester Daan"
+
+<!-- @e2e exclude covered by LearnerGroupLabelTest::testTheReadableCopiesCoverTheLearnerProfile, LearnerGroupLabelTest::testTheRestampWritesOnlyAMovedLine (phpunit) -->
+
 - **GIVEN** Vera's active enrolment is in Groep 7, whose first teacher is named "Meester Daan"
 - **WHEN** her profile is saved, or her enrolment changes group
 - **THEN** her profile's `groupLabel` reads "Groep 7 · Meester Daan"
@@ -607,6 +616,9 @@ The parent audience MUST declare a record page on `parentChildren` with `perReco
 The parent audience MUST declare an inbox collection (`kind: inbox`) over `report-card-parent-notification` and over `grade-notification`, through the reverse join on the guardian's own children, showing only rows whose `visibleFrom` has passed. A message MUST name the child and what happened, in Dutch ("Het rapport van Vera staat klaar"). It MUST NOT carry a grade value. This is new work: the parent contribution declares no inbox today.
 
 #### Scenario: A published report card is a message
+
+<!-- @e2e exclude covered by ReportCardPublishHandlerTest::testTwoParentsYieldTwoNotificationsWithDistinctIdempotencyKeys (phpunit) -->
+
 - GIVEN Vera's report card moves to `published-to-parents`
 - WHEN the guardian opens "Berichten"
 - THEN she reads "Het rapport van Vera staat klaar"
@@ -691,6 +703,8 @@ An opened booking MUST list its participants as rows, each with the participant'
 Each course in a portal's public index MUST carry meta that starts with the weekdays of its next run, then its number of days, then its kind from its tags (certificate, basic or advanced). When the portal's declaration names a `publicIndex.courseHref`, the row MUST link there.
 
 #### Scenario: The academy's F-gassen course
+
+<!-- @e2e exclude covered by PortalPublicIndexTest::testTheAcademyShowsItsCoursesWithTheirNextDates (phpunit) -->
 - **GIVEN** the training set with "F-gassen: herhaling en examen" on Thursday 8 October
 - **WHEN** a visitor opens the academy's home
 - **THEN** its row reads "Donderdag · 1 dag · certificaat" and links to /cursusaanbod
@@ -725,6 +739,8 @@ The guardian's overview MUST NOT switch between children. Its task card MUST lea
 The participant's overview MUST show his next course day once, as the highlight. The list under it MUST be headed "After that" and MUST skip that day.
 
 #### Scenario: Tom's overview
+
+<!-- @e2e exclude covered by ParticipantSitePagesTest::testTheNextCourseDayShowsOnce and ParticipantSitePagesTest::testTomsCourseDaysAreOnHisEnrolments (phpunit) -->
 - **GIVEN** Tom, with course days on 8 October and 3 November
 - **WHEN** he opens Mijn academie
 - **THEN** the highlight shows 8 October, and "Daarna" lists 3 November
@@ -750,12 +766,18 @@ The parent audience MUST declare an action `requestLeave` that creates a `leave-
 A school MUST be able to ask the guardians of a cohort or of named learners for permission, with an explanation, the date it is about and a deadline to answer by. A guardian MUST be able to answer yes or no for her own children and for nobody else's, and the answer MUST record who answered, when, and at which assurance level.
 
 #### Scenario: A guardian answers for her own child
+
+<!-- @e2e exclude covered by PortalPermissionAnswerTest::testAGuardianAnswersForHerOwnChild (phpunit) -->
+
 - GIVEN the school asked permission for the trip of Vera's group, to answer by 16 October
 - WHEN Fatima answers yes for Vera
 - THEN one response is stored for Vera, naming Fatima, the moment and the assurance of her session
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: Another child is not hers to answer for
+
+<!-- @e2e exclude covered by PortalPermissionAnswerTest::testAnotherChildIsRefused (phpunit) -->
+
 - GIVEN the same request covers a classmate
 - WHEN Fatima answers for that classmate
 - THEN the answer is refused and nothing is stored
@@ -772,11 +794,17 @@ A school MUST be able to ask the guardians of a cohort or of named learners for 
 A request MUST state whether an unanswered request counts as a refusal, and MUST default to counting it as one. A closed request MUST NOT accept an answer.
 
 #### Scenario: Nobody answered
+
+<!-- @e2e exclude covered by tests/unit-js/permissionOutcome.test.mjs 'nobody answered: every child reads as not answered and counts as refused' (node unit test, npm run test:js-unit) -->
+
 - GIVEN the deadline has passed and a child's guardians answered nothing
 - WHEN the teacher reads the outcome
 - THEN that child reads as not answered, and counts as refused
 
 #### Scenario: An answer after the deadline
+
+<!-- @e2e exclude covered by PortalPermissionAnswerTest::testAClosedRequestIsRefused, PortalPermissionAnswerTest::testAnAnswerAfterTheDeadlineIsRefused (phpunit) -->
+
 - GIVEN the request is closed
 - WHEN a guardian answers
 - THEN it is refused, and the refusal says the request is closed
@@ -786,6 +814,9 @@ A request MUST state whether an unanswered request counts as a refusal, and MUST
 A teacher MUST be able to read, per request, which children's guardians answered yes, which answered no, and which did not answer at all.
 
 #### Scenario: The evening before the trip
+
+<!-- @e2e exclude covered by tests/unit-js/permissionOutcome.test.mjs 'the evening before the trip: 18 of 28 answered, the 10 who did not are named' (node unit test, npm run test:js-unit) -->
+
 - GIVEN eighteen of twenty-eight guardians have answered
 - WHEN the teacher opens the request
 - THEN she reads the three groups, and the ten who have not answered are named
@@ -801,6 +832,7 @@ The student audience MUST declare `studentElectiveOffers` over `elective-offer`,
 - @e2e tests/e2e/portal-design/vaartveld.spec.ts
 
 #### Scenario: Full
+<!-- @e2e exclude covered by ElectiveSignUpRulesTest::testCapacityHoldsForStaff, PortalElectiveSignUpTest::testTheRulesRefusalsBecomeReasons, PortalElectiveSignUpTest::testTheMessagesAreTranslated (phpunit) -->
 - **GIVEN** no places are left
 - **WHEN** a pupil signs up
 - **THEN** the sign-up is refused with "Deze steunles is vol"
@@ -820,11 +852,17 @@ When a conference round sets `pupilMayBook`, the student audience MUST read the 
 When a conference round sets `pupilMayBook`, each open invitation of that round MUST also reach the invited pupil as a message in her Berichten (collection `studentConferenceInvitations`' sibling `studentConferenceNotices`, `kind: inbox`): the round's `invitationSubject` (else its name) as the line, its `invitationText` as the text, its `invitationSender` as the sender line, the moment the round opens for booking as the moment it was sent, and "Kies een tijd" under it, opening her page with the times (`studentPickATime`) with this invitation chosen. The server MUST write these values on the invitation (`noticeSubject`, `noticeText`, `senderLine`, `noticeAt`, `noticeAction`) so the portal only reads fields; an invitation of a round pupils do not book carries none of them, and a booked or closed invitation is no longer listed.
 
 #### Scenario: Fenna reads her mentor's message and chooses a time
+
+<!-- @e2e exclude covered by ConferenceInvitationsTest::testARoundPupilsBookGivesHerAMessageWithChooseATime, StudentSelfBookingTest::testHerInvitationIsAMessageWithChooseATimeUnderIt (phpunit) -->
+
 - **GIVEN** Pieter Jansen's round for 3HV-B lets pupils book, with the line "Kies een tijd voor het mentorgesprek" and the sender "Pieter Jansen, je mentor"
 - **WHEN** Fenna opens Berichten
 - **THEN** she reads that line, the sender, the text and "Kies een tijd", which opens the page with the times and her invitation chosen
 
 #### Scenario: A parent evening sends no pupil message
+
+<!-- @e2e exclude covered by ConferenceInvitationsTest::testARoundPupilsBookGivesHerAMessageWithChooseATime, StudentSelfBookingTest::testHerInvitationIsAMessageWithChooseATimeUnderIt (phpunit) -->
+
 - **GIVEN** a round that does not let pupils book
 - **WHEN** its invitations are written
 - **THEN** they carry no message line, text, sender, moment or button, and her Berichten lists nothing for it
@@ -834,6 +872,9 @@ When a conference round sets `pupilMayBook`, each open invitation of that round 
 The institute's messages to a company about one of its enrolments MUST be records (`course-notice`: the company `organisationRef`, the enrolment `bookingRef` and its `bookingNumber`, the line `noticeSubject`, the text `noticeText`, the sender's `senderName` and `senderRole`, and `noticeAt`), so any course provider uses the same shape. The company's contact MUST read them in her Berichten (collection `employerNotices`, `kind: inbox`, scoped by her `organisationRef` claim, newest first) with the sender line as `senderRoleField` ("Rob Maas, administratie"), the enrolment line as `aboutField` ("inschrijving I-2026-0412") and the enrolment's page as `aboutLinkField` (`/mijn/learniq/employerBookings/<booking>`). The server MUST write `senderLine`, `aboutLine` and `aboutLink` on every save (CourseNoticeStamp), so the portal only reads fields; the schema marks them read-only, so a client cannot set them, and a value that reaches the save otherwise is replaced or removed; a link is written only for a plain id.
 
 #### Scenario: Linda reads that one birth date is still missing
+
+<!-- @e2e exclude covered by CourseNoticeLinesTest::testANoticeNamesItsSenderAndItsEnrolment, EmployerSitePagesTest::testTheAcademysMessagesNameTheirSenderAndEnrolment (phpunit) -->
+
 - **GIVEN** Rob Maas of the administration wrote to Jansen Installatietechniek BV about enrolment I-2026-0412 "Nog één gegeven nodig voor het examen van donderdag"
 - **WHEN** Linda Jansen opens Berichten
 - **THEN** she reads that line, the text, "Rob Maas, administratie" and "inschrijving I-2026-0412", which opens that enrolment
@@ -845,6 +886,9 @@ The institute's messages to a company about one of its enrolments MUST be record
 - @e2e exclude a server-side rewrite of fields no form offers: only a hand-made save can send its own senderLine, aboutLine or aboutLink (CourseNoticeStampTest, CourseNoticeLinesTest)
 
 #### Scenario: Another company's messages stay out
+
+<!-- @e2e exclude covered by EmployerSitePagesTest::testTheAcademysMessagesNameTheirSenderAndEnrolment, EmployerSitePagesTest::testEveryReadIsHerCompanysOwn (phpunit) -->
+
 - **GIVEN** a message to Klimaattechniek De Boer
 - **WHEN** Linda opens Berichten
 - **THEN** it is not listed, because every read is matched on her own `organisationRef`
@@ -854,6 +898,9 @@ The institute's messages to a company about one of its enrolments MUST be record
 When a grade entry of a pupil is published, the grade roll-up MUST write her own message about it on the entry (`noticeSubject`, `noticeText`, `pupilNotice: true`), and her Berichten MUST list it (collection `studentGradeNotices`, `kind: inbox`, over `grade-entry` with `lifecycle: published` and `pupilNotice: true`), from the entry's `visibleFrom` and never before. The line names the test and the subject ("Je cijfer voor de leestoets Engels staat erin"); the text names her mark and her recomputed average for the subject, each with one decimal and a comma ("Je hebt een 6,9. Je gemiddelde voor Engels is nu 7,1."). A mark on a scale that is not numeric is not named; the text points to her grades instead. The grade and the average are hers to read: a guardian's grade notice (`grade-notification`) still carries neither.
 
 #### Scenario: Fenna reads her English reading test
+
+<!-- @e2e exclude covered by GradeNoticeTest::testTheBoardsMessage, GradeRollupHandlerTest::testAPublishedGradeCarriesThePupilsMessage (phpunit) -->
+
 - **GIVEN** her English reading test is published with a 6,9 and her English average is then 7,1
 - **WHEN** Fenna opens Berichten
 - **THEN** she reads "Je cijfer voor de leestoets Engels staat erin" with "Je hebt een 6,9. Je gemiddelde voor Engels is nu 7,1."
@@ -865,6 +912,9 @@ When a grade entry of a pupil is published, the grade roll-up MUST write her own
 - @e2e exclude the inbox reads `visibleFromField` as studentInbox does; asserted by the manifest golden
 
 #### Scenario: A judgement in words names no number
+
+<!-- @e2e exclude covered by GradeNoticeTest::testWordsAndAMissingAverage (phpunit) -->
+
 - **GIVEN** a published grade on a band scale (onvoldoende, voldoende, goed)
 - **WHEN** the roll-up writes her message
 - **THEN** the text is "Je leest je beoordeling bij Cijfers." and names no mark or average
@@ -874,6 +924,9 @@ When a grade entry of a pupil is published, the grade roll-up MUST write her own
 When a test week (`exam-period`) is published, the server MUST write the message its classes' pupils read on the test week (`noticeSubject`, `noticeText`, `noticeAt`, `pupilNotice: true`; ExamPeriodNoticeHandler), and a pupil's Berichten MUST list it (collection `studentTestWeekNotices`, `kind: inbox`, over `exam-period` with `lifecycle: published` and `pupilNotice: true`) when one of its `cohortIds` is a group of one of her active enrolments, the same join her timetable uses. The line is the test week's name with "je rooster staat klaar" ("Toetsweek 1: je rooster staat klaar"); the text names its days ("De toetsweek is van 9 tot en met 13 november.") followed by the planner's own `pupilNote`; the sender is the test week's `senderLine` ("Meneer Smit, teamleider bovenbouw"). A test week still in planning, or one of a class she is not in, is not listed.
 
 #### Scenario: Fenna reads that Toetsweek 1 is ready
+
+<!-- @e2e exclude covered by ExamPeriodNoticeHandlerTest::testPublishingWritesThePupilsMessage (phpunit) -->
+
 - **GIVEN** Toetsweek 1 of 3HV-B, 9 to 13 November, is published with the note "Kijk goed welke toetsen meetellen voor je schoolexamen."
 - **WHEN** Fenna opens Berichten
 - **THEN** she reads "Toetsweek 1: je rooster staat klaar" from "Meneer Smit, teamleider bovenbouw" with "De toetsweek is van 9 tot en met 13 november. Kijk goed welke toetsen meetellen voor je schoolexamen."
@@ -889,11 +942,17 @@ When a test week (`exam-period`) is published, the server MUST write the message
 When a lesson of a group is cancelled, given a substitute, moved or changed for a stated reason, the server MUST keep one message for that group and day on the day's first changed lesson (`noticeSubject`, `noticeText`, `senderLine`, `noticeAt`, `pupilNotice: true`; TimetableDayNoticeHandler) and clear it from the group's other lessons of that day; a pupil's Berichten MUST list it (collection `studentTimetableChangeNotices`, `kind: inbox`, over `session` with `pupilNotice: true`) through her active enrolments' groups, as her timetable is read. The line is "Roosterwijziging voor" with the day ("Roosterwijziging voor maandag 5 oktober"); the text has one sentence per changed lesson in the order of the day, naming the lesson hour when the lesson has a `lessonHour` and its start time otherwise ("Economie zit het 3e uur in lokaal 0.21. Het 7e uur lichamelijke opvoeding vervalt."); the sender is "Roosterkamer". A substitute is told without a name; the affected pupils and parents are never read.
 
 #### Scenario: Fenna reads her Monday's changes
+
+<!-- @e2e exclude covered by TimetableDayNoticeHandlerTest::testTheDaysMessageLandsOnTheFirstChangedLesson (phpunit) -->
+
 - **GIVEN** on Monday 5 October 3HV-B's economie (3rd hour) is in lokaal 0.21 and lichamelijke opvoeding (7th hour) is cancelled
 - **WHEN** Fenna opens Berichten
 - **THEN** she reads one message "Roosterwijziging voor maandag 5 oktober" from "Roosterkamer" with "Economie zit het 3e uur in lokaal 0.21. Het 7e uur lichamelijke opvoeding vervalt."
 
 #### Scenario: Undoing the first change moves the message
+
+<!-- @e2e exclude covered by TimetableDayNoticeHandlerTest::testTheMessageMovesWhenTheFirstChangeIsUndone (phpunit) -->
+
 - **GIVEN** the day's message is on the economie lesson
 - **WHEN** economie's change is undone and lichamelijke opvoeding stays cancelled
 - **THEN** the message is cleared from economie and written on lichamelijke opvoeding with only its sentence
@@ -903,6 +962,7 @@ When a lesson of a group is cancelled, given a substitute, moved or changed for 
 The employer audience MUST offer `substituteParticipant` as "Collega in zijn plaats" or "Collega in haar plaats" on a participant row of her own organisation's booking, replacing that participant by another person of her organisation while keeping the booking's place, until the course day's substitution deadline. The replaced participant's enrolment MUST be withdrawn with the reason in words and the new participant's enrolment created; after the deadline the action MUST be refused in words.
 
 #### Scenario: Sanne goes instead of Tom
+<!-- @e2e exclude covered by EmployerSubstitutionTest::testBramGoesInsteadOfTom (phpunit) -->
 - **GIVEN** Linda's booking I-2026-0412 for Thursday 8 October, deadline Wednesday 12.00
 - **WHEN** she replaces Tom by Bram de Wit on Monday
 - **THEN** the booking still holds three places, Tom's enrolment reads "vervangen door collega" and Sanne is enrolled
@@ -919,6 +979,7 @@ The employer audience MUST offer `substituteParticipant` as "Collega in zijn pla
 A credential MUST carry `learnerName`, `courseName`, `organisationRef` (from the holder's learner profile), `validUntilLabel` ("Geldig tot" and the date of `expiresAt`) and `renewalLine` ("Herhaling op" and the first course day of the renewal enrolment while that enrolment is pending or active) as readable copies written on every save. It MUST carry `weeksUntilExpiry` and `expiryLabel` as OpenRegister calculations: "Verlopen" when `expiryStatus` is expired; "Verloopt deze week", "Verloopt over 1 week" or "Verloopt over N weken" while it is expiring or expiring-soon; "Geldig" otherwise.
 
 #### Scenario: Tom's certificate on Monday 5 October 2026
+<!-- @e2e exclude covered by CertificateCopiesTest::testTomsCertificateReadsAsTheBoard, CertificateCopiesTest::testTheExpiryLineReadsInWeeks (phpunit) -->
 - **GIVEN** Tom's F-gassen categorie 1 expires on 30 November 2026 and his renewal on 8 October is booked
 - **WHEN** the certificate is read
 - **THEN** it reads "Geldig tot 30 november 2026", "Herhaling op 8 oktober" and "Verloopt over 8 weken"
@@ -975,6 +1036,9 @@ The employer's home page MUST open with the greeting and the button to book plac
 A booking's readable copies (course, day line, time, place, trainer, participants), its `lifecycle`, `employerStatus`, `statusNote` and `detailsDueAt`, and each participant enrolment's `detailsStatus`, `openTask`, `openTaskNote`, `openTaskDueAt` and `certificateLine` MUST be written by the server from the rows the booking is made of. `employerStatus` MUST be `waiting-for-you` while a place has no participant or a participant lacks a birth date the course needs (a course tagged `examen` or `certificaat`). `detailsDueAt` MUST be 12.00 on the working day before the first course day. The booking MUST be re-derived after every employer write, and after staff change a participant's enrolment state, birth date or name, without slowing the save (deferred). A booking page MUST show five steps: booked, confirmed, details complete, course day, result and certificate.
 
 #### Scenario: A confirmed exam booking waits for one birth date
+
+<!-- @e2e exclude covered by EmployerBookingFactsTest::testAMissingBirthDateBeforeAnExamWaitsForTheEmployer and EmployerBookingFactsTest::testTheStepsOfABookingThatWaitsForADetail (phpunit) -->
+
 - **GIVEN** booking I-2026-0412 has Tom, Youssef and Sanne, all enrolments active, and Youssef has no birth date
 - **WHEN** the booking is derived
 - **THEN** it reads "Wacht op u", "Geboortedatum van 1 deelnemer ontbreekt", due Wednesday 7 October 12.00, and its steps stand at "Gegevens compleet"
@@ -1066,6 +1130,7 @@ Learniq MUST keep one readable row per coming lesson of an open optional-lesson 
 - **AND** "Inschrijven voor dinsdag 6 oktober" on Tuesday's row signs her up for Tuesday 6 October, and the row then reads "Nog 5 plekken"
 
 #### Scenario: A full lesson is refused
+<!-- @e2e exclude covered by ElectiveSignUpRulesTest::testCapacityHoldsForStaff, PortalElectiveSignUpTest::testTheRulesRefusalsBecomeReasons, PortalElectiveSignUpTest::testTheMessagesAreTranslated (phpunit) -->
 
 - **GIVEN** a lesson whose places are all taken
 - **WHEN** a sign-up for that lesson reaches the endpoint
@@ -1246,6 +1311,8 @@ A learniq portal endpoint that refuses a form's answers with 422 MUST name each 
 - @e2e exclude endpoint body; covered by tests/Unit/Service/Portal/PortalHourWeekApprovalTest.php (testAnIncompleteOrUnknownWeekIsRefused)
 
 #### Scenario: Linda books too many places and types a birth date the wrong way round
+<!-- @e2e exclude covered by PortalEmployerBookingsTest::testARefusalNamesTheFieldsToChange (phpunit) -->
+
 - GIVEN the employer's forms "Book places" and "Fill in a birth date"
 - WHEN she asks for 13 places, and gives 14-03-1994 as a birth date
 - THEN the first answer is 422 with `invalid: {participantCount: 'range'}` and the second with `invalid: {birthDate: 'date'}`
@@ -1293,6 +1360,9 @@ The parent audience's `parentChildren` collection MUST declare `contacts` with p
 - @e2e exclude portaliq draws the form; PortalMessageContactsTest reads the real vo seed
 
 #### Scenario: Last year's group names nobody
+
+<!-- @e2e exclude covered by PortalMessageContactsTest::testAPupilWritesToTheTeachersOfHerActiveGroupOnly (phpunit) -->
+
 - GIVEN Noor's completed H3b enrolment
 - WHEN portaliq asks `ownMessageContacts` for it
 - THEN the answer is empty
@@ -1308,11 +1378,17 @@ The parent audience's `parentChildren` collection MUST declare `contacts` with p
 - @e2e exclude portaliq draws the catalogue; PortalPublicIndexTest reads the real seeds
 
 #### Scenario: Each example portal its own set
+
+<!-- @e2e exclude covered by PortalPublicIndexTest::testEachExamplePortalShowsOnlyItsOwnSet (phpunit) -->
+
 - GIVEN every example set loaded on one instance
 - WHEN portaliq asks the index of `wilgenboom`
 - THEN it holds no course and no programme of another set
 
 #### Scenario: A group's own day stays private
+
+<!-- @e2e exclude covered by PortalPublicIndexTest::testThePrimarySchoolShowsItsSchoolWideDaysToCome (phpunit) -->
+
 - GIVEN the po set's trip "Naar de kinderboerderij" for some groups
 - WHEN portaliq asks the index of `wilgenboom`
 - THEN that day is not in it
@@ -1322,6 +1398,9 @@ The parent audience's `parentChildren` collection MUST declare `contacts` with p
 A school's public index MUST include, for each exam period the school marked public, its `exam-sitting` rows with day, start and end time, subject name, room name, and the department and year of the sitting's cohorts, filterable by department and year and by exam period. A sitting of a period not marked public, or a sitting in `draft`, MUST NOT be in the index. A sitting MUST NOT carry the names of pupils or invigilators.
 
 #### Scenario: Toetsweek 1 for 4 havo
+
+<!-- @e2e exclude covered by PortalPublicIndexTest::testAPublicTestWeekIsInTheIndexWithoutNames (phpunit) -->
+
 - **GIVEN** toetsweek 1 (9 to 13 November) is public and 4 havo has wiskunde A on Tuesday 10 November 08.30 to 10.10
 - **WHEN** the index is read with department havo, year 4, period toetsweek 1
 - **THEN** the item reads "Di 10 nov, 08.30 - 10.10, Wiskunde A" with its room, and no pupil names
@@ -1355,11 +1434,15 @@ Every course and programme item of the public index MUST carry a `slug` made fro
 - @e2e exclude portaliq draws the page; PortalPublicIndexTest::testACourseHasAPageOfItsOwn reads the real seeds
 
 #### Scenario: A programme page
+<!-- @e2e exclude covered by PortalPublicIndexTest::testAProgrammeHasAPageOfItsOwn (phpunit) -->
 - GIVEN the mbo example set
 - WHEN portaliq asks the detail of "Mechatronica" of `esdoornveen`
 - THEN the facts read level "Niveau 4" and learning path "BOL, BBL", and no date
 
 #### Scenario: Another portal's course has no page here
+
+<!-- @e2e exclude covered by PortalPublicIndexTest::testOnlyWhatTheIndexListsHasAPage (phpunit) -->
+
 - GIVEN every example set loaded on one instance
 - WHEN portaliq asks `esdoornveen` for the detail of the academy's F-gassen course
 - THEN the answer is null
@@ -1374,6 +1457,9 @@ A company booking, and each participant's course day on it, MUST stop being comi
 - **THEN** "Uw volgende cursusdag" is 3 November and the F-gassen day is not listed as coming
 
 #### Scenario: The second day of a two-day course
+
+<!-- @e2e exclude covered by EmployerBookingFactsTest::testABookingStopsBeingComingAfterItsLastDay (phpunit) -->
+
 - **GIVEN** a course on Tuesday 20 and Wednesday 21 October
 - **WHEN** it is Wednesday 21 October
 - **THEN** the booking is still coming
@@ -1397,6 +1483,8 @@ Every field a portal collection projects, other than references the portal leave
 The guardian's overview MUST list one task per child of hers per round that child may still book a time in, read through the same child join as every parent read. The title MUST name the child: "Kies een tijd voor het oudergesprek van Sami". The task's button MUST open a page with the invitation and both booking forms.
 
 #### Scenario: Fatima's overview
+
+<!-- @e2e exclude covered by GuardianTasksAndSelfAssessmentTest::testTheGuardianTaskIsOnePerChildAndNamesTheChild and ConferenceInvitationsTest::testEachInvitedChildGetsARowAndOnlyTheOneWithoutATimeIsOpen (phpunit) -->
 - **GIVEN** Fatima is the guardian of Vera, who has a time, and Sami, who has none
 - **WHEN** she opens her overview
 - **THEN** "Wat u nog moet doen" reads "Kies een tijd voor het oudergesprek van Sami", once, and nothing for Vera
@@ -1406,6 +1494,9 @@ The guardian's overview MUST list one task per child of hers per round that chil
 A student MUST be able to fill in her own estimate (`selfAssessment`) on her own work process rows, and nothing else: not the hours, not another student's row, not the trainer's judgement.
 
 #### Scenario: Nu invullen
+
+<!-- @e2e exclude covered by GuardianTasksAndSelfAssessmentTest::testSheFillsInOnlyHerOwnEstimate (phpunit) -->
+
 - **GIVEN** Milan's work process B1-K2-W1 has no estimate yet
 - **WHEN** he chooses "Nu invullen" and picks "Voldoende"
 - **THEN** only `selfAssessment` of his own row is written
@@ -1457,6 +1548,9 @@ The student contribution MUST declare `learnerAudience`: her school from the `sc
 - @e2e exclude the event feed and the answer are portaliq's pages, not learniq's; learniq only declares the audience (PHPUnit `PortalContributionProviderTest::testTheStudentContributionDeclaresHerOwnAudience`), the browser path belongs to portaliq's suite
 
 #### Scenario: Her own school is all she reads
+
+<!-- @e2e exclude covered by PortalContributionProviderTest::testTheStudentContributionDeclaresHerOwnAudience (phpunit) -->
+
 - **GIVEN** the `studentOwnSchool` collection
 - **WHEN** portaliq reads it for her
 - **THEN** only her own profile qualifies, reached through her own enrolments, and only `schoolId` is projected
@@ -1516,11 +1610,17 @@ When shillinq first marks the payment request of a booking's invoice settled (`s
 The administration MUST find, in one list ("Facturen die aandacht vragen", board warmtepompacademie/LqRoleC), every company booking past confirmation (`confirmed` or `completed`) whose invoice does not exist yet (no `invoiceRef`: no price, no company e-mail address, no shillinq administration, or a refused raise) or is `overdue`. The booking MUST carry this as the materialised calculation `invoiceAttention`, so the list is one filtered read. The list MUST be read only and MUST show the booking number, the course, the course day, the places, the confirmation date and the invoice status; the invoice itself stays in shillinq. A received or cancelled booking, and a booking whose invoice is open or paid, MUST NOT be listed.
 
 #### Scenario: A booking without a price
+
+<!-- @e2e exclude covered by CourseBookingInvoiceAttentionRegisterTest::testABookingPastConfirmationWithoutAnInvoiceOrOverdueNeedsAttention, CourseBookingInvoiceAttentionRegisterTest::testTheAdministrationsPageListsThoseBookings (phpunit) -->
+
 - **GIVEN** a confirmed booking on a course without a price, so no invoice was asked
 - **WHEN** the administration opens Invoices needing attention
 - **THEN** the booking is listed without an invoice status
 
 #### Scenario: Open and paid invoices stay off the list
+
+<!-- @e2e exclude covered by CourseBookingInvoiceAttentionRegisterTest::testABookingPastConfirmationWithoutAnInvoiceOrOverdueNeedsAttention, CourseBookingInvoiceAttentionRegisterTest::testTheAdministrationsPageListsThoseBookings (phpunit) -->
+
 - **GIVEN** F-2026-1184 is open and F-2026-1122 paid
 - **WHEN** the administration opens Invoices needing attention
 - **THEN** neither booking is listed, and an overdue invoice is
@@ -1586,11 +1686,17 @@ The employer audience MUST offer one download that bundles the certificates of h
 The student audience MUST offer `uploadStudentDocument`, a create action on `learner-document` that takes a title, an optional note and one file, with the learner taken from her sign-in over any client value. Her Documents page MUST list what she added under "Added by you" in the group of her current enrolment only (her active enrolment enrolled most recently), so a learner with two enrolments reads each document once; another learner's document MUST NOT be listed.
 
 #### Scenario: Milan adds his first-aid diploma
+
+<!-- @e2e exclude covered by LearnerDocumentsTest::testWhatSheAddedHerselfIsListedUnderAddedByYou, PortalContributionProviderTest::testTheLearnerAddsADocumentToHerOwnDossier (phpunit) -->
+
 - **GIVEN** Milan has one active enrolment
 - **WHEN** he adds "EHBO-diploma" with its PDF from Documenten
 - **THEN** "EHBO-diploma" appears under "Added by you" in the group of that enrolment
 
 #### Scenario: Two enrolments, one listing
+
+<!-- @e2e exclude covered by LearnerDocumentsTest::testHerOwnDocumentShowsOnlyUnderHerCurrentEnrolment (phpunit) -->
+
 - **GIVEN** a learner with an active enrolment from 2025 and one from 2026, and one document of her own
 - **WHEN** she opens Documenten
 - **THEN** the document appears only in the 2026 group
@@ -1643,12 +1749,18 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 `writeHourDay` MUST declare one photo (`files: {field: photo, max: 1, maxBytes: 10485760, label: "Add a photo"}`), sent by portaliq multipart beside the day's fields. The receiver MUST refuse with 422, before the day is written, more than one file, a file that is no image (JPEG, PNG, WebP, HEIC or HEIF), one over 10 MB or one it cannot read. A day written with a photo MUST keep the photo in its week's folder, named after the day, and MUST write the file's id as `photoRef` on that day's line only; the answer MUST say whether the photo was kept. Saving the day again without a photo MUST keep its `photoRef`. The form MUST never take a `photoRef` itself.
 
 #### Scenario: Milan adds a photo of the board
+
+<!-- @e2e exclude covered by HourDayPhotoTest::testAKeptPhotoIsNamedOnItsDayLine, PortalHourDayWriteTest::testReSavingADayKeepsItsPhoto (phpunit) -->
+
 - **GIVEN** Milan's Monday kept for later
 - **WHEN** he saves it again with `bord.jpg` under "Foto toevoegen"
 - **THEN** the week's folder holds `foto-<date>.jpg`, the Monday's line names it in `photoRef`, and saving the Monday again without a photo keeps it
 - @e2e tests/e2e/portal-design/esdoornveen.spec.ts
 
 #### Scenario: A file that is no photo
+
+<!-- @e2e exclude covered by PortalHourDayWriteTest::testARefusedPhotoRefusesTheWrite (phpunit) -->
+
 - **GIVEN** the same form
 - **WHEN** he sends `notes.pdf` with his Monday
 - **THEN** it is refused and the Monday stays as it was
@@ -1664,6 +1776,8 @@ The `praktijkopleider` audience MUST declare pages under `group: Mijn omgeving`.
 - THEN "Overzicht" shows a card for Milan and one for Aylin with their placement periods
 
 #### Scenario: An assessment to write is a task
+
+<!-- @e2e exclude covered by TrainerStepTasksTest::testAnAssessmentToWriteIsATask (phpunit) -->
 - GIVEN Aylin's placement is active and Karin submitted no assessment for it
 - WHEN Karin opens `/mijn`
 - THEN "Dit moet u nog doen" lists "Tussenbeoordeling Milan de Groot, 1 van 6 ingevuld"
@@ -1714,6 +1828,9 @@ The assessment form MUST let the trainer pick the student by name from her own p
 The student's and the trainer's placement collections MUST be followed like a case (`kind: cases`) with the steps provider `bpvPlacementSteps`, and their pages MUST show the open placement's steps. The five steps MUST be read from what the school records: the agreement signed (the last signature on the placement's praktijkovereenkomst), the work plan made (the first finalised `voortgangsbezoek`), the midterm review (`tussentijds-gesprek`), the final review (`eindgesprek`, else the month of `periodTo`), and the placement finished (`completed`, on `periodTo`). A finished step MUST be `done`, the first open one `current`, the rest `todo`.
 
 #### Scenario: Milan stands at his midterm review
+
+<!-- @e2e exclude covered by BpvPlacementStepsTest::testMilansPlacementStandsAtTheMidtermReview (phpunit) -->
+
 - GIVEN Milan de Groot's placement at Bakker Techniek BV: the agreement signed on 27 August, the work plan visit on 9 September, the midterm review planned for 13 October
 - WHEN he or Petra Bakker opens the placement on Monday 5 October 2026
 - THEN the steps read done, done, current ("13 oktober 2026"), todo ("januari 2027"), todo ("29 januari 2027")
@@ -1768,6 +1885,9 @@ The pupil's overview MUST show "Huiswerk en toetsen" as rows over her homework, 
 An assignment MUST carry `courseName`, the name of its course, written by the server on every save; a value sent for it MUST be replaced, and an assignment without a readable course MUST carry none.
 
 #### Scenario: The leesverslag for Nederlands
+
+<!-- @e2e exclude covered by HomeworkCourseNameCopyTest::testTheAssignmentReadsItsCourseName (phpunit) -->
+
 - **GIVEN** an assignment whose course is Nederlands
 - **WHEN** it is saved
 - **THEN** its `courseName` reads "Nederlands"

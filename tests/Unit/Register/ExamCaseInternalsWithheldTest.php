@@ -174,4 +174,18 @@ class ExamCaseInternalsWithheldTest extends TestCase {
 			$this->assertSame(['compliance-officers'], ($properties[$name]['authorization']['update'] ?? null), $name . ' update');
 		}
 	}//end testOnlyTheExamBoardWritesTheInternals()
+
+	/**
+	 * A user who is not on the exam board, not the accused and not the
+	 * reporter gets nothing back: the object read is refused, fail-closed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/exam-board/spec.md#scenario-an-uninvolved-user-cannot-read-a-fraudcase-at-all
+	 */
+	public function testAnUninvolvedUserCannotReadTheCase(): void {
+		$this->assertNull($this->readAs(userId: 'pupil-sam', groups: ['authenticated', 'learners']), 'Another pupil read the case.');
+		$this->assertNull($this->readAs(userId: 'teacher-bram', groups: ['authenticated', 'teachers']), 'A teacher outside the case read it.');
+		$this->assertNotNull($this->readAs(userId: 'officer-ilse', groups: ['compliance-officers']), 'The board reads the case.');
+	}//end testAnUninvolvedUserCannotReadTheCase()
 }//end class

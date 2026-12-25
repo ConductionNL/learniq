@@ -35,14 +35,12 @@ use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Refuses a portfolio entry written into someone else's portfolio.
@@ -52,6 +50,7 @@ use Throwable;
  * @spec openspec/specs/nextcloud-app/spec.md#requirement-a-learner-runs-the-transitions-on-their-own-rows
  */
 class PortfolioEntryOwnershipListener implements IEventListener {
+	use ListenerReads;
 
 	/**
 	 * Schema slug this listener guards.
@@ -148,13 +147,7 @@ class PortfolioEntryOwnershipListener implements IEventListener {
 	 * @spec openspec/specs/nextcloud-app/spec.md#requirement-a-learner-runs-the-transitions-on-their-own-rows
 	 */
 	private function policedUid(ObjectEntity $entity): ?string {
-		try {
-			$slug = $this->schemaResolver->guardSchemaSlug(entity: $entity);
-		} catch (Throwable $exception) {
-			// Not knowing the schema is not knowing it is ours: never break
-			// another app's writes.
-			return null;
-		}
+		$slug = $this->guardSlugOrEmpty(entity: $entity);
 
 		$user = $this->userSession->getUser();
 		if ($slug !== self::ENTRY_SCHEMA || $user === null || $this->groupManager->isAdmin($user->getUID()) === true) {
@@ -184,8 +177,7 @@ class PortfolioEntryOwnershipListener implements IEventListener {
 			return null;
 		}
 
-		$portfolio = $this->objectService->find(id: $portfolioId, options: new ObjectFindOptions(register: 'learniq', schema: 'portfolio'));
-		$learnerId = ($portfolio?->jsonSerialize()['learnerId'] ?? null);
+		$learnerId = ($this->findRow(register: 'learniq', schema: 'portfolio', id: $portfolioId)['learnerId'] ?? null);
 		if (is_string($learnerId) === false) {
 			return null;
 		}

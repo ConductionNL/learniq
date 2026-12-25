@@ -215,10 +215,7 @@ class ExampleSetDates implements ExampleSetDatesInterface {
 		try {
 			return $this->moveStored(target: ['uuid' => $uuid, 'register' => $register, 'schema' => $schema], days: $days);
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[ExampleSetDates] could not move {uuid}: {msg}',
-				['uuid' => $uuid, 'msg' => $exception->getMessage()]
-			);
+			$this->logger->warning('[ExampleSetDates] could not move {uuid}: {msg}', ['uuid' => $uuid, 'msg' => $exception->getMessage()]);
 			return 'failed';
 		}//end try
 	}//end moveOne()

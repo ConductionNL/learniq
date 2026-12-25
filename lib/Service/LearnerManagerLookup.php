@@ -77,18 +77,8 @@ class LearnerManagerLookup {
 			return null;
 		}
 
-		$rows = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => self::PROFILE_SCHEMA,
-					'ncUserId' => $learnerId,
-				],
-				'limit' => 5,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => self::PROFILE_SCHEMA, 'ncUserId' => $learnerId];
+		$rows = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => 5], _rbac: false, _multitenancy: false);
 
 		foreach ($rows as $row) {
 			$managerId = $this->managerOf(profile: $this->objectRow->asArray(object: $row), learnerId: $learnerId);

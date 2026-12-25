@@ -373,7 +373,7 @@ forced migration.
 
 #### Scenario: A cohort's assigned template determines its report cards' sections
 
-<!-- @e2e tests/e2e/spec-coverage/report-card.spec.ts -->
+<!-- @e2e exclude covered by ReportCardComposerTest::testComposeWithTemplateLimitsPopulatedSections (phpunit) -->
 
 - **GIVEN** a `Cohort` with `reportCardTemplateId` set to a template declaring `grades` and
   `narrative` sections only
@@ -385,11 +385,15 @@ forced migration.
 `ReportPeriod` MUST declare `holidays` (array of `{ name, startDate, endDate }`, default `[]`) and `studyDays` (array of `{ date, description }`, default `[]`) additively.
 
 #### Scenario: A school year period records its holidays and study days
+
+<!-- @e2e exclude covered by ReportPeriodHolidaysRegisterTest::testHolidaysAndStudyDaysHaveTheirShape (phpunit) -->
 - **GIVEN** a `ReportPeriod`
 - **WHEN** `holidays` is set with a named date range and `studyDays` is set with individual dates
 - **THEN** both persist on the `ReportPeriod` object
 
 #### Scenario: A pre-existing ReportPeriod without holidays or study days is unaffected
+
+<!-- @e2e exclude covered by ReportPeriodHolidaysRegisterTest::testAPeriodWithoutThemReadsAsEmpty (phpunit) -->
 - **GIVEN** a pre-existing `ReportPeriod` row with neither field set
 - **WHEN** it is read
 - **THEN** both resolve to empty arrays and the existing `startDate`/`endDate`/`periodCode` fields are unchanged
@@ -406,6 +410,8 @@ When a report period is composed, each ReportCard MUST carry `learnerRef`: the U
 
 #### Scenario: A pupil without a profile stays out of the portal
 
+<!-- @e2e exclude covered by SubmissionLearnerRefsStampTest::testALearnerWithoutAProfileStaysOutOfThePortal, GradeEntryLearnerRefStampTest::testALearnerWithoutAProfileStaysOutOfThePortal (phpunit) -->
+
 - **GIVEN** a pupil in the cohort without a LearnerProfile
 - **WHEN** the period is composed
 - **THEN** the pupil's card has `learnerRef: null`
@@ -415,6 +421,8 @@ When a report period is composed, each ReportCard MUST carry `learnerRef`: the U
 Publishing a ReportCard MUST notify every parent in the learner's `LearnerProfile.parentIds`, where the profile is found on `ncUserId`. The lookup MUST NOT depend on the publisher's own read access to LearnerProfile.
 
 #### Scenario: Both parents are notified
+
+<!-- @e2e exclude covered by ReportCardPublishHandlerTest::testTwoParentsYieldTwoNotificationsWithDistinctIdempotencyKeys (phpunit) -->
 
 - **GIVEN** pupil `leerling-001` whose profile lists `ouder-001` and `ouder-002`
 - **WHEN** the pupil's report card is published
@@ -456,11 +464,15 @@ After `publishToParents` is saved, learniq MUST render the report card's PDF thr
 
 #### Scenario: Publish renders the PDF
 
+<!-- @e2e exclude covered by ReportCardPdfTransitionListenerTest::testPublishToParentsRendersTheMissingPdf (phpunit) -->
+
 - **GIVEN** a finalised report card without a PDF and filinq answering with a `documentRef`
 - **WHEN** a mentor publishes it to parents
 - **THEN** the card is `published-to-parents` and `docudeskRenderStatus` is `rendered`
 
 #### Scenario: filinq is down
+
+<!-- @e2e exclude covered by ReportCardPdfTransitionListenerTest::testAFailedRenderAtPublishLeavesTheCardPublished (phpunit) -->
 
 - **GIVEN** a finalised report card and filinq not answering
 - **WHEN** the mentor publishes it
@@ -473,11 +485,15 @@ After a successful render learniq MUST attach the PDF to the report card as an O
 
 #### Scenario: First render
 
+<!-- @e2e exclude covered by ReportCardPdfAttacherTest::testFirstRenderWritesThePdfOnTheCard (phpunit) -->
+
 - **GIVEN** a report card that was just rendered
 - **WHEN** a mentor opens it in learniq
 - **THEN** the files widget lists one PDF named after the period and the learner
 
 #### Scenario: A re-render replaces the file
+
+<!-- @e2e exclude covered by ReportCardPdfAttacherTest::testAReRenderRemovesTheEarlierPdfOnly (phpunit) -->
 
 - **GIVEN** a published report card with an attached PDF
 - **WHEN** a mentor runs "Render the PDF again"
@@ -504,6 +520,8 @@ The guardian's `parentReportCards` collection MUST declare `filesDownload: true`
 `ReportCardDetail` MUST show `docudeskRenderStatus` and, when it is `failed`, offer "Render the PDF again" (`rerenderToPdf` on a published card, `renderToPdf` on a finalised one).
 
 #### Scenario: Retry after a failure
+
+<!-- @e2e exclude covered by ReportCardPdfTransitionListenerTest::testASuccessfulRenderAttachesThePdfToTheSavedCard (phpunit) -->
 
 - **GIVEN** a published report card with `docudeskRenderStatus: failed` and filinq answering again
 - **WHEN** a mentor chooses "Render the PDF again"

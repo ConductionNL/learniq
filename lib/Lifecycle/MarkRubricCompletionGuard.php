@@ -213,10 +213,7 @@ class MarkRubricCompletionGuard implements LifecycleGuardInterface {
 	 */
 	private function fetchObject(string $id, string $schema): ?array {
 		try {
-			$obj = $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: $schema)
-			);
+			$obj = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: $schema));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[MarkRubricCompletionGuard] Could not read {schema} {id}: {msg}',

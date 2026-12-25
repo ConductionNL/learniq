@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Learniq\Service\Pupil\PupilPage
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilInitials::class)]
 class PupilPageTest extends TestCase {
 
 	/**

@@ -61,6 +61,31 @@ class ParticipantSitePages {
 
 	private const GROUP = 'My academy';
 
+	/**
+	 * The fields of both course-day lists.
+	 *
+	 * @var array<int, string>
+	 */
+	private const DAY_FIELDS = [
+		'learnerRef',
+		'courseName',
+		'firstDay',
+		'dayLabel',
+		'timeLabel',
+		'placeLabel',
+		'trainerName',
+		'bringList',
+		'upcoming',
+		'lifecycle',
+	];
+
+	/**
+	 * "Meenemen" on his course day: the course's bring list, one line each (training-provider-course-days).
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private const DAY_CONFIGS = ['bringList' => ['label' => 'What to bring']];
+
 	private const PARTICIPANT_CERTIFICATES_FIELDS = [
 		'learnerId',
 		'courseName',
@@ -226,38 +251,9 @@ class ParticipantSitePages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
 	 */
 	public function collections(): array {
-		$dayFields = ['learnerRef', 'courseName', 'firstDay', 'dayLabel', 'timeLabel', 'placeLabel', 'trainerName', 'bringList', 'upcoming', 'lifecycle'];
-		// "Meenemen" on his course day: the course's bring list, one line each (training-provider-course-days).
-		$dayConfigs = ['bringList' => ['label' => 'What to bring']];
-		$dayColumns = [
-			['field' => 'firstDay', 'label' => 'First day', 'render' => 'date'],
-			['field' => 'courseName', 'label' => 'Course name'],
-			['field' => 'dayLabel', 'label' => 'Days'],
-			['field' => 'timeLabel', 'label' => 'Time'],
-			['field' => 'placeLabel', 'label' => 'Place'],
-			['field' => 'trainerName', 'label' => 'Trainer'],
-		];
-
 		return [
-			$this->direct(
-				id: 'participantComingDays',
-				schema: 'enrolment',
-				label: 'Your next course day',
-				fields: $dayFields,
-				extra: [
-					'filter' => ['upcoming' => true],
-					'defaultSort' => ['field' => 'firstDay', 'direction' => 'asc'],
-					'columns' => $dayColumns,
-					'fieldConfigs' => $dayConfigs,
-				]
-			),
-			$this->direct(
-				id: 'participantCourseDays',
-				schema: 'enrolment',
-				label: 'My course days',
-				fields: $dayFields,
-				extra: ['defaultSort' => ['field' => 'firstDay', 'direction' => 'desc'], 'columns' => $dayColumns, 'fieldConfigs' => $dayConfigs]
-			),
+			$this->comingDays(),
+			$this->allCourseDays(),
 			$this->direct(
 				id: 'participantCertificates',
 				schema: 'credential',
@@ -267,6 +263,57 @@ class ParticipantSitePages {
 			),
 		];
 	}//end collections()
+
+	/**
+	 * His coming course days, the soonest first.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function comingDays(): array {
+		return $this->direct(
+			id: 'participantComingDays',
+			schema: 'enrolment',
+			label: 'Your next course day',
+			fields: self::DAY_FIELDS,
+			extra: [
+				'filter' => ['upcoming' => true],
+				'defaultSort' => ['field' => 'firstDay', 'direction' => 'asc'],
+				'columns' => $this->dayColumns(),
+				'fieldConfigs' => self::DAY_CONFIGS,
+			]
+		);
+	}//end comingDays()
+
+	/**
+	 * All his course days, the latest first.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function allCourseDays(): array {
+		return $this->direct(
+			id: 'participantCourseDays',
+			schema: 'enrolment',
+			label: 'My course days',
+			fields: self::DAY_FIELDS,
+			extra: ['defaultSort' => ['field' => 'firstDay', 'direction' => 'desc'], 'columns' => $this->dayColumns(), 'fieldConfigs' => self::DAY_CONFIGS]
+		);
+	}//end allCourseDays()
+
+	/**
+	 * The columns of both course-day lists.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private function dayColumns(): array {
+		return [
+			['field' => 'firstDay', 'label' => 'First day', 'render' => 'date'],
+			['field' => 'courseName', 'label' => 'Course name'],
+			['field' => 'dayLabel', 'label' => 'Days'],
+			['field' => 'timeLabel', 'label' => 'Time'],
+			['field' => 'placeLabel', 'label' => 'Place'],
+			['field' => 'trainerName', 'label' => 'Trainer'],
+		];
+	}//end dayColumns()
 
 	/**
 	 * His overview (board MobileHome), his course days (MobileDetail) and his certificates.

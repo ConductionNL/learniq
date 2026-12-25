@@ -36,12 +36,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\LearningRecordImportIntakeInterface;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\IRootFolder;
@@ -56,6 +54,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-4-2
  */
 class LearningRecordImportIntakeService implements LearningRecordImportIntakeInterface {
+
+	use SavesInSchema;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const SCHEMA = 'learning-record-import';
@@ -217,9 +217,9 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeInt
 		$uploadedBy = $upload['uploadedBy'];
 		$sourceRef = $upload['sourceRef'];
 		$tenantId = $upload['tenantId'];
-		$uploadedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DateTimeInterface::ATOM);
+		$uploadedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM);
 
-		$created = $this->objectService->saveObject(
+		$created = $this->saveInSchema(
 			object: [
 				'applicationId' => $applicationId,
 				'sourceFilename' => $sourceFilename,
@@ -230,7 +230,8 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeInt
 				'lifecycle' => 'uploaded',
 				'tenant_id' => $tenantId,
 			],
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::SCHEMA))
+			register: self::LEARNIQ_REGISTER,
+			schema: self::SCHEMA
 		);
 
 		return $created;

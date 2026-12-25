@@ -267,6 +267,8 @@ class ExchangeControllersTest extends TestCase {
 	 * Unknown target, integriq absent, integriq refusing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-integriq-is-not-installed
 	 */
 	public function testTheRequestRouteAnswersFailures(): void {
 		$this->params = ['target' => 'fax'];
@@ -275,7 +277,9 @@ class ExchangeControllersTest extends TestCase {
 		$this->params = ['target' => 'bron-rod'];
 		$absent = $this->createMock(IntegriqExchangeClient::class);
 		$absent->method('requestJob')->willThrowException(new IntegriqUnavailableException('Integriq is not installed.'));
-		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->requestController($absent)->create()->getStatus());
+		$unavailable = $this->requestController($absent)->create();
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $unavailable->getStatus());
+		$this->assertSame(['error' => 'Integriq is not installed.'], $unavailable->getData(), 'the answer says integriq is needed');
 
 		$refusing = $this->createMock(IntegriqExchangeClient::class);
 		$refusing->method('requestJob')->willThrowException(new ExchangeRequestRefusedException('mapping-missing', 'No mapping.'));

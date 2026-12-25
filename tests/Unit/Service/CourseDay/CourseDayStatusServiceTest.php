@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\CourseDay\CourseDayStatus
  * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayFacts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayPlaces::class)]
 class CourseDayStatusServiceTest extends TestCase {
 
 	private ObjectService&MockObject $objects;
@@ -182,7 +184,7 @@ class CourseDayStatusServiceTest extends TestCase {
 			['lifecycle' => 'failed'],
 		];
 
-		self::assertSame(3 + 2 + 1 + 1, CourseDayStatusService::participants(bookings: $bookings, enrolments: $enrolments));
+		self::assertSame(3 + 2 + 1 + 1, $this->service()->participants(bookings: $bookings, enrolments: $enrolments));
 	}//end testPlacesCountBookingsAndEnrolmentsOnce()
 
 	/**

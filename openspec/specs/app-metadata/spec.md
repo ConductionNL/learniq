@@ -50,6 +50,8 @@ app upgrades, without the admin re-entering any value.
 
 #### Scenario: Action-authorization matrix is preserved across the rename
 
+<!-- @e2e exclude covered by MigrateAppConfigKeysTest::testAppOwnedKeysAreCopied, MigrateAppConfigKeysTest::testExistingTargetValueIsNotOverwritten (phpunit) -->
+
 - **GIVEN** an install where an admin has customized `scholiq.actions` away from the all-admin default
   (e.g. `course.publish` mapped to `["teachers"]`)
 - **WHEN** the app upgrades and its `<post-migration>` repair steps run
@@ -102,6 +104,8 @@ MUST NOT describe it as education-only (e.g. MUST NOT retain "LVS + LMS for educ
 a capability the app does not implement.
 
 #### Scenario: The English summary names all three audiences
+
+<!-- @e2e exclude covered by tests/unit-js/appInfoSummary.test.mjs 'the English summary names schools, training providers and companies, not education alone' (node unit test, npm run test:js-unit) -->
 
 - **WHEN** `appinfo/info.xml`'s `<summary lang="en">` is read
 - **THEN** it MUST NOT contain the phrase "for education" as the sole audience description

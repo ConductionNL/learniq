@@ -117,48 +117,17 @@ class LtiAgsPullClient implements LtiAgsPullClientInterface {
 	 */
 	#[\Override]
 	public function pull(string $subscriptionId, string $cursor): ?array {
-		$path = FleetAppId::path($this->appManager, 'integriq', sprintf(self::OPENCONNECTOR_PULL_PATH, rawurlencode($subscriptionId)));
-		$query = ['limit' => 100];
-		if ($cursor !== '') {
-			$query['cursor'] = $cursor;
-		}
-
-		$url = $this->urlGenerator->getAbsoluteURL('/index.php' . $path) . '?' . http_build_query($query);
-
-		$requestOptions = ['timeout' => 30];
-
-		$credentials = $this->resolveBasicAuth();
-		if ($credentials !== null) {
-			// See the class docblock auth note: EventsController::pull() requires
-			// an authenticated NC session, not a bearer token — Basic auth
-			// with an app-password is the correct cross-app mechanism here.
-			$requestOptions['auth'] = $credentials;
-		}
+		$url = $this->pullUrl(subscriptionId: $subscriptionId, cursor: $cursor);
 
 		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get($url, $requestOptions);
-
+			$response = $this->clientService->newClient()->get($url, $this->requestOptions());
 			$body = json_decode($response->getBody(), true);
 			if (is_array($body) === false) {
 				$this->logger->error('[LtiAgsPullClient] OpenConnector returned non-JSON for pull.');
 				return null;
 			}
 
-			$messages = [];
-			if (is_array($body['messages'] ?? null) === true) {
-				$messages = $body['messages'];
-			}
-
-			$pullCursor = null;
-			if (is_string($body['cursor'] ?? null) === true) {
-				$pullCursor = $body['cursor'];
-			}
-
-			return [
-				'messages' => $messages,
-				'cursor' => $pullCursor,
-			];
+			return self::pulled(body: $body);
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				'[LtiAgsPullClient] OpenConnector pull call failed: {msg}',
@@ -168,6 +137,68 @@ class LtiAgsPullClient implements LtiAgsPullClientInterface {
 		}//end try
 
 	}//end pull()
+
+	/**
+	 * The absolute pull URL of the subscription: at most 100 messages, after the cursor when there is one.
+	 *
+	 * @param string $subscriptionId The learniq-owned event_subscription UUID.
+	 * @param string $cursor         The last-seen event_message cursor ('' for a first sweep).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
+	 */
+	private function pullUrl(string $subscriptionId, string $cursor): string {
+		$path = FleetAppId::path($this->appManager, 'integriq', sprintf(self::OPENCONNECTOR_PULL_PATH, rawurlencode($subscriptionId)));
+		$query = ['limit' => 100];
+		if ($cursor !== '') {
+			$query['cursor'] = $cursor;
+		}
+
+		return $this->urlGenerator->getAbsoluteURL('/index.php' . $path) . '?' . http_build_query($query);
+	}//end pullUrl()
+
+	/**
+	 * The request options: a 30-second timeout, and Basic auth when it is configured.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
+	 */
+	private function requestOptions(): array {
+		$requestOptions = ['timeout' => 30];
+		$credentials = $this->resolveBasicAuth();
+		if ($credentials !== null) {
+			// See the class docblock auth note: EventsController::pull() requires
+			// an authenticated NC session, not a bearer token — Basic auth
+			// with an app-password is the correct cross-app mechanism here.
+			$requestOptions['auth'] = $credentials;
+		}
+
+		return $requestOptions;
+	}//end requestOptions()
+
+	/**
+	 * The messages and the next cursor of a pull answer; no messages and no cursor when absent.
+	 *
+	 * @param array<string, mixed> $body The decoded answer.
+	 *
+	 * @return array{messages: array<int,mixed>, cursor: string|null}
+	 *
+	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
+	 */
+	private static function pulled(array $body): array {
+		$pulled = ['messages' => [], 'cursor' => null];
+		if (is_array($body['messages'] ?? null) === true) {
+			$pulled['messages'] = $body['messages'];
+		}
+
+		if (is_string($body['cursor'] ?? null) === true) {
+			$pulled['cursor'] = $body['cursor'];
+		}
+
+		return $pulled;
+	}//end pulled()
 
 	/**
 	 * Resolve the configured Basic-auth credential pair.

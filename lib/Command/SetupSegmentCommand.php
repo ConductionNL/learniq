@@ -102,6 +102,8 @@ class SetupSegmentCommand extends Command {
 	 * @param OutputInterface $output The output.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-chooses-the-kind-of-organisation-from-the-command-line
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

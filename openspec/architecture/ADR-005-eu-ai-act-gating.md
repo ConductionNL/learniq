@@ -190,3 +190,15 @@ Automated checks:
 - Hydra ADR-022 — apps consume OR abstractions (audit trail is the first row of the abstractions table).
 - Hydra ADR-031 — schema-declarative business logic over service classes (the canonical "no AiFeatureRegistry singleton" rule).
 - Companion ADR: ADR-008 (audit trail consumed from OR) — required dependency.
+
+## Gate 23 exception: classes that consume OpenRegister tenancy
+
+- **Gate 23 rules:** 7
+
+Three classes carry `Tenant` in their name because they read OpenRegister's tenancy, not because they re-implement it (ADR-022). Hydra gate 23's rule 4 (`consume-or-tenant-fleet-wide`) matches the file name `Tenant*.php`; these paths are exempt from that rule only:
+
+- `lib/Service/TenantJwsSigner.php` (gate 23 rules: 4): signs a detached JWS with the tenant's RS256 key as OpenRegister stores it.
+- `lib/Lifecycle/TenantScopedQuery.php` (gate 23 rules: 4): scopes a `findAll` configuration to the object's own OpenRegister tenant.
+- `lib/Lifecycle/Action/TenantSignatureAction.php` (gate 23 rules: 4): computes an HMAC with OpenRegister's current tenant key.
+
+Renaming them was rejected (coordinator decision, 17 Dec 2026): `TenantSignatureAction` is referenced from `register.d` transitions, and a rename churns that FQCN for a naming-only gain. The ADR-wide line keeps the earlier rule-7 reading of this ADR's other path tokens unchanged.

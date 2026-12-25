@@ -87,10 +87,7 @@ class QtiExportController extends Controller {
 		$this->actionAuth->requireAction(user: $user, action: 'qti.export');
 
 		if ($itemBankId === '') {
-			return new JSONResponse(
-				data: ['error' => 'itemBankId is required'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return new JSONResponse(data: ['error' => 'itemBankId is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
@@ -98,26 +95,13 @@ class QtiExportController extends Controller {
 		} catch (DoesNotExistException $e) {
 			// An item bank id that names no item bank is a missing record, not a
 			// server fault (it answered 500 'Export failed: Object not found').
-			return new JSONResponse(
-				data: ['error' => 'Item bank not found'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+			return new JSONResponse(data: ['error' => 'Item bank not found'], statusCode: Http::STATUS_NOT_FOUND);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (\Throwable $e) {
-			return new JSONResponse(
-				data: ['error' => 'Export failed: ' . $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return new JSONResponse(data: ['error' => 'Export failed: ' . $e->getMessage()], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		return new DataDownloadResponse(
-			data: $zipContent,
-			filename: 'item-bank_' . $itemBankId . '_qti21.zip',
-			contentType: 'application/zip'
-		);
+		return new DataDownloadResponse(data: $zipContent, filename: 'item-bank_' . $itemBankId . '_qti21.zip', contentType: 'application/zip');
 	}//end export()
 }//end class

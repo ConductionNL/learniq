@@ -140,56 +140,114 @@ final class PlacementFacts {
 	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
 	 */
 	public function hoursPerCompany(array $bpv, TodayContext $context): array {
-		$companyOf = [];
-		foreach (($bpv['placements'] ?? []) as $placement) {
-			if (($placement['schoolCoachId'] ?? null) === $context->uid()) {
-				$companyOf[self::idOf(row: $placement)] = trim((string)($placement['trainingCompanyName'] ?? ''));
-			}
-		}
-
+		$companyOf = self::coachCompanies(placements: ($bpv['placements'] ?? []), uid: $context->uid());
 		$companies = [];
-		foreach (($bpv['weeks'] ?? []) as $week) {
-			$placementId = (string)($week['bpvPlacementId'] ?? '');
-			if (($week['lifecycle'] ?? '') !== 'submitted' || array_key_exists($placementId, $companyOf) === false) {
-				continue;
-			}
-
-			$name = $companyOf[$placementId];
-			$row = ($companies[$name] ?? [
-				'company' => $name,
-				'placements' => [],
-				'weeks' => 0,
-				'hours' => 0.0,
-				'oldestSubmittedAt' => '',
-				'oldestWeek' => '',
-			]);
-			$row['placements'][$placementId] = true;
-			$row['weeks']++;
-			$row['hours'] += (float)($week['hoursSubmitted'] ?? 0);
-			$submitted = (string)($week['submittedAt'] ?? '');
-			if ($row['oldestSubmittedAt'] === '' || ($submitted !== '' && strcmp($submitted, $row['oldestSubmittedAt']) < 0)) {
-				$row['oldestSubmittedAt'] = $submitted;
-				$row['oldestWeek'] = (string)($week['isoWeek'] ?? '');
-			}
-
-			$companies[$name] = $row;
+		foreach (self::submittedWeeks(weeks: ($bpv['weeks'] ?? []), companyOf: $companyOf) as $week) {
+			$name = $companyOf[(string)($week['bpvPlacementId'] ?? '')];
+			$companies[$name] = self::withWeek(row: ($companies[$name] ?? self::emptyCompany(name: $name)), week: $week);
 		}
 
-		$rows = array_map(
-			static fn (array $row): array => [
-				'company' => $row['company'],
-				'students' => count($row['placements']),
-				'weeks' => $row['weeks'],
-				'hours' => $row['hours'],
-				'oldestSubmittedAt' => $row['oldestSubmittedAt'],
-				'oldestWeek' => $row['oldestWeek'],
-			],
-			array_values($companies)
-		);
+		$rows = array_map(self::companyRow(...), array_values($companies));
 		usort($rows, static fn (array $one, array $two): int => strcmp($one['oldestSubmittedAt'], $two['oldestSubmittedAt']));
 
 		return $rows;
 	}//end hoursPerCompany()
+
+	/**
+	 * The training company name per placement id, for the coach's own placements.
+	 *
+	 * @param list<array<string, mixed>> $placements The placements.
+	 * @param string                     $uid        The coach.
+	 *
+	 * @return array<string, string> Company name by placement id.
+	 */
+	private static function coachCompanies(array $placements, string $uid): array {
+		$companyOf = [];
+		foreach ($placements as $placement) {
+			if (($placement['schoolCoachId'] ?? null) === $uid) {
+				$companyOf[self::idOf(row: $placement)] = trim((string)($placement['trainingCompanyName'] ?? ''));
+			}
+		}
+
+		return $companyOf;
+	}//end coachCompanies()
+
+	/**
+	 * The submitted hour weeks of the coach's placements.
+	 *
+	 * @param list<array<string, mixed>> $weeks     The hour weeks.
+	 * @param array<string, string>      $companyOf Company name by placement id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function submittedWeeks(array $weeks, array $companyOf): array {
+		$isSubmitted = static fn (array $week): bool => ($week['lifecycle'] ?? '') === 'submitted'
+			&& array_key_exists((string)($week['bpvPlacementId'] ?? ''), $companyOf) === true;
+
+		return array_values(array_filter($weeks, $isSubmitted));
+	}//end submittedWeeks()
+
+	/**
+	 * An empty per-company tally.
+	 *
+	 * @param string $name The company.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function emptyCompany(string $name): array {
+		return ['company' => $name, 'placements' => [], 'weeks' => 0, 'hours' => 0.0, 'oldestSubmittedAt' => '', 'oldestWeek' => ''];
+	}//end emptyCompany()
+
+	/**
+	 * A company tally with one more submitted week counted in.
+	 *
+	 * @param array<string, mixed> $row  The tally so far.
+	 * @param array<string, mixed> $week The submitted week.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withWeek(array $row, array $week): array {
+		$row['placements'][(string)($week['bpvPlacementId'] ?? '')] = true;
+		$row['weeks']++;
+		$row['hours'] += (float)($week['hoursSubmitted'] ?? 0);
+		$submitted = (string)($week['submittedAt'] ?? '');
+		if (self::isOlder(submitted: $submitted, oldest: $row['oldestSubmittedAt']) === true) {
+			$row['oldestSubmittedAt'] = $submitted;
+			$row['oldestWeek'] = (string)($week['isoWeek'] ?? '');
+		}
+
+		return $row;
+	}//end withWeek()
+
+	/**
+	 * Whether a submission moment replaces the oldest one so far.
+	 *
+	 * @param string $submitted The week's submission moment.
+	 * @param string $oldest    The oldest so far, '' when none.
+	 *
+	 * @return bool
+	 */
+	private static function isOlder(string $submitted, string $oldest): bool {
+		return $oldest === '' || ($submitted !== '' && strcmp($submitted, $oldest) < 0);
+	}//end isOlder()
+
+	/**
+	 * The public shape of a company tally.
+	 *
+	 * @param array<string, mixed> $row The tally.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function companyRow(array $row): array {
+		return [
+			'company' => $row['company'],
+			'students' => count($row['placements']),
+			'weeks' => $row['weeks'],
+			'hours' => $row['hours'],
+			'oldestSubmittedAt' => $row['oldestSubmittedAt'],
+			'oldestWeek' => $row['oldestWeek'],
+		];
+	}//end companyRow()
 
 	/**
 	 * Whether a placement's BPV period has started and not ended on a day.

@@ -18,7 +18,9 @@ use DateTimeZone;
 use OCA\Learniq\Service\Attendance\RollCallAccess;
 use OCA\Learniq\Service\Attendance\RollCallException;
 use OCA\Learniq\Service\Attendance\RollCallReader;
+use OCA\Learniq\Service\Today\FirstTodayPupilNames;
 use OCA\Learniq\Service\Today\FirstTodayReader;
+use OCA\Learniq\Service\Today\FirstTodaySignalSources;
 use OCA\Learniq\Service\Today\TodayContext;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -33,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\Today\LessonsToday
  * @uses   \OCA\Learniq\Service\Today\LessonFacts
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayPupilNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 class FirstTodayReaderTest extends TestCase {
 
 	/**
@@ -107,7 +111,7 @@ class FirstTodayReaderTest extends TestCase {
 			reader: $reader,
 			time: $this->createMock(originalClassName: ITimeFactory::class)
 		))
-			->groupsToday(context: $this->monday(), own: true);
+			->groupsToday(context: $this->monday(), own: true, withCancelled: false);
 
 		self::assertCount(expectedCount: 1, haystack: $groups);
 		self::assertSame(expected: 'Groep 7', actual: $groups[0]['cohort']['name']);
@@ -131,7 +135,7 @@ class FirstTodayReaderTest extends TestCase {
 			time: $this->createMock(originalClassName: ITimeFactory::class)
 		);
 
-		self::assertSame(expected: [], actual: $reader->groupsToday(context: $this->monday(), own: false));
+		self::assertSame(expected: [], actual: $reader->groupsToday(context: $this->monday(), own: false, withCancelled: false));
 	}//end testACallerWhoMayOpenNoRegisterGetsNoGroups()
 
 	/**
@@ -375,7 +379,7 @@ class FirstTodayReaderTest extends TestCase {
 
 		self::assertSame(
 			expected: ['flags' => [], 'finalGrades' => [], 'reports' => [], 'notes' => [], 'supportRequests' => []],
-			actual: $this->reader(objects: $objects)->signalSources(learnerIds: [])
+			actual: (new FirstTodaySignalSources(reader: $this->reader(objects: $objects)))->signalSources(learnerIds: [])
 		);
 	}//end testNoPupilsHaveNoSignalSources()
 
@@ -395,7 +399,7 @@ class FirstTodayReaderTest extends TestCase {
 			}
 		);
 
-		$sources = $this->reader(objects: $objects)->signalSources(learnerIds: ['vera', 'sami']);
+		$sources = (new FirstTodaySignalSources(reader: $this->reader(objects: $objects)))->signalSources(learnerIds: ['vera', 'sami']);
 
 		$mine = ['register' => 'learniq'];
 		self::assertSame(
@@ -440,7 +444,7 @@ class FirstTodayReaderTest extends TestCase {
 	public function testPupilNamesOfNoIdsReadsNothing(): void {
 		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->expects(self::never())->method('findAll');
-		$today = $this->reader(objects: $objects);
+		$today = new FirstTodayPupilNames(objectService: $objects);
 
 		self::assertSame(expected: [], actual: $today->pupilNamesOf(ids: ['', 7]));
 		self::assertSame(expected: [], actual: $today->pupilNamesByUser(userIds: ['', null]));
@@ -475,7 +479,7 @@ class FirstTodayReaderTest extends TestCase {
 				'p-2' => ['fullName' => 'Sami Amrani', 'givenName' => '', 'familyName' => '', 'groupLabel' => ''],
 				'p-3' => ['fullName' => '', 'givenName' => 'Noor', 'familyName' => '', 'groupLabel' => ''],
 			],
-			actual: $this->reader(objects: $objects)->pupilNamesOf(ids: ['p-1', 'p-2', 'p-1', '', 'p-3'])
+			actual: (new FirstTodayPupilNames(objectService: $objects))->pupilNamesOf(ids: ['p-1', 'p-2', 'p-1', '', 'p-3'])
 		);
 	}//end testPupilNamesOfReadsOnlyTheNamesOfThoseProfiles()
 
@@ -507,7 +511,7 @@ class FirstTodayReaderTest extends TestCase {
 				'vera' => ['fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b'],
 				'sami' => ['fullName' => '', 'givenName' => 'Sami', 'familyName' => '', 'groupLabel' => ''],
 			],
-			actual: $this->reader(objects: $objects)->pupilNamesByUser(userIds: ['vera', 'sami', 'vera', ''])
+			actual: (new FirstTodayPupilNames(objectService: $objects))->pupilNamesByUser(userIds: ['vera', 'sami', 'vera', ''])
 		);
 	}//end testPupilNamesByUserReadsOnlyTheNamesOfThoseUsers()
 }//end class

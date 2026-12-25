@@ -11,6 +11,8 @@ A term-long activity SHALL have places equal to the lower of its `capacity` and 
 
 #### Scenario: Supervision caps the places
 
+<!-- @e2e exclude covered by ActivityPlacesTest::testSupervisionCapsThePlaces (phpunit) -->
+
 - **GIVEN** an activity with `capacity: 20`, two supervisors and `childrenPerSupervisor: 8`
 - **WHEN** staff open the activity in learniq
 - **THEN** the activity SHALL show 16 places

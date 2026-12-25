@@ -21,6 +21,7 @@ namespace OCA\Learniq\Tests\Unit\Service\CourseDay;
 
 use DateTime;
 use OCA\Learniq\Kernel\Contracts\CourseDayStatusServiceInterface;
+use OCA\Learniq\Service\CourseDay\CourseDayStatusService;
 use OCA\Learniq\Service\CourseDay\PlannerTodayService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -34,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\CourseDay\CourseDayStatusService
  * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayFacts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayPlaces::class)]
 class PlannerTodayServiceTest extends TestCase {
 
 	/**
@@ -100,6 +103,9 @@ class PlannerTodayServiceTest extends TestCase {
 				return $rows;
 			}
 		);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new DateTime('2026-10-05T08:30:00+02:00'));
+		$rules = new CourseDayStatusService(objectService: $objects, time: $time);
 		$days = $this->createMock(CourseDayStatusServiceInterface::class);
 		$days->method('alternatives')->willReturnCallback(
 			function (string $cohortId): array {
@@ -107,8 +113,9 @@ class PlannerTodayServiceTest extends TestCase {
 				return [['id' => 'c-26', 'name' => 'Hybride 26 nov', 'date' => '2026-11-26', 'free' => 9]];
 			}
 		);
-		$time = $this->createMock(ITimeFactory::class);
-		$time->method('getDateTime')->willReturn(new DateTime('2026-10-05T08:30:00+02:00'));
+		$days->method('participants')->willReturnCallback(
+			static fn (array $bookings, array $enrolments): int => $rules->participants(bookings: $bookings, enrolments: $enrolments)
+		);
 
 		return new PlannerTodayService(objectService: $objects, days: $days, time: $time);
 	}//end service()

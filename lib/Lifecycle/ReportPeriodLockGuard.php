@@ -157,8 +157,6 @@ class ReportPeriodLockGuard implements LifecycleGuardInterface {
 	 * @spec openspec/changes/archive/2026-07-16-report-card-composer/specs/grading/spec.md#scenario-publishrepublish-proceeds-unaffected-when-no-reportperiod-governs-the-entry
 	 */
 	private function allows(array $entry, string $userId): bool {
-		$entryId = $entry['id'] ?? ($entry['uuid'] ?? '');
-
 		// No governing period (a school not using report cards, or an entry
 		// outside every period's scope) or a period before its lock date:
 		// allow. Locked is decided from lockDate, never from the stored
@@ -168,28 +166,53 @@ class ReportPeriodLockGuard implements LifecycleGuardInterface {
 			return true;
 		}
 
+		$facts = [
+			'id' => ($entry['id'] ?? ($entry['uuid'] ?? '')),
+			'period' => ($reportPeriod['id'] ?? ($reportPeriod['uuid'] ?? '')),
+			'actor' => $userId,
+		];
 		$request = $this->corrections->approvedFor(entry: $entry, publisher: $userId);
-		if ($request !== null) {
-			$this->logger->info(
-				'[ReportPeriodLockGuard] GradeEntry {id} published in locked ReportPeriod {period} on correction {request}'
-				. ' (asked by {requester}, approved by {approver}, published by {actor}).',
-				[
-					'id'        => $entryId,
-					'period'    => $reportPeriod['id'] ?? ($reportPeriod['uuid'] ?? ''),
-					'request'   => $request['id'] ?? '',
-					'requester' => $request['requestedBy'] ?? '',
-					'approver'  => $request['decidedBy'] ?? '',
-					'actor'     => $userId,
-				]
-			);
-			return true;
+		if ($request === null) {
+			$this->logBlocked(facts: $facts);
+			return false;
 		}
 
+		$this->logCorrected(facts: $facts, request: $request);
+
+		return true;
+	}//end allows()
+
+	/**
+	 * Log a publish that went through on an approved correction.
+	 *
+	 * @param array<string,mixed> $facts   The entry `id`, the `period` and the `actor`.
+	 * @param array<string,mixed> $request The approved correction request.
+	 *
+	 * @return void
+	 */
+	private function logCorrected(array $facts, array $request): void {
+		$this->logger->info(
+			'[ReportPeriodLockGuard] GradeEntry {id} published in locked ReportPeriod {period} on correction {request}'
+			. ' (asked by {requester}, approved by {approver}, published by {actor}).',
+			$facts + [
+				'request'   => $request['id'] ?? '',
+				'requester' => $request['requestedBy'] ?? '',
+				'approver'  => $request['decidedBy'] ?? '',
+			]
+		);
+	}//end logCorrected()
+
+	/**
+	 * Log a publish blocked by a locked period without an approved correction.
+	 *
+	 * @param array<string,mixed> $facts The entry `id`, the `period` and the `actor`.
+	 *
+	 * @return void
+	 */
+	private function logBlocked(array $facts): void {
 		$this->logger->info(
 			'[ReportPeriodLockGuard] GradeEntry {id} blocked: ReportPeriod {period} is locked and no correction approved by a second person covers {actor}.',
-			['id' => $entryId, 'period' => $reportPeriod['id'] ?? ($reportPeriod['uuid'] ?? ''), 'actor' => $userId]
+			$facts
 		);
-
-		return false;
-	}//end allows()
+	}//end logBlocked()
 }//end class

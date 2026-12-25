@@ -94,7 +94,7 @@ final class PupilPage {
 
 		return [
 			'name' => $name,
-			'initials' => $this->initialsOf(profile: $profile, name: $name),
+			'initials' => (new PupilInitials())->initials(profile: $profile, name: $name),
 			'statePill' => $this->statePill(todayState: $todayState, flags: $flags),
 			'group' => (string)($cohort['name'] ?? ''),
 			'age' => $age,
@@ -346,7 +346,7 @@ final class PupilPage {
 			$guardians[] = [
 				'id'        => (string)($profile['id'] ?? ($profile['uuid'] ?? '')),
 				'name'      => $name,
-				'initials'  => $this->initialsOf(profile: $profile, name: $name),
+				'initials'  => (new PupilInitials())->initials(profile: $profile, name: $name),
 				'userId'    => $this->stringOrNull(value: ($profile['ncUserId'] ?? null)),
 				'authority' => $authority,
 			];
@@ -372,55 +372,6 @@ final class PupilPage {
 
 		return trim(trim((string)($profile['givenName'] ?? '')) . ' ' . trim((string)($profile['familyName'] ?? '')));
 	}//end nameOf()
-
-	/**
-	 * The initials: the first letters of the given and the last family name part.
-	 *
-	 * @param array<string, mixed> $profile The profile.
-	 * @param string               $name    The name.
-	 *
-	 * @return string
-	 */
-	private function initialsOf(array $profile, string $name): string {
-		$given = trim((string)($profile['givenName'] ?? ''));
-		$family = preg_split('/\s+/', trim((string)($profile['familyName'] ?? '')), -1, PREG_SPLIT_NO_EMPTY);
-		if ($given === '' || $family === false || $family === []) {
-			$parts = $this->nameParts(name: $name);
-			if ($parts === null) {
-				return '';
-			}
-
-			[$given, $family] = $parts;
-		}
-
-		$initials = mb_strtoupper(mb_substr($given, 0, 1));
-		if ($family !== []) {
-			$initials .= mb_strtoupper(mb_substr($family[count($family) - 1], 0, 1));
-		}
-
-		return $initials;
-	}//end initialsOf()
-
-	/**
-	 * The given name and last family name part read from a full name.
-	 *
-	 * @param string $name The name.
-	 *
-	 * @return array{0: string, 1: list<string>}|null The first word and the last one (none for one word); null for no words.
-	 */
-	private function nameParts(string $name): ?array {
-		$parts = preg_split('/\s+/', $name, -1, PREG_SPLIT_NO_EMPTY);
-		if ($parts === false || $parts === []) {
-			return null;
-		}
-
-		$family = [];
-		if (count($parts) > 1) {
-			$family = [$parts[count($parts) - 1]];
-		}
-
-		return [$parts[0], $family];
-	}//end nameParts()
 
 	/**
 	 * A non-empty string, or null.

@@ -115,17 +115,8 @@ class BulkEnrolService implements BulkEnrolServiceInterface {
 	 * @return bool
 	 */
 	private function hasOpenEnrolment(string $courseId, string $learnerId): bool {
-		$rows = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => 'enrolment',
-					'courseId' => $courseId,
-					'learnerId' => $learnerId,
-				],
-			],
-			_rbac: false
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => 'enrolment', 'courseId' => $courseId, 'learnerId' => $learnerId];
+		$rows = $this->objectService->findAll(config: ['filters' => $filters], _rbac: false);
 
 		foreach ($rows as $row) {
 			$data = $row;

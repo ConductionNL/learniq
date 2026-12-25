@@ -23,6 +23,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\Pupil\PupilPage
  * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilGrades::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilSignals::class)]
 class PupilListTest extends TestCase {
 
 	/**

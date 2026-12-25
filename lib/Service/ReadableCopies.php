@@ -228,33 +228,79 @@ class ReadableCopies implements ReadableCopiesInterface {
 		}
 
 		if ($slug === 'credential') {
-			$copies = new CertificateCopies(
-				rows: fn (string $schema, mixed $id): ?array => $this->read(schema: $schema, id: $id),
-				sessions: fn (string $cohortId): array => $this->sessionsOf(cohortId: $cohortId)
-			);
-
-			return $copies->derive(credential: $row);
+			return $this->credentialCopies(row: $row);
 		}
 
 		if ($slug === 'bpv-hour-week') {
-			$copies = new HourWeekCopies(
-				rows: fn (string $schema, mixed $id): ?array => $this->read(schema: $schema, id: $id),
-				names: fn (?array $profile): ?string => $this->personName(profile: $profile)
-			);
-
-			return $copies->derive(week: $row);
+			return $this->hourWeekCopies(row: $row);
 		}
 
 		if ($slug === 'learner-profile') {
-			$group = new LearnerGroupLabel(objectService: $this->objectService, users: $this->users);
-			return array_merge(
-				['groupLabel' => $group->derive(profile: $row), 'fullName' => $this->personName(profile: $row)],
-				$group->teacher(profile: $row)
-			);
+			return $this->learnerProfileCopies(row: $row);
 		}
 
 		return [];
 	}//end otherCopies()
+
+	/**
+	 * The copies of a credential: its holder, course and renewal.
+	 *
+	 * @param array<string, mixed> $row The credential as it will be stored.
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-certificate-names-its-holder-its-course-and-its-renewal
+	 */
+	private function credentialCopies(array $row): array {
+		$copies = new CertificateCopies(
+			rows: fn (string $schema, mixed $id): ?array => $this->read(schema: $schema, id: $id),
+			sessions: fn (string $cohortId): array => $this->sessionsOf(cohortId: $cohortId)
+		);
+
+		return $copies->derive(credential: $row);
+	}//end credentialCopies()
+
+	/**
+	 * The copies of a BPV hour week.
+	 *
+	 * @param array<string, mixed> $row The hour week as it will be stored.
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 */
+	private function hourWeekCopies(array $row): array {
+		$copies = new HourWeekCopies(
+			rows: fn (string $schema, mixed $id): ?array => $this->read(schema: $schema, id: $id),
+			names: fn (?array $profile): ?string => $this->personName(profile: $profile)
+		);
+
+		return $copies->derive(week: $row);
+	}//end hourWeekCopies()
+
+	/**
+	 * The copies of a learner profile: its group, full name and teacher.
+	 *
+	 * @param array<string, mixed> $row The profile as it will be stored.
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
+	 */
+	private function learnerProfileCopies(array $row): array {
+		$group = new LearnerGroupLabel(objectService: $this->objectService, users: $this->users);
+
+		return array_merge(
+			['groupLabel' => $group->derive(profile: $row), 'fullName' => $this->personName(profile: $row)],
+			$group->teacher(profile: $row)
+		);
+	}//end learnerProfileCopies()
 
 	/**
 	 * The participant's name, the course's name and the participant's employer, for an enrolment.
@@ -335,40 +381,8 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-an-external-assessor-opens-the-shared-entries-and-only-those
 	 */
 	public static function wholePortfolioOf(array $share): ?string {
-		if (self::selectsEntries(share: $share) === true) {
-			return null;
-		}
-
-		return self::trimmedId(value: ($share['portfolioId'] ?? null));
+		return (new SharedPortfolioScope())->wholePortfolioOf(share: $share);
 	}//end wholePortfolioOf()
-
-	/**
-	 * Whether a share selects entries rather than opening the whole portfolio.
-	 *
-	 * @param array<string, mixed> $share The share as written.
-	 *
-	 * @return bool True when entryIds is a non-empty list.
-	 */
-	private static function selectsEntries(array $share): bool {
-		$selection = ($share['entryIds'] ?? null);
-
-		return is_array($selection) === true && $selection !== [];
-	}//end selectsEntries()
-
-	/**
-	 * An id with its surrounding blanks removed.
-	 *
-	 * @param mixed $value The id as written.
-	 *
-	 * @return string|null The id, or null when it is not a non-blank string.
-	 */
-	private static function trimmedId(mixed $value): ?string {
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		return trim($value);
-	}//end trimmedId()
 
 	/**
 	 * The portfolio title and the learner's name for a share.
@@ -449,32 +463,16 @@ class ReadableCopies implements ReadableCopiesInterface {
 	}//end assignmentCopies()
 
 	/**
-	 * The names of a sitting's rooms in the sitting's order, joined by a comma, or null.
+	 * The names of the sitting's rooms as one line, or null.
 	 *
-	 * A room that cannot be read, or that has no name, is left out.
-	 *
-	 * @param mixed $roomIds The sitting's room pointers.
+	 * @param mixed $roomIds The sitting's room ids.
 	 *
 	 * @return string|null
-	 *
-	 * @throws \Throwable When OpenRegister cannot be read.
-	 *
-	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	private function roomNames(mixed $roomIds): ?string {
-		if (is_array($roomIds) === false) {
-			return null;
-		}
+		$list = new RoomNameList(nameOf: fn (mixed $roomId): ?string => $this->nameOf(schema: 'room', id: $roomId, field: 'name'));
 
-		$names = [];
-		foreach ($roomIds as $roomId) {
-			$name = $this->nameOf(schema: 'room', id: $roomId, field: 'name');
-			if ($name !== null) {
-				$names[] = $name;
-			}
-		}
-
-		return $this->orNull(value: implode(', ', $names));
+		return $list->joined(roomIds: $roomIds);
 	}//end roomNames()
 
 	/**

@@ -250,6 +250,9 @@ class GroepsplanRegisterTest extends TestCase {
 	 * from a GroupPlanSubgroup, a LearningPlan, both, or neither.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-supportrequest-raised-from-a-groupplansubgroup-carries-its-origin-independent-of-any-learningplan-link
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-supportrequest-created-without-a-prior-learningplan
 	 */
 	public function testSupportRequestOriginGroupPlanSubgroupIdIsAdditiveAndIndependent(): void {
 		$schema = $this->config['components']['schemas']['SupportRequest'];

@@ -49,8 +49,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Catalogue;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\CatalogueSignUpServiceInterface;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalOutcome;
@@ -334,7 +332,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 				'source' => 'self',
 				'mandatory' => $target['mandatory'],
 				'managerId' => $profile['managerId'] ?? null,
-				'requestedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'requestedAt' => date(DATE_ATOM),
 				'lifecycle' => $lifecycle,
 				'tenant_id' => $tenantId,
 			],

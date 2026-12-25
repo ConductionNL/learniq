@@ -323,7 +323,7 @@ class TrainerSitePages {
 	];
 
 	private const CREATE_WERKPROCES_ASSESSMENT_OPTIONS_PROVIDERS = [
-		'bpvPlacementId' => StudentPortalPages::PLACEMENT_OPTIONS,
+		'bpvPlacementId' => StudentBpvPages::PLACEMENT_OPTIONS,
 		'assessment' => [
 			'type' => 'static',
 			'options' => [

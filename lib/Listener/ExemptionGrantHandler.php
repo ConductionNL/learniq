@@ -37,7 +37,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
@@ -205,7 +204,7 @@ class ExemptionGrantHandler implements IEventListener {
 			'value' => null,
 			'gradeScaleId' => $case['gradeScaleId'] ?? $this->planGradeScaleId(planId: (string)$case['curriculumPlanId']),
 			'grader' => $case['decidedBy'] ?? 'examboard',
-			'gradedAt' => (new DateTimeImmutable())->format(\DATE_ATOM),
+			'gradedAt' => date(DATE_ATOM),
 			'tenant_id' => $case['tenant_id'] ?? '',
 			'lifecycle' => 'concept',
 		];

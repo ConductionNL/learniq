@@ -215,6 +215,12 @@ class SupportNeedsVocabularyTest extends TestCase {
 		self::assertStringContainsString('instruction time', $approach);
 		self::assertStringContainsString('material', $approach);
 		self::assertStringContainsString('version-chain', $schemas['GroupPlan']['properties']['supersedesId']['x-notes']);
+		// Scenario "Engineering notes stay out of the form": the description is
+		// one plain sentence, the rationale lives only in x-notes.
+		$supersedes = $schemas['GroupPlan']['properties']['supersedesId']['description'];
+		self::assertSame(1, preg_match_all('/[.!?](\s|$)/', $supersedes), "One sentence: $supersedes");
+		self::assertStringNotContainsString('version-chain', $supersedes);
+		self::assertStringNotContainsString('UUID', $supersedes);
 		self::assertStringContainsString('ExamAccommodationApprovalGuard', $schemas['ExamAccommodation']['properties']['approvedBy']['x-notes']);
 
 		foreach (['GroupPlan', 'GroupPlanSubgroup', 'SupportRequest', 'ExamAccommodation'] as $name) {

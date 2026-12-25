@@ -145,31 +145,46 @@ class BackfillAttendanceSummaries implements IRepairStep {
 			);
 
 			foreach ($rows as $row) {
-				$record = $row;
-				if (is_array($row) === false) {
-					$record = (array)$row->jsonSerialize();
-				}
-				$learnerId = (string)($record['learnerId'] ?? '');
-				if ($learnerId === '') {
-					continue;
-				}
-
-				$learners[$learnerId] = ($learners[$learnerId] ?? ['sessionIds' => [], 'tenantId' => '', 'learnerRef' => null]);
-				$learners[$learnerId]['sessionIds'][(string)($record['sessionId'] ?? '')] = true;
-				if ((string)($record['tenant_id'] ?? '') !== '') {
-					$learners[$learnerId]['tenantId'] = (string)$record['tenant_id'];
-				}
-
-				if ((string)($record['learnerRef'] ?? '') !== '') {
-					$learners[$learnerId]['learnerRef'] = (string)$record['learnerRef'];
-				}
-			}//end foreach
+				$learners = $this->withRecord(learners: $learners, row: $row);
+			}
 
 			if (count($rows) < self::PAGE_SIZE) {
 				break;
 			}
-		}//end for
+		}
 
 		return $learners;
 	}//end learners()
+
+	/**
+	 * Fold one attendance record into the per-learner map.
+	 *
+	 * @param array<string, array{sessionIds: array<string, true>, tenantId: string, learnerRef: string|null}> $learners The map so far.
+	 * @param mixed                                                                                            $row      The record.
+	 *
+	 * @return array<string, array{sessionIds: array<string, true>, tenantId: string, learnerRef: string|null}> The map with the record.
+	 */
+	private function withRecord(array $learners, mixed $row): array {
+		$record = $row;
+		if (is_array($row) === false) {
+			$record = (array)$row->jsonSerialize();
+		}
+
+		$learnerId = (string)($record['learnerId'] ?? '');
+		if ($learnerId === '') {
+			return $learners;
+		}
+
+		$learners[$learnerId] = ($learners[$learnerId] ?? ['sessionIds' => [], 'tenantId' => '', 'learnerRef' => null]);
+		$learners[$learnerId]['sessionIds'][(string)($record['sessionId'] ?? '')] = true;
+		if ((string)($record['tenant_id'] ?? '') !== '') {
+			$learners[$learnerId]['tenantId'] = (string)$record['tenant_id'];
+		}
+
+		if ((string)($record['learnerRef'] ?? '') !== '') {
+			$learners[$learnerId]['learnerRef'] = (string)$record['learnerRef'];
+		}
+
+		return $learners;
+	}//end withRecord()
 }//end class

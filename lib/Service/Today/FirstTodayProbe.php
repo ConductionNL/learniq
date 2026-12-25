@@ -227,11 +227,39 @@ class FirstTodayProbe {
 	public function groups(TodayContext $context, bool $own): array {
 		$key = $context->uid() . '|' . (int)$own . '|' . $context->today();
 		if (isset($this->groupsRead[$key]) === false) {
-			$this->groupsRead[$key] = $this->reader->groupsToday(context: $context, own: $own);
+			$this->groupsRead[$key] = $this->reader->groupsToday(context: $context, own: $own, withCancelled: false);
 		}
 
 		return $this->groupsRead[$key];
 	}//end groups()
+
+	/**
+	 * What waits for the exam committee: published results per planned sitting, and the open agenda.
+	 *
+	 * @return array{sittings: list<array<string, mixed>>, agenda: list<array{key: string, count: int}>}
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+	 */
+	public function examCommittee(): array {
+		$results = $this->reader->rows(schema: 'grade-entry', filters: ['lifecycle' => 'published']);
+
+		return [
+			'sittings' => $this->exams->resultsPerSitting(
+				exam: [
+					'results' => $results,
+					'sittings' => $this->reader->rows(schema: 'exam-sitting', filters: ['lifecycle' => 'planned']),
+					'exams' => $this->reader->rows(schema: 'exam'),
+				]
+			),
+			'agenda' => $this->exams->agenda(
+				open: [
+					'objections' => $this->reader->rows(schema: 'exam-objection'),
+					'results' => $results,
+					'exemptions' => $this->reader->rows(schema: 'exemption-case'),
+				]
+			),
+		];
+	}//end examCommittee()
 
 	/**
 	 * The caller's lessons of today, each with its number of saved marks.

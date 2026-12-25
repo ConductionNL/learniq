@@ -33,7 +33,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\Learniq\Exception\XapiRequestException;
 use OCA\Learniq\Kernel\Contracts\XapiStatementIngestInterface;
@@ -206,7 +205,7 @@ class XapiStatementIngest implements XapiStatementIngestInterface {
 
 		$row = array_intersect_key($statement, array_flip(self::STATEMENT_KEYS));
 		$row['id']                = $this->statementId(candidate: $statement['id'] ?? null);
-		$row['stored']            = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$row['stored']            = (new DateTimeImmutable())->format(DATE_ATOM);
 		$row['verified_actor_id'] = $actorId;
 		$row['tenant_id']         = $tenantId;
 		foreach (['lessonId', 'courseId'] as $key) {
