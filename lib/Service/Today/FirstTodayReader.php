@@ -96,6 +96,23 @@ class FirstTodayReader {
 	}//end contextFor()
 
 	/**
+	 * The cohort's sessions, with the cancelled ones when asked for.
+	 *
+	 * @param array<string, mixed> $scope The `cohort`, the `context` and `withCancelled`.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
+	 */
+	private function sessionsOf(array $scope): array {
+		if ($scope['withCancelled'] === true) {
+			return $this->lessonsWithCancelledOfCohort(cohort: $scope['cohort'], context: $scope['context']);
+		}
+
+		return $this->lessonsOfCohort(cohort: $scope['cohort'], context: $scope['context']);
+	}//end sessionsOf()
+
+	/**
 	 * Today's groups with their lessons, saved marks per lesson and absence reports.
 	 *
 	 * With `$own` only the groups the caller teaches; otherwise every group
@@ -116,11 +133,7 @@ class FirstTodayReader {
 		$today  = $context->today();
 		$groups = [];
 		foreach ($this->cohortsOf(context: $context, own: $own) as $cohort) {
-			if ($withCancelled === true) {
-				$sessions = $this->lessonsWithCancelledOfCohort(cohort: $cohort, context: $context);
-			} else {
-				$sessions = $this->lessonsOfCohort(cohort: $cohort, context: $context);
-			}
+			$sessions = $this->sessionsOf(scope: compact('cohort', 'context', 'withCancelled'));
 
 			$facts      = $this->sessionFacts(sessions: $sessions);
 			$reports    = $this->reportsOfCohort(cohort: $cohort, date: $today);

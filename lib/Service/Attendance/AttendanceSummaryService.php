@@ -256,10 +256,9 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 */
 	private function yearData(array $facts, ?array $row): array {
 		$kept = new AttendanceSummaryFacts();
-		$learnerId = $facts['learnerId'];
 		$identity = [
-			'learnerId' => $learnerId,
-			'learnerRef' => ($facts['learnerRef'] ?? $kept->text(value: ($row['learnerRef'] ?? null)) ?? $this->resolveRef(learnerId: $learnerId)),
+			'learnerId' => $facts['learnerId'],
+			'learnerRef' => ($facts['learnerRef'] ?? $kept->text(value: ($row['learnerRef'] ?? null)) ?? $this->resolveRef(learnerId: $facts['learnerId'])),
 			'schoolYear' => $facts['year'],
 		];
 		$audience = [
