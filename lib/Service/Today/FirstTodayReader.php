@@ -134,12 +134,12 @@ class FirstTodayReader {
 	}//end groupsToday()
 
 	/**
-	 * The reports that cover the date, for the pupils of a cohort.
+	 * The reports that cover the date, for the pupils of a cohort, keyed by pupil.
 	 *
 	 * @param array<string, mixed> $cohort The cohort.
 	 * @param string               $date   The date, Y-m-d.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return array<string, array<string, mixed>>
 	 */
 	private function reportsOfCohort(array $cohort, string $date): array {
 		$learnerIds = array_values(
