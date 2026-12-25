@@ -96,6 +96,23 @@ class FirstTodayReader {
 	}//end contextFor()
 
 	/**
+	 * The cohort's sessions, with the cancelled ones when asked for.
+	 *
+	 * @param array<string, mixed> $scope The `cohort`, the `context` and `withCancelled`.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
+	 */
+	private function sessionsOf(array $scope): array {
+		if ($scope['withCancelled'] === true) {
+			return $this->lessonsWithCancelledOfCohort(cohort: $scope['cohort'], context: $scope['context']);
+		}
+
+		return $this->lessonsOfCohort(cohort: $scope['cohort'], context: $scope['context']);
+	}//end sessionsOf()
+
+	/**
 	 * Today's groups with their lessons, saved marks per lesson and absence reports.
 	 *
 	 * With `$own` only the groups the caller teaches; otherwise every group
@@ -116,7 +133,8 @@ class FirstTodayReader {
 		$today  = $context->today();
 		$groups = [];
 		foreach ($this->cohortsOf(context: $context, own: $own) as $cohort) {
-			$sessions = $this->lessonsOfCohort(cohort: $cohort, context: $context, withCancelled: $withCancelled);
+			$sessions = $this->sessionsOf(scope: compact('cohort', 'context', 'withCancelled'));
+
 			$facts      = $this->sessionFacts(sessions: $sessions);
 			$reports    = $this->reportsOfCohort(cohort: $cohort, date: $today);
 			$groups[]   = [
@@ -175,20 +193,30 @@ class FirstTodayReader {
 	/**
 	 * A cohort's lessons today, with the cancelled ones on request.
 	 *
-	 * @param array<string, mixed> $cohort        The cohort.
-	 * @param TodayContext         $context       The caller and now.
-	 * @param bool                 $withCancelled Also the cancelled lessons.
+	 * @param array<string, mixed> $cohort  The cohort.
+	 * @param TodayContext         $context The caller and now.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function lessonsOfCohort(array $cohort, TodayContext $context, bool $withCancelled): array {
+	private function lessonsOfCohort(array $cohort, TodayContext $context): array {
 		$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
 
-		return match ($withCancelled) {
-			true => $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone()),
-			false => $this->reader->sessionsOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone()),
-		};
+		return $this->reader->sessionsOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone());
 	}//end lessonsOfCohort()
+
+	/**
+	 * A cohort's lessons today including the cancelled ones.
+	 *
+	 * @param array<string, mixed> $cohort  The cohort.
+	 * @param TodayContext         $context The caller and now.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function lessonsWithCancelledOfCohort(array $cohort, TodayContext $context): array {
+		$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
+
+		return $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone());
+	}//end lessonsWithCancelledOfCohort()
 
 	/**
 	 * Per lesson the number of saved marks, their tally and the marks themselves.
