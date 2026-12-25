@@ -353,7 +353,19 @@ class PlanninqTimetableImport implements PlanninqTimetableImportInterface {
 			return $explicit;
 		}
 
-		$hint = strtolower((string)($profile['targetSchema'] ?? '') . ' ' . (string)($profile['name'] ?? ''));
+		return $this->vendorSourceIn(
+			hint: strtolower((string)($profile['targetSchema'] ?? '') . ' ' . (string)($profile['name'] ?? ''))
+		);
+	}//end rosterSource()
+
+	/**
+	 * The rostering Source row id of the first vendor a hint names.
+	 *
+	 * @param string $hint Lowercased profile schema and name.
+	 *
+	 * @return string|null
+	 */
+	private function vendorSourceIn(string $hint): ?string {
 		foreach (self::VENDOR_SOURCES as $vendor => $systemId) {
 			if (str_contains($hint, $vendor) === true) {
 				return $systemId;
@@ -361,7 +373,7 @@ class PlanninqTimetableImport implements PlanninqTimetableImportInterface {
 		}
 
 		return null;
-	}//end rosterSource()
+	}//end vendorSourceIn()
 
 	/**
 	 * Turn integriq's delivery result into the job's transition and fields.
@@ -522,11 +534,23 @@ class PlanninqTimetableImport implements PlanninqTimetableImportInterface {
 
 		$map = [];
 		foreach ($value as $code => $id) {
-			if (is_scalar($id) === true && (string)$code !== '' && (string)$id !== '') {
+			if ($this->isMapEntry(code: $code, id: $id) === true) {
 				$map[(string)$code] = (string)$id;
 			}
 		}
 
 		return $map;
 	}//end stringMap()
+
+	/**
+	 * Whether a key and value form a non-empty string-to-string entry.
+	 *
+	 * @param int|string $code The key.
+	 * @param mixed      $id   The value.
+	 *
+	 * @return bool
+	 */
+	private function isMapEntry(int|string $code, mixed $id): bool {
+		return is_scalar($id) === true && (string)$code !== '' && (string)$id !== '';
+	}//end isMapEntry()
 }//end class
