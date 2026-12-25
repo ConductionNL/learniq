@@ -59,11 +59,7 @@ final class TodayState {
 	 */
 	public function stateOf(array $marks, ?array $report): string {
 		if ($report !== null) {
-			return match ($report['reasonKind'] ?? null) {
-				'illness' => self::REPORTED_ILL,
-				'medical-appointment' => self::APPOINTMENT,
-				default => self::REPORTED_ABSENT,
-			};
+			return $this->reportedState(report: $report);
 		}
 
 		$marks = array_values(array_filter($marks, static fn (array $mark): bool => is_string($mark['status'] ?? null) === true));
@@ -78,6 +74,21 @@ final class TodayState {
 			default => $this->presenceOf(marks: $marks),
 		};
 	}//end stateOf()
+
+	/**
+	 * The state an absence report covering today puts a pupil in.
+	 *
+	 * @param array<string, mixed> $report The covering report.
+	 *
+	 * @return string One of the constants.
+	 */
+	private function reportedState(array $report): string {
+		return match ($report['reasonKind'] ?? null) {
+			'illness' => self::REPORTED_ILL,
+			'medical-appointment' => self::APPOINTMENT,
+			default => self::REPORTED_ABSENT,
+		};
+	}//end reportedState()
 
 	/**
 	 * Until what time of day the covering absence report keeps the pupil away,
