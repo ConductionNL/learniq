@@ -111,7 +111,8 @@ class PracticalExamBoardResults implements PracticalExamBoardResultsInterface {
 	/**
 	 * One co-signed result row.
 	 *
-	 * @param array<string, mixed> $assessment The submitted assessment, with the exam sitting under `examSittingId` and both assessors' signatures under `signatures`.
+	 * @param array<string, mixed> $assessment The submitted assessment: the exam sitting under `examSittingId`,
+	 *                                         both assessors' signatures under `signatures`.
 	 *
 	 * @return array<string, mixed> The result row.
 	 */

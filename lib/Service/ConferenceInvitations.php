@@ -239,7 +239,8 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	 * @return array<string, mixed> The invitation object.
 	 */
 	private static function objectFor(array $round, array $child): array {
-		$object = array_merge(($child['row'] ?? []), (new ConferenceInvitationFields())->forRound(round: $round, learnerRef: $child['learnerRef']), ['status' => $child['status']]);
+		$fields = (new ConferenceInvitationFields())->forRound(round: $round, learnerRef: $child['learnerRef']);
+		$object = array_merge(($child['row'] ?? []), $fields, ['status' => $child['status']]);
 		$object = self::withBookingFollowingRound(object: $object, round: $round);
 
 		$uuid = self::uuidOf(row: $child['row']);

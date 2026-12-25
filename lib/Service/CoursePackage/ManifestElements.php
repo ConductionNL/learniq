@@ -75,7 +75,11 @@ class ManifestElements {
 	 * @return string|null
 	 */
 	private function descendantName(string $name, bool $deep): ?string {
-		return ($deep === true ? $name : null);
+		if ($deep === true) {
+			return $name;
+		}
+
+		return null;
 	}//end descendantName()
 
 	/**

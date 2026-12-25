@@ -268,7 +268,9 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 			'tenant_id' => ($kept->text(value: ($row['tenant_id'] ?? null)) ?? $facts['tenantId']),
 		];
 
-		return array_merge($identity, ($facts['counts'][$facts['year']] ?? $this->calculator->emptyCounts()), $audience, ($facts['windowFields'][$facts['year']] ?? []));
+		$counts = ($facts['counts'][$facts['year']] ?? $this->calculator->emptyCounts());
+
+		return array_merge($identity, $counts, $audience, ($facts['windowFields'][$facts['year']] ?? []));
 	}//end yearData()
 
 	/**

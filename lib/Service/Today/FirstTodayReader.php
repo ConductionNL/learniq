@@ -116,7 +116,12 @@ class FirstTodayReader {
 		$today  = $context->today();
 		$groups = [];
 		foreach ($this->cohortsOf(context: $context, own: $own) as $cohort) {
-			$sessions = ($withCancelled === true ? $this->lessonsWithCancelledOfCohort(cohort: $cohort, context: $context) : $this->lessonsOfCohort(cohort: $cohort, context: $context));
+			if ($withCancelled === true) {
+				$sessions = $this->lessonsWithCancelledOfCohort(cohort: $cohort, context: $context);
+			} else {
+				$sessions = $this->lessonsOfCohort(cohort: $cohort, context: $context);
+			}
+
 			$facts      = $this->sessionFacts(sessions: $sessions);
 			$reports    = $this->reportsOfCohort(cohort: $cohort, date: $today);
 			$groups[]   = [
