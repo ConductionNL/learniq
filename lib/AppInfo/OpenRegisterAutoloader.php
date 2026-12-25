@@ -125,33 +125,10 @@ final class OpenRegisterAutoloader {
 	 */
 	public static function register(?string $appId=null, ?\OCP\App\IAppManager $appManager=null): void {
 		try {
-			$appId      ??= 'openregister';
-			$appManager ??= \OCP\Server::get(\OCP\App\IAppManager::class);
-
-			// Checked before the short-circuit: under a long-lived worker this
-			// static outlives the request, and an OpenRegister disabled since
-			// must not stay wired.
-			if ($appManager->isEnabledForAnyone($appId) === false) {
-				self::unregister();
-				return;
-			}
-
-			if (self::$loader !== null) {
-				return;
-			}
-
-			$path = rtrim($appManager->getAppPath($appId), '/');
-			if (is_dir($path.'/lib') === false) {
-				return;
-			}
-
-			self::$loader = static function (string $class) use ($path): void {
-				$file = self::classFile(appPath: $path, class: $class);
-				if ($file !== null && is_file($file) === true) {
-					require_once $file;
-				}
-			};
-			spl_autoload_register(self::$loader);
+			self::wire(
+				appId: ($appId ?? 'openregister'),
+				appManager: ($appManager ?? \OCP\Server::get(\OCP\App\IAppManager::class))
+			);
 		} catch (\Throwable) {
 			// OpenRegister absent, disabled, or the server container is not up
 			// (unit tests). Never rethrow: an exception escaping here would
@@ -160,6 +137,56 @@ final class OpenRegisterAutoloader {
 		}//end try
 
 	}//end register()
+
+	/**
+	 * Put the app's `lib/` on the SPL chain, or take it off when the app is disabled.
+	 *
+	 * @param string               $appId      The app id.
+	 * @param \OCP\App\IAppManager $appManager The app manager.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function wire(string $appId, \OCP\App\IAppManager $appManager): void {
+		// Checked before the short-circuit: under a long-lived worker this
+		// static outlives the request, and an OpenRegister disabled since
+		// must not stay wired.
+		if ($appManager->isEnabledForAnyone($appId) === false) {
+			self::unregister();
+			return;
+		}
+
+		if (self::$loader !== null) {
+			return;
+		}
+
+		$path = rtrim($appManager->getAppPath($appId), '/');
+		if (is_dir($path.'/lib') === false) {
+			return;
+		}
+
+		self::$loader = self::loaderFor(appPath: $path);
+		spl_autoload_register(self::$loader);
+	}//end wire()
+
+	/**
+	 * The autoload callback that requires a class file found under the app's `lib/`.
+	 *
+	 * @param string $appPath The app's directory.
+	 *
+	 * @return \Closure(string): void
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private static function loaderFor(string $appPath): \Closure {
+		return static function (string $class) use ($appPath): void {
+			$file = self::classFile(appPath: $appPath, class: $class);
+			if ($file !== null && is_file($file) === true) {
+				require_once $file;
+			}
+		};
+	}//end loaderFor()
 
 	/**
 	 * Take the loader off the SPL chain (tests, and OpenRegister disabled).
