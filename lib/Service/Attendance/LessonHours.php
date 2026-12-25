@@ -154,7 +154,7 @@ final class LessonHours {
 	 * @return int|null
 	 */
 	private function hour(mixed $value): ?int {
-		if (is_int($value) === false && (is_string($value) === false || ctype_digit($value) === false)) {
+		if ($this->isWholeNumber(value: $value) === false) {
 			return null;
 		}
 
@@ -165,6 +165,17 @@ final class LessonHours {
 
 		return $hour;
 	}//end hour()
+
+	/**
+	 * Whether a stored value is an int or a string of digits.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return bool
+	 */
+	private function isWholeNumber(mixed $value): bool {
+		return is_int($value) === true || (is_string($value) === true && ctype_digit($value) === true);
+	}//end isWholeNumber()
 
 	/**
 	 * A session's id.
