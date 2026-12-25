@@ -116,7 +116,7 @@ class FirstTodayReader {
 		$today  = $context->today();
 		$groups = [];
 		foreach ($this->cohortsOf(context: $context, own: $own) as $cohort) {
-			$sessions = $this->lessonsOfCohort(cohort: $cohort, context: $context, withCancelled: $withCancelled);
+			$sessions = $this->lessonsOfCohort(cohort: $cohort, read: ['context' => $context, 'withCancelled' => $withCancelled]);
 			$facts      = $this->sessionFacts(sessions: $sessions);
 			$reports    = $this->reportsOfCohort(cohort: $cohort, date: $today);
 			$groups[]   = [
@@ -175,18 +175,17 @@ class FirstTodayReader {
 	/**
 	 * A cohort's lessons today, with the cancelled ones on request.
 	 *
-	 * @param array<string, mixed> $cohort        The cohort.
-	 * @param TodayContext         $context       The caller and now.
-	 * @param bool                 $withCancelled Also the cancelled lessons.
+	 * @param array<string, mixed> $cohort The cohort.
+	 * @param array{context: TodayContext, withCancelled: bool} $read The caller and now, and whether to include the cancelled lessons.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function lessonsOfCohort(array $cohort, TodayContext $context, bool $withCancelled): array {
+	private function lessonsOfCohort(array $cohort, array $read): array {
 		$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
 
-		return match ($withCancelled) {
-			true => $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone()),
-			false => $this->reader->sessionsOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone()),
+		return match ($read['withCancelled']) {
+			true => $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $read['context']->today(), zone: $read['context']->zone()),
+			false => $this->reader->sessionsOn(cohortId: $cohortId, date: $read['context']->today(), zone: $read['context']->zone()),
 		};
 	}//end lessonsOfCohort()
 

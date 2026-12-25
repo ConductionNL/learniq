@@ -368,28 +368,29 @@ class RolloverService implements RolloverServiceInterface {
 	 * @return int The count.
 	 */
 	private function carryableFor(string $learnerId, bool $carryNonMandatory): int {
-		$enrolments = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register'  => self::LEARNIQ_REGISTER,
-					'schema'    => 'enrolment',
-					'learnerId' => $learnerId,
-				],
-			]
-		);
-
 		$count = 0;
-		foreach ($enrolments as $row) {
-			$enrolment = $this->toArray(row: $row);
-			if (in_array(($enrolment['lifecycle'] ?? ''), self::TERMINAL_ENROLMENT_STATES, true) === true) {
-				continue;
-			}
-
-			if ((bool)($enrolment['mandatory'] ?? false) === true || $carryNonMandatory === true) {
+		foreach ($this->enrolmentsOf(learnerId: $learnerId) as $enrolment) {
+			$isOpen = in_array(($enrolment['lifecycle'] ?? ''), self::TERMINAL_ENROLMENT_STATES, true) === false;
+			if ($isOpen === true && ((bool)($enrolment['mandatory'] ?? false) === true || $carryNonMandatory === true)) {
 				$count++;
 			}
 		}
 
 		return $count;
 	}//end carryableFor()
+
+	/**
+	 * Every enrolment of a learner, as arrays.
+	 *
+	 * @param string $learnerId The learner id.
+	 *
+	 * @return list<array<string,mixed>> The enrolments.
+	 *
+	 * @spec openspec/changes/archive/2026-06-15-school-year-rollover/tasks.md
+	 */
+	public function enrolmentsOf(string $learnerId): array {
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => 'enrolment', 'learnerId' => $learnerId];
+
+		return array_values(array_map(fn (mixed $row): array => $this->toArray(row: $row), (array)$this->objectService->findAll(['filters' => $filters])));
+	}//end enrolmentsOf()
 }//end class

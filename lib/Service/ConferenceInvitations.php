@@ -222,7 +222,7 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 			return null;
 		}
 
-		$object = self::objectFor(round: $round, learnerRef: $learnerRef, status: $status, row: $row);
+		$object = self::objectFor(round: $round, child: ['learnerRef' => $learnerRef, 'status' => $status, 'row' => $row]);
 		if ($row !== null && $object === $row) {
 			return null;
 		}
@@ -233,18 +233,16 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	/**
 	 * The invitation as it would be written: the row, the round's fields, the status and the task notice.
 	 *
-	 * @param array<string, mixed>      $round      The round.
-	 * @param string                    $learnerRef The child.
-	 * @param string                    $status     The status for the round.
-	 * @param array<string, mixed>|null $row        The child's current row, or null.
+	 * @param array<string, mixed> $round The round.
+	 * @param array{learnerRef: string, status: string, row: array<string, mixed>|null} $child The child, the status for the round and the child's current row.
 	 *
 	 * @return array<string, mixed> The invitation object.
 	 */
-	private static function objectFor(array $round, string $learnerRef, string $status, ?array $row): array {
-		$object = array_merge(($row ?? []), (new ConferenceInvitationFields())->forRound(round: $round, learnerRef: $learnerRef), ['status' => $status]);
+	private static function objectFor(array $round, array $child): array {
+		$object = array_merge(($child['row'] ?? []), (new ConferenceInvitationFields())->forRound(round: $round, learnerRef: $child['learnerRef']), ['status' => $child['status']]);
 		$object = self::withBookingFollowingRound(object: $object, round: $round);
 
-		$uuid = self::uuidOf(row: $row);
+		$uuid = self::uuidOf(row: $child['row']);
 		if ($uuid !== null) {
 			$object = self::withNoticeAction(object: $object, uuid: $uuid);
 		}
