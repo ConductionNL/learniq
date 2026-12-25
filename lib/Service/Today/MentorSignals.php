@@ -247,7 +247,11 @@ final class MentorSignals {
 	 * @return array<string, mixed>|null
 	 */
 	private function care(string $learnerId, array $sources, string $uid, string $today): ?array {
-		$newest = $this->newestNote(learnerId: $learnerId, sources: $sources, uid: $uid, today: $today);
+		$since  = (new DateTimeImmutable($today))->sub(new DateInterval('P'.self::NOTE_DAYS.'D'))->format('Y-m-d');
+		$newest = self::newestNote(
+			notes: $this->sourceRows(sources: $sources, key: 'notes'),
+			window: ['learnerId' => $learnerId, 'uid' => $uid, 'since' => $since, 'today' => $today]
+		);
 		if ($newest !== null) {
 			return ['kind' => 'care', 'authorId' => $newest['authorId']];
 		}
@@ -258,19 +262,16 @@ final class MentorSignals {
 	/**
 	 * The newest dossier note about the pupil that is new to the mentor.
 	 *
-	 * @param string                                    $learnerId The pupil.
-	 * @param array<string, list<array<string, mixed>>> $sources   The rows read.
-	 * @param string                                    $uid       The mentor.
-	 * @param string                                    $today     `Y-m-d`.
+	 * @param list<array<string, mixed>>                                         $notes  The dossier notes read.
+	 * @param array{learnerId: string, uid: string, since: string, today: string} $window The pupil, the mentor and the days that are new, `Y-m-d`.
 	 *
 	 * @return array{date: string, authorId: string}|null The date and author, or null when none.
 	 */
-	private function newestNote(string $learnerId, array $sources, string $uid, string $today): ?array {
-		$since  = (new DateTimeImmutable($today))->sub(new DateInterval('P'.self::NOTE_DAYS.'D'))->format('Y-m-d');
+	private static function newestNote(array $notes, array $window): ?array {
 		$newest = null;
-		foreach ($this->sourceRows(sources: $sources, key: 'notes') as $note) {
+		foreach ($notes as $note) {
 			$date = substr((string)($note['date'] ?? ''), 0, 10);
-			if (($note['learnerId'] ?? null) !== $learnerId || self::newBySomebodyElse(note: $note, uid: $uid, since: $since, today: $today) === false) {
+			if (self::isNewNoteAbout(note: $note, window: $window) === false) {
 				continue;
 			}
 
@@ -281,6 +282,19 @@ final class MentorSignals {
 
 		return $newest;
 	}//end newestNote()
+
+	/**
+	 * Whether a dossier note is about the pupil and new to the mentor.
+	 *
+	 * @param array<string, mixed>                                                $note   The note.
+	 * @param array{learnerId: string, uid: string, since: string, today: string} $window The pupil, the mentor and the days that are new, `Y-m-d`.
+	 *
+	 * @return bool
+	 */
+	private static function isNewNoteAbout(array $note, array $window): bool {
+		return ($note['learnerId'] ?? null) === $window['learnerId']
+			&& self::newBySomebodyElse(note: $note, uid: $window['uid'], since: $window['since'], today: $window['today']) === true;
+	}//end isNewNoteAbout()
 
 	/**
 	 * Whether a dossier note is new to the mentor: written by somebody else from a day on to today.
