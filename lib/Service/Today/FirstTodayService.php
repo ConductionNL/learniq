@@ -91,6 +91,7 @@ class FirstTodayService {
 	 *
 	 * @return LoggerInterface
 	 */
+	#[\Override]
 	protected function logger(): LoggerInterface {
 		return $this->logger;
 	}//end logger()

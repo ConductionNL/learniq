@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Learniq\Listener\Registrar\RegistersEventListeners
  * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\CaseListenerRegistrar
  */
 class ListenerRegistrarGoldenTest extends TestCase {
 
