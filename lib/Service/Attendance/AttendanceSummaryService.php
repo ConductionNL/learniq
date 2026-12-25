@@ -235,7 +235,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 */
 	private function writeYear(mixed $year, array $facts): bool {
 		$row = ($facts['existing'][$year] ?? null);
-		$data = $this->yearData(year: $year, facts: $facts, row: $row);
+		$data = $this->yearData(year: $year, facts: $facts);
 
 		if ($this->needsSave(row: $row, data: $data) === false) {
 			return false;
@@ -249,18 +249,17 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	/**
 	 * One school year's row as it is now: the counts, the shared learner fields and the window.
 	 *
-	 * @param mixed                     $year  The school year.
-	 * @param array<string, mixed>      $facts The loaded state and the learner's shared fields.
-	 * @param array<string, mixed>|null $row   The stored row, null for a new one.
+	 * @param mixed                $year  The school year.
+	 * @param array<string, mixed> $facts The loaded state and the learner's shared fields.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function yearData(mixed $year, array $facts, ?array $row): array {
+	private function yearData(mixed $year, array $facts): array {
 		$kept = new AttendanceSummaryFacts();
-		$learnerId = $facts['learnerId'];
+		$row = ($facts['existing'][$year] ?? null);
 		$identity = [
-			'learnerId' => $learnerId,
-			'learnerRef' => ($facts['learnerRef'] ?? $kept->text(value: ($row['learnerRef'] ?? null)) ?? $this->resolveRef(learnerId: $learnerId)),
+			'learnerId' => $facts['learnerId'],
+			'learnerRef' => ($facts['learnerRef'] ?? $kept->text(value: ($row['learnerRef'] ?? null)) ?? $this->resolveRef(learnerId: $facts['learnerId'])),
 			'schoolYear' => $year,
 		];
 		$audience = [

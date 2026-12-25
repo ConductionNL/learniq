@@ -113,8 +113,7 @@ class PeerReviewWorkProjection implements PeerReviewWorkProjectionInterface {
 			return ['verdict' => self::NOT_FOUND];
 		}
 
-		$assignment = $this->load(id: (string)($review['assignmentId'] ?? ''), schema: self::ASSIGNMENT_SCHEMA);
-		$anonymity  = $this->anonymity(assignment: $assignment);
+		$anonymity = $this->anonymity(assignment: $this->load(id: (string)($review['assignmentId'] ?? ''), schema: self::ASSIGNMENT_SCHEMA));
 
 		return [
 			'verdict' => self::ALLOWED,

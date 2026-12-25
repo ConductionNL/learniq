@@ -107,7 +107,7 @@ class RollCallService implements RollCallServiceInterface {
 
 		return array_merge(
 			$register,
-			$this->chosenRegister(cohort: $cohort, sessions: $sessions, session: $session),
+			$this->chosenRegister(cohort: $cohort, lessons: ['sessions' => $sessions, 'chosen' => $session]),
 			[
 				'editable' => ($locked === ''),
 				'locked' => $locked,
@@ -119,18 +119,17 @@ class RollCallService implements RollCallServiceInterface {
 	/**
 	 * The register fields that describe the chosen group and lesson.
 	 *
-	 * @param array<string, mixed>             $cohort   The chosen group.
-	 * @param array<int, array<string, mixed>> $sessions The day's lessons.
-	 * @param array<string, mixed>|null        $session  The chosen lesson.
+	 * @param array<string, mixed> $cohort  The chosen group.
+	 * @param array{sessions: array<int, array<string, mixed>>, chosen: array<string, mixed>|null} $lessons The day's lessons and the chosen lesson.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function chosenRegister(array $cohort, array $sessions, ?array $session): array {
+	private function chosenRegister(array $cohort, array $lessons): array {
 		return [
 			'cohortId' => $this->idOf(row: $cohort),
 			'cohortName' => (string)($cohort['name'] ?? ''),
-			'sessions' => array_map(fn (array $lesson): array => $this->lessonOption(lesson: $lesson), $sessions),
-			'sessionId' => $this->idOrNull(row: $session),
+			'sessions' => array_map(fn (array $lesson): array => $this->lessonOption(lesson: $lesson), $lessons['sessions']),
+			'sessionId' => $this->idOrNull(row: $lessons['chosen']),
 		];
 	}//end chosenRegister()
 

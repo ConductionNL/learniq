@@ -169,7 +169,7 @@ class KeuzedeelRules {
 		$today = $now->setTimezone(new DateTimeZone(self::ZONE))->format('Y-m-d');
 		$first = null;
 		foreach ($offers as $offer) {
-			$candidate = $this->openChoice(offer: $offer, chosen: $chosen, today: $today);
+			$candidate = $this->openChoice(offer: $offer, state: ['chosen' => $chosen, 'today' => $today]);
 			$first = self::earlier(first: $first, candidate: $candidate);
 		}
 
@@ -179,20 +179,19 @@ class KeuzedeelRules {
 	/**
 	 * An offer's open period and closing day, or null when it is not open or already chosen.
 	 *
-	 * @param array<string, mixed>                $offer  The offer.
-	 * @param array<string, array<string, mixed>> $chosen Her choices by period.
-	 * @param string                              $today  Today as Y-m-d in the school's zone.
+	 * @param array<string, mixed> $offer The offer.
+	 * @param array{chosen: array<string, array<string, mixed>>, today: string} $state Her choices by period and today as Y-m-d in the school's zone.
 	 *
 	 * @return array{period: string, until: DateTimeImmutable}|null
 	 */
-	private function openChoice(array $offer, array $chosen, string $today): array|null {
+	private function openChoice(array $offer, array $state): array|null {
 		$closes = $this->day(value: $offer['choiceClosesOn'] ?? null);
 		$period = (string) ($offer['period'] ?? '');
 		if ($closes === null || ($offer['lifecycle'] ?? 'offered') !== 'offered') {
 			return null;
 		}
 
-		if ($today > $closes->format('Y-m-d') || isset($chosen[$period]) === true) {
+		if ($state['today'] > $closes->format('Y-m-d') || isset($state['chosen'][$period]) === true) {
 			return null;
 		}
 

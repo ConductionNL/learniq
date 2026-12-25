@@ -121,7 +121,7 @@ class RollCallLessons {
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-day-without-a-lesson-gets-one-when-the-register-is-saved
 	 */
 	public function create(array $cohort, string $date, DateTimeZone $zone): array {
-		$session = $this->sessionFor(cohort: $cohort, date: $date, zone: $zone);
+		$session = $this->sessionFor(cohort: $cohort, when: ['date' => $date, 'zone' => $zone]);
 
 		$created = $this->objectService->saveObject(
 			object: $session,
@@ -143,29 +143,51 @@ class RollCallLessons {
 	 * The lesson object to save for a group on a day.
 	 *
 	 * @param array<string, mixed> $cohort The group.
-	 * @param string               $date   The day.
-	 * @param DateTimeZone         $zone   The caller's time zone.
+	 * @param array{date: string, zone: DateTimeZone} $when The day and the caller's time zone.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function sessionFor(array $cohort, string $date, DateTimeZone $zone): array {
+	private function sessionFor(array $cohort, array $when): array {
 		$cohortId = $this->idOf(row: $cohort);
-		$day = new DateTimeImmutable($date . 'T12:00:00', $zone);
-		[$start, $end] = $this->timesFor(cohortId: $cohortId, day: $day, zone: $zone);
+		$day = new DateTimeImmutable($when['date'] . 'T12:00:00', $when['zone']);
+		[$start, $end] = $this->timesFor(cohortId: $cohortId, day: $day, zone: $when['zone']);
 
-		$session = [
+		return $this->withCourse(cohort: $cohort, session: [
 			'cohortId' => $cohortId,
 			'title' => (string)($cohort['name'] ?? '') . ', ' . $this->dayName(day: $day),
-			'startsAt' => (new DateTimeImmutable($date . 'T' . $start . ':00', $zone))->format(DATE_ATOM),
-			'endsAt' => (new DateTimeImmutable($date . 'T' . $end . ':00', $zone))->format(DATE_ATOM),
+			'startsAt' => $this->isoAt(when: $when, time: $start),
+			'endsAt' => $this->isoAt(when: $when, time: $end),
 			'tenant_id' => (string)($cohort['tenant_id'] ?? ''),
-		];
+		]);
+	}//end sessionFor()
+
+	/**
+	 * A time (`H:i`) on the day, in the caller's zone, as an ISO 8601 string.
+	 *
+	 * @param array{date: string, zone: DateTimeZone} $when The day and the caller's time zone.
+	 * @param string                                  $time The time, `H:i`.
+	 *
+	 * @return string
+	 */
+	private function isoAt(array $when, string $time): string {
+		return (new DateTimeImmutable($when['date'] . 'T' . $time . ':00', $when['zone']))->format(DATE_ATOM);
+	}//end isoAt()
+
+	/**
+	 * The lesson with the group's course, when the group has one.
+	 *
+	 * @param array<string, mixed> $cohort  The group.
+	 * @param array<string, mixed> $session The lesson without a course.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withCourse(array $cohort, array $session): array {
 		if (is_string($cohort['courseId'] ?? null) === true && $cohort['courseId'] !== '') {
 			$session['courseId'] = $cohort['courseId'];
 		}
 
 		return $session;
-	}//end sessionFor()
+	}//end withCourse()
 
 	/**
 	 * The day in the user's language, for instance "donderdag 17 september 2026".
