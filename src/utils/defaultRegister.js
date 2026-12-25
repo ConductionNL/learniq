@@ -1,4 +1,4 @@
-/**
+/*!
  * The admin settings "Default register" picker's round trip.
  *
  * The picker stores one string under the `register` app config key (the only

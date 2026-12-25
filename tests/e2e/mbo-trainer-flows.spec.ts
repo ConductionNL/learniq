@@ -120,7 +120,9 @@ const KEEP = /Bewaren voor later|Opslaan en later verdergaan/
 function codeField(form: Locator, key: string): Locator {
 	const words = key.replace(/([a-z])([A-Z])/g, '$1 $2').split(' ')
 	// An optional field reads "(niet verplicht)" after its name.
-	return form.getByRole('textbox', { name: new RegExp(`^${words.join('\\s*')}(\\s*\\(niet verplicht\\))?$`, 'i') })
+	return form.getByRole('textbox', {
+		name: new RegExp(`^${words.join('\\s*')}(\\s*\\(niet verplicht\\))?$`, 'i'),
+	})
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -164,7 +166,12 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		const main = trainer.page.locator('main').first()
 		await main
 			.getByRole('link', { name: 'Beoordeling invullen', exact: true })
-			.or(main.getByRole('button', { name: 'Beoordeling invullen', exact: true }))
+			.or(
+				main.getByRole('button', {
+					name: 'Beoordeling invullen',
+					exact: true,
+				}),
+			)
 			.first()
 			.click()
 		const form = trainer.page.getByRole('form', { name: FORM })
@@ -181,7 +188,11 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 			(await nextcloudAccountExists(admin, TRAINER.user)) === true,
 			'the instance already has an account with this run id',
 		)
-		await createNextcloudAccount(admin, TRAINER, `${TRAINER.given} ${TRAINER.family}`)
+		await createNextcloudAccount(
+			admin,
+			TRAINER,
+			`${TRAINER.given} ${TRAINER.family}`,
+		)
 		createdAccount = true
 
 		// A student the school already has, so the placement is about somebody real.
@@ -192,45 +203,61 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		test.skip(homework === undefined, 'this instance has no students to borrow')
 		const learnerRef = homework!.learnerRefs[0]
 		const profile = await borrowLearnerProfile(admin, learnerRef)
-		test.skip(profile === undefined, 'the borrowed student has no learner profile')
-		studentName = `${profile!.givenName ?? ''} ${profile!.familyName ?? ''}`.trim()
+		test.skip(
+			profile === undefined,
+			'the borrowed student has no learner profile',
+		)
+		studentName =
+			`${profile!.givenName ?? ''} ${profile!.familyName ?? ''}`.trim()
 
-		const person = await createRow(admin, created, 'learniq', 'praktijkopleider', {
-			givenName: TRAINER.given,
-			familyName: TRAINER.family,
-			email: `${TRAINER.user}@example.org`,
-			trainingCompanyName: TRAINER.company,
-			trainingCompanyKvkNumber: TRAINER.kvk,
-			active: true,
-			tenant_id: TENANT,
-		})
+		const person = await createRow(
+			admin,
+			created,
+			'learniq',
+			'praktijkopleider',
+			{
+				givenName: TRAINER.given,
+				familyName: TRAINER.family,
+				email: `${TRAINER.user}@example.org`,
+				trainingCompanyName: TRAINER.company,
+				trainingCompanyKvkNumber: TRAINER.kvk,
+				active: true,
+				tenant_id: TENANT,
+			},
+		)
 		trainerRef = String(person.id)
 
-		const placement = await createRow(admin, created, 'learniq', 'bpv-placement', {
-			learnerId: String(profile!.ncUserId ?? ''),
-			learnerRef,
-			curriculumPlanId: CODES.curriculumPlanId,
-			practicalTrainerId: trainerRef,
-			schoolCoachId: 'admin',
-			trainingCompanyName: TRAINER.company,
-			trainingCompanyKvkNumber: TRAINER.kvk,
-			periodFrom: '2026-09-01',
-			periodTo: '2027-01-31',
-			agreedHours: 640,
-			// A placement is confirmed only for a verified training company
-			// (BpvConfirmationGuard); the seeded placements carry the same.
-			trainingCompanyVerification: {
-				provider: 'sbb',
-				status: 'verified',
-				verifiedAt: '2026-08-15T10:00:00+02:00',
-				expiresAt: '2029-08-15T23:59:00+02:00',
+		const placement = await createRow(
+			admin,
+			created,
+			'learniq',
+			'bpv-placement',
+			{
+				learnerId: String(profile!.ncUserId ?? ''),
+				learnerRef,
+				curriculumPlanId: CODES.curriculumPlanId,
+				practicalTrainerId: trainerRef,
+				schoolCoachId: 'admin',
+				trainingCompanyName: TRAINER.company,
+				trainingCompanyKvkNumber: TRAINER.kvk,
+				periodFrom: '2026-09-01',
+				periodTo: '2027-01-31',
+				agreedHours: 640,
+				// A placement is confirmed only for a verified training company
+				// (BpvConfirmationGuard); the seeded placements carry the same.
+				trainingCompanyVerification: {
+					provider: 'sbb',
+					status: 'verified',
+					verifiedAt: '2026-08-15T10:00:00+02:00',
+					expiresAt: '2029-08-15T23:59:00+02:00',
+				},
+				// Created as proposed and moved through checkLeerbedrijf, confirm
+				// and activate by createRow (OpenRegister refuses a non-initial
+				// state on create).
+				lifecycle: 'active',
+				tenant_id: TENANT,
 			},
-			// Created as proposed and moved through checkLeerbedrijf, confirm
-			// and activate by createRow (OpenRegister refuses a non-initial
-			// state on create).
-			lifecycle: 'active',
-			tenant_id: TENANT,
-		})
+		)
 		placementId = String(placement.id)
 
 		// What `occ learniq:portal:invite-trainer` writes (learniq#1680).
@@ -250,7 +277,9 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		)
 		expect(manifest.status(), await manifest.text()).toBe(200)
 		const action = ((await manifest.json()).contributions ?? [])
-			.flatMap((contribution: Record<string, any>) => contribution.actions ?? [])
+			.flatMap(
+				(contribution: Record<string, any>) => contribution.actions ?? [],
+			)
 			.find((a: Record<string, any>) => a.id === 'createWerkprocesAssessment')
 		draftKept = action?.draft !== undefined && action?.draft !== null
 	})
@@ -258,7 +287,11 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 	test.afterAll(async () => {
 		if (admin !== undefined) {
 			for (const row of await assessments().catch(() => [])) {
-				created.push({ register: 'learniq', schema: 'werkproces-assessment', id: String(row.id) })
+				created.push({
+					register: 'learniq',
+					schema: 'werkproces-assessment',
+					id: String(row.id),
+				})
 			}
 			await removeRows(admin, created, 'mbo-trainer-flow')
 		}
@@ -271,29 +304,46 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-sees-her-two-students
 	test('a. she opens her student from "Mijn studenten"', async () => {
 		const students = await portalRows(trainer, 'learner-profile', 'poLearners')
-		expect(students.map((row) => `${row.givenName ?? ''} ${row.familyName ?? ''}`.trim())).toContain(studentName)
+		expect(
+			students.map((row) =>
+				`${row.givenName ?? ''} ${row.familyName ?? ''}`.trim(),
+			),
+		).toContain(studentName)
 
 		await openHome(trainer.page, PORTAL)
 		const main = trainer.page.locator('main').first()
-		await expect(main.getByText('Mijn studenten').first()).toBeVisible({ timeout: 20_000 })
+		await expect(main.getByText('Mijn studenten').first()).toBeVisible({
+			timeout: 20_000,
+		})
 		await shot(trainer.page, SHOTS, 'a1-overview')
 		await main.getByText(studentName).first().click()
-		await expect(trainer.page.getByText(studentName).first()).toBeVisible({ timeout: 20_000 })
+		await expect(trainer.page.getByText(studentName).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		await shot(trainer.page, SHOTS, 'a2-student')
 	})
 
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-saving-halfway
 	test('b. she saves the assessment halfway and leaves', async () => {
-		test.skip(!draftKept, "this instance's portaliq drops the action's draft key (portaliq #1152 not landed)")
+		test.skip(
+			!draftKept,
+			"this instance's portaliq drops the action's draft key (portaliq #1152 not landed)",
+		)
 		const form = await openForm()
 
 		// Step 1: which work process.
-		await form.getByRole('combobox', { name: 'De stage', exact: true }).selectOption({ label: TRAINER.company })
+		await form
+			.getByRole('combobox', { name: 'De stage', exact: true })
+			.selectOption({ label: TRAINER.company })
 		for (const [key, value] of Object.entries(CODES)) {
 			await codeField(form, key).fill(value)
 		}
-		await form.getByRole('textbox', { name: 'Code van het werkproces', exact: true }).fill(WERKPROCES)
-		await form.getByRole('textbox', { name: 'Werkproces', exact: true }).fill(WERKPROCES_LABEL)
+		await form
+			.getByRole('textbox', { name: 'Code van het werkproces', exact: true })
+			.fill(WERKPROCES)
+		await form
+			.getByRole('textbox', { name: 'Werkproces', exact: true })
+			.fill(WERKPROCES_LABEL)
 		await form.getByRole('button', { name: NEXT }).click()
 
 		// Step 2: her judgement, then she stops.
@@ -301,11 +351,16 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 			.getByRole('group', { name: 'Uw oordeel', exact: true })
 			.getByRole('radio', { name: 'Competent', exact: true })
 			.check()
-		await form.getByRole('textbox', { name: /^Waarom(\s*\(niet verplicht\))?$/ }).fill(NOTES)
+		await form
+			.getByRole('textbox', { name: /^Waarom(\s*\(niet verplicht\))?$/ })
+			.fill(NOTES)
 		await shot(trainer.page, SHOTS, 'b1-halfway')
 		await form.getByRole('button', { name: KEEP }).click()
 		// The site asks whether to save and stop; she saves.
-		await trainer.page.getByRole('dialog').getByRole('button', { name: 'Opslaan en stoppen', exact: true }).click()
+		await trainer.page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Opslaan en stoppen', exact: true })
+			.click()
 		await expect(trainer.page.getByRole('dialog')).toHaveCount(0)
 
 		// Learniq writes no draft assessment from the portal.
@@ -316,11 +371,17 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-saving-halfway
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-finds-what-she-sent
 	test('c. she finishes it later, and it is on her page as sent', async () => {
-		test.skip(!draftKept, "this instance's portaliq drops the action's draft key (portaliq #1152 not landed)")
+		test.skip(
+			!draftKept,
+			"this instance's portaliq drops the action's draft key (portaliq #1152 not landed)",
+		)
 		const form = await openForm()
 
 		// The site offers her saved answers; she continues with them.
-		await trainer.page.getByRole('dialog').getByRole('button', { name: 'Verder met mijn antwoorden', exact: true }).click()
+		await trainer.page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Verder met mijn antwoorden', exact: true })
+			.click()
 
 		// Every step holds an answer, so the form opens on its review step
 		// (portaliq lands a resumed draft on its first step with a gap), shown
@@ -328,8 +389,12 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		await expect(form.getByText('Voorlopig').first()).toBeVisible()
 		await expect(form.getByText(WERKPROCES_LABEL).first()).toBeVisible()
 		await expect(form.getByText(NOTES).first()).toBeVisible()
-		await form.getByRole('button', { name: 'Beoordeling versturen', exact: true }).click()
-		await expect(trainer.page.getByText('Uw beoordeling is verstuurd').first()).toBeVisible({ timeout: 20_000 })
+		await form
+			.getByRole('button', { name: 'Beoordeling versturen', exact: true })
+			.click()
+		await expect(
+			trainer.page.getByText('Uw beoordeling is verstuurd').first(),
+		).toBeVisible({ timeout: 20_000 })
 		await shot(trainer.page, SHOTS, 'c1-sent')
 
 		const rows = await assessments()
@@ -344,7 +409,10 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		// page has no status column (PO_WERKPROCES_ASSESSMENTS_COLUMNS), so the
 		// scenario's "Verstuurd" is read from the row above, not the screen.
 		await openRoute(trainer.page, PORTAL, 'learniq/poWerkprocesAssessments')
-		const line = trainer.page.getByRole('row').filter({ hasText: WERKPROCES_LABEL }).first()
+		const line = trainer.page
+			.getByRole('row')
+			.filter({ hasText: WERKPROCES_LABEL })
+			.first()
 		await expect(line).toBeVisible({ timeout: 20_000 })
 		await expect(line).toContainText('Competent')
 		await shot(trainer.page, SHOTS, 'c2-assessments')

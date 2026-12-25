@@ -65,6 +65,7 @@ class XapiCallerResolver implements XapiCallerResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function resolve(IRequest $request): ?array {
 		$header = trim((string)$request->getHeader('Authorization'));
 		if (preg_match('/^(Basic|Bearer)\s+(\S+)$/i', $header, $match) === 1) {

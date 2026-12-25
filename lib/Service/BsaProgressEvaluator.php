@@ -86,6 +86,7 @@ class BsaProgressEvaluator implements BsaProgressEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/study-progress/spec.md#requirement-credit-earned-and-at-risk-detection-are-declared-calculations-not-a-timedjob
 	 */
+	#[\Override]
 	public function evaluate(string $programmeId, string $learnerId): array {
 		if ($programmeId === '' || $learnerId === '') {
 			return ['ectsEarned' => 0.0];
@@ -165,16 +166,8 @@ class BsaProgressEvaluator implements BsaProgressEvaluatorInterface {
 	 * @spec openspec/specs/study-progress/spec.md#requirement-credit-earned-and-at-risk-detection-are-declared-calculations-not-a-timedjob
 	 */
 	private function fetchPassedFinalGrades(string $learnerId): array {
-		$results = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::FINAL_GRADE_SCHEMA,
-					'learnerId' => $learnerId,
-					'passed' => true,
-				],
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::FINAL_GRADE_SCHEMA, 'learnerId' => $learnerId, 'passed' => true];
+		$results = $this->objectService->findAll(['filters' => $filters]);
 
 		return array_map(
 			static function ($grade) {

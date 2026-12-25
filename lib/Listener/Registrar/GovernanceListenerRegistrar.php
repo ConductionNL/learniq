@@ -29,12 +29,8 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Listener\CorrectionAppliedHandler;
-use OCA\Learniq\Listener\DataCorrectionRequestStamp;
-use OCA\Learniq\Listener\PublishedGradeFreezeListener;
 use OCA\Learniq\Listener\SsoProfileFillListener;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\User\Events\UserLoggedInEvent;
 
@@ -55,22 +51,10 @@ class GovernanceListenerRegistrar {
 	 * @spec openspec/specs/governance-four-eyes/spec.md#requirement-audit-of-corrections
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerEventListener(
-			event: ObjectCreatingEvent::class,
-			listener: DataCorrectionRequestStamp::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: DataCorrectionRequestStamp::class
-		);
 
 		// A published grade in a locked report period changes only through
 		// revise + republish on an approved correction, never by a plain
 		// update (live pass D4).
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: PublishedGradeFreezeListener::class
-		);
 
 		// ADR-031 exception: GradeEntry published on an approved correction ->
 		// the correction is applied and the grade names it (two writes on two objects).

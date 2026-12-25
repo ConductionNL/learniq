@@ -62,7 +62,11 @@ test.describe('certificates taken over from the previous system', () => {
 	test('the first upload creates every certificate and the second creates none', async () => {
 		const dry = await api.post(MIGRATE, { data: { rows, dryRun: true } })
 		expect(dry.status(), await dry.text()).toBe(200)
-		expect((await dry.json()).summary).toMatchObject({ ready: 20, created: 0, total: 20 })
+		expect((await dry.json()).summary).toMatchObject({
+			ready: 20,
+			created: 0,
+			total: 20,
+		})
 
 		const first = await api.post(MIGRATE, { data: { rows, dryRun: false } })
 		expect(first.status(), await first.text()).toBe(200)
@@ -70,22 +74,34 @@ test.describe('certificates taken over from the previous system', () => {
 		expect(firstBody.summary).toMatchObject({ created: 20, total: 20 })
 		expect(firstBody.runId).toBeTruthy()
 
-		const migrated = await fx.find('credential', { migrationRunId: firstBody.runId })
+		const migrated = await fx.find('credential', {
+			migrationRunId: firstBody.runId,
+		})
 		expect(migrated).toHaveLength(20)
 		expect(migrated.every((c) => c.source === 'migrated')).toBe(true)
 
 		const lapsing = migrated.find((c) => c.legacyNumber === rows[0].legacyNumber)
 		expect(lapsing?.courseId, 'the course row names its course').toBeTruthy()
 		const admin = await fx.api()
-		const expired = await admin.post(`/index.php/apps/openregister/api/objects/${lapsing.id}/transition`, {
-			data: { action: 'expire' },
-		})
+		const expired = await admin.post(
+			`/index.php/apps/openregister/api/objects/${lapsing.id}/transition`,
+			{
+				data: { action: 'expire' },
+			},
+		)
 		expect(expired.status(), await expired.text()).toBe(200)
-		await expect.poll(
-			async () => (await fx.read('credential', lapsing.id)).renewalEnrolmentId ?? '',
-			{ timeout: 30_000 },
-		).not.toBe('')
-		const renewal = await fx.read('enrolment', (await fx.read('credential', lapsing.id)).renewalEnrolmentId)
+		await expect
+			.poll(
+				async () =>
+					(await fx.read('credential', lapsing.id)).renewalEnrolmentId
+					?? '',
+				{ timeout: 30_000 },
+			)
+			.not.toBe('')
+		const renewal = await fx.read(
+			'enrolment',
+			(await fx.read('credential', lapsing.id)).renewalEnrolmentId,
+		)
 		expect(renewal.source).toBe('credential-renewal')
 		expect(renewal.courseId).toBe(lapsing.courseId)
 		fx.adopt('enrolment', renewal.id)
@@ -94,6 +110,10 @@ test.describe('certificates taken over from the previous system', () => {
 		expect(second.status(), await second.text()).toBe(200)
 		const secondBody = await second.json()
 		expect(secondBody.summary.created).toBe(0)
-		expect(secondBody.rows.every((r: Record<string, string>) => r.status === 'duplicate')).toBe(true)
+		expect(
+			secondBody.rows.every(
+				(r: Record<string, string>) => r.status === 'duplicate',
+			),
+		).toBe(true)
 	})
 })

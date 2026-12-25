@@ -336,6 +336,7 @@ class PortalAttemptServiceTest extends TestCase {
 		$outcome = $this->service()->start(learner: $this->learner(), taskId: 'exam-open', accessCode: null);
 
 		self::assertSame(403, $outcome->status);
+		self::assertSame(['error' => 'not_available'], $outcome->body);
 		self::assertSame(PortalAssessmentCatalogue::ATTEMPTS_USED, $outcome->reason);
 		self::assertSame([], $this->register->writes);
 	}//end testASecondAttemptIsRefusedWhenOnlyOneIsAllowed()

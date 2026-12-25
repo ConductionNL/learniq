@@ -20,6 +20,8 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 
 #### Scenario: An unknown dataset is refused
 
+<!-- @e2e exclude covered by SetupControllerTest::testAnUnknownPostedSetIsRefusedAndNothingLoads, SetupControllerTest::testAnUnknownPostedSetIsNamedInTheRefusal (phpunit) -->
+
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-example-set`
 - THEN the server answers 400 with `success: false`
@@ -35,6 +37,8 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 
 #### Scenario: A failed load leaves the step open
 
+<!-- @e2e exclude covered by SetupControllerTest::testAFailedCardLoadStoresNothing, SetupControllerTest::testAFailedImportNamesItsReason (phpunit) -->
+
 - GIVEN the load of the posted dataset fails
 - WHEN the server answers
 - THEN the answer carries `success: false`
@@ -46,8 +50,23 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 
 #### Scenario: The status ids match the manifest
 
+<!-- @e2e exclude covered by SetupControllerTest::testStatusReportsEveryManifestStepId (phpunit) -->
+
 - GIVEN the Learniq manifest
 - WHEN an administrator reads `/api/setup/status`
 - THEN `steps` holds an entry for every manifest step id
 - AND the retired load step is not reported
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+
+### Requirement: The page carries the reader's stored preferences
+
+For a signed-in user, learniq's page SHALL carry every preference that user stored for learniq as the initial state `user_preferences`, shaped `{values: {<stored key>: <value>}}`, each key as `GET /api/preferences/{key}` stores it without `pref_`, with `values` always a JSON object. A key never set MUST be absent. When the boot reads cannot be resolved, nothing MUST be carried, so the shell asks the preferences endpoint as before.
+
+@e2e exclude an initial-state payload with no visible surface of its own; pinned by tests/Unit/Service/PageBootReadsTest.php::testUserPreferencesCarryEveryStoredPreference and tests/Unit/Controller/PageControllerTest.php::testIndexCarriesTheBootReads
+
+#### Scenario: Stored preferences travel with the page
+
+- **GIVEN** a signed-in user with a stored saved-view menu and list columns
+- **WHEN** the learniq page renders
+- **THEN** `user_preferences.values` holds both under their stored keys
+- **AND** nextcloud-vue answers those reads without `GET /api/preferences/{key}`

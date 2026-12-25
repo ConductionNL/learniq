@@ -114,6 +114,7 @@ class PeerReviewAllocationService implements PeerReviewAllocationServiceInterfac
 	 * @spec openspec/specs/assignments/spec.md#scenario-manual-strategy-performs-no-automatic-allocation
 	 * @spec openspec/specs/assignments/spec.md#scenario-re-running-allocation-is-idempotent
 	 */
+	#[\Override]
 	public function allocate(string $assignmentId): array {
 		$assignment = $this->fetchObject(id: $assignmentId, schema: self::ASSIGNMENT_SCHEMA);
 		if ($assignment === null) {
@@ -345,21 +346,30 @@ class PeerReviewAllocationService implements PeerReviewAllocationServiceInterfac
 			}
 		}
 
-		usort(
-			$submissions,
-			static function (array $a, array $b): int {
-				$aSubmittedAt = (string)($a['submittedAt'] ?? '');
-				$bSubmittedAt = (string)($b['submittedAt'] ?? '');
-				if ($aSubmittedAt !== $bSubmittedAt) {
-					return strcmp($aSubmittedAt, $bSubmittedAt);
-				}
-
-				return strcmp((string)($a['id'] ?? ''), (string)($b['id'] ?? ''));
-			}
-		);
+		usort($submissions, static fn (array $a, array $b): int => self::compareSubmissions(a: $a, b: $b));
 
 		return $submissions;
 	}//end fetchOrderedSubmissions()
+
+	/**
+	 * Order two submissions by submittedAt, then by id.
+	 *
+	 * @param array<string,mixed> $a One submission.
+	 * @param array<string,mixed> $b The other submission.
+	 *
+	 * @return int Negative, zero or positive, as strcmp.
+	 *
+	 * @spec openspec/specs/assignments/spec.md#requirement-reviewer-allocation-runs-as-a-dedicated-service-supporting-round-robin-random-and-manual-strategies
+	 */
+	private static function compareSubmissions(array $a, array $b): int {
+		$aSubmittedAt = (string)($a['submittedAt'] ?? '');
+		$bSubmittedAt = (string)($b['submittedAt'] ?? '');
+		if ($aSubmittedAt !== $bSubmittedAt) {
+			return strcmp($aSubmittedAt, $bSubmittedAt);
+		}
+
+		return strcmp((string)($a['id'] ?? ''), (string)($b['id'] ?? ''));
+	}//end compareSubmissions()
 
 	/**
 	 * Build the reviewer pool: the union of every Submission's learnerIds,
@@ -421,17 +431,8 @@ class PeerReviewAllocationService implements PeerReviewAllocationServiceInterfac
 	 * @spec openspec/specs/assignments/spec.md#scenario-re-running-allocation-is-idempotent
 	 */
 	private function fetchExistingReviews(string $assignmentId): array {
-		$results = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::PEER_REVIEW_SCHEMA,
-					'assignmentId' => $assignmentId,
-				],
-				'limit' => self::REVIEW_LIMIT,
-			],
-			_rbac: false
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::PEER_REVIEW_SCHEMA, 'assignmentId' => $assignmentId];
+		$results = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => self::REVIEW_LIMIT], _rbac: false);
 
 		$reviews = [];
 		foreach ($results as $result) {

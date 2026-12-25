@@ -96,6 +96,7 @@ class ReportCardPdfTransitionListener implements IEventListener {
 	 * @spec openspec/specs/report-card/spec.md#requirement-docudesk-pdf-rendering-is-fail-soft-non-blocking-and-its-contract-is-explicitly-proposed
 	 * @spec openspec/specs/report-card/spec.md#requirement-the-rendered-pdf-is-a-file-on-the-report-card
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false
 			|| $this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER

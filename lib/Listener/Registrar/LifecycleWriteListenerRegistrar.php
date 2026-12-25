@@ -33,12 +33,9 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Listener\CredentialWalletTransitionListener;
-use OCA\Learniq\Listener\LearnerUserIdStamp;
 use OCA\Learniq\Listener\MunicipalityFeedbackStampListener;
 use OCA\Learniq\Listener\ReportCardPdfTransitionListener;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -81,13 +78,5 @@ class LifecycleWriteListenerRegistrar {
 		// FraudCase is a LearnerProfile uuid, so the server writes the user id
 		// next to it; read rules and notifications match on that. A stamp, not
 		// a veto.
-		$context->registerEventListener(
-			event: ObjectCreatingEvent::class,
-			listener: LearnerUserIdStamp::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: LearnerUserIdStamp::class
-		);
 	}//end register()
 }//end class

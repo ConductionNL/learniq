@@ -149,8 +149,12 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 				cohortId,
 				// Publishing needs a course or a session (AssignmentPublishGuard):
 				// the borrowed, published homework has one, so take the same.
-				...(homework!.assignment.courseId ? { courseId: homework!.assignment.courseId } : {}),
-				...(homework!.assignment.sessionId ? { sessionId: homework!.assignment.sessionId } : {}),
+				...(homework!.assignment.courseId
+					? { courseId: homework!.assignment.courseId }
+					: {}),
+				...(homework!.assignment.sessionId
+					? { sessionId: homework!.assignment.sessionId }
+					: {}),
 				dueAt: stamp(dueAt),
 				allowLateSubmission: true,
 				lifecycle: 'published',
@@ -186,7 +190,8 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 			'every pupil of the borrowed group already has a Nextcloud account',
 		)
 		PUPIL.user = String(profile!.ncUserId)
-		PUPIL.name = `${profile!.givenName ?? ''} ${profile!.familyName ?? ''}`.trim()
+		PUPIL.name =
+			`${profile!.givenName ?? ''} ${profile!.familyName ?? ''}`.trim()
 		await createNextcloudAccount(admin, PUPIL, PUPIL.name)
 		createdAccount = true
 
@@ -240,7 +245,7 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 	})
 
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-noa-opens-the-portal-between-classes
-	test('a. her overview shows her homework, today first, and today\'s lessons', async () => {
+	test("a. her overview shows her homework, today first, and today's lessons", async () => {
 		await openHome(pupil.page, PORTAL)
 		await shot(pupil.page, SHOTS, 'a1-overview')
 		const main = pupil.page.locator('main').first()
@@ -312,7 +317,9 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 		await shot(pupil.page, SHOTS, 'c1-hand-in-form')
 		// "Bewaren als concept" writes her draft; the row's hand-in sends it.
 		// ("Inleveren" would create and hand in at once.)
-		await form.getByRole('button', { name: 'Bewaren als concept', exact: true }).click()
+		await form
+			.getByRole('button', { name: 'Bewaren als concept', exact: true })
+			.click()
 
 		let submissionId = ''
 		await expect
@@ -337,9 +344,9 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 		await expect
 			.poll(
 				async () =>
-					(await portalRows(pupil, 'submission', 'studentSubmissions')).find(
-						(r) => String(r.id) === submissionId,
-					)?.lifecycle,
+					(
+						await portalRows(pupil, 'submission', 'studentSubmissions')
+					).find((r) => String(r.id) === submissionId)?.lifecycle,
 				{ timeout: 20_000 },
 			)
 			.toMatch(/^(submitted|late)$/)
@@ -369,7 +376,9 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 		await openHome(pupil.page, PORTAL)
 		const main = pupil.page.locator('main').first()
 		await main.getByText(DUE_NEXT_WEEK).first().click()
-		await expect(pupil.page.getByRole('form', { name: 'Werk inleveren' })).toBeVisible({
+		await expect(
+			pupil.page.getByRole('form', { name: 'Werk inleveren' }),
+		).toBeVisible({
 			timeout: 20_000,
 		})
 		await shot(pupil.page, SHOTS, 'e1-open-work-form')

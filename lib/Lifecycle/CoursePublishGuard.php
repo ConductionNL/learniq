@@ -83,6 +83,7 @@ class CoursePublishGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(object: $object) === true) {
 			return GuardResult::allow();
@@ -113,26 +114,7 @@ class CoursePublishGuard implements LifecycleGuardInterface {
 			return false;
 		}
 
-		// H1: scope Lesson lookup to the same tenant.
-		$lessonFilters = ['courseId' => $courseId, 'lifecycle' => 'published'];
-		if ($tenantId !== '') {
-			$lessonFilters['tenant_id'] = $tenantId;
-		}
-
-		$publishedLessons = $this->objectService->findAll(
-			[
-				'filters' => array_merge(
-					$lessonFilters,
-					[
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => 'lesson',
-					]
-				),
-				'limit' => 1,
-			]
-		);
-
-		if (empty($publishedLessons) === true) {
+		if ($this->hasPublishedLesson(courseId: $courseId, tenantId: $tenantId) === false) {
 			$this->logger->info(
 				'[CoursePublishGuard] Course {id} has no published Lessons; blocking publish transition.',
 				['id' => $courseId]
@@ -142,4 +124,28 @@ class CoursePublishGuard implements LifecycleGuardInterface {
 
 		return true;
 	}//end allows()
+
+	/**
+	 * Whether at least one published Lesson belongs to the Course (H1: scoped to the same tenant).
+	 *
+	 * @param mixed  $courseId The Course id.
+	 * @param string $tenantId The tenant, or '' for any.
+	 *
+	 * @return bool
+	 */
+	private function hasPublishedLesson(mixed $courseId, string $tenantId): bool {
+		$lessonFilters = ['courseId' => $courseId, 'lifecycle' => 'published'];
+		if ($tenantId !== '') {
+			$lessonFilters['tenant_id'] = $tenantId;
+		}
+
+		$publishedLessons = $this->objectService->findAll(
+			[
+				'filters' => array_merge($lessonFilters, ['register' => self::LEARNIQ_REGISTER, 'schema' => 'lesson']),
+				'limit' => 1,
+			]
+		);
+
+		return empty($publishedLessons) === false;
+	}//end hasPublishedLesson()
 }//end class

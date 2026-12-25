@@ -66,7 +66,7 @@ final class TestWeekNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-that-her-test-week-schedule-is-ready
 	 */
-	public static function subject(string $name): string {
+	public function subject(string $name): string {
 		$name = trim($name);
 		if ($name === '') {
 			return 'Je toetsrooster staat klaar';
@@ -87,9 +87,9 @@ final class TestWeekNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-that-her-test-week-schedule-is-ready
 	 */
-	public static function text(string $startsOn, string $endsOn, string $pupilNote): string {
+	public function text(string $startsOn, string $endsOn, string $pupilNote): string {
 		$sentences = [];
-		$dates = self::dates(startsOn: $startsOn, endsOn: $endsOn);
+		$dates = $this->dates(startsOn: $startsOn, endsOn: $endsOn);
 		if ($dates !== '') {
 			$sentences[] = 'De toetsweek is ' . $dates . '.';
 		}
@@ -111,23 +111,23 @@ final class TestWeekNotice {
 	 *
 	 * @return string
 	 */
-	private static function dates(string $startsOn, string $endsOn): string {
-		$first = self::day(value: $startsOn);
+	private function dates(string $startsOn, string $endsOn): string {
+		$first = $this->day(value: $startsOn);
 		if ($first === null) {
 			return '';
 		}
 
-		$last = self::day(value: $endsOn);
+		$last = $this->day(value: $endsOn);
 		if ($last === null || $last <= $first) {
-			return 'op ' . self::dayMonth(date: $first);
+			return 'op ' . $this->dayMonth(date: $first);
 		}
 
 		$from = $first->format('j');
 		if ($first->format('Y-m') !== $last->format('Y-m')) {
-			$from = self::dayMonth(date: $first);
+			$from = $this->dayMonth(date: $first);
 		}
 
-		return 'van ' . $from . ' tot en met ' . self::dayMonth(date: $last);
+		return 'van ' . $from . ' tot en met ' . $this->dayMonth(date: $last);
 	}//end dates()
 
 	/**
@@ -137,9 +137,9 @@ final class TestWeekNotice {
 	 *
 	 * @return DateTimeImmutable|null
 	 */
-	private static function day(string $value): ?DateTimeImmutable {
+	private function day(string $value): ?DateTimeImmutable {
 		$value = substr(trim($value), 0, 10);
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+		$date = date_create_immutable_from_format('!Y-m-d', $value);
 		if ($date === false || $date->format('Y-m-d') !== $value) {
 			return null;
 		}
@@ -154,7 +154,7 @@ final class TestWeekNotice {
 	 *
 	 * @return string
 	 */
-	private static function dayMonth(DateTimeImmutable $date): string {
+	private function dayMonth(DateTimeImmutable $date): string {
 		return $date->format('j') . ' ' . self::MONTHS[((int) $date->format('n')) - 1];
 	}//end dayMonth()
 }//end class

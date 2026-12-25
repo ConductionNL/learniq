@@ -115,6 +115,7 @@ class EnrolmentPrerequisiteListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-validate-prerequisites-before-persistence
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
 			return;

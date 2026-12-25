@@ -10,9 +10,18 @@
  @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
 -->
 <template>
-	<section class="pupil-guardian-conversation" data-testid="pupil-guardian-conversation">
-		<p v-if="view.state === 'unavailable' && !loading" class="pupil-guardian-conversation__note">
-			{{ t('learniq', 'The messages with the parents cannot be reached right now.') }}
+	<section
+		class="pupil-guardian-conversation"
+		data-testid="pupil-guardian-conversation">
+		<p
+			v-if="view.state === 'unavailable' && !loading"
+			class="pupil-guardian-conversation__note">
+			{{
+				t(
+					'learniq',
+					'The messages with the parents cannot be reached right now.',
+				)
+			}}
 		</p>
 		<CnConversationThread
 			v-else
@@ -24,7 +33,12 @@
 			:usLabel="t('learniq', 'Our school')"
 			:replyLabel="t('learniq', 'Message to the parents')"
 			:sendLabel="t('learniq', 'Send to the parents')"
-			:emptyText="t('learniq', 'You have no conversation with the parents of this pupil yet.')"
+			:emptyText="
+				t(
+					'learniq',
+					'You have no conversation with the parents of this pupil yet.',
+				)
+			"
 			@sent="onSent" />
 	</section>
 </template>
@@ -33,7 +47,10 @@
 import { CnConversationThread } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { guardianConversationPath, guardianConversationView } from '../../utils/guardianConversation.js'
+import {
+	guardianConversationPath,
+	guardianConversationView,
+} from '../../utils/guardianConversation.js'
 import { sectionObject } from '../../utils/sectionContext.js'
 
 export default {
@@ -66,7 +83,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 		 */
 		pupil() {
-			return this.learnerId || String(sectionObject(this.cnSectionContext)?.ncUserId ?? '')
+			return (
+				this.learnerId
+				|| String(sectionObject(this.cnSectionContext)?.ncUserId ?? '')
+			)
 		},
 
 		/**

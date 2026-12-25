@@ -94,6 +94,8 @@ class AttendanceFlagReportGuardTest extends TestCase {
 	 * A flag without a job was handled by hand and may be reported.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/attendance/spec.md#scenario-no-exchange-is-linked
 	 */
 	public function testAManualReportNeedsNoJob(): void {
 		$calls = [];

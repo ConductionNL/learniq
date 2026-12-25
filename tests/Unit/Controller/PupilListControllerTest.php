@@ -100,6 +100,20 @@ class PupilListControllerTest extends TestCase {
 	}//end testIndexPassesTheScope()
 
 	/**
+	 * A scope that is no string (`scope[]=all` or `filter[scope][]=all`) reaches the service as no scope.
+	 *
+	 * @return void
+	 */
+	public function testANonStringScopeIsNoScope(): void {
+		$service = $this->createMock(PupilListService::class);
+		$service->expects($this->exactly(2))->method('forCohort')
+			->with($this->isInstanceOf(IUser::class), ['cohortId' => null, 'scope' => '', 'view' => '', 'sort' => ''])->willReturn([]);
+
+		$this->assertSame(200, $this->controller(service: $service, params: ['scope' => ['all']])->index()->getStatus());
+		$this->assertSame(200, $this->controller(service: $service, params: ['filter' => ['scope' => ['all']]])->index()->getStatus());
+	}//end testANonStringScopeIsNoScope()
+
+	/**
 	 * Without a session the service is not asked.
 	 *
 	 * @return void

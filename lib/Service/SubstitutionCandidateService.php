@@ -80,6 +80,7 @@ class SubstitutionCandidateService implements SubstitutionCandidateServiceInterf
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-the-substitution-dialog-offers-standby-teachers-first
 	 */
+	#[\Override]
 	public function forSession(array $session, array $cohort): array {
 		$start = $this->time(row: $session, field: 'startsAt');
 		$end = $this->time(row: $session, field: 'endsAt');

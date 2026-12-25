@@ -61,6 +61,7 @@ class CompetencyAlignmentNormaliser implements CompetencyAlignmentNormaliserInte
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-lessons-courses-assignments-and-assessments-align-to-goals-with-a-depth
 	 */
+	#[\Override]
 	public function normalise(mixed $raw): array {
 		if (is_array($raw) === false) {
 			return [];
@@ -102,6 +103,7 @@ class CompetencyAlignmentNormaliser implements CompetencyAlignmentNormaliserInte
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-competencyids-stays-derived-from-the-alignments
 	 */
+	#[\Override]
 	public function idsFromAlignments(array $alignments): array {
 		$ids = [];
 		foreach ($alignments as $alignment) {
@@ -126,6 +128,7 @@ class CompetencyAlignmentNormaliser implements CompetencyAlignmentNormaliserInte
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-competencyids-stays-derived-from-the-alignments
 	 */
+	#[\Override]
 	public function alignmentsFollowIds(array $alignments, mixed $ids): array {
 		$depthByGoal = [];
 		foreach ($alignments as $alignment) {
@@ -136,10 +139,7 @@ class CompetencyAlignmentNormaliser implements CompetencyAlignmentNormaliserInte
 
 		$followed = [];
 		foreach ($this->flatIds(raw: $ids) as $goal) {
-			$followed[] = [
-				'competencyId' => $goal,
-				'depth'        => ($depthByGoal[$goal] ?? null),
-			];
+			$followed[] = ['competencyId' => $goal, 'depth' => ($depthByGoal[$goal] ?? null)];
 		}
 
 		return $followed;
@@ -158,6 +158,7 @@ class CompetencyAlignmentNormaliser implements CompetencyAlignmentNormaliserInte
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-a-depth-the-goals-framework-does-not-know-is-refused
 	 */
+	#[\Override]
 	public function problem(array $alignments, array $goals): ?string {
 		$seen = [];
 		foreach ($alignments as $alignment) {
@@ -214,6 +215,7 @@ class CompetencyAlignmentNormaliser implements CompetencyAlignmentNormaliserInte
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-readers-treat-a-flat-only-row-as-alignments-without-depth
 	 */
+	#[\Override]
 	public function effectiveAlignments(array $row, array $levelsByGoal=[]): array {
 		$effective = [];
 		$seen      = [];
@@ -272,6 +274,7 @@ class CompetencyAlignmentNormaliser implements CompetencyAlignmentNormaliserInte
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-readers-treat-a-flat-only-row-as-alignments-without-depth
 	 */
+	#[\Override]
 	public function flatIds(mixed $raw): array {
 		if (is_array($raw) === false) {
 			return [];

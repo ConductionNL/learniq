@@ -41,6 +41,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\ISession;
 use OCP\User\Events\UserLoggedInEvent;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -64,20 +65,43 @@ class SsoProfileFillListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param SsoAttributeMappingApplierInterface $applier       Turns the attributes into profile fields.
-	 * @param ObjectService              $objectService Reads and writes the profile.
-	 * @param ISession                   $session       Holds the sign-in's attributes.
-	 * @param LoggerInterface            $logger        Logs a failed write.
+	 * Nextcloud raises UserLoggedInEvent on every request that authenticates
+	 * with a password or an app password, so this listener is built on every
+	 * such API call, also on OpenRegister's own objects API. The services that
+	 * read and write the profile pull in OpenRegister's whole object service
+	 * graph, built in learniq's own container; they are resolved only
+	 * once a SAML sign-in has left attributes to write.
+	 *
+	 * @param ContainerInterface $container Resolves the applier and the object service when there is work.
+	 * @param ISession           $session   Holds the sign-in's attributes.
+	 * @param LoggerInterface    $logger    Logs a failed write.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SsoAttributeMappingApplierInterface $applier,
-		private readonly ObjectService $objectService,
+		private readonly ContainerInterface $container,
 		private readonly ISession $session,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The applier that turns the attributes into profile fields.
+	 *
+	 * @return SsoAttributeMappingApplierInterface
+	 */
+	private function applier(): SsoAttributeMappingApplierInterface {
+		return $this->container->get(SsoAttributeMappingApplierInterface::class);
+	}//end applier()
+
+	/**
+	 * The object service that reads and writes the profile.
+	 *
+	 * @return ObjectService
+	 */
+	private function objectService(): ObjectService {
+		return $this->container->get(ObjectService::class);
+	}//end objectService()
 
 	/**
 	 * Fill the profile from a SAML sign-in.
@@ -88,6 +112,7 @@ class SsoProfileFillListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/identity-federation/spec.md#requirement-signing-in-writes-the-mapped-fields-to-the-learners-profile
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof UserLoggedInEvent) === false) {
 			return;
@@ -154,7 +179,7 @@ class SsoProfileFillListener implements IEventListener {
 		$object = array_merge($profile, $changed);
 		unset($object['@self']);
 
-		$this->objectService->saveObject(
+		$this->objectService()->saveObject(
 			object: $object,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER, schema: self::PROFILE_SCHEMA),
@@ -174,7 +199,7 @@ class SsoProfileFillListener implements IEventListener {
 	 * @return array<string,mixed> The changed fields.
 	 */
 	private function changedFields(array $profile, array $attributes): array {
-		$updates = $this->applier->apply(attributes: $attributes, provider: 'saml', tenantId: (string)($profile['tenant_id'] ?? ''));
+		$updates = $this->applier()->apply(attributes: $attributes, provider: 'saml', tenantId: (string)($profile['tenant_id'] ?? ''));
 		if (isset($updates['roles']) === true) {
 			$updates['roles'] = array_values(array_unique(array_merge((array)($profile['roles'] ?? []), (array)$updates['roles'])));
 		}
@@ -190,7 +215,7 @@ class SsoProfileFillListener implements IEventListener {
 	 * @return array<string,mixed>|null
 	 */
 	private function profileOf(string $userId): ?array {
-		$rows = $this->objectService->findAll(
+		$rows = $this->objectService()->findAll(
 			['filters' => ['ncUserId' => $userId, 'register' => self::REGISTER, 'schema' => self::PROFILE_SCHEMA], 'limit' => 1]
 		);
 		foreach ($rows as $row) {

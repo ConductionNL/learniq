@@ -26,7 +26,9 @@ export function legacyTab(search, hash, ids) {
 	if (ids.includes(fromQuery)) {
 		return fromQuery
 	}
-	const fromAnchor = fragment.startsWith('section-') ? fragment.slice('section-'.length) : ''
+	const fromAnchor = fragment.startsWith('section-')
+		? fragment.slice('section-'.length)
+		: ''
 	return ids.includes(fromAnchor) ? fromAnchor : ''
 }
 
@@ -40,7 +42,12 @@ export function legacyTab(search, hash, ids) {
  * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/tasks.md
  */
 export function moveLegacyTabToFragment(win, ids) {
-	if (!win || !win.location || !win.history || typeof win.history.replaceState !== 'function') {
+	if (
+		!win
+		|| !win.location
+		|| !win.history
+		|| typeof win.history.replaceState !== 'function'
+	) {
 		return ''
 	}
 	const id = legacyTab(win.location.search, win.location.hash, ids)
@@ -50,6 +57,10 @@ export function moveLegacyTabToFragment(win, ids) {
 	const params = new URLSearchParams(win.location.search)
 	params.delete('tab')
 	const query = params.toString()
-	win.history.replaceState(win.history.state, '', `${win.location.pathname}${query ? `?${query}` : ''}#${id}`)
+	win.history.replaceState(
+		win.history.state,
+		'',
+		`${win.location.pathname}${query ? `?${query}` : ''}#${id}`,
+	)
 	return id
 }

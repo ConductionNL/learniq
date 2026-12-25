@@ -102,6 +102,8 @@ class SetupSegmentCommand extends Command {
 	 * @param OutputInterface $output The output.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-chooses-the-kind-of-organisation-from-the-command-line
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -113,27 +115,27 @@ class SetupSegmentCommand extends Command {
 			return self::INVALID;
 		}
 
-		$by = $input->getOption('by');
-		if ($by !== null) {
-			$by = (string)$by;
-			if ($this->users->userExists($by) === false) {
-				$output->writeln('<error>No such user: ' . $by . '</error>');
+		$actor = $input->getOption('by');
+		if ($actor !== null) {
+			$actor = (string)$actor;
+			if ($this->users->userExists($actor) === false) {
+				$output->writeln('<error>No such user: ' . $actor . '</error>');
 				return self::FAILURE;
 			}
 		}
 
-		if ($by === null) {
-			$by = $this->firstAdmin();
+		if ($actor === null) {
+			$actor = $this->firstAdmin();
 		}
 
-		$this->segments->setSegment(segment: $code, actor: $by);
+		$this->segments->setSegment(segment: $code, actor: $actor);
 
-		if ($by === null) {
+		if ($actor === null) {
 			$output->writeln('Segment: ' . $code . ' (no admin user found, so it is stored but not counted as chosen)');
 			return self::SUCCESS;
 		}
 
-		$output->writeln('Segment: ' . $code . ', chosen by ' . $by);
+		$output->writeln('Segment: ' . $code . ', chosen by ' . $actor);
 		return self::SUCCESS;
 	}//end execute()
 

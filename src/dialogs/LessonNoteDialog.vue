@@ -101,7 +101,8 @@ import {
 } from '@nextcloud/vue'
 import { fetchCohortTimetable } from '../api/timetable.js'
 import { objectsUrl } from '../utils/customPages.js'
-import { noteFor, seriesTargets } from '../utils/lessonNotes.js'
+import { noteFor, noteTenant, seriesTargets } from '../utils/lessonNotes.js'
+import { callerTenant } from './dialogRequests.js'
 
 export default {
 	name: 'LessonNoteDialog',
@@ -234,10 +235,10 @@ export default {
 			try {
 				const lessons = await this.targets()
 				for (const lesson of lessons) {
-					await axios.post(
-						generateUrl(objectsUrl('lesson-note')),
-						noteFor(lesson, form),
-					)
+					await axios.post(generateUrl(objectsUrl('lesson-note')), {
+						...noteFor(lesson, form),
+						...noteTenant(lesson, callerTenant()),
+					})
 				}
 				this.$emit('saved', lessons.length)
 				this.$emit('close')

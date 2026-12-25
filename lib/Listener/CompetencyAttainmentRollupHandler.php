@@ -83,6 +83,7 @@ class CompetencyAttainmentRollupHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-the-competency-attainment-roll-up-runs-outside-the-save-that-triggers-it
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === true) {
 			$this->handleObjectCreated(event: $event);

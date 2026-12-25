@@ -83,6 +83,7 @@ class NonCommercialWithholdingCascade implements IEventListener {
 	 *
 	 * @spec openspec/specs/open-learning-material/spec.md#scenario-non-commercial-material-is-flagged-in-a-paid-course
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$entities = $this->entitiesOf(event: $event);
 		if ($entities === []) {

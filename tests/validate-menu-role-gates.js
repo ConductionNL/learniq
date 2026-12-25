@@ -63,7 +63,13 @@ const FRAGMENT_DIR = path.join(REPO_ROOT, 'src', 'manifest.d')
 const RESOLVER = path.join(REPO_ROOT, 'lib', 'Service', 'DashboardRoleService.php')
 // The role => group map lives on the resolver's contract since the kernel
 // split; the resolver reads it as self::GROUP_BACKED_ROLES.
-const RESOLVER_CONTRACT = path.join(REPO_ROOT, 'lib', 'Kernel', 'Contracts', 'DashboardRoleServiceInterface.php')
+const RESOLVER_CONTRACT = path.join(
+	REPO_ROOT,
+	'lib',
+	'Kernel',
+	'Contracts',
+	'DashboardRoleServiceInterface.php',
+)
 const REGISTER = path.join(REPO_ROOT, 'lib', 'Settings', 'learniq_register.json')
 const MENU_LAYOUT = path.join(REPO_ROOT, 'src', 'menu-layout.json')
 const DEFAULT_SEGMENT = 'corporate'
@@ -109,7 +115,9 @@ function emittableRoles() {
 	if (block === null) {
 		console.error(
 			'FAIL: could not find GROUP_BACKED_ROLES in '
-				+ path.relative(REPO_ROOT, RESOLVER) + ' or ' + path.relative(REPO_ROOT, RESOLVER_CONTRACT)
+				+ path.relative(REPO_ROOT, RESOLVER)
+				+ ' or '
+				+ path.relative(REPO_ROOT, RESOLVER_CONTRACT)
 				+ '\n      The resolver changed shape. Update this gate rather than deleting it.',
 		)
 		process.exit(1)
@@ -231,6 +239,7 @@ function collectCards() {
 				cards.push({
 					file: path.relative(REPO_ROOT, file),
 					id: `${page.id} card ${card.id}`,
+					cardId: card.id,
 					visibleIf: card.visibleIf,
 				})
 			}
@@ -351,6 +360,24 @@ for (const node of nodes) {
 	}
 }
 
+// Rule 7 (coordinator decision 2026-12-23): a card that stands for a menu item
+// (same id) carries that item's role gate, so a landing never shows a role the
+// page its menu hides from it. The menu gate is the authority.
+const menuRoleGate = new Map()
+for (const node of nodes) {
+	const gate = node.visibleIf && node.visibleIf['user.primaryRole']
+	if (gate) menuRoleGate.set(node.id, JSON.stringify(gate))
+}
+const cardGateDrift = []
+for (const card of cards) {
+	const menuGate = menuRoleGate.get(card.cardId)
+	if (menuGate === undefined) continue
+	const cardGate = card.visibleIf && card.visibleIf['user.primaryRole']
+	if (JSON.stringify(cardGate) !== menuGate) {
+		cardGateDrift.push({ ...card, menuGate })
+	}
+}
+
 for (const card of cards) {
 	if (!card.visibleIf) continue
 	if (Object.hasOwn(card.visibleIf, 'workspace.segment')) segmentGated++
@@ -401,7 +428,25 @@ if (badSegmentGates.length > 0) {
 	console.error('')
 }
 
-if (ungated.length > 0 || badLiterals.length > 0 || badSegmentGates.length > 0) {
+if (cardGateDrift.length > 0) {
+	console.error(
+		`FAIL: ${cardGateDrift.length} card(s) whose role gate differs from the menu item they stand for.`,
+	)
+	console.error(
+		"      A card shows a page to the roles its menu item hides it from. Copy the menu item's user.primaryRole gate.\n",
+	)
+	for (const n of cardGateDrift) {
+		console.error(`        ${n.file}  ${n.id}  ->  menu gate ${n.menuGate}`)
+	}
+	console.error('')
+}
+
+if (
+	ungated.length > 0
+	|| badLiterals.length > 0
+	|| badSegmentGates.length > 0
+	|| cardGateDrift.length > 0
+) {
 	process.exit(1)
 }
 

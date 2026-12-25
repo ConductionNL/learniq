@@ -28,7 +28,8 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { LiveFixtures, runLearniqJobs, signInAs } from './live-fixtures.ts'
 
-const IMPORT_URL = '/index.php/apps/learniq/api/course-management/course-package-import'
+const IMPORT_URL =
+	'/index.php/apps/learniq/api/course-management/course-package-import'
 
 /** The SCO: completes itself through the SCORM 1.2 API of its parent. */
 const SCO_HTML = `<!doctype html>
@@ -199,16 +200,26 @@ test.describe('a SCORM 1.2 package reports its own completion', () => {
 			`/index.php/apps/openregister/api/objects/learniq/lesson/${lessonId}`,
 			{ data: { ...lesson, lifecycle: 'published' } },
 		)
-		expect(published.ok(), `publish lesson -> ${published.status()}`).toBeTruthy()
+		expect(
+			published.ok(),
+			`publish lesson -> ${published.status()}`,
+		).toBeTruthy()
 
 		// An import lands as a draft course; a learner reads published courses
 		// only (the Course schema's read rule), so publish it as a teacher would.
-		const course = await (await api.get(`/index.php/apps/openregister/api/objects/learniq/course/${courseId}`)).json()
+		const course = await (
+			await api.get(
+				`/index.php/apps/openregister/api/objects/learniq/course/${courseId}`,
+			)
+		).json()
 		const coursePublished = await api.put(
 			`/index.php/apps/openregister/api/objects/learniq/course/${courseId}`,
 			{ data: { ...course, lifecycle: 'published' } },
 		)
-		expect(coursePublished.ok(), `publish course -> ${coursePublished.status()}`).toBeTruthy()
+		expect(
+			coursePublished.ok(),
+			`publish course -> ${coursePublished.status()}`,
+		).toBeTruthy()
 
 		// Enrol a temporary learner.
 		const learner = await fx.user('learner', ['learners'])
@@ -218,29 +229,47 @@ test.describe('a SCORM 1.2 package reports its own completion', () => {
 			source: 'manager',
 			lifecycle: 'active',
 		})
-		const before = (await fx.find('enrolment', { learnerId: learner.id, courseId }))[0]
+		const before = (
+			await fx.find('enrolment', { learnerId: learner.id, courseId })
+		)[0]
 		expect(Number(before?.progressPercent ?? 0)).toBe(0)
 
 		// The learner plays the lesson; the SCO completes itself.
 		const page = await signInAs(browser, learner)
-		await page.goto(`/index.php/apps/learniq/courses/${courseId}/lessons/${lessonId}/play`, {
-			waitUntil: 'domcontentloaded',
-		})
+		await page.goto(
+			`/index.php/apps/learniq/courses/${courseId}/lessons/${lessonId}/play`,
+			{
+				waitUntil: 'domcontentloaded',
+			},
+		)
 		const frame = page.frameLocator('.lesson-player__scorm-frame')
-		await expect(frame.locator('#state')).toHaveText('completed', { timeout: 60_000 })
+		await expect(frame.locator('#state')).toHaveText('completed', {
+			timeout: 60_000,
+		})
 
 		// The completion reaches the enrolment. The statement's follow-up and
 		// the progress roll-up are background jobs, and the rig runs no cron,
 		// so each poll runs this course's queued ones by hand.
-		const forThisCourse = (argument: Record<string, unknown>) => JSON.stringify(argument).includes(courseId)
+		const forThisCourse = (argument: Record<string, unknown>) =>
+			JSON.stringify(argument).includes(courseId)
 		await expect
 			.poll(
 				async () => {
-					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\XapiStatementFollowUpJob', forThisCourse)
-					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\EnrolmentProgressRollupJob', forThisCourse)
+					runLearniqJobs(
+						'OCA\\Learniq\\BackgroundJob\\XapiStatementFollowUpJob',
+						forThisCourse,
+					)
+					runLearniqJobs(
+						'OCA\\Learniq\\BackgroundJob\\EnrolmentProgressRollupJob',
+						forThisCourse,
+					)
 					return Number(
-						(await fx.find('enrolment', { learnerId: learner.id, courseId }))[0]
-							?.progressPercent ?? 0,
+						(
+							await fx.find('enrolment', {
+								learnerId: learner.id,
+								courseId,
+							})
+						)[0]?.progressPercent ?? 0,
 					)
 				},
 				{ timeout: 90_000 },

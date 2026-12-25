@@ -138,6 +138,7 @@ layer (`visibleIf`); the endpoint itself requires only an authenticated session,
 `AiProcessingDisclosureController`'s existing defence-in-depth posture.
 
 #### Scenario: A compliance officer opens the privacy governance dashboard
+<!-- @e2e exclude covered by PrivacyGovernanceControllerTest::testProvisionedGroupReportsMemberCount and PrivacyGovernanceControllerTest::testApprovalCountsAtEveryEdge (phpunit, the overview the dashboard renders) -->
 - **GIVEN** the eight `rbac-declare-groups` groups exist with some members
 - **WHEN** a compliance officer opens the Privacy governance dashboard
 - **THEN** they see each group's member count and the count of `DataExchangeJob`s pending partner approval
@@ -158,12 +159,14 @@ data-model half only; no portal UI or action gating is built by this requirement
 change's responsibility).
 
 #### Scenario: A 13-year-old learner has partial but not full self-service rights
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testAThirteenYearOldHasPartialButNotFullRights (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** a `LearnerProfile` with `birthDate` 13 years before today
 - **WHEN** the row is read
 - **THEN** `ageYears` is `13`, `hasPartialSelfServiceRights` is `true`, `hasFullSelfServiceRights` is `false`
 
 #### Scenario: A learner under 12 has neither self-service right
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testALearnerUnderTwelveHasNeitherRight (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** a `LearnerProfile` with `birthDate` 9 years before today
 - **WHEN** the row is read
@@ -180,6 +183,7 @@ archival-destruction-workflow`) implement the sweep, approval, and log — learn
 annotation.
 
 #### Scenario: A LearnerProfile row's archiefactiedatum is calculated from its retention period
+<!-- @e2e exclude covered by LearnerProfileRetentionTest::testALearnerProfileRetainsForFiveYearsThenIsDestroyed (phpunit, the declared period; OpenRegister computes the date) -->
 
 - **GIVEN** the `LearnerProfile` schema declares `x-openregister-archival.retention.default: "P5Y"`
 - **WHEN** a new `LearnerProfile` object is created
@@ -204,6 +208,8 @@ consent) is a staff process — when a second guardian refuses a purpose already
 `false`. This is a human attestation, not a computed verdict, named explicitly rather than implied to be more.
 
 #### Scenario: A school records per-purpose consent for a learner
+
+<!-- @e2e exclude covered by LearnerConsentRegisterTest::testEveryPurposeIsItsOwnUndecidedAnswer (phpunit) -->
 - **GIVEN** a `LearnerProfile` with `beeldmateriaalConsent` unset
 - **WHEN** staff set `website: true`, `socialMedia: false`, `schoolgids: true`, `classPhoto: true`, `video: false`
 - **THEN** each purpose persists independently
@@ -221,12 +227,16 @@ Learniq MUST NOT ship its own data subject request schema. The privacy request i
 
 #### Scenario: A completed deletion request is moved
 
+<!-- @e2e exclude covered by MigrateDataSubjectRequestsToOpenRegisterTest::testARequestBecomesAnOpenRegisterCase (phpunit) -->
+
 - **GIVEN** a learniq request with kind `deletion`, state `completed`, requested on 2026-03-01 for `leerling-001`
 - **WHEN** the upgrade runs
 - **THEN** OpenRegister holds a `dataSubjectRequest` case with type `erasure`, status `fulfilled`, received 2026-03-01, subject `leerling-001`
 - **AND** its notes start with a line naming the learniq request
 
 #### Scenario: A second upgrade does not duplicate cases
+
+<!-- @e2e exclude covered by MigrateDataSubjectRequestsToOpenRegisterTest::testASecondRunMovesNothingTwice (phpunit) -->
 
 - **GIVEN** the requests were already moved
 - **WHEN** the upgrade runs again
@@ -259,6 +269,7 @@ The privacy governance page MUST be a `type: "dashboard"` manifest page with no 
 Every schema that holds sensitive learner data MUST declare `x-openregister-processing.logReads: true`, so that OpenRegister writes an audit entry for each read. This MUST hold at least for `LearnerProfile`, `DossierNote`, `BehaviourIncident` and `AttendanceRecord`.
 
 #### Scenario: A read of a dossier note is logged
+<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testDossierNoteAndGradeEntryAuditEntriesNameTheLearnerAndTheirPurpose (phpunit, the DossierNote declaration; OpenRegister writes the audit entry) -->
 
 - **GIVEN** a dossier note about a learner
 - **WHEN** a mentor opens it
@@ -270,6 +281,8 @@ A schema's processing block MUST be able to declare `reviewIntervalMonths` and `
 
 #### Scenario: A purpose with a yearly review
 
+<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testEveryPurposeNamesAnIntervalAndANextReviewDate (phpunit) -->
+
 - **GIVEN** a schema whose processing block declares `reviewIntervalMonths: 12` and a `nextReviewAt`
 - **WHEN** learniq registers that processing purpose
 - **THEN** the registered purpose carries the review interval and the next review date
@@ -280,11 +293,14 @@ Every schema in learniq's register that has a field naming or pointing at a pers
 
 #### Scenario: Grades appear in the record
 
+<!-- @e2e exclude covered by ProcessingCoverageTest::testGradesAreAssessmentAndResults (phpunit) -->
+
 - **GIVEN** the register is imported on an instance with OpenRegister's processing register
 - **WHEN** the privacy officer exports the record of processing
 - **THEN** the export has an activity for assessment and results that lists `GradeEntry`, `FinalGrade` and `ReportCard`
 
 #### Scenario: An audit entry carries its purpose
+<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testDossierNoteAndGradeEntryAuditEntriesNameTheLearnerAndTheirPurpose (phpunit, the GradeEntry declaration; OpenRegister writes the audit entry) -->
 
 - **GIVEN** a teacher publishes a grade entry
 - **WHEN** the audit trail records the change
@@ -305,6 +321,8 @@ The processing catalogue seed MUST contain each activity the register refers to,
 The register check MUST fail when a schema has a property whose name is in the personal-data field list and no `x-openregister-processing` block, and MUST name the schema.
 
 #### Scenario: A new schema without a block
+
+<!-- @e2e exclude covered by tests/unit-js/processingRecordFollowsSchemas.test.mjs 'a new schema without a processing block is refused, named with its personal-data fields' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a developer adds a schema `MentorMeeting` with a `learnerId` property and no processing block
 - **WHEN** `npm run check:register` runs

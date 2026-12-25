@@ -107,18 +107,9 @@ class AuditPackExportController extends Controller {
 
 		$this->actionAuth->requireAction(user: $user, action: 'audit-pack.export');
 
-		if ($regulationSlug === '' || $dateFrom === '' || $dateTo === '') {
-			return new JSONResponse(
-				data: ['error' => 'regulationSlug, dateFrom, and dateTo are required'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		if ($this->packBuilder->isPeriod(dateFrom: $dateFrom, dateTo: $dateTo) === false) {
-			return new JSONResponse(
-				data: ['error' => 'dateFrom and dateTo must be ISO-8601 dates'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+		$refusal = $this->badRequest(regulationSlug: $regulationSlug, dateFrom: $dateFrom, dateTo: $dateTo);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$zipContent = $this->packBuilder->build(
@@ -141,4 +132,31 @@ class AuditPackExportController extends Controller {
 			contentType: 'application/zip'
 		);
 	}//end export()
+
+	/**
+	 * The 400 answer for a missing regulation or period, or for dates that are not ISO-8601; null when the request is complete.
+	 *
+	 * @param string $regulationSlug The regulation.
+	 * @param string $dateFrom       Period start.
+	 * @param string $dateTo         Period end.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function badRequest(string $regulationSlug, string $dateFrom, string $dateTo): ?JSONResponse {
+		if ($regulationSlug === '' || $dateFrom === '' || $dateTo === '') {
+			return new JSONResponse(
+				data: ['error' => 'regulationSlug, dateFrom, and dateTo are required'],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		if ($this->packBuilder->isPeriod(dateFrom: $dateFrom, dateTo: $dateTo) === false) {
+			return new JSONResponse(
+				data: ['error' => 'dateFrom and dateTo must be ISO-8601 dates'],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		return null;
+	}//end badRequest()
 }//end class

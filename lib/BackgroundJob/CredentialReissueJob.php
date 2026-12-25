@@ -69,6 +69,7 @@ class CredentialReissueJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-staff-reissue-every-certificate-of-a-course-in-one-action
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		if (is_array($argument) === false) {
 			$argument = [];

@@ -136,7 +136,7 @@ class ActivityRecords {
 		}
 
 		foreach (($this->rows(schema: self::OFFER) ?? []) as $row) {
-			if (in_array($id, self::keys(row: $row), true) === true) {
+			if (in_array($id, $this->keys(row: $row), true) === true) {
 				return $row;
 			}
 		}
@@ -159,7 +159,7 @@ class ActivityRecords {
 			return null;
 		}
 
-		$keys = self::keys(row: $activity);
+		$keys = $this->keys(row: $activity);
 		return array_values(array_filter($rows, static fn (array $row): bool => in_array((string)($row['activityRef'] ?? ''), $keys, true)));
 	}//end signupsOf()
 
@@ -208,8 +208,8 @@ class ActivityRecords {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
-	public static function idOf(array $row): string {
-		return (self::keys(row: $row)[0] ?? '');
+	public function idOf(array $row): string {
+		return ($this->keys(row: $row)[0] ?? '');
 	}//end idOf()
 
 	/**
@@ -221,7 +221,7 @@ class ActivityRecords {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
-	public static function keys(array $row): array {
+	public function keys(array $row): array {
 		$self = $row['@self'] ?? [];
 		if (is_array($self) === false) {
 			$self = [];

@@ -124,7 +124,7 @@ class PupilListService {
 		$zone = $this->access->zone(user: $user);
 		$today = $this->access->today(zone: $zone);
 		$now = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone);
-		$schoolYear = (SchoolYear::of(date: $today, start: $this->schoolYear->start()) ?? '');
+		$schoolYear = ((new SchoolYear())->yearOf(date: $today, start: $this->schoolYear->start()) ?? '');
 		$moment = [
 			'today' => $today,
 			'schoolYear' => $schoolYear,
@@ -135,8 +135,8 @@ class PupilListService {
 
 		$rows = $this->rowsOf(groups: $inScope, moment: $moment);
 
-		$inView = array_values(array_filter($rows, static fn (array $row): bool => PupilList::inView(row: $row, view: $view)));
-		$views = PupilList::viewCounts(rows: $rows);
+		$inView = array_values(array_filter($rows, static fn (array $row): bool => (new PupilList())->inView(row: $row, view: $view)));
+		$views = (new PupilList())->viewCounts(rows: $rows);
 
 		return [
 			'cohortId' => $this->reader->idOf(row: $cohort),
@@ -145,7 +145,7 @@ class PupilListService {
 			'scope' => $scope,
 			'pupils' => count($rows),
 			'schoolYear' => $schoolYear,
-			'results' => PupilList::ordered(rows: $inView, sort: (string)($query['sort'] ?? '')),
+			'results' => (new PupilList())->ordered(rows: $inView, sort: (string)($query['sort'] ?? '')),
 			'total' => count($inView),
 			'views' => $views,
 		];
@@ -232,7 +232,7 @@ class PupilListService {
 
 		$result = [];
 		foreach ($learnerIds as $learnerId) {
-			$result[] = PupilList::row(
+			$result[] = (new PupilList())->row(
 				pupil: [
 					'learnerId' => $learnerId,
 					'profile' => ($profiles[$learnerId][0] ?? null),

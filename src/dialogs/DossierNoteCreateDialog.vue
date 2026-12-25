@@ -12,7 +12,12 @@
 		:open="true"
 		:name="t('learniq', 'New note')"
 		:eyebrow="t('learniq', 'Care and dossier')"
-		:subtitle="t('learniq', 'A note in the dossier stays as you save it. You write an addition as a new note.')"
+		:subtitle="
+			t(
+				'learniq',
+				'A note in the dossier stays as you save it. You write an addition as a new note.',
+			)
+		"
 		width="wizard"
 		:noClose="busy"
 		v-bind="noticeProps"
@@ -80,14 +85,35 @@ import { NcTextArea, NcTextField } from '@nextcloud/vue'
 import DialogMissingFields from './DialogMissingFields.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import DialogUserSelect from './DialogUserSelect.vue'
-import { canSaveDossierNote, dossierNoteBody, localDay, missingDossierNoteFields, NOTE_CATEGORIES, NOTE_CONFIDENTIALITY } from './dialogBodies.js'
+import {
+	canSaveDossierNote,
+	dossierNoteBody,
+	localDay,
+	missingDossierNoteFields,
+	NOTE_CATEGORIES,
+	NOTE_CONFIDENTIALITY,
+} from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
-import { announceSaved, callerTenant, createObject, currentUserId } from './dialogRequests.js'
+import {
+	announceSaved,
+	callerTenant,
+	createObject,
+	currentUserId,
+} from './dialogRequests.js'
 
 export default {
 	name: 'DossierNoteCreateDialog',
 
-	components: { CnChoiceCards, CnDialog, CnDialogActions, DialogMissingFields, DialogNoticeFallback, DialogUserSelect, NcTextArea, NcTextField },
+	components: {
+		CnChoiceCards,
+		CnDialog,
+		CnDialogActions,
+		DialogMissingFields,
+		DialogNoticeFallback,
+		DialogUserSelect,
+		NcTextArea,
+		NcTextField,
+	},
 
 	props: {
 		/** The pupil's Nextcloud user id, when the note is written from the pupil's page. */
@@ -134,11 +160,26 @@ export default {
 		 */
 		confidentialityOptions() {
 			const cards = {
-				'team-visible': [this.t('learniq', 'The team'), this.t('learniq', 'All teachers of the pupil')],
-				'care-team-only': [this.t('learniq', 'Only the care team'), this.t('learniq', 'The people you name below')],
-				'private-to-author': [this.t('learniq', 'Only me'), this.t('learniq', 'Nobody else')],
+				'team-visible': [
+					this.t('learniq', 'The team'),
+					this.t('learniq', 'All teachers of the pupil'),
+				],
+
+				'care-team-only': [
+					this.t('learniq', 'Only the care team'),
+					this.t('learniq', 'The people you name below'),
+				],
+
+				'private-to-author': [
+					this.t('learniq', 'Only me'),
+					this.t('learniq', 'Nobody else'),
+				],
 			}
-			return NOTE_CONFIDENTIALITY.map((value) => ({ value, label: cards[value][0], description: cards[value][1] }))
+			return NOTE_CONFIDENTIALITY.map((value) => ({
+				value,
+				label: cards[value][0],
+				description: cards[value][1],
+			}))
 		},
 
 		/**
@@ -184,11 +225,21 @@ export default {
 			this.busy = true
 			this.notice = null
 			try {
-				const note = await createObject('dossier-note', dossierNoteBody(this.form, currentUserId(), callerTenant()))
-				announceSaved('learniq:dossier-note:created', { noteId: note?.id ?? '', learnerId: this.form.learnerId })
+				const note = await createObject(
+					'dossier-note',
+					dossierNoteBody(this.form, currentUserId(), callerTenant()),
+				)
+				announceSaved('learniq:dossier-note:created', {
+					noteId: note?.id ?? '',
+					learnerId: this.form.learnerId,
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not saved.'), this.t('learniq', 'The note could not be saved.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not saved.'),
+					this.t('learniq', 'The note could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}

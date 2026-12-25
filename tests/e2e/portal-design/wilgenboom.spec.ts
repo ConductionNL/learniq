@@ -25,7 +25,11 @@ import type { Page } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import * as path from 'node:path'
 import { baseUrl } from '../base-url.ts'
-import { SITE_TOKEN_KEY, siteUrl, waitForAccountPage } from '../helpers/portal-fixture.ts'
+import {
+	SITE_TOKEN_KEY,
+	siteUrl,
+	waitForAccountPage,
+} from '../helpers/portal-fixture.ts'
 import { ACR_SUBSTANTIAL } from '../helpers/stub-digid.ts'
 import { apiAs, LiveFixtures } from '../live-fixtures.ts'
 import {
@@ -62,7 +66,17 @@ const FATIMA = {
 
 test.describe('wilgenboom: the website', () => {
 	test('Home', async ({ page }, info) => {
+		// A visitor who is not signed in is served the home page: the portal offers `public`.
+		// @e2e example-sets::a-fresh-portal-is-public
 		await openSitePage(page, PORTAL, '/')
+		// Served to a visitor without a session: the hero's heading is the school's own.
+		await expect(
+			page
+				.getByRole('heading', {
+					name: 'Een school waar elk kind kan groeien',
+				})
+				.first(),
+		).toHaveText('Een school waar elk kind kan groeien')
 		await expectTexts(page, [
 			'Let op',
 			dated('Vrijdag 9 oktober is een studiedag'),
@@ -102,6 +116,23 @@ test.describe('wilgenboom: the website', () => {
 
 	test('Contentpagina', async ({ page }, info) => {
 		await openSitePage(page, PORTAL, '/praktisch/afwezig-melden')
+		// One page title and one Contact column in the footer, none from a footer menu.
+		// @e2e example-sets::a-fresh-load-renders-one-footer-contact-column-and-one-page-title
+		await expect(page.locator('h1')).toHaveText(['Uw kind afwezig melden'])
+		const footer = page.locator('footer').last()
+		await expect(footer.locator('.ac-footer__menu-title')).toContainText([
+			'Contact',
+			'Snel naar',
+			'Over deze website',
+		])
+		await expect(
+			footer
+				.locator('.ac-footer__menu-title')
+				.filter({ hasText: /^Contact$/ }),
+		).toHaveCount(1)
+		await expect(footer.getByTestId('site-footer-contact')).toContainText(
+			'Wilgenlaan 12, Zuiddrecht',
+		)
 		await expectTexts(page, [
 			'Uw kind afwezig melden',
 			'Meld het voor half negen',
@@ -141,9 +172,11 @@ test.describe('wilgenboom: the website', () => {
 	})
 
 	test('Inloggen', async ({ page }, info) => {
+		// The sign-in page offers DigiD beside the public site.
+		// @e2e example-sets::a-fresh-portal-is-public
 		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
 		await page.getByTestId('site-account-signin').waitFor({ timeout: 20_000 })
-		await expectTexts(page, ['DigiD'])
+		await expect(page.getByTestId('site-account-signin')).toContainText('DigiD')
 		await boardShot(page, PORTAL, 'Inloggen', info)
 	})
 })
@@ -227,6 +260,7 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 	// Playwright needs the fixtures argument destructured; these tests read the shared signed-in page.
 	// eslint-disable-next-line no-empty-pattern
 	test('MyOverview', async ({}, info) => {
+		// @e2e portal-contribution::the-overview-opens-with-the-greeting-and-the-task
 		await expect(
 			parent.getByText(/Goede(morgen|middag|navond), Fatima/).first(),
 		).toBeVisible()
@@ -308,8 +342,13 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 				guardianRef: FATIMA.ref,
 				lifecycle: 'acknowledged',
 			})
-			expect(acknowledged, "Fatima's acknowledged time in the po set").toBeTruthy()
-			const start = new Date(new Date(acknowledged.endsAt).getTime() + 60 * 60 * 1000)
+			expect(
+				acknowledged,
+				"Fatima's acknowledged time in the po set",
+			).toBeTruthy()
+			const start = new Date(
+				new Date(acknowledged.endsAt).getTime() + 60 * 60 * 1000,
+			)
 			const end = new Date(start.getTime() + 10 * 60 * 1000)
 			const cancelledId = await fx.object('conference-slot', {
 				conferenceRoundId: acknowledged.conferenceRoundId,
@@ -335,10 +374,18 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 			)
 			await waitForAccountPage(parent)
 			// The table reads the status in words (portal-fields-read-in-words).
-			await expectTexts(parent, ['Uw gesprekstijden', 'Bevestigd door de leerkracht', 'Gesprek geannuleerd'])
-			const cancels = parent.getByRole('button', { name: 'Deze tijd annuleren' })
+			await expectTexts(parent, [
+				'Uw gesprekstijden',
+				'Bevestigd door de leerkracht',
+				'Gesprek geannuleerd',
+			])
+			const cancels = parent.getByRole('button', {
+				name: 'Deze tijd annuleren',
+			})
 			await expect(cancels).toHaveCount(1)
-			const row = parent.locator('tr, [role="row"]').filter({ has: cancels.first() })
+			const row = parent
+				.locator('tr, [role="row"]')
+				.filter({ has: cancels.first() })
 			await expect(row.first()).toContainText('Bevestigd door de leerkracht')
 			await expect(row.first()).not.toContainText('Gesprek geannuleerd')
 			await boardShot(parent, PORTAL, 'Gesprekstijden', info)
@@ -379,7 +426,10 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 
 			// Fatima asks for leave for Vera, with her own bearer.
 			const token =
-				(await parent.evaluate((key) => sessionStorage.getItem(key), SITE_TOKEN_KEY)) ?? ''
+				(await parent.evaluate(
+					(key) => sessionStorage.getItem(key),
+					SITE_TOKEN_KEY,
+				)) ?? ''
 			expect(token, "Fatima's bearer").not.toBe('')
 			// A `create` action is written through the collection; the action
 			// route forwards `endpoint` actions only and answers 403 for this one.
@@ -417,7 +467,11 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 				`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn/learniq/parentLeave')}`,
 			)
 			await waitForAccountPage(parent)
-			await expectTexts(parent, ['Uw verlofaanvragen', 'Bruiloft', 'Ingediend'])
+			await expectTexts(parent, [
+				'Uw verlofaanvragen',
+				'Bruiloft',
+				'Ingediend',
+			])
 
 			// The directeur allows it, with a short explanation.
 			const directeur = await fx.user('directeur', ['administration-managers'])

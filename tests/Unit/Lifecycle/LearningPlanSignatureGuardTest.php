@@ -213,6 +213,7 @@ class LearningPlanSignatureGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#requirement-the-learners-own-signature-is-required-and-counted-when-the-template-asks-for-it
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-the-learner-signs-and-the-plan-can-activate
 	 */
 	public function testTheLearnersSignatureIsCounted(): void {
 		$this->store->rows['learning-plan-template'][0]['requiredSignerRoles'] = ['learner', 'parent', 'coordinator'];

@@ -71,12 +71,20 @@ class EmployerBookingFacts {
 	private CourseDayLines $lines;
 
 	/**
+	 * The status lines.
+	 *
+	 * @var EmployerBookingStatusNote
+	 */
+	private EmployerBookingStatusNote $notes;
+
+	/**
 	 * Constructor.
 	 *
 	 * @return void
 	 */
 	public function __construct() {
 		$this->lines = new CourseDayLines();
+		$this->notes = new EmployerBookingStatusNote(lines: $this->lines);
 	}//end __construct()
 
 	/**
@@ -266,7 +274,7 @@ class EmployerBookingFacts {
 			'missingDetailsCount' => $roster['missing'],
 			'lifecycle' => $facts['lifecycle'],
 			'employerStatus' => $status,
-			'statusNote' => $this->statusNote(
+			'statusNote' => $this->notes->statusNote(
 				status: $status,
 				booking: ['lifecycle' => $facts['lifecycle'], 'counts' => $counts, 'requestedAt' => (string)($booking['requestedAt'] ?? '')]
 			),
@@ -447,66 +455,6 @@ class EmployerBookingFacts {
 
 		return $lifecycle;
 	}//end employerStatus()
-
-	/**
-	 * The line under the status.
-	 *
-	 * @param string               $status  The employer status.
-	 * @param array<string, mixed> $booking The booking's state (`lifecycle`), its `counts` (`open` places,
-	 *                                      `missing` details, booked `places`) and when it was made (`requestedAt`).
-	 *
-	 * @return string|null
-	 */
-	private function statusNote(string $status, array $booking): ?string {
-		$lifecycle = $booking['lifecycle'];
-		$counts = $booking['counts'];
-		if ($status === 'waiting-for-you') {
-			return $this->waitingNote(open: $counts['open'], missing: $counts['missing']);
-		}
-
-		if ($lifecycle === 'confirmed' && $counts['places'] === 1) {
-			return 'De plek staat vast';
-		}
-
-		if ($lifecycle === 'confirmed') {
-			return 'De plekken staan vast';
-		}
-
-		$requested = $this->lines->date(value: $booking['requestedAt']);
-		if ($lifecycle === 'received' && $requested !== null) {
-			return 'Bevestiging uiterlijk ' . $this->lines->dayAndDate(day: $this->lines->workingDaysAfter(day: $requested, count: 2));
-		}
-
-		if ($lifecycle === 'completed') {
-			return 'Afgerond';
-		}
-
-		return null;
-	}//end statusNote()
-
-	/**
-	 * What waits: names first, then birth dates.
-	 *
-	 * @param int $open    Places without a name.
-	 * @param int $missing Participants without a birth date.
-	 *
-	 * @return string
-	 */
-	private function waitingNote(int $open, int $missing): string {
-		if ($open === 1) {
-			return 'Vul de naam van 1 deelnemer in';
-		}
-
-		if ($open > 1) {
-			return 'Vul de namen van ' . $open . ' deelnemers in';
-		}
-
-		if ($missing === 1) {
-			return 'Geboortedatum van 1 deelnemer ontbreekt';
-		}
-
-		return 'Geboortedatum van ' . $missing . ' deelnemers ontbreekt';
-	}//end waitingNote()
 
 	/**
 	 * Given and family name.

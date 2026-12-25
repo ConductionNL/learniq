@@ -2649,7 +2649,10 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n met een signaal",
             "%n met een signaal"
-        ]
+        ],
+        "External id": "Extern id",
+        "Last synchronised": "Laatst gesynchroniseerd",
+        "Changes in last sync": "Wijzigingen bij laatste synchronisatie"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

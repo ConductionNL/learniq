@@ -127,9 +127,9 @@ class ExternalTrainingCsvBuilder {
 			return self::HEADER;
 		}
 
-		fputcsv($handle, $this->columns());
+		fputcsv($handle, $this->columns(), ',', '"', '');
 		foreach ($this->linesInWindow(rows: $rows, window: $window) as $line) {
-			fputcsv($handle, $line);
+			fputcsv($handle, $line, ',', '"', '');
 		}
 
 		rewind($handle);

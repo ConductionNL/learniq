@@ -75,6 +75,7 @@ class ExamRegistrationCloseJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-exam-registration-list-closes-at-its-moment-and-names-who-is-incomplete
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$closed = $this->lists->closeDue();

@@ -37,12 +37,23 @@
 					v-model="form.validUntil"
 					type="date"
 					:label="t('learniq', 'Valid until')"
-					:helperText="t('learniq', 'After that, {name} counts for this rule again.', { name: person || t('learniq', 'the employee') })"
+					:helperText="
+						t(
+							'learniq',
+							'After that, {name} counts for this rule again.',
+							{ name: person || t('learniq', 'the employee') },
+						)
+					"
 					:disabled="busy"
 					data-testid="regulation-exemption-until" />
 			</div>
 			<p class="regulation-exemption__muted">
-				{{ t('learniq', 'You can only grant a request you did not make yourself. Without a rationale, a policy reference and an end date the request is not granted.') }}
+				{{
+					t(
+						'learniq',
+						'You can only grant a request you did not make yourself. Without a rationale, a policy reference and an end date the request is not granted.',
+					)
+				}}
 			</p>
 			<DialogNoticeFallback :notice="notice" />
 		</div>
@@ -74,14 +85,26 @@ import { getLanguage } from '@nextcloud/l10n'
 import { NcButton, NcTextArea, NcTextField } from '@nextcloud/vue'
 import DialogFacts from './DialogFacts.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
-import { canGrantRegulationExemption, canRejectRegulationExemption, dayLabel, decisionData } from './dialogBodies.js'
+import {
+	canGrantRegulationExemption,
+	canRejectRegulationExemption,
+	dayLabel,
+	decisionData,
+} from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
 import { announceSaved, readObject, runTransition } from './dialogRequests.js'
 
 export default {
 	name: 'RegulationExemptionDecisionDialog',
 
-	components: { CnDialog, DialogFacts, DialogNoticeFallback, NcButton, NcTextArea, NcTextField },
+	components: {
+		CnDialog,
+		DialogFacts,
+		DialogNoticeFallback,
+		NcButton,
+		NcTextArea,
+		NcTextField,
+	},
 
 	props: {
 		/** The RegulationExemption's uuid. */
@@ -113,7 +136,9 @@ export default {
 		 * @spec openspec/specs/compliance-exemptions/spec.md
 		 */
 		eyebrow() {
-			return this.person ? this.t('learniq', 'Exemption, {name}', { name: this.person }) : this.t('learniq', 'Exemption')
+			return this.person
+				? this.t('learniq', 'Exemption, {name}', { name: this.person })
+				: this.t('learniq', 'Exemption')
 		},
 
 		/**
@@ -124,7 +149,11 @@ export default {
 			const reasons = {
 				medical: this.t('learniq', 'Medical'),
 				'role-change': this.t('learniq', 'Change of role'),
-				'equivalent-qualification': this.t('learniq', 'Equivalent qualification'),
+				'equivalent-qualification': this.t(
+					'learniq',
+					'Equivalent qualification',
+				),
+
 				other: this.t('learniq', 'Other'),
 			}
 			const kind = reasons[this.exemption.reasonKind] ?? ''
@@ -132,9 +161,20 @@ export default {
 			const asked = dayLabel(this.exemption['@self']?.created, getLanguage())
 			return [
 				{ label: this.t('learniq', 'Employee'), value: this.person },
-				{ label: this.t('learniq', 'Rule'), value: this.exemption.regulationSlug ?? '' },
-				{ label: this.t('learniq', 'Reason'), value: kind && why ? `${kind}, ${why}` : kind || why },
-				{ label: this.t('learniq', 'Requested by'), value: [this.exemption.requestedBy, asked].filter(Boolean).join(', ') },
+				{
+					label: this.t('learniq', 'Rule'),
+					value: this.exemption.regulationSlug ?? '',
+				},
+				{
+					label: this.t('learniq', 'Reason'),
+					value: kind && why ? `${kind}, ${why}` : kind || why,
+				},
+				{
+					label: this.t('learniq', 'Requested by'),
+					value: [this.exemption.requestedBy, asked]
+						.filter(Boolean)
+						.join(', '),
+				},
 			]
 		},
 
@@ -172,7 +212,11 @@ export default {
 		try {
 			this.exemption = await readObject('regulation-exemption', this.objectId)
 		} catch (error) {
-			this.notice = requestRefusal(error, this.t('learniq', 'Not found.'), this.t('learniq', 'The request could not be read.'))
+			this.notice = requestRefusal(
+				error,
+				this.t('learniq', 'Not found.'),
+				this.t('learniq', 'The request could not be read.'),
+			)
 		}
 	},
 
@@ -189,11 +233,21 @@ export default {
 			this.notice = null
 			try {
 				await runTransition(this.objectId, action, decisionData(this.form))
-				announceSaved('learniq:regulation-exemption:decided', { exemptionId: this.objectId, decision: action })
+				announceSaved('learniq:regulation-exemption:decided', {
+					exemptionId: this.objectId,
+					decision: action,
+				})
 				this.$emit('close')
 			} catch (error) {
-				const title = action === 'grant' ? this.t('learniq', 'Not granted.') : this.t('learniq', 'Not rejected.')
-				this.notice = requestRefusal(error, title, this.t('learniq', 'The decision could not be saved.'))
+				const title =
+					action === 'grant'
+						? this.t('learniq', 'Not granted.')
+						: this.t('learniq', 'Not rejected.')
+				this.notice = requestRefusal(
+					error,
+					title,
+					this.t('learniq', 'The decision could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}

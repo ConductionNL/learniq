@@ -47,12 +47,16 @@ shipping an empty page.
 
 #### Scenario: A hypothetical unregistered custom component fails the test
 
+<!-- @e2e exclude covered by tests/unit-js/registryComponentCoverage.test.mjs 'a fixture registry missing one component is caught by the same check used above' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a manifest page declares `"type": "custom"` with a `component` string
   that has no matching key in `src/registry.js`'s exported map
 - **WHEN** the registry-coverage test runs
 - **THEN** the test fails and names the offending page id and component string
 
 #### Scenario: The real manifest passes after the fix
+
+<!-- @e2e exclude covered by tests/unit-js/registryComponentCoverage.test.mjs 'every type:"custom" page names a component registered as kind:"page"' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** the eight components from REQ-001 are registered
 - **WHEN** the registry-coverage test runs against the real

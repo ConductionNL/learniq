@@ -459,7 +459,7 @@
             "message": "fault"
         }
     },
-    "LessonNextStepController::read": {
+    "LessonNextStepController::resolveObject": {
         "missing": {
             "find": [
                 {

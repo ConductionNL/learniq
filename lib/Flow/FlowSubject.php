@@ -44,7 +44,7 @@ final class FlowSubject {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public static function record(mixed $item): array {
+	public function record(mixed $item): array {
 		if (is_array($item) === false) {
 			return [];
 		}
@@ -63,7 +63,7 @@ final class FlowSubject {
 	 *
 	 * @return string The id, '' when it has none.
 	 */
-	public static function id(array $record): string {
+	public function idOf(array $record): string {
 		$self = ($record['@self'] ?? null);
 		if (is_array($self) === true && is_scalar($self['id'] ?? null) === true && (string)$self['id'] !== '') {
 			return (string)$self['id'];
@@ -76,7 +76,7 @@ final class FlowSubject {
 		}
 
 		return '';
-	}//end id()
+	}//end idOf()
 
 	/**
 	 * The person the run acts for. An action's steps run in the person's request.
@@ -87,7 +87,7 @@ final class FlowSubject {
 	 *
 	 * @throws RuntimeException When the run acts for nobody.
 	 */
-	public static function actor(IUserSession $session): IUser {
+	public function actor(IUserSession $session): IUser {
 		$user = $session->getUser();
 		if ($user === null) {
 			throw new RuntimeException('This step runs for a signed-in person only.');

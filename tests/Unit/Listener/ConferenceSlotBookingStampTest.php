@@ -430,6 +430,9 @@ class ConferenceSlotBookingStampTest extends TestCase {
 		);
 
 		(new CollaborationListenerRegistrar())->register($context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		$this->assertContains([ObjectCreatingEvent::class, ConferenceSlotBookingStamp::class], $wired);
 	}//end testTheRegistrarWiresTheListener()

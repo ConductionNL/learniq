@@ -90,6 +90,7 @@ class BackfillReportCardGradeLines implements IRepairStep {
 	 *
 	 * @spec openspec/changes/portal-parent-report-card-grades/specs/report-card/spec.md#requirement-existing-report-cards-get-their-readable-grades
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Write the readable period and subject grades on existing report cards so guardians see them in the portal';
 	}//end getName()
@@ -103,6 +104,7 @@ class BackfillReportCardGradeLines implements IRepairStep {
 	 *
 	 * @spec openspec/changes/portal-parent-report-card-grades/specs/report-card/spec.md#requirement-existing-report-cards-get-their-readable-grades
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$tally = $this->stampAll();
 

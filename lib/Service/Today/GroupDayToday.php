@@ -182,7 +182,7 @@ final class GroupDayToday {
 		$change  = $lesson['change'];
 		$cohort  = (array)($group['cohort'] ?? []);
 		$id      = self::idOf(row: $session);
-		$hour    = LessonsToday::hourOf(session: $session);
+		$hour    = (new LessonFacts())->hourOf(session: $session);
 		$subject = trim((string)($session['title'] ?? ''));
 		$room    = trim((string)($session['location'] ?? ''));
 
@@ -278,7 +278,7 @@ final class GroupDayToday {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
 	 */
 	public function registerLine(array $marks, array $profiles): string {
-		$tally = LessonsToday::tally(marks: $marks);
+		$tally = (new LessonFacts())->tally(marks: $marks);
 		if ($tally['marks'] === 0) {
 			return '';
 		}

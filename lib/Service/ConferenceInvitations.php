@@ -70,26 +70,6 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	public const TIME_TAKEN = ['booked', 'acknowledged', 'proposed', 'confirmed', 'completed'];
 
 	/**
-	 * The round fields an invitation copies, under its own name.
-	 */
-	private const COPIES = [
-		'name' => 'roundName',
-		'bookingClosesAt' => 'bookingClosesAt',
-	];
-
-	/**
-	 * The round fields the invitation of a round pupils book themselves
-	 * copies for her message in Berichten (board vaartveld/Berichten): its
-	 * line, its text, who sends it, and when it reaches her.
-	 */
-	private const NOTICE_COPIES = [
-		'invitationSubject' => 'noticeSubject',
-		'invitationText' => 'noticeText',
-		'invitationSender' => 'senderLine',
-		'bookingOpensAt' => 'noticeAt',
-	];
-
-	/**
 	 * The words on the button under the pupil's invitation message.
 	 */
 	public const NOTICE_ACTION_LABEL = 'Kies een tijd';
@@ -98,11 +78,6 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	 * The pupil's page with the times; the invitation's id follows it.
 	 */
 	public const NOTICE_ACTION_PAGE = '/mijn/learniq/studentPickATime/';
-
-	/**
-	 * The booking modes the schema accepts.
-	 */
-	private const MODES = ['direct', 'preference'];
 
 	/**
 	 * Constructor.
@@ -126,6 +101,7 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
+	#[\Override]
 	public function syncRound(array $round): int {
 		$roundId = (string)($round['id'] ?? '');
 		if ($roundId === '') {
@@ -246,11 +222,8 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 			return null;
 		}
 
-		$object = array_merge(($row ?? []), self::fields(round: $round, learnerRef: $learnerRef), ['status' => $status]);
-		// A round that no longer lets pupils book takes it back from her task.
-		if (($object['pupilMayBook'] ?? false) === true && ($round['pupilMayBook'] ?? false) !== true) {
-			$object['pupilMayBook'] = false;
-		}
+		$object = array_merge(($row ?? []), (new ConferenceInvitationFields())->forRound(round: $round, learnerRef: $learnerRef), ['status' => $status]);
+		$object = self::withBookingFollowingRound(object: $object, round: $round);
 
 		$uuid = self::uuidOf(row: $row);
 		if ($uuid !== null) {
@@ -263,6 +236,22 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 
 		return ['uuid' => self::uuidOf(row: $row), 'object' => $object];
 	}//end writeFor()
+
+	/**
+	 * A round that no longer lets pupils book takes it back from her task.
+	 *
+	 * @param array<string, mixed> $object The invitation as it would be written.
+	 * @param array<string, mixed> $round  The round.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withBookingFollowingRound(array $object, array $round): array {
+		if (($object['pupilMayBook'] ?? false) === true && ($round['pupilMayBook'] ?? false) !== true) {
+			$object['pupilMayBook'] = false;
+		}
+
+		return $object;
+	}//end withBookingFollowingRound()
 
 	/**
 	 * A child's status in a round.
@@ -285,76 +274,6 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 
 		return 'closed';
 	}//end statusFor()
-
-	/**
-	 * The fields an invitation takes from its round.
-	 *
-	 * @param array<string, mixed> $round The round.
-	 * @param string $learnerRef The invited child.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function fields(array $round, string $learnerRef): array {
-		$fields = [
-			'conferenceRoundId' => (string)$round['id'],
-			'learnerRef' => $learnerRef,
-		];
-		$fields = array_merge($fields, self::copiedFields(round: $round, copies: self::COPIES));
-		// The pupil books the time herself: her portal's task and her
-		// message read it (pupil-books-support-lessons-and-mentor-talks).
-		// Written only for such a round, so every other invitation stays as
-		// it was. A round without a message line names itself.
-		if (($round['pupilMayBook'] ?? false) === true) {
-			$fields['pupilMayBook'] = true;
-			$fields = array_merge($fields, self::copiedFields(round: $round, copies: self::NOTICE_COPIES));
-			if (isset($fields['noticeSubject']) === false && isset($fields['roundName']) === true) {
-				$fields['noticeSubject'] = $fields['roundName'];
-			}
-		}
-
-		// An enum takes no null: a round without a mode leaves the key out.
-		if (in_array(($round['bookingMode'] ?? null), self::MODES, true) === true) {
-			$fields['bookingMode'] = $round['bookingMode'];
-		}
-
-		if (self::isFilled(value: ($round['tenant_id'] ?? null)) === true) {
-			$fields['tenant_id'] = $round['tenant_id'];
-		}
-
-		return $fields;
-	}//end fields()
-
-	/**
-	 * The round's filled fields of a copy map, under the invitation's names.
-	 *
-	 * @param array<string, mixed> $round The round.
-	 * @param array<string, string> $copies Round field to invitation field.
-	 *
-	 * @return array<string, string>
-	 */
-	private static function copiedFields(array $round, array $copies): array {
-		$copied = [];
-		foreach ($copies as $from => $to) {
-			if (self::isFilled(value: ($round[$from] ?? null)) === true) {
-				$copied[$to] = $round[$from];
-			}
-		}
-
-		return $copied;
-	}//end copiedFields()
-
-	/**
-	 * Whether a value is a non-empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 *
-	 * @phpstan-assert-if-true non-empty-string $value
-	 */
-	private static function isFilled(mixed $value): bool {
-		return is_string($value) === true && $value !== '';
-	}//end isFilled()
 
 	/**
 	 * The invitation with the button under the pupil's message ("Kies een
@@ -399,7 +318,7 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	 */
 	private static function uuidOf(?array $row): ?string {
 		$uuid = ($row['id'] ?? ($row['uuid'] ?? null));
-		if (self::isFilled(value: $uuid) === true) {
+		if (is_string($uuid) === true && $uuid !== '') {
 			return $uuid;
 		}
 

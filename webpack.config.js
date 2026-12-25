@@ -1,4 +1,7 @@
-const { LibraryStylesheetCopy, withLeanBundles } = require('@conduction/nextcloud-vue/webpack')
+const {
+	LibraryStylesheetCopy,
+	withLeanBundles,
+} = require('@conduction/nextcloud-vue/webpack')
 const webpackConfig = require('@nextcloud/webpack-vue-config')
 const fs = require('fs')
 // SPDX-License-Identifier: EUPL-1.2
@@ -282,6 +285,20 @@ webpackConfig.resolve.fallback = {
 	path: require.resolve('path-browserify'),
 	stream: require.resolve('stream-browserify'),
 }
+
+// The manifests and menu layouts are bundled without their `_note` keys:
+// developer notes nothing reads at runtime (about 130 KB of learniq-main.js).
+webpackConfig.module.rules.push({
+	test: /\.json$/,
+	include: [
+		path.join(__dirname, 'src', 'manifest.d'),
+		path.join(__dirname, 'src', 'manifest.json'),
+		path.join(__dirname, 'src', 'menu-layout.simple.json'),
+		path.join(__dirname, 'src', 'menu-layout.json'),
+	],
+	type: 'json',
+	use: [path.join(__dirname, 'scripts', 'webpack', 'strip-json-notes-loader.js')],
+})
 
 // nextcloud-vue's stylesheet goes to css/nextcloud-vue.css, which
 // templates/index.php links instead of learniq-main inserting ~1.1 MB of CSS

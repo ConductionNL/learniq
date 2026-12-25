@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Test stub of OpenRegister's RegisterFlowNodesEvent: records the nodes registered on it.
+ * Test stub of OpenRegister's RegisterFlowNodesEvent: hands each node to the registry it is built with.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -14,15 +14,19 @@ namespace OCA\OpenRegister\Service\Flow;
 use OCP\EventDispatcher\Event;
 
 /**
- * Mirrors OpenRegister's `registerNode()`.
+ * Mirrors OpenRegister's constructor and `registerNode()`.
  */
 class RegisterFlowNodesEvent extends Event {
 	/**
-	 * The registered nodes.
+	 * Constructor.
 	 *
-	 * @var list<IFlowNode>
+	 * @param FlowNodeRegistry $registry The registry the nodes go to.
 	 */
-	public array $nodes = [];
+	public function __construct(
+		private readonly FlowNodeRegistry $registry,
+	) {
+		parent::__construct();
+	}//end __construct()
 
 	/**
 	 * Contribute a node type.
@@ -32,6 +36,6 @@ class RegisterFlowNodesEvent extends Event {
 	 * @return void
 	 */
 	public function registerNode(IFlowNode $node): void {
-		$this->nodes[] = $node;
+		$this->registry->register(node: $node);
 	}//end registerNode()
 }//end class

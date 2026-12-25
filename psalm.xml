@@ -31,6 +31,7 @@
         <file name="tests/Stubs/AppHost/Service/GenericActionAuthService.php" preloadClasses="true" />
         <!-- Cross-app OpenRegister services that Learniq resolves dynamically from the
              container. Real classes live in openregister/lib/Service/. -->
+        <file name="tests/Stubs/Kernel/Contracts/Value/AppImport.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/TenantKeyService.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/TalkLinkService.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/OrganisationService.php" preloadClasses="true" />
@@ -74,103 +75,6 @@
     </stubs>
     <issueHandlers>
         <UndefinedDocblockClass errorLevel="suppress"/>
-        <UndefinedClass>
-            <errorLevel type="suppress">
-                <!-- Nextcloud OCP Classes -->
-                <referencedClass name="OCP\AppFramework\App"/>
-                <referencedClass name="OCP\AppFramework\Bootstrap\IBootstrap"/>
-                <referencedClass name="OCP\AppFramework\Controller"/>
-                <referencedClass name="OCP\AppFramework\IAppContainer"/>
-                <referencedClass name="OCP\App\IAppManager"/>
-                <referencedClass name="OCP\BackgroundJob\IJobList"/>
-                <referencedClass name="OCP\BackgroundJob\QueuedJob"/>
-                <referencedClass name="OCP\BackgroundJob\TimedJob"/>
-                <referencedClass name="OCP\EventDispatcher\Event"/>
-                <referencedClass name="OCP\EventDispatcher\IEventListener"/>
-                <referencedClass name="OCP\IAppConfig"/>
-                <referencedClass name="OCP\ICacheFactory"/>
-                <referencedClass name="OCP\IConfig"/>
-                <referencedClass name="OCP\IDBConnection"/>
-                <referencedClass name="OCP\IGroupManager"/>
-                <referencedClass name="OCP\IUserManager"/>
-                <referencedClass name="OCP\IUserSession"/>
-                <referencedClass name="OCP\IMemcache"/>
-                <referencedClass name="OCP\IRequest"/>
-                <referencedClass name="OCP\EventDispatcher\IEventDispatcher"/>
-                <referencedClass name="OCP\DB\QueryBuilder\IQueryBuilder"/>
-                <referencedClass name="OCP\AppFramework\Db\QBMapper"/>
-                <referencedClass name="OCP\AppFramework\Db\Entity"/>
-                <referencedClass name="OCP\Files\IRootFolder"/>
-                <referencedClass name="OCP\Files\Node"/>
-                <referencedClass name="OCP\Files\File"/>
-                <referencedClass name="OCP\Files\Folder"/>
-                <referencedClass name="OCP\Files\NotFoundException"/>
-                <referencedClass name="OCP\AppFramework\Http\JSONResponse"/>
-                <referencedClass name="OCP\AppFramework\Http\TemplateResponse"/>
-                <referencedClass name="OCP\AppFramework\Http\DataResponse"/>
-                <referencedClass name="OCP\IL10N"/>
-                <referencedClass name="OCP\IURLGenerator"/>
-                <referencedClass name="OCP\Http\Client\IClient"/>
-                <referencedClass name="OCP\Http\Client\IClientService"/>
-                <referencedClass name="OCP\Notification\IManager"/>
-                <referencedClass name="OCP\Share\IManager"/>
-                <!-- OpenRegister cross-app classes (loaded dynamically) -->
-                <referencedClass name="OCA\OpenRegister\Db\ObjectEntity"/>
-                <referencedClass name="OCA\OpenRegister\Db\RegisterMapper"/>
-                <referencedClass name="OCA\OpenRegister\Db\SchemaMapper"/>
-                <!-- retired-schemas-prune: OpenRegister's schema entity and its
-                     cascade teardown, resolved lazily from the container by
-                     Repair\PruneRetiredSchemas. Real classes in openregister/lib. -->
-                <referencedClass name="OCA\OpenRegister\Db\Schema"/>
-                <referencedClass name="OCA\OpenRegister\Service\SchemaDeletionService"/>
-                <referencedClass name="OCA\OpenRegister\Event\DeepLinkRegistrationEvent"/>
-                <referencedClass name="OCA\OpenRegister\Event\ObjectCreatingEvent"/>
-                <referencedClass name="OCA\OpenRegister\Event\ObjectCreatedEvent"/>
-                <referencedClass name="OCA\OpenRegister\Event\ObjectUpdatingEvent"/>
-                <referencedClass name="OCA\OpenRegister\Event\ObjectUpdatedEvent"/>
-                <referencedClass name="OCA\OpenRegister\Event\ObjectDeletedEvent"/>
-                <referencedClass name="OCA\OpenRegister\Event\ObjectDeletingEvent"/>
-                <referencedClass name="OCA\OpenRegister\Service\ObjectService"/>
-                <referencedClass name="OCA\OpenRegister\Service\ConfigurationService"/>
-                <referencedClass name="OCA\OpenRegister\Service\RegisterService"/>
-                <referencedClass name="OCA\OpenRegister\Service\FileService"/>
-                <referencedClass name="OCA\OpenRegister\Service\CalendarEventService"/>
-                <referencedClass name="OCA\OpenRegister\Mcp\IMcpToolProvider"/>
-                <referencedClass name="OCA\OpenRegister\Mcp\IMcpScannableServices"/>
-                <referencedClass name="OCA\OpenRegister\Mcp\Attribute\McpTool"/>
-                <referencedClass name="OCA\OpenRegister\Event\ObjectTransitionedEvent"/>
-                <referencedClass name="OCA\OpenRegister\Service\Lifecycle\TransitionEngine"/>
-                <referencedClass name="OCA\OpenRegister\Db\AuditTrailMapper"/>
-                <referencedClass name="OCA\OpenRegister\Service\AuditHashService"/>
-                <referencedClass name="OCA\OpenRegister\AppHost\Service\GenericActionAuthService"/>
-                <!-- ADR-078 deferral engine: listeners hand post-*ed work to
-                     ListenerDeferralService, which runs it later inside an
-                     ActorForwardedJob and hands back a DeferredListenerContext. -->
-                <referencedClass name="OCA\OpenRegister\Service\Deferral\ListenerDeferralService"/>
-                <referencedClass name="OCA\OpenRegister\Service\Deferral\DeferredListenerContext"/>
-                <referencedClass name="OCA\OpenRegister\BackgroundJob\ActorForwardedJob"/>
-                <!-- Additional OCP infrastructure types used across the fleet -->
-                <referencedClass name="OCP\AppFramework\Bootstrap\IBootContext"/>
-                <referencedClass name="OCP\AppFramework\Bootstrap\IRegistrationContext"/>
-                <referencedClass name="OCP\AppFramework\Db\DoesNotExistException"/>
-                <referencedClass name="OCP\DB\Exception"/>
-                <referencedClass name="OCP\IGroup"/>
-                <referencedClass name="OCP\IUser"/>
-                <referencedClass name="OCP\Migration\IRepairStep"/>
-                <!-- Nextcloud server internals -->
-                <referencedClass name="OC"/>
-                <!-- GuzzleHttp (loaded via composer at runtime) -->
-                <referencedClass name="GuzzleHttp\Client"/>
-                <referencedClass name="GuzzleHttp\Exception\GuzzleException"/>
-            </errorLevel>
-        </UndefinedClass>
-        <!-- OpenRegister's #[McpTool] attribute on the agent tools (hermiq-ai-tooling);
-             the class exists once openregister is installed. -->
-        <UndefinedAttributeClass>
-            <errorLevel type="suppress">
-                <referencedClass name="OCA\OpenRegister\Mcp\Attribute\McpTool"/>
-            </errorLevel>
-        </UndefinedAttributeClass>
         <UndefinedMagicMethod errorLevel="suppress"/>
         <UnusedClass errorLevel="suppress"/>
         <PossiblyUnusedMethod errorLevel="suppress"/>
@@ -204,5 +108,10 @@
     </issueHandlers>
     <extraFiles>
         <directory name="vendor/nextcloud/ocp" />
+        <!-- Analysis-only OpenRegister (and sibling-app) stubs, the same set
+             phpstan.neon scans. Without them psalm reads every OpenRegister
+             value object the app passes (ObjectFindOptions, ObjectSaveOptions,
+             ObjectFindTarget, ...) as an undefined class. -->
+        <directory name="tests/Stubs" />
     </extraFiles>
 </psalm>

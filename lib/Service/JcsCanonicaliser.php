@@ -42,7 +42,7 @@ final class JcsCanonicaliser {
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-the-signature-verifies-against-the-tenant-s-existing-public-key
 	 */
-	public static function canonicalise(array $payload): array {
+	public function canonicalise(array $payload): array {
 		// Detect whether this level is a JSON object (string keys) or JSON array (int keys).
 		$isObject = count(array_filter(array_keys($payload), 'is_string')) > 0;
 
@@ -52,7 +52,7 @@ final class JcsCanonicaliser {
 
 		foreach ($payload as $key => $value) {
 			if (is_array($value) === true) {
-				$payload[$key] = self::canonicalise(payload: $value);
+				$payload[$key] = $this->canonicalise(payload: $value);
 			}
 		}
 
@@ -68,8 +68,8 @@ final class JcsCanonicaliser {
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-the-signature-verifies-against-the-tenant-s-existing-public-key
 	 */
-	public static function encode(array $payload): ?string {
-		$canonicalised = json_encode(self::canonicalise(payload: $payload), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+	public function encode(array $payload): ?string {
+		$canonicalised = json_encode($this->canonicalise(payload: $payload), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 		if ($canonicalised === false) {
 			return null;
 		}

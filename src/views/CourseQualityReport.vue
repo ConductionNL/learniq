@@ -310,8 +310,12 @@ export default {
 		 */
 		async readCoursesAndCampaigns() {
 			const [coursesResp, campaignsResp] = await readAll([
-				generateUrl('/apps/openregister/api/objects/learniq/Course?_limit=500'),
-				generateUrl('/apps/openregister/api/objects/learniq/evaluation-campaign?_limit=200'),
+				generateUrl(
+					'/apps/openregister/api/objects/learniq/Course?_limit=500',
+				),
+				generateUrl(
+					'/apps/openregister/api/objects/learniq/evaluation-campaign?_limit=200',
+				),
 			])
 			const courses = await listOrEmpty(coursesResp)
 			const campaigns = await listOrEmpty(campaignsResp)
@@ -378,8 +382,12 @@ export default {
 		async readCourseReport() {
 			const courseId = encodeURIComponent(this.selectedCourseId)
 			const [scoresResp, responsesResp] = await readAll([
-				generateUrl(`/apps/openregister/api/objects/learniq/course-quality-score?courseId=${courseId}&_limit=100`),
-				generateUrl(`/apps/openregister/api/objects/learniq/course-evaluation-response?courseId=${courseId}&_limit=200`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/course-quality-score?courseId=${courseId}&_limit=100`,
+				),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/course-evaluation-response?courseId=${courseId}&_limit=200`,
+				),
 			])
 			const scores = await listOrEmpty(scoresResp)
 			const responses = await listOrEmpty(responsesResp)

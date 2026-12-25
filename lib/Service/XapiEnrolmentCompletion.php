@@ -77,6 +77,7 @@ class XapiEnrolmentCompletion implements XapiEnrolmentCompletionInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-19
 	 * @spec openspec/specs/progress-tracking/spec.md#requirement-the-follow-up-of-an-xapi-statement-runs-outside-the-save-that-records-it
 	 */
+	#[\Override]
 	public function complete(array $statement): void {
 		$tenantId = (string)($statement['tenant_id'] ?? '');
 		if (in_array(($statement['verb']['id'] ?? ''), self::COMPLETION_VERBS, true) === false) {
@@ -307,33 +308,38 @@ class XapiEnrolmentCompletion implements XapiEnrolmentCompletionInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-19
 	 */
 	private function isFinalPublishedLesson(array $lesson, array $args): bool {
-		$courseId = $args['courseId'];
-		$tenantId = $args['tenantId'];
-
-		$publishedLessons = $this->objectService->findAll(
-			[
-				'filters' => $this->tenantScoped(
-					filters: [
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => 'lesson',
-						'courseId' => $courseId,
-						'lifecycle' => 'published',
-					],
-					tenantId: $tenantId
-				),
-				'sort' => ['order' => 'ASC'],
-			]
+		$lastLesson = $this->highestOrderLesson(
+			rows: $this->objectService->findAll(
+				[
+					'filters' => $this->tenantScoped(
+						filters: [
+							'register' => self::LEARNIQ_REGISTER,
+							'schema' => 'lesson',
+							'courseId' => $args['courseId'],
+							'lifecycle' => 'published',
+						],
+						tenantId: $args['tenantId']
+					),
+					'sort' => ['order' => 'ASC'],
+				]
+			)
 		);
 
-		if (empty($publishedLessons) === true) {
-			return false;
-		}
+		return ($lastLesson !== null && ($lastLesson['uuid'] ?? null) === ($lesson['uuid'] ?? null));
+	}//end isFinalPublishedLesson()
 
-		// Find the lesson with the highest `order` value — that is the final lesson.
+	/**
+	 * The lesson with the highest `order` value, which is the final lesson.
+	 *
+	 * @param array<int,mixed> $rows The published lessons.
+	 *
+	 * @return array<string,mixed>|null The final lesson, or null when there are none.
+	 */
+	private function highestOrderLesson(array $rows): ?array {
 		$maxOrder = -1;
 		$lastLesson = null;
-		foreach ($publishedLessons as $publishedLesson) {
-			$data = $this->toArray(row: $publishedLesson);
+		foreach ($rows as $row) {
+			$data = $this->toArray(row: $row);
 			$order = (int)($data['order'] ?? 0);
 			if ($order > $maxOrder) {
 				$maxOrder = $order;
@@ -341,12 +347,8 @@ class XapiEnrolmentCompletion implements XapiEnrolmentCompletionInterface {
 			}
 		}
 
-		if ($lastLesson === null) {
-			return false;
-		}
-
-		return (($lastLesson['uuid'] ?? null) === ($lesson['uuid'] ?? null));
-	}//end isFinalPublishedLesson()
+		return $lastLesson;
+	}//end highestOrderLesson()
 
 	/**
 	 * Find the learner's active Enrolment on the course and return its UUID.
@@ -364,23 +366,7 @@ class XapiEnrolmentCompletion implements XapiEnrolmentCompletionInterface {
 	 */
 	private function resolveActiveEnrolmentId(mixed $learnerId, array $args): ?string {
 		$courseId = $args['courseId'];
-		$tenantId = $args['tenantId'];
-
-		$enrolments = $this->objectService->findAll(
-			[
-				'filters' => $this->tenantScoped(
-					filters: [
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => 'enrolment',
-						'learnerId' => $learnerId,
-						'courseId' => $courseId,
-						'lifecycle' => 'active',
-					],
-					tenantId: $tenantId
-				),
-				'limit' => 1,
-			]
-		);
+		$enrolments = $this->activeEnrolments(learnerId: $learnerId, args: $args);
 
 		if (empty($enrolments) === true) {
 			$this->logger->info(
@@ -405,6 +391,32 @@ class XapiEnrolmentCompletion implements XapiEnrolmentCompletionInterface {
 
 		return (string)$enrolmentData['uuid'];
 	}//end resolveActiveEnrolmentId()
+
+	/**
+	 * The learner's active Enrolment rows on the course (at most one).
+	 *
+	 * @param mixed $learnerId Server-trusted learner identity.
+	 * @param array{courseId: mixed, tenantId: string} $args The courseId, tenantId.
+	 *
+	 * @return array<int,mixed> The matching rows.
+	 */
+	private function activeEnrolments(mixed $learnerId, array $args): array {
+		return $this->objectService->findAll(
+			[
+				'filters' => $this->tenantScoped(
+					filters: [
+						'register' => self::LEARNIQ_REGISTER,
+						'schema' => 'enrolment',
+						'learnerId' => $learnerId,
+						'courseId' => $args['courseId'],
+						'lifecycle' => 'active',
+					],
+					tenantId: $args['tenantId']
+				),
+				'limit' => 1,
+			]
+		);
+	}//end activeEnrolments()
 
 	/**
 	 * Normalise an OR result row to a plain array.

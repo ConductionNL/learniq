@@ -26,7 +26,9 @@
 				<h3 class="exam-sitting-overview__heading">
 					{{ t('learniq', 'Extra time') }}
 				</h3>
-				<p v-if="accommodations.length === 0" class="exam-sitting-overview__empty">
+				<p
+					v-if="accommodations.length === 0"
+					class="exam-sitting-overview__empty">
 					{{ t('learniq', 'No learner in these classes has extra time') }}
 				</p>
 				<ul v-else class="exam-sitting-overview__list">
@@ -34,12 +36,22 @@
 						v-for="row in accommodations"
 						:key="row.learnerId"
 						class="exam-sitting-overview__row">
-						<span class="exam-sitting-overview__name">{{ learnerName(row.learnerId) }}</span>
-						<span class="exam-sitting-overview__figure">{{ row.extraTimePercent }}%</span>
+						<span class="exam-sitting-overview__name">{{
+							learnerName(row.learnerId)
+						}}</span>
+						<span class="exam-sitting-overview__figure"
+							>{{ row.extraTimePercent }}%</span
+						>
 						<span class="exam-sitting-overview__figure">
-							{{ t('learniq', 'Ends at {time}', { time: clockTime(row.endsAt) }) }}
+							{{
+								t('learniq', 'Ends at {time}', {
+									time: clockTime(row.endsAt),
+								})
+							}}
 						</span>
-						<span v-if="row.separateRoom" class="exam-sitting-overview__figure">
+						<span
+							v-if="row.separateRoom"
+							class="exam-sitting-overview__figure">
 							{{ t('learniq', 'Separate room') }}
 						</span>
 					</li>
@@ -50,7 +62,9 @@
 				<h3 class="exam-sitting-overview__heading">
 					{{ t('learniq', 'Invigilators') }}
 				</h3>
-				<p class="exam-sitting-overview__places" data-testid="exam-sitting-places">
+				<p
+					class="exam-sitting-overview__places"
+					data-testid="exam-sitting-places">
 					{{ placesLine }}
 				</p>
 				<h4 class="exam-sitting-overview__subheading">
@@ -67,11 +81,15 @@
 						v-for="uid in free"
 						:key="uid"
 						class="exam-sitting-overview__row">
-						<span class="exam-sitting-overview__name">{{ personName(uid) }}</span>
+						<span class="exam-sitting-overview__name">{{
+							personName(uid)
+						}}</span>
 						<NcButton
 							variant="secondary"
 							:disabled="asking !== ''"
-							:aria-label="t('learniq', 'Ask {name}', { name: personName(uid) })"
+							:aria-label="
+								t('learniq', 'Ask {name}', { name: personName(uid) })
+							"
 							@click="ask(uid)">
 							{{ t('learniq', 'Ask') }}
 						</NcButton>
@@ -126,7 +144,9 @@ export default {
 		 * @spec openspec/specs/exam-schedule/spec.md#requirement-an-exam-sitting-shows-each-accommodated-learners-end-time
 		 */
 		accommodations() {
-			return Array.isArray(this.overview?.accommodations) ? this.overview.accommodations : []
+			return Array.isArray(this.overview?.accommodations)
+				? this.overview.accommodations
+				: []
 		},
 
 		/**
@@ -137,12 +157,18 @@ export default {
 		 */
 		placesLine() {
 			const places = this.overview?.invigilators ?? {}
-			return this.t('learniq', '{confirmed} of {needed} confirmed, {asked} asked, {open} open', {
-				confirmed: Array.isArray(places.confirmed) ? places.confirmed.length : 0,
-				needed: Number(places.needed ?? 0),
-				asked: Array.isArray(places.pending) ? places.pending.length : 0,
-				open: Number(places.open ?? 0),
-			})
+			return this.t(
+				'learniq',
+				'{confirmed} of {needed} confirmed, {asked} asked, {open} open',
+				{
+					confirmed: Array.isArray(places.confirmed)
+						? places.confirmed.length
+						: 0,
+					needed: Number(places.needed ?? 0),
+					asked: Array.isArray(places.pending) ? places.pending.length : 0,
+					open: Number(places.open ?? 0),
+				},
+			)
 		},
 	},
 
@@ -186,7 +212,9 @@ export default {
 					axios.get(generateUrl(`${base}/available-invigilators`)),
 				])
 				this.overview = overview.data ?? {}
-				this.free = Array.isArray(free.data?.invigilators) ? free.data.invigilators : []
+				this.free = Array.isArray(free.data?.invigilators)
+					? free.data.invigilators
+					: []
 				this.hidden = false
 			} catch (error) {
 				const status = error?.response?.status
@@ -195,7 +223,10 @@ export default {
 				if (status === 403 || status === 404) {
 					this.hidden = true
 				} else {
-					this.loadError = this.t('learniq', 'The extra time and invigilators could not be loaded.')
+					this.loadError = this.t(
+						'learniq',
+						'The extra time and invigilators could not be loaded.',
+					)
 				}
 				return
 			} finally {
@@ -230,17 +261,30 @@ export default {
 		 */
 		async loadPeople() {
 			const people = {}
-			await Promise.all(this.free.map(async (uid) => {
-				try {
-					const { data } = await axios.get(generateOcsUrl('core/autocomplete/get'), {
-						params: { search: uid, itemType: ' ', itemId: ' ', 'shareTypes[]': 0, limit: 5 },
-					})
-					const match = (data?.ocs?.data ?? []).find((user) => user.id === uid)
-					if (match?.label) people[uid] = match.label
-				} catch {
-					// The user id stays the name.
-				}
-			}))
+			await Promise.all(
+				this.free.map(async (uid) => {
+					try {
+						const { data } = await axios.get(
+							generateOcsUrl('core/autocomplete/get'),
+							{
+								params: {
+									search: uid,
+									itemType: ' ',
+									itemId: ' ',
+									'shareTypes[]': 0,
+									limit: 5,
+								},
+							},
+						)
+						const match = (data?.ocs?.data ?? []).find(
+							(user) => user.id === uid,
+						)
+						if (match?.label) people[uid] = match.label
+					} catch {
+						// The user id stays the name.
+					}
+				}),
+			)
 			this.people = people
 		},
 
@@ -261,7 +305,9 @@ export default {
 			this.asking = uid
 			this.askError = ''
 			try {
-				const { data: sitting } = await axios.get(generateUrl(objectsUrl('exam-sitting', this.objectId)))
+				const { data: sitting } = await axios.get(
+					generateUrl(objectsUrl('exam-sitting', this.objectId)),
+				)
 				await axios.post(generateUrl(objectsUrl('invigilator-assignment')), {
 					examSittingId: this.objectId,
 					invigilatorId: uid,
@@ -271,8 +317,12 @@ export default {
 				this.$emit('refresh')
 			} catch (error) {
 				const data = error?.response?.data
-				this.askError = data?.message || data?.error
-					|| this.t('learniq', '{name} could not be asked.', { name: this.personName(uid) })
+				this.askError =
+					data?.message
+					|| data?.error
+					|| this.t('learniq', '{name} could not be asked.', {
+						name: this.personName(uid),
+					})
 			} finally {
 				this.asking = ''
 			}
@@ -310,7 +360,10 @@ export default {
 		clockTime(value) {
 			const date = new Date(value)
 			if (Number.isNaN(date.getTime())) return String(value ?? '')
-			return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleTimeString([], {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 	},
 }

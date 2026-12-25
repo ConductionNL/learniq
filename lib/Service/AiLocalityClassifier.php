@@ -148,6 +148,7 @@ class AiLocalityClassifier implements AiLocalityClassifierInterface {
 	 *
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#requirement-the-system-must-derive-an-ai-feature-s-processing-locality-from-real-code-enforced-configuration-never-a-hand-typed-field
 	 */
+	#[\Override]
 	public function classifyActiveProvider(): array {
 		if ($this->appManager->isInstalled(self::HERMIQ_APP_ID) === false) {
 			return $this->unverified(evidence: 'Hermiq is not installed — no AI chat provider is active, so no locality can be classified.');

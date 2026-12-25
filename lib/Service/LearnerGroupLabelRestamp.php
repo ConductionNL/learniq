@@ -72,6 +72,7 @@ class LearnerGroupLabelRestamp implements LearnerGroupLabelRestampInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
 	 */
+	#[\Override]
 	public function restamp(string $learnerRef): bool {
 		try {
 			$profile = $this->profile(id: $learnerRef);

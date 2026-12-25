@@ -75,6 +75,7 @@ class CallerOrganisations implements CallerOrganisationsInterface {
 	 *
 	 * @spec openspec/changes/portal-guardian-invitation-letter/specs/portal-identity/spec.md
 	 */
+	#[\Override]
 	public function includes(string $slug): bool {
 		$slug = trim($slug);
 		if ($slug === '') {
@@ -94,6 +95,7 @@ class CallerOrganisations implements CallerOrganisationsInterface {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
 	 */
+	#[\Override]
 	public function tenant(string $slug): ?PortalTenant {
 		$slug = trim($slug);
 		if ($slug === '') {

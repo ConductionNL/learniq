@@ -111,11 +111,20 @@
 				)
 			">
 			<div class="learniq-settings__field" data-testid="learniq-signing-key">
-				<p class="learniq-settings__message" data-testid="learniq-signing-key-status">
+				<p
+					class="learniq-settings__message"
+					data-testid="learniq-signing-key-status">
 					{{
 						signingKey.configured
-							? t('learniq', 'Current key fingerprint: {fingerprint}', { fingerprint: signingKey.fingerprint })
-							: t('learniq', 'No signing key yet. Credentials cannot be signed until one is generated.')
+							? t(
+									'learniq',
+									'Current key fingerprint: {fingerprint}',
+									{ fingerprint: signingKey.fingerprint },
+								)
+							: t(
+									'learniq',
+									'No signing key yet. Credentials cannot be signed until one is generated.',
+								)
 					}}
 				</p>
 				<NcButton
@@ -126,7 +135,11 @@
 					<template #icon>
 						<NcLoadingIcon v-if="signingKeyLoading" :size="20" />
 					</template>
-					{{ signingKey.configured ? t('learniq', 'Rotate signing key') : t('learniq', 'Generate signing key') }}
+					{{
+						signingKey.configured
+							? t('learniq', 'Rotate signing key')
+							: t('learniq', 'Generate signing key')
+					}}
 				</NcButton>
 				<NcNoteCard
 					v-if="signingKeyResult"
@@ -725,7 +738,10 @@ export default {
 					this.signingKeyResult = outcome
 				}
 				if (outcome.status === 'done') {
-					this.signingKey = { configured: true, fingerprint: outcome.fingerprint }
+					this.signingKey = {
+						configured: true,
+						fingerprint: outcome.fingerprint,
+					}
 				}
 			} finally {
 				this.signingKeyLoading = false

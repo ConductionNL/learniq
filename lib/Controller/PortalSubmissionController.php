@@ -42,10 +42,7 @@ use OCA\Learniq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Learniq\Kernel\Contracts\PortalLearnerResolverInterface;
 use OCA\Learniq\Kernel\Contracts\PortalMessagesInterface;
 use OCA\Learniq\Kernel\Contracts\PortalSubmissionHandInInterface;
-use OCA\Learniq\Portal\PortalForwardFailure;
-use OCA\Learniq\Portal\PortalForwardGate;
-use OCA\Learniq\Portal\PortalLearnerForward;
-use OCA\Learniq\Portal\PortalLearnerStep;
+use OCA\Learniq\Portal\ForwardsToPortalLearner;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCP\AppFramework\Controller;
@@ -65,6 +62,9 @@ use Throwable;
  * @spec openspec/specs/assignments/spec.md#requirement-a-pupil-hands-in-a-portal-draft-through-learniqs-own-endpoint
  */
 class PortalSubmissionController extends Controller {
+	use ForwardsToPortalLearner;
+
+	use PortalStringParam;
 
 	/**
 	 * The brute-force bucket for rejected assertions, shared with the test receiver.
@@ -117,16 +117,6 @@ class PortalSubmissionController extends Controller {
 		);
 	}//end handIn()
 
-	/**
-	 * A request parameter as a string, '' when absent or not a string.
-	 *
-	 * @param string $name The parameter.
-	 *
-	 * @return string
-	 */
-	private function stringParam(string $name): string {
-		return PortalForwardGate::stringParam(request: $this->request, name: $name);
-	}//end stringParam()
 
 	/**
 	 * Receive the forward for one pupil and run the step for them: the
@@ -138,9 +128,6 @@ class PortalSubmissionController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function respond(callable $step): JSONResponse {
-		$failure = new PortalForwardFailure(logger: $this->logger, message: '[PortalSubmissionController] A portal hand-in failed: {msg}');
-		$forward = new PortalLearnerForward(gate: new PortalForwardGate(verifier: $this->verifier, request: $this->request), learners: $this->learners);
-
-		return $forward->respond(step: new PortalLearnerStep(run: $step(...), messages: $this->messages->message(...)), failure: $failure);
+		return $this->forwardStep(step: $step, failureMessage: '[PortalSubmissionController] A portal hand-in failed: {msg}');
 	}//end respond()
 }//end class

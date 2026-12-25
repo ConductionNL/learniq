@@ -84,6 +84,7 @@ class BackfillLearnerProfileNames implements IRepairStep {
 	 *
 	 * @spec openspec/changes/pupils-read-by-name/specs/school-structure/spec.md#requirement-a-pupil-reads-by-name
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give every existing learner profile its readable name';
 	}//end getName()
@@ -99,6 +100,7 @@ class BackfillLearnerProfileNames implements IRepairStep {
 	 *
 	 * @spec openspec/changes/pupils-read-by-name/specs/school-structure/spec.md#requirement-a-pupil-reads-by-name
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$counts = $this->rows->walk(
 			schema: self::SCHEMA,

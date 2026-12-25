@@ -82,6 +82,7 @@ class BackfillSubmissionLearnerRefs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-existing-submissions-are-back-filled
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Stamp the learner profiles on existing submissions so the portal can show them';
 	}//end getName()
@@ -95,6 +96,7 @@ class BackfillSubmissionLearnerRefs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-existing-submissions-are-back-filled
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$cache = [];
 		$counts = $this->rows->walk(

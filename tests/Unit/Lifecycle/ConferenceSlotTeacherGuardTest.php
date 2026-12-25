@@ -46,11 +46,14 @@ class ConferenceSlotTeacherGuardTest extends TestCase {
 	 * Another teacher, or a call without a user, is refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-another-teacher-cannot-answer-the-booking
 	 */
 	public function testAnotherTeacherOrNoUserIsRefused(): void {
 		$other = $this->guard([])->check(['teacherId' => 'po-leerkracht-09'], 'decline', 'po-leerkracht-10');
 		$this->assertFalse($other->isAllowed());
 		$this->assertNotSame('', (string)$other->getMessage());
+		$this->assertFalse($this->guard([])->check(['teacherId' => 'po-leerkracht-09'], 'acknowledge', 'po-leerkracht-10')->isAllowed(), 'another teacher cannot acknowledge');
 		$this->assertFalse($this->guard([])->check(['teacherId' => 'po-leerkracht-09'], 'acknowledge', '')->isAllowed());
 	}//end testAnotherTeacherOrNoUserIsRefused()
 

@@ -44,11 +44,9 @@ async function storedMatrix(
  * @return The checkbox input.
  */
 function cell(page: Page) {
-	return page
-		.getByTestId('admin-action-auth-section')
-		.getByRole('checkbox', {
-			name: `Allow group ${GROUP} to perform ${ACTION}`,
-		})
+	return page.getByTestId('admin-action-auth-section').getByRole('checkbox', {
+		name: `Allow group ${GROUP} to perform ${ACTION}`,
+	})
 }
 
 test.describe('action matrix set by admins', () => {
@@ -96,7 +94,9 @@ test.describe('action matrix set by admins', () => {
 		await box.click({ force: true })
 		await expect(box).toBeChecked()
 		await page.getByTestId('admin-action-matrix-save').click()
-		await expect(page.getByText('Action matrix saved.', { exact: true })).toBeVisible()
+		await expect(
+			page.getByText('Action matrix saved.', { exact: true }),
+		).toBeVisible()
 
 		await page.reload()
 		await expect(cell(page)).toBeVisible({ timeout: 30_000 })

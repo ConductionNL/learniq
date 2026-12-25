@@ -103,6 +103,7 @@ class CohortTalkRoomProvisioner implements IEventListener {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#scenario-a-coordinator-activates-a-new-cohort
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false || $this->isCohortActivation(event: $event) === false) {
 			return;
@@ -256,16 +257,8 @@ class CohortTalkRoomProvisioner implements IEventListener {
 	 * @return list<string>
 	 */
 	private function activeLearnerIds(string $cohortId): array {
-		$enrolments = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::ENROLMENT_SCHEMA,
-					'cohortId' => $cohortId,
-					'lifecycle' => self::ACTIVE,
-				],
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::ENROLMENT_SCHEMA, 'cohortId' => $cohortId, 'lifecycle' => self::ACTIVE];
+		$enrolments = $this->objectService->findAll(['filters' => $filters]);
 
 		$ids = [];
 		foreach ($enrolments as $enrolment) {

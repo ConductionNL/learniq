@@ -50,22 +50,7 @@ final class AbsenceToReport {
 	/**
 	 * The statutory limit: lesson hours absent without a valid reason in four weeks (Leerplichtwet art. 21a).
 	 */
-	public const STATUTORY_HOURS = 16;
-
-	/**
-	 * Flag kinds the school reports whatever the hours: long relative absence and a pupil at home.
-	 */
-	private const ALWAYS_REPORTED = ['langdurig-relatief-verzuim', 'thuiszitter'];
-
-	/**
-	 * The kind a statutory 16-hour threshold gives its flag; a school's own, lower limit gives it too.
-	 */
-	private const SIXTEEN_HOUR_KIND = 'signal-verzuim';
-
-	/**
-	 * A flag still to report: not reported to the authority and not resolved.
-	 */
-	private const NOT_REPORTED = ['open', 'in-handling'];
+	public const STATUTORY_HOURS = AbsenceReportRule::STATUTORY_HOURS;
 
 	/**
 	 * Constructor.
@@ -93,18 +78,7 @@ final class AbsenceToReport {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
 	 */
 	public static function toReport(array $flag): bool {
-		if (in_array(($flag['lifecycle'] ?? ''), self::NOT_REPORTED, true) === false) {
-			return false;
-		}
-
-		$kind = (string)($flag['flagKind'] ?? self::SIXTEEN_HOUR_KIND);
-		if (in_array($kind, self::ALWAYS_REPORTED, true) === true) {
-			return true;
-		}
-
-		return $kind === self::SIXTEEN_HOUR_KIND
-			&& is_numeric($flag['metricValue'] ?? null) === true
-			&& (float)$flag['metricValue'] >= self::STATUTORY_HOURS;
+		return (new AbsenceReportRule())->toReport(flag: $flag);
 	}//end toReport()
 
 	/**
@@ -125,28 +99,7 @@ final class AbsenceToReport {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
 	 */
 	public function rows(array $flags, array $pupils, array $staff, DateTimeZone $zone): array {
-		$worst = [];
-		foreach ($flags as $flag) {
-			if (is_array($flag) === false || self::toReport(flag: $flag) === false) {
-				continue;
-			}
-
-			$learner = (string)($flag['learnerId'] ?? '');
-			if ($learner === '') {
-				continue;
-			}
-
-			if (isset($worst[$learner]) === false || self::hoursOf(flag: $flag) > self::hoursOf(flag: $worst[$learner])) {
-				$worst[$learner] = $flag;
-			}
-		}
-
-		$found = array_values($worst);
-		usort(
-			$found,
-			static fn (array $one, array $other): int => [self::hoursOf(flag: $other), (string)($one['learnerId'] ?? '')]
-				<=> [self::hoursOf(flag: $one), (string)($other['learnerId'] ?? '')]
-		);
+		$found = self::rankedWorst(flags: $flags);
 
 		$rows = [];
 		foreach (array_slice($found, 0, self::LIMIT) as $flag) {
@@ -167,6 +120,70 @@ final class AbsenceToReport {
 
 		return ['rows' => $rows, 'pupils' => count($found)];
 	}//end rows()
+
+	/**
+	 * The worst flag of each learner, most lesson hours first, ties by learner id.
+	 *
+	 * @param list<array<string, mixed>> $flags The attendance flags the reader may read.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function rankedWorst(array $flags): array {
+		$found = array_values(self::worstByLearner(flags: $flags));
+		usort(
+			$found,
+			static fn (array $one, array $other): int => [self::hoursOf(flag: $other), (string)($one['learnerId'] ?? '')]
+				<=> [self::hoursOf(flag: $one), (string)($other['learnerId'] ?? '')]
+		);
+
+		return $found;
+	}//end rankedWorst()
+
+	/**
+	 * The flag with the most lesson hours of each learner that is to be reported, by learner id.
+	 *
+	 * @param list<array<string, mixed>> $flags The attendance flags the reader may read.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function worstByLearner(array $flags): array {
+		$worst = [];
+		foreach ($flags as $flag) {
+			$learner = self::learnerToReport(flag: $flag);
+			if ($learner !== '' && self::heavier(flag: $flag, known: ($worst[$learner] ?? null)) === true) {
+				$worst[$learner] = $flag;
+			}
+		}
+
+		return $worst;
+	}//end worstByLearner()
+
+	/**
+	 * The learner id of a flag that is to be reported, or an empty string.
+	 *
+	 * @param mixed $flag One attendance flag.
+	 *
+	 * @return string
+	 */
+	private static function learnerToReport(mixed $flag): string {
+		if (is_array($flag) === false || self::toReport(flag: $flag) === false) {
+			return '';
+		}
+
+		return (string)($flag['learnerId'] ?? '');
+	}//end learnerToReport()
+
+	/**
+	 * Whether a flag holds more lesson hours than the one known so far (always when none is known).
+	 *
+	 * @param array<string, mixed>      $flag  The flag.
+	 * @param array<string, mixed>|null $known The flag known so far for the learner.
+	 *
+	 * @return bool
+	 */
+	private static function heavier(array $flag, ?array $known): bool {
+		return $known === null || self::hoursOf(flag: $flag) > self::hoursOf(flag: $known);
+	}//end heavier()
 
 	/**
 	 * The lesson hours a flag holds, rounded to whole hours.

@@ -21,7 +21,9 @@ function levelOrder(framework, levelId) {
 		return null
 	}
 
-	const level = (framework?.proficiencyLevels ?? []).find((l) => l.levelId === levelId)
+	const level = (framework?.proficiencyLevels ?? []).find(
+		(l) => l.levelId === levelId,
+	)
 	return typeof level?.order === 'number' ? level.order : null
 }
 
@@ -60,14 +62,24 @@ export function reachesTarget(framework, levelId) {
  * @return {Array<{id: string, code: string, title: string, below: number, total: number}>}
  * @spec openspec/specs/competency/spec.md#requirement-a-group-view-shows-which-skills-are-thin-across-a-cohort
  */
-export function cohortSkillsGap({ learnerIds, competencies, attainments, frameworks }) {
+export function cohortSkillsGap({
+	learnerIds,
+	competencies,
+	attainments,
+	frameworks,
+}) {
 	const learners = [...new Set((learnerIds ?? []).filter(Boolean))]
-	const frameworkById = Object.fromEntries((frameworks ?? []).map((f) => [f.id ?? f.uuid, f]))
+	const frameworkById = Object.fromEntries(
+		(frameworks ?? []).map((f) => [f.id ?? f.uuid, f]),
+	)
 
 	const reached = new Set()
 	for (const row of attainments ?? []) {
 		const framework = frameworkById[row.frameworkId]
-		if (learners.includes(row.learnerId) && reachesTarget(framework, row.proficiencyLevelId)) {
+		if (
+			learners.includes(row.learnerId)
+			&& reachesTarget(framework, row.proficiencyLevelId)
+		) {
 			reached.add(`${row.learnerId}|${row.competencyId}`)
 		}
 	}
@@ -75,8 +87,19 @@ export function cohortSkillsGap({ learnerIds, competencies, attainments, framewo
 	return (competencies ?? [])
 		.map((competency) => {
 			const id = competency.id ?? competency.uuid
-			const below = learners.filter((learner) => !reached.has(`${learner}|${id}`)).length
-			return { id, code: competency.code ?? id, title: competency.title ?? '', below, total: learners.length }
+			const below = learners.filter(
+				(learner) => !reached.has(`${learner}|${id}`),
+			).length
+			return {
+				id,
+				code: competency.code ?? id,
+				title: competency.title ?? '',
+				below,
+				total: learners.length,
+			}
 		})
-		.sort((a, b) => b.below - a.below || String(a.code).localeCompare(String(b.code)))
+		.sort(
+			(a, b) =>
+				b.below - a.below || String(a.code).localeCompare(String(b.code)),
+		)
 }

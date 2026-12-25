@@ -221,7 +221,14 @@ import {
 export default {
 	name: 'HourPlanEditor',
 
-	components: { CnDetailCard, CnPageHeader, NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard },
+	components: {
+		CnDetailCard,
+		CnPageHeader,
+		NcButton,
+		NcEmptyContent,
+		NcLoadingIcon,
+		NcNoteCard,
+	},
 
 	props: {
 		/** Hour plan UUID from the route. */

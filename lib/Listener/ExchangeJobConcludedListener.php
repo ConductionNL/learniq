@@ -76,6 +76,7 @@ class ExchangeJobConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-a-succeeded-swv-exchange-routes-its-support-request
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::CONCLUDED_EVENT) === false
 			|| (string)$this->read(event: $event, getter: 'getOwnerApp') !== self::OWNER_APP

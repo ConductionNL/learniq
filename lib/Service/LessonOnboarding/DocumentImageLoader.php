@@ -97,13 +97,51 @@ class DocumentImageLoader {
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-word-file-is-read-by-openregisters-document-reader-when-there-is-one
 	 */
 	public function load(array $block): ?array {
+		$target = $this->readableTarget(block: $block);
+		if ($target === null) {
+			return null;
+		}
+
+		$bytes = $this->bytesOf(target: $target);
+		if ($bytes === null) {
+			return null;
+		}
+
+		$this->count++;
+
+		return ['name' => basename($target), 'bytes' => $bytes];
+	}//end load()
+
+	/**
+	 * The zip path an image block names, or null when it is linked, unnamed or past the limit.
+	 *
+	 * @param array<string, mixed> $block The image block.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/course-management/spec.md#requirement-a-word-file-is-read-by-openregisters-document-reader-when-there-is-one
+	 */
+	private function readableTarget(array $block): ?string {
 		$target = (string)($block['target'] ?? '');
 		if ($this->zip === null || ($block['external'] ?? false) === true || $target === '' || $this->limitReached() === true) {
 			return null;
 		}
 
-		$stat = $this->zip->statName($target);
-		if ($stat === false || $stat['size'] > DocxLessonReader::MAX_IMAGE_BYTES) {
+		return $target;
+	}//end readableTarget()
+
+	/**
+	 * The picture bytes at a zip path, or null when missing, empty or too big.
+	 *
+	 * @param string $target The zip path.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/course-management/spec.md#requirement-a-word-file-is-read-by-openregisters-document-reader-when-there-is-one
+	 */
+	private function bytesOf(string $target): ?string {
+		$stat = $this->zip?->statName($target);
+		if ($this->zip === null || $stat === false || $stat === null || $stat['size'] > DocxLessonReader::MAX_IMAGE_BYTES) {
 			return null;
 		}
 
@@ -112,10 +150,8 @@ class DocumentImageLoader {
 			return null;
 		}
 
-		$this->count++;
-
-		return ['name' => basename($target), 'bytes' => $bytes];
-	}//end load()
+		return $bytes;
+	}//end bytesOf()
 
 	/**
 	 * Whether the per-document picture limit is reached.

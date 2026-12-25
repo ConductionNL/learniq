@@ -140,22 +140,12 @@ final class FollowUpFacts {
 	 */
 	public function mentorTalksClosing(array $conference, TodayContext $context): array {
 		$slots = ($conference['slots'] ?? []);
-		$now = $context->now;
 		$uid = $context->uid();
-		$horizon = $now->setTime(23, 59, 59);
-		for ($left = self::BOOKING_CLOSE_SCHOOL_DAYS; $left > 0;) {
-			$horizon = $horizon->modify('+1 day');
-			$left -= (int)($horizon->format('N') <= 5);
-		}
 
 		$count = 0;
 		$first = null;
 		foreach (($conference['rounds'] ?? []) as $round) {
-			$closes = self::moment(value: ($round['bookingClosesAt'] ?? null));
-			if (in_array(($round['lifecycle'] ?? ''), self::CHOOSING_ROUND, true) === false
-				|| in_array($uid, (array)($round['teacherIds'] ?? []), true) === false
-				|| $closes === null || $closes < $now || $closes > $horizon
-			) {
+			if (self::isChoosingRoundOf(round: $round, uid: $uid) === false || self::closesSoon(round: $round, context: $context) === false) {
 				continue;
 			}
 
@@ -175,6 +165,52 @@ final class FollowUpFacts {
 			'closesAt' => ($first['bookingClosesAt'] ?? null),
 		];
 	}//end mentorTalksClosing()
+
+	/**
+	 * Whether a round lets pupils choose a talk and the caller is one of its teachers.
+	 *
+	 * @param array<string, mixed> $round The conference round.
+	 * @param string               $uid   The caller.
+	 *
+	 * @return bool
+	 */
+	private static function isChoosingRoundOf(array $round, string $uid): bool {
+		return in_array(($round['lifecycle'] ?? ''), self::CHOOSING_ROUND, true) === true
+			&& in_array($uid, (array)($round['teacherIds'] ?? []), true) === true;
+	}//end isChoosingRoundOf()
+
+	/**
+	 * Whether a round's booking closes between now and the closing horizon.
+	 *
+	 * @param array<string, mixed> $round   The conference round.
+	 * @param TodayContext         $context The caller and now.
+	 *
+	 * @return bool
+	 */
+	private static function closesSoon(array $round, TodayContext $context): bool {
+		$closes = self::moment(value: ($round['bookingClosesAt'] ?? null));
+
+		return $closes !== null && $closes >= $context->now && $closes <= self::closingHorizon(now: $context->now);
+	}//end closesSoon()
+
+	/**
+	 * The end of the last school day a round may close on to count as closing soon.
+	 *
+	 * @param DateTimeImmutable $now Now, in her time zone.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-a-mentor-switches-today-to-her-mentor-class
+	 */
+	private static function closingHorizon(DateTimeImmutable $now): DateTimeImmutable {
+		$horizon = $now->setTime(23, 59, 59);
+		for ($left = self::BOOKING_CLOSE_SCHOOL_DAYS; $left > 0;) {
+			$horizon = $horizon->modify('+1 day');
+			$left -= (int)($horizon->format('N') <= 5);
+		}
+
+		return $horizon;
+	}//end closingHorizon()
 
 	/**
 	 * Plans that end within seven days and are not under evaluation yet.

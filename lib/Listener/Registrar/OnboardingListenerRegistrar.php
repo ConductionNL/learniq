@@ -30,6 +30,9 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Listener\LessonOnboardingFileListener;
+use OCA\Learniq\Listener\PreWriteListenerRouter;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeRenamedEvent;
@@ -71,6 +74,12 @@ class OnboardingListenerRegistrar {
 		// A workplace trainer's open steps as portal tasks
 		// (site-workplace-trainer-portal-design T5), chained for the same reason.
 		(new PortalTaskListenerRegistrar())->register(context: $context);
+
+		// Every learniq pre-write listener, behind one router per event that
+		// builds and calls only those whose schema guard can match the write
+		// (PreWriteListenerRouter). Last, chained here for the same reason.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: PreWriteListenerRouter::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: PreWriteListenerRouter::class);
 
 	}//end register()
 }//end class

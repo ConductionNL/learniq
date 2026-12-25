@@ -89,17 +89,12 @@ final class ColleagueNotes {
 				continue;
 			}
 
-			$title = ($authorNames[$author] ?? $author);
-			if (($subjectNames[$author] ?? '') !== '') {
-				$title .= ', '.$subjectNames[$author];
-			}
-
 			$rows[] = [
 				'threadId' => self::idOf(row: $note),
 				'kind' => 'colleague',
-				'title' => $title,
+				'title' => self::titleOf(author: $author, authorNames: $authorNames, subjectNames: $subjectNames),
 				'about' => ($pupilNames[(string)($note['learnerId'] ?? '')] ?? ''),
-				'line' => ParentMessages::line(body: (string)($note['body'] ?? '')),
+				'line' => (new ParentMessages())->line(body: (string)($note['body'] ?? '')),
 				'sentAt' => $date,
 				'fromMe' => false,
 				'unread' => false,
@@ -108,6 +103,24 @@ final class ColleagueNotes {
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * The author's name, with the subject they teach her class when known.
+	 *
+	 * @param string                $author       The author's user id.
+	 * @param array<string, string> $authorNames  Author user id => name.
+	 * @param array<string, string> $subjectNames Author user id => subject.
+	 *
+	 * @return string "Sander Bos, Wiskunde A", or the name alone.
+	 */
+	private static function titleOf(string $author, array $authorNames, array $subjectNames): string {
+		$title = ($authorNames[$author] ?? $author);
+		if (($subjectNames[$author] ?? '') !== '') {
+			$title .= ', '.$subjectNames[$author];
+		}
+
+		return $title;
+	}//end titleOf()
 
 	/**
 	 * Whether the mentor may read the note on her Today.

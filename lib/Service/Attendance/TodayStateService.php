@@ -84,7 +84,7 @@ class TodayStateService {
 
 		$states = [];
 		foreach ($learnerIds as $learnerId) {
-			$states[$learnerId] = TodayState::of(marks: ($marks[$learnerId] ?? []), report: ($reports[$learnerId] ?? null));
+			$states[$learnerId] = (new TodayState())->stateOf(marks: ($marks[$learnerId] ?? []), report: ($reports[$learnerId] ?? null));
 		}
 
 		return $states;
@@ -113,7 +113,7 @@ class TodayStateService {
 				continue;
 			}
 
-			$time = TodayState::untilOf(report: $report);
+			$time = (new TodayState())->untilOf(report: $report);
 			if ($time !== null) {
 				$until[(string)$learnerId] = $time;
 			}

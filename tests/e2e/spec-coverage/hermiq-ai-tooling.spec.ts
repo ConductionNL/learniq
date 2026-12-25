@@ -134,9 +134,12 @@ async function createObject(
 	created.push({ schema, id })
 	for (const action of transitions) {
 		await okJson(
-			await ctx.post(`/index.php/apps/openregister/api/objects/${id}/transition`, {
-				data: { action },
-			}),
+			await ctx.post(
+				`/index.php/apps/openregister/api/objects/${id}/transition`,
+				{
+					data: { action },
+				},
+			),
 			`${schema} ${action}`,
 		)
 	}
@@ -160,9 +163,12 @@ async function publishedCourse(body: object): Promise<string> {
 		['publish'],
 	)
 	await okJson(
-		await admin.post(`/index.php/apps/openregister/api/objects/${courseId}/transition`, {
-			data: { action: 'publish' },
-		}),
+		await admin.post(
+			`/index.php/apps/openregister/api/objects/${courseId}/transition`,
+			{
+				data: { action: 'publish' },
+			},
+		),
 		'course publish',
 	)
 	return courseId
@@ -265,7 +271,10 @@ async function rpc(
 		expect(init.status(), `MCP initialize: ${await init.text()}`).toBe(200)
 		mcpSessions.set(ctx, init.headers()['mcp-session-id'] ?? '')
 		await ctx.post(MCP, {
-			headers: { Accept: accept, 'Mcp-Session-Id': mcpSessions.get(ctx) ?? '' },
+			headers: {
+				Accept: accept,
+				'Mcp-Session-Id': mcpSessions.get(ctx) ?? '',
+			},
 			data: { jsonrpc: '2.0', method: 'notifications/initialized' },
 		})
 	}
@@ -423,13 +432,18 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 		ids.profile = randomUUID()
 		// Fixtures are created as admin: they are the world the tools act on, not
 		// the acts under test. Only the chats run as the personas.
-		ids.scale = await createObject(admin, 'grade-scale', {
-			name: `lq-r5-e2e scale ${runId}`,
-			kind: 'numeric',
-			min: 1,
-			max: 10,
-			passThreshold: 5.5,
-		}, ['activate'])
+		ids.scale = await createObject(
+			admin,
+			'grade-scale',
+			{
+				name: `lq-r5-e2e scale ${runId}`,
+				kind: 'numeric',
+				min: 1,
+				max: 10,
+				passThreshold: 5.5,
+			},
+			['activate'],
+		)
 		ids.component = `lq-r5-e2e-comp-${runId}`
 		ids.plan = await createObject(admin, 'curriculum-plan', {
 			name: `lq-r5-e2e plan ${runId}`,
@@ -478,24 +492,34 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 			signature: 'lq-r5-e2e-not-a-signature',
 			openbadges3Payload: { note: 'lq-r5-e2e throwaway' },
 		})
-		ids.cohort = await createObject(admin, 'cohort', {
-			name: `lq-r5-e2e klas ${runId}`,
-			period: '2026-2027',
-			academicYear: '2026-2027',
-			learnerIds: [users.pupil, users.pupil2],
-		}, ['activate'])
+		ids.cohort = await createObject(
+			admin,
+			'cohort',
+			{
+				name: `lq-r5-e2e klas ${runId}`,
+				period: '2026-2027',
+				academicYear: '2026-2027',
+				learnerIds: [users.pupil, users.pupil2],
+			},
+			['activate'],
+		)
 		ids.session = await createObject(admin, 'session', {
 			cohortId: ids.cohort,
 			title: `lq-r5-e2e les ${runId}`,
 			startsAt: new Date(now).toISOString(),
 			endsAt: new Date(now + 3600_000).toISOString(),
 		})
-		ids.assignment = await createObject(admin, 'assignment', {
-			title: `lq-r5-e2e opdracht ${runId}`,
-			maxPoints: 10,
-			courseId: ids.gradedCourse,
-			curriculumPlanComponentId: ids.component,
-		}, ['publish'])
+		ids.assignment = await createObject(
+			admin,
+			'assignment',
+			{
+				title: `lq-r5-e2e opdracht ${runId}`,
+				maxPoints: 10,
+				courseId: ids.gradedCourse,
+				curriculumPlanComponentId: ids.component,
+			},
+			['publish'],
+		)
 		ids.submission1 = await createObject(admin, 'submission', {
 			assignmentId: ids.assignment,
 			learnerIds: [users.pupil],
@@ -589,10 +613,15 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 				users.coordinator,
 			)
 		} else {
-			const answer = await callTool(coordinator, users.coordinator, 'enrolLearner', {
-				learnerId: users.pupil,
-				courseId: ids.renewalCourse,
-			})
+			const answer = await callTool(
+				coordinator,
+				users.coordinator,
+				'enrolLearner',
+				{
+					learnerId: users.pupil,
+					courseId: ids.renewalCourse,
+				},
+			)
 			expect(answer.refused, 'the matrix let a coordinator enrol').toBe(true)
 			// Refused by the tool's own action-matrix gate, not by a transport error.
 			expect(JSON.stringify(answer.body)).toContain('mcp.enrol-learner')
@@ -617,31 +646,42 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 				users.teacher,
 			)
 		} else {
-			const list = await callTool(teacher, users.teacher, 'listExpiringCredentials', {
-				before,
-				courseId: ids.expiringCourse,
-			})
+			const list = await callTool(
+				teacher,
+				users.teacher,
+				'listExpiringCredentials',
+				{
+					before,
+					courseId: ids.expiringCourse,
+				},
+			)
 			expect(list.refused, JSON.stringify(list.body)).toBe(false)
 			const rows: Array<Record<string, unknown>> = list.body.credentials ?? []
-			expect(rows, 'the sweep lists exactly the expiring certificate').toHaveLength(1)
+			expect(
+				rows,
+				'the sweep lists exactly the expiring certificate',
+			).toHaveLength(1)
 			// REQ-011: the closed, minimised projection, key set equality.
-			expect(Object.keys(rows[0]).sort()).toEqual(
-				[
-					'courseId',
-					'courseTitle',
-					'credentialId',
-					'expiresAt',
-					'learnerDisplayName',
-					'learnerId',
-					'renewalCourseSlug',
-				],
-			)
+			expect(Object.keys(rows[0]).sort()).toEqual([
+				'courseId',
+				'courseTitle',
+				'credentialId',
+				'expiresAt',
+				'learnerDisplayName',
+				'learnerId',
+				'renewalCourseSlug',
+			])
 			for (const row of rows) {
-				const enrol = await callTool(teacher, users.teacher, 'enrolLearner', {
-					learnerId: row.learnerId,
-					courseId: ids.renewalCourse,
-					reason: 'renewal',
-				})
+				const enrol = await callTool(
+					teacher,
+					users.teacher,
+					'enrolLearner',
+					{
+						learnerId: row.learnerId,
+						courseId: ids.renewalCourse,
+						reason: 'renewal',
+					},
+				)
 				expect(enrol.refused, JSON.stringify(enrol.body)).toBe(false)
 			}
 		}
@@ -666,12 +706,17 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 				users.teacher,
 			)
 		} else {
-			const answer = await callTool(teacher, users.teacher, 'recordAttendance', {
-				sessionId: ids.session,
-				learnerId: users.pupil,
-				status: 'absent-excused',
-				reason: 'Sick',
-			})
+			const answer = await callTool(
+				teacher,
+				users.teacher,
+				'recordAttendance',
+				{
+					sessionId: ids.session,
+					learnerId: users.pupil,
+					status: 'absent-excused',
+					reason: 'Sick',
+				},
+			)
 			expect(answer.refused, JSON.stringify(answer.body)).toBe(false)
 		}
 
@@ -696,10 +741,15 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 				[ids.submission1, 7.5],
 				[ids.submission2, 6],
 			] as Array<[string, number]>) {
-				const answer = await callTool(teacher, users.teacher, 'gradeSubmission', {
-					submissionId,
-					value,
-				})
+				const answer = await callTool(
+					teacher,
+					users.teacher,
+					'gradeSubmission',
+					{
+						submissionId,
+						value,
+					},
+				)
 				expect(answer.refused, JSON.stringify(answer.body)).toBe(false)
 			}
 		}

@@ -283,6 +283,8 @@ reimplemented.
 
 #### Scenario: An unrelated user cannot submit a subject choice for someone else's child
 
+<!-- @e2e exclude covered by SubjectChoiceConsentGuardTest::testUnrelatedUserCannotSubmit (phpunit) -->
+
 - **GIVEN** an authenticated user whose Nextcloud user id is NOT in `LearnerProfile.parentIds` for learner
   L and who is not learner L
 - **WHEN** they attempt to submit a `SubjectChoice` naming learner L
@@ -311,6 +313,8 @@ populated `validationErrors[]` naming each unmet rule on failure.
 
 #### Scenario: A choice violating a mandatory combination is sent back for revision
 
+<!-- @e2e exclude covered by SubjectChoiceValidatorTest::testMandatoryCombinationViolationMovesToNeedsRevision (phpunit) -->
+
 - **GIVEN** a `CurriculumPlan` with a `mandatoryCombinations` entry requiring courses X and Y together
 - **AND** a `submitted` `SubjectChoice` selecting X but not Y
 - **WHEN** `SubjectChoiceValidator` runs
@@ -318,6 +322,8 @@ populated `validationErrors[]` naming each unmet rule on failure.
 - **AND** `validationErrors` names the unmet mandatory combination
 
 #### Scenario: A choice exceeding a course's capacity is sent back for revision
+
+<!-- @e2e exclude covered by SubjectChoiceValidatorTest::testCapacityExceededMovesToNeedsRevision (phpunit) -->
 
 - **GIVEN** a `CurriculumPlan` course with `capacityByCourseId` limit 1 already filled by another
   `locked` `SubjectChoice`
@@ -457,6 +463,8 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 - **THEN** the value persists and later school-year/reporting changes can read it to select the montessori-shaped reporting profile
 
 #### Scenario: An out-of-pattern BRIN is rejected
+
+<!-- @e2e exclude covered by SchoolBrinPatternRegisterTest::testAnOutOfPatternBrinIsRejected (phpunit) -->
 - **GIVEN** a `School` being created
 - **WHEN** `brin` is submitted as a value that does not match the two-digit-plus-two-alphanumeric pattern
 - **THEN** OpenRegister's schema validation rejects the write
@@ -550,6 +558,7 @@ The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `tea
 `Cohort` MUST declare `teacherAssignments` additively: an array of `{ teacherId, role, days }`, where `role` is `primary` or `duo-partner` and `days` is an array of weekday values. `Cohort.teacherIds` MUST remain unchanged.
 
 #### Scenario: A PO groep has a main teacher and a duo-partner on named days
+<!-- @e2e exclude covered by SubjectAndTeacherAssignmentRegisterTest::testCohortTeacherAssignmentsIsAdditiveWithDuoPartnerRole and ::testSeedFixturesExerciseDuoPartnerSplitAndSubjectAssignments (phpunit) -->
 - **GIVEN** a `Cohort` (a PO groep)
 - **WHEN** `teacherAssignments` is set with one entry `role: primary` covering Monday-Wednesday and one entry `role: duo-partner` covering Thursday-Friday
 - **THEN** both entries persist, and `Cohort.teacherIds` (if also set) is unaffected
@@ -606,6 +615,7 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 A `Staff.roles` value MUST be descriptive metadata only. No schema `authorization` block and no manifest `visibleIf` MAY name a `Staff.roles` value that is not also a declared security group or a `DashboardRoleService` role, and the `roles` property description MUST state that a tag grants no access.
 
 #### Scenario: Tagging someone confidential counsellor does not open confidential notes
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testTaggingSomeoneConfidentialCounsellorDoesNotOpenConfidentialNotes (phpunit) -->
 - **GIVEN** a `Staff` object tagged `confidential-counsellor` whose Nextcloud user is in no confidential group
 - **WHEN** that user reads a schema whose `authorization.read` is limited to a confidential group
 - **THEN** the tag has no effect on the result; only group membership decides
@@ -684,6 +694,8 @@ Learniq MUST let a user in `instructors`, `team-leads` or `compliance-officers` 
 
 #### Scenario: A year below its norm is marked
 
+<!-- @e2e exclude covered by tests/unit-js/hourPlan.test.mjs 'a year below its norm is marked with the hours it is short' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** an hour plan whose year two holds 640 contact hours and a norm of 700
 - **WHEN** the coordinator opens the plan
 - **THEN** year two is marked as 60 hours short of its norm
@@ -732,6 +744,8 @@ For a chosen period, learniq MUST report per room the hours in use (the duration
 
 #### Scenario: A deputy head checks the gyms
 
+<!-- @e2e exclude covered by RoomUtilisationServiceTest::testOpenHoursAndHoursInUse (phpunit) -->
+
 - **GIVEN** two gyms used 32 and 33 of 35 open hours in a week, and three labs used 12 hours each
 - **WHEN** the deputy head opens Reports, "Room use", picks that week and filters on gyms and labs
 - **THEN** the gyms show above 90 percent occupancy and the labs about 34 percent
@@ -742,6 +756,8 @@ For a chosen period, learniq MUST report per room the hours in use (the duration
 The report MUST state how many lessons in the period have no room and MUST link to them, so that missing data does not read as an empty room.
 
 #### Scenario: Unassigned lessons are named
+
+<!-- @e2e exclude covered by RoomUtilisationServiceTest::testLessonsWithoutARoomAreCounted (phpunit) -->
 
 - **GIVEN** 14 lessons in the week with only a free-text location
 - **WHEN** the report runs for that week
@@ -783,14 +799,13 @@ The learner profile schema MUST declare `configuration.objectNameField` as `{{ g
 A staff list that shows the pupil of a row MUST show the pupil's learner profile by name. It MUST resolve the profile through the row's `learnerRef` when the row carries one, and otherwise by the row's Nextcloud user id (`ncUserId` on the learner profile). It MUST NOT show the Nextcloud user id of a pupil that has a profile, and MUST NOT show an empty cell for a pupil that has none: that pupil keeps the user id. Each profile MUST be fetched at most once per page load.
 
 #### Scenario: A teacher reads a group's enrolments
-@e2e exclude Manifest content and a cell widget whose lookup is a pure module. Pinned by tests/unit-js/listsReadPupilNames.test.mjs; the live check on the primary-school instance is in the PR.
 - **GIVEN** Vera Hulstkamp (po-leerling-147) is enrolled in Groep 7
 - **WHEN** her teacher opens Groep 7 and reads the enrolments
 - **THEN** the row names the pupil "Vera Hulstkamp"
 - **AND** not `po-leerling-147`
 
 #### Scenario: A list over a schema without learnerRef reads the name
-@e2e exclude Pure module. Pinned by tests/unit-js/listsReadPupilNames.test.mjs.
+<!-- @e2e exclude covered by tests/unit-js/listsReadPupilNames.test.mjs 'the resolver names a pupil by user id when the row has no learnerRef' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an attendance signal for po-leerling-139, a schema that stores only the user id
 - **WHEN** a coordinator opens the attendance threshold's signals
 - **THEN** the row names the pupil whose profile has `ncUserId` po-leerling-139
@@ -802,6 +817,9 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 - **THEN** the row names the pupil, looked up by user id
 
 #### Scenario: A pupil without a profile keeps the user id
+
+<!-- @e2e exclude covered by tests/unit-js/listsReadPupilNames.test.mjs 'a pupil without a profile keeps the user id' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a grade for a user id no learner profile carries
 - **WHEN** the teacher reads the grades
 - **THEN** the cell shows the user id, not an empty cell
@@ -810,21 +828,21 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 An index page whose schema holds a pupil's Nextcloud user id (`learnerId`, `learnerIds`, `affectedLearnerIds`, `checkedLearnerId`) MUST declare its columns, and MUST show that field through the `learnerName` cell. It MUST NOT show `learnerUserId` or `accusedLearnerUserId`. Where the schema stores the learner profile uuid in `learnerId` or `accusedLearnerId`, the column MUST resolve it to the profile's name. An index page MUST NOT show the tenant id.
 
 #### Scenario: A coordinator reads the attendance flags
-@e2e exclude Manifest content. Pinned by tests/unit-js/remainingListsReadPupilNames.test.mjs; the live check on the primary-school instance is in the PR.
 - **GIVEN** an attendance flag for po-leerling-139
 - **WHEN** a coordinator opens the attendance flags
 - **THEN** the first column is headed "Leerling" and names the pupil
 - **AND** the list shows no `po-leerling-139`, no tenant id and the group by name
 
 #### Scenario: The exam accommodations and the BSA flags
-@e2e exclude Manifest content. Pinned by tests/unit-js/remainingListsReadPupilNames.test.mjs.
 - **GIVEN** an exam accommodation and a BSA flag, each for a pupil with a learner profile
 - **WHEN** a coordinator opens either list
 - **THEN** the first column names the pupil
 - **AND** the assessment and the programme read by name
 
 #### Scenario: A list that only gains the name keeps its columns
-@e2e exclude Manifest content. Pinned by tests/unit-js/remainingListsReadPupilNames.test.mjs.
+
+<!-- @e2e exclude covered by tests/unit-js/remainingListsReadPupilNames.test.mjs 'a list that only gained the pupil name kept its other columns' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the dossier notes index page, which showed every property of its schema
 - **WHEN** a mentor opens it
 - **THEN** the pupil reads by name
@@ -844,11 +862,15 @@ before it; the year is written `YYYY-YYYY` after the calendar years it spans, an
 
 #### Scenario: A school that starts in September
 
+<!-- @e2e exclude covered by SchoolYearTest::testASchoolThatStartsInSeptember (phpunit) -->
+
 - **GIVEN** `school_year_start` is `09-01`
 - **WHEN** the contact hours of 20 August 2027 are counted
 - **THEN** that day falls in school year 2026-2027, which runs from 1 September 2026 to 31 August 2027
 
 #### Scenario: No setting
+
+<!-- @e2e exclude covered by SchoolYearTest::testWithoutASettingTheYearStartsOnTheFirstOfAugust, SchoolYearTest::testAStandbySlotGetsTheSchoolYearAndTheTenant (phpunit) -->
 
 - **GIVEN** no `school_year_start`
 - **WHEN** a standby slot is planned on 21 October 2026 without validity dates
@@ -859,17 +881,24 @@ before it; the year is written `YYYY-YYYY` after the calendar years it spans, an
 When a Cohort becomes active and has no Talk conversation linked, Learniq MUST create a Talk conversation named after the cohort and link it to the Cohort through OpenRegister's Talk link. The cohort's active members MUST be its participants, as the membership sync already does for a linked room. A cohort that already has a linked conversation MUST NOT get a second one. When Talk is not available, nothing MUST be created and the coordinator can link a room by hand later.
 
 #### Scenario: A coordinator activates a new cohort
+
+<!-- @e2e exclude covered by CohortTalkRoomProvisionerTest::testANewActiveCohortGetsOneLinkedRoomWithItsLearners (phpunit) -->
 - **GIVEN** a Cohort "Verpleegkunde 2027" with no Talk conversation linked and Talk enabled
 - **WHEN** the cohort becomes active
 - **THEN** a Talk conversation named "Verpleegkunde 2027" exists and is linked to the cohort
 - **AND** the Cohort detail page shows it as the cohort's class space
 
 #### Scenario: A cohort that already has a room
+
+<!-- @e2e exclude covered by CohortTalkRoomProvisionerTest::testACohortWithARoomGetsNoSecondOne (phpunit) -->
+
 - **GIVEN** an active Cohort with a linked Talk conversation
 - **WHEN** the cohort is saved again
 - **THEN** no new conversation is created
 
 #### Scenario: Talk is not available
+
+<!-- @e2e exclude covered by CohortTalkRoomProvisionerTest::testTalkOffCreatesNothing (phpunit) -->
 - **GIVEN** Talk is not installed or not enabled
 - **WHEN** a cohort becomes active
 - **THEN** no conversation is created and the cohort saves normally
@@ -897,6 +926,8 @@ In the subject choice picker, a learner MUST be able to pick a curriculum plan, 
 
 #### Scenario: A learner submits too few electives
 
+<!-- @e2e exclude covered by SubjectChoiceValidatorTest::testTooFewElectivesNameTheMinimum (phpunit) -->
+
 - **GIVEN** the same plan
 - **WHEN** Sem submits a choice with one elective
 - **THEN** the choice moves to `needs-revision` with an error naming the minimum
@@ -907,11 +938,15 @@ When a learner under 18 submits their own subject choice, the system MUST hold i
 
 #### Scenario: A 15-year-old submits their own choice
 
+<!-- @e2e exclude covered by SubjectChoiceGuardianConsentTest::testAFifteenYearOldsOwnChoiceWaitsForConsent (phpunit) -->
+
 - **GIVEN** learner Noor, aged 15, with a linked guardian
 - **WHEN** Noor submits her subject choice
 - **THEN** the choice waits for consent and is not validated yet
 
 #### Scenario: The guardian consents
+
+<!-- @e2e exclude covered by SubjectChoiceGuardianConsentTest::testTheLinkedGuardiansConsentLetsTheChoiceBeChecked (phpunit) -->
 
 - **GIVEN** Noor's choice waiting for consent
 - **WHEN** her linked guardian gives consent

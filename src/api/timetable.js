@@ -1,4 +1,4 @@
-/**
+/*!
  * Learniq personal-timetable API.
  *
  * Stateless functions over @nextcloud/axios + generateUrl (no Pinia store,
@@ -145,7 +145,9 @@ export async function fetchCohortTimetable(cohortId, from, to) {
  */
 export async function fetchMentorClasses() {
 	try {
-		const response = await axios.get(generateUrl('/apps/learniq/api/timetable/mentor-classes'))
+		const response = await axios.get(
+			generateUrl('/apps/learniq/api/timetable/mentor-classes'),
+		)
 		return listOf(response.data?.classes)
 	} catch {
 		return []

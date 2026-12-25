@@ -86,7 +86,7 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 		$provider = $this->provider(
 			handler: static function (TrainingCompanyLookupRequestedEvent $event) use (&$seen): void {
 				$seen = [$event->getSourceApp(), $event->getRequest()];
-				$event->answer(answer: ['found' => true, 'erkenningNumber' => '100234567', 'endDate' => '2027-08-31']);
+				$event->setAnswer(answer: ['found' => true, 'erkenningNumber' => '100234567', 'endDate' => '2027-08-31']);
 			}
 		);
 
@@ -108,7 +108,7 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
 	 */
 	public function testAnUnlistedCompanyIsRejectedAndAnEndedRecognitionExpired(): void {
-		$rejected = $this->provider(handler: static fn (TrainingCompanyLookupRequestedEvent $event) => $event->answer(answer: ['found' => false]))
+		$rejected = $this->provider(handler: static fn (TrainingCompanyLookupRequestedEvent $event) => $event->setAnswer(answer: ['found' => false]))
 			->verify(kvkOrErkenningNumber: '87654321');
 		$this->assertSame(expected: 'rejected', actual: $rejected['status']);
 		$this->assertNull(actual: $rejected['erkenningNumber']);
@@ -164,7 +164,8 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	public function testIntegriqWithoutAnSbbSourceIsPendingWithTheReason(): void {
 		$refused = $this->provider(
 			handler: static fn (TrainingCompanyLookupRequestedEvent $event) => $event->refuse(
-				refusal: ['code' => 'source-not-available', 'reason' => 'Geen SBB-bron.']
+				code: 'source-not-available',
+				reason: 'Geen SBB-bron.'
 			)
 		)->verify(kvkOrErkenningNumber: '12345678');
 		$this->assertSame(expected: 'pending', actual: $refused['status']);
@@ -188,7 +189,8 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	public function testASourceThatDoesNotAnswerIsPendingAndAnError(): void {
 		$result = $this->provider(
 			handler: static fn (TrainingCompanyLookupRequestedEvent $event) => $event->refuse(
-				refusal: ['code' => 'source-unavailable', 'reason' => 'SBB antwoordt niet.']
+				code: 'source-unavailable',
+				reason: 'SBB antwoordt niet.'
 			)
 		)->verify(kvkOrErkenningNumber: '12345678');
 

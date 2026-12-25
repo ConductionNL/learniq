@@ -60,6 +60,7 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 	 * @param ObjectService $objectService OpenRegister object access.
 	 * @param GradeAggregationEngine $aggregation Formula reduction + weighted-average arithmetic.
 	 * @param GradePassEvaluator $passEvaluator Pass/fail verdict over the aggregated value.
+	 * @param GradeScaleRuleReader $scaleRules Reads the rule of a stored GradeScale.
 	 *
 	 * @return void
 	 */
@@ -67,6 +68,7 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 		private readonly ObjectService $objectService,
 		private readonly GradeAggregationEngine $aggregation,
 		private readonly GradePassEvaluator $passEvaluator,
+		private readonly GradeScaleRuleReader $scaleRules,
 	) {
 	}//end __construct()
 
@@ -86,6 +88,7 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 	 * @spec openspec/specs/grading/spec.md#requirement-a-plan-satisfied-entirely-by-exemptions-passes
 	 * @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes
 	 */
+	#[\Override]
 	public function evaluate(string $curriculumPlanId, string $learnerId): array {
 		$plan = $this->fetchPlan(curriculumPlanId: $curriculumPlanId);
 		if ($plan === null) {
@@ -101,42 +104,80 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 			return $this->emptyResult();
 		}
 
+		return $this->evaluatePlan(plan: $plan, entries: $entries);
+
+	}//end evaluate()
+
+	/**
+	 * Apply the plan's formula to the learner's published entries.
+	 *
+	 * @param array             $plan    The CurriculumPlan.
+	 * @param array<int, array> $entries The learner's published GradeEntries on it.
+	 *
+	 * @return array{value: float|null, passed: bool|null, breakdown: array, lastRecomputedAt: string}
+	 *
+	 * @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes
+	 */
+	private function evaluatePlan(array $plan, array $entries): array {
 		$components = $this->aggregation->indexComponents(plan: $plan);
+		$scale = $this->fetchScaleRule(gradeScaleId: $plan['gradeScaleId'] ?? null);
 		$formula = $plan['formula'] ?? 'weighted-average';
-		$passRules = $plan['passRules'] ?? [];
-		$gradeScaleId = $plan['gradeScaleId'] ?? null;
-
-		$scale = $this->fetchScaleRule(gradeScaleId: $gradeScaleId);
-
-		[$value, $breakdown] = $this->aggregation->applyFormula(
-			formula: $formula,
-			entries: $entries,
-			components: $components
-		);
-
-		// Rounded by the scale before it is compared and before it is stored.
-		if ($value !== null && $scale !== null) {
-			$value = $scale->round(value: (float) $value);
-		}
-
-		$passed = $this->passEvaluator->evaluatePassed(
-			formula: $formula,
-			value: $value,
-			entries: $entries,
-			passRules: $passRules,
-			passThreshold: $scale?->passThreshold,
-			components: $components,
-			scale: $scale
-		);
+		[$value, $breakdown] = $this->aggregation->applyFormula(formula: $formula, entries: $entries, components: $components);
+		$value = $this->roundByScale(value: $value, scale: $scale);
+		$facts = ['value' => $value, 'entries' => $entries, 'components' => $components, 'scale' => $scale];
 
 		return [
 			'value' => $value,
-			'passed' => $passed,
+			'passed' => $this->passVerdict(plan: $plan, facts: $facts),
 			'breakdown' => $breakdown,
 			'lastRecomputedAt' => (new DateTimeImmutable())->format(\DATE_ATOM),
 		];
 
-	}//end evaluate()
+	}//end evaluatePlan()
+
+	/**
+	 * Round a computed value by the scale, before it is compared and before it is stored.
+	 *
+	 * @param float|null $value The computed value (null when nothing counted).
+	 * @param mixed      $scale The plan's GradeScaleRule, or null when it has none.
+	 *
+	 * @return float|null
+	 *
+	 * @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes
+	 */
+	private function roundByScale(?float $value, mixed $scale): ?float {
+		if ($value === null || $scale instanceof GradeScaleRule === false) {
+			return $value;
+		}
+
+		return $scale->round(value: (float) $value);
+
+	}//end roundByScale()
+
+	/**
+	 * The pass/fail verdict over the rounded value.
+	 *
+	 * @param array                $plan  The CurriculumPlan (formula and passRules).
+	 * @param array<string, mixed> $facts The value, entries, components and scale.
+	 *
+	 * @return bool|null
+	 *
+	 * @spec openspec/specs/grading/spec.md#requirement-a-plan-satisfied-entirely-by-exemptions-passes
+	 */
+	private function passVerdict(array $plan, array $facts): ?bool {
+		$scale = $facts['scale'];
+
+		return $this->passEvaluator->evaluatePassed(
+			formula: $plan['formula'] ?? 'weighted-average',
+			value: $facts['value'],
+			entries: $facts['entries'],
+			passRules: $plan['passRules'] ?? [],
+			passThreshold: $scale?->passThreshold,
+			components: $facts['components'],
+			scale: $scale
+		);
+
+	}//end passVerdict()
 
 	/**
 	 * Fetch the CurriculumPlan object.
@@ -244,7 +285,7 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 			return null;
 		}
 
-		return GradeScaleRule::fromScale(scale: $obj->jsonSerialize());
+		return $this->scaleRules->fromScale(scale: $obj->jsonSerialize());
 	}//end fetchScaleRule()
 
 	/**

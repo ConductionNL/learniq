@@ -37,10 +37,10 @@ class GradeNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBoardsMessage(): void {
-		self::assertSame('Je cijfer voor de leestoets Engels staat erin', GradeNotice::subject(componentLabel: 'Leestoets', courseName: 'Engels'));
+		self::assertSame('Je cijfer voor de leestoets Engels staat erin', (new GradeNotice())->subject(componentLabel: 'Leestoets', courseName: 'Engels'));
 		self::assertSame(
 			'Je hebt een 6,9. Je gemiddelde voor Engels is nu 7,1.',
-			GradeNotice::text(value: 6.9, average: 7.08, courseName: 'Engels', scaleKind: 'numeric')
+			(new GradeNotice())->text(value: 6.9, average: 7.08, courseName: 'Engels', scaleKind: 'numeric')
 		);
 	}//end testTheBoardsMessage()
 
@@ -50,11 +50,11 @@ class GradeNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testALongerTestNameAndAnAbbreviation(): void {
-		self::assertSame('Je cijfer voor SO hoofdstuk 3 (Wiskunde A) staat erin', GradeNotice::subject(componentLabel: 'SO hoofdstuk 3', courseName: 'Wiskunde A'));
-		self::assertSame('Je cijfer voor de PO Engels staat erin', GradeNotice::subject(componentLabel: 'PO', courseName: 'Engels'));
-		self::assertSame('Je cijfer voor Engels staat erin', GradeNotice::subject(componentLabel: '', courseName: 'Engels'));
-		self::assertSame('Je nieuwe cijfer staat erin', GradeNotice::subject(componentLabel: '', courseName: ''));
-		self::assertSame('Je cijfer voor de leestoets staat erin', GradeNotice::subject(componentLabel: 'Leestoets', courseName: ''));
+		self::assertSame('Je cijfer voor SO hoofdstuk 3 (Wiskunde A) staat erin', (new GradeNotice())->subject(componentLabel: 'SO hoofdstuk 3', courseName: 'Wiskunde A'));
+		self::assertSame('Je cijfer voor de PO Engels staat erin', (new GradeNotice())->subject(componentLabel: 'PO', courseName: 'Engels'));
+		self::assertSame('Je cijfer voor Engels staat erin', (new GradeNotice())->subject(componentLabel: '', courseName: 'Engels'));
+		self::assertSame('Je nieuwe cijfer staat erin', (new GradeNotice())->subject(componentLabel: '', courseName: ''));
+		self::assertSame('Je cijfer voor de leestoets staat erin', (new GradeNotice())->subject(componentLabel: 'Leestoets', courseName: ''));
 	}//end testALongerTestNameAndAnAbbreviation()
 
 	/**
@@ -63,8 +63,8 @@ class GradeNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testWordsAndAMissingAverage(): void {
-		self::assertSame('Je leest je beoordeling bij Cijfers.', GradeNotice::text(value: 2, average: null, courseName: 'CKV', scaleKind: 'band'));
-		self::assertSame('Je leest je beoordeling bij Cijfers.', GradeNotice::text(value: null, average: 7.0, courseName: 'Engels', scaleKind: ''));
-		self::assertSame('Je hebt een 5,5.', GradeNotice::text(value: 5.5, average: null, courseName: 'Engels', scaleKind: ''));
+		self::assertSame('Je leest je beoordeling bij Cijfers.', (new GradeNotice())->text(value: 2, average: null, courseName: 'CKV', scaleKind: 'band'));
+		self::assertSame('Je leest je beoordeling bij Cijfers.', (new GradeNotice())->text(value: null, average: 7.0, courseName: 'Engels', scaleKind: ''));
+		self::assertSame('Je hebt een 5,5.', (new GradeNotice())->text(value: 5.5, average: null, courseName: 'Engels', scaleKind: ''));
 	}//end testWordsAndAMissingAverage()
 }//end class

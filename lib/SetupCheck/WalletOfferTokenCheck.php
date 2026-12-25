@@ -71,6 +71,7 @@ class WalletOfferTokenCheck implements ISetupCheck {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return 'system';
 	}//end getCategory()
@@ -82,6 +83,7 @@ class WalletOfferTokenCheck implements ISetupCheck {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Learniq wallet offers');
 	}//end getName()
@@ -96,6 +98,7 @@ class WalletOfferTokenCheck implements ISetupCheck {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
 	 */
+	#[\Override]
 	public function run(): SetupResult {
 		$token = $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::TOKEN_KEY, default: '');
 		if ($token !== '') {

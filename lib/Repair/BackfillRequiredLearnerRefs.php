@@ -87,6 +87,7 @@ class BackfillRequiredLearnerRefs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-stored-rows-get-the-pupils-learner-profile-before-it-is-required
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Write the pupil\'s learner profile on stored absence reports and conference signups that lack one';
 	}//end getName()
@@ -100,6 +101,7 @@ class BackfillRequiredLearnerRefs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-stored-rows-get-the-pupils-learner-profile-before-it-is-required
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$cache = [];
 		foreach (self::SCHEMAS as $schema) {

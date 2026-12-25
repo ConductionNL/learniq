@@ -1,4 +1,4 @@
-/**
+/*!
  * The item-authoring form as ItemAuthorView seeds it from a stored QTI Item:
  * the plain fields, the prompt text stripped from the QTI body, and the
  * choices and correct answer of a choice interaction.

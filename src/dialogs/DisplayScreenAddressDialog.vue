@@ -45,8 +45,12 @@ export default {
 			// Source strings; the card translates them through CnAppRoot.
 			texts: {
 				intro: "Open this address in the browser of the screen. It needs no account and shows today's lessons and changes without names of learners.",
-				shownOnce: "This address is shown once. Copy it into the screen's browser now.",
-				revoked: 'The address was revoked. The screen shows nothing until you create a new address.',
+				shownOnce:
+					"This address is shown once. Copy it into the screen's browser now.",
+
+				revoked:
+					'The address was revoked. The screen shows nothing until you create a new address.',
+
 				createLabel: 'Create address',
 				revokeLabel: 'Revoke address',
 			},

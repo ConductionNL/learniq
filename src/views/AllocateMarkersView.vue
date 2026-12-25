@@ -69,7 +69,9 @@
 						)
 					}}
 				</NcNoteCard>
-				<NcNoteCard v-if="result && result.refused.length > 0" type="warning">
+				<NcNoteCard
+					v-if="result && result.refused.length > 0"
+					type="warning">
 					<ul>
 						<li
 							v-for="item in result.refused"
@@ -84,7 +86,9 @@
 						type="submit"
 						variant="primary"
 						:disabled="
-							saving || markers.length === 0 || markers.length > maxMarkers
+							saving
+							|| markers.length === 0
+							|| markers.length > maxMarkers
 						">
 						{{ t('learniq', 'Allocate') }}
 					</NcButton>

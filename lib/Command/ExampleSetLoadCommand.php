@@ -79,6 +79,7 @@ class ExampleSetLoadCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:example-set:load')
 			->setDescription(description: 'Load an example set with its portal and site; safe to run again, a second run adds nothing')
@@ -101,6 +102,7 @@ class ExampleSetLoadCommand extends Command {
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$set = (string)$input->getArgument('set');
 		if ($this->sets->isKnown(profileId: $set) === false) {
@@ -123,33 +125,14 @@ class ExampleSetLoadCommand extends Command {
 		// The lesson rows of the open optional lessons follow the lessons as
 		// they stand after the load (which moves the set's dates to this
 		// week), so a pupil reads the dates still to come with their places.
-		if ($this->lessons !== null) {
-			try {
-				$output->writeln('Optional lesson dates: ' . $this->lessons->syncOpenOffers(now: new DateTimeImmutable()) . ' written or removed.');
-			} catch (Throwable $exception) {
-				$output->writeln('<comment>Optional lesson dates were not written: ' . $exception->getMessage() . '</comment>');
-			}
-		}
+		$this->syncLessons(output: $output);
 
 		// The invitations of the set's conference rounds: the load writes the
 		// rounds without the create events that write them otherwise, so a
 		// guardian's task and a pupil's mentor message would be missing.
-		if ($this->invitations !== null) {
-			try {
-				$output->writeln('Conference invitations: ' . $this->invitations->syncAllRounds() . ' written.');
-			} catch (Throwable $exception) {
-				$output->writeln('<comment>Conference invitations were not written: ' . $exception->getMessage() . '</comment>');
-			}
-		}
+		$this->syncInvitations(output: $output);
 
-		$exit = self::SUCCESS;
-		if (isset($result['portal']) === true) {
-			$output->writeln($this->portals->describe(result: $result['portal']));
-			$known = array_merge(ExampleSetPortalCommand::SUCCESS_STATUSES, ['unmapped', 'portaliq-absent']);
-			if (in_array($result['portal']['status'], $known, true) === false) {
-				$exit = self::FAILURE;
-			}
-		}
+		$exit = $this->portalExit(result: $result, output: $output);
 
 		if ($input->getOption('no-accounts') !== true) {
 			$accounts = $this->portals->provisionAccounts(profileId: $set);
@@ -167,6 +150,72 @@ class ExampleSetLoadCommand extends Command {
 
 		return $exit;
 	}//end execute()
+
+	/**
+	 * Write the lesson rows of the open optional lessons as the loaded lessons stand.
+	 *
+	 * @param OutputInterface $output The output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
+	 */
+	private function syncLessons(OutputInterface $output): void {
+		if ($this->lessons === null) {
+			return;
+		}
+
+		try {
+			$output->writeln('Optional lesson dates: ' . $this->lessons->syncOpenOffers(now: new DateTimeImmutable()) . ' written or removed.');
+		} catch (Throwable $exception) {
+			$output->writeln('<comment>Optional lesson dates were not written: ' . $exception->getMessage() . '</comment>');
+		}
+	}//end syncLessons()
+
+	/**
+	 * Write the invitations of the set's conference rounds.
+	 *
+	 * @param OutputInterface $output The output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
+	 */
+	private function syncInvitations(OutputInterface $output): void {
+		if ($this->invitations === null) {
+			return;
+		}
+
+		try {
+			$output->writeln('Conference invitations: ' . $this->invitations->syncAllRounds() . ' written.');
+		} catch (Throwable $exception) {
+			$output->writeln('<comment>Conference invitations were not written: ' . $exception->getMessage() . '</comment>');
+		}
+	}//end syncInvitations()
+
+	/**
+	 * Report the portal step, and fail on a status it does not know.
+	 *
+	 * @param array<string, mixed> $result The install result.
+	 * @param OutputInterface      $output The output.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
+	 */
+	private function portalExit(array $result, OutputInterface $output): int {
+		if (isset($result['portal']) === false) {
+			return self::SUCCESS;
+		}
+
+		$output->writeln($this->portals->describe(result: $result['portal']));
+		$known = array_merge(ExampleSetPortalCommand::SUCCESS_STATUSES, ['unmapped', 'portaliq-absent']);
+		if (in_array($result['portal']['status'], $known, true) === false) {
+			return self::FAILURE;
+		}
+
+		return self::SUCCESS;
+	}//end portalExit()
 
 	/**
 	 * One line that says what the file step did.

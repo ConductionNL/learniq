@@ -91,6 +91,7 @@ class CredentialRenewalListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-auto-enrol-on-credential-expiry
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
@@ -158,8 +159,38 @@ class CredentialRenewalListener implements IEventListener {
 	 */
 	private function saveRenewalEnrolment(array $credential, string $userId): void {
 		$credentialId = (string)($credential['id'] ?? ($credential['uuid'] ?? ''));
-		$learnerId = (string)($credential['learnerId'] ?? '');
+		$enrolmentTarget = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ENROLMENT_SCHEMA);
+		$enrolment = $this->renewalEnrolment(credential: $credential, userId: $userId);
+		$saved = $this->objectService->saveObject(object: $enrolment, options: new ObjectSaveOptions(target: $enrolmentTarget));
 
+		$savedData = $saved->jsonSerialize();
+		$enrolmentId = $savedData['id'] ?? ($savedData['uuid'] ?? null);
+		if ($enrolmentId === null) {
+			$message = '[CredentialRenewalListener] Credential {id} — created renewal Enrolment has no id; not linking.';
+			$this->logger->warning($message, ['id' => $credentialId]);
+			return;
+		}
+
+		$credentialTarget = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::CREDENTIAL_SCHEMA);
+		$linked = array_merge($credential, ['renewalEnrolmentId' => $enrolmentId]);
+		$this->objectService->saveObject(object: $linked, options: new ObjectSaveOptions(target: $credentialTarget));
+
+		$logContext = ['id' => $credentialId, 'enrolmentId' => $enrolmentId];
+		$this->logger->info('[CredentialRenewalListener] Credential {id} expired — created renewal Enrolment {enrolmentId}.', $logContext);
+
+	}//end saveRenewalEnrolment()
+
+	/**
+	 * The mandatory renewal Enrolment of an expired Credential, referring to the learner profile when it names one.
+	 *
+	 * @param array<string,mixed> $credential The Credential data after the `expire` transition.
+	 * @param string              $userId     The learner's Nextcloud user id.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-auto-enrol-on-credential-expiry
+	 */
+	private function renewalEnrolment(array $credential, string $userId): array {
 		$enrolment = [
 			'learnerId' => $userId,
 			'courseId' => (string)($credential['courseId'] ?? ''),
@@ -168,35 +199,11 @@ class CredentialRenewalListener implements IEventListener {
 			'regulationSlug' => $credential['regulationSlug'] ?? null,
 			'tenant_id' => (string)($credential['tenant_id'] ?? ''),
 		];
+		$learnerId = (string)($credential['learnerId'] ?? '');
 		if ($this->learners->isUuid(value: $learnerId) === true) {
 			$enrolment['learnerRef'] = $learnerId;
 		}
 
-		$saved = $this->objectService->saveObject(
-			object: $enrolment,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ENROLMENT_SCHEMA))
-		);
-
-		$savedData = $saved->jsonSerialize();
-		$enrolmentId = $savedData['id'] ?? ($savedData['uuid'] ?? null);
-
-		if ($enrolmentId === null) {
-			$this->logger->warning(
-				'[CredentialRenewalListener] Credential {id} — created renewal Enrolment has no id; not linking.',
-				['id' => $credentialId]
-			);
-			return;
-		}
-
-		$this->objectService->saveObject(
-			object: array_merge($credential, ['renewalEnrolmentId' => $enrolmentId]),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::CREDENTIAL_SCHEMA))
-		);
-
-		$this->logger->info(
-			'[CredentialRenewalListener] Credential {id} expired — created renewal Enrolment {enrolmentId}.',
-			['id' => $credentialId, 'enrolmentId' => $enrolmentId]
-		);
-
-	}//end saveRenewalEnrolment()
+		return $enrolment;
+	}//end renewalEnrolment()
 }//end class

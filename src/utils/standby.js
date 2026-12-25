@@ -1,4 +1,4 @@
-/**
+/*!
  * Standby hours (timetabling-standby-slots): the substitution candidates as
  * select options. The planning grid is the library's slot-grid widget on the
  * StandbyPlanning page (src/manifest.d/learning.json).

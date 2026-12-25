@@ -16,6 +16,7 @@ namespace OCA\Learniq\Tests\Unit\Service\Today;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Service\Today\LessonsToday;
+use OCA\Learniq\Service\Today\LessonFacts;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
@@ -113,7 +114,7 @@ class LessonsTodayTest extends TestCase {
 				self::lesson(id: 's4', hour: 4, start: '11:20', end: '12:10', title: 'Nederlands', courseId: 'nl'),
 				self::lesson(id: 's6', hour: 6, start: '13:30', end: '14:20', title: 'Mentoruur', courseId: null),
 			],
-			tallies: ['s1' => LessonsToday::tally(
+			tallies: ['s1' => (new LessonFacts())->tally(
 				marks: array_merge(
 					array_fill(0, 25, ['status' => 'present']),
 					[['status' => 'absent-excused', 'absenceReasonKind' => 'illness'], ['status' => 'late']]
@@ -149,7 +150,7 @@ class LessonsTodayTest extends TestCase {
 				self::lesson(id: 's1', hour: 1, start: '08:30', end: '09:20', title: 'Nederlands', courseId: 'nl'),
 				self::lesson(id: 's5', hour: 5, start: '12:40', end: '13:30', title: 'Nederlands', courseId: 'nl'),
 			],
-			tallies: ['s1' => LessonsToday::tally(marks: array_fill(0, 27, ['status' => 'present']))]
+			tallies: ['s1' => (new LessonFacts())->tally(marks: array_fill(0, 27, ['status' => 'present']))]
 		);
 
 		$rows = (new LessonsToday(l10n: $this->l10n()))->rows(
@@ -201,6 +202,23 @@ class LessonsTodayTest extends TestCase {
 	}//end testACancelledLessonIsNotNext()
 
 	/**
+	 * A cancelled lesson does not name its test and stays cancelled.
+	 *
+	 * @return void
+	 */
+	public function testACancelledLessonDoesNotNameItsTest(): void {
+		$cancelled = self::lesson(id: 's5', hour: 5, start: '12:40', end: '13:30', title: 'Nederlands', courseId: 'nl');
+		$cancelled['lifecycle'] = 'cancelled';
+		$group = self::group(sessions: [$cancelled]);
+
+		$rows = (new LessonsToday(l10n: $this->l10n()))->rows(groups: [$group], uid: 'pieter', now: self::at('08:00'), tests: ['s5' => 'SO spelling']);
+		$row  = $rows[array_key_last($rows)];
+
+		self::assertSame('cancelled', $row['state']);
+		self::assertStringNotContainsString('SO spelling', $row['line']);
+	}//end testACancelledLessonDoesNotNameItsTest()
+
+	/**
 	 * A group without subject teacher assignments is taught whole by its teachers; a cover is the substitute's.
 	 *
 	 * @return void
@@ -225,7 +243,7 @@ class LessonsTodayTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTally(): void {
-		$tally = LessonsToday::tally(
+		$tally = (new LessonFacts())->tally(
 			marks: [
 				['status' => 'present'],
 				['status' => 'left-early'],
@@ -251,7 +269,7 @@ class LessonsTodayTest extends TestCase {
 				['lessonHour' => '1'] + self::lesson(id: 's1', hour: null, start: '08:30', end: '09:20', title: '', courseId: 'nl'),
 				self::lesson(id: 's2', hour: 2, start: '09:20', end: '10:10', title: 'Nederlands 3HV-B', courseId: 'nl'),
 			],
-			tallies: ['s1' => LessonsToday::tally(marks: [['status' => 'present'], ['status' => 'absent-unexcused'], ['status' => 'absent-unexcused']])]
+			tallies: ['s1' => (new LessonFacts())->tally(marks: [['status' => 'present'], ['status' => 'absent-unexcused'], ['status' => 'absent-unexcused']])]
 		);
 		$group['cohort']['learnerIds'] = [];
 
@@ -261,7 +279,7 @@ class LessonsTodayTest extends TestCase {
 		self::assertSame(['3HV-B', 'Nederlands 3HV-B'], array_column($rows, 'title'));
 		self::assertSame('Lokaal 1.12 · 1 present, 2 absent', $rows[0]['line']);
 		self::assertSame('Lokaal 1.12', $rows[1]['line']);
-		self::assertSame(2, LessonsToday::hourOf(session: ['lessonHour' => '2']));
-		self::assertNull(LessonsToday::hourOf(session: ['lessonHour' => '0']));
+		self::assertSame(2, (new LessonFacts())->hourOf(session: ['lessonHour' => '2']));
+		self::assertNull((new LessonFacts())->hourOf(session: ['lessonHour' => '0']));
 	}//end testTitlesHoursAndSummariesOfAnEmptyGroup()
 }//end class

@@ -91,7 +91,7 @@ class AttendanceSummaryCalculator {
 	 * @spec openspec/specs/attendance/spec.md#scenario-july-and-august-fall-in-different-school-years
 	 */
 	public function schoolYearOf(string $date): ?string {
-		return SchoolYear::of(date: $date, start: $this->schoolYear->start());
+		return (new SchoolYear())->yearOf(date: $date, start: $this->schoolYear->start());
 	}//end schoolYearOf()
 
 	/**

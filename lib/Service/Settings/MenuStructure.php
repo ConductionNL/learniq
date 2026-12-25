@@ -77,6 +77,7 @@ class MenuStructure implements MenuStructureInterface {
 	 *
 	 * @spec openspec/specs/navigation/spec.md#requirement-req-ssp-004-the-structure-is-an-app-setting-and-simple-is-the-default
 	 */
+	#[\Override]
 	public function current(): string {
 		return self::normalise(stored: $this->appConfig->getValueString(AppIdentity::APP_ID, self::KEY, ''));
 	}//end current()

@@ -221,7 +221,13 @@
 import { CnChecklistRunWidget, CnPageHeader } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
-import { applyAnswer, runAnswers, runContent, runQuestion, SAVE_ANSWER } from '../utils/assessmentRun.js'
+import {
+	applyAnswer,
+	runAnswers,
+	runContent,
+	runQuestion,
+	SAVE_ANSWER,
+} from '../utils/assessmentRun.js'
 import {
 	answersFromResult,
 	responsesPayload,
@@ -321,11 +327,16 @@ export default {
 		runRecord() {
 			return {
 				id: this.resultId,
-				questions: this.items.map((item) => runQuestion(item, {
-					prompt: this.extractPrompt(item.qtiBody),
-					choices: this.extractChoices(item.qtiBody, this.optionOrderFor(item)),
-					help: this.helpFor(item),
-				})),
+				questions: this.items.map((item) =>
+					runQuestion(item, {
+						prompt: this.extractPrompt(item.qtiBody),
+						choices: this.extractChoices(
+							item.qtiBody,
+							this.optionOrderFor(item),
+						),
+						help: this.helpFor(item),
+					}),
+				),
 
 				answers: runAnswers(this.responses),
 			}
@@ -340,7 +351,10 @@ export default {
 				submit: this.t('learniq', 'Submit assessment'),
 				saved: this.t('learniq', 'Your answers are saved'),
 				// {answered} and {total} are filled in by the run widget, not by t().
-				confirm: this.t('learniq', 'You answered {answered} of {total} questions. Hand in your answers? You cannot change them afterwards.'),
+				confirm: this.t(
+					'learniq',
+					'You answered {answered} of {total} questions. Hand in your answers? You cannot change them afterwards.',
+				),
 				confirmSubmit: this.t('learniq', 'Hand in'),
 				back: this.t('learniq', 'Back to the questions'),
 			})
@@ -698,7 +712,9 @@ export default {
 			const fetched = await Promise.all(
 				itemIds.map(async (itemId) => {
 					const read = await readObject(
-						generateUrl(`/apps/openregister/api/objects/learniq/Item/${itemId}`),
+						generateUrl(
+							`/apps/openregister/api/objects/learniq/Item/${itemId}`,
+						),
 					)
 					return read.ok ? (read.object ?? null) : null
 				}),
@@ -1392,10 +1408,14 @@ export default {
 		async autosave() {
 			if (!this.resultId || this.submitted || this.submitting) return
 			await sendJsonOrFail(
-				generateUrl(`/apps/openregister/api/objects/learniq/assessment-result/${this.resultId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/assessment-result/${this.resultId}`,
+				),
 				{
 					method: 'PATCH',
-					body: { responses: responsesPayload(this.items, this.responses) },
+					body: {
+						responses: responsesPayload(this.items, this.responses),
+					},
 					failure: 'autosave failed',
 				},
 			)
@@ -1436,7 +1456,9 @@ export default {
 		 * @spec openspec/specs/assessment/spec.md#requirement-per-attempt-item-order-and-answer-option-shuffle-are-independently-configurable
 		 */
 		optionOrderFor(item) {
-			const ref = (this.result?.drawnItemRefs ?? []).find((r) => r.itemId === objectId(item))
+			const ref = (this.result?.drawnItemRefs ?? []).find(
+				(r) => r.itemId === objectId(item),
+			)
 			return ref?.optionOrder ?? null
 		},
 
@@ -1448,8 +1470,10 @@ export default {
 		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
 		 */
 		helpFor(item) {
-			if (item.interactionType === 'choice') return this.t('learniq', 'Choose one answer.')
-			if (item.interactionType === 'extendedText') return this.t('learniq', 'This item will be marked by your teacher.')
+			if (item.interactionType === 'choice')
+				return this.t('learniq', 'Choose one answer.')
+			if (item.interactionType === 'extendedText')
+				return this.t('learniq', 'This item will be marked by your teacher.')
 			return this.t('learniq', 'Write your answer in words.')
 		},
 

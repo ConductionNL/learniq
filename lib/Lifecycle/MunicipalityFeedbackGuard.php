@@ -115,6 +115,7 @@ class MunicipalityFeedbackGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$lifecycle = (string)($object['lifecycle'] ?? '');
 

@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Lifecycle;
 /**
  * Read-only input of LifecycleActionInterface::execute().
  *
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec exclude OpenRegister test stub; its requirement is the object-lifecycle capability in the openregister repository, not in learniq.
  */
 final class LifecycleActionContext {
 

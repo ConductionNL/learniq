@@ -184,6 +184,7 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-hermiq-absent-degrades-gracefully
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-disclosure-without-ai
 	 */
 	public function testHermiqAbsentReturnsEmptyFeatureListNotError(): void {
 		$appManager = $this->createMock(IAppManager::class);

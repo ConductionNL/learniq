@@ -12,6 +12,7 @@
 // @spec openspec/specs/exam-schedule/spec.md#requirement-an-exam-sitting-shows-its-invigilator-places-and-who-is-free
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { instanceOf, loadSfc, recordingAxios } from './support/loadSfc.mjs'
 
@@ -92,6 +93,14 @@ test('nobody with extra time and nobody free leave both lists empty', async () =
 	assert.deepEqual(vm.free, [])
 	assert.equal(vm.placesLine, '0 of 1 confirmed, 0 asked, 1 open')
 	assert.equal(http.calls.some((c) => c.url.includes('learner-profile')), false, 'no names read for nobody')
+})
+
+// @spec openspec/specs/exam-schedule/spec.md#scenario-nobody-has-extra-time
+// @spec openspec/specs/exam-schedule/spec.md#scenario-nobody-is-free
+test('the empty lists show their sentences', () => {
+	const source = readFileSync(new URL(`../../${FILE}`, import.meta.url), 'utf8')
+	assert.match(source, /v-if="accommodations\.length === 0"[^>]*>\s*\{\{ t\('learniq', 'No learner in these classes has extra time'\) \}\}/)
+	assert.match(source, /v-if="free\.length === 0"[^>]*>\s*\{\{ t\('learniq', 'Nobody else is free for the whole sitting'\) \}\}/)
 })
 
 test('a sitting the caller may not read, or a non-planner, hides the section', async () => {

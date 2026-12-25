@@ -40,11 +40,20 @@ import { AUDIENCE, audiencePage } from './helpers/wcag-audience.ts'
  */
 
 const APP_BASE = '/index.php/apps/learniq'
-const OUT_DIR = process.env.WCAG_AUDIT_DIR
-	?? path.resolve(__dirname, '..', '..', 'test-results', 'wcag-structure', AUDIENCE)
+const OUT_DIR =
+	process.env.WCAG_AUDIT_DIR
+	?? path.resolve(
+		__dirname,
+		'..',
+		'..',
+		'test-results',
+		'wcag-structure',
+		AUDIENCE,
+	)
 
-const pages = (effectiveManifest as any).pages
-	.filter((p: any) => typeof p.route === 'string' && !p.route.includes(':'))
+const pages = (effectiveManifest as any).pages.filter(
+	(p: any) => typeof p.route === 'string' && !p.route.includes(':'),
+)
 
 /**
  * Wait until learniq's own content has drawn.
@@ -53,16 +62,23 @@ const pages = (effectiveManifest as any).pages
  * @return Resolves when drawn or after 20 s.
  */
 async function drawn(page: Page) {
-	await page.waitForFunction(
-		() => {
-			const content = document.querySelector('#app-content-vue, main.app-content')
-			return !!content && content.children.length > 0
-				&& (content as HTMLElement).innerText.trim() !== ''
-				&& !content.querySelector('.loading-icon, .icon-loading')
-		},
-		undefined,
-		{ timeout: 20_000 },
-	).catch(() => undefined)
+	await page
+		.waitForFunction(
+			() => {
+				const content = document.querySelector(
+					'#app-content-vue, main.app-content',
+				)
+				return (
+					!!content
+					&& content.children.length > 0
+					&& (content as HTMLElement).innerText.trim() !== ''
+					&& !content.querySelector('.loading-icon, .icon-loading')
+				)
+			},
+			undefined,
+			{ timeout: 20_000 },
+		)
+		.catch(() => undefined)
 }
 
 /**
@@ -74,26 +90,56 @@ async function drawn(page: Page) {
  */
 async function structure(page: Page) {
 	return page.evaluate(() => {
-		const content = document.querySelector('#app-content-vue, main.app-content') ?? document.body
-		const skip = [...document.querySelectorAll('a[href^="#"]')]
-			.find((a) => /skip to main content|naar de hoofdinhoud/i.test(a.textContent ?? ''))
-		const skipTarget = skip ? document.getElementById((skip.getAttribute('href') ?? '#').slice(1)) : null
+		const content =
+			document.querySelector('#app-content-vue, main.app-content')
+			?? document.body
+		const skip = [...document.querySelectorAll('a[href^="#"]')].find((a) =>
+			/skip to main content|naar de hoofdinhoud/i.test(a.textContent ?? ''),
+		)
+		const skipTarget = skip
+			? document.getElementById((skip.getAttribute('href') ?? '#').slice(1))
+			: null
 		const hasMain = !!document.querySelector('main, [role="main"]')
-		const tables = [...content.querySelectorAll('table')]
-			.filter((t) => t.getAttribute('role') !== 'presentation' && t.querySelectorAll('tr').length > 1)
+		const tables = [...content.querySelectorAll('table')].filter(
+			(t) =>
+				t.getAttribute('role') !== 'presentation'
+				&& t.querySelectorAll('tr').length > 1,
+		)
 		const tablesWithoutHeaders = tables
-			.filter((t) => !t.querySelector('th, [role="columnheader"], [role="rowheader"]'))
+			.filter(
+				(t) =>
+					!t.querySelector(
+						'th, [role="columnheader"], [role="rowheader"]',
+					),
+			)
 			.map((t) => (t.className || t.id || 'table').toString())
-		const contentLinks = [...new Set([...content.querySelectorAll('a[href]')]
-			.filter((a) => !a.closest('#app-navigation-vue, .app-navigation'))
-			.map((a) => (a.getAttribute('href') ?? '').replace(/^.*\/apps\/learniq/, '').split(/[?#]/)[0])
-			.filter((h) => h.startsWith('/')))]
-		const search = !!content.querySelector('input[type="search"], [role="search"], input[placeholder*="earch" i], input[placeholder*="oek" i]')
-		const langs = [...content.querySelectorAll('[lang]')].map((el) => el.getAttribute('lang'))
-		const rotated = [document.documentElement, document.body, content].some((el) => {
-			const t = getComputedStyle(el as Element).transform
-			return t !== 'none' && t !== '' && !/^matrix\(1, 0, 0, 1,/.test(t)
-		})
+		const contentLinks = [
+			...new Set(
+				[...content.querySelectorAll('a[href]')]
+					.filter(
+						(a) => !a.closest('#app-navigation-vue, .app-navigation'),
+					)
+					.map(
+						(a) =>
+							(a.getAttribute('href') ?? '')
+								.replace(/^.*\/apps\/learniq/, '')
+								.split(/[?#]/)[0],
+					)
+					.filter((h) => h.startsWith('/')),
+			),
+		]
+		const search = !!content.querySelector(
+			'input[type="search"], [role="search"], input[placeholder*="earch" i], input[placeholder*="oek" i]',
+		)
+		const langs = [...content.querySelectorAll('[lang]')].map((el) =>
+			el.getAttribute('lang'),
+		)
+		const rotated = [document.documentElement, document.body, content].some(
+			(el) => {
+				const t = getComputedStyle(el as Element).transform
+				return t !== 'none' && t !== '' && !/^matrix\(1, 0, 0, 1,/.test(t)
+			},
+		)
 		return {
 			skipLink: !!skip,
 			skipTarget: !!skipTarget,
@@ -117,7 +163,9 @@ async function structure(page: Page) {
  */
 async function contentShows(page: Page): Promise<boolean> {
 	return page.evaluate(() => {
-		const content = document.querySelector('#app-content-vue, main.app-content') as HTMLElement | null
+		const content = document.querySelector(
+			'#app-content-vue, main.app-content',
+		) as HTMLElement | null
 		if (!content) {
 			return false
 		}
@@ -135,15 +183,25 @@ async function contentShows(page: Page): Promise<boolean> {
 async function focusChanges(page: Page): Promise<string[]> {
 	const changes: string[] = []
 	const start = page.url()
-	const dialogs = async () => page.locator('[role="dialog"]:visible, .modal-mask:visible').count()
+	const dialogs = async () =>
+		page.locator('[role="dialog"]:visible, .modal-mask:visible').count()
 	const before = await dialogs()
-	await page.locator('#app-content-vue, main.app-content').first().evaluate((el) => {
-		(el as HTMLElement).setAttribute('tabindex', '-1');
-		(el as HTMLElement).focus()
-	}).catch(() => undefined)
+	await page
+		.locator('#app-content-vue, main.app-content')
+		.first()
+		.evaluate((el) => {
+			;(el as HTMLElement).setAttribute('tabindex', '-1')
+			;(el as HTMLElement).focus()
+		})
+		.catch(() => undefined)
 	for (let i = 0; i < 40; i++) {
 		await page.keyboard.press('Tab')
-		const inContent = await page.evaluate(() => !!document.activeElement?.closest('#app-content-vue, main.app-content'))
+		const inContent = await page.evaluate(
+			() =>
+				!!document.activeElement?.closest(
+					'#app-content-vue, main.app-content',
+				),
+		)
 		if (!inContent) {
 			break
 		}
@@ -168,14 +226,25 @@ test.describe(`learniq WCAG 2.1 structure pass as ${AUDIENCE} (${pages.length} p
 		test(`${p.id} (${p.route})`, async ({ browser, loggedInPage }) => {
 			test.setTimeout(120_000)
 			const page = await audiencePage(browser, loggedInPage)
-			const record: Record<string, unknown> = { page: p.id, route: p.route, audience: AUDIENCE, date: new Date().toISOString() }
+			const record: Record<string, unknown> = {
+				page: p.id,
+				route: p.route,
+				audience: AUDIENCE,
+				date: new Date().toISOString(),
+			}
 			try {
 				await page.setViewportSize({ width: 1280, height: 800 })
-				await page.goto(`${APP_BASE}${p.route}`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
+				await page.goto(`${APP_BASE}${p.route}`, {
+					waitUntil: 'domcontentloaded',
+					timeout: 30_000,
+				})
 				await drawn(page)
 				const found = await structure(page)
 				const onFocus = await focusChanges(page)
-				await page.goto(`${APP_BASE}${p.route}`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
+				await page.goto(`${APP_BASE}${p.route}`, {
+					waitUntil: 'domcontentloaded',
+					timeout: 30_000,
+				})
 				await page.setViewportSize({ width: 390, height: 844 })
 				await drawn(page)
 				const portrait = await contentShows(page)
@@ -183,17 +252,36 @@ test.describe(`learniq WCAG 2.1 structure pass as ${AUDIENCE} (${pages.length} p
 				await page.waitForTimeout(300)
 				const landscape = await contentShows(page)
 				await page.setViewportSize({ width: 1280, height: 800 })
-				Object.assign(record, found, { onFocus, portrait, landscape, status: 'scanned' })
+				Object.assign(record, found, {
+					onFocus,
+					portrait,
+					landscape,
+					status: 'scanned',
+				})
 				record.findings = {
-					bypass: found.skipLink && found.skipTarget && found.hasMain ? [] : ['no working skip link or main landmark'],
-					orientation: [...(portrait ? [] : ['portrait']), ...(landscape ? [] : ['landscape']), ...(found.rotated ? ['rotated'] : [])],
+					bypass:
+						found.skipLink && found.skipTarget && found.hasMain
+							? []
+							: ['no working skip link or main landmark'],
+					orientation: [
+						...(portrait ? [] : ['portrait']),
+						...(landscape ? [] : ['landscape']),
+						...(found.rotated ? ['rotated'] : []),
+					],
 					onFocus,
 					tablesWithoutHeaders: found.tablesWithoutHeaders,
 				}
-				expect(record.findings, `${p.id}: structure findings`)
-					.toEqual({ bypass: [], orientation: [], onFocus: [], tablesWithoutHeaders: [] })
+				expect(record.findings, `${p.id}: structure findings`).toEqual({
+					bypass: [],
+					orientation: [],
+					onFocus: [],
+					tablesWithoutHeaders: [],
+				})
 			} finally {
-				fs.writeFileSync(path.join(OUT_DIR, `${p.id}.json`), JSON.stringify(record, null, '\t'))
+				fs.writeFileSync(
+					path.join(OUT_DIR, `${p.id}.json`),
+					JSON.stringify(record, null, '\t'),
+				)
 			}
 		})
 	}

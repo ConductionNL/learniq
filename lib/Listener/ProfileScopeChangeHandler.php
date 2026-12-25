@@ -92,6 +92,7 @@ class ProfileScopeChangeHandler implements IEventListener {
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-someone-moves-to-a-department-in-scope
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-someone-leaves-the-department
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$profile = $this->changedProfile(event: $event);
 		if ($profile === null) {

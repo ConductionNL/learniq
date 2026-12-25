@@ -36,8 +36,7 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\NextStepResolverInterface;
 use OCA\Learniq\Support\FindOrNull;
-use OCA\Learniq\Support\SerialisedRow;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Support\GuardedObjectLookup;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -55,6 +54,7 @@ use OCP\IUserSession;
  */
 class LessonNextStepController extends Controller {
 	use FindOrNull;
+	use GuardedObjectLookup;
 
 	private const REGISTER = 'learniq';
 
@@ -109,7 +109,7 @@ class LessonNextStepController extends Controller {
 		}
 
 		$isPreview = $preview === '1';
-		$lesson = $this->read(schema: 'lesson', id: $lessonId);
+		$lesson = $this->resolveObject(id: $lessonId, schema: 'lesson');
 		$refusal = $this->refusal(user: $user, isPreview: $isPreview, lesson: $lesson);
 		if ($refusal !== null) {
 			return $refusal;
@@ -118,7 +118,7 @@ class LessonNextStepController extends Controller {
 		$next = $this->next(lesson: (array)$lesson, learnerId: $user->getUID(), isPreview: $isPreview, score: $score);
 		$name = null;
 		if ($next['nextLessonId'] !== null) {
-			$name = ($this->read(schema: 'lesson', id: $next['nextLessonId'])['name'] ?? null);
+			$name = ($this->resolveObject(id: $next['nextLessonId'], schema: 'lesson')['name'] ?? null);
 		}
 
 		return new JSONResponse(data: ['nextLessonId' => $next['nextLessonId'], 'nextLessonName' => $name, 'rule' => $next['rule']]);
@@ -146,7 +146,7 @@ class LessonNextStepController extends Controller {
 			return new JSONResponse(data: ['error' => 'Only course authors can preview a course.'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
-		$course = $this->read(schema: 'course', id: $courseId);
+		$course = $this->resolveObject(id: $courseId, schema: 'course');
 		if ($course === null) {
 			return new JSONResponse(data: ['error' => 'Course not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
@@ -157,7 +157,7 @@ class LessonNextStepController extends Controller {
 
 		$lessons = [];
 		foreach ((array)$rows as $row) {
-			$lesson = $this->toArray(value: $row);
+			$lesson = $this->toArray(object: $row);
 			if (($lesson['courseId'] ?? '') !== $courseId) {
 				continue;
 			}
@@ -262,36 +262,4 @@ class LessonNextStepController extends Controller {
 
 		return empty($rows) === false;
 	}//end isEnrolled()
-
-	/**
-	 * One row by id through the caller's own access, or null.
-	 *
-	 * @param string $schema The schema slug.
-	 * @param string $id     The uuid.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When the id matches more than one object; LookupIntegrityMiddleware answers it.
-	 */
-	private function read(string $schema, string $id): ?array {
-		$object = $this->findOrNull(
-			find: fn () => $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema))
-		);
-		if ($object === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $object);
-	}//end read()
-
-	/**
-	 * An OpenRegister row as an array.
-	 *
-	 * @param mixed $value An ObjectEntity or an array.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toArray(mixed $value): array {
-		return (new SerialisedRow())->asArray(object: $value);
-	}//end toArray()
 }//end class

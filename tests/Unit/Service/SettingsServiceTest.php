@@ -42,6 +42,7 @@ use RuntimeException;
  * Settings reads and writes, and every import outcome.
  *
  * @covers \OCA\Learniq\Service\SettingsService
+ * @uses   \OCA\Learniq\Service\OpenRegisterAppImport
  */
 class SettingsServiceTest extends TestCase {
 

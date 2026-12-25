@@ -91,8 +91,7 @@ class ContactHoursController extends Controller {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
-		$pattern = '/^\d{4}-\d{2}-\d{2}$/';
-		if (preg_match($pattern, (string)$from) !== 1 || preg_match($pattern, (string)$to) !== 1 || (string)$from > (string)$to) {
+		if ($this->isAWindow(from: $from, to: $to) === false) {
 			return new JSONResponse(data: ['error' => 'Choose a first and a last day.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
@@ -104,4 +103,18 @@ class ContactHoursController extends Controller {
 
 		return new JSONResponse(data: $data);
 	}//end index()
+
+	/**
+	 * Whether two Y-m-d days form a window that does not run backwards.
+	 *
+	 * @param string|null $from First day.
+	 * @param string|null $to   Last day.
+	 *
+	 * @return bool
+	 */
+	private function isAWindow(?string $from, ?string $to): bool {
+		$pattern = '/^\d{4}-\d{2}-\d{2}$/';
+
+		return preg_match($pattern, (string)$from) === 1 && preg_match($pattern, (string)$to) === 1 && (string)$from <= (string)$to;
+	}//end isAWindow()
 }//end class

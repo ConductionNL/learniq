@@ -156,6 +156,7 @@ class LessonOnboardingImporter implements LessonOnboardingImporterInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-plan-with-two-headings-and-an-image
 	 */
+	#[\Override]
 	public function import(string $userId, string $rowId, string $courseId): array {
 		$row = $this->loadRow(userId: $userId, rowId: $rowId);
 		$course = $this->loadCourse(courseId: $courseId);
@@ -392,7 +393,7 @@ class LessonOnboardingImporter implements LessonOnboardingImporterInterface {
 		$lost = 0;
 		foreach ($run['notes'] as $note) {
 			try {
-				$noteId = $this->objectWriter->create(schema: self::NOTE_SCHEMA, object: [...$note, 'lessonId' => $lessonId, 'tenant_id' => $tenantId]);
+				$noteId = $this->objectWriter->create(schema: self::NOTE_SCHEMA, object: [...(array)$note, 'lessonId' => $lessonId, 'tenant_id' => $tenantId]);
 			} catch (Throwable $e) {
 				$this->logger->warning(
 					'[LessonOnboardingImporter] A teacher note of lesson {lessonId} could not be saved: {error}',
@@ -505,16 +506,8 @@ class LessonOnboardingImporter implements LessonOnboardingImporterInterface {
 	 */
 	private function nextOrder(string $courseId): int {
 		$highest = 0;
-		$lessons = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => 'lesson',
-					'courseId' => $courseId,
-				],
-				'limit' => 1000,
-			]
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => 'lesson', 'courseId' => $courseId];
+		$lessons = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => 1000]);
 		foreach ($lessons as $lesson) {
 			if (is_object($lesson) === true && method_exists($lesson, 'jsonSerialize') === true) {
 				$lesson = $lesson->jsonSerialize();

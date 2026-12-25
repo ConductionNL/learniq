@@ -528,8 +528,15 @@ export default {
 		 */
 		refusalText(outcome) {
 			const texts = {
-				busy: this.t('learniq', 'Too many requests. Wait a minute and try again.'),
-				retry: this.t('learniq', 'The AI model gave no usable answer. Try again later.'),
+				busy: this.t(
+					'learniq',
+					'Too many requests. Wait a minute and try again.',
+				),
+
+				retry: this.t(
+					'learniq',
+					'The AI model gave no usable answer. Try again later.',
+				),
 			}
 			return Object.hasOwn(texts, outcome)
 				? texts[outcome]
@@ -556,10 +563,7 @@ export default {
 		 */
 		goalSuggestionText() {
 			return this.suggestedGoalIds.length === 0
-				? this.t(
-						'learniq',
-						'No goal from the list fits this lesson.',
-					)
+				? this.t('learniq', 'No goal from the list fits this lesson.')
 				: this.t(
 						'learniq',
 						'Suggested goals are listed below. Add the ones that fit.',
