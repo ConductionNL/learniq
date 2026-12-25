@@ -170,20 +170,44 @@ class RollCallMarks {
 	 * @return string|null late-minutes or reason-kind.
 	 */
 	private function detailProblem(array $mark): ?string {
-		$status = $mark['status'];
-		if ($status === 'late' && $this->validMinutes(value: ($mark['lateMinutes'] ?? null)) === false) {
+		if ($mark['status'] === 'late' && $this->validMinutes(value: ($mark['lateMinutes'] ?? null)) === false) {
 			return 'late-minutes';
 		}
 
-		$kind = ($mark['absenceReasonKind'] ?? null);
-		$kindRequired = ($status === 'absent-excused');
-		$kindAllowed = in_array($status, self::ABSENCES, true);
-		if (($kindRequired === true || ($kindAllowed === true && $kind !== null)) && in_array($kind, self::REASON_KINDS, true) === false) {
+		return $this->reasonKindProblem(mark: $mark);
+	}//end detailProblem()
+
+	/**
+	 * Why a mark's reason for absence is wrong, or null.
+	 *
+	 * @param array<string, mixed> $mark The mark, with a valid status.
+	 *
+	 * @return string|null reason-kind.
+	 */
+	private function reasonKindProblem(array $mark): ?string {
+		if ($this->reasonKindAsked(mark: $mark) === true && in_array(($mark['absenceReasonKind'] ?? null), self::REASON_KINDS, true) === false) {
 			return 'reason-kind';
 		}
 
 		return null;
-	}//end detailProblem()
+	}//end reasonKindProblem()
+
+	/**
+	 * Whether a mark's reason for absence must be valid: it is required for
+	 * an excused absence, and checked for any other absence that gives one.
+	 *
+	 * @param array<string, mixed> $mark The mark, with a valid status.
+	 *
+	 * @return bool
+	 */
+	private function reasonKindAsked(array $mark): bool {
+		$status = $mark['status'];
+		if ($status === 'absent-excused') {
+			return true;
+		}
+
+		return in_array($status, self::ABSENCES, true) === true && ($mark['absenceReasonKind'] ?? null) !== null;
+	}//end reasonKindAsked()
 
 	/**
 	 * Why a mark's note is wrong, or null.
@@ -280,16 +304,41 @@ class RollCallMarks {
 			return null;
 		}
 
+		return $this->minutesPresent(mark: $mark, minutes: $minutes, record: $record);
+	}//end minutesAttended()
+
+	/**
+	 * Minutes attended for a mark that is not an absence.
+	 *
+	 * @param array{status: string, lateMinutes: int|null} $mark     A normalised mark.
+	 * @param int|null                                       $minutes Lesson length.
+	 * @param array<string, mixed>|null                      $record  The saved record.
+	 *
+	 * @return int|null
+	 */
+	private function minutesPresent(array $mark, ?int $minutes, ?array $record): ?int {
 		if ($mark['status'] === 'left-early') {
 			return $this->intOrNull(value: ($record['minutesAttended'] ?? null));
 		}
 
+		return $this->minutesAfterLate(mark: $mark, minutes: $minutes);
+	}//end minutesPresent()
+
+	/**
+	 * Lesson length less the minutes late, or null without a length.
+	 *
+	 * @param array{status: string, lateMinutes: int|null} $mark    A normalised mark.
+	 * @param int|null                                       $minutes Lesson length.
+	 *
+	 * @return int|null
+	 */
+	private function minutesAfterLate(array $mark, ?int $minutes): ?int {
 		if ($minutes === null) {
 			return null;
 		}
 
 		return max(0, ($minutes - (int)($mark['lateMinutes'] ?? 0)));
-	}//end minutesAttended()
+	}//end minutesAfterLate()
 
 	/**
 	 * What the page shows of a report.
