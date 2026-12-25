@@ -102,6 +102,7 @@ class PortalWerkprocesAssessment extends TrainerPortalWrite implements PortalWer
 	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
 	 * @spec openspec/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
+	#[\Override]
 	public function submit(string $trainerRef, string $trust, array $body): PortalOutcome {
 		$assurance = $this->assuranceOf(trust: $trust);
 		$answers = new PortalAnswers();
@@ -115,13 +116,33 @@ class PortalWerkprocesAssessment extends TrainerPortalWrite implements PortalWer
 			return $refusal;
 		}
 
+		return $this->assessmentOutcome(
+			request: ['trainerRef' => $trainerRef, 'placementId' => $placementId],
+			assurance: $assurance,
+			body: $body
+		);
+	}//end submit()
+
+	/**
+	 * Store the assessment when the trainer is known and owns the placement.
+	 *
+	 * @param array<string, string> $request   trainerRef and placementId.
+	 * @param string                $assurance The caller's assurance level.
+	 * @param array<string, mixed>  $body      What the form sent.
+	 *
+	 * @return PortalOutcome
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
+	 */
+	private function assessmentOutcome(array $request, string $assurance, array $body): PortalOutcome {
+		$trainerRef = $request['trainerRef'];
 		try {
 			$trainer = $this->row(schema: self::TRAINER_SCHEMA, id: $trainerRef);
 			if ($trainer === null) {
 				return new PortalOutcome(status: 403, body: ['error' => 'unknown_assessor'], reason: 'unknown-assessor');
 			}
 
-			if ($this->ownsPlacement(trainerRef: $trainerRef, placementId: $placementId) === false) {
+			if ($this->ownsPlacement(trainerRef: $trainerRef, placementId: $request['placementId']) === false) {
 				return new PortalOutcome(status: 403, body: ['error' => 'not_your_placement'], reason: 'not-your-placement');
 			}
 
@@ -140,7 +161,7 @@ class PortalWerkprocesAssessment extends TrainerPortalWrite implements PortalWer
 				'assuranceLevel' => $assurance,
 			]
 		);
-	}//end submit()
+	}//end assessmentOutcome()
 
 	/**
 	 * Why the request is refused before any read: assurance below the floor, or an incomplete request.

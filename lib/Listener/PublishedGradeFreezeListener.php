@@ -95,6 +95,7 @@ class PublishedGradeFreezeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/governance-four-eyes/spec.md#requirement-second-approver-for-changes-to-approved-data
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false) {
 			return;

@@ -13,7 +13,12 @@
 	<NcSettingsSection
 		id="section-school-calendar"
 		:name="t('learniq', 'School calendar')"
-		:description="t('learniq', 'The day the school year starts. Contact hours and standby slots count the school year from it.')">
+		:description="
+			t(
+				'learniq',
+				'The day the school year starts. Contact hours and standby slots count the school year from it.',
+			)
+		">
 		<p v-if="loading">
 			{{ t('learniq', 'Loading the school year…') }}
 		</p>
@@ -94,11 +99,19 @@ export default {
 				return t('learniq', 'Choose a day other than 29 February.')
 			}
 			const year = schoolYearOf(new Date(), this.start)
-			return t('learniq', 'School year {year} runs from {from} to {until}. The year in the picker does not matter.', {
-				year: year.label,
-				from: year.from.toLocaleDateString(undefined, { dateStyle: 'long' }),
-				until: year.until.toLocaleDateString(undefined, { dateStyle: 'long' }),
-			})
+			return t(
+				'learniq',
+				'School year {year} runs from {from} to {until}. The year in the picker does not matter.',
+				{
+					year: year.label,
+					from: year.from.toLocaleDateString(undefined, {
+						dateStyle: 'long',
+					}),
+					until: year.until.toLocaleDateString(undefined, {
+						dateStyle: 'long',
+					}),
+				},
+			)
 		},
 	},
 
@@ -110,9 +123,17 @@ export default {
 	 */
 	async created() {
 		try {
-			this.picked = startInYear(await loadSchoolYearStart(ENDPOINT), new Date().getFullYear())
+			this.picked = startInYear(
+				await loadSchoolYearStart(ENDPOINT),
+				new Date().getFullYear(),
+			)
 		} catch {
-			showError(t('learniq', 'The school year could not be loaded. Reload the page to try again.'))
+			showError(
+				t(
+					'learniq',
+					'The school year could not be loaded. Reload the page to try again.',
+				),
+			)
 		} finally {
 			this.loading = false
 		}
@@ -133,7 +154,12 @@ export default {
 				await saveSchoolYearStart(ENDPOINT, this.start)
 				showSuccess(t('learniq', 'School year start saved'))
 			} catch {
-				showError(t('learniq', 'The school year start could not be saved. Try again.'))
+				showError(
+					t(
+						'learniq',
+						'The school year start could not be saved. Try again.',
+					),
+				)
 			} finally {
 				this.saving = false
 			}

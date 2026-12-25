@@ -44,7 +44,7 @@ final class ExtractionTarget {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-course-lesson-material-hierarchy
 	 */
-	public static function parentInside(string $destPath, string $targetDirReal): bool {
+	public function parentInside(string $destPath, string $targetDirReal): bool {
 		$parentDir = dirname($destPath);
 		if (is_dir($parentDir) === false) {
 			mkdir(directory: $parentDir, permissions: 0700, recursive: true);
@@ -65,7 +65,7 @@ final class ExtractionTarget {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-course-lesson-material-hierarchy
 	 */
-	public static function removeDirectory(string $dir): void {
+	public function removeDirectory(string $dir): void {
 		if (is_dir($dir) === false) {
 			return;
 		}
@@ -78,7 +78,7 @@ final class ExtractionTarget {
 		foreach (array_diff($items, ['.', '..']) as $item) {
 			$path = $dir . '/' . $item;
 			if (is_dir($path) === true) {
-				self::removeDirectory(dir: $path);
+				$this->removeDirectory(dir: $path);
 				continue;
 			}
 

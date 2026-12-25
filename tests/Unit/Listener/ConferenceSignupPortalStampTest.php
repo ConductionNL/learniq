@@ -49,6 +49,8 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\ConferenceBookingMode
  * @uses   \OCA\Learniq\Support\TextValue
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class ConferenceSignupPortalStampTest extends TestCase {
 
 	private const TENANT = '00000000-0000-4000-8000-000000000000';
@@ -198,6 +200,9 @@ class ConferenceSignupPortalStampTest extends TestCase {
 		);
 
 		(new IntegrityListenerRegistrar())->register($context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		$this->assertContains([ObjectCreatingEvent::class, ConferenceSignupPortalStamp::class], $wired);
 	}//end testTheRegistrarWiresTheListener()

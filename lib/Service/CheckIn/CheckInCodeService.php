@@ -93,6 +93,7 @@ class CheckInCodeService implements CheckInCodeServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#scenario-an-old-photo-of-the-code-does-not-work
 	 */
+	#[\Override]
 	public function current(string $windowId, string $mode): string {
 		return $this->codeFor(windowId: $windowId, step: $this->step(mode: $mode));
 	}//end current()
@@ -137,6 +138,7 @@ class CheckInCodeService implements CheckInCodeServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-the-check-in-code-changes-every-thirty-seconds-in-the-room
 	 */
+	#[\Override]
 	public function secondsLeft(): int {
 		return self::STEP_SECONDS - ($this->time->getTime() % self::STEP_SECONDS);
 	}//end secondsLeft()

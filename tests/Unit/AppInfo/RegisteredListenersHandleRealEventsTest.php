@@ -25,6 +25,7 @@ use Error;
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Event\HourPlanActivitiesQueryEvent;
 use OCA\Learniq\Listener\PortfolioEntryOwnershipListener;
+use OCA\Learniq\Listener\PreWriteListenerRouter;
 use OCA\Learniq\Listener\SessionConflictListener;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Integriq\Event\ExchangeGateRequestedEvent;
@@ -40,6 +41,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
@@ -166,6 +168,10 @@ class RegisteredListenersHandleRealEventsTest extends TestCase {
 
 		$wiring = new EventListenerWiring();
 		$wiring->registerAll(context: $context);
+		// The pre-write router stands in for these; each still has to handle the real event.
+		foreach (PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$pairs[] = [$routedEvent, $routedListener];
+		}
 		$wiring->bootFilteredListeners(dispatcher: $this->createMock(IEventDispatcher::class), appId: 'learniq');
 
 		foreach (ObjectEventSubscription::subscribedListeners() as $event => $listeners) {
@@ -249,7 +255,7 @@ class RegisteredListenersHandleRealEventsTest extends TestCase {
 			ExchangeRecordsReceivedEvent::class => new ExchangeRecordsReceivedEvent('job-1', 'learniq', 'lvs-results', 'import', '', [], []),
 			HourPlanActivitiesQueryEvent::class => new HourPlanActivitiesQueryEvent(sourceApp: 'integriq', academicYear: '2026-2027'),
 			// OpenRegister asks apps for their flow nodes (publish-and-sign-as-object-actions).
-			RegisterFlowNodesEvent::class => new RegisterFlowNodesEvent(),
+			RegisterFlowNodesEvent::class => new RegisterFlowNodesEvent($this->createStub(FlowNodeRegistry::class)),
 			// Portaliq's claim scope check: learniq's employer claim, so the listener reaches its tenancy check.
 			PortalClaimScopeEvent::class => new PortalClaimScopeEvent(
 				claim: ['appId' => 'learniq', 'claimName' => 'organisationRef'],

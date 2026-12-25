@@ -70,20 +70,20 @@ final class CourseDayStatus {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
-	public static function derive(array $facts): string {
+	public function derive(array $facts): string {
 		if (($facts['decision'] ?? null) === 'no-go') {
 			return self::CANCELLED;
 		}
 
-		if (self::isPast(facts: $facts) === true) {
-			return self::pastStatus(facts: $facts);
+		if ($this->isPast(facts: $facts) === true) {
+			return $this->pastStatus(facts: $facts);
 		}
 
-		if (self::isFull(facts: $facts) === true) {
+		if ($this->isFull(facts: $facts) === true) {
 			return self::FULL;
 		}
 
-		if (self::goesAhead(facts: $facts) === true) {
+		if ($this->goesAhead(facts: $facts) === true) {
 			return self::GOES_AHEAD;
 		}
 
@@ -93,13 +93,13 @@ final class CourseDayStatus {
 	/**
 	 * Whether the day's last date lies before today.
 	 *
-	 * @param array<string, mixed> $facts The facts, see {@see self::derive()}.
+	 * @param array<string, mixed> $facts The facts, see {@see $this->derive()}.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
-	public static function isPast(array $facts): bool {
+	public function isPast(array $facts): bool {
 		$day = ($facts['dayDate'] ?? null);
 
 		return $day !== null && $day !== '' && $day < (string)($facts['today'] ?? '');
@@ -108,11 +108,11 @@ final class CourseDayStatus {
 	/**
 	 * A past day is rounding off while results or certificates are open, else done.
 	 *
-	 * @param array<string, mixed> $facts The facts, see {@see self::derive()}.
+	 * @param array<string, mixed> $facts The facts, see {@see $this->derive()}.
 	 *
 	 * @return string
 	 */
-	private static function pastStatus(array $facts): string {
+	private function pastStatus(array $facts): string {
 		if (($facts['openResults'] ?? false) === true) {
 			return self::ROUNDING_OFF;
 		}
@@ -123,11 +123,11 @@ final class CourseDayStatus {
 	/**
 	 * Whether the day has reached its maximum.
 	 *
-	 * @param array<string, mixed> $facts The facts, see {@see self::derive()}.
+	 * @param array<string, mixed> $facts The facts, see {@see $this->derive()}.
 	 *
 	 * @return bool
 	 */
-	private static function isFull(array $facts): bool {
+	private function isFull(array $facts): bool {
 		$capacity = ($facts['capacity'] ?? null);
 
 		return $capacity !== null && $capacity > 0 && (int)($facts['participants'] ?? 0) >= $capacity;
@@ -136,11 +136,11 @@ final class CourseDayStatus {
 	/**
 	 * Whether the day goes ahead: by a go decision or at its minimum.
 	 *
-	 * @param array<string, mixed> $facts The facts, see {@see self::derive()}.
+	 * @param array<string, mixed> $facts The facts, see {@see $this->derive()}.
 	 *
 	 * @return bool
 	 */
-	private static function goesAhead(array $facts): bool {
+	private function goesAhead(array $facts): bool {
 		if (($facts['decision'] ?? null) === 'go') {
 			return true;
 		}

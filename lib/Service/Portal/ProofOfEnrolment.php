@@ -99,6 +99,7 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
+	#[\Override]
 	public function request(PortalLearner $learner): PortalOutcome {
 		$enrolment = $this->reads->activeEnrolment(learnerRef: $learner->profileRef);
 		if ($enrolment === null) {
@@ -123,6 +124,7 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
+	#[\Override]
 	public function requestResults(PortalLearner $learner): PortalOutcome {
 		$enrolment = $this->reads->activeEnrolment(learnerRef: $learner->profileRef);
 		if ($enrolment === null) {
@@ -155,6 +157,7 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
+	#[\Override]
 	public function message(string $reason, ?IUser $user): string {
 		return $this->l10n(user: $user)->t((self::TEXTS[$reason] ?? self::TEXTS['render-failed']));
 	}//end message()

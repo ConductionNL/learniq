@@ -43,7 +43,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener;
 
 use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
-use OCA\Learniq\Kernel\Contracts\LearningRecordAggregationServiceInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordAggregationInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -84,7 +84,7 @@ class LearningRecordOwnerStamp implements IEventListener {
 	 *
 	 * @param ListenerSchemaResolverInterface           $schemaResolver  Entity schema id to slug.
 	 * @param CallerTenantResolverInterface             $tenants         The learner's tenant.
-	 * @param LearningRecordAggregationServiceInterface $learningRecords The learner's own profile.
+	 * @param LearningRecordAggregationInterface $learningRecords The learner's own profile.
 	 * @param IGroupManager                    $groupManager    Whether the caller is an administrator.
 	 * @param IUserSession                     $userSession     The signed-in user.
 	 * @param ITimeFactory                     $timeFactory     The server's clock.
@@ -94,7 +94,7 @@ class LearningRecordOwnerStamp implements IEventListener {
 	public function __construct(
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		private readonly CallerTenantResolverInterface $tenants,
-		private readonly LearningRecordAggregationServiceInterface $learningRecords,
+		private readonly LearningRecordAggregationInterface $learningRecords,
 		private readonly IGroupManager $groupManager,
 		private readonly IUserSession $userSession,
 		private readonly ITimeFactory $timeFactory,
@@ -110,8 +110,9 @@ class LearningRecordOwnerStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-generated-export-names-every-source-object-s-outcome
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
+		$write = (new SchemaWriteReader())->read(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || isset(self::OWNER_FIELDS[$write->slug]) === false) {
 			return;
 		}

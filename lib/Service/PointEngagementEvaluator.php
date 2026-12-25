@@ -93,6 +93,7 @@ class PointEngagementEvaluator implements PointEngagementEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/engagement/spec.md#requirement-learner-totals-level-and-streak-are-computed-by-a-php-evaluator-not-a-sum-aggregation
 	 */
+	#[\Override]
 	public function evaluate(string $learnerId, string $tenantId): array {
 		if ($learnerId === '') {
 			return $this->emptyResult();
@@ -180,15 +181,8 @@ class PointEngagementEvaluator implements PointEngagementEvaluatorInterface {
 	 * @return array<int, array>
 	 */
 	private function fetchAwards(string $learnerId): array {
-		$results = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::POINT_AWARD_SCHEMA,
-					'learnerId' => $learnerId,
-				],
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::POINT_AWARD_SCHEMA, 'learnerId' => $learnerId];
+		$results = $this->objectService->findAll(['filters' => $filters]);
 
 		return array_map(
 			static function ($award) {
@@ -230,15 +224,8 @@ class PointEngagementEvaluator implements PointEngagementEvaluatorInterface {
 	 * @return list<array<string,mixed>>
 	 */
 	private function levels(string $tenantId): array {
-		$levels = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::ENGAGEMENT_LEVEL_SCHEMA,
-					'tenant_id' => $tenantId,
-				],
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::ENGAGEMENT_LEVEL_SCHEMA, 'tenant_id' => $tenantId];
+		$levels = $this->objectService->findAll(['filters' => $filters]);
 
 		$rows = [];
 		foreach ($levels as $level) {

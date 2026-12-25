@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Grading\GradeAggregationEngine;
 use OCA\Learniq\Grading\GradeFormulaEvaluator;
 use OCA\Learniq\Grading\GradePassEvaluator;
+use OCA\Learniq\Grading\GradeScaleRuleReader;
 use OCA\Learniq\Service\BsaProgressEvaluator;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use PHPUnit\Framework\TestCase;
@@ -112,7 +113,8 @@ class GradeFormulaEvaluatorTest extends TestCase {
 		return new GradeFormulaEvaluator(
 			$objectService,
 			$aggregation,
-			new GradePassEvaluator($aggregation)
+			new GradePassEvaluator($aggregation),
+			new GradeScaleRuleReader()
 		);
 
 	}//end makeEvaluator()
@@ -493,7 +495,7 @@ class GradeFormulaEvaluatorTest extends TestCase {
 		$objectService->expects($this->never())->method('findAll');
 		$aggregation = new GradeAggregationEngine();
 
-		$result = (new GradeFormulaEvaluator($objectService, $aggregation, new GradePassEvaluator($aggregation)))
+		$result = (new GradeFormulaEvaluator($objectService, $aggregation, new GradePassEvaluator($aggregation), new GradeScaleRuleReader()))
 			->evaluate(curriculumPlanId: 'plan-gone', learnerId: 'learner-1');
 		self::assertNull($result['value']);
 		self::assertSame([], $result['breakdown']);

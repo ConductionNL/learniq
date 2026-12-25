@@ -80,6 +80,7 @@ class CertificatePdfFile implements CertificatePdfFileInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
 	 */
+	#[\Override]
 	public function read(string $documentRef): ?string {
 		$documentRef = trim($documentRef);
 		if (preg_match('/^[1-9]\d*$/', $documentRef) !== 1) {

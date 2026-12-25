@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @e2e openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
  * @e2e openspec/specs/certification/spec.md#requirement-a-learner-downloads-their-certificate-for-europass
  */
+
 import { readFileSync } from 'fs'
 import { expect, test } from './fixtures.ts'
 import { listJobs, LiveFixtures, signInAs } from './live-fixtures.ts'

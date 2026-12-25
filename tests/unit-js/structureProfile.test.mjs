@@ -706,10 +706,11 @@ test('the full profile is exactly the plain manifest build', () => {
 	assert.equal(plain.menu.length, 29)
 	// 106 in main: Course days, Permission slips, Leave to decide and
 	// Participants each added one; 108 with Exam registrations and Activities;
-	// 109 with Invoices needing attention.
+	// 109 with Invoices needing attention. Footer 4 and settings 6 since
+	// Features & roadmap stays in the footer (ADR-114 Decision 1).
 	assert.deepEqual(
 		[count('main'), count('footer'), count('settings')],
-		[109, 3, 7],
+		[109, 4, 6],
 	)
 	// 347 since the four unreached pages (BulkEnrol, CohortTimetable,
 	// MarkAttendanceView, SubmitExcuseModal) became actions; 348 with
@@ -853,6 +854,19 @@ test('each role sees its own menu', () => {
 			.map((item) => item.id)
 		assert.deepEqual(ids, expected, role)
 	}
+})
+
+test('a team lead finds Export course package in the settings foldout of the simple menu', () => {
+	// course-management 'A team lead opens the export screen': in the simple
+	// profile the course-package tools live in the settings foldout (gear),
+	// not in the main menu, so a team lead's main menu stays short.
+	const settingsIds = (role) => shown(build(SIMPLE, role))
+		.filter((item) => sectionOf(item) === 'settings' && !isCaption(item))
+		.map((item) => item.id)
+	assert.ok(settingsIds('team-lead').includes('CoursePackageExportMenu'), 'team-lead')
+	assert.ok(settingsIds('instructor').includes('CoursePackageExportMenu'), 'instructor')
+	assert.ok(!mainOf(build(SIMPLE, 'team-lead')).some((item) => item.id === 'CoursePackageExportMenu'))
+	assert.ok(!settingsIds('learner').includes('CoursePackageExportMenu'), 'learner')
 })
 
 test('no role gets more than ten main entries, an administrator twelve, a flag two more', () => {
@@ -1121,6 +1135,47 @@ function todayCounts() {
 	return counts
 }
 
+/**
+ * The Today config a role is served: a view's `visibleIf` is a build-time gate
+ * (structureProfile.gateViewsOfPage), so it never reaches the library; a view
+ * the role fails is gone with the widgets only it placed (the BPV coach view
+ * for a team lead, decision 24 Dec 03:14Z on learniq#3596).
+ *
+ * @param {string} role The primary role.
+ * @return {object} The expected page config.
+ */
+function todayConfigFor(role) {
+	const config = structuredClone(TODAY.config)
+	const kept = []
+	const gone = []
+	for (const { visibleIf, ...view } of config.views) {
+		const roles = visibleIf?.['user.primaryRole']?.in
+		;(visibleIf === undefined || roles.includes(role) ? kept : gone).push(view)
+	}
+	const placed = new Set(kept.flatMap((view) => view.layout.map((item) => item.widgetId)))
+	const dropped = new Set(
+		gone.flatMap((view) => view.layout.map((item) => item.widgetId)).filter((id) => !placed.has(id)),
+	)
+	config.views = kept
+	config.widgets = config.widgets.filter((widget) => !dropped.has(widget.id))
+	return config
+}
+
+test('the BPV coach view is gated to the roles the BPV menu items are for', () => {
+	const bpv = TODAY.config.views.find((view) => view.id === 'bpv')
+	assert.deepEqual(bpv.visibleIf, {
+		'user.primaryRole': { in: ['instructor', 'coordinator', 'administration-manager', 'admin'] },
+	})
+	const lead = build(SIMPLE, 'team-lead').pages.find((page) => page.id === 'Dashboard')
+	assert.equal(lead.config.views.some((view) => view.id === 'bpv'), false)
+	assert.equal(lead.config.widgets.some((widget) => widget.id === 'bpv-visits-week'), false)
+	assert.ok(lead.config.widgets.some((widget) => widget.id === 'today-dashboards'), 'shared widgets stay')
+	const teacher = build(SIMPLE, 'instructor').pages.find((page) => page.id === 'Dashboard')
+	const own = teacher.config.views.find((view) => view.id === 'bpv')
+	assert.ok(own, 'an instructor keeps the coach view')
+	assert.equal(Object.hasOwn(own, 'visibleIf'), false, 'the gate never reaches the library')
+})
+
 test('the page at / is the Today dashboard for the teaching roles, in the simple structure only', () => {
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
@@ -1144,7 +1199,7 @@ test('the page at / is the Today dashboard for the teaching roles, in the simple
 			assert.equal(page.type, 'dashboard', role)
 			assert.equal(page.title, 'Today')
 			assert.equal(Object.hasOwn(page, 'component'), false)
-			assert.deepEqual(page.config, TODAY.config)
+			assert.deepEqual(page.config, todayConfigFor(role))
 		} else if (CONCERN_ROLES.includes(role)) {
 			// Pupils and guardians keep their role dashboard, with one button
 			// in its header: Report a concern (Ruben, 7 October 2026).
@@ -1723,7 +1778,7 @@ test('the Today page is a valid page of the installed manifest schema', () => {
 		route: '/',
 		type: TODAY.page.type,
 		title: TODAY.page.title,
-		config: TODAY.config,
+		config: todayConfigFor('instructor'),
 	}
 	// The control: the manifest itself is valid, so a failure below is the page.
 	assert.equal(validate(structuredClone(BASE)), true)
@@ -2246,7 +2301,8 @@ test('the foldout groups as the board draws it: roadmap and marketplace under Ab
 	assert.ok(fold.indexOf('School-year rollover') > 4 && fold.indexOf('School-year rollover') < about)
 	assert.deepEqual(fold.slice(about, about + 3), ['#About the app', 'Marketplace', 'Features & roadmap'])
 	assert.deepEqual(SIMPLE.nav.footer, ['settings', 'help'])
-	assert.ok(FULL.settingsSection.includes('FeaturesRoadmapMenu'))
+	// ADR-114 Decision 1: the full layout leaves Features & roadmap in the footer.
+	assert.ok(!FULL.settingsSection.includes('FeaturesRoadmapMenu'))
 })
 
 test('Exchanges is one admin-only foldout entry that opens the jobs and links the gate pages', () => {
@@ -2409,5 +2465,32 @@ test('the Mentor view lists the signals in her class per pupil and counts her op
 	assert.ok(tile.content.label.length <= 18, tile.content.label)
 	for (const item of MENTOR.layout) {
 		assert.ok(item.gridX + item.gridWidth <= 12, `${item.widgetId} is too wide`)
+	}
+})
+
+/**
+ * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-a-student-finds-the-disclosure-in-the-navigation
+ * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-an-admin-finds-the-same-entry
+ */
+test('a learner and an admin reach the AI processing disclosure from the menu, in both structures', () => {
+	const opensDisclosure = (item) =>
+		item.route === 'AiProcessingDisclosure'
+		|| item.route?.name === 'AiProcessingDisclosure'
+	for (const layout of [SIMPLE, FULL]) {
+		const entries = {}
+		for (const role of ['learner', 'admin', 'compliance-officer']) {
+			const manifest = build(layout, role)
+			const hits = shown(manifest).filter(opensDisclosure)
+			assert.ok(hits.length > 0, `${role} has no entry to the disclosure`)
+			entries[role] = hits.map((item) => item.id).sort()
+			assert.ok(
+				manifest.pages.some((page) => page.id === 'AiProcessingDisclosure'),
+				'the disclosure page exists',
+			)
+		}
+		// The same entry for every one of them; the edit mode is the page's own
+		// choice (aiDisclosureText.test.mjs).
+		assert.deepEqual(entries.learner, entries.admin)
+		assert.deepEqual(entries.learner, entries['compliance-officer'])
 	}
 })

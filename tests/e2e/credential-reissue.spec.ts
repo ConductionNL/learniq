@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @e2e openspec/specs/certification/spec.md#requirement-staff-reissue-every-certificate-of-a-course-in-one-action
  * @e2e certification::the-certificates-history-shows-the-reissue
  */
+
 import { createHash, randomUUID } from 'crypto'
 import { expect, test } from './fixtures.ts'
 import {

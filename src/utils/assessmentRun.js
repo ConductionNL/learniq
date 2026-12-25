@@ -27,7 +27,12 @@ export function runQuestion(item, parts) {
 		id: objectId(item),
 		text: parts.prompt,
 		type: choice ? 'choice' : 'text',
-		options: choice ? parts.choices.map((option) => ({ value: option.id, label: option.label })) : [],
+		options: choice
+			? parts.choices.map((option) => ({
+					value: option.id,
+					label: option.label,
+				}))
+			: [],
 		help: parts.help,
 	}
 }
@@ -57,7 +62,10 @@ export function applyAnswer(responses, answer) {
 	if (!answer || typeof answer.questionId !== 'string') {
 		return responses
 	}
-	return { ...responses, [answer.questionId]: answer.value === '' ? null : answer.value }
+	return {
+		...responses,
+		[answer.questionId]: answer.value === '' ? null : answer.value,
+	}
 }
 
 /**
@@ -83,6 +91,12 @@ export function runContent(labels) {
 		startAt: 'firstOpen',
 		submitLabel: labels.submit,
 		savedText: labels.saved,
-		...(labels.confirm ? { confirmFinishText: labels.confirm, confirmFinishLabel: labels.confirmSubmit ?? labels.submit, cancelFinishLabel: labels.back } : {}),
+		...(labels.confirm
+			? {
+					confirmFinishText: labels.confirm,
+					confirmFinishLabel: labels.confirmSubmit ?? labels.submit,
+					cancelFinishLabel: labels.back,
+				}
+			: {}),
 	}
 }

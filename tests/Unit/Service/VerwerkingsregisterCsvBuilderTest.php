@@ -103,7 +103,7 @@ class VerwerkingsregisterCsvBuilderTest extends TestCase {
 	 */
 	private static function rows(string $csv): array {
 		$lines = preg_split('/\R(?=(?:[^"]*"[^"]*")*[^"]*$)/', rtrim($csv, "\n"));
-		return array_map(static fn (string $line): array => str_getcsv($line), $lines);
+		return array_map(static fn (string $line): array => str_getcsv($line, ',', '"', ''), $lines);
 	}//end rows()
 
 	/**

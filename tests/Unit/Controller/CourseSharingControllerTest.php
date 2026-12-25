@@ -167,4 +167,19 @@ class CourseSharingControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 	}//end testAnUnexpectedFailureIsA500()
+
+	/**
+	 * An unknown course id is a 404, not a 500.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCourseIsA404(): void {
+		$shareService = $this->createMock(CourseShareExportService::class);
+		$shareService->method('export')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Object not found in magic table'));
+
+		$response = $this->controller($this->user(), $shareService)->share('no-such-course');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['error' => 'Course not found'], $response->getData());
+	}//end testAnUnknownCourseIsA404()
 }//end class

@@ -523,6 +523,38 @@ class RolloverServiceTest extends TestCase {
 	}//end testPreviewCountsCarryableEnrolments()
 
 	/**
+	 * A preview of 28 learners with 2 retain overrides counts 26 promotions, 2
+	 * retentions and 1 new cohort, and writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-year-rollover/spec.md#scenario-dry-run-changes-nothing
+	 */
+	public function testADryRunReportsTheCountsAndChangesNothing(): void {
+		$learners = array_map(static fn (int $n): string => 'l' . $n, range(1, 28));
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willReturn($this->cohortEntity(['id' => 'c1', 'name' => '2A', 'learnerIds' => $learners]));
+		$objectService->method('findAll')->willReturn([]);
+		$objectService->expects($this->never())->method('saveObject');
+		$objectService->expects($this->never())->method('deleteObject');
+
+		$report = $this->makeService($objectService)->preview(
+			[
+				'fromAcademicYear' => '2025/2026',
+				'toAcademicYear' => '2026/2027',
+				'mappings' => [['fromCohortId' => 'c1', 'action' => 'promote', 'toCohortName' => '3A']],
+				'learnerOverrides' => [['learnerId' => 'l5', 'action' => 'retain'], ['learnerId' => 'l9', 'action' => 'retain']],
+			]
+		);
+
+		$this->assertFalse($report['blocked']);
+		$this->assertSame(26, $report['counts']['promote']);
+		$this->assertSame(2, $report['counts']['retain']);
+		$this->assertSame(['3A'], $report['cohortsToCreate']);
+		$this->assertSame(0, $report['enrolmentsToCarry']);
+	}//end testADryRunReportsTheCountsAndChangesNothing()
+
+	/**
 	 * Build the cohort ObjectEntity that ObjectService::find() returns.
 	 *
 	 * `find()` is declared `: ?ObjectEntity`, so an anonymous jsonSerialize()

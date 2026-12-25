@@ -61,7 +61,9 @@
 						id="pupil-dossier-timeline-learner-id"
 						v-model="learnerIdInput"
 						type="text"
-						:placeholder="t('learniq', 'Nextcloud user ID of the learner')"
+						:placeholder="
+							t('learniq', 'Nextcloud user ID of the learner')
+						"
 						@keyup.enter="openLearner" />
 					<button
 						type="button"
@@ -89,7 +91,7 @@
 				class="pupil-dossier-timeline__loading"
 				aria-live="polite">
 				<span class="icon-loading" aria-hidden="true" />
-				<span>{{ t('learniq', 'Loading dossier timeline...') }}</span>
+				<span>{{ t('learniq', 'Loading dossier timeline…') }}</span>
 			</div>
 
 			<!-- Error -->
@@ -143,9 +145,11 @@
 								class="pupil-dossier-timeline__entry-title">
 								{{ entry.title }}
 							</router-link>
-							<span v-else class="pupil-dossier-timeline__entry-title">{{
-								entry.title
-							}}</span>
+							<span
+								v-else
+								class="pupil-dossier-timeline__entry-title"
+								>{{ entry.title }}</span
+							>
 							<p
 								v-if="entry.summary"
 								class="pupil-dossier-timeline__entry-summary">
@@ -268,7 +272,9 @@ export default {
 		 */
 		async fetchSchema(schema, query) {
 			return readRequiredList(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}?${query}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}?${query}`,
+				),
 				`${schema} fetch failed`,
 			)
 		},
@@ -487,7 +493,6 @@ export default {
 </script>
 
 <style scoped>
-
 .pupil-dossier-timeline__subtitle {
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;

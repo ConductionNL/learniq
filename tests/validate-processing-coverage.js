@@ -42,7 +42,14 @@ const PERSONAL_DATA_FIELDS = [
 ]
 
 /** The fields a processing block MUST carry for the record. */
-const REQUIRED_FIELDS = ['code', 'naam', 'doelbinding', 'rechtsgrond', 'dataCategories', 'retentionReference']
+const REQUIRED_FIELDS = [
+	'code',
+	'naam',
+	'doelbinding',
+	'rechtsgrond',
+	'dataCategories',
+	'retentionReference',
+]
 
 /**
  * The problems of one register: a personal-data schema without a block, or a
@@ -56,18 +63,29 @@ function problemsOf(register) {
 	const problems = []
 	for (const [name, schema] of Object.entries(schemas)) {
 		const properties = Object.keys(schema?.properties || {})
-		const personal = properties.filter((property) => PERSONAL_DATA_FIELDS.includes(property))
+		const personal = properties.filter((property) =>
+			PERSONAL_DATA_FIELDS.includes(property),
+		)
 		if (personal.length === 0) continue
 
 		const block = schema['x-openregister-processing']
 		if (!block || typeof block !== 'object' || Array.isArray(block)) {
-			problems.push(`${name} holds personal data and declares no x-openregister-processing (${personal.join(', ')})`)
+			problems.push(
+				`${name} holds personal data and declares no x-openregister-processing (${personal.join(', ')})`,
+			)
 			continue
 		}
 
-		const missing = REQUIRED_FIELDS.filter((field) => block[field] === undefined || block[field] === null || block[field] === '')
+		const missing = REQUIRED_FIELDS.filter(
+			(field) =>
+				block[field] === undefined
+				|| block[field] === null
+				|| block[field] === '',
+		)
 		if (missing.length > 0) {
-			problems.push(`${name} declares x-openregister-processing without ${missing.join(', ')}`)
+			problems.push(
+				`${name} declares x-openregister-processing without ${missing.join(', ')}`,
+			)
 		}
 	}
 	return problems
@@ -76,13 +94,19 @@ function problemsOf(register) {
 module.exports = { PERSONAL_DATA_FIELDS, REQUIRED_FIELDS, problemsOf }
 
 if (require.main === module) {
-	const file = process.argv[2] || path.resolve(__dirname, '..', 'lib', 'Settings', 'learniq_register.json')
+	const file =
+		process.argv[2]
+		|| path.resolve(__dirname, '..', 'lib', 'Settings', 'learniq_register.json')
 	const register = JSON.parse(fs.readFileSync(file, 'utf8'))
 	const problems = problemsOf(register)
 	if (problems.length > 0) {
-		console.error(`processing-coverage: FAIL — ${problems.length} schema(s) hold personal data without a complete processing declaration:`)
+		console.error(
+			`processing-coverage: FAIL — ${problems.length} schema(s) hold personal data without a complete processing declaration:`,
+		)
 		for (const problem of problems) console.error(`  • ${problem}`)
 		process.exit(1)
 	}
-	console.log('processing-coverage: every personal-data schema declares its processing')
+	console.log(
+		'processing-coverage: every personal-data schema declares its processing',
+	)
 }

@@ -114,6 +114,7 @@ class ExchangeGateService implements ExchangeGateServiceInterface {
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-what-may-leave-is-decided-by-learniq-per-mapping
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-the-gate-hands-the-rows-of-an-import-jobs-file-to-integriq
 	 */
+	#[\Override]
 	public function evaluate(
 		string $jobId,
 		string $target,
@@ -135,15 +136,12 @@ class ExchangeGateService implements ExchangeGateServiceInterface {
 
 		$mappingSlug = $this->mappingOf(jobId: $jobId);
 		if ($this->disclosure->fieldsFor(mappingSlug: $mappingSlug) === null && $this->disclosure->isStatutory(target: $target) === true) {
-			return $this->refuse(
-				code: 'disclosure-undefined',
-				reason: $this->l10n->t('Learniq has no list of what may leave for this %s job, so nothing is sent.', [$target])
-			);
+			$reason = $this->l10n->t('Learniq has no list of what may leave for this %s job, so nothing is sent.', [$target]);
+			return $this->refuse(code: 'disclosure-undefined', reason: $reason);
 		}
 
-		$tenantId = (string)($scope['tenantId'] ?? '');
 		try {
-			$records = $this->builder->composeRecords(target: $target, mappingSlug: $mappingSlug, scope: $scope, tenantId: $tenantId);
+			$records = $this->builder->composeRecords(target: $target, mappingSlug: $mappingSlug, scope: $scope, tenantId: (string)($scope['tenantId'] ?? ''));
 		} catch (Throwable $exception) {
 			$this->logger->warning('[ExchangeGateService] could not compose the records of job ' . $jobId . ': ' . $exception->getMessage());
 			return $this->refuse(code: 'records-unavailable', reason: $exception->getMessage());

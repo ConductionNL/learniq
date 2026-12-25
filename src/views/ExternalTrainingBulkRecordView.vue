@@ -50,7 +50,11 @@
 				:title="t('learniq', 'Training')"
 				class="external-training-bulk__card">
 				<label for="etb-title">{{ t('learniq', 'Training title') }}</label>
-				<input id="etb-title" v-model="training.title" type="text" required />
+				<input
+					id="etb-title"
+					v-model="training.title"
+					type="text"
+					required />
 
 				<label for="etb-provider">{{ t('learniq', 'Provider') }}</label>
 				<input
@@ -87,7 +91,10 @@
 				<label for="etb-evidence">{{
 					t('learniq', 'Evidence note (optional)')
 				}}</label>
-				<textarea id="etb-evidence" v-model="training.evidenceNote" rows="3" />
+				<textarea
+					id="etb-evidence"
+					v-model="training.evidenceNote"
+					rows="3" />
 			</CnDetailCard>
 
 			<CnDetailCard
@@ -494,7 +501,9 @@ export default {
 		 */
 		async readCredentialId(recordId) {
 			const response = await axios.get(
-				generateUrl(`${OBJECTS}/external-training-record/${encodeURIComponent(recordId)}`),
+				generateUrl(
+					`${OBJECTS}/external-training-record/${encodeURIComponent(recordId)}`,
+				),
 			)
 			return String(response.data?.credentialId ?? '')
 		},

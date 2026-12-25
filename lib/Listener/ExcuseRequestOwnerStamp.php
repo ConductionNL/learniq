@@ -133,6 +133,7 @@ class ExcuseRequestOwnerStamp implements IEventListener {
 	 * @spec openspec/specs/attendance/spec.md#requirement-the-server-stamps-who-an-excuse-request-is-about-and-who-filed-it
 	 * @spec openspec/changes/excuse-reports-follow-the-pupils-group/specs/attendance/spec.md#requirement-an-absence-report-is-read-by-the-teachers-of-the-pupils-group-and-by-school-wide-staff
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -298,34 +299,48 @@ class ExcuseRequestOwnerStamp implements IEventListener {
 			return ['stamp' => [], 'refuse' => 'excuse-learner-unknown'];
 		}
 
+		return $this->stampFor(child: $child, guardian: $guardian, guardianRef: $guardianRef);
+
+	}//end portalStamp()
+
+	/**
+	 * The owner stamp (or the refusal) for a portal absence report of a known learner.
+	 *
+	 * @param array<string, mixed>      $child       The learner profile.
+	 * @param array<string, mixed>|null $guardian    The reporting guardian's profile, when known.
+	 * @param string                    $guardianRef The reporting guardian's ref; empty when the pupil reports.
+	 *
+	 * @return array{stamp: array<string, mixed>, refuse?: string}
+	 */
+	private function stampFor(array $child, ?array $guardian, string $guardianRef): array {
 		$stamp = [
 			'learnerId' => (string)$child['ncUserId'],
 			'learnerRef' => (string)$child['id'],
 			'tenant_id' => $this->text(value: ($child['tenant_id'] ?? null)),
 		];
 
-		if ($guardianRef === '') {
-			$stamp['submittedBy'] = (string)$child['ncUserId'];
-			$stamp['submittedByRef'] = (string)$child['id'];
-			$stamp['submittedAuthLevel'] = self::PUPIL_PORTAL_LEVEL;
-			return ['stamp' => $stamp];
-		}
-
-		if (in_array($guardianRef, (array)($child['guardianRefs'] ?? []), true) === false) {
-			return ['stamp' => [], 'refuse' => 'excuse-guardian-unknown'];
-		}
-
-		// A guardian without a Nextcloud account has no user id; the report
-		// then names them through submittedByRef alone.
-		$stamp['submittedBy'] = null;
-		if ($guardian !== null) {
-			$stamp['submittedBy'] = (string)$guardian['ncUserId'];
-		}
-
-		$stamp['submittedAuthLevel'] = self::GUARDIAN_PORTAL_LEVEL;
-
-		return ['stamp' => $stamp];
-	}//end portalStamp()
+		return match (true) {
+			$guardianRef === '' => [
+				'stamp' => $stamp + [
+					'submittedBy' => (string)$child['ncUserId'],
+					'submittedByRef' => (string)$child['id'],
+					'submittedAuthLevel' => self::PUPIL_PORTAL_LEVEL,
+				],
+			],
+			in_array($guardianRef, (array)($child['guardianRefs'] ?? []), true) === false => [
+				'stamp' => [],
+				'refuse' => 'excuse-guardian-unknown',
+			],
+			// A guardian without a Nextcloud account has no user id; the report
+			// then names them through submittedByRef alone.
+			default => [
+				'stamp' => $stamp + [
+					'submittedBy' => ($guardian['ncUserId'] ?? null),
+					'submittedAuthLevel' => self::GUARDIAN_PORTAL_LEVEL,
+				],
+			],
+		};
+	}//end stampFor()
 
 	/**
 	 * The learnerRef for a non-portal write: the profile of `learnerId`, or

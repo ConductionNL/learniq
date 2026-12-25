@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Listener\ConferenceWaitlistPlacement;
 use OCA\Learniq\Service\ListenerSchemaResolver;
@@ -144,7 +145,9 @@ class ConferenceWaitlistPlacementTest extends TestCase {
 
 		(new EventListenerWiring())->registerAll(context: $context);
 
-		self::assertContains(ObjectCreatedEvent::class . ' => ' . ConferenceWaitlistPlacement::class, $registered);
+		// A filtered boot listener now, built for slot writes only.
+		self::assertNotContains(ObjectCreatedEvent::class . ' => ' . ConferenceWaitlistPlacement::class, $registered);
+		self::assertContains(ObjectCreatedEvent::class . ' => ' . ConferenceWaitlistPlacement::class, array_map(static fn (array $row): string => $row[0] . ' => ' . $row[1], BootListenerRegistrar::filteredTable()));
 	}//end testTheListenerIsRegistered()
 
 	/**

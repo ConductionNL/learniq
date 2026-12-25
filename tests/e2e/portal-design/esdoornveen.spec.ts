@@ -235,7 +235,9 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 	// school-documents-on-the-portal T7, decision 29 Nov 2026 (option (a)): the mbo set
 	// seeds Milan's POK signed by all three, so the page reads that; the board's
 	// "Wacht op leerbedrijf" is the state of a POK still waiting on the company.
-	test('Documenten: his agreement is signed by all three', async ({ browser }, info) => {
+	test('Documenten: his agreement is signed by all three', async ({
+		browser,
+	}, info) => {
 		await ensurePortalAccount(
 			MILAN.user,
 			'student',
@@ -267,7 +269,9 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 	// results; the set gives him one final grade (Mechatronica (niveau 4),
 	// 6.7, achieved), so the overview is made and joins his documents.
 	// @e2e portal-contribution::milans-results-for-a-job-application
-	test('Documenten: he asks for an overview of his results', async ({ browser }, info) => {
+	test('Documenten: he asks for an overview of his results', async ({
+		browser,
+	}, info) => {
 		await ensurePortalAccount(
 			MILAN.user,
 			'student',
@@ -285,11 +289,14 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 		)
 		// The document is rendered by docudesk with learniq's render token; an
 		// instance without one answers "not available now" by design (RecordPdf).
-		const ask = page.getByRole('button', { name: 'Vraag een cijferoverzicht aan' }).first()
+		const ask = page
+			.getByRole('button', { name: 'Vraag een cijferoverzicht aan' })
+			.first()
 		if (learniqConfig('docudesk_api_token') === '') {
 			test.info().annotations.push({
 				type: 'skipped step',
-				description: 'no learniq.docudesk_api_token on this instance: the document request is not made',
+				description:
+					'no learniq.docudesk_api_token on this instance: the document request is not made',
 			})
 			await expect(ask).toBeVisible()
 		} else {
@@ -382,7 +389,8 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 		)
 		expect(placements.status(), await placements.text()).toBe(200)
 		const placement = ((await placements.json()).results ?? []).find(
-			(row: Record<string, any>) => row.trainingCompanyName === 'Bakker Techniek BV',
+			(row: Record<string, any>) =>
+				row.trainingCompanyName === 'Bakker Techniek BV',
 		)
 		expect(placement, "Milan's placement at Bakker Techniek BV").toBeTruthy()
 		placementId = String(placement.id ?? placement.uuid)
@@ -398,10 +406,14 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 			),
 		)
 		const isoWeekOf = (d: Date): string => {
-			const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
+			const t = new Date(
+				Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()),
+			)
 			t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7))
 			const first = new Date(Date.UTC(t.getUTCFullYear(), 0, 1))
-			const n = Math.ceil(((t.getTime() - first.getTime()) / 86_400_000 + 1) / 7)
+			const n = Math.ceil(
+				((t.getTime() - first.getTime()) / 86_400_000 + 1) / 7,
+			)
 			return `${t.getUTCFullYear()}-W${String(n).padStart(2, '0')}`
 		}
 		const from = new Date(`${placement.periodFrom}T00:00:00Z`)
@@ -431,7 +443,10 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 			height: 1000,
 		})
 		const token =
-			(await page.evaluate((key) => sessionStorage.getItem(key), SITE_TOKEN_KEY)) ?? ''
+			(await page.evaluate(
+				(key) => sessionStorage.getItem(key),
+				SITE_TOKEN_KEY,
+			)) ?? ''
 		expect(token, "Milan's bearer").not.toBe('')
 		milan = { page, token }
 
@@ -444,9 +459,16 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 			organisation,
 			email: `${PETRA_ACCOUNT.user}@example.org`,
 			displayName: 'Petra Bakker',
-			claims: { learniq: { practicalTrainerId: String(trainer.id ?? trainer.uuid) } },
+			claims: {
+				learniq: { practicalTrainerId: String(trainer.id ?? trainer.uuid) },
+			},
 		})
-		petra = await signInWithNextcloudAccount(browser, PETRA_ACCOUNT, PORTAL, SHOTS)
+		petra = await signInWithNextcloudAccount(
+			browser,
+			PETRA_ACCOUNT,
+			PORTAL,
+			SHOTS,
+		)
 	})
 
 	test.afterAll(async () => {
@@ -454,7 +476,11 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 			return
 		}
 		if (weekId !== '') {
-			created.push({ register: 'learniq', schema: 'bpv-hour-week', id: weekId })
+			created.push({
+				register: 'learniq',
+				schema: 'bpv-hour-week',
+				id: weekId,
+			})
 		}
 		await removeRows(admin, created, 'esdoornveen hours')
 		if (accountCreated === true) {
@@ -466,6 +492,7 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 	})
 
 	test('Monday 08.00 to 16.30 with 30 minutes break, kept for later', async () => {
+		// @e2e portal-contribution::kept-for-later
 		const kept = await act(milan!, 'writeHourDay', day('08:00', 'keep'))
 		expect(kept.status(), await kept.text()).toBeLessThan(300)
 
@@ -474,7 +501,9 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 		)
 		const week = ((await weeks.json()).results ?? []).find(
 			(row: Record<string, any>) =>
-				(row.days ?? []).some((line: Record<string, any>) => line.date === monday),
+				(row.days ?? []).some(
+					(line: Record<string, any>) => line.date === monday,
+				),
 		)
 		expect(week, 'the week that holds his Monday').toBeTruthy()
 		weekId = String(week.id ?? week.uuid)
@@ -499,14 +528,21 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 	test('he adds a photo to his Monday, and it stays when he saves the day again', async () => {
 		// The phone form sends the day multipart with its photo beside it
 		// (bpv-hours-per-day T4; portaliq an-endpoint-form-may-carry-files).
-		const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9])
+		const jpeg = Buffer.from([
+			0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff,
+			0xd9,
+		])
 		const withPhoto = await milan!.page.request.post(
 			'/apps/portaliq/portal/api/actions/learniq/writeHourDay',
 			{
 				headers: { Authorization: `Bearer ${milan!.token}` },
 				multipart: {
 					...day('08:00', 'keep'),
-					'photo[]': { name: 'bord.jpg', mimeType: 'image/jpeg', buffer: jpeg },
+					'photo[]': {
+						name: 'bord.jpg',
+						mimeType: 'image/jpeg',
+						buffer: jpeg,
+					},
 				},
 			},
 		)
@@ -522,7 +558,11 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 				headers: { Authorization: `Bearer ${milan!.token}` },
 				multipart: {
 					...day('09:00', 'keep'),
-					'photo[]': { name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') },
+					'photo[]': {
+						name: 'notes.pdf',
+						mimeType: 'application/pdf',
+						buffer: Buffer.from('%PDF-1.4'),
+					},
 				},
 			},
 		)
@@ -552,14 +592,18 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 	})
 
 	// @e2e bpv::petras-weeks-to-approve
-	test('Petra\'s overview names the student and the days of the waiting week', async () => {
+	test("Petra's overview names the student and the days of the waiting week", async () => {
 		// The readable copies on the week, stamped on its write.
 		const row = await storedWeek()
 		expect(row.learnerName).toBe(MILAN.name)
-		expect(String(row.weekLabel)).toMatch(/^\d{1,2} (\S+ )?tot en met \d{1,2} \S+$/)
+		expect(String(row.weekLabel)).toMatch(
+			/^\d{1,2} (\S+ )?tot en met \d{1,2} \S+$/,
+		)
 
 		// Her "Hours to approve" task reads them, not "2026-W40".
-		await petra!.page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
+		await petra!.page.goto(
+			`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`,
+		)
 		const tasks = petra!.page.getByTestId('mijn-tasks-block')
 		await expect(
 			tasks.getByText(String(row.weekLabel), { exact: false }).first(),
@@ -569,7 +613,9 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 			tasks.getByText(MILAN.name, { exact: false }).first(),
 			'the waiting week by its student',
 		).toBeVisible()
-		await expect(tasks.getByText(String(row.isoWeek), { exact: true })).toHaveCount(0)
+		await expect(
+			tasks.getByText(String(row.isoWeek), { exact: true }),
+		).toHaveCount(0)
 	})
 
 	test('Petra returns the week naming the Monday, with her question', async () => {
@@ -593,10 +639,16 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 		const row = await storedWeek()
 		expect(row.lifecycle).toBe('rejected')
 		expect(row.days[0].returnedQuestion).toBe(question)
-		expect(String(row.returnSubject ?? '')).toMatch(/^Vraag over je uren van maandag \d{1,2} \S+$/)
+		expect(String(row.returnSubject ?? '')).toMatch(
+			/^Vraag over je uren van maandag \d{1,2} \S+$/,
+		)
 
 		// His messages name the day, with her question.
-		const messages = await portalRows(milan!, 'bpv-hour-week', 'studentReturnedHours')
+		const messages = await portalRows(
+			milan!,
+			'bpv-hour-week',
+			'studentReturnedHours',
+		)
 		expect(messages.find((m) => String(m.id) === weekId)).toBeTruthy()
 		await milan!.page.goto(
 			`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn/learniq/studentReturnedHours')}`,
@@ -622,18 +674,27 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 		// and it has left his messages.
 		const locked = await act(milan!, 'writeHourDay', day('08:00', 'keep'))
 		expect(locked.status()).toBe(409)
-		const messages = await portalRows(milan!, 'bpv-hour-week', 'studentReturnedHours')
+		const messages = await portalRows(
+			milan!,
+			'bpv-hour-week',
+			'studentReturnedHours',
+		)
 		expect(messages.find((m) => String(m.id) === weekId)).toBeFalsy()
 	})
 
 	// @e2e openspec/specs/portal-contribution/spec.md#requirement-a-portal-endpoint-refusal-names-the-fields-to-change
 	test('Petra approves the week in the form, the hours as a number', async () => {
+		// @e2e portal-contribution::the-hours-are-a-number
 		const page = petra!.page
 		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
 		await page.getByRole('button', { name: 'Uren goedkeuren' }).first().click()
-		const form = page.locator('form').filter({ hasText: 'De week die u goedkeurt' })
+		const form = page
+			.locator('form')
+			.filter({ hasText: 'De week die u goedkeurt' })
 		const isoWeek = String((await storedWeek()).isoWeek)
-		await form.getByLabel('De week die u goedkeurt').selectOption({ label: isoWeek })
+		await form
+			.getByLabel('De week die u goedkeurt')
+			.selectOption({ label: isoWeek })
 		await form.getByText('De week goedkeuren', { exact: true }).click()
 
 		// `approveHourWeek` declares its schema, so the hours are a number input.
@@ -642,7 +703,9 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 		await hours.fill('5.5')
 		await form.getByTestId('schema-form-submit').click()
 
-		await expect.poll(async () => (await storedWeek()).lifecycle, { timeout: 20_000 }).toBe('approved')
+		await expect
+			.poll(async () => (await storedWeek()).lifecycle, { timeout: 20_000 })
+			.toBe('approved')
 		const row = await storedWeek()
 		// Sent as a number, stored as one.
 		expect(row.hoursApproved).toBe(5.5)
@@ -657,10 +720,15 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
  * back as it was afterwards, so the check holds on whatever day it runs.
  * Desktop only: the phone draws the same block.
  */
-test.describe.serial('esdoornveen: today\'s hours on his overview (Milan)', () => {
+test.describe.serial("esdoornveen: today's hours on his overview (Milan)", () => {
 	let placementId = ''
-	let original: { workdays: unknown, hourDayDates: unknown } = { workdays: [], hourDayDates: [] }
-	const local = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Amsterdam' })
+	let original: { workdays: unknown; hourDayDates: unknown } = {
+		workdays: [],
+		hourDayDates: [],
+	}
+	const local = new Date().toLocaleString('sv-SE', {
+		timeZone: 'Europe/Amsterdam',
+	})
 	const today = local.slice(0, 10)
 	const weekday = ((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7) + 1
 
@@ -672,15 +740,31 @@ test.describe.serial('esdoornveen: today\'s hours on his overview (Milan)', () =
 		})
 	const placementSet = async (data: Record<string, unknown>) => {
 		const api = await admin()
-		const res = await api.patch(`/apps/openregister/api/objects/learniq/bpv-placement/${placementId}`, { data })
+		const res = await api.patch(
+			`/apps/openregister/api/objects/learniq/bpv-placement/${placementId}`,
+			{ data },
+		)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		await api.dispose()
 	}
-	const overview = async (browser: Parameters<Parameters<typeof test>[1]>[0]['browser']) => {
-		await ensurePortalAccount(MILAN.user, 'student', { learnerRef: MILAN.ref }, MILAN.name)
-		const page = await signInAs(browser, PORTAL, MILAN.user, { width: 1440, height: 1000 })
+	const overview = async (
+		browser: Parameters<Parameters<typeof test>[1]>[0]['browser'],
+	) => {
+		await ensurePortalAccount(
+			MILAN.user,
+			'student',
+			{ learnerRef: MILAN.ref },
+			MILAN.name,
+		)
+		const page = await signInAs(browser, PORTAL, MILAN.user, {
+			width: 1440,
+			height: 1000,
+		})
 		// The tasks block has read his placements, so a line that is absent is absent.
-		const placements = page.waitForResponse((res) => res.url().includes('/collections/learniq/bpv-placement') && res.ok())
+		const placements = page.waitForResponse(
+			(res) =>
+				res.url().includes('/collections/learniq/bpv-placement') && res.ok(),
+		)
 		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
 		await placements
 		await expectTexts(page, ['Milan'])
@@ -689,12 +773,20 @@ test.describe.serial('esdoornveen: today\'s hours on his overview (Milan)', () =
 
 	test.beforeAll(async () => {
 		const api = await admin()
-		const res = await api.get(`/apps/openregister/api/objects/learniq/bpv-placement?learnerRef=${MILAN.ref}&lifecycle=active&_limit=5`)
+		const res = await api.get(
+			`/apps/openregister/api/objects/learniq/bpv-placement?learnerRef=${MILAN.ref}&lifecycle=active&_limit=5`,
+		)
 		const rows = ((await res.json()).results ?? []) as Array<Record<string, any>>
 		await api.dispose()
-		test.skip(rows.length === 0, 'Milan has no active placement on this instance')
+		test.skip(
+			rows.length === 0,
+			'Milan has no active placement on this instance',
+		)
 		placementId = String(rows[0].id)
-		original = { workdays: rows[0].workdays ?? [], hourDayDates: rows[0].hourDayDates ?? [] }
+		original = {
+			workdays: rows[0].workdays ?? [],
+			hourDayDates: rows[0].hourDayDates ?? [],
+		}
 	})
 
 	test.afterAll(async () => {
@@ -704,11 +796,20 @@ test.describe.serial('esdoornveen: today\'s hours on his overview (Milan)', () =
 	})
 
 	// @e2e openspec/specs/portal-contribution/spec.md
-	test('a workday asks for today\'s hours, another day and a written day do not', async ({ browser }, info) => {
-		test.skip(info.project.name === 'phone', 'the phone draws the same block; the desktop project runs it')
+	test("a workday asks for today's hours, another day and a written day do not", async ({
+		browser,
+	}, info) => {
+		test.skip(
+			info.project.name === 'phone',
+			'the phone draws the same block; the desktop project runs it',
+		)
 		const asked = 'Je uren van vandaag zijn nog niet geschreven'
 		const others = [1, 2, 3, 4, 5, 6, 7].filter((day) => day !== weekday)
-		const done = (Array.isArray(original.hourDayDates) ? original.hourDayDates as string[] : []).filter((day) => day !== today)
+		const done = (
+			Array.isArray(original.hourDayDates)
+				? (original.hourDayDates as string[])
+				: []
+		).filter((day) => day !== today)
 
 		// Not a workday today: nothing is asked.
 		await placementSet({ workdays: others.slice(0, 3), hourDayDates: done })
@@ -719,7 +820,11 @@ test.describe.serial('esdoornveen: today\'s hours on his overview (Milan)', () =
 		// Today is a workday and nothing is written yet: the line and its button.
 		await placementSet({ workdays: [weekday], hourDayDates: done })
 		page = await overview(browser)
-		await expectTexts(page, [asked, 'Bakker Techniek BV', 'Uren van vandaag schrijven'])
+		await expectTexts(page, [
+			asked,
+			'Bakker Techniek BV',
+			'Uren van vandaag schrijven',
+		])
 		await page.context().close()
 
 		// Today's hours are written: the line is gone.

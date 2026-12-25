@@ -21,8 +21,13 @@ use OCA\Learniq\Service\Attendance\TodayState;
 use OCA\Learniq\Service\Attendance\TodayStateService;
 use OCA\Learniq\Service\Pupil\NextStep;
 use OCA\Learniq\Service\Pupil\PupilPage;
+use OCA\Learniq\Service\Pupil\PupilPageFigures;
+use OCA\Learniq\Service\Pupil\PupilPagePeople;
 use OCA\Learniq\Service\Pupil\PupilPageReader;
+use OCA\Learniq\Service\Pupil\PupilWorkReader;
 use OCA\Learniq\Service\Pupil\PupilPageService;
+use OCA\Learniq\Service\Pupil\SchoolYearSoFar;
+use OCA\Learniq\Support\SchoolYear;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\IUser;
@@ -35,12 +40,21 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\Pupil\PupilPage
  * @uses   \OCA\Learniq\Service\Pupil\NextStep
  * @uses   \OCA\Learniq\Service\Attendance\RollCallException
+ * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
+ * @uses   \OCA\Learniq\Service\Pupil\PupilList
+ * @uses   \OCA\Learniq\Service\Pupil\PupilNotes
+ * @uses   \OCA\Learniq\Support\SchoolYear
+ * @uses   \OCA\Learniq\Service\Pupil\PupilAttendanceWeeks
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilInitials::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilPageFigures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilPagePeople::class)]
 class PupilPageServiceTest extends TestCase {
 
 	private RollCallAccess&MockObject $access;
 	private TodayStateService&MockObject $todayStates;
 	private PupilPageReader&MockObject $reader;
+	private PupilWorkReader&MockObject $work;
 	private IUserManager&MockObject $userManager;
 	private IUser&MockObject $user;
 
@@ -53,6 +67,7 @@ class PupilPageServiceTest extends TestCase {
 		$this->access = $this->createMock(RollCallAccess::class);
 		$this->todayStates = $this->createMock(TodayStateService::class);
 		$this->reader = $this->createMock(PupilPageReader::class);
+		$this->work = $this->createMock(PupilWorkReader::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('daan');
@@ -66,7 +81,7 @@ class PupilPageServiceTest extends TestCase {
 	 *
 	 * @return PupilPageService
 	 */
-	private function service(): PupilPageService {
+	private function service(?SchoolYearSoFar $schoolYear=null): PupilPageService {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn((new DateTimeImmutable('2026-10-28T08:30:00+01:00'))->getTimestamp());
 		$l10n = $this->createMock(IL10N::class);
@@ -76,9 +91,15 @@ class PupilPageServiceTest extends TestCase {
 			access: $this->access,
 			todayStates: $this->todayStates,
 			reader: $this->reader,
-			nextStep: new NextStep(),
-			userManager: $this->userManager,
-			time: $time,
+			figures: new PupilPageFigures(reader: $this->reader, work: $this->work, l10n: $l10n, schoolYear: $schoolYear),
+			people: new PupilPagePeople(
+				reader: $this->reader,
+				work: $this->work,
+				nextStep: new NextStep(),
+				userManager: $this->userManager,
+				time: $time,
+				l10n: $l10n
+			),
 			l10n: $l10n
 		);
 	}//end service()
@@ -112,7 +133,7 @@ class PupilPageServiceTest extends TestCase {
 		);
 		$lesson = ['role' => PupilPage::SUPPORT_LESSON, 'userId' => null, 'name' => 'Rekenen verlengde instructie · Juf Ilse', 'from' => '2026-10-29'];
 		$this->reader->expects($this->once())->method('supportLessonOf')->with('vera', '2026-10-28')->willReturn([$lesson]);
-		$this->reader->expects($this->once())->method('visitsOf')->with([])->willReturn([]);
+		$this->work->expects($this->once())->method('visitsOf')->with([])->willReturn([]);
 		$this->userManager->method('getDisplayName')->willReturnMap([['daan', 'Daan de Wit'], ['ib-anne', 'Anne Smit']]);
 
 		$page = $this->service()->open(user: $this->user, learnerId: 'vera');
@@ -157,7 +178,7 @@ class PupilPageServiceTest extends TestCase {
 				default => [],
 			}
 		);
-		$this->reader->expects($this->once())->method('visitsOf')->with(['pl-0', 'pl-1'])
+		$this->work->expects($this->once())->method('visitsOf')->with(['pl-0', 'pl-1'])
 			->willReturn([['id' => 'visit-1', 'lifecycle' => 'planned', 'plannedAt' => '2026-11-03T10:00:00+01:00', 'visitKind' => 'assessment']]);
 		$this->reader->expects($this->never())->method('profileById');
 		$this->userManager->method('getDisplayName')->willReturnMap([['coach', 'Joost Coach'], ['po-uuid', null]]);
@@ -199,7 +220,7 @@ class PupilPageServiceTest extends TestCase {
 				default => [],
 			}
 		);
-		$this->reader->method('visitsOf')->willReturn([]);
+		$this->work->method('visitsOf')->willReturn([]);
 		$this->reader->expects($this->once())->method('profileById')->with('gone-uuid')->willReturn(null);
 
 		$page = $this->service()->open(user: $this->user, learnerId: 'vera');
@@ -281,4 +302,79 @@ class PupilPageServiceTest extends TestCase {
 			$this->assertSame(PupilPageService::NOT_FOUND, $exception->getStatus());
 		}
 	}//end testAPupilWithoutAProfileIsNotFound()
+
+	/**
+	 * The notes she may read come with their author's name and the subject he
+	 * teaches her group (the first listed, read once per course); the reader's
+	 * own note reads "You". The figures take this school year's summary and
+	 * the school days held so far.
+	 *
+	 * @return void
+	 */
+	public function testNotesWithTheirSubjectAndThisYearsFigures(): void {
+		$groep7 = ['id' => 'groep-7', 'learnerIds' => ['vera']];
+		$this->access->method('cohortsFor')->willReturn([$groep7]);
+		$this->reader->method('profileOf')->willReturn(['fullName' => 'Vera', 'guardianRefs' => ['g-1', 'g-1', 'g-gone', 7]]);
+		$this->reader->expects($this->exactly(2))->method('profileById')->willReturnCallback(
+			static fn (string $profileId): ?array => match ($profileId) {
+				'g-1' => ['fullName' => 'Fatima Hulstkamp'],
+				default => null,
+			}
+		);
+		$this->todayStates->method('forCohort')->willReturn([]);
+		$this->work->method('visitsOf')->willReturn([]);
+		$thisYear = (new SchoolYear())->yearOf(date: '2026-10-28', start: '08-31');
+		$this->reader->method('ofPupil')->willReturnCallback(
+			static fn (string $schema): array => match ($schema) {
+				'dossier-note' => [
+					['id' => 'n1', 'authorId' => 'ilse', 'body' => 'Rekent sneller', 'date' => '2026-10-20', 'confidentiality' => 'team-visible'],
+					['id' => 'n2', 'authorId' => 'daan', 'body' => 'Eigen notitie', 'date' => '2026-10-21'],
+					['id' => 'n3', 'authorId' => 'ilse', 'body' => 'Tweede', 'date' => '2026-10-22', 'confidentiality' => 'team-visible'],
+				],
+				'attendance-record' => [['learnerId' => 'vera', 'status' => 'late', 'markedAt' => '2026-10-27T08:40:00+01:00']],
+				'attendance-summary' => [
+					['schoolYear' => $thisYear, 'absentDays' => 2],
+					['schoolYear' => 'old', 'absentDays' => 9],
+				],
+				default => [],
+			}
+		);
+		$this->reader->expects($this->once())->method('ofPupils')
+			->with('subjectteacherassignment', ['groep-7'], 'cohortId')
+			->willReturn([
+				'groep-7' => [
+					['teacherId' => 'ilse', 'courseId' => 'c-reken'],
+					['teacherId' => 'ilse', 'courseId' => 'c-taal'],
+					['teacherId' => 'daan', 'courseId' => 'c-blank'],
+					['teacherId' => '', 'courseId' => 'c-reken'],
+					['teacherId' => 'piet', 'courseId' => 'c-reken'],
+				],
+			]);
+		$this->reader->expects($this->exactly(2))->method('byId')->willReturnCallback(
+			static fn (string $schema, string $id): ?array => match ($id) {
+				'c-reken' => ['name' => ' Rekenen '],
+				default => ['name' => ''],
+			}
+		);
+		$this->userManager->expects($this->exactly(2))->method('getDisplayName')
+			->willReturnMap([['ilse', 'Ilse Jansen'], ['daan', null]]);
+		$schoolYear = $this->createMock(SchoolYearSoFar::class);
+		$schoolYear->method('start')->willReturn('08-31');
+		$schoolYear->method('schoolDaysUpTo')->with('2026-10-28')->willReturn(40);
+		$schoolYear->method('firstDayOf')->with('2026-10-28')->willReturn('2026-08-31');
+
+		$page = $this->service(schoolYear: $schoolYear)->open(user: $this->user, learnerId: 'vera');
+
+		$this->assertSame(['n1', 'n2', 'n3'], array_column($page['notes'], 'id'));
+		$this->assertSame(['Ilse Jansen', 'daan', 'Ilse Jansen'], array_column($page['notes'], 'author'));
+		$this->assertSame(
+			['Ilse Jansen, Rekenen', 'You', 'Ilse Jansen, Rekenen'],
+			array_map(static fn (array $note): string => explode(' · ', $note['line'])[0], $page['notes'])
+		);
+		$this->assertSame('IJ', $page['notes'][0]['initials']);
+		$this->assertSame(95, $page['figures']['presentPercent']);
+		$this->assertCount(1, $page['guardians']);
+		$this->assertCount(9, $page['attendanceWeeks']['rows']);
+		$this->assertNotSame([], $page['attendanceWeeks']['legend']);
+	}//end testNotesWithTheirSubjectAndThisYearsFigures()
 }//end class

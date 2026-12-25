@@ -132,36 +132,25 @@ class LessonReleaseEvaluator implements LessonReleaseEvaluatorInterface {
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-is-unavailable-until-its-prerequisite-lesson-is-completed
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-is-locked-until-n-days-after-the-learners-own-enrolment-date
 	 */
+	#[\Override]
 	public function evaluate(array $item, string $itemSchema, string $learnerId, array $enrolment): array {
 		$now = new DateTimeImmutable();
 
 		if ($itemSchema === self::ASSESSMENT_SCHEMA) {
 			$windowReason = $this->evaluateAbsoluteWindow(item: $item, now: $now);
 			if ($windowReason !== null) {
-				return [
-					'available' => false,
-					'reason' => $windowReason,
-					'availableAt' => null,
-				];
+				return self::unavailable(reason: $windowReason, availableAt: null);
 			}
 		}
 
 		$drip = $this->evaluateDrip(item: $item, args: ['enrolment' => $enrolment, 'now' => $now]);
 		if ($drip['blocked'] === true) {
-			return [
-				'available' => false,
-				'reason' => $drip['reason'],
-				'availableAt' => $drip['availableAt'],
-			];
+			return self::unavailable(reason: $drip['reason'], availableAt: $drip['availableAt']);
 		}
 
 		$blocking = $this->blockingCondition(item: $item, learnerId: $learnerId);
 		if ($blocking !== null) {
-			return [
-				'available' => false,
-				'reason' => $blocking['reason'],
-				'availableAt' => null,
-			];
+			return self::unavailable(reason: $blocking['reason'], availableAt: null);
 		}
 
 		return [
@@ -169,8 +158,25 @@ class LessonReleaseEvaluator implements LessonReleaseEvaluatorInterface {
 			'reason' => null,
 			'availableAt' => null,
 		];
-
 	}//end evaluate()
+
+	/**
+	 * The verdict for an item the learner cannot open yet.
+	 *
+	 * @param string|null $reason      Why the item is unavailable.
+	 * @param string|null $availableAt When it opens, if known.
+	 *
+	 * @return array{available: bool, reason: string|null, availableAt: string|null}
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-is-unavailable-until-its-prerequisite-lesson-is-completed
+	 */
+	private static function unavailable(?string $reason, ?string $availableAt): array {
+		return [
+			'available' => false,
+			'reason' => $reason,
+			'availableAt' => $availableAt,
+		];
+	}//end unavailable()
 
 	/**
 	 * The first of the item's release conditions that blocks the learner, or null when none does.

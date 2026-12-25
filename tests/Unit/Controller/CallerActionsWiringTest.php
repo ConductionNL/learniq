@@ -101,6 +101,15 @@ class CallerActionsWiringTest extends TestCase {
 
 		$instance = (new ReflectionClass($controller))->newInstanceArgs($arguments);
 
+		if (property_exists($controller, 'caller') === true) {
+			// The controller keeps the whole CallerActions and hands its parts to the guard.
+			$caller = (new ReflectionProperty($controller, 'caller'))->getValue($instance);
+			self::assertSame($session, $caller->userSession);
+			self::assertSame($matrix, $caller->actionAuth);
+
+			return;
+		}
+
 		self::assertSame($session, (new ReflectionProperty($controller, 'userSession'))->getValue($instance));
 		self::assertSame($matrix, (new ReflectionProperty($controller, 'actionAuth'))->getValue($instance));
 	}//end testTheGuardsUseTheCallersSessionAndMatrix()

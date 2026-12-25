@@ -143,13 +143,13 @@ class HourDayLinesTest extends TestCase {
 	public function testAQuestionLandsOnTheDayItNames(): void {
 		$days = [self::day(), self::day(extra: ['date' => '2026-10-06']), 'garbage'];
 
-		$lines = HourDayLines::withQuestion(days: $days, date: '2026-10-06', question: 'Tandarts om 14.00?');
+		$lines = (new HourDayLines())->withQuestion(days: $days, date: '2026-10-06', question: 'Tandarts om 14.00?');
 
 		self::assertNotNull($lines);
 		self::assertCount(2, $lines);
 		self::assertArrayNotHasKey('returnedQuestion', $lines[0]);
 		self::assertSame('Tandarts om 14.00?', $lines[1]['returnedQuestion']);
-		self::assertNull(HourDayLines::withQuestion(days: $days, date: '2026-10-09', question: 'x'));
+		self::assertNull((new HourDayLines())->withQuestion(days: $days, date: '2026-10-09', question: 'x'));
 	}//end testAQuestionLandsOnTheDayItNames()
 
 	/**

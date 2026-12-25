@@ -69,7 +69,9 @@
 					label="label"
 					:loading="loadingLearners"
 					:inputLabel="t('learniq', 'For which child (or yourself)')"
-					:aria-label-combobox="t('learniq', 'For which child (or yourself)')" />
+					:aria-label-combobox="
+						t('learniq', 'For which child (or yourself)')
+					" />
 			</div>
 
 			<div v-if="selectedPlan" class="subject-choice-picker__field">
@@ -97,8 +99,7 @@
 					class="subject-choice-picker__slots"
 					data-testid="elective-slots">
 					<li v-for="elective in chosenElectives" :key="elective.id">
-						<strong>{{ elective.label }}</strong
-						>:
+						<strong>{{ elective.label }}</strong>:
 						{{
 							elective.slots.length > 0
 								? elective.slots.map(slotText).join(', ')

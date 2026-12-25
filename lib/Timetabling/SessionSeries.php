@@ -76,6 +76,7 @@ class SessionSeries implements SessionSeriesInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-a-coordinator-applies-one-change-to-several-weeks
 	 */
+	#[\Override]
 	public function series(string $sessionId, ?string $until=null): ?array {
 		$anchor = $this->loadSession(sessionId: $sessionId);
 		if ($anchor === null) {
@@ -222,6 +223,7 @@ class SessionSeries implements SessionSeriesInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-a-coordinator-applies-one-change-to-several-weeks
 	 */
+	#[\Override]
 	public function localTime(string $value, DateTimeZone $tz): ?DateTimeImmutable {
 		if ($value === '') {
 			return null;
@@ -244,6 +246,7 @@ class SessionSeries implements SessionSeriesInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-a-coordinator-applies-one-change-to-several-weeks
 	 */
+	#[\Override]
 	public function loadSession(string $sessionId): ?array {
 		try {
 			$row = $this->objectService->find(id: $sessionId, options: new ObjectFindOptions(register: self::REGISTER, schema: self::SESSION_SCHEMA));
@@ -273,6 +276,7 @@ class SessionSeries implements SessionSeriesInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-a-coordinator-applies-one-change-to-several-weeks
 	 */
+	#[\Override]
 	public function toArray(mixed $row): array {
 		return $this->objectRow->asArray(object: $row);
 	}//end toArray()

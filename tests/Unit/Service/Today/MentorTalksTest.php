@@ -228,6 +228,20 @@ class MentorTalksTest extends TestCase {
 	}//end testAClosedRoundAsksNobodyToChoose()
 
 	/**
+	 * A round still open for booking but nobody left to choose: no line about choosing, nothing to remind.
+	 *
+	 * @return void
+	 */
+	public function testNobodyLeftToChooseGivesNoNotice(): void {
+		$talks = new MentorTalks(l10n: $this->l10n());
+		$card  = $talks->card(groups: [], rounds: [self::round()], slots: self::slots(), profiles: [], now: self::now());
+
+		self::assertSame(expected: 0, actual: $card['open']);
+		self::assertSame(expected: [], actual: $card['pending']);
+		self::assertFalse(condition: $card['canRemind']);
+	}//end testNobodyLeftToChooseGivesNoNotice()
+
+	/**
 	 * The pupils without a chosen time, and the parents the card names.
 	 *
 	 * @return void

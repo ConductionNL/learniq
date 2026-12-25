@@ -86,8 +86,6 @@ reference.
 
 #### Scenario: A BPV learner evidences a confirmed WerkprocesAssessment
 
-<!-- @e2e exclude Cross-schema reference correctness (WerkprocesAssessment lookup + display) is covered by the same evidence-picker component tested in the Submission scenario above; a second full e2e pass over an identical UI flow with a different evidenceKind adds no new DOM behaviour to verify. -->
-
 - **GIVEN** a learner has a `confirmed` `WerkprocesAssessment` from their BPV placement
 - **WHEN** they add it to a `Portfolio` as evidence
 - **THEN** a `PortfolioEntry` is created with `evidenceKind: werkproces-assessment` and

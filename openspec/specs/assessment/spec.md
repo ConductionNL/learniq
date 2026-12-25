@@ -94,6 +94,7 @@ Any AI-assisted flag review MUST be registered via the `AiFeature` schema with a
 A graded `AssessmentResult` MUST emit (or update) a `GradeEntry` for its CurriculumPlan component (consumed by `grading`).
 
 #### Scenario: Graded result emits a GradeEntry
+<!-- @e2e exclude covered by GradeRollupAssessmentResultTest::testAGradedResultCreatesAConceptEntryAndLinksIt (phpunit) -->
 - **GIVEN** an `AssessmentResult` that reaches the `graded` lifecycle state
 - **WHEN** the result is graded
 - **THEN** a `GradeEntry` for its CurriculumPlan component is emitted or updated for consumption by the `grading` spec
@@ -172,6 +173,8 @@ tab from proceeding and SHALL log a `concurrent-session-detected` flag on the as
 when one exists.
 
 #### Scenario: Reloading the assessment resumes the in-progress attempt instead of duplicating it
+
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testAnOpenAttemptIsResumedNotDuplicated (phpunit) -->
 - **GIVEN** a learner has an `in-progress` `AssessmentResult` for an Assessment
 - **WHEN** the learner reloads or reopens `TakeAssessmentView` for the same Assessment
 - **THEN** the existing `in-progress` `AssessmentResult` is resumed and no second `AssessmentResult` is
@@ -254,6 +257,7 @@ stamps an empty audience, which narrows rather than widens. The learner and the 
 update a result; only admins delete.
 
 #### Scenario: A manager and a course teacher see a learner's result, a peer does not
+<!-- @e2e exclude covered by AssessmentResultAudienceTest::testStampsTheCourseTeachersAndTheLearnersManager and ConditionalReadEntriesTest::testAManagerAndACourseTeacherSeeAResultAPeerDoesNot (phpunit) -->
 - **GIVEN** a learner whose LearnerProfile names a manager, enrolled in a course whose cohort lists a teacher
 - **WHEN** the learner takes and submits a test
 - **THEN** the manager and the teacher each see the attempt in the assessment's results list
@@ -308,6 +312,8 @@ matching today's behaviour.
 
 #### Scenario: An assessment is unavailable until a minimum score on a prior assessment is met
 
+<!-- @e2e exclude covered by LessonReleaseEvaluatorTest::testUnmetAssessmentMinScoreConditionBlocks (phpunit) -->
+
 - **GIVEN** an `Assessment` B with `releaseConditions: [{kind: "assessment-min-score", assessmentId: <Assessment A's id>, minScore: 60}]`
 - **AND** a learner whose graded `AssessmentResult` for Assessment A sums to less than 60
 - **WHEN** `LessonReleaseEvaluator` evaluates availability for that learner
@@ -336,6 +342,8 @@ applies in addition to both the existing absolute `availableFrom`/`availableUnti
 
 #### Scenario: An assessment is locked until N days after the learner's own enrolment date, even within its absolute availability window
 
+<!-- @e2e exclude covered by LessonReleaseEvaluatorTest::testAssessmentAbsoluteWindowBlocksEvenWhenDripElapsed, LessonReleaseEvaluatorTest::testAssessmentDripBlocksEvenWhenAbsoluteWindowOpen (phpunit) -->
+
 - **GIVEN** an `Assessment` with `availableFrom` already in the past (its absolute window is open) and
   `availableAfterDays: 7`
 - **AND** a learner whose `Enrolment` for the course was created 3 days ago
@@ -352,6 +360,9 @@ source `ItemBank`), `drawCount` (integer ≥ 1), and MAY declare `subjectTags` a
 `variantGroupId` in a single drawn set.
 
 #### Scenario: A random-draw assessment draws the configured number of items from the filtered pool
+
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testRandomDrawDrawsConfiguredCountFromFilteredPool (phpunit) -->
+
 - **GIVEN** an `ItemBank` with 10 `published` items tagged `subjectTags: ["algebra"]` and an `Assessment`
   with `itemSelectionMode: random-draw`, `itemPoolConfig: {itemBankId, drawCount: 5, subjectTags:
   ["algebra"]}`
@@ -359,6 +370,9 @@ source `ItemBank`), `drawCount` (integer ≥ 1), and MAY declare `subjectTags` a
 - **THEN** exactly 5 items are drawn, each `published` and tagged `algebra`
 
 #### Scenario: A drawn set never includes two items from the same variant group
+
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testDrawnSetNeverIncludesTwoItemsFromTheSameVariantGroup (phpunit) -->
+
 - **GIVEN** an `ItemBank` where items A and B share `variantGroupId: "v1"`
 - **WHEN** a random draw resolves a set that would otherwise include both A and B
 - **THEN** at most one of A or B is included in the drawn set
@@ -379,6 +393,9 @@ booleans that apply regardless of `itemSelectionMode` (`fixed` or `random-draw`)
 <!-- @e2e tests/e2e/spec-coverage/assessment-item-pools-and-analysis.spec.ts -->
 
 #### Scenario: A pinned distractor never moves when answer options shuffle
+
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testFixedSimpleChoiceNeverMovesWhenAnswerOptionsShuffle (phpunit) -->
+
 - **GIVEN** a choice item whose `qtiBody` marks one `simpleChoice` as `fixed`
 - **WHEN** `shuffleAnswerOptions` is true and the item is drawn into an attempt
 - **THEN** the fixed choice's position in `drawnItemRefs[].optionOrder` is unchanged relative to `qtiBody`'s
@@ -392,6 +409,7 @@ can reconstruct exactly what the learner saw independent of later edits to the `
 `Item` objects.
 
 #### Scenario: The drawn snapshot survives a later edit to the source Assessment
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testALaterUpdateEventLeavesTheDrawnSnapshotAlone (phpunit) -->
 - **GIVEN** a learner's `AssessmentResult` with a populated `drawnItemRefs`
 - **WHEN** the parent `Assessment`'s `itemRefs` or `itemPoolConfig` is edited afterward
 - **THEN** the existing `AssessmentResult.drawnItemRefs` is unchanged
@@ -445,6 +463,9 @@ per matching row, not a group-by over elements of the nested `AssessmentResult.r
 correlation/variance formula.
 
 #### Scenario: An item's statistics remain null below the minimum sample
+
+<!-- @e2e exclude covered by ItemAnalysisServiceTest::testItemStatisticsInsufficientDataBelowMinimumSample (phpunit) -->
+
 - **GIVEN** an `Item` referenced by only 12 `graded` `AssessmentResult`s for a given `Assessment`
 - **WHEN** `ItemStatistics` for that `(itemId, assessmentId)` is computed
 - **THEN** `pValue`, `itemTotalCorrelation`, and `distractorAnalysis` are `null` and `insufficientData` is
@@ -469,6 +490,9 @@ The system SHALL compute `AssessmentReliability.cronbachAlpha` for an `Assessmen
 `ItemAnalysisRecomputeHandler`, never set directly by any client request.
 
 #### Scenario: Reliability is null until 30 graded attempts exist
+
+<!-- @e2e exclude covered by ItemAnalysisServiceTest::testReliabilityInsufficientDataBelowMinimumSample (phpunit) -->
+
 - **GIVEN** an `Assessment` with 22 `graded` `AssessmentResult`s
 - **WHEN** `AssessmentReliability` for that assessment is inspected
 - **THEN** `cronbachAlpha` is `null` and `insufficientData` is `true`
@@ -483,6 +507,8 @@ retirement. Its `x-openregister-notifications` recipients MUST be the `examboard
 same groups the `exam-board` capability's `FraudCase` notifications already use).
 
 #### Scenario: A low-discrimination item opens a flag for the exam board, without altering the item
+
+<!-- @e2e exclude covered by ItemAnalysisRecomputeHandlerTest::testNegativeCorrelationOpensNegativeDiscriminationFlag, ItemAnalysisRecomputeHandlerTest::testTooDifficultyOpensDedupedFlagWithoutMutatingItem, AssessmentItemPoolsRegisterTest::testItemRevisionFlagShapeAndNotifications (phpunit) -->
 - **GIVEN** an `ItemStatistics` computation with `sampleSize: 40` and `itemTotalCorrelation: -0.15`
 - **WHEN** `ItemAnalysisRecomputeHandler` evaluates the thresholds
 - **THEN** an `ItemRevisionFlag` (`open`, `reason: negative-discrimination`) is created, the `examboard`
@@ -543,6 +569,7 @@ carry nullable `methodName` (the teaching method, e.g. "Wereld in Getallen", "Sn
 model"; PO methodetoetsen scored per subject per block).
 
 #### Scenario: A method-test mark carries its method and block
+<!-- @e2e exclude covered by GradeEntryMethodTestMarkTest::testAMethodTestMarkCarriesItsMethodAndBlock (phpunit, reads the shipped schema) -->
 
 - **GIVEN** a `GradeEntry` with `sourceKind: "method-test"`
 - **WHEN** `methodName` and `methodBlock` are set
@@ -622,6 +649,7 @@ as a fallback. Every write MUST run as the pupil's own account through `ObjectSe
 - **THEN** the response is 401 `unauthorized` and nothing is read
 
 #### Scenario: Another audience or a missing learner is refused
+<!-- @e2e exclude covered by PortalAssessmentControllerTest::testAnotherAudienceOrNoLearnerIsForbidden (phpunit) -->
 
 - **GIVEN** a valid assertion for audience `parent`, or a body without `learnerRef`
 - **WHEN** it reaches an endpoint
@@ -648,13 +676,15 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: A test outside its window cannot be started
 
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testATestOutsideItsWindowIsNotAvailable (phpunit) -->
+
 - **GIVEN** a published test whose `availableFrom` is tomorrow
 - **WHEN** an enrolled pupil starts it through the portal
 - **THEN** the response is 403 `not_available` and no attempt is created
 
 #### Scenario: The access code is required
 
-<!-- @e2e exclude PHPUnit PortalAttemptServiceTest (missing, wrong and right code). -->
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testTheAccessCodeIsRequired (phpunit) -->
 
 - **GIVEN** a test with an access code
 - **WHEN** the pupil starts it without the code, or with a wrong one
@@ -663,7 +693,7 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: One attempt unless retakes are allowed
 
-<!-- @e2e exclude PHPUnit PortalAttemptServiceTest::testASecondAttemptIsRefusedWhenOnlyOneIsAllowed and testARetakeIsAllowedUpToMaxAttempts. -->
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testASecondAttemptIsRefusedWhenOnlyOneIsAllowed (phpunit) -->
 
 - **GIVEN** a test with `maxAttempts: 1` and a handed-in attempt by this pupil
 - **WHEN** the pupil starts it again
@@ -671,7 +701,7 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: Extra time moves the deadline
 
-<!-- @e2e exclude PHPUnit PortalAttemptClockTest and PortalAttemptServiceTest::testExtraTimeMovesTheDeadline. -->
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testExtraTimeMovesTheDeadline (phpunit) -->
 
 - **GIVEN** a 30 minute test and an active 25% extra-time accommodation for the pupil
 - **WHEN** the pupil starts at 09:00
@@ -679,7 +709,7 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: Answers are saved per question and never after hand-in
 
-<!-- @e2e exclude PHPUnit PortalAttemptServiceTest (save, unknown item, invalid response, after submit, after deadline). -->
+<!-- @e2e exclude the after-deadline refusal needs the clock 30 seconds past a test's deadline, which a browser run cannot wait for or move; PHPUnit PortalAttemptServiceTest pins it with a fixed clock (save, unknown item, invalid response, after submit, after deadline). -->
 
 - **GIVEN** an attempt in progress
 - **WHEN** the pupil saves an answer to one drawn item
@@ -688,7 +718,7 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: Handing in scores the closed items
 
-<!-- @e2e exclude PHPUnit PortalAttemptServiceTest::testSubmitFiresTheTransitionAsThePupil and AssessmentScoringHandlerTest::testTheStoredValueShapeIsScored. -->
+<!-- @e2e exclude covered by AssessmentScoringHandlerTest::testFindAllEntitiesAreReadAsRows (phpunit) -->
 
 - **GIVEN** an attempt in progress with a correct multiple-choice answer
 - **WHEN** the pupil hands it in
@@ -704,6 +734,8 @@ correct answer.
 
 #### Scenario: A graded attempt waits for the published grade
 
+<!-- @e2e exclude covered by PortalResultReaderTest::testNothingIsShownBeforeRelease, PortalResultReaderTest::testAPublishedGradeReleasesTheResult (phpunit) -->
+
 - **GIVEN** a graded attempt whose GradeEntry is still `concept`
 - **WHEN** the pupil asks for the result
 - **THEN** the response is `{released: false}`
@@ -716,6 +748,7 @@ correct answer.
 read) by comparing `X` with the item's correct response. A bare value MUST keep scoring as before.
 
 #### Scenario: A wrapped correct answer earns its points
+<!-- @e2e exclude covered by AssessmentScoringHandlerTest::testTheStoredValueShapeIsScored (phpunit) -->
 
 - **GIVEN** a choice item worth 2 points with correct response `B`
 - **WHEN** an attempt with `response: {value: "B"}` is handed in
@@ -746,6 +779,7 @@ stamp null and MUST NOT stop the create. Both properties MUST be `readOnly`.
      out of scope for grading-defects-from-example-sets. -->
 
 #### Scenario: The editor writes and labels QTI 2.1
+<!-- @e2e exclude covered by tests/unit-js/qtiItemXml.test.mjs 'a choice item is QTI 2.1 markup in the QTI 2.1 namespace' (node unit test, npm run test:js-unit; ItemAuthorView builds qtiBody with buildItemXml) -->
 
 - **GIVEN** an item author saves a choice item in the item editor
 - **WHEN** the Item is stored
@@ -753,6 +787,8 @@ stamp null and MUST NOT stop the create. Both properties MUST be `readOnly`.
 - **AND** its options are `simpleChoice` elements
 
 #### Scenario: A Moodle quiz question becomes a QTI 2.1 item
+
+<!-- @e2e exclude covered by MoodleQuizQuestionMapperTest::testAMappedQuestionIsLabelledQti21 (phpunit) -->
 
 - **GIVEN** a Moodle multiple-choice question in a course package
 - **WHEN** the question is mapped to an Item
@@ -763,6 +799,8 @@ stamp null and MUST NOT stop the create. Both properties MUST be `readOnly`.
 The system MUST support exporting an `ItemBank` and its `Item`s as a QTI 2.1 package: a ZIP containing an `imsmanifest.xml` that declares QTI 2.1 (`imsqti_v2p1` namespace, resource type `imsqti_item_xmlv2p1`) and one `assessmentItem` XML per `Item`. The exporter MUST wrap the stored `qtiBody` rather than re-deriving it from `interactionType`/`correctResponse`, so export fidelity is not limited by the import-side interaction-type parsing gap. The one rewrite allowed is the label: an item stored with the old hybrid label (QTI 2.1 elements under the QTI 3.0 namespace `http://www.imsglobal.org/xsd/imsqtiasi_v3p0`) MUST be exported with the QTI 2.1 namespace, and nothing else in its XML may change. The export MUST be usable independently of course-package export and MUST be the same code path `course-management`'s course export calls for embedded assessment items.
 
 #### Scenario: Exporting an ItemBank produces a QTI 2.1 package
+
+<!-- @e2e exclude covered by QtiExportServiceTest::testThePackageDeclaresQti21 (phpunit) -->
 
 - **GIVEN** an `ItemBank` containing `Item`s of mixed `interactionType`
 - **WHEN** an authorised user exports the `ItemBank`
@@ -793,7 +831,8 @@ The system MUST support exporting an `ItemBank` and its `Item`s as a QTI 2.1 pac
 When a learner starts an attempt with a time limit, the server MUST stamp `deadlineAt` on the AssessmentResult: its start plus the time limit plus the learner's granted extra time, the moment the late-answer rule measures against without the grace. The learner MUST NOT change it. The test screen MUST count down to `deadlineAt`, corrected for a wrong browser clock, also when the attempt is resumed, and MUST save the learner's answers on the attempt shortly after each change while it is in progress, telling the learner whether they are saved.
 
 #### Scenario: The timer counts down to the server's deadline
-@e2e exclude Timer and stamp are pinned by unit tests: tests/Unit/Service/AssessmentAttemptLimitsTest.php::testTheDeadlineCountsExtraTime, tests/Unit/Listener/AssessmentAttemptTimeLimitListenerTest.php::testTheLearnerCannotMoveTheDeadline and tests/unit-js/attemptClock.test.mjs.
+
+<!-- @e2e exclude covered by AssessmentAttemptLimitsTest::testTheDeadlineCountsExtraTime, AssessmentAttemptTimeLimitListenerTest::testTheLearnerCannotMoveTheDeadline (phpunit) -->
 - **GIVEN** a 30-minute test and a learner with 50 percent extra time
 - **WHEN** the learner starts at 09:10
 - **THEN** the attempt's `deadlineAt` is 09:55
@@ -813,6 +852,8 @@ An attempt a learner starts or saves through the app, not the portal, MUST be he
 
 #### Scenario: A second attempt on a one-attempt test is refused
 
+<!-- @e2e exclude covered by AssessmentAttemptLimitsTest::testStartCountsAttemptsAndStampsTheServerClock, AssessmentAccessPolicyAttemptsTest::testAttemptsBlock, AssessmentAttemptGateListenerTest::testASecondAttemptOnAOneAttemptTestIsRefused (phpunit) -->
+
 - **GIVEN** a test with `maxAttempts: 1` and a learner who has handed in one attempt
 - **WHEN** the learner starts another attempt from the test screen
 - **THEN** the server refuses it with reason `attempts-used`
@@ -829,12 +870,16 @@ An attempt a learner starts or saves through the app, not the portal, MUST be he
 
 #### Scenario: Answers after the deadline are not saved
 
+<!-- @e2e exclude covered by AssessmentAttemptTimeLimitListenerTest::testAnswersAfterTheDeadlineAreNotSaved, AssessmentAttemptTimeLimitListenerTest::testAnswersInsideTheGraceOrExtraTimeAreSaved (phpunit) -->
+
 - **GIVEN** a 30-minute test and an attempt started at 09:00
 - **WHEN** the learner saves changed answers at 09:30:31
 - **THEN** the save goes through with the answers that were stored
 - **AND** at 09:30:20, or at 09:44 with 50 percent extra time, the changed answers are saved
 
 #### Scenario: A late hand-in keeps the answers given in time
+
+<!-- @e2e exclude covered by AssessmentAttemptTimeLimitListenerTest::testALateHandInKeepsTheAnswersGivenInTime, AssessmentAttemptTimeLimitListenerTest::testScoringALateHandInKeepsTheScores (phpunit) -->
 
 - **GIVEN** the same attempt, still in progress at 09:40
 - **WHEN** the learner hands it in with changed answers
@@ -917,6 +962,7 @@ An `ItemBank` MUST hold `Item`s that any number of `Assessment`s reference, thro
 `POST /api/assessment/qti-import` MUST accept a QTI 2.1 package and a target item bank, and MUST create one `Item` in that bank per `assessmentItem` in the package, with its title, body, correct response and maximum score.
 
 #### Scenario: A package with three items
+<!-- @e2e exclude covered by QtiThreeItemPackageTest::testAPackageWithThreeItemsCreatesThreeItemsWithTheirTitles (phpunit, imports a zipped QTI 2.1 package) -->
 
 - **GIVEN** a QTI 2.1 package with three choice items
 - **WHEN** a teacher imports it into the item bank "Breuken"
@@ -955,6 +1001,8 @@ For an assessment with `itemSelectionMode: random-draw`, the server MUST draw th
 
 #### Scenario: Two learners start the same random-draw test
 
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testTwoLearnersEachGetTheirOwnDraw (phpunit) -->
+
 - **GIVEN** an assessment that draws 5 items from a pool of 20 published items
 - **WHEN** two learners each start an attempt
 - **THEN** each attempt stores its own 5 drawn items in `drawnItemRefs`
@@ -976,6 +1024,8 @@ When `shuffleAnswerOptions` is true, the server MUST shuffle the movable answer 
 Once an assessment with at least two items has 30 or more `graded` results, the system MUST compute `AssessmentReliability.cronbachAlpha` as a number and set `insufficientData` to false.
 
 #### Scenario: The 30th graded attempt
+
+<!-- @e2e exclude covered by ItemAnalysisServiceTest::testReliabilityCronbachAlphaHandComputedFixture (phpunit): 30 graded results give sampleSize 30, a numeric cronbachAlpha and insufficientData false -->
 
 - **GIVEN** an assessment with 10 items and 29 graded results
 - **WHEN** a 30th result is graded

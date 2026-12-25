@@ -71,6 +71,7 @@ class BpvCompanyNamedGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$missing = self::missing(placement: $object);
 		if ($missing === []) {

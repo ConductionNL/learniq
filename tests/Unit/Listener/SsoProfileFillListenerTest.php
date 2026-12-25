@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Kernel\Contracts\SsoAttributeMappingApplierInterface;
 use OCA\Learniq\Listener\SsoProfileFillListener;
 use OCA\Learniq\Service\SsoAttributeMappingApplier;
 use OCA\OpenRegister\Service\ObjectService;
@@ -30,6 +31,7 @@ use OCP\IUser;
 use OCP\User\Events\UserLoggedInEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -66,6 +68,13 @@ final class SsoProfileFillListenerTest extends TestCase {
 	 * @var LoggerInterface&MockObject
 	 */
 	private LoggerInterface&MockObject $logger;
+
+	/**
+	 * The services the listener asked its container for, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $resolved = [];
 
 	/**
 	 * A pupil without a role, with a phone number, and the role mapping.
@@ -131,9 +140,34 @@ final class SsoProfileFillListenerTest extends TestCase {
 		$session = $this->createMock(ISession::class);
 		$session->method('get')->willReturnCallback(fn (string $key) => $key === SsoProfileFillListener::SAML_SESSION_KEY ? $this->samlData : null);
 
-		return new SsoProfileFillListener(new SsoAttributeMappingApplier($objects), $objects, $session, $this->logger);
+		return new SsoProfileFillListener(container: $this->containerOver(objects: $objects), session: $session, logger: $this->logger);
 
 	}//end listener()
+
+	/**
+	 * A container that hands out the applier and the object service over the
+	 * object-service stub, and records every id it is asked for.
+	 *
+	 * @param ObjectService $objects The object-service stub.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function containerOver(ObjectService $objects): ContainerInterface {
+		$services  = [
+			SsoAttributeMappingApplierInterface::class => new SsoAttributeMappingApplier(objectService: $objects),
+			ObjectService::class => $objects,
+		];
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($services) {
+				$this->resolved[] = $id;
+				return $services[$id];
+			}
+		);
+
+		return $container;
+
+	}//end containerOver()
 
 	/**
 	 * A sign-in event for a user.
@@ -195,6 +229,26 @@ final class SsoProfileFillListenerTest extends TestCase {
 
 	}//end testNothingIsWrittenWithoutSamlAttributesAProfileOrAMatchingMapping()
 
+	/**
+	 * A sign-in without SAML attributes (every app-password API call) builds no
+	 * OpenRegister service: the container is never asked.
+	 *
+	 * @return void
+	 */
+	public function testASignInWithoutSamlAttributesResolvesNoService(): void {
+		$this->samlData = null;
+		$this->listener()->handle(event: $this->signIn(uid: 'pupil1'));
+
+		$this->samlData = [];
+		$this->listener()->handle(event: $this->signIn(uid: 'pupil1'));
+
+		$this->listener()->handle(event: $this->createMock(Event::class));
+
+		$this->assertSame([], $this->resolved);
+		$this->assertSame([], $this->saved);
+
+	}//end testASignInWithoutSamlAttributesResolvesNoService()
+
 	public function testAFailingWriteIsLoggedAndDoesNotBreakTheSignIn(): void {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('findAll')->willThrowException(new \RuntimeException('db down'));
@@ -202,7 +256,7 @@ final class SsoProfileFillListenerTest extends TestCase {
 		$session->method('get')->willReturn(['eduPersonAffiliation' => ['student']]);
 		$this->logger->expects($this->once())->method('warning')->with($this->stringContains('Could not fill the profile'), $this->callback(static fn (array $c): bool => $c['user'] === 'pupil1' && $c['msg'] === 'db down'));
 
-		(new SsoProfileFillListener(new SsoAttributeMappingApplier($objects), $objects, $session, $this->logger))->handle($this->signIn('pupil1'));
+		(new SsoProfileFillListener(container: $this->containerOver(objects: $objects), session: $session, logger: $this->logger))->handle($this->signIn('pupil1'));
 
 	}//end testAFailingWriteIsLoggedAndDoesNotBreakTheSignIn()
 
@@ -241,7 +295,7 @@ final class SsoProfileFillListenerTest extends TestCase {
 		$session = $this->createMock(ISession::class);
 		$session->method('get')->willReturn($this->samlData);
 
-		(new SsoProfileFillListener(new SsoAttributeMappingApplier($objects), $objects, $session, $this->logger))->handle($this->signIn('pupil1'));
+		(new SsoProfileFillListener(container: $this->containerOver(objects: $objects), session: $session, logger: $this->logger))->handle($this->signIn('pupil1'));
 
 		$this->assertSame('p-uuid', $this->saved[0]['uuid']);
 		$this->assertSame(['learner', 'student'], $this->saved[0]['object']['roles']);

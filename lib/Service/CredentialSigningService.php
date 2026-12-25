@@ -81,7 +81,7 @@ class CredentialSigningService implements CredentialSigningServiceInterface {
 		$object = &$transitionContext['object'];
 
 		$tenantId = $object['tenant_id'] ?? '';
-		if (($object['learnerId'] ?? '') === '' || $tenantId === '' || self::isMigrated(credential: $object) === true) {
+		if (($object['learnerId'] ?? '') === '' || $tenantId === '' || (new CredentialOrigin())->isMigrated(credential: $object) === true) {
 			return false;
 		}
 
@@ -101,21 +101,6 @@ class CredentialSigningService implements CredentialSigningServiceInterface {
 
 		return true;
 	}//end check()
-
-	/**
-	 * Whether a credential was taken over from the previous system. Learniq
-	 * did not issue it, so it never gets a learniq signature
-	 * (credentials-migrate-with-validity design D2).
-	 *
-	 * @param array<string,mixed> $credential The Credential data.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/certification/spec.md#requirement-a-migrated-certificate-keeps-its-dates-and-is-not-signed-as-learniqs-own
-	 */
-	public static function isMigrated(array $credential): bool {
-		return (($credential['source'] ?? null) === 'migrated');
-	}//end isMigrated()
 
 	/**
 	 * The fields signing stamps on a credential: its signed Open Badges
@@ -231,6 +216,7 @@ class CredentialSigningService implements CredentialSigningServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
 	 */
+	#[\Override]
 	public function sign(array $credential): ?array {
 		if ((string)($credential['id'] ?? '') === '') {
 			$credential['id'] = $this->newCredentialId();
@@ -277,50 +263,56 @@ class CredentialSigningService implements CredentialSigningServiceInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-3
 	 */
 	public function buildOb3Payload(array $credential, array $issuer): array {
-		['credentialId' => $credentialId, 'learnerId' => $learnerId, 'courseId' => $courseId] = $credential;
-		['issuedAt' => $issuedAt, 'expiresAt' => $expiresAt] = $credential;
-		['issuerDid' => $issuerDid, 'issuedBy' => $issuedBy, 'verificationUrl' => $verificationUrl] = $issuer;
-		$payload = [
+		$payload = $this->ob3Header(issuer: $issuer, issuedAt: $credential['issuedAt']);
+		$payload['credentialSubject'] = $this->ob3Subject(credential: $credential);
+		if ($credential['expiresAt'] !== null) {
+			$payload['expirationDate'] = $credential['expiresAt'];
+		}
+
+		return $payload;
+	}//end buildOb3Payload()
+
+	/**
+	 * The OB3 context, type, id, issuer profile and issuance date.
+	 *
+	 * @param array{issuerDid: string, issuedBy: string, verificationUrl: string} $issuer   The issuer.
+	 * @param string                                                               $issuedAt Issuance timestamp.
+	 *
+	 * @return array<string,mixed> The payload head.
+	 */
+	private function ob3Header(array $issuer, string $issuedAt): array {
+		return [
 			'@context' => [
 				'https://www.w3.org/2018/credentials/v1',
 				'https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json',
 			],
 			'type' => ['VerifiableCredential', 'OpenBadgeCredential'],
-			'id' => $verificationUrl,
-			'issuer' => [
-				'id' => $issuerDid,
-				'type' => 'Profile',
-				'name' => $issuedBy,
-			],
+			'id' => $issuer['verificationUrl'],
+			'issuer' => ['id' => $issuer['issuerDid'], 'type' => 'Profile', 'name' => $issuer['issuedBy']],
 			'issuanceDate' => $issuedAt,
 		];
+	}//end ob3Header()
 
-		$achievementId = 'urn:learniq:manual:' . $credentialId;
-		if ($courseId !== null) {
-			$achievementId = 'urn:learniq:course:' . $courseId;
+	/**
+	 * The OB3 credentialSubject; its id never embeds a BSN, email or NC UID (#190):
+	 * buildSubjectId UUID-validates learnerId and falls back to a hash pseudonym.
+	 *
+	 * @param array{credentialId: string, learnerId: string, courseId: ?string} $credential The credential.
+	 *
+	 * @return array<string,mixed> The credentialSubject block.
+	 */
+	private function ob3Subject(array $credential): array {
+		$achievementId = 'urn:learniq:manual:' . $credential['credentialId'];
+		if ($credential['courseId'] !== null) {
+			$achievementId = 'urn:learniq:course:' . $credential['courseId'];
 		}
 
-		// #190: credentialSubject.id must never embed a BSN, email, or NC UID.
-		// We UUID-validate learnerId and fall back to a hash-based pseudonym if
-		// it looks like an e-mail address or otherwise non-UUID identifier, ensuring
-		// PII is never embedded in a publicly shareable verifiable credential.
-		$subjectId = $this->buildSubjectId(learnerId: $learnerId);
-
-		$payload['credentialSubject'] = [
+		return [
 			'type' => 'AchievementSubject',
-			'id' => $subjectId,
-			'achievement' => [
-				'type' => 'Achievement',
-				'id' => $achievementId,
-			],
+			'id' => $this->buildSubjectId(learnerId: $credential['learnerId']),
+			'achievement' => ['type' => 'Achievement', 'id' => $achievementId],
 		];
-
-		if ($expiresAt !== null) {
-			$payload['expirationDate'] = $expiresAt;
-		}
-
-		return $payload;
-	}//end buildOb3Payload()
+	}//end ob3Subject()
 
 	/**
 	 * Sign a canonicalised payload with the tenant's RSA private key (RS256).

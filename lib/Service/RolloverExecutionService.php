@@ -111,6 +111,7 @@ class RolloverExecutionService implements RolloverExecutionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-school-year-rollover/tasks.md
 	 */
+	#[\Override]
 	public function execute(array $plan): array {
 		$mappings = (array)($plan['mappings'] ?? []);
 		$context = [
@@ -229,35 +230,14 @@ class RolloverExecutionService implements RolloverExecutionServiceInterface {
 			return;
 		}
 
-		$overrides = $context['overrides'];
-		$toAcademicYear = $context['toAcademicYear'];
-		$tenantId = $context['tenantId'];
-
 		// Members that move forward: promote + retain (retain joins the new-year
 		// cohort of the same leerjaar conceptually; in execution it still lands in
 		// the to-year cohort created for this mapping). Graduate/outflow do not move.
-		[$movingMembers, $outflowMembers] = self::partitionMembers(members: $members, overrides: $overrides);
+		[$movingMembers, $outflowMembers] = self::partitionMembers(members: $members, overrides: $context['overrides']);
 
-		$toCohort = $this->createOrFindToCohort(
-			target: [
-				'name' => $toCohortName,
-				'academicYear' => $toAcademicYear,
-				'tenant_id' => $tenantId,
-				'programmeId' => ($mapping['toProgrammeId'] ?? null),
-				'courseId' => ($mapping['toCourseId'] ?? null),
-				'programmeYear' => ($mapping['toProgrammeYear'] ?? null),
-			],
-			learnerIds: $movingMembers
-		);
-
-		// Sync the backing NC group to the moving members.
-		$this->syncGroup(
-			groupId: $this->rolloverService->groupName(academicYear: $toAcademicYear, cohortName: $toCohortName),
-			members: $movingMembers
-		);
+		$toCohortId = $this->createPromotionCohort(mapping: $mapping, context: $context + ['moving' => $movingMembers]);
 
 		// Carry over incomplete mandatory enrolments to the new cohort context.
-		$toCohortId = (string)($toCohort['id'] ?? ($toCohort['uuid'] ?? ''));
 		foreach ($movingMembers as $learnerId) {
 			$this->carryEnrolments(
 				learnerId: $learnerId,
@@ -269,9 +249,41 @@ class RolloverExecutionService implements RolloverExecutionServiceInterface {
 		// Queue OSO outflow jobs (degraded to a pending-action list upstream when
 		// the OSO connection is unconfigured — handled by the data-exchange spec).
 		foreach ($outflowMembers as $learnerId) {
-			$this->queueOutflow(learnerId: $learnerId, tenantId: $tenantId);
+			$this->queueOutflow(learnerId: $learnerId, tenantId: $context['tenantId']);
 		}
 	}//end executePromotion()
+
+	/**
+	 * Create (or find) the to-year cohort of a promote mapping and sync its NC group.
+	 *
+	 * @param array<string,mixed> $mapping The mapping.
+	 * @param array<string,mixed> $context The plan context plus the `moving` learner IDs.
+	 *
+	 * @return string The to-cohort id.
+	 */
+	private function createPromotionCohort(array $mapping, array $context): string {
+		$name = (string)$mapping['toCohortName'];
+		$year = $context['toAcademicYear'];
+		$toCohort = $this->createOrFindToCohort(
+			target: [
+				'name' => $name,
+				'academicYear' => $year,
+				'tenant_id' => $context['tenantId'],
+				'programmeId' => ($mapping['toProgrammeId'] ?? null),
+				'courseId' => ($mapping['toCourseId'] ?? null),
+				'programmeYear' => ($mapping['toProgrammeYear'] ?? null),
+			],
+			learnerIds: $context['moving']
+		);
+
+		// Sync the backing NC group to the moving members.
+		$this->syncGroup(
+			groupId: $this->rolloverService->groupName(academicYear: $year, cohortName: $name),
+			members: $context['moving']
+		);
+
+		return (string)($toCohort['id'] ?? ($toCohort['uuid'] ?? ''));
+	}//end createPromotionCohort()
 
 	/**
 	 * Split the from-cohort members into those that move to the to-year cohort

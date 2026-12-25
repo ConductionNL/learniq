@@ -141,11 +141,7 @@ final class PlacementPhase {
 			(float) ($placement['hoursWaitingTotal'] ?? 0),
 		];
 		foreach ($visits as $visit) {
-			$facts[] = [
-				(string) ($visit['visitKind'] ?? ''),
-				(string) ($visit['lifecycle'] ?? ''),
-				(string) ($visit['plannedAt'] ?? ''),
-			];
+			$facts[] = [(string) ($visit['visitKind'] ?? ''), (string) ($visit['lifecycle'] ?? ''), (string) ($visit['plannedAt'] ?? '')];
 		}
 
 		return hash('sha256', (string) json_encode($facts));
@@ -233,9 +229,9 @@ final class PlacementPhase {
 				continue;
 			}
 
-			$at = self::date(value: ($visit['plannedAt'] ?? null));
-			if ($at !== null && $at <= $horizon && ($earliest === null || $at < $earliest)) {
-				$earliest = $at;
+			$plannedAt = self::date(value: ($visit['plannedAt'] ?? null));
+			if ($plannedAt !== null && $plannedAt <= $horizon && ($earliest === null || $plannedAt < $earliest)) {
+				$earliest = $plannedAt;
 			}
 		}
 
@@ -301,7 +297,7 @@ final class PlacementPhase {
 			return null;
 		}
 
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', substr($value, 0, 10));
+		$day = date_create_immutable_from_format('!Y-m-d', substr($value, 0, 10));
 		if ($day === false) {
 			return null;
 		}

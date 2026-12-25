@@ -131,6 +131,7 @@ class RenameDutchColumns implements IRepairStep {
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move scholiq data from the Dutch columns to the English ones';
 	}//end getName()
@@ -146,6 +147,7 @@ class RenameDutchColumns implements IRepairStep {
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$tables = $this->shardTables();
 		if ($tables === []) {

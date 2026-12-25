@@ -1,4 +1,4 @@
-/**
+/*!
  * Shared sort comparator for order-bearing rows where `order` may be null
  * (course-authoring-ux). Explicit values ascend first; null/undefined
  * values sort last (append-to-end) — never as an error, never as position

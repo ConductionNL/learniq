@@ -111,6 +111,8 @@ class RolloverControllerCrossTenantTest extends TestCase {
 	 * Two tenants share an academic year: only the caller's cohorts are proposed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/school-year-rollover/spec.md#scenario-mapping-proposals-do-not-leak-another-tenants-cohorts
 	 */
 	public function testProposeMappingOnlySeesTheCallersOwnCohorts(): void {
 		$cohorts = [

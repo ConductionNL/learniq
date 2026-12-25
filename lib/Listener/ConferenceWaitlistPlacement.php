@@ -83,6 +83,7 @@ class ConferenceWaitlistPlacement implements IEventListener {
 	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-schedule-generation-is-a-declared-greedy-solver-triggered-by-a-round-transition-not-a-php-crud-controller
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false) {
 			return;
@@ -153,17 +154,8 @@ class ConferenceWaitlistPlacement implements IEventListener {
 	 * @return array<int, string>
 	 */
 	private function placedTeachers(string $signupId): array {
-		$slots = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => self::SLOT_SCHEMA,
-					'signupId' => $signupId,
-				],
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => self::SLOT_SCHEMA, 'signupId' => $signupId];
+		$slots = $this->objectService->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false);
 
 		$teachers = [];
 		foreach ($slots as $slot) {

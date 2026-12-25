@@ -51,4 +51,19 @@ class SchoolYearSoFarTest extends TestCase {
 		self::assertSame(expected: 45, actual: $year->schoolDaysUpTo(today: '2026-10-26'));
 		self::assertNull(actual: $year->schoolDaysUpTo(today: 'monday'));
 	}//end testTheSchoolDaysFromTheYearsFirstDay()
+
+	/**
+	 * The first day of the school year that holds today, the year before in spring; no date, no day.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	public function testTheFirstDayOfTheYearThatHoldsToday(): void {
+		$year = new SchoolYearSoFar(calendar: $this->createMock(originalClassName: LeaveCalendar::class), schoolYear: new SchoolCalendarYear());
+
+		self::assertSame(expected: '2026-08-01', actual: $year->firstDayOf(today: '2026-10-26'));
+		self::assertSame(expected: '2025-08-01', actual: $year->firstDayOf(today: '2026-03-02'));
+		self::assertNull(actual: $year->firstDayOf(today: '26-10-2026'));
+	}//end testTheFirstDayOfTheYearThatHoldsToday()
 }//end class

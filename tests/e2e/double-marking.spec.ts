@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * @e2e assignments::the-first-marker-hands-in-a-mark
  * @e2e openspec/specs/assignments/spec.md#requirement-one-person-sets-the-final-grade-once-every-mark-is-in
  */
+
 import type { Browser } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 
@@ -61,6 +62,7 @@ test.describe('double marking', () => {
 		await fx.teardown()
 	})
 
+	// @e2e assignments::the-average-rule-proposes-a-grade-and-waits-for-a-person
 	test('two markers mark a hand-in and the teacher in charge sets the agreed grade', async ({
 		loggedInPage: teacher,
 		browser,
@@ -115,6 +117,11 @@ test.describe('double marking', () => {
 		const table = teacher.locator('.mark-submission-view__marks-table')
 		await expect(table.locator('tbody tr')).toHaveCount(2, { timeout: 60_000 })
 		await expect(teacher.locator('#final-grade')).toHaveValue('7')
+		// The average is only proposed: nothing is saved or returned yet.
+		const proposed = await fx.read('submission', submissionId)
+		expect(proposed.lifecycle).toBe('submitted')
+		expect(proposed.finalGradeSetBy ?? null).toBeNull()
+		expect(proposed.proposedGrade ?? null).toBeNull()
 		await teacher
 			.getByRole('button', { name: 'Save & return to learner' })
 			.click()
@@ -127,5 +134,73 @@ test.describe('double marking', () => {
 		expect(saved.finalGradeRuleApplied).toBe('average')
 		// saveAndReturn() writes the final grade as the submission's proposedGrade.
 		expect(Number(saved.proposedGrade)).toBe(7)
+	})
+	// @e2e assignments::a-coordinator-allocates-two-markers-to-every-hand-in
+	test('two markers go to every hand-in at once, and again adds nobody twice', async ({
+		loggedInPage: teacher,
+	}) => {
+		const first = await fx.user('alloc1', ['instructors'])
+		const second = await fx.user('alloc2', ['instructors'])
+		const assignmentId = await fx.object('assignment', {
+			title: `Afstudeerverslag bedrijfskunde ${fx.run}`,
+			maxPoints: 10,
+			markersPerSubmission: 2,
+			finalGradeRule: 'manual',
+		})
+		const submissions: string[] = []
+		for (const who of ['a', 'b', 'c']) {
+			submissions.push(
+				await fx.object('submission', {
+					assignmentId,
+					learnerIds: [`r5-alloc-${who}-${fx.run}`],
+					lifecycle: 'submitted',
+				}),
+			)
+		}
+
+		const allocate = async (): Promise<void> => {
+			await teacher.goto(`${APP}/assignments/${assignmentId}/markers`, {
+				waitUntil: 'domcontentloaded',
+			})
+			const markersBox = teacher.getByRole('combobox', { name: 'Markers' })
+			for (const marker of [first, second]) {
+				await markersBox.click({ timeout: 60_000 })
+				await markersBox.pressSequentially(marker.id)
+				await teacher
+					.locator('.vs__dropdown-option', { hasText: marker.id })
+					.first()
+					.click({ timeout: 30_000 })
+			}
+			// The hand-in stays empty: every hand-in gets both markers.
+			await teacher
+				.getByRole('button', { name: 'Allocate', exact: true })
+				.click()
+		}
+
+		await allocate()
+		await expect(teacher.getByText('6 marks allocated.')).toBeVisible({
+			timeout: 30_000,
+		})
+		for (const id of submissions) {
+			const saved = await fx.read('submission', id)
+			expect([...(saved.markerIds ?? [])].sort()).toEqual(
+				[first.id, second.id].sort(),
+			)
+			const marks = await fx.find('submission-mark', { submissionId: id })
+			for (const m of marks) fx.adopt('submission-mark', String(m.id))
+			expect(marks.map((m) => m.markerId).sort()).toEqual(
+				[first.id, second.id].sort(),
+			)
+		}
+
+		// Running it again adds no second row for either marker.
+		await allocate()
+		await expect(teacher.getByText('0 marks allocated.')).toBeVisible({
+			timeout: 30_000,
+		})
+		for (const id of submissions) {
+			const marks = await fx.find('submission-mark', { submissionId: id })
+			expect(marks).toHaveLength(2)
+		}
 	})
 })

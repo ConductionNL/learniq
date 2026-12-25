@@ -229,6 +229,9 @@ class SyncedCohortGuardTest extends TestCase {
 		);
 
 		(new IntegrityListenerRegistrar())->register(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(needle: ObjectUpdatingEvent::class.' => '.SyncedCohortGuard::class, haystack: $pairs);
 	}//end testTheGuardIsRegistered()

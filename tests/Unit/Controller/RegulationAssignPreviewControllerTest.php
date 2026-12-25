@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Learniq\Service\RegulationAssignmentService
  * @uses \OCA\Learniq\Service\ExternalTrainingLearnerMatch
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]
 class RegulationAssignPreviewControllerTest extends TestCase {
 
 	/**

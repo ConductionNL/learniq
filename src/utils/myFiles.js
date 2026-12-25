@@ -20,8 +20,16 @@
  * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
  */
 export function davFileUrl(remoteBase, uid, path) {
-	const segments = String(path || '').split('/').filter((part) => part !== '' && part !== '.' && part !== '..')
-	return String(remoteBase).replace(/\/+$/, '') + '/files/' + encodeURIComponent(uid) + '/' + segments.map(encodeURIComponent).join('/')
+	const segments = String(path || '')
+		.split('/')
+		.filter((part) => part !== '' && part !== '.' && part !== '..')
+	return (
+		String(remoteBase).replace(/\/+$/, '')
+		+ '/files/'
+		+ encodeURIComponent(uid)
+		+ '/'
+		+ segments.map(encodeURIComponent).join('/')
+	)
 }
 
 /**
@@ -32,7 +40,9 @@ export function davFileUrl(remoteBase, uid, path) {
  * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
  */
 export function fileNameOf(path) {
-	const parts = String(path || '').split('/').filter((part) => part !== '')
+	const parts = String(path || '')
+		.split('/')
+		.filter((part) => part !== '')
 	return parts.length > 0 ? parts[parts.length - 1] : 'file'
 }
 
@@ -45,11 +55,20 @@ export function fileNameOf(path) {
  * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
  */
 export async function filesFromMyFiles(paths, { http, remoteBase, uid }) {
-	const list = (Array.isArray(paths) ? paths : [paths]).filter((path) => typeof path === 'string' && path !== '')
-	return Promise.all(list.map(async (path) => {
-		const response = await http.get(davFileUrl(remoteBase, uid, path), { responseType: 'blob' })
-		const blob = response.data
-		const type = (blob && blob.type) || (response.headers && response.headers['content-type']) || ''
-		return new File([blob], fileNameOf(path), { type })
-	}))
+	const list = (Array.isArray(paths) ? paths : [paths]).filter(
+		(path) => typeof path === 'string' && path !== '',
+	)
+	return Promise.all(
+		list.map(async (path) => {
+			const response = await http.get(davFileUrl(remoteBase, uid, path), {
+				responseType: 'blob',
+			})
+			const blob = response.data
+			const type =
+				(blob && blob.type)
+				|| (response.headers && response.headers['content-type'])
+				|| ''
+			return new File([blob], fileNameOf(path), { type })
+		}),
+	)
 }

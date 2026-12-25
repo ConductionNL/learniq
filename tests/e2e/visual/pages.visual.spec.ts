@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -52,6 +52,7 @@
  * assertions below are environment-stable and check the same property a
  * baseline is meant to check: that this route really renders THIS component.
  */
+
 import type { Page } from '@playwright/test'
 
 import { effectiveManifest } from '../effective-manifest.ts'
@@ -463,22 +464,42 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	// detail page. A body section, not a page component, so the manifest
 	// assertion reads the detail page's bodyWidgets. It needs a seeded sitting
 	// (the vo example set); without one there is nothing to open.
-	authed('Exam sitting: extra time and invigilators', async ({ loggedInPage: page }) => {
-		const detail = (
-			effectiveManifest as {
-				pages?: Array<{ route?: string; type?: string; config?: { bodyWidgets?: Array<{ component?: string }> } }>
-			}
-		).pages?.find((p) => p.route === '/exam-sittings/:id')
-		expect(detail?.type).toBe('detail')
-		expect(detail?.config?.bodyWidgets?.map((w) => w.component)).toContain('ExamSittingOverview')
-		const errors = collectFatalErrors(page)
-		const sittingId = await firstObjectId(page, 'exam-sitting')
-		authed.skip(sittingId === null, 'no exam sitting seeded (load the vo example set)')
-		await openPage(page, `/exam-sittings/${sittingId}`, '.exam-sitting-overview')
-		await expect(page.locator('.exam-sitting-overview__heading').first()).toHaveText(/Extra time/)
-		await expect(page.getByTestId('exam-sitting-places')).toHaveText(/\d+ of \d+ confirmed, \d+ asked, \d+ open/)
-		assertNoFatalErrors(errors)
-	})
+	authed(
+		'Exam sitting: extra time and invigilators',
+		async ({ loggedInPage: page }) => {
+			const detail = (
+				effectiveManifest as {
+					pages?: Array<{
+						route?: string
+						type?: string
+						config?: { bodyWidgets?: Array<{ component?: string }> }
+					}>
+				}
+			).pages?.find((p) => p.route === '/exam-sittings/:id')
+			expect(detail?.type).toBe('detail')
+			expect(detail?.config?.bodyWidgets?.map((w) => w.component)).toContain(
+				'ExamSittingOverview',
+			)
+			const errors = collectFatalErrors(page)
+			const sittingId = await firstObjectId(page, 'exam-sitting')
+			authed.skip(
+				sittingId === null,
+				'no exam sitting seeded (load the vo example set)',
+			)
+			await openPage(
+				page,
+				`/exam-sittings/${sittingId}`,
+				'.exam-sitting-overview',
+			)
+			await expect(
+				page.locator('.exam-sitting-overview__heading').first(),
+			).toHaveText(/Extra time/)
+			await expect(page.getByTestId('exam-sitting-places')).toHaveText(
+				/\d+ of \d+ confirmed, \d+ asked, \d+ open/,
+			)
+			assertNoFatalErrors(errors)
+		},
+	)
 })
 
 /**

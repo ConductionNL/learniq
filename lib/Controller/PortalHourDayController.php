@@ -42,10 +42,7 @@ use OCA\Learniq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Learniq\Kernel\Contracts\PortalHourDayWriteInterface;
 use OCA\Learniq\Kernel\Contracts\PortalLearnerResolverInterface;
 use OCA\Learniq\Kernel\Contracts\PortalMessagesInterface;
-use OCA\Learniq\Portal\PortalForwardFailure;
-use OCA\Learniq\Portal\PortalForwardGate;
-use OCA\Learniq\Portal\PortalLearnerForward;
-use OCA\Learniq\Portal\PortalLearnerStep;
+use OCA\Learniq\Portal\ForwardsToPortalLearner;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCP\AppFramework\Controller;
@@ -63,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
  */
 class PortalHourDayController extends Controller {
+	use ForwardsToPortalLearner;
 
 	/**
 	 * The brute-force bucket for rejected assertions, shared with the other portal receivers.
@@ -125,11 +123,9 @@ class PortalHourDayController extends Controller {
 	#[AnonRateLimit(limit: 600, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function write(): JSONResponse {
-		$failure = new PortalForwardFailure(logger: $this->logger, message: '[PortalHourDayController] A day of hours could not be written: {msg}');
-		$forward = new PortalLearnerForward(gate: new PortalForwardGate(verifier: $this->verifier, request: $this->request), learners: $this->learners);
 		$step = fn (PortalLearner $learner): PortalOutcome => $this->writeDay(learnerRef: $learner->profileRef);
 
-		return $forward->respond(step: new PortalLearnerStep(run: $step, messages: $this->messages->message(...)), failure: $failure);
+		return $this->forwardStep(step: $step, failureMessage: '[PortalHourDayController] A day of hours could not be written: {msg}');
 	}//end write()
 
 	/**

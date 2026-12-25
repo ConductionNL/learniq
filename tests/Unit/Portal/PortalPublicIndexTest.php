@@ -325,6 +325,7 @@ class PortalPublicIndexTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-programme-page
 	 */
 	public function testAProgrammeHasAPageOfItsOwn(): void {
 		$mech   = $this->items(portal: 'esdoornveen', type: 'programme')['Mechatronica'];
@@ -422,6 +423,37 @@ class PortalPublicIndexTest extends TestCase {
 			message: 'another set has no test week of vaartveld'
 		);
 	}//end testAPublicTestWeekIsInTheIndexWithoutNames()
+
+	/**
+	 * A sitting without a room in a week without a bring list carries neither:
+	 * the website shows no empty "Room" or "Bring" line.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 */
+	public function testATestWithoutRoomOrBringListLeavesThemOut(): void {
+		$tests = $this->items(
+			portal: 'vaartveld',
+			type: 'test',
+			edit: static function (array $objects): array {
+				foreach ($objects['exam-sitting'] as $i => $sitting) {
+					$objects['exam-sitting'][$i]['roomIds'] = [];
+				}
+
+				foreach ($objects['exam-period'] as $i => $period) {
+					$objects['exam-period'][$i]['bringList'] = '';
+				}
+
+				return $objects;
+			}
+		);
+
+		$wa = $tests['Wiskunde A'];
+		self::assertArrayNotHasKey(key: 'room', array: $wa);
+		self::assertArrayNotHasKey(key: 'bring', array: $wa);
+		self::assertSame(expected: 1, actual: $wa['weight'], message: 'the weight still shows');
+	}//end testATestWithoutRoomOrBringListLeavesThemOut()
 
 	/**
 	 * The roostermaker moves the wiskunde A test to Wednesday: the next read

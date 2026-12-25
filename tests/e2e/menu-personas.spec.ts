@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  *
  * @e2e openspec/specs/navigation/spec.md#requirement-the-dashboard-entry-resolves-by-role-instead-of-three-separate-rows
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
@@ -63,6 +64,7 @@ test.describe('menu per role', () => {
 		await fx.teardown()
 	})
 
+	// @e2e navigation::retired-dashboard-leaves-stay-deep-linkable
 	test('admin: one Dashboard, and the old role dashboards still render', async ({
 		loggedInPage: page,
 	}) => {

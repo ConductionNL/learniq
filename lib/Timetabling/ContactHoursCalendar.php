@@ -66,6 +66,7 @@ class ContactHoursCalendar implements ContactHoursCalendarInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-coordinator-compares-owed-given-and-attended-contact-hours
 	 */
+	#[\Override]
 	public function share(?string $periodCode, array $periods, string $academicYear, array $window): float {
 		[$from, $to] = $window;
 		if ($periodCode !== null && $periodCode !== '') {
@@ -100,6 +101,7 @@ class ContactHoursCalendar implements ContactHoursCalendarInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-coordinator-compares-owed-given-and-attended-contact-hours
 	 */
+	#[\Override]
 	public function hours(string $startsAt, string $endsAt): float {
 		$start = strtotime($startsAt);
 		$end = strtotime($endsAt);

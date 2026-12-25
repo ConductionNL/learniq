@@ -106,6 +106,7 @@ class PortalPokSigning extends TrainerPortalWrite implements PortalPokSigningInt
 	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
 	 */
+	#[\Override]
 	public function sign(string $trainerRef, string $trust, array $body): PortalOutcome {
 		$assurance = $this->assuranceOf(trust: $trust);
 		$refusal = $this->belowFloor(assurance: $assurance, floor: $this->floor());

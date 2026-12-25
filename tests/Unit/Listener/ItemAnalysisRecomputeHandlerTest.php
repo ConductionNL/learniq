@@ -403,6 +403,10 @@ class ItemAnalysisRecomputeHandlerTest extends TestCase {
 
 		self::assertCount(1, $this->db['item-revision-flag']);
 		self::assertSame('negative-discrimination', $this->db['item-revision-flag'][0]['reason']);
+		self::assertSame('open', $this->db['item-revision-flag'][0]['lifecycle']);
+		foreach ($this->savedObjects as $saved) {
+			self::assertNotSame('item', $saved['schema'], 'the flagged item MUST NOT be saved');
+		}
 
 	}//end testNegativeCorrelationOpensNegativeDiscriminationFlag()
 

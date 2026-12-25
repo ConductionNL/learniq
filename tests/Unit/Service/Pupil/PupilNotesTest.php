@@ -70,7 +70,7 @@ class PupilNotesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMentorReadsTheTeamsNotesAndHerOwnInTheOrderWritten(): void {
-		$rows = PupilNotes::of(
+		$rows = (new PupilNotes())->notesOf(
 			notes: [
 				self::note(authorId: 'vo-docent-01', date: '2026-10-02', confidentiality: 'team-visible', body: 'Na de les met Fenna gesproken.'),
 				self::note(authorId: 'vo-docent-07', date: '2026-10-01', confidentiality: 'team-visible', body: 'Fenna werkt hard.'),
@@ -99,7 +99,7 @@ class PupilNotesTest extends TestCase {
 			self::note(authorId: 'vo-docent-07', date: '2026-09-22', confidentiality: 'team-visible', body: '  '),
 		];
 
-		$rows = PupilNotes::of(
+		$rows = (new PupilNotes())->notesOf(
 			notes: $notes,
 			readerId: 'vo-docent-01',
 			names: [],
@@ -123,7 +123,7 @@ class PupilNotesTest extends TestCase {
 			$notes[] = self::note(authorId: 'vo-decaan-01', date: $date, confidentiality: 'team-visible', body: 'Notitie ' . $date);
 		}
 
-		$rows = PupilNotes::of(
+		$rows = (new PupilNotes())->notesOf(
 			notes: $notes,
 			readerId: 'vo-docent-01',
 			names: ['vo-decaan-01' => 'Ilse Smit'],
@@ -136,4 +136,35 @@ class PupilNotesTest extends TestCase {
 		$this->assertSame(expected: 'Ilse Smit · di 22 sep', actual: $rows[2]['line']);
 		$this->assertSame(expected: PupilNotes::SHOWN, actual: count($rows));
 	}//end testTheCardKeepsTheNewestThree()
+
+	/**
+	 * A note without an author name has no initials, and a note without a usable
+	 * date shows the author alone on its line.
+	 *
+	 * @return void
+	 */
+	public function testANoteWithoutAuthorNameOrUsableDateStillReads(): void {
+		$zone = new DateTimeZone('Europe/Amsterdam');
+		$rows = (new PupilNotes())->notesOf(
+			notes: [
+				self::note(authorId: '', date: '', confidentiality: 'team-visible', body: 'Zonder auteur.'),
+				self::note(authorId: 'vo-docent-07', date: '2026-13-45', confidentiality: 'team-visible', body: 'Datum bestaat niet.'),
+				self::note(authorId: 'vo-docent-09', date: 'gisteren', confidentiality: 'team-visible', body: 'Datum is geen dag.'),
+			],
+			readerId: 'vo-docent-01',
+			names: ['vo-docent-07' => 'Mehmet', 'vo-docent-09' => 'Fenna de Vries'],
+			subjects: [],
+			l10n: $this->words(),
+			zone: $zone,
+		);
+
+		$this->assertCount(expectedCount: 3, haystack: $rows);
+		$byBody = array_column($rows, null, 'body');
+		$this->assertSame(expected: '', actual: $byBody['Zonder auteur.']['initials']);
+		$this->assertSame(expected: '', actual: $byBody['Zonder auteur.']['line']);
+		$this->assertSame(expected: 'M', actual: $byBody['Datum bestaat niet.']['initials']);
+		$this->assertSame(expected: 'Mehmet', actual: $byBody['Datum bestaat niet.']['line']);
+		$this->assertSame(expected: 'FV', actual: $byBody['Datum is geen dag.']['initials']);
+		$this->assertSame(expected: 'Fenna de Vries', actual: $byBody['Datum is geen dag.']['line']);
+	}//end testANoteWithoutAuthorNameOrUsableDateStillReads()
 }//end class

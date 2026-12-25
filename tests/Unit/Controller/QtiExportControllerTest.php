@@ -126,7 +126,8 @@ class QtiExportControllerTest extends TestCase {
 	}//end testThePackageDownloads()
 
 	/**
-	 * A domain refusal is a 422 with its reason; anything else a 500.
+	 * A domain refusal is a 422 with its reason, an unknown item bank a 404,
+	 * anything else a 500.
 	 *
 	 * @return void
 	 */
@@ -138,6 +139,10 @@ class QtiExportControllerTest extends TestCase {
 					throw new \RuntimeException('Item bank has no items');
 				}
 
+				if ($id === 'no-such-bank') {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('Object not found in magic table');
+				}
+
 				throw new \LogicException('disk full');
 			}
 		);
@@ -145,6 +150,10 @@ class QtiExportControllerTest extends TestCase {
 		$refused = $controller->export('empty');
 		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
 		self::assertSame('Item bank has no items', $refused->getData()['error']);
+
+		$missing = $controller->export('no-such-bank');
+		self::assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());
+		self::assertSame('Item bank not found', $missing->getData()['error']);
 
 		$broken = $controller->export('other');
 		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $broken->getStatus());

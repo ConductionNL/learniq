@@ -88,6 +88,7 @@ class LeaveRequestPortalStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-asks-leave-for-her-own-child-and-sees-the-decision
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false || $event->isPropagationStopped() === true) {
 			return;
@@ -98,30 +99,74 @@ class LeaveRequestPortalStamp implements IEventListener {
 			return;
 		}
 
-		$payload     = array_merge(($entity->getObject() ?? []), $event->getModifiedData());
-		$guardianRef = $this->text(value: ($payload['requestedByRef'] ?? null));
-
-		try {
-			$child = $this->profiles->byRef(learnerRef: $this->text(value: ($payload['learnerRef'] ?? null)));
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[LeaveRequestPortalStamp] Could not check a leave request: {msg}',
-				['msg' => $exception->getMessage()]
-			);
-			$this->refuse(event: $event, reason: 'leave-lookup-failed');
-			return;
-		}
-
+		$payload = array_merge(($entity->getObject() ?? []), $event->getModifiedData());
+		$child   = $this->childOf(event: $event, payload: $payload);
 		if ($child === null) {
-			$this->refuse(event: $event, reason: 'leave-learner-unknown');
 			return;
 		}
 
-		if ($guardianRef !== '' && in_array($guardianRef, (array)($child['guardianRefs'] ?? []), true) === false) {
+		if ($this->guardianMatches(payload: $payload, child: $child) === false) {
 			$this->refuse(event: $event, reason: 'leave-guardian-unknown');
 			return;
 		}
 
+		$event->setModifiedData(array_merge($event->getModifiedData(), $this->stampFor(child: $child)));
+	}//end handle()
+
+	/**
+	 * The pupil the request is for, or null after refusing it when the pupil
+	 * is unknown or the lookup failed.
+	 *
+	 * @param ObjectCreatingEvent  $event   The create event, refused on failure.
+	 * @param array<string, mixed> $payload The request as it will be saved.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-asks-leave-for-her-own-child-and-sees-the-decision
+	 */
+	private function childOf(ObjectCreatingEvent $event, array $payload): ?array {
+		try {
+			$child = $this->profiles->byRef(learnerRef: $this->text(value: ($payload['learnerRef'] ?? null)));
+		} catch (Throwable $exception) {
+			$this->logger->warning('[LeaveRequestPortalStamp] Could not check a leave request: {msg}', ['msg' => $exception->getMessage()]);
+			$this->refuse(event: $event, reason: 'leave-lookup-failed');
+			return null;
+		}
+
+		if ($child === null) {
+			$this->refuse(event: $event, reason: 'leave-learner-unknown');
+		}
+
+		return $child;
+	}//end childOf()
+
+	/**
+	 * Whether the requesting guardian, when the request names one, is one of
+	 * the pupil's guardians.
+	 *
+	 * @param array<string, mixed> $payload The request as it will be saved.
+	 * @param array<string, mixed> $child   The pupil's LearnerProfile.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-asks-leave-for-her-own-child-and-sees-the-decision
+	 */
+	private function guardianMatches(array $payload, array $child): bool {
+		$guardianRef = $this->text(value: ($payload['requestedByRef'] ?? null));
+		return $guardianRef === '' || in_array($guardianRef, (array)($child['guardianRefs'] ?? []), true) === true;
+	}//end guardianMatches()
+
+	/**
+	 * What the server stamps on the request: the pupil's ref, their teachers
+	 * and, when known, their tenant.
+	 *
+	 * @param array<string, mixed> $child The pupil's LearnerProfile.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-asks-leave-for-her-own-child-and-sees-the-decision
+	 */
+	private function stampFor(array $child): array {
 		$stamp = [
 			'learnerRef' => (string)$child['id'],
 			'teacherIds' => $this->teachersOf(learnerId: $this->text(value: ($child['ncUserId'] ?? null))),
@@ -131,8 +176,8 @@ class LeaveRequestPortalStamp implements IEventListener {
 			$stamp['tenant_id'] = $tenant;
 		}
 
-		$event->setModifiedData(array_merge($event->getModifiedData(), $stamp));
-	}//end handle()
+		return $stamp;
+	}//end stampFor()
 
 	/**
 	 * The teachers of the pupil's current groups; none when they cannot be

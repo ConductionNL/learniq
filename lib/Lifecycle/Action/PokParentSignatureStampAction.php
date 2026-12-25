@@ -71,6 +71,7 @@ class PokParentSignatureStampAction implements ContextLifecycleActionInterface {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#scenario-the-signing-flow-asks-for-the-parent
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 

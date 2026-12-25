@@ -394,14 +394,20 @@ test.describe('trainer: an invited workplace trainer', () => {
 			signTrust !== 'low',
 			"this instance's learniq predates an-invited-trainer-may-activate-a-placement: signing still asks a higher bar",
 		)
-		const agreement = await createRow(admin, created, 'learniq', 'praktijkovereenkomst', {
-			bpvPlacementId: placementId,
-			periodFrom: '2026-09-01',
-			periodTo: '2027-01-31',
-			version: 1,
-			lifecycle: 'pending-signatures',
-			tenant_id: TENANT,
-		})
+		const agreement = await createRow(
+			admin,
+			created,
+			'learniq',
+			'praktijkovereenkomst',
+			{
+				bpvPlacementId: placementId,
+				periodFrom: '2026-09-01',
+				periodTo: '2027-01-31',
+				version: 1,
+				lifecycle: 'pending-signatures',
+				tenant_id: TENANT,
+			},
+		)
 		const agreementId = String(agreement.id)
 
 		const signed = await trainer.page.request.post(
@@ -420,24 +426,39 @@ test.describe('trainer: an invited workplace trainer', () => {
 		)
 		expect(stored.status(), await stored.text()).toBe(200)
 		const rows: Record<string, any>[] = (await stored.json()).results ?? []
-		const mine = rows.find((row) => String(row.subjectId) === agreementId && String(row.signerId) === trainerRef)
+		const mine = rows.find(
+			(row) =>
+				String(row.subjectId) === agreementId
+				&& String(row.signerId) === trainerRef,
+		)
 		expect(mine, 'her signature on the agreement').toBeTruthy()
-		created.push({ register: 'learniq', schema: 'pok-signature', id: String(mine!.id) })
+		created.push({
+			register: 'learniq',
+			schema: 'pok-signature',
+			id: String(mine!.id),
+		})
 		expect(mine!.signerRole).toBe('praktijkopleider')
 		expect(mine!.assuranceLevel).toBe('basic')
 		expect(mine!.subjectVersion).toBe(1)
 
 		// A school that demands eHerkenning for a POK refuses the same
 		// signature, and the answer names what it requires.
-		const floor = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/learniq/bpv_pok_min_assurance'
-		const second = await createRow(admin, created, 'learniq', 'praktijkovereenkomst', {
-			bpvPlacementId: placementId,
-			periodFrom: '2026-09-01',
-			periodTo: '2027-01-31',
-			version: 1,
-			lifecycle: 'pending-signatures',
-			tenant_id: TENANT,
-		})
+		const floor =
+			'/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/learniq/bpv_pok_min_assurance'
+		const second = await createRow(
+			admin,
+			created,
+			'learniq',
+			'praktijkovereenkomst',
+			{
+				bpvPlacementId: placementId,
+				periodFrom: '2026-09-01',
+				periodTo: '2027-01-31',
+				version: 1,
+				lifecycle: 'pending-signatures',
+				tenant_id: TENANT,
+			},
+		)
 		const raised = await admin.post(floor, { form: { value: 'substantial' } })
 		expect(raised.status(), await raised.text()).toBeLessThan(300)
 		try {
@@ -557,6 +578,7 @@ test.describe('trainer: an invited workplace trainer', () => {
 	})
 
 	test('g. her overview counts the hours against the agreed total', async () => {
+		// @e2e bpv::a-placement-with-an-agreed-total
 		test.skip(
 			hourWeekId === '',
 			'no week was approved on this build, so there is no total to count',

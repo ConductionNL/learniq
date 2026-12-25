@@ -47,6 +47,9 @@ trait AssignableRegulation {
 	 *
 	 * @return array<string,mixed>|JSONResponse
 	 *
+	 * @throws \OCP\AppFramework\OCS\OCSForbiddenException When the user lacks regulation.assign (HTTP 403).
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When the id matches more than one object; LookupIntegrityMiddleware answers it.
+	 *
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-the-assignment-is-previewed-per-audience
 	 */
 	private function assignableRegulation(string $id): array|JSONResponse {

@@ -99,8 +99,9 @@ class LvsResultLearnerRefStamp implements IEventListener {
 	 *
 	 * @spec openspec/changes/lvs-result-learner-ref/specs/data-exchange/spec.md#requirement-every-lvsresult-names-its-pupil-by-learnerprofile-reference
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
+		$write = (new SchemaWriteReader())->read(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || $write->slug !== self::LVS_SCHEMA) {
 			return;
 		}

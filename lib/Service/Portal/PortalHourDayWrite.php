@@ -105,6 +105,7 @@ class PortalHourDayWrite implements PortalHourDayWriteInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
+	#[\Override]
 	public function write(string $learnerRef, array $body, mixed $upload = null): PortalOutcome {
 		$photo   = $this->photos->photoOf(uploaded: $upload);
 		$refused = $this->photos->refusal(photo: $photo);
@@ -324,7 +325,7 @@ class PortalHourDayWrite implements PortalHourDayWriteInterface {
 	 * @return string|null
 	 */
 	private static function isoWeekOf(string $date): ?string {
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+		$day = date_create_immutable_from_format('!Y-m-d', $date);
 		if ($day === false || $day->format('Y-m-d') !== $date) {
 			return null;
 		}

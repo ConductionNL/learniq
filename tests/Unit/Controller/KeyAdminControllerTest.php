@@ -179,6 +179,22 @@ class KeyAdminControllerTest extends TestCase {
 	}//end testAnotherTenantsKeyCannotBeGenerated()
 
 	/**
+	 * A tenantId that is not a string (a number, or `tenantId[]=a`) is a 400 on
+	 * both routes, never a TypeError reaching the key service.
+	 *
+	 * @return void
+	 */
+	public function testANonStringTenantIdIs400(): void {
+		foreach ([5, ['a'], ['x' => 1]] as $tenantId) {
+			foreach (['generateKey', 'keyStatus'] as $action) {
+				$response = $this->controller(params: ['tenantId' => $tenantId])->$action();
+				$this->assertSame(400, $response->getStatus(), $action);
+				$this->assertSame(['error' => 'tenantId must be a string'], $response->getData(), $action);
+			}
+		}
+	}//end testANonStringTenantIdIs400()
+
+	/**
 	 * Status reports "not configured" without a key, and only public data with one.
 	 *
 	 * @return void

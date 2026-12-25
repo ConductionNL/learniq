@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
 use OCA\Learniq\Lifecycle\AssessmentScoringHandler;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Learniq\Lifecycle\AssessmentScoringHandler
  * @uses   \OCA\Learniq\Lifecycle\ResponseScoring
  * @uses   \OCA\Learniq\Lifecycle\TenantScopedQuery
+ * @uses   \OCA\Learniq\Support\ResultArrays
  */
 class AssessmentScoringHandlerTest extends TestCase {
 
@@ -146,6 +148,7 @@ class AssessmentScoringHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-auto-scoring-reads-the-stored-answer-shape
+	 * @spec openspec/specs/assessment/spec.md#scenario-a-wrapped-correct-answer-earns-its-points
 	 */
 	public function testTheStoredValueShapeIsScored(): void {
 		$handler = self::makeHandler(
@@ -174,6 +177,39 @@ class AssessmentScoringHandlerTest extends TestCase {
 		self::assertSame(0.0, $scored['responses'][2]['autoScore']);
 		self::assertSame(1.0, $scored['responses'][3]['autoScore']);
 	}//end testTheStoredValueShapeIsScored()
+	/**
+	 * OpenRegister's findAll() answers with ObjectEntity instances, not arrays.
+	 * The handler read them as arrays and a learner's hand-in died with a
+	 * TypeError (500); it must score the same as with plain rows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#scenario-handing-in-scores-the-closed-items
+	 */
+	public function testFindAllEntitiesAreReadAsRows(): void {
+		$entity = static function (string $uuid, array $data): ObjectEntity {
+			return (new ObjectEntity())->hydrateObject(object: array_merge($data, ['@self' => ['uuid' => $uuid]]));
+		};
+		$objectService = $this->getMockBuilder(className: ObjectService::class)->disableOriginalConstructor()->getMock();
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $config) use ($entity): array {
+				if ($config['filters']['schema'] === 'exam') {
+					return [$entity('exam-1', ['itemRefs' => [['itemId' => 'item-choice', 'points' => 2]]])];
+				}
+
+				return [$entity('item-choice', ['interactionType' => 'choice', 'correctResponse' => 'B', 'maxScore' => 1])];
+			}
+		);
+		$handler = new AssessmentScoringHandler(objectService: $objectService, logger: $this->getMockBuilder(className: LoggerInterface::class)->getMock());
+		$result = self::submittedResult();
+		$result['responses'] = [['itemId' => 'item-choice', 'response' => ['value' => 'B'], 'autoScore' => null]];
+
+		self::assertTrue(condition: $handler->check(object: $result, action: 'submit', userId: 'learner-1')->isAllowed());
+		$scored = $handler->score(result: $result);
+		self::assertNotNull(actual: $scored);
+		self::assertSame(expected: 2.0, actual: $scored['responses'][0]['autoScore']);
+	}//end testFindAllEntitiesAreReadAsRows()
+
 	/**
 	 * Every response naming an item gets its auto score and keeps its key;
 	 * one without an item is left exactly as it came; the rest of the result

@@ -18,7 +18,10 @@
 		<section v-if="card" class="administration-today__first">
 			<strong>{{ card.closingLine }}</strong>
 			<span>{{ card.summary }}</span>
-			<p v-for="person in card.people" :key="person.key" class="administration-today__person">
+			<p
+				v-for="person in card.people"
+				:key="person.key"
+				class="administration-today__person">
 				{{ person.sentence }}
 				<span v-if="person.notice">{{ person.notice }}</span>
 				<span v-if="person.contactName" class="administration-today__call">
@@ -52,7 +55,11 @@
 
 		<template v-if="expiring.length > 0">
 			<h3 class="administration-today__heading">
-				{{ t('learniq', 'Certificates expiring before {date}', { date: expiringBefore }) }}
+				{{
+					t('learniq', 'Certificates expiring before {date}', {
+						date: expiringBefore,
+					})
+				}}
 			</h3>
 			<table class="administration-today__table">
 				<thead>
@@ -76,7 +83,10 @@
 						<td>{{ row.learner }}</td>
 						<td>{{ row.course }}</td>
 						<td>{{ row.expires }}</td>
-						<td :class="{ 'administration-today__missing': !row.booked }">
+						<td
+							:class="{
+								'administration-today__missing': !row.booked,
+							}">
 							{{ row.renewal }}
 						</td>
 					</tr>
@@ -239,7 +249,8 @@ export default {
 .administration-today__table th,
 .administration-today__table td {
 	text-align: start;
-	padding: calc(var(--default-grid-baseline, 4px) * 1) calc(var(--default-grid-baseline, 4px) * 2);
+	padding: calc(var(--default-grid-baseline, 4px) * 1)
+		calc(var(--default-grid-baseline, 4px) * 2);
 	border-bottom: 1px solid var(--color-border);
 }
 

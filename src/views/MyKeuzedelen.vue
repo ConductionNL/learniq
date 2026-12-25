@@ -31,7 +31,10 @@
 			<p>
 				{{ t('learniq', 'Period {period}', { period: offer.period }) }}
 				<span v-if="offer.studyLoadHours">
-					· {{ t('learniq', '{hours} SBU', { hours: offer.studyLoadHours }) }}
+					·
+					{{
+						t('learniq', '{hours} SBU', { hours: offer.studyLoadHours })
+					}}
 				</span>
 			</p>
 			<p v-if="offer.chosen" class="my-keuzedelen__mine">

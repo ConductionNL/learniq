@@ -1,4 +1,4 @@
-/**
+/*!
  * Room use report (timetabling-room-utilisation): percentages, the default
  * window and the CSV export.
  *

@@ -23,6 +23,8 @@ present in the base manifest.
 
 #### Scenario: Fragment pipeline collects manifest.d files
 
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'every fragment in manifest.d reaches the effective manifest' (node unit test, npm run test:js-unit) -->
+
 - GIVEN `src/manifest.d/` exists and contains one or more `.json` fragment files
 - WHEN the scholiq bundle is built
 - THEN `require.context` (or equivalent) collects every fragment in `manifest.d/`
@@ -30,6 +32,8 @@ present in the base manifest.
 - AND the resulting effective manifest contains the merged menu from base + fragments
 
 #### Scenario: Empty fragment directory is safe
+
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'an empty fragment list gives the base manifest menu unchanged' (node unit test, npm run test:js-unit) -->
 
 - GIVEN `src/manifest.d/` exists but contains no fragment files
 - WHEN the scholiq bundle is built
@@ -47,6 +51,8 @@ object passed to the Vue root as the `manifest` prop and used by `routesFromMani
 
 #### Scenario: buildManifest is called at bootstrap
 
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'boot builds the manifest through one buildManifest call' (node unit test, npm run test:js-unit) -->
+
 - GIVEN `src/main.js` imports `buildManifest` from `@conduction/nextcloud-vue`
 - WHEN the app boots
 - THEN `buildManifest(base, fragments, menuLayout)` is called exactly once
@@ -54,6 +60,8 @@ object passed to the Vue root as the `manifest` prop and used by `routesFromMani
 - AND no second manifest assembly path exists in the file
 
 #### Scenario: menu-layout.json controls relocations
+
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'a relocation in menu-layout.json moves the entry, the base menu stays as declared' (node unit test, npm run test:js-unit) -->
 
 - GIVEN `src/menu-layout.json` contains a `relocations` entry moving a menu item
 - WHEN the app boots and calls `buildManifest`
@@ -251,6 +259,8 @@ The main sidebar SHALL show, for each primary role, exactly the items its board 
 
 #### Scenario: GroupInsight no longer exists
 
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'GroupInsight is absent from the effective menu of the default profile' (node unit test, npm run test:js-unit) -->
+
 - GIVEN the effective manifest computed by `buildManifest()`
 - WHEN the menu tree is searched for an id `GroupInsight`
 - THEN it is absent
@@ -311,11 +321,15 @@ Per ADR-044 §5, this change SHALL NOT remove any `pages[]` entry or make any pr
 
 #### Scenario: A target-group fragment owns a full top-level subtree
 
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'learning.json alone declares the children of GroupLearning' (node unit test, npm run test:js-unit) -->
+
 - GIVEN the `learning.json` fragment
 - WHEN it declares the `GroupLearning` menu entry
 - THEN it MUST include `GroupLearning`'s complete `children[]` array (all leaf entries, in their original order) in that single file, and no other fragment or the base manifest MAY also declare a `children` array for `GroupLearning`
 
 #### Scenario: A leaving-app module is isolated to one file
+
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'leaving out data-exchange.json removes its group and pages and nothing else' (node unit test, npm run test:js-unit) -->
 
 - GIVEN the `data-exchange.json` fragment holding the `GroupDataExchange` menu entry and its associated pages
 - WHEN a future change deletes Scholiq's in-app data-exchange surface (per `openconnector-flow-migration`)
@@ -369,6 +383,9 @@ learniq MUST build a simple structure and a full structure from the same manifes
 - **AND** the menu MUST count 108 entries: 100 in the main list, 4 in the footer and 4 in settings
 
 #### Scenario: Every page keeps its route
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'both profiles hold the same pages, and an overlay only appends' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** either structure
 - **WHEN** the manifest is built
 - **THEN** it MUST hold the same 350 pages, with the same ids, in the same order
@@ -394,11 +411,17 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 - **THEN** it MUST show Dashboard, My learning, My timetable, Course catalogue, My learning record, Check in, My work groups, My evaluations, Optional lessons and Pick electives
 
 #### Scenario: No role goes over the ceiling in any segment
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'no role gets more than ten main entries, an administrator twelve, a flag two more' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** any primary role and any chosen segment, or none
 - **WHEN** the simple menu is built
 - **THEN** the role MUST see at most ten main entries, an administrator at most twelve
 
 #### Scenario: The simple menu never widens a gate
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the simple menu never shows a role a page the full menu does not show it' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** any primary role
 - **WHEN** both menus are built
 - **THEN** every page a simple menu entry opens for that role MUST be a page the full menu opens for that role, except Cohorts, which had no entry
@@ -420,11 +443,17 @@ Every entry the full menu offers a role MUST, in the simple structure, be in the
 - **AND** it MUST hold the templates, periods, rooms, screens, locations, schools, staff, fees, rounds and the import, export and exchange tools
 
 #### Scenario: The links exist in the simple structure only
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the page at / is the Today dashboard for the teaching roles, in the simple structure only' and 'both profiles hold the same pages, and an overlay only appends' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** every page MUST equal the manifest's page
 
 #### Scenario: An unlinked entry is named
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'nothing the full menu offers a role is lost without being named' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a role and an entry of the full menu that nothing in the simple structure links for that role
 - **WHEN** the test runs
 - **THEN** the entry MUST be in the list of unlinked entries for that role
@@ -434,7 +463,6 @@ Every entry the full menu offers a role MUST, in the simple structure, be in the
 learniq MUST show the simple structure unless the app setting `menu_structure` holds the word `full`. The admin settings page MUST offer the choice between Simple and Full. The page controller MUST provide the setting as initial state, so the menu is right on the first render. Only an administrator may change it.
 
 #### Scenario: An administrator brings the full menu back
-@e2e exclude The e2e instance runs on the full structure for the whole suite (tests/e2e/ci-seed.sh sets it through the same endpoint); MenuStructureTest and tests/unit-js/structureProfile.test.mjs cover the setting and the save.
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`
@@ -460,6 +488,9 @@ learniq MUST show the simple structure unless the app setting `menu_structure` h
 A structure profile MAY overlay a page by id. An overlay that names a page the manifest does not have MUST be skipped and reported. In this change an overlay MUST only append header links to a list page or cards to the Reports page, and each link MUST name an existing page whose address needs no parameter.
 
 #### Scenario: An overlay only appends
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'both profiles hold the same pages, and an overlay only appends' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the simple structure
 - **WHEN** a page with an overlay is built
 - **THEN** every item the page had MUST still be there, unchanged and in the same place

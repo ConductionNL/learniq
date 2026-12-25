@@ -14,7 +14,12 @@
 		:rows="rows"
 		:modelValue="picks"
 		:readOnly="disabled"
-		:scoreLabel="t('learniq', 'Score: {score} / {max}', { score: '{score}', max: '{max}' })"
+		:scoreLabel="
+			t('learniq', 'Score: {score} / {max}', {
+				score: '{score}',
+				max: '{max}',
+			})
+		"
 		:scoreMax="maxPoints || null"
 		:weightTemplate="t('learniq', '(weight: {w})', { w: '{weight}' })"
 		@update:modelValue="onPicks">

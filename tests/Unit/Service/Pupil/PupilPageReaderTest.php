@@ -176,22 +176,6 @@ class PupilPageReaderTest extends TestCase {
 	}//end testOfPupilKeepsThePupilsRows()
 
 	/**
-	 * Visits are those of the asked placements; no placements reads nothing.
-	 *
-	 * @return void
-	 */
-	public function testVisitsOfThePlacements(): void {
-		$reader = $this->reader([['id' => 'v1', 'bpvPlacementId' => 'pl-1'], ['id' => 'v2', 'bpvPlacementId' => 'pl-9']]);
-
-		$this->assertSame([['id' => 'v1', 'bpvPlacementId' => 'pl-1']], $reader->visitsOf(placementIds: ['pl-1', '']));
-		$this->assertSame(['register' => 'learniq', 'schema' => 'bpv-visit', 'bpvPlacementId' => ['pl-1']], $this->queries[0][0]['filters']);
-
-		$this->queries = [];
-		$this->assertSame([], $reader->visitsOf(placementIds: ['']));
-		$this->assertSame([], $this->queries);
-	}//end testVisitsOfThePlacements()
-
-	/**
 	 * A group's rows come keyed by pupil, through one IN query with the
 	 * group's bound; a profile is matched on its user id, and rows of other
 	 * pupils or without a pupil are dropped.
@@ -259,4 +243,20 @@ class PupilPageReaderTest extends TestCase {
 		$this->assertNull($reader->byId(schema: 'elective-offer', id: 'off-wia'));
 		$this->assertNull($reader->byId(schema: 'elective-offer', id: 'off-empty'));
 	}//end testByIdRefusesAnotherRowOrAnEmptyOne()
+
+	/**
+	 * Only scales whose kind is not numeric are named; a scale without a kind counts as numeric.
+	 *
+	 * @return void
+	 */
+	public function testNonNumericScaleIdsNamesOnlyTheOtherKinds(): void {
+		$reader = $this->reader([['id' => 's1', 'kind' => 'numeric'], ['id' => 's2', 'kind' => 'letter'], ['id' => 's3'], ['uuid' => 's4', 'kind' => 'pass-fail']]);
+
+		$this->assertSame(['s2', 's4'], $reader->nonNumericScaleIds());
+		$this->assertSame(['register' => 'learniq', 'schema' => 'grade-scale'], $this->queries[0][0]['filters']);
+		$this->assertSame(500, $this->queries[0][0]['limit']);
+		$this->assertFalse($this->queries[0][1]);
+		$this->assertFalse($this->queries[0][2]);
+	}//end testNonNumericScaleIdsNamesOnlyTheOtherKinds()
+
 }//end class

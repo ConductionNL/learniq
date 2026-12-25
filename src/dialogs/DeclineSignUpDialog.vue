@@ -87,7 +87,9 @@ export default {
 				await declineSignUp(this.objectId, this.reason)
 				this.$emit('close')
 			} catch (e) {
-				this.error = e?.response?.data?.error || this.t('learniq', 'The sign-up could not be rejected.')
+				this.error =
+					e?.response?.data?.error
+					|| this.t('learniq', 'The sign-up could not be rejected.')
 			} finally {
 				this.busy = false
 			}

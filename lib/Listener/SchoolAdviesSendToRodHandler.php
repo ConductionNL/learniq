@@ -92,6 +92,7 @@ class SchoolAdviesSendToRodHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-sending-a-definitief-advies-creates-and-links-a-bron-rod-dataexchangejob
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
@@ -128,26 +129,8 @@ class SchoolAdviesSendToRodHandler implements IEventListener {
 			return;
 		}
 
-		try {
-			$jobId = $this->integriq->requestJob(
-				target: self::ROD_TARGET,
-				direction: 'export',
-				ownerRef: self::SCHOOL_ADVIES_SCHEMA . '/' . $schoolAdviesId,
-				scope: [
-					'schema' => self::SCHOOL_ADVIES_SCHEMA,
-					'recordIds' => [$schoolAdviesId],
-					'tenantId' => (string)($schoolAdvies['tenant_id'] ?? ''),
-					'berichtsoort' => 'schooladvies',
-				],
-				mappingSlug: ExchangeDisclosureInterface::ROD_SCHOOL_ADVICE_MAPPING,
-				requestedBy: 'system',
-				name: 'ROD schooladvies'
-			);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[SchoolAdviesSendToRodHandler] No ROD exchange for SchoolAdvies {id}: {msg}',
-				['id' => $schoolAdviesId, 'msg' => $exception->getMessage()]
-			);
+		$jobId = $this->askRodJob(schoolAdviesId: $schoolAdviesId, tenantId: (string)($schoolAdvies['tenant_id'] ?? ''));
+		if ($jobId === null) {
 			return;
 		}
 
@@ -160,4 +143,38 @@ class SchoolAdviesSendToRodHandler implements IEventListener {
 		);
 
 	}//end requestRodJob()
+
+	/**
+	 * Ask integriq for the ROD export job of one school advice.
+	 *
+	 * @param string $schoolAdviesId The school advice.
+	 * @param string $tenantId       Its tenant.
+	 *
+	 * @return string|null The job id, or null when integriq refused (logged).
+	 */
+	private function askRodJob(string $schoolAdviesId, string $tenantId): ?string {
+		try {
+			return $this->integriq->requestJob(
+				target: self::ROD_TARGET,
+				direction: 'export',
+				ownerRef: self::SCHOOL_ADVIES_SCHEMA . '/' . $schoolAdviesId,
+				scope: [
+					'schema' => self::SCHOOL_ADVIES_SCHEMA,
+					'recordIds' => [$schoolAdviesId],
+					'tenantId' => $tenantId,
+					'berichtsoort' => 'schooladvies',
+				],
+				mappingSlug: ExchangeDisclosureInterface::ROD_SCHOOL_ADVICE_MAPPING,
+				requestedBy: 'system',
+				name: 'ROD schooladvies'
+			);
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				'[SchoolAdviesSendToRodHandler] No ROD exchange for SchoolAdvies {id}: {msg}',
+				['id' => $schoolAdviesId, 'msg' => $exception->getMessage()]
+			);
+			return null;
+		}
+
+	}//end askRodJob()
 }//end class

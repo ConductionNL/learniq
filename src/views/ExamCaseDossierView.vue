@@ -20,7 +20,7 @@
 	<div class="exam-case-dossier lq-board-page">
 		<div v-if="loading" class="exam-case-dossier__loading" aria-live="polite">
 			<span class="icon-loading" aria-hidden="true" />
-			<span>{{ t('learniq', 'Loading case...') }}</span>
+			<span>{{ t('learniq', 'Loading case…') }}</span>
 		</div>
 
 		<div v-else-if="error" class="exam-case-dossier__error" role="alert">
@@ -34,7 +34,12 @@
 
 		<template v-else>
 			<header class="exam-case-dossier__header">
-				<CnPageHeader :title="isExemption ? t('learniq', 'Exemption request') : t('learniq', 'Fraud case')" />
+				<CnPageHeader
+					:title="
+						isExemption
+							? t('learniq', 'Exemption request')
+							: t('learniq', 'Fraud case')
+					" />
 				<span
 					class="exam-case-dossier__status"
 					:class="'exam-case-dossier__status--' + caseObject.lifecycle">
@@ -105,7 +110,9 @@
 				<div
 					v-if="
 						canWithdraw
-							&& ['submitted', 'in-assessment'].includes(caseObject.lifecycle)
+						&& ['submitted', 'in-assessment'].includes(
+							caseObject.lifecycle,
+						)
 					"
 					class="exam-case-dossier__actions">
 					<button
@@ -156,10 +163,17 @@
 						<p>
 							{{ caseObject.sanctionType }} —
 							{{
-								n('learniq', '{count} month', '{count} months', Number(caseObject.sanctionDurationMonths), {
-									count: caseObject.sanctionDurationMonths,
-								})
-							}} —
+								n(
+									'learniq',
+									'{count} month',
+									'{count} months',
+									Number(caseObject.sanctionDurationMonths),
+									{
+										count: caseObject.sanctionDurationMonths,
+									},
+								)
+							}}
+							—
 							{{ caseObject.sanctionScope }}
 						</p>
 					</template>
@@ -289,9 +303,9 @@
 				<div
 					v-if="
 						canDecide
-							&& ['reported', 'hearing-scheduled'].includes(
-								caseObject.lifecycle,
-							)
+						&& ['reported', 'hearing-scheduled'].includes(
+							caseObject.lifecycle,
+						)
 					"
 					class="exam-case-dossier__actions">
 					<button

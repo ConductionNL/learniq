@@ -96,6 +96,7 @@ class PeerFeedbackAggregator implements IEventListener {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#scenario-a-teacher-releases-a-submitted-peerreview
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
@@ -156,7 +157,7 @@ class PeerFeedbackAggregator implements IEventListener {
 
 		$averageScore = null;
 		if (empty($scores) === false) {
-			$averageScore = array_sum($scores) / count($scores);
+			$averageScore = (float)array_sum($scores) / (float)count($scores);
 		}
 
 		$existing = $this->fetchExistingSummary(submissionId: $submissionId);

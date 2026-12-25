@@ -66,13 +66,24 @@ const APP_BASE = '/index.php/apps/learniq'
 const TAB_STEPS = 40
 const HOVER_PROBES = 25
 const NON_TEXT_CONTRAST = 3
-const OUT_DIR = process.env.WCAG_AUDIT_DIR
+const OUT_DIR =
+	process.env.WCAG_AUDIT_DIR
 	?? path.resolve(__dirname, '..', '..', 'test-results', 'wcag-states', AUDIENCE)
 
-const pages = (effectiveManifest as any).pages
-	.filter((p: any) => typeof p.route === 'string' && !p.route.includes(':'))
+const pages = (effectiveManifest as any).pages.filter(
+	(p: any) => typeof p.route === 'string' && !p.route.includes(':'),
+)
 
-type Box = { target: string, scroller: string, x: number, y: number, fx: number, fy: number, w: number, h: number }
+type Box = {
+	target: string
+	scroller: string
+	x: number
+	y: number
+	fx: number
+	fy: number
+	w: number
+	h: number
+}
 
 /**
  * Press Tab and return the box of the element that then has focus, when it
@@ -95,10 +106,13 @@ async function tabBox(page: Page): Promise<Box | 'outside' | null> {
 			return null
 		}
 		const id = el.id ? `#${el.id}` : ''
-		const cls = typeof el.className === 'string' && el.className.trim() !== ''
-			? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
-			: ''
-		const label = (el.getAttribute('aria-label') ?? el.innerText ?? '').trim().slice(0, 30)
+		const cls =
+			typeof el.className === 'string' && el.className.trim() !== ''
+				? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
+				: ''
+		const label = (el.getAttribute('aria-label') ?? el.innerText ?? '')
+			.trim()
+			.slice(0, 30)
 		// Layout position, not viewport position: the content scrolls inside
 		// its own container as focus moves, so add back the scroll offset of
 		// the content and its ancestors (x, y). A scroll area inside the
@@ -118,11 +132,16 @@ async function tabBox(page: Page): Promise<Box | 'outside' | null> {
 			fx += a.scrollLeft
 			fy += a.scrollTop
 			const cs = getComputedStyle(a)
-			if (scroller === '' && /(auto|scroll)/.test(cs.overflowY + cs.overflowX)
-				&& (a.scrollHeight > a.clientHeight || a.scrollWidth > a.clientWidth)) {
+			if (
+				scroller === ''
+				&& /(auto|scroll)/.test(cs.overflowY + cs.overflowX)
+				&& (a.scrollHeight > a.clientHeight || a.scrollWidth > a.clientWidth)
+			) {
 				const h = a as HTMLElement
 				if (!h.dataset.kbScroller) {
-					h.dataset.kbScroller = String(document.querySelectorAll('[data-kb-scroller]').length + 1)
+					h.dataset.kbScroller = String(
+						document.querySelectorAll('[data-kb-scroller]').length + 1,
+					)
 				}
 				scroller = h.dataset.kbScroller
 			}
@@ -149,14 +168,19 @@ async function tabBox(page: Page): Promise<Box | 'outside' | null> {
  */
 async function measureStates(page: Page) {
 	return page.evaluate((minRatio) => {
-		const content = document.querySelector('#app-content-vue, main.app-content') as HTMLElement
-		type Rgb = { r: number, g: number, b: number, a: number }
+		const content = document.querySelector(
+			'#app-content-vue, main.app-content',
+		) as HTMLElement
+		type Rgb = { r: number; g: number; b: number; a: number }
 		const parse = (c: string): Rgb | null => {
 			const m = c.match(/rgba?\(([^)]+)\)/)
 			if (!m) {
 				return null
 			}
-			const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number)
+			const [r, g, b, a = 1] = m[1]
+				.split(/[\s,/]+/)
+				.filter(Boolean)
+				.map(Number)
 			return { r, g, b, a }
 		}
 		const lum = ({ r, g, b }: Rgb) => {
@@ -173,7 +197,11 @@ async function measureStates(page: Page) {
 		// The opaque background behind a box, starting at the box itself when
 		// `self` is set (an icon inside a coloured button).
 		const behind = (box: Element, self = false): Rgb => {
-			for (let n: Element | null = self ? box : box.parentElement; n; n = n.parentElement) {
+			for (
+				let n: Element | null = self ? box : box.parentElement;
+				n;
+				n = n.parentElement
+			) {
 				const c = parse(getComputedStyle(n).backgroundColor)
 				if (c && c.a > 0.9) {
 					return c
@@ -184,14 +212,22 @@ async function measureStates(page: Page) {
 		const visible = (el: Element) => {
 			const r = el.getBoundingClientRect()
 			const cs = getComputedStyle(el)
-			return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'
+			return (
+				r.width > 0
+				&& r.height > 0
+				&& cs.visibility !== 'hidden'
+				&& cs.display !== 'none'
+			)
 		}
 		const describe = (el: Element) => {
 			const h = el as HTMLElement
-			const cls = typeof h.className === 'string' && h.className.trim() !== ''
-				? '.' + h.className.trim().split(/\s+/).slice(0, 2).join('.')
-				: ''
-			const label = (h.getAttribute('aria-label') ?? h.innerText ?? '').trim().slice(0, 30)
+			const cls =
+				typeof h.className === 'string' && h.className.trim() !== ''
+					? '.' + h.className.trim().split(/\s+/).slice(0, 2).join('.')
+					: ''
+			const label = (h.getAttribute('aria-label') ?? h.innerText ?? '')
+				.trim()
+				.slice(0, 30)
 			return `${h.tagName.toLowerCase()}${cls}${label ? ` "${label}"` : ''}`
 		}
 		// Colours a box paints, by slot, pseudo-elements included.
@@ -204,9 +240,13 @@ async function measureStates(page: Page) {
 				}
 				out[`${pseudo}background`] = cs.backgroundColor
 				for (const side of ['top', 'right', 'bottom', 'left']) {
-					if (parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0
-						&& cs.getPropertyValue(`border-${side}-style`) !== 'none') {
-						out[`${pseudo}border-${side}`] = cs.getPropertyValue(`border-${side}-color`)
+					if (
+						parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0
+						&& cs.getPropertyValue(`border-${side}-style`) !== 'none'
+					) {
+						out[`${pseudo}border-${side}`] = cs.getPropertyValue(
+							`border-${side}-color`,
+						)
 					}
 				}
 				if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) {
@@ -220,12 +260,18 @@ async function measureStates(page: Page) {
 		}
 		const nonColour = (el: Element): string => {
 			const cs = getComputedStyle(el)
-			return [cs.fontWeight, cs.textDecorationLine, cs.fontStyle,
-				el.querySelectorAll('svg').length, (el as HTMLElement).innerText?.trim() ?? ''].join('|')
+			return [
+				cs.fontWeight,
+				cs.textDecorationLine,
+				cs.fontStyle,
+				el.querySelectorAll('svg').length,
+				(el as HTMLElement).innerText?.trim() ?? '',
+			].join('|')
 		}
 
 		// Selected states.
-		const selector = '[aria-selected="true"], [aria-current]:not([aria-current="false"]), '
+		const selector =
+			'[aria-selected="true"], [aria-current]:not([aria-current="false"]), '
 			+ '[aria-pressed="true"], [aria-checked="true"], input:checked'
 		const selected: Array<Record<string, unknown>> = []
 		for (const raw of Array.from(content.querySelectorAll(selector))) {
@@ -234,7 +280,11 @@ async function measureStates(page: Page) {
 			if (isInput) {
 				// A styled checkbox or radio hides the input and draws an icon.
 				const r = raw.getBoundingClientRect()
-				if (r.width <= 2 || r.height <= 2 || getComputedStyle(raw).opacity === '0') {
+				if (
+					r.width <= 2
+					|| r.height <= 2
+					|| getComputedStyle(raw).opacity === '0'
+				) {
 					el = raw.closest('.checkbox-radio-switch, label') ?? raw
 				}
 			}
@@ -245,22 +295,39 @@ async function measureStates(page: Page) {
 			const peerSel = isInput
 				? `input[type="${(raw as HTMLInputElement).type}"]:not(:checked)`
 				: `${raw.tagName.toLowerCase()}${role ? `[role="${role}"]` : ''}`
-			const scopes = [raw.parentElement, raw.parentElement?.parentElement, raw.parentElement?.parentElement?.parentElement]
+			const scopes = [
+				raw.parentElement,
+				raw.parentElement?.parentElement,
+				raw.parentElement?.parentElement?.parentElement,
+			]
 			let peerRaw: Element | null = null
 			for (const scope of scopes) {
 				if (!scope) {
 					continue
 				}
-				peerRaw = Array.from(scope.querySelectorAll(peerSel)).find((c) => c !== raw
-					&& !c.matches(selector) && !c.hasAttribute('disabled')) ?? null
+				peerRaw =
+					Array.from(scope.querySelectorAll(peerSel)).find(
+						(c) =>
+							c !== raw
+							&& !c.matches(selector)
+							&& !c.hasAttribute('disabled'),
+					) ?? null
 				if (peerRaw) {
 					break
 				}
 			}
-			const record: Record<string, unknown> = { target: describe(el), state: raw.getAttribute('aria-selected') ? 'aria-selected'
-				: raw.getAttribute('aria-current') ? 'aria-current'
-					: raw.getAttribute('aria-pressed') ? 'aria-pressed'
-						: raw.getAttribute('aria-checked') ? 'aria-checked' : 'checked' }
+			const record: Record<string, unknown> = {
+				target: describe(el),
+				state: raw.getAttribute('aria-selected')
+					? 'aria-selected'
+					: raw.getAttribute('aria-current')
+						? 'aria-current'
+						: raw.getAttribute('aria-pressed')
+							? 'aria-pressed'
+							: raw.getAttribute('aria-checked')
+								? 'aria-checked'
+								: 'checked',
+			}
 			if (isInput && el !== raw) {
 				// The icon is the indicator: checked and unchecked draw different
 				// shapes, so the cue is the shape and its colour must reach 3:1.
@@ -268,7 +335,8 @@ async function measureStates(page: Page) {
 				const fill = svg ? parse(getComputedStyle(svg).color) : null
 				record.cue = 'icon shape'
 				record.ratio = fill ? ratio(fill, behind(el, true)) : null
-				record.pass = record.ratio !== null && (record.ratio as number) >= minRatio
+				record.pass =
+					record.ratio !== null && (record.ratio as number) >= minRatio
 				selected.push(record)
 				continue
 			}
@@ -295,7 +363,11 @@ async function measureStates(page: Page) {
 				}
 				differs = true
 				const pb = parse(cb)
-				best = Math.max(best, ratio(pa, bg), pb && pb.a > 0.9 ? ratio(pa, pb) : 0)
+				best = Math.max(
+					best,
+					ratio(pa, bg),
+					pb && pb.a > 0.9 ? ratio(pa, pb) : 0,
+				)
 			}
 			const cueText = nonColour(raw) !== nonColour(peerRaw)
 			record.peer = describe(peerRaw)
@@ -317,8 +389,14 @@ async function measureStates(page: Page) {
 
 		// Icon-only controls.
 		const icons: Array<Record<string, unknown>> = []
-		for (const el of Array.from(content.querySelectorAll('button, a[href], [role="button"]'))) {
-			if (!visible(el) || (el as HTMLElement).innerText.trim() !== '' || el.matches('[disabled], [aria-disabled="true"]')) {
+		for (const el of Array.from(
+			content.querySelectorAll('button, a[href], [role="button"]'),
+		)) {
+			if (
+				!visible(el)
+				|| (el as HTMLElement).innerText.trim() !== ''
+				|| el.matches('[disabled], [aria-disabled="true"]')
+			) {
 				continue
 			}
 			const svg = el.querySelector('svg')
@@ -327,7 +405,9 @@ async function measureStates(page: Page) {
 			}
 			const shape = svg.querySelector('path, circle, rect, polygon') ?? svg
 			const scs = getComputedStyle(shape)
-			const colour = parse(scs.fill !== 'none' ? scs.fill : scs.stroke) ?? parse(getComputedStyle(svg).color)
+			const colour =
+				parse(scs.fill !== 'none' ? scs.fill : scs.stroke)
+				?? parse(getComputedStyle(svg).color)
 			if (!colour || colour.a === 0) {
 				continue
 			}
@@ -339,12 +419,21 @@ async function measureStates(page: Page) {
 		const graphics: Array<Record<string, unknown>> = []
 		for (const svg of Array.from(content.querySelectorAll('svg'))) {
 			const rect = svg.getBoundingClientRect()
-			if (rect.width < 48 || rect.height < 48 || svg.closest('button, a, [role="button"]') || !visible(svg)) {
+			if (
+				rect.width < 48
+				|| rect.height < 48
+				|| svg.closest('button, a, [role="button"]')
+				|| !visible(svg)
+			) {
 				continue
 			}
 			const bg = behind(svg, true)
 			const seen = new Map<string, number>()
-			for (const shape of Array.from(svg.querySelectorAll('path, circle, rect, line, polyline, polygon, ellipse'))) {
+			for (const shape of Array.from(
+				svg.querySelectorAll(
+					'path, circle, rect, line, polyline, polygon, ellipse',
+				),
+			)) {
 				const cs = getComputedStyle(shape)
 				for (const c of [cs.fill, cs.stroke]) {
 					const p = parse(c)
@@ -369,18 +458,31 @@ async function measureStates(page: Page) {
 			})
 		}
 
-		const disabled = content.querySelectorAll('[disabled], [aria-disabled="true"]').length
+		const disabled = content.querySelectorAll(
+			'[disabled], [aria-disabled="true"]',
+		).length
 		// Inventory for the criteria a person judges across pages: the title
 		// (2.4.2), the language (3.1.1) and the navigation's order (3.2.3).
-		const nav = Array.from(document.querySelectorAll('#app-navigation-vue a, .app-navigation a'))
+		const nav = Array.from(
+			document.querySelectorAll('#app-navigation-vue a, .app-navigation a'),
+		)
 			.map((a) => (a as HTMLElement).innerText.trim().split('\n')[0])
 			.filter((t) => t !== '')
-		return { selected, icons, graphics, disabled, title: document.title, lang: document.documentElement.lang, nav }
+		return {
+			selected,
+			icons,
+			graphics,
+			disabled,
+			title: document.title,
+			lang: document.documentElement.lang,
+			nav,
+		}
 	}, NON_TEXT_CONTRAST)
 }
 
 /** Content a page draws on hover or focus itself (not a native title). */
-const HOVER_CONTENT = '[role="tooltip"], .v-popper__popper--shown, .popover, .tooltip'
+const HOVER_CONTENT =
+	'[role="tooltip"], .v-popper__popper--shown, .popover, .tooltip'
 
 /**
  * WCAG 1.4.13 Content on hover or focus: hover the first HOVER_PROBES
@@ -392,11 +494,26 @@ const HOVER_CONTENT = '[role="tooltip"], .v-popper__popper--shown, .popover, .to
  * @param page The page.
  * @return One record per control that showed content.
  */
-async function hoverContent(page: Page): Promise<Array<{ target: string, hoverable: boolean, dismissible: boolean }>> {
-	const shown = () => page.evaluate((sel) => Array.from(document.querySelectorAll(sel))
-		.filter((e) => (e as HTMLElement).offsetParent !== null || getComputedStyle(e).position === 'fixed').length, HOVER_CONTENT)
-	const out: Array<{ target: string, hoverable: boolean, dismissible: boolean }> = []
-	const controls = await page.locator('#app-content-vue button, #app-content-vue a[href], main.app-content button, main.app-content a[href]').all()
+async function hoverContent(
+	page: Page,
+): Promise<Array<{ target: string; hoverable: boolean; dismissible: boolean }>> {
+	const shown = () =>
+		page.evaluate(
+			(sel) =>
+				Array.from(document.querySelectorAll(sel)).filter(
+					(e) =>
+						(e as HTMLElement).offsetParent !== null
+						|| getComputedStyle(e).position === 'fixed',
+				).length,
+			HOVER_CONTENT,
+		)
+	const out: Array<{ target: string; hoverable: boolean; dismissible: boolean }> =
+		[]
+	const controls = await page
+		.locator(
+			'#app-content-vue button, #app-content-vue a[href], main.app-content button, main.app-content a[href]',
+		)
+		.all()
 	let probed = 0
 	for (const control of controls) {
 		if (probed >= HOVER_PROBES) {
@@ -409,14 +526,26 @@ async function hoverContent(page: Page): Promise<Array<{ target: string, hoverab
 		const before = await shown()
 		await control.hover({ timeout: 2_000 }).catch(() => undefined)
 		await page.waitForTimeout(350)
-		if (await shown() <= before) {
+		if ((await shown()) <= before) {
 			continue
 		}
-		const target = ((await control.getAttribute('aria-label')) ?? (await control.innerText().catch(() => '')) ?? '').trim().slice(0, 40)
+		const target = (
+			(await control.getAttribute('aria-label'))
+			?? (await control.innerText().catch(() => ''))
+			?? ''
+		)
+			.trim()
+			.slice(0, 40)
 		// Hoverable: move the pointer onto the content; it must stay.
-		const box = await page.locator(HOVER_CONTENT).last().boundingBox().catch(() => null)
+		const box = await page
+			.locator(HOVER_CONTENT)
+			.last()
+			.boundingBox()
+			.catch(() => null)
 		if (box) {
-			await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 })
+			await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+				steps: 4,
+			})
 			await page.waitForTimeout(300)
 		}
 		const hoverable = (await shown()) > before
@@ -442,14 +571,18 @@ async function hoverContent(page: Page): Promise<Array<{ target: string, hoverab
 function backwardSteps(boxes: Box[]): string[] {
 	const out: string[] = []
 	for (let i = 1; i < boxes.length; i++) {
-		const same = boxes[i - 1].scroller !== '' && boxes[i - 1].scroller === boxes[i].scroller
+		const same =
+			boxes[i - 1].scroller !== ''
+			&& boxes[i - 1].scroller === boxes[i].scroller
 		const at = (b: Box) => (same ? { ...b, x: b.fx, y: b.fy } : b)
 		const prev = at(boxes[i - 1])
 		const next = at(boxes[i])
 		const whollyAbove = next.y + next.h <= prev.y - 4
 		const nextColumn = next.x >= prev.x + prev.w
 		if (whollyAbove && !nextColumn) {
-			out.push(`${prev.target} (${prev.x},${prev.y}) -> ${next.target} (${next.x},${next.y})`)
+			out.push(
+				`${prev.target} (${prev.x},${prev.y}) -> ${next.target} (${next.x},${next.y})`,
+			)
 		}
 	}
 	return out
@@ -464,22 +597,41 @@ test.describe(`learniq WCAG 2.1 states pass as ${AUDIENCE} (${pages.length} page
 		test(`${p.id} (${p.route})`, async ({ browser, loggedInPage }) => {
 			test.setTimeout(150_000)
 			const page = await audiencePage(browser, loggedInPage)
-			const record: Record<string, unknown> = { page: p.id, route: p.route, audience: AUDIENCE, date: new Date().toISOString() }
+			const record: Record<string, unknown> = {
+				page: p.id,
+				route: p.route,
+				audience: AUDIENCE,
+				date: new Date().toISOString(),
+			}
 			try {
-				await page.goto(`${APP_BASE}${p.route}`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
-				await page.waitForFunction(
-					() => {
-						const content = document.querySelector('#app-content-vue, main.app-content')
-						return !!content && content.children.length > 0
-							&& (content as HTMLElement).innerText.trim() !== ''
-							&& !content.querySelector('.loading-icon, .icon-loading')
-					},
-					undefined,
-					{ timeout: 20_000 },
-				).catch(() => undefined)
+				await page.goto(`${APP_BASE}${p.route}`, {
+					waitUntil: 'domcontentloaded',
+					timeout: 30_000,
+				})
+				await page
+					.waitForFunction(
+						() => {
+							const content = document.querySelector(
+								'#app-content-vue, main.app-content',
+							)
+							return (
+								!!content
+								&& content.children.length > 0
+								&& (content as HTMLElement).innerText.trim() !== ''
+								&& !content.querySelector(
+									'.loading-icon, .icon-loading',
+								)
+							)
+						},
+						undefined,
+						{ timeout: 20_000 },
+					)
+					.catch(() => undefined)
 				const states = await measureStates(page)
 				await page.evaluate(() => {
-					const content = document.querySelector('#app-content-vue, main.app-content') as HTMLElement | null
+					const content = document.querySelector(
+						'#app-content-vue, main.app-content',
+					) as HTMLElement | null
 					if (content) {
 						content.setAttribute('tabindex', '-1')
 						content.focus({ preventScroll: true })
@@ -498,8 +650,12 @@ test.describe(`learniq WCAG 2.1 states pass as ${AUDIENCE} (${pages.length} page
 				const backward = backwardSteps(boxes)
 				const hovers = await hoverContent(page)
 				record.hoverContent = hovers
-				const hoverFindings = hovers.filter((h) => !h.hoverable || !h.dismissible)
-					.map((h) => `${h.target}${h.hoverable ? '' : ' not hoverable'}${h.dismissible ? '' : ' not dismissible'}`)
+				const hoverFindings = hovers
+					.filter((h) => !h.hoverable || !h.dismissible)
+					.map(
+						(h) =>
+							`${h.target}${h.hoverable ? '' : ' not hoverable'}${h.dismissible ? '' : ' not dismissible'}`,
+					)
 				record.status = 'scanned'
 				record.focusSteps = boxes.length
 				record.backwardSteps = backward
@@ -510,15 +666,48 @@ test.describe(`learniq WCAG 2.1 states pass as ${AUDIENCE} (${pages.length} page
 				record.title = states.title
 				record.lang = states.lang
 				record.navigation = states.nav
-				const lowSelected = states.selected.filter((s) => !s.pass).map((s) => `${s.target} ${s.cue} ${s.ratio ?? ''}`)
-				const lowIcons = states.icons.filter((s) => !s.pass).map((s) => `${s.target} ${s.ratio}:1`)
-				const lowGraphics = states.graphics.filter((s) => !s.pass).map((s) => `${s.target} ${s.lowest}:1`)
-				const untitled = states.title.trim() === '' || states.lang.trim() === ''
-				record.findings = { backward, lowSelected, lowIcons, lowGraphics, untitled, hoverFindings }
-				expect({ backward, lowSelected, lowIcons, lowGraphics, untitled, hoverFindings }, `${p.id}: states findings`)
-					.toEqual({ backward: [], lowSelected: [], lowIcons: [], lowGraphics: [], untitled: false, hoverFindings: [] })
+				const lowSelected = states.selected
+					.filter((s) => !s.pass)
+					.map((s) => `${s.target} ${s.cue} ${s.ratio ?? ''}`)
+				const lowIcons = states.icons
+					.filter((s) => !s.pass)
+					.map((s) => `${s.target} ${s.ratio}:1`)
+				const lowGraphics = states.graphics
+					.filter((s) => !s.pass)
+					.map((s) => `${s.target} ${s.lowest}:1`)
+				const untitled =
+					states.title.trim() === '' || states.lang.trim() === ''
+				record.findings = {
+					backward,
+					lowSelected,
+					lowIcons,
+					lowGraphics,
+					untitled,
+					hoverFindings,
+				}
+				expect(
+					{
+						backward,
+						lowSelected,
+						lowIcons,
+						lowGraphics,
+						untitled,
+						hoverFindings,
+					},
+					`${p.id}: states findings`,
+				).toEqual({
+					backward: [],
+					lowSelected: [],
+					lowIcons: [],
+					lowGraphics: [],
+					untitled: false,
+					hoverFindings: [],
+				})
 			} finally {
-				fs.writeFileSync(path.join(OUT_DIR, `${p.id}.json`), JSON.stringify(record, null, '\t'))
+				fs.writeFileSync(
+					path.join(OUT_DIR, `${p.id}.json`),
+					JSON.stringify(record, null, '\t'),
+				)
 			}
 		})
 	}

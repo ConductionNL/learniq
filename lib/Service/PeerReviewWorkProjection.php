@@ -96,6 +96,7 @@ class PeerReviewWorkProjection implements PeerReviewWorkProjectionInterface {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-reviewer-reads-the-work-through-a-server-side-projection
 	 */
+	#[\Override]
 	public function resolve(string $peerReviewId, string $callerId): array {
 		$review = $this->load(id: $peerReviewId, schema: self::PEER_REVIEW_SCHEMA);
 		if ($review === null) {
@@ -132,6 +133,7 @@ class PeerReviewWorkProjection implements PeerReviewWorkProjectionInterface {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-reviewer-reads-the-work-through-a-server-side-projection
 	 */
+	#[\Override]
 	public function project(array $context): array {
 		$submission = (array)($context['submission'] ?? []);
 		$authorIds = null;
@@ -171,6 +173,7 @@ class PeerReviewWorkProjection implements PeerReviewWorkProjectionInterface {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-reviewer-reads-the-work-through-a-server-side-projection
 	 */
+	#[\Override]
 	public function file(array $context, string $fileId): ?array {
 		foreach ($this->files(context: $context) as $position => $file) {
 			if ((string)$file->getId() === $fileId) {

@@ -95,6 +95,7 @@ class PupilGroupTeachers implements PupilGroupTeachersInterface {
 	 *
 	 * @spec openspec/changes/excuse-reports-follow-the-pupils-group/specs/attendance/spec.md#requirement-an-absence-report-is-read-by-the-teachers-of-the-pupils-group-and-by-school-wide-staff
 	 */
+	#[\Override]
 	public function forLearner(string $learnerId): array {
 		if ($learnerId === '') {
 			return [];

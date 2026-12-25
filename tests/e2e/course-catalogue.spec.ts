@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,12 +17,13 @@
  * teardown keeps it (reported as retained).
  *
  * @e2e enrolment::a-training-coordinator-opens-a-course-for-sign-up
- * @e2e openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
+ * @e2e enrolment::a-learner-signs-up-for-an-open-course
  * @e2e enrolment::a-learner-signs-up-for-a-track
  * @e2e enrolment::a-learner-changes-their-mind
  * @e2e enrolment::an-administrator-publishes-a-provider-course
  * @e2e enrolment::a-manager-approves-a-request
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
@@ -233,7 +234,12 @@ test.describe('course catalogue', () => {
 			const nav = page.locator('[data-testid="cn-nav"]')
 			const myLearning = nav
 				.getByRole('listitem')
-				.filter({ has: page.getByRole('link', { name: 'My learning', exact: true }) })
+				.filter({
+					has: page.getByRole('link', {
+						name: 'My learning',
+						exact: true,
+					}),
+				})
 				.first()
 			await myLearning
 				.getByRole('button', { name: 'Open menu' })

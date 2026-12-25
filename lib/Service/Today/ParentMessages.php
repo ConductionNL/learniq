@@ -95,7 +95,7 @@ final class ParentMessages {
 		foreach ($threads as $thread) {
 			$threadId = self::idOf(row: $thread);
 			if ($threadId !== '') {
-				$rows[] = self::row(thread: $thread, threadId: $threadId, messages: ($byThread[$threadId] ?? []), staffRef: $staffRef);
+				$rows[] = $this->row(thread: $thread, threadId: $threadId, messages: ($byThread[$threadId] ?? []), staffRef: $staffRef);
 			}
 		}
 
@@ -119,31 +119,58 @@ final class ParentMessages {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function row(array $thread, string $threadId, array $messages, string $staffRef): array {
-		$last = null;
-		$unread = false;
-		foreach ($messages as $message) {
-			$sender = (string)($message['senderRef'] ?? '');
-			if ($sender !== $staffRef && in_array($staffRef, (array)($message['readBy'] ?? []), true) === false) {
-				$unread = true;
-			}
-
-			if ($last === null || strcmp((string)($message['sentAt'] ?? ''), (string)($last['sentAt'] ?? '')) > 0) {
-				$last = $message;
-			}
-		}
+	private function row(array $thread, string $threadId, array $messages, string $staffRef): array {
+		$last = $this->lastOf(messages: $messages);
+		$unread = $this->hasUnread(messages: $messages, staffRef: $staffRef);
 
 		return [
 			'threadId' => $threadId,
 			'kind' => 'parent',
 			'title' => (string)($thread['title'] ?? ''),
 			'about' => (string)($thread['recordLabel'] ?? ''),
-			'line' => self::line(body: (string)($last['body'] ?? '')),
+			'line' => $this->line(body: (string)($last['body'] ?? '')),
 			'sentAt' => (string)($last['sentAt'] ?? ($thread['createdAt'] ?? '')),
 			'fromMe' => ($last !== null && (string)($last['senderRef'] ?? '') === $staffRef),
 			'unread' => $unread,
 		];
 	}//end row()
+
+	/**
+	 * The newest message of a thread.
+	 *
+	 * @param list<array<string, mixed>> $messages Its messages.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function lastOf(array $messages): ?array {
+		$last = null;
+		foreach ($messages as $message) {
+			if ($last === null || strcmp((string)($message['sentAt'] ?? ''), (string)($last['sentAt'] ?? '')) > 0) {
+				$last = $message;
+			}
+		}
+
+		return $last;
+	}//end lastOf()
+
+	/**
+	 * Whether the caller has not read a message somebody else sent.
+	 *
+	 * @param list<array<string, mixed>> $messages Its messages.
+	 * @param string                     $staffRef The caller.
+	 *
+	 * @return bool
+	 */
+	private function hasUnread(array $messages, string $staffRef): bool {
+		foreach ($messages as $message) {
+			$sender = (string)($message['senderRef'] ?? '');
+			if ($sender !== $staffRef && in_array($staffRef, (array)($message['readBy'] ?? []), true) === false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasUnread()
 
 	/**
 	 * The last message on one line, cut at a word.
@@ -154,7 +181,7 @@ final class ParentMessages {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-parents-and-colleagues-wrote-about-her-class
 	 */
-	public static function line(string $body): string {
+	public function line(string $body): string {
 		$line = trim((string)preg_replace('/\s+/u', ' ', $body));
 		if (mb_strlen($line) <= self::LINE_LENGTH) {
 			return $line;

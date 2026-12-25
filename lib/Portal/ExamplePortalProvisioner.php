@@ -158,6 +158,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 */
+	#[\Override]
 	public function provision(string $profileId, int $days=0, ?int $previous=null): array {
 		$shipped = $this->declarationFor(profileId: $profileId);
 		if ($shipped === null) {
@@ -250,8 +251,9 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
-	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-gives-its-school-a-themed-portal
+	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-an-example-set-gives-its-school-a-themed-portal
 	 */
+	#[\Override]
 	public function describe(array $result): string {
 		if ($result['status'] === 'portaliq-absent') {
 			return 'Portal ' . ($result['slug'] ?? '-') . ': skipped, portaliq is not installed; the rest of the set works without it';
@@ -304,6 +306,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
 	 */
+	#[\Override]
 	public function provisionAccounts(string $profileId): array {
 		$declaration = $this->declarations->forSet(setId: $profileId);
 
@@ -362,7 +365,9 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 		$outcome = ['status' => 'created', 'missing' => [], 'refs' => []];
 		if ($existing === null) {
 			$outcome['refs'] = self::refs(refs: [$portal['slug'], $this->content->save(schema: self::SCHEMA, object: $this->newPortal(portal: $portal))]);
-		} else {
+		}
+
+		if ($existing !== null) {
 			$outcome = $this->refreshExisting(existing: $existing, context: ['portal' => $portal, 'move' => $move]);
 		}
 
@@ -522,7 +527,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 * @throws RuntimeException When the stored portal carries no id.
 	 */
 	private function fill(array $existing, array $portal): string {
-		$merged = self::filledFields(existing: $existing, portal: $portal);
+		$merged = (new PortalFill())->filledFields(existing: $existing, portal: $portal, fillable: self::FILLABLE);
 		if ($merged === $existing) {
 			return 'unchanged';
 		}
@@ -538,70 +543,6 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 
 		return 'filled';
 	}//end fill()
-
-	/**
-	 * The stored portal with the declared value in every empty fillable field.
-	 *
-	 * A field is only set when its value changes, so a portal with nothing to
-	 * fill comes back identical.
-	 *
-	 * @param array<string, mixed> $existing The portal as stored.
-	 * @param array<string, mixed> $portal   The declared portal, theme resolved.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function filledFields(array $existing, array $portal): array {
-		$merged = $existing;
-		foreach (self::FILLABLE as $key) {
-			if (array_key_exists($key, $portal) === false) {
-				continue;
-			}
-
-			$next = self::fillValue(current: ($existing[$key] ?? null), declared: $portal[$key]);
-			if ($next !== ($existing[$key] ?? null)) {
-				$merged[$key] = $next;
-			}
-		}
-
-		return $merged;
-	}//end filledFields()
-
-	/**
-	 * The value a field gets: the declared one when the stored one is empty,
-	 * key by key for a settings object.
-	 *
-	 * @param mixed $current  The stored value.
-	 * @param mixed $declared The declared value.
-	 *
-	 * @return mixed
-	 */
-	private static function fillValue(mixed $current, mixed $declared): mixed {
-		if (self::isEmpty(value: $current) === true) {
-			return $declared;
-		}
-
-		if (self::areSettingsObjects(current: $current, declared: $declared) === true) {
-			foreach ($declared as $key => $value) {
-				$current[$key] = self::fillValue(current: ($current[$key] ?? null), declared: $value);
-			}
-		}
-
-		return $current;
-	}//end fillValue()
-
-	/**
-	 * Whether both values are settings objects (keyed arrays), which are
-	 * filled key by key; a list is kept whole.
-	 *
-	 * @param mixed $current  The stored value.
-	 * @param mixed $declared The declared value.
-	 *
-	 * @return bool
-	 */
-	private static function areSettingsObjects(mixed $current, mixed $declared): bool {
-		return is_array($current) === true && is_array($declared) === true
-			&& array_is_list($current) === false && array_is_list($declared) === false;
-	}//end areSettingsObjects()
 
 	/**
 	 * Whether a stored value counts as not set.

@@ -96,6 +96,7 @@ class AssignmentLearnerRefsStamp implements IEventListener {
 	 *
 	 * @spec openspec/changes/portal-parent-child-record/specs/portal-contribution/spec.md#requirement-a-guardian-reads-the-homework-of-their-childs-group
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -165,44 +166,49 @@ class AssignmentLearnerRefsStamp implements IEventListener {
 	 * @return array<int, string>
 	 */
 	private function pupilsOf(string $cohortId, array $stored): array {
+		$filters = ['register' => self::REGISTER, 'schema' => self::ENROLMENT_SCHEMA, 'cohortId' => $cohortId];
 		try {
-			$enrolments = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => self::REGISTER,
-						'schema' => self::ENROLMENT_SCHEMA,
-						'cohortId' => $cohortId,
-					],
-					'limit' => self::MAX_ENROLMENTS,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$enrolments = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => self::MAX_ENROLMENTS], _rbac: false, _multitenancy: false);
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[AssignmentLearnerRefsStamp] The enrolments of group {group} could not be read, keeping {kept} ref(s): {msg}',
-				['group' => $cohortId, 'kept' => count($stored), 'msg' => $exception->getMessage()]
-			);
+			$logContext = ['group' => $cohortId, 'kept' => count($stored), 'msg' => $exception->getMessage()];
+			$message = '[AssignmentLearnerRefsStamp] The enrolments of group {group} could not be read, keeping {kept} ref(s): {msg}';
+			$this->logger->warning($message, $logContext);
 			return $stored;
 		}
 
 		$refs = [];
 		foreach ($enrolments as $enrolment) {
-			$row = $enrolment;
-			if ($enrolment instanceof ObjectEntity === true) {
-				$row = $enrolment->jsonSerialize();
-			}
-
-			$ref = null;
-			if (is_array($row) === true) {
-				$ref = ($row['learnerRef'] ?? null);
-			}
-
-			if (is_string($ref) === true && $ref !== '') {
+			$ref = self::learnerRefOf(enrolment: $enrolment);
+			if ($ref !== null) {
 				$refs[$ref] = true;
 			}
 		}
 
 		return array_keys($refs);
 	}//end pupilsOf()
+
+	/**
+	 * The learnerRef of one enrolment (an ObjectEntity or a row), or null when it has none.
+	 *
+	 * @param mixed $enrolment The enrolment.
+	 *
+	 * @return string|null
+	 */
+	private static function learnerRefOf(mixed $enrolment): ?string {
+		$row = $enrolment;
+		if ($enrolment instanceof ObjectEntity === true) {
+			$row = $enrolment->jsonSerialize();
+		}
+
+		$ref = null;
+		if (is_array($row) === true) {
+			$ref = ($row['learnerRef'] ?? null);
+		}
+
+		if (is_string($ref) === false || $ref === '') {
+			return null;
+		}
+
+		return $ref;
+	}//end learnerRefOf()
 }//end class

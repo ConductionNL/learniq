@@ -17,7 +17,11 @@ use OCA\Learniq\Controller\PortalPermissionController;
 use OCA\Learniq\Kernel\Contracts\PortalPermissionAnswerInterface;
 use OCA\Learniq\Portal\PortalAssertionVerifier;
 use OCA\Learniq\Service\Portal\PortalOutcome;
+use OCA\Learniq\Controller\PortalStringParam;
 use OCP\IRequest;
+use OCA\Learniq\Controller\PortalFormFields;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -29,6 +33,8 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Portal\PortalAssertionVerifier
  * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
  */
+#[UsesTrait(PortalFormFields::class)]
+#[UsesClass(PortalStringParam::class)]
 class PortalPermissionControllerTest extends TestCase {
 
 	private const SECRET = 'a-test-secret-of-sufficient-length';

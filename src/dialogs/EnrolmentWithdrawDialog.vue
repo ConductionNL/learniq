@@ -22,12 +22,23 @@
 			<NcTextArea
 				v-model="reason"
 				:label="t('learniq', 'Reason for withdrawing')"
-				:helperText="t('learniq', 'The reason goes into the history of the enrolment. You cannot withdraw without a reason.')"
+				:helperText="
+					t(
+						'learniq',
+						'The reason goes into the history of the enrolment. You cannot withdraw without a reason.',
+					)
+				"
 				:disabled="busy"
 				rows="4"
 				data-testid="enrolment-withdraw-reason" />
 			<p class="enrolment-withdraw__muted">
-				{{ t('learniq', '{name} and the parents see that the pupil is withdrawn. Completed lessons and grades are kept.', { name: learnerName || t('learniq', 'The pupil') }) }}
+				{{
+					t(
+						'learniq',
+						'{name} and the parents see that the pupil is withdrawn. Completed lessons and grades are kept.',
+						{ name: learnerName || t('learniq', 'The pupil') },
+					)
+				}}
 			</p>
 			<DialogNoticeFallback :notice="notice" />
 		</div>
@@ -57,7 +68,13 @@ import { announceSaved, readObject, runTransition } from './dialogRequests.js'
 export default {
 	name: 'EnrolmentWithdrawDialog',
 
-	components: { CnDialog, CnDialogActions, DialogFacts, DialogNoticeFallback, NcTextArea },
+	components: {
+		CnDialog,
+		CnDialogActions,
+		DialogFacts,
+		DialogNoticeFallback,
+		NcTextArea,
+	},
 
 	props: {
 		/** The Enrolment's uuid. */
@@ -85,7 +102,9 @@ export default {
 		 */
 		title() {
 			return this.enrolment.courseName
-				? this.t('learniq', 'Withdraw from {course}', { course: this.enrolment.courseName })
+				? this.t('learniq', 'Withdraw from {course}', {
+						course: this.enrolment.courseName,
+					})
 				: this.t('learniq', 'Withdraw')
 		},
 
@@ -94,7 +113,9 @@ export default {
 		 * @spec openspec/specs/enrolment/spec.md
 		 */
 		eyebrow() {
-			return this.learnerName ? this.t('learniq', 'Enrolment, {name}', { name: this.learnerName }) : this.t('learniq', 'Enrolment')
+			return this.learnerName
+				? this.t('learniq', 'Enrolment, {name}', { name: this.learnerName })
+				: this.t('learniq', 'Enrolment')
 		},
 
 		/**
@@ -102,17 +123,42 @@ export default {
 		 * @spec openspec/specs/enrolment/spec.md
 		 */
 		facts() {
-			const since = dayLabel(this.enrolment.inschrijvingDate || this.enrolment.requestedAt || this.enrolment['@self']?.created, getLanguage())
-			const enrolled = this.enrolment.source === 'self'
-				? this.t('learniq', 'Signed up themselves on {date}', { date: since })
-				: since
+			const since = dayLabel(
+				this.enrolment.inschrijvingDate
+					|| this.enrolment.requestedAt
+					|| this.enrolment['@self']?.created,
+				getLanguage(),
+			)
+			const enrolled =
+				this.enrolment.source === 'self'
+					? this.t('learniq', 'Signed up themselves on {date}', {
+							date: since,
+						})
+					: since
 			const total = this.enrolment.totalPublishedLessonCount
 			const done = this.enrolment.completedLessonCount ?? 0
 			return [
 				{ label: this.t('learniq', 'Pupil'), value: this.learnerName },
-				{ label: this.t('learniq', 'Course'), value: this.enrolment.courseName ?? '' },
-				{ label: this.t('learniq', 'Enrolled'), value: since ? enrolled : '' },
-				{ label: this.t('learniq', 'Progress'), value: total ? this.n('learniq', '{done} of {total} lesson completed', '{done} of {total} lessons completed', total, { done, total }) : '' },
+				{
+					label: this.t('learniq', 'Course'),
+					value: this.enrolment.courseName ?? '',
+				},
+				{
+					label: this.t('learniq', 'Enrolled'),
+					value: since ? enrolled : '',
+				},
+				{
+					label: this.t('learniq', 'Progress'),
+					value: total
+						? this.n(
+								'learniq',
+								'{done} of {total} lesson completed',
+								'{done} of {total} lessons completed',
+								total,
+								{ done, total },
+							)
+						: '',
+				},
 			]
 		},
 
@@ -142,7 +188,11 @@ export default {
 		try {
 			this.enrolment = await readObject('enrolment', this.objectId)
 		} catch (error) {
-			this.notice = requestRefusal(error, this.t('learniq', 'Not found.'), this.t('learniq', 'The enrolment could not be read.'))
+			this.notice = requestRefusal(
+				error,
+				this.t('learniq', 'Not found.'),
+				this.t('learniq', 'The enrolment could not be read.'),
+			)
 		}
 	},
 
@@ -157,11 +207,21 @@ export default {
 			this.busy = true
 			this.notice = null
 			try {
-				await runTransition(this.objectId, 'withdraw', withdrawData(this.reason))
-				announceSaved('learniq:enrolment:withdrawn', { enrolmentId: this.objectId })
+				await runTransition(
+					this.objectId,
+					'withdraw',
+					withdrawData(this.reason),
+				)
+				announceSaved('learniq:enrolment:withdrawn', {
+					enrolmentId: this.objectId,
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not withdrawn.'), this.t('learniq', 'The pupil could not be withdrawn.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not withdrawn.'),
+					this.t('learniq', 'The pupil could not be withdrawn.'),
+				)
 			} finally {
 				this.busy = false
 			}

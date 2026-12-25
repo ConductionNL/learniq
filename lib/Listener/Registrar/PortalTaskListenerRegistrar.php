@@ -31,9 +31,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Listener\TrainerStepTaskSync;
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -54,8 +52,8 @@ class PortalTaskListenerRegistrar {
 	 * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
 	public function register(IRegistrationContext $context): void {
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectTransitionedEvent::class] as $event) {
-			$context->registerEventListener(event: $event, listener: TrainerStepTaskSync::class);
-		}
+		// The created and updated halves are filtered boot listeners
+		// (BootListenerRegistrar), built only for the schemas it routes.
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: TrainerStepTaskSync::class);
 	}//end register()
 }//end class

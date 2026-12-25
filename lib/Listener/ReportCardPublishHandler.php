@@ -43,8 +43,6 @@ use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface;
 use OCA\Learniq\Support\EntityRow;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
@@ -61,6 +59,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/report-card/spec.md#requirement-publication-fans-out-a-learner-parent-notification-mirroring-gradenotifications-reason
  */
 class ReportCardPublishHandler implements IEventListener {
+
+	use ListenerObjectAccess;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const REPORT_CARD_SCHEMA = 'report-card';
@@ -98,6 +98,7 @@ class ReportCardPublishHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/report-card/spec.md#scenario-publishing-notifies-the-learner-directly-and-fans-out-to-each-parent
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
@@ -197,7 +198,7 @@ class ReportCardPublishHandler implements IEventListener {
 				continue;
 			}
 
-			$this->objectService->saveObject(
+			$this->saveRow(
 				object: [
 					'event' => 'reportCardPublished',
 					'recipient' => $parentId,
@@ -209,10 +210,8 @@ class ReportCardPublishHandler implements IEventListener {
 					'subject' => $notice['subject'],
 					'tenant_id' => $notice['tenant_id'],
 				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: self::LEARNIQ_REGISTER,
-						schema: self::REPORT_CARD_PARENT_NOTIFICATION_SCHEMA
-					))
+				register: self::LEARNIQ_REGISTER,
+				schema: self::REPORT_CARD_PARENT_NOTIFICATION_SCHEMA
 			);
 			$notifiedCount++;
 		}//end foreach
@@ -235,17 +234,8 @@ class ReportCardPublishHandler implements IEventListener {
 	 * @spec openspec/specs/report-card/spec.md#requirement-report-card-parent-notifications-find-the-learners-profile-on-ncuserid
 	 */
 	private function profileWithParents(string $learnerId): ?array {
-		$profiles = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::LEARNER_PROFILE_SCHEMA,
-					'ncUserId' => $learnerId,
-				],
-				'limit' => 1,
-			],
-			_rbac: false
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::LEARNER_PROFILE_SCHEMA, 'ncUserId' => $learnerId];
+		$profiles = $this->objectService->findAll(['filters' => $filters, 'limit' => 1], _rbac: false);
 
 		if (empty($profiles) === true) {
 			return null;

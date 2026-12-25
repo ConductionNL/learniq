@@ -86,6 +86,7 @@ class PortalSubmissionHandIn implements PortalSubmissionHandInInterface {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-pupil-hands-in-a-portal-draft-through-learniqs-own-endpoint
 	 */
+	#[\Override]
 	public function handIn(PortalLearner $learner, string $submissionId): PortalOutcome {
 		$submission = $this->submission(id: $submissionId);
 		if ($submission === null || $this->owns(learner: $learner, submission: $submission) === false) {

@@ -29,6 +29,7 @@ use OCA\Learniq\Service\Attendance\RollCallException;
 use OCA\Learniq\Service\Attendance\RollCallLessons;
 use OCA\Learniq\Service\Attendance\RollCallMarks;
 use OCA\Learniq\Service\Attendance\RollCallReader;
+use OCA\Learniq\Service\Attendance\RollCallRecordStore;
 use OCA\Learniq\Service\Attendance\RollCallService;
 use OCA\Learniq\Service\Attendance\ReportSeenStamp;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -184,7 +185,7 @@ class RollCallServiceTest extends TestCase {
 			access: new RollCallAccess(reader: $reader, groupManager: $groups, timeZone: $zone, time: $time, l10n: $l10n),
 			lessons: new RollCallLessons(objectService: $objects, l10n: $l10n, logger: new NullLogger()),
 			marks: new RollCallMarks(),
-			objectService: $objects,
+			store: new RollCallRecordStore(objectService: $objects),
 			time: $time,
 			l10n: $l10n,
 			seen: new ReportSeenStamp(objectService: $objects, time: $time)
@@ -257,6 +258,18 @@ class RollCallServiceTest extends TestCase {
 		self::assertSame([false, false, false], array_column($register['pupils'], 'saved'));
 		self::assertSame(['b0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001'], array_column($register['pupils'], 'learnerRef'));
 	}//end testATeacherOpensTodaysRegisterOfTheirGroup()
+
+	/**
+	 * An earlier day's register still names today, so the page can offer the way back.
+	 *
+	 * @return void
+	 */
+	public function testAnEarlierDaysRegisterStillNamesToday(): void {
+		$register = $this->service()->open(user: $this->user('juf-7'), cohortId: null, date: '2026-09-30', sessionId: null);
+
+		self::assertSame('2026-09-30', $register['date']);
+		self::assertSame('2026-10-02', $register['today']);
+	}//end testAnEarlierDaysRegisterStillNamesToday()
 
 	/**
 	 * A duo-partner listed only in teacherAssignments opens the group too.

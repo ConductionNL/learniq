@@ -24,7 +24,11 @@ export function dayAndMonth(value, locale) {
 	if (date.getUTCDate() !== day) {
 		return ''
 	}
-	return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date)
+	return new Intl.DateTimeFormat(locale, {
+		day: 'numeric',
+		month: 'long',
+		timeZone: 'UTC',
+	}).format(date)
 }
 
 /**
@@ -40,8 +44,12 @@ export function weekdayAndDate(value, locale) {
 		return ''
 	}
 	const [year, month, day] = value.split('-').map(Number)
-	return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
-		.format(new Date(Date.UTC(year, month - 1, day)))
+	return new Intl.DateTimeFormat(locale, {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		timeZone: 'UTC',
+	}).format(new Date(Date.UTC(year, month - 1, day)))
 }
 
 /**
@@ -66,9 +74,16 @@ export function decisionCards(answer, locale) {
 				participants: Number(day.participants) || 0,
 				minimum: Number(day.minimum) || 0,
 				decideBy: weekdayAndDate(day.decideBy, locale),
-				next: nextDate === ''
-					? null
-					: { id: day.next.id, date: nextDate, free: Number.isInteger(day.next.free) ? day.next.free : null },
+				next:
+					nextDate === ''
+						? null
+						: {
+								id: day.next.id,
+								date: nextDate,
+								free: Number.isInteger(day.next.free)
+									? day.next.free
+									: null,
+							},
 			}
 		})
 }
@@ -98,7 +113,10 @@ export function occupancyRows(answer, locale) {
 				date: dayAndMonth(day.date, locale),
 				taken,
 				capacity: Number.isInteger(day.capacity) ? day.capacity : null,
-				short: minimum !== null && taken < minimum && day.status !== 'goes-ahead',
+				short:
+					minimum !== null
+					&& taken < minimum
+					&& day.status !== 'goes-ahead',
 				trainers,
 				rooms,
 				unstaffed: trainers === 0 || rooms.length === 0,
@@ -114,7 +132,10 @@ export function occupancyRows(answer, locale) {
  * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
  */
 export function toConfirmCount(answer) {
-	return (Number(answer?.toConfirm?.bookings) || 0) + (Number(answer?.toConfirm?.enrolments) || 0)
+	return (
+		(Number(answer?.toConfirm?.bookings) || 0)
+		+ (Number(answer?.toConfirm?.enrolments) || 0)
+	)
 }
 
 /**
@@ -129,11 +150,29 @@ export function toConfirmCount(answer) {
  */
 export function withTileBelow(config, tile, height) {
 	const layout = Array.isArray(config?.layout) ? config.layout : []
-	const bottom = layout.reduce((max, item) => Math.max(max, (Number(item.gridY) || 0) + (Number(item.gridHeight) || 0)), 0)
-	const nextId = layout.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1
+	const bottom = layout.reduce(
+		(max, item) =>
+			Math.max(
+				max,
+				(Number(item.gridY) || 0) + (Number(item.gridHeight) || 0),
+			),
+		0,
+	)
+	const nextId =
+		layout.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1
 	return {
 		...config,
 		widgets: [...(Array.isArray(config?.widgets) ? config.widgets : []), tile],
-		layout: [...layout, { id: nextId, widgetId: tile.id, gridX: 0, gridY: bottom, gridWidth: 12, gridHeight: height }],
+		layout: [
+			...layout,
+			{
+				id: nextId,
+				widgetId: tile.id,
+				gridX: 0,
+				gridY: bottom,
+				gridWidth: 12,
+				gridHeight: height,
+			},
+		],
 	}
 }

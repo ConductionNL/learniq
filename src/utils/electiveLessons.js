@@ -21,7 +21,6 @@
  */
 export function refusalReason(e, t) {
 	return (
-		e?.response?.data?.error
-		|| t('learniq', 'Something went wrong. Try again.')
+		e?.response?.data?.error || t('learniq', 'Something went wrong. Try again.')
 	)
 }

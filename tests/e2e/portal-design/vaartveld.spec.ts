@@ -142,6 +142,8 @@ test.describe('vaartveld: the website', () => {
 
 test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
 	test('MyOverview', async ({ browser }, info) => {
+		// @e2e portal-contribution::fennas-week-on-mijn-zuiddrecht
+		// @e2e portal-contribution::no-talk-to-book-no-buttons-no-messages
 		await ensurePortalAccount(
 			NOOR.user,
 			'student',
@@ -171,17 +173,33 @@ test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
 			has: page.getByRole('heading', { name: 'Huiswerk en toetsen' }),
 		})
 		await expect(homework.getByTestId('mijn-date-row')).toHaveCount(4)
-		await expect(homework.getByText('Paragraaf 3.2, opgave 14 tot en met 22')).toBeVisible()
+		await expect(
+			homework.getByText('Paragraaf 3.2, opgave 14 tot en met 22'),
+		).toBeVisible()
 		await expect(homework.getByText('Ingeleverd', { exact: true })).toBeVisible()
-		await expect(homework.getByText('Te laat ingeleverd', { exact: true })).toBeVisible()
-		await expect(homework.getByText('Open', { exact: true }).first()).toBeVisible()
-		await expect(homework.getByTestId('mijn-date-row-overline').filter({ hasText: /· Economie$/ })).toBeVisible()
-		await expect(page.getByRole('link', { name: 'Alles van deze week' })).toBeVisible()
+		await expect(
+			homework.getByText('Te laat ingeleverd', { exact: true }),
+		).toBeVisible()
+		await expect(
+			homework.getByText('Open', { exact: true }).first(),
+		).toBeVisible()
+		await expect(
+			homework
+				.getByTestId('mijn-date-row-overline')
+				.filter({ hasText: /· Economie$/ }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('link', { name: 'Alles van deze week' }),
+		).toBeVisible()
 		// Only what the board draws (pupil-overview-holds-only-what-the-board-shows):
 		// no empty "Kies een tijd", no quick-action buttons, no messages block.
-		await expect(page.getByRole('heading', { name: 'Kies een tijd' })).toHaveCount(0)
+		await expect(
+			page.getByRole('heading', { name: 'Kies een tijd' }),
+		).toHaveCount(0)
 		await expect(page.getByText('U hoeft nu niets te doen.')).toHaveCount(0)
-		await expect(page.getByRole('link', { name: 'Werk inleveren' })).toHaveCount(0)
+		await expect(page.getByRole('link', { name: 'Werk inleveren' })).toHaveCount(
+			0,
+		)
 		await expect(page.getByRole('heading', { name: 'Berichten' })).toHaveCount(0)
 		if (info.project.name === 'phone') {
 			await expectNoHorizontalScroll(page)
@@ -195,7 +213,43 @@ test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
 		)
 	})
 
-	test('Documenten: her reports and a proof of enrolment', async ({ browser }, info) => {
+	test('MyMenu: her own pages and no BPV hours', async ({ browser }, info) => {
+		// The vo portal leaves the BPV hours page (learniq:studentHourWeeks)
+		// out of its pupils' menu (school-menu-and-search).
+		// @e2e example-sets::noors-menu
+		// The menu board is the desktop MyMenu; the phone folds it into the account page.
+		test.skip(
+			info.project.name === 'phone',
+			'the menu board is drawn for the desktop',
+		)
+		await ensurePortalAccount(
+			NOOR.user,
+			'student',
+			{ learnerRef: NOOR.ref },
+			NOOR.name,
+		)
+		const page = await signInAs(
+			browser,
+			PORTAL,
+			NOOR.user,
+			info.project.use.viewport ?? { width: 1440, height: 1000 },
+		)
+		const menu = page.getByRole('navigation', { name: 'Mijn Zuiddrecht' })
+		await expect(menu.getByRole('link')).toContainText([
+			'Overzicht',
+			'Rooster',
+			'Cijfers',
+			'Afwezig melden',
+			'Vakken en profiel',
+			'Documenten',
+		])
+		await expect(menu.getByRole('link', { name: 'BPV en uren' })).toHaveCount(0)
+		await expect(page.getByRole('link', { name: 'BPV en uren' })).toHaveCount(0)
+	})
+
+	test('Documenten: her reports and a proof of enrolment', async ({
+		browser,
+	}, info) => {
 		await ensurePortalAccount(
 			NOOR.user,
 			'student',
@@ -215,17 +269,22 @@ test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
 		// She asks for a proof of enrolment; it joins her statements.
 		// The document is rendered by docudesk with learniq's render token; an
 		// instance without one answers "not available now" by design (RecordPdf).
-		const ask = page.getByRole('button', { name: 'Vraag een bewijs van inschrijving aan' }).first()
+		const ask = page
+			.getByRole('button', { name: 'Vraag een bewijs van inschrijving aan' })
+			.first()
 		if (learniqConfig('docudesk_api_token') === '') {
 			test.info().annotations.push({
 				type: 'skipped step',
-				description: 'no learniq.docudesk_api_token on this instance: the document request is not made',
+				description:
+					'no learniq.docudesk_api_token on this instance: the document request is not made',
 			})
 			await expect(ask).toBeVisible()
 		} else {
 			await ask.click()
 			await expect(
-				page.getByText(/Bewijs van inschrijving, schooljaar \d{4}-\d{4}/).first(),
+				page
+					.getByText(/Bewijs van inschrijving, schooljaar \d{4}-\d{4}/)
+					.first(),
 			).toBeVisible({ timeout: 15_000 })
 		}
 		if (info.project.name === 'phone') {
@@ -279,7 +338,10 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 			height: 1000,
 		})
 		const token =
-			(await page.evaluate((key) => sessionStorage.getItem(key), SITE_TOKEN_KEY)) ?? ''
+			(await page.evaluate(
+				(key) => sessionStorage.getItem(key),
+				SITE_TOKEN_KEY,
+			)) ?? ''
 		expect(token, "Fenna's bearer").not.toBe('')
 		fenna = { page, token }
 	})
@@ -290,7 +352,8 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 			// Deleting her booking does not free the time, and no transition
 			// leads from booked back to free: put a free copy in its place, as
 			// the set loaded it (the spec finds the time by its start, not its id).
-			const url = '/index.php/apps/openregister/api/objects/learniq/conference-slot'
+			const url =
+				'/index.php/apps/openregister/api/objects/learniq/conference-slot'
 			const read = await admin.get(`${url}/${slotId}`).catch(() => null)
 			const slot = read?.ok() ? await read.json() : null
 			if (slot !== null && slot.lifecycle !== 'free') {
@@ -298,7 +361,15 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 				await admin.delete(`${url}/${slotId}`).catch(() => null)
 				await admin
 					.post(url, {
-						data: { ...fields, lifecycle: 'free', learnerId: null, learnerRef: null, guardianRef: null, bookedAt: null, acknowledgedAt: null },
+						data: {
+							...fields,
+							lifecycle: 'free',
+							learnerId: null,
+							learnerRef: null,
+							guardianRef: null,
+							bookedAt: null,
+							acknowledgedAt: null,
+						},
 					})
 					.catch(() => null)
 			}
@@ -308,7 +379,11 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 	})
 
 	test('she reads the steunles with its places left and signs up', async () => {
-		const offers = await portalRows(fenna!, 'elective-offer', 'studentElectiveOffers')
+		const offers = await portalRows(
+			fenna!,
+			'elective-offer',
+			'studentElectiveOffers',
+		)
 		const offer = offers.find((o) => o.name === 'Steunles wiskunde')
 		expect(offer, 'the steunles wiskunde among her support lessons').toBeTruthy()
 		offerId = String(offer!.id ?? offer!.uuid)
@@ -321,13 +396,17 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 			// a next lesson with fewer sign-ups than places must show them.
 			const admin = await fx.api()
 			const stored = await (
-				await admin.get(`/index.php/apps/openregister/api/objects/learniq/elective-offer/${offerId}`)
+				await admin.get(
+					`/index.php/apps/openregister/api/objects/learniq/elective-offer/${offerId}`,
+				)
 			).json()
 			const nextAt = Date.parse(String(stored.nextLessonStartsAt ?? ''))
 			let fullLesson = false
 			for (const sessionId of (stored.sessionIds ?? []) as string[]) {
 				const session = await (
-					await admin.get(`/index.php/apps/openregister/api/objects/learniq/session/${sessionId}`)
+					await admin.get(
+						`/index.php/apps/openregister/api/objects/learniq/session/${sessionId}`,
+					)
 				).json()
 				if (Date.parse(String(session.startsAt ?? '')) !== nextAt) {
 					continue
@@ -337,7 +416,9 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 						`/index.php/apps/openregister/api/objects/learniq/elective-sign-up?offerId=${offerId}&sessionId=${sessionId}&status=signed-up&_limit=200`,
 					)
 				).json()
-				fullLesson = (signUps.results ?? []).length >= Number(stored.capacityPerLesson ?? 0)
+				fullLesson =
+					(signUps.results ?? []).length
+					>= Number(stored.capacityPerLesson ?? 0)
 			}
 			test.skip(
 				fullLesson,
@@ -358,7 +439,11 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 		const signed = await act('signUpForElective', { offerId })
 		expect(signed.status(), await signed.text()).toBeLessThan(300)
 
-		const mine = await portalRows(fenna!, 'elective-sign-up', 'studentElectiveSignUps')
+		const mine = await portalRows(
+			fenna!,
+			'elective-sign-up',
+			'studentElectiveSignUps',
+		)
 		const signUp = mine.find((r) => String(r.offerId) === offerId)
 		expect(signUp, 'her sign-up').toBeTruthy()
 		fx.adopt('elective-sign-up', String(signUp!.id ?? signUp!.uuid))
@@ -368,9 +453,14 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 		await expect
 			.poll(
 				async () =>
-					(await portalRows(fenna!, 'elective-offer', 'studentElectiveOffers')).find(
-						(o) => String(o.id ?? o.uuid) === offerId,
-					)?.placesLeftLine,
+					(
+						await portalRows(
+							fenna!,
+							'elective-offer',
+							'studentElectiveOffers',
+						)
+					).find((o) => String(o.id ?? o.uuid) === offerId)
+						?.placesLeftLine,
 				{ timeout: 20_000 },
 			)
 			.toBe(`Nog ${placesBefore - 1} plekken`)
@@ -381,29 +471,51 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 	})
 
 	test('she books Tuesday 13 October 16.30 with her mentor', async () => {
-		const times = await portalRows(fenna!, 'conference-slot', 'studentConferenceTimes')
+		const times = await portalRows(
+			fenna!,
+			'conference-slot',
+			'studentConferenceTimes',
+		)
 		// The board's Tuesday 13 October moves with the load week: the free time
 		// on a Tuesday at 16.30 in the school's clock.
 		const tuesday = times.find((t) => {
 			const local = new Intl.DateTimeFormat('en-GB', {
-				timeZone: 'Europe/Amsterdam', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+				timeZone: 'Europe/Amsterdam',
+				weekday: 'short',
+				hour: '2-digit',
+				minute: '2-digit',
+				hourCycle: 'h23',
 			}).format(new Date(String(t.startsAt)))
 			return local === 'Tue 16:30'
 		})
-		expect(tuesday, 'the free time on Tuesday (13 October on the board) at 16.30').toBeTruthy()
+		expect(
+			tuesday,
+			'the free time on Tuesday (13 October on the board) at 16.30',
+		).toBeTruthy()
 		slotId = String(tuesday!.id ?? tuesday!.uuid)
 
 		// A `create` action is written through its collection; the action
 		// route forwards `endpoint` actions only and answers 403 for this one.
 		const booked = await fenna!.page.request.post(
 			'/apps/portaliq/portal/api/collections/learniq/conference-signup',
-			{ headers: { Authorization: `Bearer ${fenna!.token}` }, data: { actionId: 'bookConferenceSlotAsPupil', slotId } },
+			{
+				headers: { Authorization: `Bearer ${fenna!.token}` },
+				data: { actionId: 'bookConferenceSlotAsPupil', slotId },
+			},
 		)
 		expect(booked.status(), await booked.text()).toBeLessThan(300)
 
-		const talks = await portalRows(fenna!, 'conference-signup', 'studentConferenceSignups')
+		const talks = await portalRows(
+			fenna!,
+			'conference-signup',
+			'studentConferenceSignups',
+		)
 		// Her talks carry the time, not the slot id.
-		const talk = talks.find((r) => new Date(String(r.startsAt)).getTime() === new Date(String(tuesday!.startsAt)).getTime())
+		const talk = talks.find(
+			(r) =>
+				new Date(String(r.startsAt)).getTime()
+				=== new Date(String(tuesday!.startsAt)).getTime(),
+		)
 		expect(talk, 'her talk').toBeTruthy()
 		fx.adopt('conference-signup', String(talk!.id ?? talk!.uuid))
 
@@ -420,14 +532,25 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 		expect(stored.guardianRef ?? null).toBeNull()
 
 		// The time has left her free times, and her talks list it.
-		const left = await portalRows(fenna!, 'conference-slot', 'studentConferenceTimes')
+		const left = await portalRows(
+			fenna!,
+			'conference-slot',
+			'studentConferenceTimes',
+		)
 		expect(left.find((t) => String(t.id ?? t.uuid) === slotId)).toBeFalsy()
 		await fenna!.page.goto(
 			`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn/learniq/studentConferenceSignups')}`,
 		)
 		// "13-10-2026 16:30" on the board, on the Tuesday of the load week here.
-		const day = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', day: '2-digit', month: '2-digit', year: 'numeric' })
-			.format(new Date(String(tuesday!.startsAt)))
-		await expectTexts(fenna!.page, ['Mijn mentorgesprekken', new RegExp(`${day} 16:30`)])
+		const day = new Intl.DateTimeFormat('nl-NL', {
+			timeZone: 'Europe/Amsterdam',
+			day: '2-digit',
+			month: '2-digit',
+			year: 'numeric',
+		}).format(new Date(String(tuesday!.startsAt)))
+		await expectTexts(fenna!.page, [
+			'Mijn mentorgesprekken',
+			new RegExp(`${day} 16:30`),
+		])
 	})
 })

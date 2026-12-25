@@ -54,7 +54,7 @@
 		<!-- Loading -->
 		<div v-if="loading" class="mark-submission-view__loading" aria-live="polite">
 			<span class="icon-loading" aria-hidden="true" />
-			<span>{{ t('learniq', 'Loading submission...') }}</span>
+			<span>{{ t('learniq', 'Loading submission…') }}</span>
 		</div>
 
 		<!-- Error -->
@@ -104,9 +104,15 @@
 				</p>
 				<p class="mark-submission-view__learners">
 					{{
-						n('learniq', 'Learner: {ids}', 'Learners: {ids}', (submission.learnerIds || []).length, {
-							ids: (submission.learnerIds || []).join(', '),
-						})
+						n(
+							'learniq',
+							'Learner: {ids}',
+							'Learners: {ids}',
+							(submission.learnerIds || []).length,
+							{
+								ids: (submission.learnerIds || []).join(', '),
+							},
+						)
 					}}
 				</p>
 			</header>
@@ -226,7 +232,9 @@
 				<!-- Rubric marking (shown only when a Rubric is attached) -->
 				<CnDetailCard
 					v-if="rubric && rubric.criteria && rubric.criteria.length > 0"
-					:title="t('learniq', 'Rubric: {name}', { name: rubric.name || '' })"
+					:title="
+						t('learniq', 'Rubric: {name}', { name: rubric.name || '' })
+					"
 					class="mark-submission-view__rubric">
 					<RubricPicker
 						v-model:selectedLevels="selectedLevels"
@@ -273,7 +281,11 @@
 
 				<!-- Feedback text -->
 				<CnDetailCard
-					:title="mode === 'marker' ? t('learniq', 'Notes for the teacher in charge') : t('learniq', 'Teacher feedback')"
+					:title="
+						mode === 'marker'
+							? t('learniq', 'Notes for the teacher in charge')
+							: t('learniq', 'Teacher feedback')
+					"
 					class="mark-submission-view__feedback">
 					<textarea
 						id="mark-submission-feedback"
@@ -285,7 +297,7 @@
 								: t('learniq', 'Teacher feedback')
 						"
 						:placeholder="
-							t('learniq', 'Write feedback for the learner...')
+							t('learniq', 'Write feedback for the learner…')
 						"
 						:disabled="saving"
 						rows="5" />
@@ -676,7 +688,9 @@ export default {
 		 */
 		async loadSubmission(submissionId) {
 			this.submission = await readRequiredObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/Submission/${submissionId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Submission/${submissionId}`,
+				),
 				'Submission fetch failed',
 			)
 		},
@@ -690,7 +704,9 @@ export default {
 		 */
 		async loadAssignment(id) {
 			this.assignment = await readRequiredObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/Assignment/${id}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Assignment/${id}`,
+				),
 				'Assignment fetch failed',
 			)
 		},
@@ -705,7 +721,9 @@ export default {
 		 */
 		async fetchLearniqObject(schema, objectId) {
 			const read = await readObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}/${objectId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}/${objectId}`,
+				),
 			)
 			return read.ok ? (read.object ?? null) : null
 		},
@@ -719,7 +737,9 @@ export default {
 		 */
 		async loadRubric(rubricId) {
 			const read = await readObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/Rubric/${rubricId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Rubric/${rubricId}`,
+				),
 			)
 			// A rubric that cannot be read is not fatal: marking falls back to
 			// manual scoring.
@@ -847,7 +867,9 @@ export default {
 		 */
 		async handInOwnMark(markId, proposedGrade) {
 			await sendJsonOrThrow(
-				generateUrl(`/apps/openregister/api/objects/learniq/submission-mark/${markId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/submission-mark/${markId}`,
+				),
 				{
 					method: 'PATCH',
 					body: {
@@ -931,7 +953,11 @@ export default {
 		 */
 		returnedMarking() {
 			if (this.mode === 'final') {
-				return { isFinal: true, proposedGrade: this.finalGrade ?? null, rubricScores: [] }
+				return {
+					isFinal: true,
+					proposedGrade: this.finalGrade ?? null,
+					rubricScores: [],
+				}
 			}
 			return {
 				isFinal: false,
@@ -966,7 +992,9 @@ export default {
 		 */
 		async saveMarking(marking) {
 			await sendJsonOrThrow(
-				generateUrl(`/apps/openregister/api/objects/learniq/Submission/${this.id}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Submission/${this.id}`,
+				),
 				{
 					method: 'PATCH',
 					body: {
@@ -998,14 +1026,17 @@ export default {
 				proposedGrade === null
 					? null
 					: await resolveGradePlan(this.assignment, (schema, objectId) =>
-						this.fetchLearniqObject(schema, objectId),
-					)
+							this.fetchLearniqObject(schema, objectId),
+						)
 			if (!gradePlan) {
 				return
 			}
 			const resp = await sendJson(
 				generateUrl('/apps/openregister/api/objects/learniq/grade-entry'),
-				{ method: 'POST', body: this.gradeEntryBody(gradePlan, proposedGrade) },
+				{
+					method: 'POST',
+					body: this.gradeEntryBody(gradePlan, proposedGrade),
+				},
 			)
 			if (resp.ok) {
 				await this.linkGradeEntry(resp)
@@ -1046,10 +1077,13 @@ export default {
 		 */
 		async linkGradeEntry(resp) {
 			const gradeEntryJson = await resp.json()
-			const gradeEntryId = (gradeEntryJson.object ?? gradeEntryJson)?.id ?? null
+			const gradeEntryId =
+				(gradeEntryJson.object ?? gradeEntryJson)?.id ?? null
 			if (gradeEntryId) {
 				await sendJson(
-					generateUrl(`/apps/openregister/api/objects/learniq/Submission/${this.id}`),
+					generateUrl(
+						`/apps/openregister/api/objects/learniq/Submission/${this.id}`,
+					),
 					{ method: 'PATCH', body: { gradeEntryId } },
 				)
 			}
@@ -1124,14 +1158,6 @@ export default {
 	color: var(--color-text-maxcontrast);
 	font-style: italic;
 }
-
-
-
-
-
-
-
-
 
 .mark-submission-view__effective-grade {
 	color: var(--color-warning-text);

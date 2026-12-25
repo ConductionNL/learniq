@@ -33,17 +33,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Listener\ConferenceFreeSlotGenerator;
-use OCA\Learniq\Listener\ConferenceInvitationSync;
-use OCA\Learniq\Listener\ConferenceRoundBookingModeStamp;
-use OCA\Learniq\Listener\ConferenceSlotBookingStamp;
-use OCA\Learniq\Listener\ConferenceSlotBookingSync;
-use OCA\Learniq\Listener\ConferenceSlotPupilMayBookCascade;
-use OCA\Learniq\Listener\ConferenceWaitlistPlacement;
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -67,31 +57,17 @@ class ConferenceListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		// A new round without a booking mode: direct in a primary school,
 		// preference elsewhere. Old rounds keep no value and so the old flow.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ConferenceRoundBookingModeStamp::class);
 
 		// On open-booking and create-free-slots, availability becomes free times.
 		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: ConferenceFreeSlotGenerator::class);
 
 		// A portal booking of a free time claims the slot under a lock.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ConferenceSlotBookingStamp::class);
 
 		// A booked time acknowledged, declined or cancelled: the booking
 		// follows, a late portal cancel is refused, a released time is free again.
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ConferenceSlotBookingSync::class);
-		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: ConferenceSlotBookingSync::class);
+		// Its updated half is a filtered boot listener, built for slot writes only.
 
-		// A hand-placed slot for a waitlisted signup: once every requested
-		// teacher has a slot, the signup is scheduled.
-		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: ConferenceWaitlistPlacement::class);
-
-		// One invitation row per invited child: a round or a child's time
-		// moves, the round's rows follow (guardian-tasks-per-child-and-self-assessment).
-		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: ConferenceInvitationSync::class);
-		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: ConferenceInvitationSync::class);
-
-		// A round that starts or stops letting pupils book: its times follow,
-		// so the pupil's portal lists only times she may book herself
-		// (pupil-books-support-lessons-and-mentor-talks).
-		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: ConferenceSlotPupilMayBookCascade::class);
+		// The waitlist placement, the invitation rows and the pupil-may-book
+		// cascade are filtered boot listeners (BootListenerRegistrar).
 	}//end register()
 }//end class

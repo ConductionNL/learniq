@@ -167,11 +167,7 @@ class EdciPayloadBuilder {
 	 * @return array<string, mixed>
 	 */
 	private function organisation(string $issuerId, array $issuer): array {
-		$organisation = [
-			'id' => $issuerId,
-			'type' => 'Organisation',
-			'legalName' => $this->text(value: $issuer['name'] ?? null),
-		];
+		$organisation = ['id' => $issuerId, 'type' => 'Organisation', 'legalName' => $this->text(value: $issuer['name'] ?? null)];
 
 		$identifier = trim((string)($issuer['identifier'] ?? ''));
 		if ($identifier !== '') {
@@ -313,7 +309,7 @@ class EdciPayloadBuilder {
 
 		$framework = ['type' => 'Concept', 'notation' => 'ECTS', 'prefLabel' => ['en' => 'European Credit Transfer and Accumulation System']];
 
-		return [['type' => 'CreditPoint', 'framework' => $framework, 'point' => (string)(0 + $ects)]];
+		return [['type' => 'CreditPoint', 'framework' => $framework, 'point' => (string)(float)$ects]];
 	}//end credits()
 
 	/**

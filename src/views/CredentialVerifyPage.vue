@@ -32,7 +32,10 @@
 				<p>{{ explanation }}</p>
 			</section>
 
-			<dl v-if="details.length > 0" class="learniq-verify__details" data-testid="credential-verify-details">
+			<dl
+				v-if="details.length > 0"
+				class="learniq-verify__details"
+				data-testid="credential-verify-details">
 				<template v-for="row in details" :key="row.label">
 					<dt>{{ row.label }}</dt>
 					<dd>{{ row.value }}</dd>
@@ -48,10 +51,16 @@
 						class="learniq-verify__check"
 						:class="'learniq-verify__check--' + check.outcome"
 						:data-testid="'credential-verify-check-' + check.id">
-						<span class="learniq-verify__check-mark" aria-hidden="true">{{ check.mark }}</span>
+						<span
+							class="learniq-verify__check-mark"
+							aria-hidden="true"
+							>{{ check.mark }}</span
+						>
 						<span>
 							<strong>{{ check.name }}</strong>
-							<span class="learniq-verify__check-outcome">{{ check.outcomeLabel }}</span>
+							<span class="learniq-verify__check-outcome">{{
+								check.outcomeLabel
+							}}</span>
 							{{ check.sentence }}
 						</span>
 					</li>
@@ -59,8 +68,17 @@
 			</section>
 		</template>
 
-		<p v-if="schoolPhone" class="learniq-verify__contact" data-testid="credential-verify-phone">
-			{{ t('learniq', 'Questions about this certificate? Call the school on {phone}.', { phone: schoolPhone }) }}
+		<p
+			v-if="schoolPhone"
+			class="learniq-verify__contact"
+			data-testid="credential-verify-phone">
+			{{
+				t(
+					'learniq',
+					'Questions about this certificate? Call the school on {phone}.',
+					{ phone: schoolPhone },
+				)
+			}}
 		</p>
 	</main>
 </template>
@@ -69,7 +87,13 @@
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { CHECKS, credentialVerdict, FAILED, NOT_RUN, PASSED } from '../services/credentialVerdict.js'
+import {
+	CHECKS,
+	credentialVerdict,
+	FAILED,
+	NOT_RUN,
+	PASSED,
+} from '../services/credentialVerdict.js'
 
 /**
  * A date as the reader's locale writes it.
@@ -79,7 +103,9 @@ import { CHECKS, credentialVerdict, FAILED, NOT_RUN, PASSED } from '../services/
  */
 function longDate(value) {
 	const time = Date.parse(value ?? '')
-	return Number.isNaN(time) ? String(value ?? '') : new Date(time).toLocaleDateString(undefined, { dateStyle: 'long' })
+	return Number.isNaN(time)
+		? String(value ?? '')
+		: new Date(time).toLocaleDateString(undefined, { dateStyle: 'long' })
 }
 
 export default {
@@ -116,13 +142,18 @@ export default {
 		 */
 		headline() {
 			switch (this.verdict.state) {
-			case 'valid': return t('learniq', 'Real and valid')
-			case 'expired':
-			case 'revoked':
-			case 'notValid': return t('learniq', 'No longer valid')
-			case 'notGenuine': return t('learniq', 'Not genuine')
-			case 'notFound': return t('learniq', 'No certificate found')
-			default: return t('learniq', 'The check could not be done')
+				case 'valid':
+					return t('learniq', 'Real and valid')
+				case 'expired':
+				case 'revoked':
+				case 'notValid':
+					return t('learniq', 'No longer valid')
+				case 'notGenuine':
+					return t('learniq', 'Not genuine')
+				case 'notFound':
+					return t('learniq', 'No certificate found')
+				default:
+					return t('learniq', 'The check could not be done')
 			}
 		},
 
@@ -135,15 +166,49 @@ export default {
 		explanation() {
 			const v = this.verdict
 			switch (v.state) {
-			case 'valid': return t('learniq', 'This certificate was issued by the school and is still valid.')
-			case 'expired': return t('learniq', 'This certificate is real, but it expired on {date}.', { date: longDate(v.expiresAt) })
-			case 'revoked': return v.revocationReason
-				? t('learniq', 'The school revoked this certificate on {date}. Reason: {reason}', { date: longDate(v.revokedAt), reason: v.revocationReason })
-				: t('learniq', 'The school revoked this certificate on {date}.', { date: longDate(v.revokedAt) })
-			case 'notValid': return t('learniq', 'The school has not issued this certificate, or no longer stands behind it.')
-			case 'notGenuine': return t('learniq', 'The signature does not match the school\'s key: the certificate was changed or not made by the school.')
-			case 'notFound': return t('learniq', 'There is no certificate with this link. Check that the link is complete.')
-			default: return t('learniq', 'Try again later.')
+				case 'valid':
+					return t(
+						'learniq',
+						'This certificate was issued by the school and is still valid.',
+					)
+				case 'expired':
+					return t(
+						'learniq',
+						'This certificate is real, but it expired on {date}.',
+						{ date: longDate(v.expiresAt) },
+					)
+				case 'revoked':
+					return v.revocationReason
+						? t(
+								'learniq',
+								'The school revoked this certificate on {date}. Reason: {reason}',
+								{
+									date: longDate(v.revokedAt),
+									reason: v.revocationReason,
+								},
+							)
+						: t(
+								'learniq',
+								'The school revoked this certificate on {date}.',
+								{ date: longDate(v.revokedAt) },
+							)
+				case 'notValid':
+					return t(
+						'learniq',
+						'The school has not issued this certificate, or no longer stands behind it.',
+					)
+				case 'notGenuine':
+					return t(
+						'learniq',
+						"The signature does not match the school's key: the certificate was changed or not made by the school.",
+					)
+				case 'notFound':
+					return t(
+						'learniq',
+						'There is no certificate with this link. Check that the link is complete.',
+					)
+				default:
+					return t('learniq', 'Try again later.')
 			}
 		},
 
@@ -169,15 +234,23 @@ export default {
 				rows.push({ label: t('learniq', 'Issued by'), value: v.issuerName })
 			}
 			if (v.issuedAt) {
-				rows.push({ label: t('learniq', 'Issued on'), value: longDate(v.issuedAt) })
+				rows.push({
+					label: t('learniq', 'Issued on'),
+					value: longDate(v.issuedAt),
+				})
 			}
 			rows.push({
 				label: t('learniq', 'Valid until'),
-				value: v.expiresAt ? longDate(v.expiresAt) : t('learniq', 'No end date'),
+				value: v.expiresAt
+					? longDate(v.expiresAt)
+					: t('learniq', 'No end date'),
 			})
 			rows.push({
 				label: t('learniq', 'Checked on'),
-				value: new Date(v.checkedAt).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }),
+				value: new Date(v.checkedAt).toLocaleString(undefined, {
+					dateStyle: 'long',
+					timeStyle: 'short',
+				}),
 			})
 			return rows
 		},
@@ -196,10 +269,25 @@ export default {
 				unchanged: t('learniq', 'Not changed'),
 			}
 			const sentences = {
-				signature: t('learniq', 'The certificate is signed with the school\'s key.'),
-				notRevoked: t('learniq', 'The school has not withdrawn the certificate.'),
-				notExpired: t('learniq', 'The certificate is within its validity period.'),
-				unchanged: t('learniq', 'The content is the same as when the school issued it.'),
+				signature: t(
+					'learniq',
+					"The certificate is signed with the school's key.",
+				),
+
+				notRevoked: t(
+					'learniq',
+					'The school has not withdrawn the certificate.',
+				),
+
+				notExpired: t(
+					'learniq',
+					'The certificate is within its validity period.',
+				),
+
+				unchanged: t(
+					'learniq',
+					'The content is the same as when the school issued it.',
+				),
 			}
 			const outcomes = {
 				[PASSED]: { mark: '✓', label: t('learniq', 'Passed') },
@@ -227,12 +315,19 @@ export default {
 	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 */
 	async created() {
-		const url = generateUrl('/apps/learniq/api/credentials/{id}/verify', { id: this.credentialId })
+		const url = generateUrl('/apps/learniq/api/credentials/{id}/verify', {
+			id: this.credentialId,
+		})
 		try {
-			const response = await axios.get(url, { headers: { Accept: 'application/json' } })
+			const response = await axios.get(url, {
+				headers: { Accept: 'application/json' },
+			})
 			this.verdict = credentialVerdict(response.status, response.data)
 		} catch (error) {
-			this.verdict = credentialVerdict(error?.response?.status ?? 0, error?.response?.data ?? null)
+			this.verdict = credentialVerdict(
+				error?.response?.status ?? 0,
+				error?.response?.data ?? null,
+			)
 		}
 	},
 
@@ -271,7 +366,8 @@ export default {
 .learniq-verify__details {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	gap: calc(var(--default-grid-baseline) * 2) calc(var(--default-grid-baseline) * 4);
+	gap: calc(var(--default-grid-baseline) * 2)
+		calc(var(--default-grid-baseline) * 4);
 	margin: calc(var(--default-grid-baseline) * 6) 0;
 }
 

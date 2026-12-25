@@ -96,6 +96,7 @@ class SessionChangeBatchService implements SessionChangeBatchServiceInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-every-lesson-in-a-batch-passes-the-same-checks
 	 */
+	#[\Override]
 	public function apply(array $input, string $callerId): array {
 		$change = $this->input->validated(input: $input);
 		$batchId = $this->uuid();
@@ -103,13 +104,8 @@ class SessionChangeBatchService implements SessionChangeBatchServiceInterface {
 
 		$batch = $this->batchRecord(change: $change, tally: $tally) + ['madeBy' => $callerId, 'tenant_id' => $tally['tenantId']];
 
-		$saved = $this->objectService->saveObject(
-			object: $batch,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::BATCH_SCHEMA),
-				uuid: $batchId
-			)
-		);
+		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::BATCH_SCHEMA);
+		$saved = $this->objectService->saveObject(object: $batch, options: new ObjectSaveOptions(target: $target, uuid: $batchId));
 
 		$this->logger->info(
 			'[SessionChangeBatchService] Batch {id} by {u}: {a} of {n} lesson(s) changed.',

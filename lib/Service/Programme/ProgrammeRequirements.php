@@ -49,6 +49,7 @@ class ProgrammeRequirements implements ProgrammeRequirementsInterface {
 	 *
 	 * @spec openspec/changes/enrolment-programme-mandatory-per-person/specs/programme-mandatory-parts/spec.md#scenario-an-author-marks-a-part-optional
 	 */
+	#[\Override]
 	public function mandatoryFor(array $programme, string $courseId): bool {
 		$parts = array_map('strval', (array)($programme['courseIds'] ?? []));
 		$mandatory = array_map('strval', (array)($programme['mandatoryCourseIds'] ?? []));

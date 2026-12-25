@@ -318,7 +318,10 @@ class AttestationFreezeListenerTest extends TestCase {
 		);
 
 		(new EvidenceFreezeListenerRegistrar())->register($context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
-		self::assertSame([ObjectUpdatingEvent::class, ObjectLeavingEvent::class], $events);
+		self::assertEqualsCanonicalizing([ObjectUpdatingEvent::class, ObjectLeavingEvent::class], $events);
 	}//end testTheRegistrarWiresTheFreezeOnUpdateAndMove()
 }//end class

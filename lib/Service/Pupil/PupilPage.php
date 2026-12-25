@@ -85,8 +85,8 @@ final class PupilPage {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
-	public static function header(array $profile, array $cohort, string $todayState, array $flags, ?array $placement): array {
-		$name = self::nameOf(profile: $profile);
+	public function header(array $profile, array $cohort, string $todayState, array $flags, ?array $placement): array {
+		$name = $this->nameOf(profile: $profile);
 		$age = ($profile['ageYears'] ?? null);
 		if (is_int($age) === false) {
 			$age = null;
@@ -94,11 +94,11 @@ final class PupilPage {
 
 		return [
 			'name' => $name,
-			'initials' => self::initialsOf(profile: $profile, name: $name),
-			'statePill' => self::statePill(todayState: $todayState, flags: $flags),
+			'initials' => (new PupilInitials())->initials(profile: $profile, name: $name),
+			'statePill' => $this->statePill(todayState: $todayState, flags: $flags),
 			'group' => (string)($cohort['name'] ?? ''),
 			'age' => $age,
-			'pupilNumber' => self::stringOrNull(value: ($profile['pupilNumber'] ?? null)),
+			'pupilNumber' => $this->stringOrNull(value: ($profile['pupilNumber'] ?? null)),
 			'qualification' => trim((string)($placement['qualificationName'] ?? '')),
 			'crebo' => trim((string)($placement['crebo'] ?? '')),
 		];
@@ -114,7 +114,7 @@ final class PupilPage {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
-	public static function statePill(string $todayState, array $flags): array {
+	public function statePill(string $todayState, array $flags): array {
 		$open = array_values(
 			array_filter($flags, static fn (array $flag): bool => in_array((string)($flag['lifecycle'] ?? ''), self::OPEN_FLAG, true))
 		);
@@ -136,7 +136,7 @@ final class PupilPage {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
-	public static function runningPlacement(array $placements): ?array {
+	public function runningPlacement(array $placements): ?array {
 		foreach (self::RUNNING_PLACEMENT as $state) {
 			foreach ($placements as $placement) {
 				if ((string)($placement['lifecycle'] ?? '') === $state) {
@@ -168,30 +168,30 @@ final class PupilPage {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
-	public static function people(array $cohort, array $plans, ?array $placement, array $lessons=[]): array {
+	public function people(array $cohort, array $plans, ?array $placement, array $lessons=[]): array {
 		$people = [];
-		foreach (self::teachers(cohort: $cohort) as $role => $userId) {
+		foreach ($this->teachers(cohort: $cohort) as $role => $userId) {
 			$people[] = ['role' => $role, 'userId' => $userId];
 		}
 
-		$teamLeader = self::stringOrNull(value: ($cohort['teamLeaderId'] ?? null));
+		$teamLeader = $this->stringOrNull(value: ($cohort['teamLeaderId'] ?? null));
 		if ($teamLeader !== null) {
 			$people[] = ['role' => self::TEAM_LEADER, 'userId' => $teamLeader];
 		}
 
-		$coordinator = self::coordinatorOf(plans: $plans);
+		$coordinator = $this->coordinatorOf(plans: $plans);
 		$people[]    = ['role' => self::CARE_COORDINATOR, 'userId' => $coordinator, 'noPlan' => ($coordinator === null)];
 
 		array_push($people, ...$lessons);
 
-		$careerCoach = self::stringOrNull(value: ($cohort['careerCoachId'] ?? null));
+		$careerCoach = $this->stringOrNull(value: ($cohort['careerCoachId'] ?? null));
 		if ($careerCoach !== null) {
 			$people[] = ['role' => self::CAREER_COACH, 'userId' => $careerCoach];
 		}
 
 		if ($placement !== null) {
-			$people[] = ['role' => self::PRAKTIJKOPLEIDER, 'userId' => self::stringOrNull(value: ($placement['practicalTrainerId'] ?? null))];
-			$people[] = ['role' => self::BPV_BEGELEIDER, 'userId' => self::stringOrNull(value: ($placement['schoolCoachId'] ?? null))];
+			$people[] = ['role' => self::PRAKTIJKOPLEIDER, 'userId' => $this->stringOrNull(value: ($placement['practicalTrainerId'] ?? null))];
+			$people[] = ['role' => self::BPV_BEGELEIDER, 'userId' => $this->stringOrNull(value: ($placement['schoolCoachId'] ?? null))];
 		}
 
 		return $people;
@@ -205,8 +205,8 @@ final class PupilPage {
 	 *
 	 * @return array<string, string>
 	 */
-	private static function teachers(array $cohort): array {
-		$roles = self::withFirstTeacherAsMentor(roles: self::assignedRoles(cohort: $cohort), cohort: $cohort);
+	private function teachers(array $cohort): array {
+		$roles = $this->withFirstTeacherAsMentor(roles: $this->assignedRoles(cohort: $cohort), cohort: $cohort);
 
 		$ordered = [];
 		foreach ([self::MENTOR, self::DUO_PARTNER] as $role) {
@@ -225,10 +225,10 @@ final class PupilPage {
 	 *
 	 * @return array<string, string> Role => teacher id.
 	 */
-	private static function assignedRoles(array $cohort): array {
+	private function assignedRoles(array $cohort): array {
 		$roles = [];
 		foreach ((array)($cohort['teacherAssignments'] ?? []) as $assignment) {
-			$pair = self::assignmentPair(assignment: $assignment);
+			$pair = $this->assignmentPair(assignment: $assignment);
 			if ($pair !== null && isset($roles[$pair[0]]) === false) {
 				$roles[$pair[0]] = $pair[1];
 			}
@@ -244,13 +244,13 @@ final class PupilPage {
 	 *
 	 * @return array{0: string, 1: string}|null Role and teacher id; null when it names no teacher or another role.
 	 */
-	private static function assignmentPair(mixed $assignment): ?array {
+	private function assignmentPair(mixed $assignment): ?array {
 		if (is_array($assignment) === false) {
 			return null;
 		}
 
-		$teacherId = self::stringOrNull(value: ($assignment['teacherId'] ?? null));
-		$role = self::roleOf(assignment: $assignment);
+		$teacherId = $this->stringOrNull(value: ($assignment['teacherId'] ?? null));
+		$role = $this->roleOf(assignment: $assignment);
 		if ($teacherId === null || $role === null) {
 			return null;
 		}
@@ -265,7 +265,7 @@ final class PupilPage {
 	 *
 	 * @return string|null The mentor or duo partner role, or null for another role.
 	 */
-	private static function roleOf(array $assignment): ?string {
+	private function roleOf(array $assignment): ?string {
 		return match ($assignment['role'] ?? null) {
 			'primary' => self::MENTOR,
 			'duo-partner' => self::DUO_PARTNER,
@@ -282,13 +282,13 @@ final class PupilPage {
 	 *
 	 * @return array<string, string>
 	 */
-	private static function withFirstTeacherAsMentor(array $roles, array $cohort): array {
+	private function withFirstTeacherAsMentor(array $roles, array $cohort): array {
 		if (isset($roles[self::MENTOR]) === true) {
 			return $roles;
 		}
 
 		foreach ((array)($cohort['teacherIds'] ?? []) as $teacherId) {
-			$teacherId = self::stringOrNull(value: $teacherId);
+			$teacherId = $this->stringOrNull(value: $teacherId);
 			if ($teacherId !== null && $teacherId !== ($roles[self::DUO_PARTNER] ?? null)) {
 				$roles[self::MENTOR] = $teacherId;
 				break;
@@ -305,11 +305,11 @@ final class PupilPage {
 	 *
 	 * @return string|null
 	 */
-	private static function coordinatorOf(array $plans): ?string {
+	private function coordinatorOf(array $plans): ?string {
 		foreach (self::RUNNING_PLAN as $state) {
 			foreach ($plans as $plan) {
 				if ((string)($plan['lifecycle'] ?? '') === $state) {
-					return self::stringOrNull(value: ($plan['coordinatorId'] ?? null));
+					return $this->stringOrNull(value: ($plan['coordinatorId'] ?? null));
 				}
 			}
 		}
@@ -328,10 +328,10 @@ final class PupilPage {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
-	public static function guardians(array $profiles): array {
+	public function guardians(array $profiles): array {
 		$guardians = [];
 		foreach ($profiles as $profile) {
-			$name = self::nameOf(profile: $profile);
+			$name = $this->nameOf(profile: $profile);
 			if ($name === '') {
 				continue;
 			}
@@ -346,8 +346,8 @@ final class PupilPage {
 			$guardians[] = [
 				'id'        => (string)($profile['id'] ?? ($profile['uuid'] ?? '')),
 				'name'      => $name,
-				'initials'  => self::initialsOf(profile: $profile, name: $name),
-				'userId'    => self::stringOrNull(value: ($profile['ncUserId'] ?? null)),
+				'initials'  => (new PupilInitials())->initials(profile: $profile, name: $name),
+				'userId'    => $this->stringOrNull(value: ($profile['ncUserId'] ?? null)),
 				'authority' => $authority,
 			];
 		}
@@ -364,7 +364,7 @@ final class PupilPage {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
-	public static function nameOf(array $profile): string {
+	public function nameOf(array $profile): string {
 		$full = trim((string)($profile['fullName'] ?? ''));
 		if ($full !== '') {
 			return $full;
@@ -374,62 +374,13 @@ final class PupilPage {
 	}//end nameOf()
 
 	/**
-	 * The initials: the first letters of the given and the last family name part.
-	 *
-	 * @param array<string, mixed> $profile The profile.
-	 * @param string               $name    The name.
-	 *
-	 * @return string
-	 */
-	private static function initialsOf(array $profile, string $name): string {
-		$given = trim((string)($profile['givenName'] ?? ''));
-		$family = preg_split('/\s+/', trim((string)($profile['familyName'] ?? '')), -1, PREG_SPLIT_NO_EMPTY);
-		if ($given === '' || $family === false || $family === []) {
-			$parts = self::nameParts(name: $name);
-			if ($parts === null) {
-				return '';
-			}
-
-			[$given, $family] = $parts;
-		}
-
-		$initials = mb_strtoupper(mb_substr($given, 0, 1));
-		if ($family !== []) {
-			$initials .= mb_strtoupper(mb_substr($family[count($family) - 1], 0, 1));
-		}
-
-		return $initials;
-	}//end initialsOf()
-
-	/**
-	 * The given name and last family name part read from a full name.
-	 *
-	 * @param string $name The name.
-	 *
-	 * @return array{0: string, 1: list<string>}|null The first word and the last one (none for one word); null for no words.
-	 */
-	private static function nameParts(string $name): ?array {
-		$parts = preg_split('/\s+/', $name, -1, PREG_SPLIT_NO_EMPTY);
-		if ($parts === false || $parts === []) {
-			return null;
-		}
-
-		$family = [];
-		if (count($parts) > 1) {
-			$family = [$parts[count($parts) - 1]];
-		}
-
-		return [$parts[0], $family];
-	}//end nameParts()
-
-	/**
 	 * A non-empty string, or null.
 	 *
 	 * @param mixed $value The value.
 	 *
 	 * @return string|null
 	 */
-	private static function stringOrNull(mixed $value): ?string {
+	private function stringOrNull(mixed $value): ?string {
 		if (is_string($value) === false || trim($value) === '') {
 			return null;
 		}

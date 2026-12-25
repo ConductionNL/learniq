@@ -29,6 +29,7 @@ namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Listener\AssessmentDrawResolver;
 use OCA\Learniq\Service\ItemPoolFilter;
@@ -668,4 +669,43 @@ class AssessmentDrawResolverTest extends TestCase {
 		self::assertSame([], $this->savedObjects);
 
 	}//end testUnrelatedSchemaIsIgnored()
+	/**
+	 * A later update event never redraws: the drawn snapshot stays as it was.
+	 *
+	 * @return void
+	 */
+	public function testALaterUpdateEventLeavesTheDrawnSnapshotAlone(): void {
+		$this->seed(
+			'exam',
+			[
+				'id' => 'assessment-1',
+				'uuid' => 'assessment-1',
+				'tenant_id' => 'tenant-a',
+				'itemSelectionMode' => 'fixed',
+				'itemRefs' => [['itemId' => 'item-2', 'points' => 3]],
+			]
+		);
+		$this->seed('item', ['id' => 'item-2', 'uuid' => 'item-2', 'tenant_id' => 'tenant-a', 'maxScore' => 1]);
+
+		$resolver = $this->makeResolver();
+		$entity = OrEntityFactory::make(
+			[
+				'id' => 'result-1',
+				'assessmentId' => 'assessment-1',
+				'tenant_id' => 'tenant-a',
+				'drawnItemRefs' => [['itemId' => 'item-1', 'points' => 7]],
+			],
+			'1280',
+			'9'
+		);
+		$this->stubResolver('assessment-result');
+		$event = $this->createMock(ObjectUpdatedEvent::class);
+		$event->method('getObject')->willReturn($entity);
+
+		$resolver->handle($event);
+
+		self::assertNull($this->savedDrawnItemRefs(), 'an update event must never redraw an existing snapshot');
+
+	}//end testALaterUpdateEventLeavesTheDrawnSnapshotAlone()
+
 }//end class

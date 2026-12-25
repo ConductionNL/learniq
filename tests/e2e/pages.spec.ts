@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 import { expect, test } from './fixtures.ts'
 
 /**
@@ -51,13 +52,17 @@ const ROUTES: { name: string; path: string }[] = [
 	{ name: 'CredentialDetail', path: '/credentials/test-id' },
 	{ name: 'CredentialVerify', path: '/credentials/test-id/verify' },
 	{ name: 'LearnerHome', path: '/learner' },
-	// @e2e data-exchange::data-exchange-page-remains-routable-via-deep-link
+	// @e2e data-exchange::data-exchange-jobs-page-remains-routable-via-deep-link
 	// data-exchange-to-integriq: the status panel over integriq's jobs plus the gate pages.
 	{ name: 'ExchangeJobs', path: '/data-exchange/jobs' },
 	{ name: 'DossierReviews', path: '/data-exchange/parent-reviews' },
 	{ name: 'TeldatumChecks', path: '/data-exchange/teldatum-checks' },
 ]
 
+// The navigation spec's route-table check: this table, run unmodified against
+// the current build, must resolve every route (no catch-all rewrite to `/`,
+// no blank page, no missing-component error).
+// @e2e navigation::every-pre-change-deep-link-still-resolves
 test.describe('Learniq page routes', () => {
 	for (const { name, path } of ROUTES) {
 		test(`${name} (${path}) loads without fatal error`, async ({

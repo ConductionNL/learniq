@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\Today\TodayContext
  * @uses   \OCA\Learniq\Service\Today\AbsenceToReport
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceReportRule::class)]
 class FirstTodayProbeTest extends TestCase {
 
 	/**

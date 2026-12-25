@@ -135,6 +135,8 @@ class ZorgvraagSwvTlvChainRegisterTest extends TestCase {
 	 * never adjudicated").
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-tlv-decision-recorded-with-validity-period
 	 */
 	public function testTlvApplicationDecideTransitionHasNoAdjudicationGuard(): void {
 		$schema = $this->config['components']['schemas']['TlvApplication'];
@@ -149,6 +151,14 @@ class ZorgvraagSwvTlvChainRegisterTest extends TestCase {
 		self::assertContains('rejected', $decision['enum']);
 		self::assertContains('conditional', $decision['enum']);
 		self::assertNull($decision['default']);
+
+		// The validity period and the decision document are stored on the application.
+		self::assertSame('date', $schema['properties']['validFrom']['format']);
+		self::assertSame('date', $schema['properties']['validUntil']['format']);
+		self::assertSame('string', $schema['properties']['decisionDocumentRef']['type']);
+		foreach (['decision', 'validFrom', 'validUntil', 'decisionDocumentRef'] as $field) {
+			self::assertArrayNotHasKey('readOnly', $schema['properties'][$field], $field);
+		}
 
 	}//end testTlvApplicationDecideTransitionHasNoAdjudicationGuard()
 
@@ -241,6 +251,8 @@ class ZorgvraagSwvTlvChainRegisterTest extends TestCase {
 	 * hoorrecht, insight 1145).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-deliberation-records-the-pupils-own-statement-independently-of-parent-consent
 	 */
 	public function testPupilVoicePropertyShape(): void {
 		$schema = $this->config['components']['schemas']['DeliberationRecord'];

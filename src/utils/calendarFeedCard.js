@@ -19,8 +19,17 @@ export function calendarFeedCardProps(role) {
 		createUrl: url,
 		revokeUrl: url,
 		addressPath: 'url',
-		title: learner ? 'Subscribe in your calendar' : 'Subscribe in your own calendar',
-		extraLinks: [{ path: 'webcalUrl', label: learner ? 'Open in your calendar app' : 'Open it in your calendar app' }],
+		title: learner
+			? 'Subscribe in your calendar'
+			: 'Subscribe in your own calendar',
+		extraLinks: [
+			{
+				path: 'webcalUrl',
+				label: learner
+					? 'Open in your calendar app'
+					: 'Open it in your calendar app',
+			},
+		],
 		texts: {
 			intro: learner
 				? 'Add this address to your calendar app to see your lessons there. Your calendar app refreshes it, so cancelled lessons and substitutes show up by themselves.'

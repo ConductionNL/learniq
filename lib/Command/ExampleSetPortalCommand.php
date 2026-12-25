@@ -69,6 +69,7 @@ class ExampleSetPortalCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-an-example-set-gives-its-school-a-themed-portal
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:example-set:portal')
 			->setDescription(description: 'Give a loaded example set its portal and the site its declaration names; writes only what is missing')
@@ -89,6 +90,7 @@ class ExampleSetPortalCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-an-example-set-gives-its-school-a-themed-portal
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		// The site gets the dates the set carries, so its pages and news match the objects.
 		$set    = (string)$input->getArgument('set');

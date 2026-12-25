@@ -153,6 +153,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
 	 */
+	#[\Override]
 	public function listChoices(): array {
 		$choices = [
 			[
@@ -176,6 +177,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-imports-exactly-its-descriptor
 	 */
+	#[\Override]
 	public function isKnown(string $profileId): bool {
 		if ($profileId === self::GENERATED_PROFILE) {
 			return $this->sources->demoData->isAvailable();
@@ -212,15 +214,10 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-example-set-rows-carry-the-instances-organisation
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
 	 */
+	#[\Override]
 	public function install(string $profileId): array {
 		if ($profileId === self::GENERATED_PROFILE) {
-			$imported = $this->sources->demoData->install();
-			$this->sources->loadedSets->recordFromChoices(setId: $profileId, choices: $this->sources->demoData->listChoices());
-			return [
-				'objects' => (int)($imported['objects'] ?? 0),
-				'skipped' => (int)($imported['skipped'] ?? 0),
-				'profile' => $profileId,
-			];
+			return $this->installGenerated();
 		}
 
 		$data    = $this->descriptorFor(profileId: $profileId);
@@ -240,11 +237,11 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		// A second set that ships a regulation code the first one already
 		// created leaves its own row out, so the code stays one row (VCA and
 		// NIS2 in the company and training sets).
-		$result = $importer->importFromApp(
-			appId: $this->importAppId(profileId: $profileId),
-			data: $this->preparation->sharedCodes->withoutCodesHeldElsewhere(data: (new ExampleSetFileList(data: $data))->descriptor()),
-			version: $this->sources->appManager->getAppVersion(AppIdentity::APP_ID),
-			force: true
+		$importData    = $this->preparation->sharedCodes->withoutCodesHeldElsewhere(data: (new ExampleSetFileList(data: $data))->descriptor());
+		$importVersion = $this->sources->appManager->getAppVersion(AppIdentity::APP_ID);
+		$result        = $this->sources->appImport()->run(
+			importer: $importer,
+			import: ['appId' => $this->importAppId(profileId: $profileId), 'data' => $importData, 'version' => $importVersion, 'force' => true]
 		);
 
 		// The seed import writes rows without an organisation; each gets the
@@ -275,6 +272,26 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			'files'   => $files,
 		];
 	}//end install()
+
+	/**
+	 * Install the generated demo set and record it as loaded.
+	 *
+	 * @return array{objects: int, skipped: int, profile: string}
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
+	 */
+	private function installGenerated(): array {
+		$imported = $this->sources->demoData->install();
+		$this->sources->loadedSets->recordFromChoices(
+			setId: self::GENERATED_PROFILE,
+			choices: $this->sources->demoData->listChoices()
+		);
+		return [
+			'objects' => (int)($imported['objects'] ?? 0),
+			'skipped' => (int)($imported['skipped'] ?? 0),
+			'profile' => self::GENERATED_PROFILE,
+		];
+	}//end installGenerated()
 
 	/**
 	 * The app id an example set is imported under, which is also the id its
@@ -314,6 +331,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-removes-a-loaded-example-set-through-openregisters-import-jobs
 	 */
+	#[\Override]
 	public function remove(string $profileId): array {
 		if ($profileId !== self::GENERATED_PROFILE && $this->isKnown(profileId: $profileId) === false) {
 			throw new RuntimeException('No example set is called "' . $profileId . '".');
@@ -355,6 +373,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-removes-a-loaded-example-set-on-the-admin-page
 	 */
+	#[\Override]
 	public function loadedSets(): LoadedExampleSets {
 		return $this->sources->loadedSets;
 	}//end loadedSets()
@@ -373,6 +392,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-loaded-set-can-be-removed-exactly
 	 */
+	#[\Override]
 	public function uuidsFor(string $profileId): array {
 		if ($profileId === self::GENERATED_PROFILE) {
 			throw new RuntimeException(

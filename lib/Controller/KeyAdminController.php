@@ -136,6 +136,12 @@ class KeyAdminController extends Controller {
 			return $this->noCache(response: new JSONResponse(['error' => 'tenantId is required'], 400));
 		}
 
+		// A number or a list (`tenantId[]=a`) reached getTenantKeyStatus(string)
+		// as a TypeError: Nextcloud's HTML 500 page instead of a refusal.
+		if (is_string($tenantId) === false) {
+			return $this->noCache(response: new JSONResponse(['error' => 'tenantId must be a string'], 400));
+		}
+
 		// C2: resolve caller's bound tenant server-side and enforce it.
 		$callerTenantId = $this->resolveCallerTenant();
 		if ($callerTenantId !== null && $callerTenantId !== $tenantId) {
@@ -199,6 +205,12 @@ class KeyAdminController extends Controller {
 
 		if ($tenantId === '') {
 			$response = new JSONResponse(['error' => 'tenantId is required'], 400);
+			$response->cacheFor(0);
+			return $response;
+		}
+
+		if (is_string($tenantId) === false) {
+			$response = new JSONResponse(['error' => 'tenantId must be a string'], 400);
 			$response->cacheFor(0);
 			return $response;
 		}
@@ -360,12 +372,7 @@ class KeyAdminController extends Controller {
 			return null;
 		}
 
-		$tenantId = $this->config->getUserValue(
-			userId: $user->getUID(),
-			appName: 'learniq',
-			key: 'tenant_id',
-			default: ''
-		);
+		$tenantId = $this->config->getUserValue(userId: $user->getUID(), appName: 'learniq', key: 'tenant_id', default: '');
 
 		if ($tenantId === '') {
 			return null;
@@ -382,11 +389,7 @@ class KeyAdminController extends Controller {
 	 * @return string|null Null when allowed; human-readable error string when throttled.
 	 */
 	private function checkRotationThrottle(string $tenantId): ?string {
-		$lastAtStr = $this->appConfig->getValueString(
-			app: 'learniq',
-			key: self::KEYGEN_LAST_AT_PREFIX . $tenantId,
-			default: ''
-		);
+		$lastAtStr = $this->appConfig->getValueString(app: 'learniq', key: self::KEYGEN_LAST_AT_PREFIX . $tenantId, default: '');
 
 		if ($lastAtStr === '') {
 			return null;

@@ -68,6 +68,7 @@ class BsaDecisionGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['learnerId', 'programmeId', 'academicYear'];
 	}//end storedOwnershipFields()
@@ -118,6 +119,7 @@ class BsaDecisionGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$decisionType = $object['decisionType'] ?? '';
 		$tenantId = (string)($object['tenant_id'] ?? '');

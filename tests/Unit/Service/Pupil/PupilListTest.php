@@ -21,11 +21,14 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Learniq\Service\Pupil\PupilList
  * @uses   \OCA\Learniq\Service\Pupil\PupilPage
+ * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilGrades::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilSignals::class)]
 class PupilListTest extends TestCase {
 
 	/**
-	 * One row through PupilList::row(), with the pupil's parts named one by one, at now().
+	 * One row through (new PupilList())->row(), with the pupil's parts named one by one, at now().
 	 *
 	 * @param string                    $learnerId  The pupil's user id.
 	 * @param array<string, mixed>|null $profile    The profile, or null.
@@ -36,7 +39,7 @@ class PupilListTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function rowOf(string $learnerId, ?array $profile, string $todayState, ?array $summary, array $records): array {
-		return PupilList::row(
+		return (new PupilList())->row(
 			pupil: ['learnerId' => $learnerId, 'profile' => $profile, 'todayState' => $todayState, 'summary' => $summary, 'records' => $records],
 			now: self::now()
 		);
@@ -111,13 +114,13 @@ class PupilListTest extends TestCase {
 	public function testARowCarriesUntilWhenThePupilIsAway(): void {
 		$pupil = ['learnerId' => 'lina', 'profile' => null, 'todayState' => TodayState::APPOINTMENT, 'summary' => null, 'records' => []];
 
-		$row = PupilList::row(pupil: $pupil + ['todayUntil' => '11:30'], now: self::now());
+		$row = (new PupilList())->row(pupil: $pupil + ['todayUntil' => '11:30'], now: self::now());
 		$this->assertSame(TodayState::APPOINTMENT, $row['todayState']);
 		$this->assertSame('11:30', $row['todayUntil']);
 
-		$this->assertNull(PupilList::row(pupil: $pupil + ['todayUntil' => ''], now: self::now())['todayUntil']);
-		$this->assertNull(PupilList::row(pupil: $pupil + ['todayUntil' => 1130], now: self::now())['todayUntil']);
-		$this->assertNull(PupilList::row(pupil: $pupil, now: self::now())['todayUntil']);
+		$this->assertNull((new PupilList())->row(pupil: $pupil + ['todayUntil' => ''], now: self::now())['todayUntil']);
+		$this->assertNull((new PupilList())->row(pupil: $pupil + ['todayUntil' => 1130], now: self::now())['todayUntil']);
+		$this->assertNull((new PupilList())->row(pupil: $pupil, now: self::now())['todayUntil']);
 	}//end testARowCarriesUntilWhenThePupilIsAway()
 
 	/**
@@ -180,7 +183,7 @@ class PupilListTest extends TestCase {
 		$this->assertSame(expected: PupilList::CARE_SUPPORT_REQUEST, actual: $care([$routed, ['lifecycle' => 'draft']]));
 		$this->assertSame(expected: PupilList::CARE_PLAN, actual: $care([$submitted], [['lifecycle' => 'active']]));
 		$this->assertSame(expected: '', actual: $care([['lifecycle' => 'closed'], ['lifecycle' => 'draft']]));
-		$this->assertTrue(condition: PupilList::inView(row: ['care' => PupilList::CARE_WITH_COORDINATOR], view: PupilList::VIEW_WITH_CARE));
+		$this->assertTrue(condition: (new PupilList())->inView(row: ['care' => PupilList::CARE_WITH_COORDINATOR], view: PupilList::VIEW_WITH_CARE));
 	}//end testCareSaysWhereTheSupportRequestLies()
 
 	/**
@@ -258,11 +261,11 @@ class PupilListTest extends TestCase {
 				PupilList::VIEW_WITH_CARE => 2,
 				PupilList::VIEW_WITH_SIGNAL => 1,
 			],
-			PupilList::viewCounts(rows: $rows)
+			(new PupilList())->viewCounts(rows: $rows)
 		);
-		$this->assertTrue(PupilList::inView(row: $rows[0], view: ''));
-		$this->assertTrue(PupilList::inView(row: $rows[0], view: 'no-such-view'));
-		$this->assertFalse(PupilList::inView(row: $rows[2], view: PupilList::VIEW_NO_CONFERENCE_TIME));
+		$this->assertTrue((new PupilList())->inView(row: $rows[0], view: ''));
+		$this->assertTrue((new PupilList())->inView(row: $rows[0], view: 'no-such-view'));
+		$this->assertFalse((new PupilList())->inView(row: $rows[2], view: PupilList::VIEW_NO_CONFERENCE_TIME));
 	}//end testTheSavedViewsCount()
 
 	/**
@@ -278,8 +281,8 @@ class PupilListTest extends TestCase {
 			['name' => 'Noor', 'signal' => PupilList::SIGNAL_INSUFFICIENT_GRADES],
 		];
 
-		$this->assertSame(['Anne', 'Noor', 'Sem', 'vera'], array_column(PupilList::ordered(rows: $rows, sort: ''), 'name'));
-		$this->assertSame(['Noor', 'Sem', 'Anne', 'vera'], array_column(PupilList::ordered(rows: $rows, sort: PupilList::SORT_SIGNAL_FIRST), 'name'));
+		$this->assertSame(['Anne', 'Noor', 'Sem', 'vera'], array_column((new PupilList())->ordered(rows: $rows, sort: ''), 'name'));
+		$this->assertSame(['Noor', 'Sem', 'Anne', 'vera'], array_column((new PupilList())->ordered(rows: $rows, sort: PupilList::SORT_SIGNAL_FIRST), 'name'));
 	}//end testSignalFirstOrder()
 
 	/**
@@ -290,13 +293,13 @@ class PupilListTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public function testPresentThisYearIsAShareOfTheSchoolDaysHeld(): void {
-		$this->assertSame(expected: 85, actual: PupilList::presentPercent(schoolDays: 40, absentDays: 6));
-		$this->assertSame(expected: 100, actual: PupilList::presentPercent(schoolDays: 40, absentDays: 0));
-		$this->assertSame(expected: 0, actual: PupilList::presentPercent(schoolDays: 3, absentDays: 5));
-		$this->assertNull(actual: PupilList::presentPercent(schoolDays: 0, absentDays: 0));
-		$this->assertNull(actual: PupilList::presentPercent(schoolDays: null, absentDays: 2));
+		$this->assertSame(expected: 85, actual: (new PupilList())->presentPercent(schoolDays: 40, absentDays: 6));
+		$this->assertSame(expected: 100, actual: (new PupilList())->presentPercent(schoolDays: 40, absentDays: 0));
+		$this->assertSame(expected: 0, actual: (new PupilList())->presentPercent(schoolDays: 3, absentDays: 5));
+		$this->assertNull(actual: (new PupilList())->presentPercent(schoolDays: 0, absentDays: 0));
+		$this->assertNull(actual: (new PupilList())->presentPercent(schoolDays: null, absentDays: 2));
 
-		$row = PupilList::row(
+		$row = (new PupilList())->row(
 			pupil: [
 				'learnerId' => 'vera',
 				'profile' => null,

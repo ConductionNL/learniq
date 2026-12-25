@@ -127,6 +127,7 @@ class ApiContractMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		return $this->decorate(response: $response);
 	}//end afterController()
@@ -259,11 +260,7 @@ class ApiContractMiddleware extends Middleware {
 			return null;
 		}
 
-		$problem = [
-			'type'   => 'about:blank',
-			'title'  => $this->titleOf(status: $status),
-			'status' => $status,
-		];
+		$problem = ['type' => 'about:blank', 'title' => $this->titleOf(status: $status), 'status' => $status];
 		if ($this->conflicts(problem: $problem, data: $data) === true) {
 			return null;
 		}

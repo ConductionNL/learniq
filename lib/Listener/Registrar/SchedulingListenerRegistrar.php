@@ -34,16 +34,10 @@ namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Learniq\Listener\AdmissionAdviceStamp;
 use OCA\Learniq\Listener\AdmissionsWaitlistPromoter;
 use OCA\Learniq\Listener\ApplicationConversionHandler;
 use OCA\Learniq\Listener\ApplicationSubmittedAtStamp;
-use OCA\Learniq\Listener\AssessmentAttemptGateListener;
-use OCA\Learniq\Listener\EnrolmentPrerequisiteListener;
 use OCA\Learniq\Listener\SessionChangeNoticeHandler;
-use OCA\Learniq\Listener\SessionMoveNoticeHandler;
 use OCA\Learniq\Listener\TimetableDayNoticeHandler;
 use OCA\Learniq\Listener\SubjectChoiceEnrolmentBridge;
 use OCA\Learniq\Listener\SubjectChoiceValidator;
@@ -77,16 +71,12 @@ class SchedulingListenerRegistrar {
 		// into a single dispatcher slot and does not consult
 		// isPropagationStopped() between them, which is precisely the signal
 		// this listener uses to block the create.
-		[ObjectCreatingEvent::class, EnrolmentPrerequisiteListener::class],
 		// Assessment attempt gate (learniq#946): refuses an AssessmentResult
 		// create outside the Assessment's availableFrom/availableUntil window
 		// or without its access code. Same pre-write veto shape as the
 		// prerequisite gate above, and for the same reason not narrowed
 		// through ObjectEventSubscription.
-		[ObjectCreatingEvent::class, AssessmentAttemptGateListener::class],
 		// Review panel advice: only the round's panel members advise, once each, before the decision.
-		[ObjectCreatingEvent::class, AdmissionAdviceStamp::class],
-		[ObjectUpdatingEvent::class, AdmissionAdviceStamp::class],
 	];
 
 	/**
@@ -135,12 +125,13 @@ class SchedulingListenerRegistrar {
 		// ADR-031 legitimate exception (capability-rows-say-what-they-do): one
 		// Session moved to another room or time outside a change batch ->
 		// affected learners/parents, moveNotice and movedAt written onto it,
-		// so the declared lessonMoved notification reaches them.
-		[ObjectUpdatedEvent::class, SessionMoveNoticeHandler::class],
+		// so the declared lessonMoved notification reaches them. It is a
+		// filtered boot listener (BootListenerRegistrar), built for session
+		// updates only.
 		// A group's changes of one day as one message to its pupils, on the
-		// day's first changed lesson (vaartveld/Berichten).
+		// day's first changed lesson (vaartveld/Berichten). Its update half is
+		// a filtered boot listener.
 		[ObjectTransitionedEvent::class, TimetableDayNoticeHandler::class],
-		[ObjectUpdatedEvent::class, TimetableDayNoticeHandler::class],
 	];
 
 	/**
@@ -154,11 +145,6 @@ class SchedulingListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerEventListeners(context: $context, listeners: self::LISTENERS);
-
-		// The attempt's time limit (in-app-test-limits-server-side), in a
-		// registrar of its own so this one stays under the coupling limit.
-		(new AttemptLimitListenerRegistrar())->register(context: $context);
-
 		$this->registerEventListeners(context: $context, listeners: self::LATER_LISTENERS);
 
 		$this->registerWalletOfferConcludedListener(context: $context);

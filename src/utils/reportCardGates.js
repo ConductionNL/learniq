@@ -1,4 +1,4 @@
-/**
+/*!
  * Apply a Reports card's `visibleIf` before the page renders.
  *
  * `CnReportsPage` in @conduction/nextcloud-vue renders every `config.cards`
