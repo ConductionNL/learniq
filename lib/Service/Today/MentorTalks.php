@@ -208,15 +208,16 @@ final class MentorTalks {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentor-reminds-the-pupils-who-chose-no-time-yet
 	 */
 	public function openUntil(array $rounds, DateTimeImmutable $now): ?DateTimeImmutable {
-		$until = null;
-		foreach ($rounds as $round) {
-			$closes = $this->closesLater(round: $round, now: $now);
-			if ($closes !== null && ($until === null || $closes < $until)) {
-				$until = $closes;
-			}
+		$closing = array_values(
+			array_filter(
+				array_map(fn (array $round): ?DateTimeImmutable => $this->closesLater(round: $round, now: $now), $rounds)
+			)
+		);
+		if ($closing === []) {
+			return null;
 		}
 
-		return $until;
+		return min($closing);
 	}//end openUntil()
 
 	/**
