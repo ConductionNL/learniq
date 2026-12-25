@@ -168,8 +168,7 @@ final class OpenRegisterAutoloader {
 			return;
 		}
 
-		self::$loader = self::loaderFor(appPath: $path);
-		spl_autoload_register(self::$loader);
+		spl_autoload_register(self::$loader = self::loaderFor(appPath: $path));
 	}//end wire()
 
 	/**
