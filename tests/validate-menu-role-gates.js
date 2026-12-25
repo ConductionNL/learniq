@@ -239,6 +239,7 @@ function collectCards() {
 				cards.push({
 					file: path.relative(REPO_ROOT, file),
 					id: `${page.id} card ${card.id}`,
+					cardId: card.id,
 					visibleIf: card.visibleIf,
 				})
 			}
@@ -359,6 +360,24 @@ for (const node of nodes) {
 	}
 }
 
+// Rule 7 (coordinator decision 2026-12-23): a card that stands for a menu item
+// (same id) carries that item's role gate, so a landing never shows a role the
+// page its menu hides from it. The menu gate is the authority.
+const menuRoleGate = new Map()
+for (const node of nodes) {
+	const gate = node.visibleIf && node.visibleIf['user.primaryRole']
+	if (gate) menuRoleGate.set(node.id, JSON.stringify(gate))
+}
+const cardGateDrift = []
+for (const card of cards) {
+	const menuGate = menuRoleGate.get(card.cardId)
+	if (menuGate === undefined) continue
+	const cardGate = card.visibleIf && card.visibleIf['user.primaryRole']
+	if (JSON.stringify(cardGate) !== menuGate) {
+		cardGateDrift.push({ ...card, menuGate })
+	}
+}
+
 for (const card of cards) {
 	if (!card.visibleIf) continue
 	if (Object.hasOwn(card.visibleIf, 'workspace.segment')) segmentGated++
@@ -409,7 +428,25 @@ if (badSegmentGates.length > 0) {
 	console.error('')
 }
 
-if (ungated.length > 0 || badLiterals.length > 0 || badSegmentGates.length > 0) {
+if (cardGateDrift.length > 0) {
+	console.error(
+		`FAIL: ${cardGateDrift.length} card(s) whose role gate differs from the menu item they stand for.`,
+	)
+	console.error(
+		"      A card shows a page to the roles its menu item hides it from. Copy the menu item's user.primaryRole gate.\n",
+	)
+	for (const n of cardGateDrift) {
+		console.error(`        ${n.file}  ${n.id}  ->  menu gate ${n.menuGate}`)
+	}
+	console.error('')
+}
+
+if (
+	ungated.length > 0
+	|| badLiterals.length > 0
+	|| badSegmentGates.length > 0
+	|| cardGateDrift.length > 0
+) {
 	process.exit(1)
 }
 
