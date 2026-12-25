@@ -109,14 +109,8 @@ class ScormPackageFiles {
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-package-import-accepts-a-scorm-zip
 	 */
 	public function read(array $lesson, string $path): ?array {
-		if (in_array($lesson['contentType'] ?? null, self::PACKAGE_TYPES, true) === false
-			|| (new ScormEntryName())->staysInside(name: $path) === false
-		) {
-			return null;
-		}
-
-		$package = self::packageOf(contentRef: (string)($lesson['contentRef'] ?? ''));
-		if ($package === null || (string)($lesson['courseId'] ?? '') !== $package['courseId']) {
+		$package = $this->packageFor(lesson: $lesson, path: $path);
+		if ($package === null) {
 			return null;
 		}
 
@@ -125,8 +119,58 @@ class ScormPackageFiles {
 			return null;
 		}
 
+		return $this->fileOf(importedBy: $importedBy, file: $package['root'] . '/' . ltrim($path, './'));
+	}//end read()
+
+	/**
+	 * The package a lesson's file belongs to, when the lesson and the path may be read.
+	 *
+	 * @param array<string, mixed> $lesson The lesson.
+	 * @param string               $path   The file's path inside the package folder.
+	 *
+	 * @return array{courseId: string, root: string}|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The unpacker's path rule is the one rule for what stays inside a package.
+	 */
+	private function packageFor(array $lesson, string $path): ?array {
+		if ($this->isPackageFile(lesson: $lesson, path: $path) === false) {
+			return null;
+		}
+
+		$package = self::packageOf(contentRef: (string)($lesson['contentRef'] ?? ''));
+		if ($package === null || (string)($lesson['courseId'] ?? '') !== $package['courseId']) {
+			return null;
+		}
+
+		return $package;
+	}//end packageFor()
+
+	/**
+	 * Whether the lesson holds a package and the path stays inside it.
+	 *
+	 * @param array<string, mixed> $lesson The lesson.
+	 * @param string               $path   The file's path inside the package folder.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The unpacker's path rule is the one rule for what stays inside a package.
+	 */
+	private function isPackageFile(array $lesson, string $path): bool {
+		return in_array($lesson['contentType'] ?? null, self::PACKAGE_TYPES, true) === true
+			&& (new ScormEntryName())->staysInside(name: $path) === true;
+	}//end isPackageFile()
+
+	/**
+	 * One file out of the importer's Files, or null when it is absent or not a file.
+	 *
+	 * @param string $importedBy The importing user.
+	 * @param string $file       The path under that user's folder.
+	 *
+	 * @return array{content: string, mimeType: string, name: string}|null
+	 */
+	private function fileOf(string $importedBy, string $file): ?array {
 		try {
-			$node = $this->rootFolder->getUserFolder($importedBy)->get($package['root'] . '/' . ltrim($path, './'));
+			$node = $this->rootFolder->getUserFolder($importedBy)->get($file);
 			if (($node instanceof File) === false) {
 				return null;
 			}
@@ -135,7 +179,7 @@ class ScormPackageFiles {
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end read()
+	}//end fileOf()
 
 	/**
 	 * Who imported a course: the user whose Files hold its package. Read as
@@ -159,11 +203,7 @@ class ScormPackageFiles {
 		}
 
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
-
-			$importedBy = (string)($row['importedBy'] ?? '');
+			$importedBy = $this->importedByOf(row: $row);
 			if ($importedBy !== '') {
 				return $importedBy;
 			}
@@ -171,4 +211,19 @@ class ScormPackageFiles {
 
 		return null;
 	}//end importerOf()
+
+	/**
+	 * The importing user a report row names, or an empty string.
+	 *
+	 * @param mixed $row A row as the object service returned it.
+	 *
+	 * @return string
+	 */
+	private function importedByOf(mixed $row): string {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		return (string)($row['importedBy'] ?? '');
+	}//end importedByOf()
 }//end class

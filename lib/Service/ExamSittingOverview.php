@@ -183,9 +183,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 
 		$people = [];
 		foreach ($this->rows(schema: 'invigilator-availability', filters: ['examPeriodId' => (string)($sitting['examPeriodId'] ?? '')]) as $slot) {
-			$from = strtotime((string)($slot['availableFrom'] ?? ''));
-			$until = strtotime((string)($slot['availableUntil'] ?? ''));
-			if ($from !== false && $until !== false && $from <= $start && $until >= $end) {
+			if (self::slotCovers(slot: $slot, span: [$start, $end]) === true) {
 				$people[(string)($slot['invigilatorId'] ?? '')] = true;
 			}
 		}
@@ -194,6 +192,22 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 
 		return array_keys($people);
 	}//end coveringAvailability()
+
+	/**
+	 * Whether an availability slot spans the whole sitting.
+	 *
+	 * @param array<string, mixed> $slot The availability slot.
+	 * @param array{0: int, 1: int} $span The sitting start and end timestamps.
+	 *
+	 * @return bool True when the slot starts no later and ends no earlier than the sitting.
+	 */
+	private static function slotCovers(array $slot, array $span): bool {
+		[$start, $end] = $span;
+		$from  = strtotime((string)($slot['availableFrom'] ?? ''));
+		$until = strtotime((string)($slot['availableUntil'] ?? ''));
+
+		return $from !== false && $until !== false && $from <= $start && $until >= $end;
+	}//end slotCovers()
 
 	/**
 	 * Learners in the sitting's classes with an accommodation that applies to it.

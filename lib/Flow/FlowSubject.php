@@ -64,14 +64,15 @@ final class FlowSubject {
 	 * @return string The id, '' when it has none.
 	 */
 	public function idOf(array $record): string {
-		$self = ($record['@self'] ?? null);
-		if (is_array($self) === true && is_scalar($self['id'] ?? null) === true && (string)$self['id'] !== '') {
-			return (string)$self['id'];
-		}
-
-		foreach (['id', 'uuid'] as $key) {
-			if (is_scalar($record[$key] ?? null) === true && (string)$record[$key] !== '') {
-				return (string)$record[$key];
+		$self = (array)($record['@self'] ?? []);
+		$candidates = [
+			($self['id'] ?? null),
+			($record['id'] ?? null),
+			($record['uuid'] ?? null),
+		];
+		foreach ($candidates as $candidate) {
+			if (is_scalar($candidate) === true && (string)$candidate !== '') {
+				return (string)$candidate;
 			}
 		}
 
