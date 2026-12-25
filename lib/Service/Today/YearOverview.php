@@ -172,17 +172,27 @@ final class YearOverview {
 				continue;
 			}
 
-			$value = 1.0;
-			if (is_numeric($record['lesuren'] ?? null) === true) {
-				$value = (float)$record['lesuren'];
-			}
-
 			$learner         = (string)($record['learnerId'] ?? '');
-			$hours[$learner] = (($hours[$learner] ?? 0.0) + $value);
+			$hours[$learner] = (($hours[$learner] ?? 0.0) + self::lessonHours(record: $record));
 		}
 
 		return $hours;
 	}//end hoursByPupil()
+
+	/**
+	 * The lesson hours one absence record counts for: its lesuren, else one.
+	 *
+	 * @param array<string, mixed> $record The attendance record.
+	 *
+	 * @return float The hours.
+	 */
+	private static function lessonHours(array $record): float {
+		if (is_numeric($record['lesuren'] ?? null) === true) {
+			return (float)$record['lesuren'];
+		}
+
+		return 1.0;
+	}//end lessonHours()
 
 	/**
 	 * Insufficient final grades by pupil.

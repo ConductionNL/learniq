@@ -121,20 +121,7 @@ class RollCallLessons {
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-day-without-a-lesson-gets-one-when-the-register-is-saved
 	 */
 	public function create(array $cohort, string $date, DateTimeZone $zone): array {
-		$cohortId = $this->idOf(row: $cohort);
-		$day = new DateTimeImmutable($date . 'T12:00:00', $zone);
-		[$start, $end] = $this->timesFor(cohortId: $cohortId, day: $day, zone: $zone);
-
-		$session = [
-			'cohortId' => $cohortId,
-			'title' => (string)($cohort['name'] ?? '') . ', ' . $this->dayName(day: $day),
-			'startsAt' => (new DateTimeImmutable($date . 'T' . $start . ':00', $zone))->format(DATE_ATOM),
-			'endsAt' => (new DateTimeImmutable($date . 'T' . $end . ':00', $zone))->format(DATE_ATOM),
-			'tenant_id' => (string)($cohort['tenant_id'] ?? ''),
-		];
-		if (is_string($cohort['courseId'] ?? null) === true && $cohort['courseId'] !== '') {
-			$session['courseId'] = $cohort['courseId'];
-		}
+		$session = $this->sessionFor(cohort: $cohort, date: $date, zone: $zone);
 
 		$created = $this->objectService->saveObject(
 			object: $session,
@@ -151,6 +138,34 @@ class RollCallLessons {
 
 		return array_merge($session, $row);
 	}//end create()
+
+	/**
+	 * The lesson object to save for a group on a day.
+	 *
+	 * @param array<string, mixed> $cohort The group.
+	 * @param string               $date   The day.
+	 * @param DateTimeZone         $zone   The caller's time zone.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sessionFor(array $cohort, string $date, DateTimeZone $zone): array {
+		$cohortId = $this->idOf(row: $cohort);
+		$day = new DateTimeImmutable($date . 'T12:00:00', $zone);
+		[$start, $end] = $this->timesFor(cohortId: $cohortId, day: $day, zone: $zone);
+
+		$session = [
+			'cohortId' => $cohortId,
+			'title' => (string)($cohort['name'] ?? '') . ', ' . $this->dayName(day: $day),
+			'startsAt' => (new DateTimeImmutable($date . 'T' . $start . ':00', $zone))->format(DATE_ATOM),
+			'endsAt' => (new DateTimeImmutable($date . 'T' . $end . ':00', $zone))->format(DATE_ATOM),
+			'tenant_id' => (string)($cohort['tenant_id'] ?? ''),
+		];
+		if (is_string($cohort['courseId'] ?? null) === true && $cohort['courseId'] !== '') {
+			$session['courseId'] = $cohort['courseId'];
+		}
+
+		return $session;
+	}//end sessionFor()
 
 	/**
 	 * The day in the user's language, for instance "donderdag 17 september 2026".

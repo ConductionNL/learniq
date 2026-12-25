@@ -64,19 +64,7 @@ class RollCallMarks {
 		}
 
 		$report = $day['report'];
-		$row = [
-			'learnerId' => $pupil['learnerId'],
-			'learnerRef' => $learnerRef,
-			'name' => $pupil['name'],
-			'status' => 'present',
-			'lateMinutes' => null,
-			'absenceReasonKind' => null,
-			'reason' => '',
-			'recordId' => null,
-			'markedVia' => null,
-			'saved' => false,
-			'report' => $this->reportSummary(report: $report),
-		];
+		$row    = $this->blankRow(pupil: $pupil, learnerRef: $learnerRef, report: $report);
 
 		if ($day['record'] !== null) {
 			return $this->savedRow(row: $row, record: $day['record']);
@@ -90,6 +78,31 @@ class RollCallMarks {
 
 		return $row;
 	}//end pupilRow()
+
+	/**
+	 * A pupil's unmarked, present row.
+	 *
+	 * @param array<string, mixed>      $pupil      The pupil.
+	 * @param string|null               $learnerRef The learner profile reference.
+	 * @param array<string, mixed>|null $report     The day's absence report, if any.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function blankRow(array $pupil, ?string $learnerRef, ?array $report): array {
+		return [
+			'learnerId' => $pupil['learnerId'],
+			'learnerRef' => $learnerRef,
+			'name' => $pupil['name'],
+			'status' => 'present',
+			'lateMinutes' => null,
+			'absenceReasonKind' => null,
+			'reason' => '',
+			'recordId' => null,
+			'markedVia' => null,
+			'saved' => false,
+			'report' => $this->reportSummary(report: $report),
+		];
+	}//end blankRow()
 
 	/**
 	 * A pupil's page row with the saved mark filled in.
