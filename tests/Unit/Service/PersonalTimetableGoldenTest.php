@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Support\ObjectRow
  * @uses   \OCA\Learniq\Service\Attendance\RollCallReader
  * @uses   \OCA\Learniq\Service\WeekLessonStates
+ * @uses   \OCA\Learniq\Service\Attendance\RollCallPagedRows
+ * @uses   \OCA\Learniq\Service\TimetableRoomReads
  */
 class PersonalTimetableGoldenTest extends TestCase {
 	use GoldenFile;

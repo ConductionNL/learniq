@@ -36,6 +36,7 @@ use OCA\Learniq\Listener\SessionMoveNoticeHandler;
 use OCA\Learniq\Listener\TimetableDayNoticeHandler;
 use OCA\Learniq\Listener\TrainerStepTaskSync;
 use OCA\Learniq\Service\ElectiveService;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -129,6 +130,7 @@ class RoutedListenerNarrowingTest extends TestCase {
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new IntegrityListenerRegistrar())->register(context: $context);
 		(new PortalTaskListenerRegistrar())->register(context: $context);
 		(new SchedulingListenerRegistrar())->register(context: $context);
@@ -140,6 +142,11 @@ class RoutedListenerNarrowingTest extends TestCase {
 			if (isset(self::EVENTS[$listener]) === true) {
 				self::assertNotContains(substr($event, (int) strrpos($event, '\\') + 1), self::EVENTS[$listener], $listener);
 			}
+		}
+
+		// A transition half is a plain registration, or a filtered one (learniq#3608).
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$registered[] = [ObjectTransitionedEvent::class, $entry['listener']];
 		}
 
 		foreach (self::TRANSITION_HALF as $listener) {

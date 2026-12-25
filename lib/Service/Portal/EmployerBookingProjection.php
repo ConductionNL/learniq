@@ -300,23 +300,32 @@ class EmployerBookingProjection implements EmployerBookingProjectionInterface {
 			return [];
 		}
 
-		$objects = $this->objectService->findAll(
-			config: ['filters' => array_merge(['register' => self::REGISTER, 'schema' => $schema], $filters), 'limit' => 500],
-			_rbac: false,
-			_multitenancy: false
-		);
-		$rows = [];
-		foreach ($objects as $object) {
-			$row = $this->toRow(object: $object);
-			// Never trust the store to have applied a filter on a new field.
-			foreach ($filters as $field => $value) {
-				if (($row[$field] ?? null) !== $value) {
-					continue 2;
+		$rows   = [];
+		$limit  = 500;
+		$offset = 0;
+		// Page until a short page, so a schema past one page is read whole instead of cut at the first 500.
+		do {
+			$objects = $this->objectService->findAll(
+				config: ['filters' => array_merge(['register' => self::REGISTER, 'schema' => $schema], $filters), 'limit' => $limit, 'offset' => $offset],
+				_rbac: false,
+				_multitenancy: false
+			);
+			$count   = 0;
+			foreach ($objects as $object) {
+				$count++;
+				$row = $this->toRow(object: $object);
+				// Never trust the store to have applied a filter on a new field.
+				foreach ($filters as $field => $value) {
+					if (($row[$field] ?? null) !== $value) {
+						continue 2;
+					}
 				}
+
+				$rows[] = $row;
 			}
 
-			$rows[] = $row;
-		}
+			$offset += $limit;
+		} while ($count >= $limit);
 
 		return $rows;
 	}//end many()

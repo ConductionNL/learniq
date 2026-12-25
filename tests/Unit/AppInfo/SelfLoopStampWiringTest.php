@@ -23,6 +23,7 @@ namespace OCA\Learniq\Tests\Unit\AppInfo;
 
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Listener\MunicipalityFeedbackStampListener;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +50,13 @@ class SelfLoopStampWiringTest extends TestCase {
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new EventListenerWiring())->registerAll(context: $context);
+
+		// Transition handlers narrowed to register learniq are filtered subscriptions (learniq#3608).
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$registered[] = ObjectTransitionedEvent::class . ' => ' . $entry['listener'];
+		}
 
 		self::assertContains(
 			ObjectTransitionedEvent::class . ' => ' . MunicipalityFeedbackStampListener::class,

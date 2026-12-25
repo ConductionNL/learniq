@@ -44,6 +44,7 @@ use ReflectionMethod;
  * @uses   \OCA\Learniq\Service\RegulationAudienceResolver
  * @uses   \OCA\Learniq\Service\RunningExemptions
  * @uses   \OCA\Learniq\Service\SchemaRows
+ * @uses   \OCA\Learniq\Service\ExternalTrainingService
  */
 class ComplianceRollupGoldenTest extends TestCase {
 
@@ -136,10 +137,17 @@ class ComplianceRollupGoldenTest extends TestCase {
 			}
 		);
 		$training = $this->createMock(ExternalTrainingService::class);
-		$training->method('isLearnerCovered')->willReturnCallback(
-			static function (string $learnerId, string $regulationSlug, DateTimeImmutable $now) use (&$calls): bool {
-				$calls[] = ['isLearnerCovered' => [$learnerId, $regulationSlug, $now->format(DATE_ATOM)]];
-				return in_array($learnerId . '/' . $regulationSlug, ['ann/VCA', 'p-bob/BOARD', 'dee/GDPR'], true);
+		$training->method('coveredPairs')->willReturnCallback(
+			static function (DateTimeImmutable $now) use (&$calls): array {
+				$calls[] = ['coveredPairs' => [$now->format(DATE_ATOM)]];
+				return array_fill_keys(
+					[
+						ExternalTrainingService::pairKey(learnerId: 'ann', regulationSlug: 'VCA'),
+						ExternalTrainingService::pairKey(learnerId: 'p-bob', regulationSlug: 'BOARD'),
+						ExternalTrainingService::pairKey(learnerId: 'dee', regulationSlug: 'GDPR'),
+					],
+					true
+				);
 			}
 		);
 

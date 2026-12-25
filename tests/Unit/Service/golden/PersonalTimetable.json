@@ -31,15 +31,7 @@
                     "movedFromRoom": "",
                     "source": "learniq",
                     "onlineMeetingUrl": null,
-                    "notes": [
-                        {
-                            "id": "n-1",
-                            "topic": null,
-                            "text": "Boek mee",
-                            "audience": "learners",
-                            "authorId": ""
-                        }
-                    ],
+                    "notes": [],
                     "canAddNote": false,
                     "cohortName": "4H1",
                     "test": false,
@@ -191,22 +183,7 @@
                     "movedFromRoom": "",
                     "source": "learniq",
                     "onlineMeetingUrl": null,
-                    "notes": [
-                        {
-                            "id": "n-1",
-                            "topic": null,
-                            "text": "Boek mee",
-                            "audience": "learners",
-                            "authorId": ""
-                        },
-                        {
-                            "id": "n-2",
-                            "topic": null,
-                            "text": "Toets in la",
-                            "audience": "cover",
-                            "authorId": ""
-                        }
-                    ],
+                    "notes": [],
                     "canAddNote": true,
                     "cohortName": "4H1",
                     "test": false,
@@ -287,15 +264,7 @@
                     "movedFromRoom": "",
                     "source": "learniq",
                     "onlineMeetingUrl": null,
-                    "notes": [
-                        {
-                            "id": "n-3",
-                            "topic": null,
-                            "text": "Invaller",
-                            "audience": "cover",
-                            "authorId": ""
-                        }
-                    ],
+                    "notes": [],
                     "canAddNote": true,
                     "cohortName": "5V2",
                     "test": false,
@@ -376,15 +345,7 @@
                     "movedFromRoom": "",
                     "source": "learniq",
                     "onlineMeetingUrl": null,
-                    "notes": [
-                        {
-                            "id": "n-3",
-                            "topic": null,
-                            "text": "Invaller",
-                            "audience": "cover",
-                            "authorId": ""
-                        }
-                    ],
+                    "notes": [],
                     "canAddNote": true,
                     "cohortName": "5V2",
                     "test": false,
@@ -463,15 +424,7 @@
                     "movedFromRoom": "",
                     "source": "learniq",
                     "onlineMeetingUrl": null,
-                    "notes": [
-                        {
-                            "id": "n-3",
-                            "topic": null,
-                            "text": "Invaller",
-                            "audience": "cover",
-                            "authorId": ""
-                        }
-                    ],
+                    "notes": [],
                     "canAddNote": true,
                     "cohortName": "5V2",
                     "test": false,

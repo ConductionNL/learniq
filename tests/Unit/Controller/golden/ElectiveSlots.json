@@ -310,27 +310,17 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-drama"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "courseId": "course-robotics"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "courseId": "course-art"
+                    "courseId": [
+                        "course-drama",
+                        "course-robotics",
+                        "course-art"
+                    ],
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -404,7 +394,17 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-drama"
+                    "courseId": [
+                        "course-drama",
+                        "course-robotics",
+                        "course-art"
+                    ],
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -414,7 +414,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-robotics"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -424,17 +430,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-art"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -483,7 +482,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-drama"
+                    "courseId": "course-drama",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -541,7 +546,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-drama"
+                    "courseId": "course-drama",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -551,7 +562,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -605,7 +635,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -648,7 +697,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-maths"
+                    "courseId": "course-maths",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -694,7 +749,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-maths"
+                    "courseId": "course-maths",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -704,7 +765,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -749,17 +829,16 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-art"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "courseId": "course-gym"
+                    "courseId": [
+                        "course-art",
+                        "course-gym"
+                    ],
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -807,7 +886,16 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-art"
+                    "courseId": [
+                        "course-art",
+                        "course-gym"
+                    ],
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -817,7 +905,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-gym"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -827,7 +921,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -881,7 +978,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"

@@ -90,6 +90,19 @@ final class CourseDayRowsTest extends TestCase {
 			public function readMany(string $schema, array $filters): array {
 				return $this->many(schema: $schema, filters: $filters);
 			}//end readMany()
+
+			/**
+			 * Expose manyIn().
+			 *
+			 * @param string       $schema The schema.
+			 * @param string       $field  The grouping field.
+			 * @param list<string> $values The wanted values.
+			 *
+			 * @return array
+			 */
+			public function readManyIn(string $schema, string $field, array $values): array {
+				return $this->manyIn(schema: $schema, field: $field, values: $values);
+			}//end readManyIn()
 		};
 	}//end reader()
 
@@ -146,13 +159,62 @@ final class CourseDayRowsTest extends TestCase {
 		self::assertSame([['id' => '1', 'sessionId' => 's1', 'part' => 'am']], $rows);
 		self::assertSame(
 			[
-				['filters' => ['register' => 'learniq', 'schema' => 'attendance', 'sessionId' => 's1', 'part' => 'am'], 'limit' => 500],
+				['filters' => ['register' => 'learniq', 'schema' => 'attendance', 'sessionId' => 's1', 'part' => 'am'], 'limit' => 500, 'offset' => 0],
 				false,
 				false,
 			],
 			$this->calls[0]
 		);
 	}//end testManyKeepsOnlyRowsMatchingEveryFilter()
+
+	/**
+	 * many() reads the next page while a page comes back full, so rows past the
+	 * first 500 are not dropped, and stops after the first short page.
+	 *
+	 * @return void
+	 */
+	public function testManyReadsEveryPage(): void {
+		$service = $this->createMock(ObjectService::class);
+		$pages   = [
+			array_map(static fn (int $i): array => ['id' => (string)$i, 'part' => 'am'], range(1, 500)),
+			[['id' => '501', 'part' => 'am'], ['id' => '502', 'part' => 'pm']],
+		];
+		$service->method('findAll')->willReturnCallback(
+			function (array $config) use (&$pages): array {
+				$this->calls[] = [$config];
+				return (array_shift($pages) ?? []);
+			}
+		);
+		$reader = new class ($service) {
+			use CourseDayRows;
+
+			/**
+			 * Constructor.
+			 *
+			 * @param ObjectService $objectService The store.
+			 */
+			public function __construct(private ObjectService $objectService) {
+			}//end __construct()
+
+			/**
+			 * Expose many().
+			 *
+			 * @param string $schema  The schema.
+			 * @param array  $filters The filters.
+			 *
+			 * @return array
+			 */
+			public function readMany(string $schema, array $filters): array {
+				return $this->many(schema: $schema, filters: $filters);
+			}//end readMany()
+		};
+
+		$rows = $reader->readMany(schema: 'attendance', filters: ['part' => 'am']);
+
+		self::assertCount(501, $rows);
+		self::assertSame('501', $rows[500]['id']);
+		self::assertSame([0, 500], array_map(static fn (array $call): int => $call[0]['offset'], $this->calls));
+	}//end testManyReadsEveryPage()
 
 	/**
 	 * A filter value is compared strictly.
@@ -164,4 +226,42 @@ final class CourseDayRowsTest extends TestCase {
 
 		self::assertSame([], $rows);
 	}//end testManyComparesStrictly()
+
+	/**
+	 * manyIn() reads all wanted values in one IN query, groups by the field, and gives every value a key.
+	 *
+	 * @return void
+	 */
+	public function testManyInGroupsRowsByFieldInOneQuery(): void {
+		$groups = $this->reader(
+			objects: [
+				['id' => '1', 'cohortId' => 'a'],
+				['id' => '2', 'cohortId' => 'b'],
+				['id' => '3', 'cohortId' => 'a'],
+				['id' => '4', 'cohortId' => 'zzz'],
+			]
+		)->readManyIn(schema: 'enrolment', field: 'cohortId', values: ['a', 'b', 'c']);
+
+		self::assertSame(['a', 'b', 'c'], array_keys($groups));
+		self::assertSame(['1', '3'], array_column($groups['a'], 'id'));
+		self::assertSame(['2'], array_column($groups['b'], 'id'));
+		self::assertSame([], $groups['c']);
+		self::assertCount(1, $this->calls);
+		self::assertSame(['a', 'b', 'c'], $this->calls[0][0]['filters']['cohortId']);
+	}//end testManyInGroupsRowsByFieldInOneQuery()
+
+	/**
+	 * manyIn() splits a long id list into chunks of 50, one query each.
+	 *
+	 * @return void
+	 */
+	public function testManyInChunksLongIdLists(): void {
+		$values = array_map(static fn (int $i): string => 'c' . $i, range(1, 120));
+		$groups = $this->reader(objects: [])->readManyIn(schema: 's', field: 'cohortId', values: $values);
+
+		self::assertCount(120, $groups);
+		self::assertCount(3, $this->calls);
+		self::assertCount(20, $this->calls[2][0]['filters']['cohortId']);
+		self::assertSame(0, $this->calls[0][0]['offset']);
+	}//end testManyInChunksLongIdLists()
 }//end class

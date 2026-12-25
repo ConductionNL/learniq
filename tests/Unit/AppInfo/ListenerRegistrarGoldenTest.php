@@ -22,7 +22,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\AppInfo;
 
 use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\CaseListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\GradingListenerRegistrar;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -42,6 +45,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Learniq\Listener\Registrar\RegistersEventListeners
  * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\CaseListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\ConferenceListenerRegistrar
  */
 class ListenerRegistrarGoldenTest extends TestCase {
 
@@ -53,6 +59,7 @@ class ListenerRegistrarGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegistrationsMatchGolden(): void {
+		ObjectEventSubscription::reset();
 		$calls = [];
 		$context = $this->createMock(IRegistrationContext::class);
 		foreach (['registerEventListener', 'registerService', 'registerServiceAlias', 'registerMiddleware'] as $method) {
@@ -103,4 +110,103 @@ class ListenerRegistrarGoldenTest extends TestCase {
 
 		$this->assertSame(json_decode((string)file_get_contents(self::GOLDEN), true), $actual);
 	}//end testRegistrationsMatchGolden()
+	/**
+	 * The grading handlers are narrowed to register learniq, in their table order.
+	 *
+	 * @return void
+	 */
+	public function testGradingHandlersAreNarrowedToLearniq(): void {
+		ObjectEventSubscription::reset();
+		$context = $this->createMock(IRegistrationContext::class);
+		$context->expects($this->once())->method('registerEventListener')
+			->with('OCA\\OpenRegister\\Event\\ObjectTransitionedEvent', 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener');
+
+		(new GradingListenerRegistrar())->register($context);
+
+		$declared = ObjectEventSubscription::subscriptionsFor('OCA\\OpenRegister\\Event\\ObjectTransitionedEvent');
+		$this->assertCount(13, $declared);
+		$this->assertSame('OCA\\Learniq\\Listener\\CredentialIssuanceHandler', $declared[0]['listener']);
+		foreach ($declared as $entry) {
+			$this->assertSame(['learniq'], $entry['registers']);
+			$this->assertNull($entry['schemas']);
+		}
+	}//end testGradingHandlersAreNarrowedToLearniq()
+
+	/**
+	 * The case-handling transition handlers are narrowed to register learniq;
+	 * the three exchange listeners stay plain registrations.
+	 *
+	 * @return void
+	 */
+	public function testCaseTransitionHandlersAreNarrowedToLearniq(): void {
+		ObjectEventSubscription::reset();
+		$registered = [];
+		$context = $this->createMock(IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener) use (&$registered): void {
+				$registered[] = $listener;
+			}
+		);
+
+		(new CaseListenerRegistrar())->register($context);
+
+		$this->assertSame(
+			[
+				'OCA\\Learniq\\Listener\\ExchangeGateListener',
+				'OCA\\Learniq\\Listener\\ExchangeJobConcludedListener',
+				'OCA\\Learniq\\Listener\\ExchangeImportLandingListener',
+				'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener',
+			],
+			$registered
+		);
+
+		$declared = ObjectEventSubscription::subscriptionsFor('OCA\\OpenRegister\\Event\\ObjectTransitionedEvent');
+		$this->assertSame(
+			[
+				'OCA\\Learniq\\Listener\\SupportRequestSubmitHandler',
+				'OCA\\Learniq\\Lifecycle\\RolloverExecutionHandler',
+				'OCA\\Learniq\\Listener\\LearnerMergeHandler',
+				'OCA\\Learniq\\Listener\\BpvLeerbedrijfVerificationHandler',
+				'OCA\\Learniq\\Listener\\FraudCaseDecisionHandler',
+				'OCA\\Learniq\\Listener\\BsaProgressFlagHandler',
+				'OCA\\Learniq\\Listener\\CompetencyAttainmentRollupHandler',
+			],
+			array_column($declared, 'listener')
+		);
+		foreach ($declared as $entry) {
+			$this->assertSame(['learniq'], $entry['registers']);
+			$this->assertNull($entry['schemas']);
+		}
+	}//end testCaseTransitionHandlersAreNarrowedToLearniq()
+
+	/**
+	 * The collaboration transition handlers, and the conference one it
+	 * delegates to, are narrowed to register learniq; no transition listener
+	 * stays a plain registration.
+	 *
+	 * @return void
+	 */
+	public function testCollaborationTransitionHandlersAreNarrowedToLearniq(): void {
+		ObjectEventSubscription::reset();
+		$transitionListeners = [];
+		$context = $this->createMock(IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener) use (&$transitionListeners): void {
+				if ($event === 'OCA\\OpenRegister\\Event\\ObjectTransitionedEvent') {
+					$transitionListeners[] = $listener;
+				}
+			}
+		);
+
+		(new CollaborationListenerRegistrar())->register($context);
+
+		$this->assertSame(['OCA\\OpenRegister\\Listener\\ObjectEventProxyListener'], $transitionListeners);
+		$declared = ObjectEventSubscription::subscriptionsFor('OCA\\OpenRegister\\Event\\ObjectTransitionedEvent');
+		$this->assertCount(13, $declared);
+		$this->assertSame('OCA\\Learniq\\Listener\\ConferenceScheduleGenerator', $declared[0]['listener']);
+		foreach ($declared as $entry) {
+			$this->assertSame(['learniq'], $entry['registers']);
+			$this->assertNull($entry['schemas']);
+		}
+	}//end testCollaborationTransitionHandlersAreNarrowedToLearniq()
 }//end class

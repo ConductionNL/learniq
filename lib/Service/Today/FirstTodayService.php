@@ -87,6 +87,16 @@ class FirstTodayService {
 	}//end __construct()
 
 	/**
+	 * The logger a failed read is written to (GuardedRead).
+	 *
+	 * @return LoggerInterface
+	 */
+	#[\Override]
+	protected function logger(): LoggerInterface {
+		return $this->logger;
+	}//end logger()
+
+	/**
 	 * The user's First today card, or null when it could not be read.
 	 *
 	 * @param IUser  $user The caller.
@@ -347,11 +357,17 @@ class FirstTodayService {
 	 * @return list<array<string, mixed>>
 	 */
 	private function ownGroups(TodayContext $context): array {
-		$groups = [];
-		foreach ($this->reader->groupsToday(context: $context, own: true, withCancelled: false) as $group) {
-			$cohort = (array)($group['cohort'] ?? []);
-			$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
-			$groups[] = $group;
+		$groups = array_values($this->reader->groupsToday(context: $context, own: true, withCancelled: false, withMarks: true));
+		$ids = array_map(
+			static function (array $group): string {
+				$cohort = (array)($group['cohort'] ?? []);
+				return (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
+			},
+			$groups
+		);
+		$teachers = $this->reader->subjectTeachersOfGroups(cohortIds: $ids);
+		foreach ($groups as $index => $group) {
+			$groups[$index]['subjectTeachers'] = ($teachers[$ids[$index]] ?? []);
 		}
 
 		return $groups;

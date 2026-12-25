@@ -44,6 +44,15 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @spec openspec/changes/archive/2026-09-28-po-schooladvies-flow/tasks.md
  */
 class TransitionBridgeListenerRegistrar {
+	use RegistersEventListeners;
+
+	/**
+	 * The transition handlers registered below return early unless the
+	 * transitioned object is in register `learniq`, so each is narrowed to
+	 * it (learniq#3608).
+	 */
+	private const LEARNIQ = ['learniq'];
+
 
 	/**
 	 * Register the transition bridge listeners.
@@ -61,19 +70,13 @@ class TransitionBridgeListenerRegistrar {
 		// closing the expiry half of the pre-existing "Auto-enrol on renewal
 		// or content-version change" certification requirement. Mirrors
 		// ExemptionGrantHandler's cross-object-create shape.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: CredentialRenewalListener::class
-		);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, CredentialRenewalListener::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception (po-schooladvies-flow): SchoolAdvies
 		// `verzendenNaarRod` transition → ask integriq for the bron-rod exchange
 		// job (data-exchange-to-integriq) and stamp its id back onto the
 		// SchoolAdvies.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: SchoolAdviesSendToRodHandler::class
-		);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, SchoolAdviesSendToRodHandler::class, self::LEARNIQ]]);
 
 		// Schooladvies-voorlopig-to-rod: DUO wants the voorlopig advice within
 		// 14 days of giving it, so it goes to ROD once its level and date are

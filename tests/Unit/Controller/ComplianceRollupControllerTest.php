@@ -105,7 +105,9 @@ class ComplianceRollupControllerTest extends TestCase {
 		);
 
 		$training = $this->createMock(ExternalTrainingService::class);
-		$training->method('isLearnerCovered')->willReturnCallback(static fn (string $learnerId): bool => $learnerId === 'ann');
+		$training->method('coveredPairs')->willReturn(
+			[ExternalTrainingService::pairKey(learnerId: 'ann', regulationSlug: 'AVG') => true, ExternalTrainingService::pairKey(learnerId: 'ann', regulationSlug: 'MELDCODE') => true]
+		);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('officer');

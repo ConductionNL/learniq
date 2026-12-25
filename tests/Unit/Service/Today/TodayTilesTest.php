@@ -168,8 +168,8 @@ class TodayTilesTest extends TestCase {
 	 */
 	public function testTheHeadCountsTheSchool(): void {
 		$service = $this->service(role: 'administration-manager', segment: 'po');
-		// Read once for the registers, once with the cancelled lessons for the cancelled-lessons tile.
-		$this->reader->expects(self::exactly(2))->method('groupsToday')->with(self::anything(), false)->willReturn(
+		// Groups with marks and reports are read once; the cancelled-lessons tile reads only the lessons.
+		$this->reader->expects(self::once())->method('groupsToday')->with(self::anything(), false)->willReturn(
 			[
 				[
 					'cohort' => ['id' => 'h4b', 'programmeYear' => 4, 'learnerIds' => ['yusuf']],
@@ -179,10 +179,16 @@ class TodayTilesTest extends TestCase {
 				],
 				[
 					'cohort' => ['id' => 'h5a', 'programmeYear' => 5, 'learnerIds' => []],
-					'sessions' => [['id' => 'b', 'lifecycle' => 'cancelled']],
+					'sessions' => [['id' => 'b']],
 					'records' => ['b' => 0],
 					'reports' => 0,
 				],
+			]
+		);
+		$this->reader->expects(self::once())->method('sessionsTodayWithCancelled')->willReturn(
+			[
+				['cohort' => ['id' => 'h4b'], 'sessions' => [['id' => 'a']]],
+				['cohort' => ['id' => 'h5a'], 'sessions' => [['id' => 'b', 'lifecycle' => 'cancelled']]],
 			]
 		);
 		$this->reader->method('rows')->willReturnCallback(
@@ -215,6 +221,9 @@ class TodayTilesTest extends TestCase {
 	 */
 	public function testTheHeadOfASecondarySchoolCountsTheTeamLeadersTiles(): void {
 		$service = $this->service(role: 'team-lead', segment: 'vo', time: '10:15');
+		$this->reader->method('sessionsTodayWithCancelled')->willReturn(
+			[['cohort' => ['id' => 'h4b'], 'sessions' => [['id' => 'a'], ['id' => 'b', 'lifecycle' => 'cancelled']]]]
+		);
 		$this->reader->method('groupsToday')->willReturn(
 			[
 				[

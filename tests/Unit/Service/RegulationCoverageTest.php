@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Learniq\Service\RegulationAudienceResolver
  * @uses \OCA\Learniq\Service\RunningExemptions
  * @uses \OCA\Learniq\Service\SchemaRows
+ * @uses \OCA\Learniq\Service\ExternalTrainingService
  */
 class RegulationCoverageTest extends TestCase {
 
@@ -112,8 +113,8 @@ class RegulationCoverageTest extends TestCase {
 		);
 
 		$training = $this->createMock(ExternalTrainingService::class);
-		$training->method('isLearnerCovered')->willReturnCallback(
-			static fn (string $learnerId, string $regulationSlug): bool => in_array($learnerId . '|' . $regulationSlug, $covered, true)
+		$training->method('coveredPairs')->willReturn(
+			array_fill_keys(array_map(static fn (string $pair): string => ExternalTrainingService::pairKey(...explode('|', $pair, 2)), $covered), true)
 		);
 
 		return new ComplianceRollupService($objectService, new RegulationAudienceResolver(), $training);

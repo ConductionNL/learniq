@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
+use OCA\Learniq\Service\Attendance\RollCallPagedRows;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,11 @@ class LessonNoteReader {
 
 	private const REGISTER = 'learniq';
 	private const SCHEMA = 'lesson-note';
+
+	/**
+	 * Notes read per page.
+	 */
+	private const MAX_ROWS = 1000;
 
 	/**
 	 * Groups that read every note of every lesson they can see.
@@ -277,50 +283,44 @@ class LessonNoteReader {
 	}//end cohortsOf()
 
 	/**
-	 * Every note on the lessons of the given cohorts.
+	 * Every note on the lessons of the given cohorts, in one chunked read.
 	 *
 	 * Read without the caller's RBAC: forSessions() decides what is returned.
+	 * None (logged) when they cannot be read.
 	 *
 	 * @param array<int,int|string> $cohortIds Cohort ids; an all-digit id comes back from array_keys() as an int.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function notesOfCohorts(array $cohortIds): array {
-		$notes = [];
-		foreach ($cohortIds as $cohortId) {
-			$notes = array_merge($notes, $this->notesOfCohort(cohortId: (string)$cohortId));
+		$wanted = array_values(array_map('strval', $cohortIds));
+		if ($wanted === []) {
+			return [];
 		}
 
-		return $notes;
-	}//end notesOfCohorts()
-
-	/**
-	 * Every note on the lessons of one cohort; none (logged) when they cannot be read.
-	 *
-	 * @param string $cohortId Cohort uuid.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function notesOfCohort(string $cohortId): array {
-		$filters = ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'cohortId' => $cohortId];
 		try {
-			$rows = $this->objectService->findAll(['filters' => $filters], _rbac: false);
+			$rows = (new RollCallPagedRows(objectService: $this->objectService, cap: self::MAX_ROWS))->read(
+				scope: ['register' => self::REGISTER, 'schema' => self::SCHEMA],
+				field: 'cohortId',
+				values: $wanted,
+				filters: []
+			);
 		} catch (Throwable $exception) {
 			// A timetable without its notes beats no timetable.
-			$this->logger->warning('[LessonNoteReader] Notes of cohort {id} not readable: {msg}', ['id' => $cohortId, 'msg' => $exception->getMessage()]);
+			$this->logger->warning('[LessonNoteReader] Notes of cohorts not readable: {msg}', ['msg' => $exception->getMessage()]);
 			return [];
 		}
 
 		$notes = [];
 		foreach ($rows as $row) {
 			$note = $this->asArray(row: $row);
-			if (is_array($note) === true && (string)($note['cohortId'] ?? '') === $cohortId) {
+			if (is_array($note) === true && in_array((string)($note['cohortId'] ?? ''), $wanted, true) === true) {
 				$notes[] = $note;
 			}
 		}
 
 		return $notes;
-	}//end notesOfCohort()
+	}//end notesOfCohorts()
 
 	/**
 	 * A row as an array when it serialises to one; otherwise the row itself.

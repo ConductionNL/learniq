@@ -37,8 +37,8 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\PersonalTimetableServiceInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableSourceResolverInterface;
-use OCA\Learniq\Service\Attendance\RollCallReader;
 use OCA\Learniq\Support\ObjectRow;
+use OCA\Learniq\Timetabling\Source\ChangedSessionsSource;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,6 +47,9 @@ use RuntimeException;
  * Resolves and projects one user's own lessons for a window.
  *
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One window read: cohort, teacher, elective and changed lessons are merged here.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The source, projector, room reads and lesson states meet in this read.
  */
 class PersonalTimetableService implements PersonalTimetableServiceInterface {
 	/**
@@ -92,7 +95,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->objectRow = new ObjectRow();
-		$this->states    = new WeekLessonStates(objectService: $objectService, register: new RollCallReader(objectService: $objectService));
+		$this->states    = new WeekLessonStates(objectService: $objectService);
 	}//end __construct()
 
 	/**
@@ -121,7 +124,25 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 		// learniq's own sessions a substitute has the lessons they cover
 		// (learniq#1134): both come from sessionsForTeacher(), so a caller
 		// without cohorts is still asked for them.
-		$cohortSessions = $source->sessionsForCohorts(cohortIds: $cohortIds, from: $windowFrom, to: $windowTo);
+		// Today's `changes` list carries a lesson cancelled or covered today
+		// whatever its date (personal-timetable spec). A source that can read
+		// the changed lessons alone is asked for them beside the windowed read;
+		// any other learniq source is read without the window end instead.
+		// 'learniq' is LocalSessionTimetableSource::NAME, by value: the class is not a dependency here.
+		$changedOnly = $source instanceof ChangedSessionsSource;
+		$cohortTo    = $windowTo;
+		if ($changedOnly === false && $source->name() === 'learniq') {
+			$cohortTo = null;
+		}
+
+		$cohortSessions = $source->sessionsForCohorts(cohortIds: $cohortIds, from: $windowFrom, to: $cohortTo);
+		$changedSessions = [];
+		if ($changedOnly === true && $cohortIds !== []) {
+			// A day earlier than UTC today: a superset, todaysChanges keeps the exact day.
+			$since = (new DateTimeImmutable('yesterday', new DateTimeZone('UTC')))->format('Y-m-d');
+			$changedSessions = $source->sessionsChangedSince(cohortIds: $cohortIds, since: $since);
+		}
+
 		$teacherSessions = $source->sessionsForTeacher(userId: $uid, from: $windowFrom, to: $windowTo);
 
 		// Electives: a course the caller is enrolled in without a cohort (an
@@ -134,7 +155,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 			);
 		}
 
-		if (empty($cohortSessions) === true && empty($teacherSessions) === true) {
+		if (empty($cohortSessions) === true && empty($teacherSessions) === true && empty($changedSessions) === true) {
 			$this->logger->debug(
 				'[PersonalTimetableService] No sessions resolved for {uid}; returning empty timetable.',
 				['uid' => $uid, 'from' => $windowFrom, 'to' => $windowTo]
@@ -165,7 +186,10 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 
 		return [
 			'sessions' => $sessions,
-			'changes' => $this->projector->todaysChanges(rawSessions: $rawSessions, roomCache: $roomCache),
+			'changes' => $this->projector->todaysChanges(
+				rawSessions: $this->mergeById(first: $rawSessions, second: $changedSessions),
+				roomCache: $this->preloadMissingRooms(sessions: $changedSessions, roomCache: $roomCache)
+			),
 			'source' => $source->name(),
 		];
 	}//end forUser()
@@ -237,26 +261,29 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 			}
 		}
 
-		$rooms = [];
-		foreach (array_keys($roomIds) as $roomId) {
-			$results = $this->objectService->findAll(
-				[
-					'ids' => [$roomId],
-					'filters' => [
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => 'room',
-					],
-					'limit' => 1,
-				]
-			);
+		return (new TimetableRoomReads(objectService: $this->objectService))->byIds(roomIds: array_map('strval', array_keys($roomIds)));
+	}//end preloadRooms()
 
-			if (empty($results) === false) {
-				$rooms[$roomId] = $this->toArray(row: $results[0]);
-			}
+	/**
+	 * The room cache with the rooms of extra sessions added (one read, only for rooms not cached yet).
+	 *
+	 * @param array<int,array<string,mixed>>     $sessions  Extra raw sessions.
+	 * @param array<string,array<string,mixed>> $roomCache Rooms already read, keyed by UUID.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function preloadMissingRooms(array $sessions, array $roomCache): array {
+		$missing = array_filter(
+			$sessions,
+			static fn (array $session): bool => (string)($session['roomId'] ?? '') !== ''
+				&& isset($roomCache[(string)$session['roomId']]) === false
+		);
+		if ($missing === []) {
+			return $roomCache;
 		}
 
-		return $rooms;
-	}//end preloadRooms()
+		return $roomCache + $this->preloadRooms(sessions: array_values($missing));
+	}//end preloadMissingRooms()
 
 	/**
 	 * Merge two session lists, keeping the first occurrence of each id.

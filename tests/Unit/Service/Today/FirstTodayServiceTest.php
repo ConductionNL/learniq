@@ -521,7 +521,7 @@ class FirstTodayServiceTest extends TestCase {
 		$this->reader->expects(self::once())->method('groupsToday')
 			->with(self::isInstanceOf(className: TodayContext::class), true)
 			->willReturn([$group]);
-		$this->reader->expects(self::once())->method('subjectTeachersOf')->with('c-3b')->willReturn(['c-1' => ['daan']]);
+		$this->reader->expects(self::once())->method('subjectTeachersOfGroups')->with(['c-3b'])->willReturn(['c-3b' => ['c-1' => ['daan']]]);
 		$this->reader->expects(self::once())->method('rows')->with('assignment', ['lifecycle' => 'published'])->willReturn(
 			[
 				['sessionId' => 's-1', 'title' => 'Huiswerk'],
@@ -566,7 +566,7 @@ class FirstTodayServiceTest extends TestCase {
 		$service = $this->service(role: 'instructor', segment: 'vo');
 		$group   = $this->group3b();
 		$this->reader->method('groupsToday')->willReturn([$group]);
-		$this->reader->method('subjectTeachersOf')->willReturn(['c-1' => ['daan']]);
+		$this->reader->method('subjectTeachersOfGroups')->willReturn(['c-3b' => ['c-1' => ['daan']]]);
 		$rows = [
 			'assignment|published' => [['id' => 'a-1', 'cohortId' => 'c-3b', 'courseId' => 'c-1', 'lifecycle' => 'published', 'title' => 'Essay']],
 			'assignment|closed' => [['id' => 'a-2', 'cohortId' => 'c-3b', 'courseId' => 'c-1', 'lifecycle' => 'closed', 'title' => 'Verslag']],
@@ -612,7 +612,7 @@ class FirstTodayServiceTest extends TestCase {
 	public function testReviewForReadsHerMarksWhenAHandInNamesHerAsMarker(): void {
 		$service = $this->service(role: 'instructor', segment: 'vo');
 		$this->reader->method('groupsToday')->willReturn([]);
-		$this->reader->method('subjectTeachersOf')->willReturn([]);
+		$this->reader->method('subjectTeachersOfGroups')->willReturn([]);
 		$cohorts = [['id' => 'c-3b', 'name' => '3B'], ['uuid' => 'c-4a', 'name' => '4A']];
 		$marks   = [['submissionId' => 's-1', 'markerId' => 'daan', 'lifecycle' => 'submitted']];
 		$rows    = [
@@ -683,7 +683,7 @@ class FirstTodayServiceTest extends TestCase {
 		$group   = $this->group3b();
 		$other   = ['cohort' => ['uuid' => 'c-3c', 'learnerIds' => ['sami', 'lotte']], 'sessions' => []];
 		$this->reader->method('groupsToday')->willReturn([$group, $other]);
-		$this->reader->method('subjectTeachersOf')->willReturnMap([['c-3b', ['c-1' => ['daan']]], ['c-3c', []]]);
+		$this->reader->method('subjectTeachersOfGroups')->with(['c-3b', 'c-3c'])->willReturn(['c-3b' => ['c-1' => ['daan']]]);
 		$profiles = ['vera' => ['fullName' => 'Vera de Vries']];
 		$this->reader->expects(self::once())->method('profilesOf')->with(['vera', 'sami', 'lotte'])->willReturn($profiles);
 		$l10n = $this->l10n();
@@ -867,8 +867,8 @@ class FirstTodayServiceTest extends TestCase {
 		$this->reader->method('rows')->willReturnCallback(
 			static fn (string $schema, array $filters=[]): array => match ([$schema, $filters]) {
 				['programme', []] => $programmes,
-				['final-grade', ['current' => true]] => $current,
-				['final-grade', ['passed' => false]] => $fails,
+				['final-grade', ['current' => true, 'learnerId' => ['vera', 'sami', 'lotte']]] => $current,
+				['final-grade', ['passed' => false, 'learnerId' => ['vera', 'sami', 'lotte']]] => $fails,
 			}
 		);
 		$unexcused = [['learnerId' => 'lotte', 'status' => 'absent']];
@@ -893,6 +893,30 @@ class FirstTodayServiceTest extends TestCase {
 	}//end testPerYearForReadsTheGroupsProgrammesAndGrades()
 
 	/**
+	 * Groups without pupils ask for no final grades at all: the grade reads are scoped to the pupils.
+	 *
+	 * @return void
+	 */
+	public function testPerYearForReadsNoGradesWithoutPupils(): void {
+		$service = $this->service(role: 'team-lead', segment: 'vo');
+		$groups  = [['cohort' => ['id' => 'c-3b', 'name' => '3b', 'programmeId' => 'p-1', 'programmeYear' => 3, 'learnerIds' => []], 'sessions' => []]];
+		$this->reader->method('groupsToday')->willReturn($groups);
+		$schemas = [];
+		$this->reader->method('rows')->willReturnCallback(
+			static function (string $schema) use (&$schemas): array {
+				$schemas[] = $schema;
+				return [];
+			}
+		);
+		$this->reader->method('unexcusedOf')->willReturn([]);
+
+		$perYear = $this->head()->perYearFor(user: $this->daan(), l10n: $this->l10n());
+
+		self::assertNotNull(actual: $perYear);
+		self::assertSame(expected: ['programme'], actual: $schemas);
+	}//end testPerYearForReadsNoGradesWithoutPupils()
+
+	/**
 	 * A failed read of absence and results per year is logged and answers null.
 	 *
 	 * @return void
@@ -910,18 +934,18 @@ class FirstTodayServiceTest extends TestCase {
 	}//end testPerYearForLogsAFailedRead()
 
 	/**
-	 * Today in my mentor group keeps only the groups she mentors, with cancelled lessons, and reads their pupils.
+	 * Today in my mentor group reads the groups the reader says she mentors, with their subject teachers and pupils.
 	 *
 	 * @return void
 	 */
 	public function testGroupDayForKeepsTheGroupsSheMentors(): void {
 		$service = $this->service(role: 'instructor', segment: 'vo');
 		$mine    = $this->group3b();
-		$hers    = ['cohort' => ['id' => 'c-4a', 'mentorId' => 'anne', 'learnerIds' => ['lotte']], 'sessions' => []];
 		$byUuid  = ['cohort' => ['uuid' => 'c-2c', 'mentorId' => 'daan', 'learnerIds' => ['sami', 'noor']], 'sessions' => []];
-		$this->reader->expects(self::once())->method('groupsToday')
-			->with(self::isInstanceOf(className: TodayContext::class), false, true)
-			->willReturn([$mine, $hers, $byUuid]);
+		$this->reader->expects(self::never())->method('groupsToday');
+		$this->reader->expects(self::once())->method('mentorGroupsToday')
+			->with(self::isInstanceOf(className: TodayContext::class))
+			->willReturn([$mine, $byUuid]);
 		$asked = [];
 		$this->reader->method('subjectTeachersOf')->willReturnCallback(
 			static function (string $cohortId) use (&$asked): array {
@@ -953,7 +977,7 @@ class FirstTodayServiceTest extends TestCase {
 	public function testGroupDayForLogsAFailedRead(): void {
 		$logger  = new CapturingLogger();
 		$service = $this->service(role: 'instructor', segment: 'vo', logger: $logger);
-		$this->reader->method('groupsToday')->willThrowException(new RuntimeException('down'));
+		$this->reader->method('mentorGroupsToday')->willThrowException(new RuntimeException('down'));
 
 		self::assertNull(actual: $this->head()->groupDayFor(user: $this->daan(), l10n: $this->l10n()));
 		self::assertSame(

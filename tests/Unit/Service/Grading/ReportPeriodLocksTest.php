@@ -89,6 +89,29 @@ class ReportPeriodLocksTest extends TestCase {
 	}//end testGoverning()
 
 	/**
+	 * A governing period past the first page of 500 candidates is still found.
+	 *
+	 * @return void
+	 */
+	public function testGoverningPagesPastTheFirstFiveHundred(): void {
+		$page = array_fill(0, 500, ['id' => 'x', 'curriculumPlanIds' => ['other']]);
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use ($page): array {
+				if (($config['offset'] ?? 0) === 0) {
+					return $page;
+				}
+
+				return [['id' => 'late', 'curriculumPlanIds' => ['plan-1']]];
+			}
+		);
+		$locks = new ReportPeriodLocks(objects: $objects);
+
+		self::assertSame('late', $locks->governing(['period' => 'LP1', 'curriculumPlanId' => 'plan-1'])['id'] ?? null);
+		self::assertNull($locks->governing(['period' => 'LP1', 'curriculumPlanId' => 'plan-9']));
+	}//end testGoverningPagesPastTheFirstFiveHundred()
+
+	/**
 	 * The freeze ignores other events, creates, and objects it cannot place.
 	 *
 	 * @return void

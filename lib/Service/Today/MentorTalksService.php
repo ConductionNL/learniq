@@ -104,7 +104,7 @@ class MentorTalksService {
 			$context = $this->reader->contextFor(user: $user);
 
 			return (new SchoolTalks(l10n: $l10n))->card(
-				groups: $this->reader->groupsToday(context: $context, own: false, withCancelled: false),
+				groups: $this->reader->groupsToday(context: $context, own: false, withCancelled: false, withMarks: true),
 				rounds: $this->reader->rows(schema: 'conference-round'),
 				slots: $this->reader->rows(schema: 'conference-slot'),
 				now: $context->now
@@ -169,7 +169,8 @@ class MentorTalksService {
 	 */
 	private function read(TodayContext $context, MentorTalks $talks): array {
 		$uid    = $context->uid();
-		$groups = (new MentorGroupFacts())->mentored(groups: $this->reader->groupsToday(context: $context, own: false, withCancelled: false), uid: $uid);
+		$today  = $this->reader->groupsToday(context: $context, own: false, withCancelled: false, withMarks: true);
+		$groups = (new MentorGroupFacts())->mentored(groups: $today, uid: $uid);
 		if ($groups === []) {
 			return [[], [], []];
 		}

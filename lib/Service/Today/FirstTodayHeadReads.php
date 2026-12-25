@@ -64,6 +64,16 @@ class FirstTodayHeadReads {
 	}//end __construct()
 
 	/**
+	 * The logger a failed read is written to (GuardedRead).
+	 *
+	 * @return LoggerInterface
+	 */
+	#[\Override]
+	protected function logger(): LoggerInterface {
+		return $this->logger;
+	}//end logger()
+
+	/**
 	 * The lessons of today that are cancelled, one row per teacher, for a head's Today (board vaartveld/LqRoleC,
 	 * Lesuitval vandaag).
 	 *
@@ -146,6 +156,7 @@ class FirstTodayHeadReads {
 				$context    = $this->reader->contextFor(user: $user);
 				$groups     = $this->probe->groups(context: $context, own: false);
 				$pupils     = (new MentorGroupFacts())->pupils(groups: $groups);
+				$learnerIds = array_map('strval', array_keys($pupils));
 				$programmes = [];
 				foreach ($this->reader->rows(schema: 'programme') as $programme) {
 					$programmes[(string)($programme['id'] ?? ($programme['uuid'] ?? ''))] = $programme;
@@ -154,14 +165,35 @@ class FirstTodayHeadReads {
 				return (new YearOverview(l10n: $l10n))->rows(
 					groups: $groups,
 					programmes: $programmes,
-					unexcused: $this->reader->unexcusedOf(learnerIds: array_map('strval', array_keys($pupils))),
-					finalGrades: $this->reader->rows(schema: 'final-grade', filters: ['current' => true]),
-					fails: $this->reader->rows(schema: 'final-grade', filters: ['passed' => false]),
+					unexcused: $this->reader->unexcusedOf(learnerIds: $learnerIds),
+					finalGrades: $this->gradesOf(learnerIds: $learnerIds, filters: ['current' => true]),
+					fails: $this->gradesOf(learnerIds: $learnerIds, filters: ['passed' => false]),
 					now: $context->now
 				);
 			}
 		);
 	}//end perYearFor()
+
+	/**
+	 * The final grades of the given pupils that match the filters. The year
+	 * overview only counts the pupils of the groups the reader may open, so
+	 * the read asks for those pupils instead of every final grade of the
+	 * school (which also ran into the reader's row cap). No pupils, no read.
+	 *
+	 * @param list<string>         $learnerIds The pupils.
+	 * @param array<string, mixed> $filters    Further field filters.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-absence-and-results-per-year
+	 */
+	private function gradesOf(array $learnerIds, array $filters): array {
+		if ($learnerIds === []) {
+			return [];
+		}
+
+		return $this->reader->rows(schema: 'final-grade', filters: $filters + ['learnerId' => $learnerIds]);
+	}//end gradesOf()
 
 	/**
 	 * The lessons of today of the groups the signed-in mentor mentors that she should know about, for Today in my
@@ -184,12 +216,8 @@ class FirstTodayHeadReads {
 				$uid = $context->uid();
 				$groups = [];
 				$learnerIds = [];
-				foreach ($this->reader->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
+				foreach ($this->reader->mentorGroupsToday(context: $context) as $group) {
 					$cohort = (array)($group['cohort'] ?? []);
-					if (($cohort['mentorId'] ?? null) !== $uid) {
-						continue;
-					}
-
 					$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
 					$groups[] = $group;
 					foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {

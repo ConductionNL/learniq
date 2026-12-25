@@ -36,6 +36,15 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * Wires the exam schedule checks.
  */
 class ExamScheduleListenerRegistrar {
+	use RegistersEventListeners;
+
+	/**
+	 * The transition handlers registered below return early unless the
+	 * transitioned object is in register `learniq`, so each is narrowed to
+	 * it (learniq#3608).
+	 */
+	private const LEARNIQ = ['learniq'];
+
 	/**
 	 * Register the exam schedule listeners.
 	 *
@@ -48,7 +57,7 @@ class ExamScheduleListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 
 		// A published test week's message to its pupils (vaartveld/Berichten).
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: ExamPeriodNoticeHandler::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, ExamPeriodNoticeHandler::class, self::LEARNIQ]]);
 
 	}//end register()
 }//end class

@@ -44,6 +44,15 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @spec openspec/specs/assessment/spec.md#requirement-a-teacher-scores-open-answers-question-by-question-and-a-finished-attempt-stays-immutable
  */
 class IntegrityListenerRegistrar {
+	use RegistersEventListeners;
+
+	/**
+	 * The transition handlers registered below return early unless the
+	 * transitioned object is in register `learniq`, so each is narrowed to
+	 * it (learniq#3608).
+	 */
+	private const LEARNIQ = ['learniq'];
+
 	/**
 	 * Register every integrity listener.
 	 *
@@ -149,7 +158,10 @@ class IntegrityListenerRegistrar {
 
 		// Its created and updated halves are filtered boot listeners, built
 		// for placement writes only.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: PlacementQualificationCascade::class);
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, PlacementQualificationCascade::class, self::LEARNIQ]]
+		);
 	}//end registerWithholdingCascade()
 
 }//end class

@@ -77,7 +77,8 @@ class MentorSignalsService {
 		try {
 			$context = $this->reader->contextFor(user: $user);
 			$facts   = new MentorGroupFacts();
-			$groups  = $facts->mentored(groups: $this->reader->groupsToday(context: $context, own: false, withCancelled: false), uid: $context->uid());
+			$today   = $this->reader->groupsToday(context: $context, own: false, withCancelled: false, withMarks: true);
+			$groups  = $facts->mentored(groups: $today, uid: $context->uid());
 			$signals = $this->tiles->signalsOf(groups: $groups, context: $context);
 			$names   = array_map(static fn (array $group): string => (string)(((array)($group['cohort'] ?? []))['name'] ?? ''), $groups);
 			$rows    = [];
