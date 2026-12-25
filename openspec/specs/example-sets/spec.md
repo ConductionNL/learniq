@@ -736,6 +736,9 @@ The wizard's segment answer MUST be written to `LearniqSettings.segment` only wh
 `lib/Settings/learniq_register.json` MUST NOT carry example rows in `components.objects`. It MAY seed shared reference rows that the example sets point at by code (the `regulation` `AVG`). Learners, staff, courses, cohorts, programmes, enrolments and every other example row MUST live in a set under `lib/Settings/profiles/`, so an install holds only the set its admin picked, or nothing.
 
 #### Scenario: A clean primary school install holds no company rows
+
+<!-- @e2e exclude covered by ExampleSetPoRowsTest::testThePrimarySchoolSetHoldsNoCompanyRows (phpunit) -->
+
 - **GIVEN** a clean install where the admin loads only the primary school set
 - **WHEN** the admin opens the courses, cohorts and learners lists
 - **THEN** every row belongs to the primary school set
@@ -886,6 +889,9 @@ The po example set MUST contain an aanmelding in an open admissions round, an is
 The po example set MUST give guardian Fatima Hulstkamp a second child, Sami Hulstkamp, enrolled in a groep 3 cohort of De Wilgenboom, beside Vera. Sami MUST share Vera's `guardianRefs`. He MUST have attendance, a summary for the current school year and at least one published grade, so the overview of `site-guardian-portal-design` has something to show for him.
 
 #### Scenario: The child switcher has two children
+
+<!-- @e2e exclude covered by ExampleSetPoRowsTest::testTheGuardianOfTheHulstkampsHasTwoChildren (phpunit) -->
+
 - GIVEN the po example set loaded
 - WHEN guardian Fatima Hulstkamp signs in on the Wilgenboom site
 - THEN her overview offers Vera and Sami
@@ -1229,6 +1235,9 @@ A portal declaration MAY say `bindsDefaultOrganisation: true`. Loading the set M
 The po example set MUST hold a gym lesson for groep 7 on the story's day at 13.15 uur, in the gym, on the gym course, so a child card and the child page can say "Gym om 13.15 uur". The photographer's event MUST read "In de ochtend, voor het uitje.", as the Detail board.
 
 #### Scenario: Vera's group has gym on the story's day
+
+<!-- @e2e exclude covered by ExampleSetPoRowsTest::testGroupSevenHasGymAtQuarterPastOneInTheGymzaal (phpunit) -->
+
 - **GIVEN** the po set is loaded in the week of its story
 - **WHEN** the guardian's child page reads groep 7's sessions of today
 - **THEN** one of them is "Gym" from 13.15 to 14.00 uur in the Gymzaal

@@ -131,22 +131,22 @@ Once the register declares the blocks in REQ-001 through REQ-004, the next confi
 - **WHEN** the register is imported again
 - **THEN** `learners` exists again as a Nextcloud group (OpenRegister provisions declared groups before the import skip check, per `openregister/openspec/specs/rbac-scopes/spec.md`'s "Declared groups MUST be provisioned before the import skip check" requirement)
 
-#### Scenario: A ninth group, `authenticated`, is ALSO provisioned — a known, expected-but-undesirable side effect
+#### Scenario: A ninth group, `authenticated`, is NOT provisioned: it is a reserved pseudo-principal
 - **GIVEN** REQ-003's 21 Tier-3 schemas each declare `authorization.read: ["authenticated"]` as a literal string
-- **AND** `RbacGroupCollector::RESERVED_PRINCIPALS` is `['admin', 'public']` only — `authenticated` is NOT reserved, even though `PermissionHandler` (~line 750, `"'authenticated' pseudo-group: any logged-in user qualifies, independent of real group membership"`) and `MagicRbacHandler` both treat it as a pseudo-group exactly like `public`, never as a real, membership-tested group
+- **AND** `RbacGroupCollector::RESERVED_PRINCIPALS` is `['admin', 'public', 'authenticated']`, because `PermissionHandler` and `MagicRbacHandler` treat `authenticated` as a pseudo-group (any logged-in user qualifies), never as a real, membership-tested group
 - **WHEN** the register is imported
-- **THEN** `GET /cloud/groups` lists a NINTH group, literally named `authenticated`, alongside the eight canonical ids
-- **AND** that group has zero members and will always have zero members with any operational meaning — `PermissionHandler`/`MagicRbacHandler` never test membership in it, they test `$userId !== null`
-- **AND** this is expected under the current `RbacGroupCollector` implementation, not a defect in this change's authorization content — see design.md's "`authenticated` wart" note for why it is flagged rather than silently tolerated
+- **THEN** `GET /cloud/groups` lists the eight canonical ids and NO group named `authenticated` (or `public`)
+- **AND** this supersedes the earlier behaviour, where `authenticated` was provisioned as an empty ninth group; the collector now skips it like `admin` and `public`
 
 ### Requirement: REQ-006: The `x-openregister-authorization` decoy key is removed from every schema that carries it
 Twenty schemas carry an `x-openregister-authorization` key that no OpenRegister code path reads (`Schema`, `PermissionHandler`, `OasService`, and `RbacGroupCollector` all read the bare `authorization` key only). This change SHALL remove that key from all twenty: replaced by a real `authorization` block on the 9 that overlap with REQ-002/REQ-003's named schemas (`DossierNote`, `BehaviourIncident`, `ProctoringSession`, `TlvApplication`, `BsaDecision`, `BsaWarning`, `PeerReview`, `ReportPeriod`, `Room` — the Tier-1/Tier-3 overlap), and deleted outright on the remaining 11 (`SovereigntyPolicy`, `XapiStatement`, `Application`, `ExamAccommodation`, `ReportCard`, `SupportRequest`, `DeliberationRecord`, `EngagementRiskThreshold`, `EngagementRiskFlag`, `AccessibilityStatement`, `AccessibilityLimitation`), which fall back cleanly to the Tier-2 register cascade with no schema-level key at all.
 
 #### Scenario: A decoy-only schema has no leftover authorization-shaped key after this change
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testNoSchemaCarriesTheDecoyAuthorizationKey (phpunit) -->
 - **GIVEN** schema `SupportRequest` carried `x-openregister-authorization` before this change and is not named in REQ-002 or REQ-003
-- **WHEN** the register file is inspected after this change
-- **THEN** `SupportRequest` has neither an `x-openregister-authorization` key nor a bare `authorization` key
-- **AND** its effective authorization is the register cascade from REQ-001
+- **WHEN** the register file is inspected
+- **THEN** `SupportRequest` has no `x-openregister-authorization` key
+- **AND** the only authorization-shaped key it can carry is the bare `authorization` block OpenRegister enforces (it has one since a later change declared its own grantees)
 
 #### Scenario: A schema that gets a real block has the decoy key removed, not merely superseded
 

@@ -98,6 +98,12 @@ class EnrolmentStatutoryFieldsRegisterTest extends TestCase {
 
 		self::assertArrayHasKey('reason', $schema['properties']);
 
+		// The withdraw transition leaves an active enrolment as withdrawn without clearing either field.
+		$withdraw = $schema['x-openregister-lifecycle']['transitions']['withdraw'];
+		self::assertContains('active', $withdraw['from']);
+		self::assertSame('withdrawn', $withdraw['to']);
+		self::assertArrayNotHasKey('clear', $withdraw);
+
 	}//end testDestinationSchoolIdIsAdditiveAlongsideReason()
 
 	/**

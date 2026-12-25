@@ -15,6 +15,8 @@ roadmap/in-progress, not as live.
 
 #### Scenario: cmi5/xAPI LRS ingest and cmi5 launch are claimed as shipped
 
+<!-- @e2e exclude covered by tests/unit-js/betaAlignmentClaims.test.mjs 'cmi5 and xAPI ingest are routed and claimed as working' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `appinfo/routes.php` routes `POST` and `GET /api/lrs/statements` (`LrsController`), the xAPI
   State and Agent Profile documents (`LrsDocumentController`), the cmi5 launch and fetch
   (`Cmi5LaunchController`) and the admin launch key (`Cmi5KeyAdminController`)
@@ -25,6 +27,8 @@ roadmap/in-progress, not as live.
 
 #### Scenario: QTI import and Open Badges 3.0 verification are claimed as shipped
 
+<!-- @e2e exclude covered by tests/unit-js/betaAlignmentClaims.test.mjs 'QTI import and Open Badges verification are routed and listed as shipped, not as a later phase' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `POST /api/assessment/qti-import` (`QtiImportController`) and `GET /api/credentials/{id}/verify`
   (`CredentialVerifyController`) are both routed and implemented
 - **WHEN** a public surface enumerates Learniq's v0.1 feature set
@@ -32,6 +36,8 @@ roadmap/in-progress, not as live.
   verification as shipped capabilities, not as a later phase
 
 #### Scenario: Dutch data-exchange protocols are described as roadmap, not native integration
+
+<!-- @e2e exclude covered by tests/unit-js/betaAlignmentClaims.test.mjs 'BRON/ROD, OSO and SURFconext are later-phase items with no native-connection claim' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** no OpenConnector adapter exists for BRON/ROD, OSO, or SURFconext wire protocols, and Learniq's
   `DataExchangeJob` mechanism delegates all protocol logic to OpenConnector

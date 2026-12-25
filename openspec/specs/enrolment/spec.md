@@ -334,6 +334,9 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 `Enrolment` MUST declare `destinationSchoolId` (nullable `$ref School`) additively, captured alongside the existing `withdraw` transition and free-text `reason` field.
 
 #### Scenario: A leaver's destination school is recorded on withdrawal
+
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testDestinationSchoolIdIsAdditiveAlongsideReason (phpunit) -->
+
 - **GIVEN** an active `Enrolment` for a groep-8 leaver
 - **WHEN** the `withdraw` transition fires with `reason` set and `destinationSchoolId` set to the receiving school
 - **THEN** both persist on the withdrawn `Enrolment` object
