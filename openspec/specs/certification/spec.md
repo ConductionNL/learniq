@@ -58,7 +58,6 @@ The system MUST detect expiries on a daily schedule and dispatch tiered notifica
 
 #### Scenario: Daily expiry detection dispatches tiered notifications
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** certifications carrying expiry dates
 - **WHEN** the daily expiry-detection schedule runs
@@ -686,6 +685,7 @@ On `CredentialDetail`, a section MUST show the holder (the user whose id is `lea
 
 #### Scenario: No offer yet
 
+<!-- @e2e exclude covered by credentialWalletOffer.test.mjs 'a certificate without an offer tells the holder to ask the school' (node test) -->
 - **GIVEN** a learner whose certificate has no wallet offer
 - **WHEN** the learner opens it
 - **THEN** the section says "Ask your school to put this certificate in your wallet."

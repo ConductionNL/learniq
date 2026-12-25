@@ -427,7 +427,6 @@ supports array-membership matching. There MUST be no PHP CRUD controller.
 
 #### Scenario: Pages are manifest-declared; the one array-membership lookup uses a named custom view
 
-@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
 
 <!-- @e2e tests/e2e/spec-coverage/groepsplan.spec.ts -->
 

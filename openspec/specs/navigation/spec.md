@@ -377,10 +377,13 @@ The menu MUST offer the absence reports list (`ExcuseRequests`) exactly once to 
 learniq MUST build a simple structure and a full structure from the same manifest and the same fragments. The full structure MUST be exactly what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`. Neither structure may add or remove a page or a route.
 
 #### Scenario: The full structure is unchanged
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the full profile is exactly the plain manifest build' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built
 - **THEN** it MUST equal what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`
-- **AND** the menu MUST count 108 entries: 100 in the main list, 4 in the footer and 4 in settings
+- **AND** the menu MUST count 119 entries: 109 in the main list, 4 in the footer and 6 in settings (the test holds the current count and names each change that moved it)
 
 #### Scenario: Every page keeps its route
 

@@ -92,6 +92,8 @@ Every connection learniq reports MUST carry, next to its status, a status messag
 
 #### Scenario: The timetable connection names the missing app
 
+<!-- @e2e exclude covered by ConnectionReportServiceTest::testTheTimetableRowFollowsPlanninq (phpunit) -->
+
 - **GIVEN** integriq is installed and planninq is not
 - **WHEN** an admin opens the Integrations page after the daily connection report
 - **THEN** the timetable row reads Unavailable with the message that planninq is not installed
