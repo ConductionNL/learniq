@@ -272,13 +272,25 @@ class RollCallService implements RollCallServiceInterface {
 			return null;
 		}
 
+		return ($this->approvedReportId(learnerId: $learnerId, date: $date) ?? ($record['excuseRequestId'] ?? null));
+	}//end excuseFor()
+
+	/**
+	 * The id of the approved absence report covering a pupil's day, or null.
+	 *
+	 * @param string $learnerId The pupil.
+	 * @param string $date      The day.
+	 *
+	 * @return string|null
+	 */
+	private function approvedReportId(string $learnerId, string $date): ?string {
 		$report = ($this->reader->reportsOn(learnerIds: [$learnerId], date: $date)[$learnerId] ?? null);
 		if ($report !== null && ($report['lifecycle'] ?? null) === 'approved') {
 			return $this->idOf(row: $report);
 		}
 
-		return ($record['excuseRequestId'] ?? null);
-	}//end excuseFor()
+		return null;
+	}//end approvedReportId()
 
 	/**
 	 * Refuse the save when a mark is incomplete, naming the pupils.
