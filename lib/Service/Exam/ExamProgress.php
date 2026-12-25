@@ -189,12 +189,12 @@ class ExamProgress {
 	 *
 	 * @return array{id: string, label: string}|null
 	 */
-	private function nextSitting(array $sittings, DateTimeImmutable $now): ?array {
+	private function nextSitting(array $sittings, DateTimeImmutable $now): array|null {
 		$best    = null;
 		$bestDay = null;
 		foreach ($sittings as $sitting) {
 			$startsAt = $this->upcomingStart(sitting: $sitting, now: $now);
-			if ($startsAt !== null && ($bestDay === null || $startsAt < $bestDay)) {
+			if ($this->isEarlier(candidate: $startsAt, best: $bestDay) === true) {
 				$best    = $sitting;
 				$bestDay = $startsAt;
 			}
@@ -206,6 +206,22 @@ class ExamProgress {
 
 		return ['id' => (string) ($best['id'] ?? ($best['uuid'] ?? '')), 'label' => $this->sittingLine(sitting: $best, day: $bestDay)];
 	}//end nextSitting()
+
+	/**
+	 * Whether a sitting start beats the best one so far.
+	 *
+	 * @param DateTimeImmutable|null $candidate The start under test, null when not upcoming.
+	 * @param DateTimeImmutable|null $best      The earliest start so far, null before the first.
+	 *
+	 * @return bool
+	 */
+	private static function isEarlier(DateTimeImmutable|null $candidate, DateTimeImmutable|null $best): bool {
+		if ($candidate === null) {
+			return false;
+		}
+
+		return $best === null || $candidate < $best;
+	}//end isEarlier()
 
 	/**
 	 * When a planned sitting starts, if that is after now.
