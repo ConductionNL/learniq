@@ -123,7 +123,7 @@ class RollCallAccess {
 	 */
 	public function chosenCohort(array $cohorts, ?string $cohortId): array {
 		foreach ($cohorts as $cohort) {
-			if ($cohortId === null || $cohortId === '' || $this->idOf(row: $cohort) === $cohortId) {
+			if ((string)$cohortId === '' || $this->idOf(row: $cohort) === $cohortId) {
 				return $cohort;
 			}
 		}
@@ -152,14 +152,29 @@ class RollCallAccess {
 			return '';
 		}
 
-		foreach ($records as $record) {
-			if (($record['markedVia'] ?? 'teacher') !== 'self-check-in') {
-				return self::LOCKED_PAST_SAVED;
-			}
+		if ($this->onlySelfCheckIns(records: $records) === false) {
+			return self::LOCKED_PAST_SAVED;
 		}
 
 		return '';
 	}//end lockReason()
+
+	/**
+	 * Whether every saved record of a day came from a pupil's self check-in.
+	 *
+	 * @param array<string, array<string, mixed>> $records The day's saved records.
+	 *
+	 * @return bool
+	 */
+	private function onlySelfCheckIns(array $records): bool {
+		foreach ($records as $record) {
+			if (($record['markedVia'] ?? 'teacher') !== 'self-check-in') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end onlySelfCheckIns()
 
 	/**
 	 * The caller's time zone.
