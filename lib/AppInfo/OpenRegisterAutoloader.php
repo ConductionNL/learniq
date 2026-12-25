@@ -125,8 +125,9 @@ final class OpenRegisterAutoloader {
 	 */
 	public static function register(?string $appId=null, ?\OCP\App\IAppManager $appManager=null): void {
 		try {
+			$appId ??= 'openregister';
 			self::wire(
-				appId: ($appId ?? 'openregister'),
+				appId: $appId,
 				appManager: ($appManager ?? \OCP\Server::get(\OCP\App\IAppManager::class))
 			);
 		} catch (\Throwable) {
