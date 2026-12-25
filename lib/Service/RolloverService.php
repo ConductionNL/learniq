@@ -368,28 +368,43 @@ class RolloverService implements RolloverServiceInterface {
 	 * @return int The count.
 	 */
 	private function carryableFor(string $learnerId, bool $carryNonMandatory): int {
-		$enrolments = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register'  => self::LEARNIQ_REGISTER,
-					'schema'    => 'enrolment',
-					'learnerId' => $learnerId,
-				],
-			]
-		);
-
 		$count = 0;
-		foreach ($enrolments as $row) {
+		foreach ($this->enrolmentRows(learnerId: $learnerId) as $row) {
 			$enrolment = $this->toArray(row: $row);
-			if (in_array(($enrolment['lifecycle'] ?? ''), self::TERMINAL_ENROLMENT_STATES, true) === true) {
-				continue;
-			}
-
-			if ((bool)($enrolment['mandatory'] ?? false) === true || $carryNonMandatory === true) {
+			if ($this->isCarryable(enrolment: $enrolment, carryNonMandatory: $carryNonMandatory) === true) {
 				$count++;
 			}
 		}
 
 		return $count;
 	}//end carryableFor()
+
+	/**
+	 * The stored enrolments of one learner.
+	 *
+	 * @param string $learnerId The learner id.
+	 *
+	 * @return iterable<mixed> The enrolment rows.
+	 */
+	private function enrolmentRows(string $learnerId): iterable {
+		$query = ['learnerId' => $learnerId, 'schema' => 'enrolment', 'register' => self::LEARNIQ_REGISTER];
+
+		return $this->objectService->findAll(['filters' => $query]);
+	}//end enrolmentRows()
+
+	/**
+	 * Whether an enrolment would be carried over: not in a terminal state, and mandatory or opted in.
+	 *
+	 * @param array<string, mixed> $enrolment         The enrolment.
+	 * @param bool                 $carryNonMandatory Whether non-mandatory enrolments are carried too.
+	 *
+	 * @return bool
+	 */
+	private function isCarryable(array $enrolment, bool $carryNonMandatory): bool {
+		if (in_array(($enrolment['lifecycle'] ?? ''), self::TERMINAL_ENROLMENT_STATES, true) === true) {
+			return false;
+		}
+
+		return (bool)($enrolment['mandatory'] ?? false) === true || $carryNonMandatory === true;
+	}//end isCarryable()
 }//end class
