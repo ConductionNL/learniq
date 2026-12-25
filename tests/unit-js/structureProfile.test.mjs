@@ -1135,6 +1135,47 @@ function todayCounts() {
 	return counts
 }
 
+/**
+ * The Today config a role is served: a view's `visibleIf` is a build-time gate
+ * (structureProfile.gateViewsOfPage), so it never reaches the library; a view
+ * the role fails is gone with the widgets only it placed (the BPV coach view
+ * for a team lead, decision 24 Dec 03:14Z on learniq#3596).
+ *
+ * @param {string} role The primary role.
+ * @return {object} The expected page config.
+ */
+function todayConfigFor(role) {
+	const config = structuredClone(TODAY.config)
+	const kept = []
+	const gone = []
+	for (const { visibleIf, ...view } of config.views) {
+		const roles = visibleIf?.['user.primaryRole']?.in
+		;(visibleIf === undefined || roles.includes(role) ? kept : gone).push(view)
+	}
+	const placed = new Set(kept.flatMap((view) => view.layout.map((item) => item.widgetId)))
+	const dropped = new Set(
+		gone.flatMap((view) => view.layout.map((item) => item.widgetId)).filter((id) => !placed.has(id)),
+	)
+	config.views = kept
+	config.widgets = config.widgets.filter((widget) => !dropped.has(widget.id))
+	return config
+}
+
+test('the BPV coach view is gated to the roles the BPV menu items are for', () => {
+	const bpv = TODAY.config.views.find((view) => view.id === 'bpv')
+	assert.deepEqual(bpv.visibleIf, {
+		'user.primaryRole': { in: ['instructor', 'coordinator', 'administration-manager', 'admin'] },
+	})
+	const lead = build(SIMPLE, 'team-lead').pages.find((page) => page.id === 'Dashboard')
+	assert.equal(lead.config.views.some((view) => view.id === 'bpv'), false)
+	assert.equal(lead.config.widgets.some((widget) => widget.id === 'bpv-visits-week'), false)
+	assert.ok(lead.config.widgets.some((widget) => widget.id === 'today-dashboards'), 'shared widgets stay')
+	const teacher = build(SIMPLE, 'instructor').pages.find((page) => page.id === 'Dashboard')
+	const own = teacher.config.views.find((view) => view.id === 'bpv')
+	assert.ok(own, 'an instructor keeps the coach view')
+	assert.equal(Object.hasOwn(own, 'visibleIf'), false, 'the gate never reaches the library')
+})
+
 test('the page at / is the Today dashboard for the teaching roles, in the simple structure only', () => {
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
@@ -1158,7 +1199,7 @@ test('the page at / is the Today dashboard for the teaching roles, in the simple
 			assert.equal(page.type, 'dashboard', role)
 			assert.equal(page.title, 'Today')
 			assert.equal(Object.hasOwn(page, 'component'), false)
-			assert.deepEqual(page.config, TODAY.config)
+			assert.deepEqual(page.config, todayConfigFor(role))
 		} else if (CONCERN_ROLES.includes(role)) {
 			// Pupils and guardians keep their role dashboard, with one button
 			// in its header: Report a concern (Ruben, 7 October 2026).
@@ -1737,7 +1778,7 @@ test('the Today page is a valid page of the installed manifest schema', () => {
 		route: '/',
 		type: TODAY.page.type,
 		title: TODAY.page.title,
-		config: TODAY.config,
+		config: todayConfigFor('instructor'),
 	}
 	// The control: the manifest itself is valid, so a failure below is the page.
 	assert.equal(validate(structuredClone(BASE)), true)
