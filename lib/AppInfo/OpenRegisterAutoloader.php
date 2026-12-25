@@ -126,7 +126,7 @@ final class OpenRegisterAutoloader {
 	public static function register(?string $appId=null, ?\OCP\App\IAppManager $appManager=null): void {
 		try {
 			self::wire(
-				appId: ($appId ?? 'openregister'),
+				appId: $appId,
 				appManager: ($appManager ?? \OCP\Server::get(\OCP\App\IAppManager::class))
 			);
 		} catch (\Throwable) {
@@ -141,14 +141,16 @@ final class OpenRegisterAutoloader {
 	/**
 	 * Put the app's `lib/` on the SPL chain, or take it off when the app is disabled.
 	 *
-	 * @param string               $appId      The app id.
+	 * @param string|null          $appId      The app id, openregister when null.
 	 * @param \OCP\App\IAppManager $appManager The app manager.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
-	private static function wire(string $appId, \OCP\App\IAppManager $appManager): void {
+	private static function wire(?string $appId, \OCP\App\IAppManager $appManager): void {
+		$appId ??= 'openregister';
+
 		// Checked before the short-circuit: under a long-lived worker this
 		// static outlives the request, and an OpenRegister disabled since
 		// must not stay wired.
