@@ -193,15 +193,7 @@ class FirstTodayReader {
 			default => $this->reader->reportsOn(learnerIds: $allLearners, date: $today),
 		};
 
-		$sessionsOf = [];
-		foreach ($open as $index => $cohort) {
-			$sessions = ($sessionsBy[$cohortIds[$index]] ?? []);
-			if ($withCancelled === false) {
-				$sessions = array_values(array_filter($sessions, static fn (array $row): bool => ($row['lifecycle'] ?? null) !== 'cancelled'));
-			}
-
-			$sessionsOf[$index] = $sessions;
-		}
+		$sessionsOf = $this->keptSessions(open: $open, sessionsBy: $sessionsBy, cohortIds: $cohortIds, withCancelled: $withCancelled);
 
 		// One mark read for every lesson of every group, not one per lesson.
 		$allMarks = match ($withMarks) {
@@ -216,37 +208,66 @@ class FirstTodayReader {
 
 		$groups = [];
 		foreach ($open as $index => $cohort) {
-			$sessions = $sessionsOf[$index];
-			$records = [];
-			$tallies = [];
-			$marksBySession = [];
-			foreach ($sessions as $session) {
-				if ($withMarks === false) {
-					break;
-				}
-
-				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-				$marks = ($allMarks[$sessionId] ?? []);
-				$records[$sessionId] = count($marks);
-				$tallies[$sessionId] = (new LessonFacts())->tally(marks: $marks);
-				$marksBySession[$sessionId] = $marks;
-			}
-
 			// A report is keyed by its pupil, so a group's reports are the ones of its own pupils.
-			$reports = array_intersect_key($allReports, array_flip($learnersBy[$index]));
-			$groups[] = [
-				'cohort' => $cohort,
-				'sessions' => $sessions,
-				'records' => $records,
-				'tallies' => $tallies,
-				'marks' => $marksBySession,
-				'reports' => count($reports),
-				'reportRows' => $reports,
-			];
-		}//end foreach
+			$reports  = array_intersect_key($allReports, array_flip($learnersBy[$index]));
+			$groups[] = ['cohort' => $cohort, 'sessions' => $sessionsOf[$index]]
+				+ $this->markFacts(sessions: $sessionsOf[$index], allMarks: $allMarks, withMarks: $withMarks)
+				+ ['reports' => count($reports), 'reportRows' => $reports];
+		}
 
 		return $groups;
 	}//end groupsOf()
+
+	/**
+	 * Each group's lessons out of the one batched read, without the cancelled ones unless asked for.
+	 *
+	 * @param list<array<string, mixed>>                $open          The cohorts.
+	 * @param array<string, list<array<string, mixed>>> $sessionsBy    The lessons by cohort id.
+	 * @param list<string>                              $cohortIds     The cohort ids, in the order of `$open`.
+	 * @param bool                                      $withCancelled Keep the cancelled lessons.
+	 *
+	 * @return array<int, list<array<string, mixed>>>
+	 */
+	private function keptSessions(array $open, array $sessionsBy, array $cohortIds, bool $withCancelled): array {
+		$sessionsOf = [];
+		foreach (array_keys($open) as $index) {
+			$sessions = ($sessionsBy[$cohortIds[$index]] ?? []);
+			if ($withCancelled === false) {
+				$sessions = array_values(array_filter($sessions, static fn (array $row): bool => ($row['lifecycle'] ?? null) !== 'cancelled'));
+			}
+
+			$sessionsOf[$index] = $sessions;
+		}
+
+		return $sessionsOf;
+	}//end keptSessions()
+
+	/**
+	 * The mark counts, tallies and marks per lesson of one group; empty when marks are not read.
+	 *
+	 * @param list<array<string, mixed>>                $sessions  The group's lessons.
+	 * @param array<string, list<array<string, mixed>>> $allMarks  The marks by lesson id.
+	 * @param bool                                      $withMarks Whether marks were read.
+	 *
+	 * @return array{records: array<string, int>, tallies: array<string, mixed>, marks: array<string, list<array<string, mixed>>>}
+	 */
+	private function markFacts(array $sessions, array $allMarks, bool $withMarks): array {
+		$facts = ['records' => [], 'tallies' => [], 'marks' => []];
+		if ($withMarks === false) {
+			return $facts;
+		}
+
+		foreach ($sessions as $session) {
+			$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
+			$marks     = ($allMarks[$sessionId] ?? []);
+
+			$facts['records'][$sessionId] = count($marks);
+			$facts['tallies'][$sessionId] = (new LessonFacts())->tally(marks: $marks);
+			$facts['marks'][$sessionId]   = $marks;
+		}
+
+		return $facts;
+	}//end markFacts()
 
 	/**
 	 * Today's lessons per group the caller may open, cancelled ones included, without the marks and absence reports.
