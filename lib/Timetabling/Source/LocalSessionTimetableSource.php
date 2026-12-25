@@ -184,6 +184,18 @@ class LocalSessionTimetableSource implements TimetableSource {
 			_rbac: false
 		);
 
+		return $this->coveredBy(results: $results, userId: $userId);
+	}//end sessionsForTeacher()
+
+	/**
+	 * The rows a user covers as substitute, each marked `cover: true`.
+	 *
+	 * @param iterable<mixed> $results The Session rows read on `substituteTeacherId`.
+	 * @param string          $userId  The caller's Nextcloud user id.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function coveredBy(iterable $results, string $userId): array {
 		$rows = [];
 		foreach ($results as $row) {
 			$data = $this->toArray(row: $row);
@@ -198,7 +210,7 @@ class LocalSessionTimetableSource implements TimetableSource {
 		}
 
 		return $rows;
-	}//end sessionsForTeacher()
+	}//end coveredBy()
 
 	/**
 	 * The sessions of the given courses, from learniq's own `Session` objects.
