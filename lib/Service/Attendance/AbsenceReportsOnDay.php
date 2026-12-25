@@ -134,15 +134,27 @@ class AbsenceReportsOnDay {
 	 */
 	public function covers(array $report, string $date): bool {
 		$from = substr((string)($report['dateFrom'] ?? ''), 0, 10);
-		$to = substr((string)($report['dateTo'] ?? ''), 0, 10);
-		if ($to === '' && ($report['reasonKind'] ?? null) === 'illness') {
-			$to = '9999-12-31';
-		}
-
+		$to = $this->lastDay(report: $report);
 		if ($from === '' || $to === '' || $date < $from || $date > $to) {
 			return false;
 		}
 
 		return in_array(($report['lifecycle'] ?? null), ['approved', 'submitted'], true);
 	}//end covers()
+
+	/**
+	 * A report's last day, `Y-m-d`; an illness without one stays open.
+	 *
+	 * @param array<string, mixed> $report The report.
+	 *
+	 * @return string The last day, or '' when there is none.
+	 */
+	private function lastDay(array $report): string {
+		$to = substr((string)($report['dateTo'] ?? ''), 0, 10);
+		if ($to === '' && ($report['reasonKind'] ?? null) === 'illness') {
+			return '9999-12-31';
+		}
+
+		return $to;
+	}//end lastDay()
 }//end class
