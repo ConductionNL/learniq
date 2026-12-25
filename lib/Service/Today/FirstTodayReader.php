@@ -246,10 +246,10 @@ class FirstTodayReader {
 	 * The mark counts, tallies and marks per lesson of one group; empty when marks are not read.
 	 *
 	 * @param list<array<string, mixed>>                $sessions  The group's lessons.
-	 * @param array<string, list<array<string, mixed>>> $allMarks  The marks by lesson id.
+	 * @param array<string, array<array-key, array<string, mixed>>> $allMarks  The marks by lesson id.
 	 * @param bool                                      $withMarks Whether marks were read.
 	 *
-	 * @return array{records: array<string, int>, tallies: array<string, mixed>, marks: array<string, list<array<string, mixed>>>}
+	 * @return array{records: array<string, int>, tallies: array<string, mixed>, marks: array<string, array<array-key, array<string, mixed>>>}
 	 */
 	private function markFacts(array $sessions, array $allMarks, bool $withMarks): array {
 		$facts = ['records' => [], 'tallies' => [], 'marks' => []];
