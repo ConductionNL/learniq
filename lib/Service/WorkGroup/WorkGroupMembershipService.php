@@ -85,6 +85,7 @@ class WorkGroupMembershipService implements WorkGroupMembershipServiceInterface 
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-joins-a-work-group-with-a-free-place
 	 */
+	#[\Override]
 	public function mine(PortalLearner $learner): PortalOutcome {
 		return new PortalOutcome(status: Http::STATUS_OK, body: ['sets' => $this->reader->mine(userId: $learner->ncUserId, isOpen: $this->isOpen(...))]);
 	}//end mine()
@@ -100,6 +101,7 @@ class WorkGroupMembershipService implements WorkGroupMembershipServiceInterface 
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-full-group-takes-nobody-more
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-is-in-one-work-group-per-set
 	 */
+	#[\Override]
 	public function join(PortalLearner $learner, string $groupId): PortalOutcome {
 		$key = 'learniq-work-group-' . $groupId;
 		$this->locks->acquireLock($key, ILockingProvider::LOCK_EXCLUSIVE);
@@ -120,6 +122,7 @@ class WorkGroupMembershipService implements WorkGroupMembershipServiceInterface 
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-joins-a-work-group-with-a-free-place
 	 */
+	#[\Override]
 	public function leave(PortalLearner $learner, string $groupId): PortalOutcome {
 		$group = $this->openGroupFor(learner: $learner, groupId: $groupId);
 		if ($group instanceof PortalOutcome) {

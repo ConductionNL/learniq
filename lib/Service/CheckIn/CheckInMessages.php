@@ -72,6 +72,7 @@ class CheckInMessages implements CheckInMessagesInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function message(string $reason, ?IUser $user): string {
 		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
 

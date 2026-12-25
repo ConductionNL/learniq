@@ -92,6 +92,7 @@ class CourseEvaluationResponseSubmittedHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/course-evaluation/spec.md#requirement-a-successful-submission-flips-the-invitation-without-linking-to-the-response
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
@@ -165,23 +166,16 @@ class CourseEvaluationResponseSubmittedHandler implements IEventListener {
 			return null;
 		}
 
-		$invitation = $this->findInvitation(
-			campaignId: (string)$campaignId,
-			args: [
-				'callerUid' => $callerUid,
-				'tenantId' => (string)($response['tenant_id'] ?? ''),
-			]
-		);
+		$caller = ['callerUid' => $callerUid, 'tenantId' => (string)($response['tenant_id'] ?? '')];
+		$invitation = $this->findInvitation(campaignId: (string)$campaignId, args: $caller);
 
 		if ($invitation === null) {
 			// The guard already required this invitation to exist; a miss here
 			// means it was removed between the guard check and this listener
 			// firing — log and no-op rather than fabricate one.
-			$this->logger->warning(
-				'[CourseEvaluationResponseSubmittedHandler] No EvaluationInvitation found for caller '
-				. '{caller} / campaign {campaignId} at submit-handling time.',
-				['caller' => $callerUid, 'campaignId' => $campaignId]
-			);
+			$message = '[CourseEvaluationResponseSubmittedHandler] No EvaluationInvitation found for caller '
+				. '{caller} / campaign {campaignId} at submit-handling time.';
+			$this->logger->warning($message, ['caller' => $callerUid, 'campaignId' => $campaignId]);
 			return null;
 		}
 

@@ -85,6 +85,7 @@ class CourseDayStatusCascade implements IEventListener {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false && $event instanceof ObjectUpdatedEvent === false) {
 			return;

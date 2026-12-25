@@ -52,15 +52,12 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\ConferenceSlotClaimInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Service\ConferenceBookingMode;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -76,6 +73,8 @@ use Throwable;
  * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
  */
 class ConferenceSlotBookingStamp implements IEventListener {
+
+	use ListenerReads;
 
 	private const REGISTER = 'learniq';
 
@@ -131,6 +130,7 @@ class ConferenceSlotBookingStamp implements IEventListener {
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false || $event->isPropagationStopped() === true) {
 			return;
@@ -265,8 +265,9 @@ class ConferenceSlotBookingStamp implements IEventListener {
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
 	private function bookSlot(string $slotId, array $booking): array {
-		$round = $this->roundOfSlot(slotId: $slotId);
-		$refusal = $this->roundRefusal(round: $round, childRef: $booking['learnerRef'], byPupil: $booking['guardianRef'] === '');
+		$round   = $this->roundOfSlot(slotId: $slotId);
+		$booker  = match ($booking['guardianRef']) { '' => 'pupil', default => 'guardian' };
+		$refusal = $this->roundRefusal(round: $round, childRef: $booking['learnerRef'], booker: $booker);
 		if ($refusal !== null) {
 			return ['refuse' => $refusal];
 		}
@@ -284,20 +285,20 @@ class ConferenceSlotBookingStamp implements IEventListener {
 	 *
 	 * @param array<string, mixed>|null $round    The slot's round, or null when unknown.
 	 * @param string                    $childRef The child's LearnerProfile uuid.
-	 * @param bool                      $byPupil  Whether the learner books her own time.
+	 * @param string                    $booker   Who books: 'guardian' or 'pupil' (the learner books her own time).
 	 *
 	 * @return string|null The refusal reason, or null.
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-conference-round-says-whether-pupils-may-book
 	 */
-	private function roundRefusal(?array $round, string $childRef, bool $byPupil=false): ?string {
+	private function roundRefusal(?array $round, string $childRef, string $booker='guardian'): ?string {
 		if ($round === null) {
 			return 'slot-unknown';
 		}
 
 		// A pupil books her own talk only in a round that says pupils may.
-		if ($byPupil === true && ($round['pupilMayBook'] ?? false) !== true) {
+		if ($booker === 'pupil' && ($round['pupilMayBook'] ?? false) !== true) {
 			return 'slot-pupil-not-allowed';
 		}
 
@@ -333,7 +334,7 @@ class ConferenceSlotBookingStamp implements IEventListener {
 			'tenant_id' => self::text(value: ($round['tenant_id'] ?? null)),
 			// Who booked it, for the guardian's notice of a pupil's own booking.
 			'bookedBy' => $bookedBy,
-			'bookedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'bookedAt' => date(DATE_ATOM),
 		];
 	}//end bookingStamp()
 
@@ -388,33 +389,14 @@ class ConferenceSlotBookingStamp implements IEventListener {
 	 * @return array<string, mixed>|null
 	 */
 	private function roundOfSlot(string $slotId): ?array {
-		$found = $this->objectService->find(
-			id: $slotId,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: self::SLOT_SCHEMA),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($found === null) {
+		$slot = $this->findRowAsSystem(register: self::REGISTER, schema: self::SLOT_SCHEMA, id: $slotId);
+		if ($slot === null) {
 			return null;
 		}
 
-		$slot = $found->jsonSerialize();
 		$roundId = self::text(value: ($slot['conferenceRoundId'] ?? null));
-		if ($roundId === '') {
-			return null;
-		}
 
-		$round = $this->objectService->find(
-			id: $roundId,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: self::ROUND_SCHEMA),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($round === null) {
-			return null;
-		}
-
-		return $round->jsonSerialize();
+		return $this->findRowAsSystem(register: self::REGISTER, schema: self::ROUND_SCHEMA, id: $roundId);
 	}//end roundOfSlot()
 
 	/**

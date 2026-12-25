@@ -323,7 +323,7 @@ class TrainerSitePages {
 	];
 
 	private const CREATE_WERKPROCES_ASSESSMENT_OPTIONS_PROVIDERS = [
-		'bpvPlacementId' => StudentPortalPages::PLACEMENT_OPTIONS,
+		'bpvPlacementId' => StudentBpvPages::PLACEMENT_OPTIONS,
 		'assessment' => [
 			'type' => 'static',
 			'options' => [
@@ -818,6 +818,9 @@ class TrainerSitePages {
 			// site-multi-step-forms REQ-SMF-020). The draft is kept 30 days.
 			'steps' => self::CREATE_WERKPROCES_ASSESSMENT_STEPS,
 			'draft' => ['retentionDays' => 30],
+			// "Bewaren voor later", as the board draws the button (portaliq
+			// action-draft-label; an older portaliq drops the key and shows its own words).
+			'draftLabel' => 'Keep for later',
 			// An endpoint action has no schema of its own: portaliq keeps the
 			// unfinished assessment as an OpenRegister draft here, the endpoint
 			// receives only the finished one (portaliq endpoint-forward-draft-schema;

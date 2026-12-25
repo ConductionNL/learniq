@@ -66,28 +66,8 @@ final class LessonsDroppedToday {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-lessons-cancelled-today-per-teacher
 	 */
 	public function rows(array $groups, array $staff): array {
-		$byTeacher = [];
-		$hours     = 0;
-		foreach ($groups as $group) {
-			$cohort = (array)($group['cohort'] ?? []);
-			foreach ((array)($group['sessions'] ?? []) as $session) {
-				$session = (array)$session;
-				if (($session['lifecycle'] ?? null) !== 'cancelled') {
-					continue;
-				}
-
-				$uid = self::teacherOf(session: $session, group: $group);
-				if (isset($byTeacher[$uid]) === false) {
-					$byTeacher[$uid] = ['hours' => 0, 'subjects' => [], 'groups' => [], 'reasons' => []];
-				}
-
-				$byTeacher[$uid]['hours']++;
-				$hours++;
-				self::addOnce(list: $byTeacher[$uid]['subjects'], value: trim((string)($session['title'] ?? '')));
-				self::addOnce(list: $byTeacher[$uid]['groups'], value: trim((string)($cohort['name'] ?? '')));
-				self::addOnce(list: $byTeacher[$uid]['reasons'], value: $this->reasonOf(session: $session));
-			}
-		}
+		$byTeacher = $this->droppedByTeacher(groups: $groups);
+		$hours     = (int)array_sum(array_column($byTeacher, 'hours'));
 
 		$rows = [];
 		foreach ($byTeacher as $uid => $dropped) {
@@ -107,6 +87,38 @@ final class LessonsDroppedToday {
 
 		return ['rows' => array_slice($rows, 0, self::LIMIT), 'hours' => $hours, 'teachers' => count($rows)];
 	}//end rows()
+
+	/**
+	 * Today's cancelled lessons per teacher: how many, and which subjects, groups and reasons.
+	 *
+	 * @param list<array<string, mixed>> $groups Today's groups with their lessons.
+	 *
+	 * @return array<string, array{hours: int, subjects: list<string>, groups: list<string>, reasons: list<string>}>
+	 */
+	private function droppedByTeacher(array $groups): array {
+		$byTeacher = [];
+		foreach ($groups as $group) {
+			$cohort = (array)($group['cohort'] ?? []);
+			foreach ((array)($group['sessions'] ?? []) as $session) {
+				$session = (array)$session;
+				if (($session['lifecycle'] ?? null) !== 'cancelled') {
+					continue;
+				}
+
+				$uid = self::teacherOf(session: $session, group: $group);
+				if (isset($byTeacher[$uid]) === false) {
+					$byTeacher[$uid] = ['hours' => 0, 'subjects' => [], 'groups' => [], 'reasons' => []];
+				}
+
+				$byTeacher[$uid]['hours']++;
+				self::addOnce(list: $byTeacher[$uid]['subjects'], value: trim((string)($session['title'] ?? '')));
+				self::addOnce(list: $byTeacher[$uid]['groups'], value: trim((string)($cohort['name'] ?? '')));
+				self::addOnce(list: $byTeacher[$uid]['reasons'], value: $this->reasonOf(session: $session));
+			}
+		}
+
+		return $byTeacher;
+	}//end droppedByTeacher()
 
 	/**
 	 * Who teaches a lesson: the group's subject teacher of its course, else the group's mentor, else ''.
@@ -170,7 +182,11 @@ final class LessonsDroppedToday {
 	private function titleOf(string $uid, array $subjects, array $staff): string {
 		$name = trim((string)($staff[$uid]['name'] ?? ''));
 		if ($name === '') {
-			$name = $uid !== '' ? $uid : $this->l10n->t('Teacher not known');
+			$name = $uid;
+		}
+
+		if ($name === '') {
+			$name = $this->l10n->t('Teacher not known');
 		}
 
 		if ($subjects === []) {

@@ -86,6 +86,7 @@ class RoomUtilisationService implements RoomUtilisationServiceInterface {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
 	 */
+	#[\Override]
 	public function forPeriod(string $from, string $to, ?string $kind = null, ?string $building = null): array {
 		$days = $this->teachingDays(window: [$from, $to], settings: $this->openingHours->get());
 		$rooms = $this->rooms(filters: $this->roomFilters(wanted: ['kind' => $kind, 'buildingCode' => $building]));
@@ -195,6 +196,7 @@ class RoomUtilisationService implements RoomUtilisationServiceInterface {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
 	 */
+	#[\Override]
 	public function parseDay(string $day): ?DateTimeImmutable {
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) !== 1) {
 			return null;

@@ -82,6 +82,7 @@ abstract class AbstractBpvPortalInviteCommand extends Command {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$result = $this->invitations->invite(
 			role: $this->role(),

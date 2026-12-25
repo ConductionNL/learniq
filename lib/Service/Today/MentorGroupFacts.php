@@ -113,26 +113,10 @@ final class MentorGroupFacts {
 				$reported[(string)$learnerId] = true;
 			}
 
-			$marks = (array)($group['marks'] ?? []);
-			foreach ((array)($group['sessions'] ?? []) as $session) {
-				$session = (array)$session;
-				if (($session['lifecycle'] ?? '') === 'cancelled') {
-					continue;
-				}
-
-				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-				foreach ((array)($marks[$sessionId] ?? []) as $learnerId => $mark) {
-					$status = (string)(((array)$mark)['status'] ?? '');
-					if ($status !== '' && in_array($status, self::THERE, true) === false) {
-						$away[(string)$learnerId] = true;
-					}
-
-					if ($status === 'absent-unexcused') {
-						$unreported[(string)$learnerId] = true;
-					}
-				}
-			}
-		}//end foreach
+			$marked      = $this->markedAway(group: $group);
+			$away       += $marked['away'];
+			$unreported += $marked['unreported'];
+		}
 
 		$total = count($pupils);
 		return [
@@ -142,6 +126,39 @@ final class MentorGroupFacts {
 			'unreported' => count(array_diff_key(array_intersect_key($unreported, $pupils), $reported)),
 		];
 	}//end presentToday()
+
+	/**
+	 * The pupils a register of today marks away in one group, skipping cancelled lessons.
+	 *
+	 * @param array<string, mixed> $group A mentor group with today's sessions and marks.
+	 *
+	 * @return array{away: array<string, true>, unreported: array<string, true>} unreported: absent without notice.
+	 */
+	private function markedAway(array $group): array {
+		$away       = [];
+		$unreported = [];
+		$marks      = (array)($group['marks'] ?? []);
+		foreach ((array)($group['sessions'] ?? []) as $session) {
+			$session = (array)$session;
+			if (($session['lifecycle'] ?? '') === 'cancelled') {
+				continue;
+			}
+
+			$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
+			foreach ((array)($marks[$sessionId] ?? []) as $learnerId => $mark) {
+				$status = (string)(((array)$mark)['status'] ?? '');
+				if ($status !== '' && in_array($status, self::THERE, true) === false) {
+					$away[(string)$learnerId] = true;
+				}
+
+				if ($status === 'absent-unexcused') {
+					$unreported[(string)$learnerId] = true;
+				}
+			}
+		}
+
+		return ['away' => $away, 'unreported' => $unreported];
+	}//end markedAway()
 
 	/**
 	 * Pupils with a signal: her pupils with a row in Signals in my class (MentorSignals::signals()).
@@ -219,6 +236,6 @@ final class MentorGroupFacts {
 			return ['count' => null, 'grades' => 0];
 		}
 
-		return ['count' => round(array_sum($values) / count($values), 1), 'grades' => count($values)];
+		return ['count' => round((float)array_sum($values) / (float)count($values), 1), 'grades' => count($values)];
 	}//end classAverage()
 }//end class

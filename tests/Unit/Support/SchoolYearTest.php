@@ -37,8 +37,8 @@ class SchoolYearTest extends TestCase {
 	 * @return void
 	 */
 	public function testJulyBelongsToThePreviousSchoolYear(): void {
-		self::assertSame(expected: '2025-2026', actual: SchoolYear::of(date: '2026-07-31'));
-		self::assertSame(expected: '2025-2026', actual: SchoolYear::of(date: '2026-01-05'));
+		self::assertSame(expected: '2025-2026', actual: (new SchoolYear())->yearOf(date: '2026-07-31'));
+		self::assertSame(expected: '2025-2026', actual: (new SchoolYear())->yearOf(date: '2026-01-05'));
 	}//end testJulyBelongsToThePreviousSchoolYear()
 
 	/**
@@ -47,8 +47,8 @@ class SchoolYearTest extends TestCase {
 	 * @return void
 	 */
 	public function testAugustStartsANewSchoolYear(): void {
-		self::assertSame(expected: '2026-2027', actual: SchoolYear::of(date: '2026-08-01'));
-		self::assertSame(expected: '2026-2027', actual: SchoolYear::of(date: '2026-12-31'));
+		self::assertSame(expected: '2026-2027', actual: (new SchoolYear())->yearOf(date: '2026-08-01'));
+		self::assertSame(expected: '2026-2027', actual: (new SchoolYear())->yearOf(date: '2026-12-31'));
 	}//end testAugustStartsANewSchoolYear()
 
 	/**
@@ -57,10 +57,10 @@ class SchoolYearTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheYearTurnsOnTheStartGiven(): void {
-		self::assertSame(expected: '2025-2026', actual: SchoolYear::of(date: '2026-08-31', start: '09-01'));
-		self::assertSame(expected: '2026-2027', actual: SchoolYear::of(date: '2026-09-01', start: '09-01'));
-		self::assertSame(expected: '2026-2027', actual: SchoolYear::of(date: '2026-07-15', start: '07-15'));
-		self::assertSame(expected: '2025-2026', actual: SchoolYear::of(date: '2026-07-14', start: '07-15'));
+		self::assertSame(expected: '2025-2026', actual: (new SchoolYear())->yearOf(date: '2026-08-31', start: '09-01'));
+		self::assertSame(expected: '2026-2027', actual: (new SchoolYear())->yearOf(date: '2026-09-01', start: '09-01'));
+		self::assertSame(expected: '2026-2027', actual: (new SchoolYear())->yearOf(date: '2026-07-15', start: '07-15'));
+		self::assertSame(expected: '2025-2026', actual: (new SchoolYear())->yearOf(date: '2026-07-14', start: '07-15'));
 	}//end testTheYearTurnsOnTheStartGiven()
 
 	/**
@@ -69,9 +69,9 @@ class SchoolYearTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnusableStartReadsAsTheFirstOfAugust(): void {
-		self::assertSame(expected: '2025-2026', actual: SchoolYear::of(date: '2026-07-31', start: '13-01'));
-		self::assertSame(expected: '2026-2027', actual: SchoolYear::of(date: '2026-08-01', start: '02-30'));
-		self::assertSame(expected: '2026-2027', actual: SchoolYear::of(date: '2026-08-01', start: 'september'));
+		self::assertSame(expected: '2025-2026', actual: (new SchoolYear())->yearOf(date: '2026-07-31', start: '13-01'));
+		self::assertSame(expected: '2026-2027', actual: (new SchoolYear())->yearOf(date: '2026-08-01', start: '02-30'));
+		self::assertSame(expected: '2026-2027', actual: (new SchoolYear())->yearOf(date: '2026-08-01', start: 'september'));
 	}//end testAnUnusableStartReadsAsTheFirstOfAugust()
 
 	/**
@@ -80,8 +80,8 @@ class SchoolYearTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonDateNamesNoSchoolYear(): void {
-		self::assertNull(actual: SchoolYear::of(date: 'yesterday'));
-		self::assertNull(actual: SchoolYear::of(date: '2026-08'));
-		self::assertNull(actual: SchoolYear::of(date: ''));
+		self::assertNull(actual: (new SchoolYear())->yearOf(date: 'yesterday'));
+		self::assertNull(actual: (new SchoolYear())->yearOf(date: '2026-08'));
+		self::assertNull(actual: (new SchoolYear())->yearOf(date: ''));
 	}//end testANonDateNamesNoSchoolYear()
 }//end class

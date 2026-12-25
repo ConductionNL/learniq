@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ZipArchive;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Learniq\Service\CoursePackage\ScormEntryName;
 
 /**
  * The importer runs over the real object writer; only OpenRegister's
@@ -61,6 +62,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(ImportOrigin::class)]
 #[UsesClass(ImportReportOutcome::class)]
 #[UsesClass(CoursePackageImportReporter::class)]
+#[UsesClass(ScormEntryName::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CoursePackage\ManifestElements::class)]
 class ScormLessonPayloadSchemaTest extends TestCase {
 	use RegisterSchemaPayloads;
 

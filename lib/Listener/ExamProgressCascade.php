@@ -63,6 +63,7 @@ class ExamProgressCascade implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#task-T4
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent) {
 			$this->transitioned(event: $event);

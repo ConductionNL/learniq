@@ -216,8 +216,7 @@ export default {
 			const peopleIndex = requests.findIndex((r) => r.kind === 'people')
 			const cohortsIndex = requests.findIndex((r) => r.kind === 'cohorts')
 			const peopleResults = peopleIndex >= 0 ? responses[peopleIndex] : []
-			const cohortResults =
-				cohortsIndex >= 0 ? responses[cohortsIndex] : []
+			const cohortResults = cohortsIndex >= 0 ? responses[cohortsIndex] : []
 			this.results = groupGlobalSearchResults(peopleResults, cohortResults)
 			this.hasSearched = true
 		},

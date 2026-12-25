@@ -93,6 +93,7 @@ class PortalExamSittingDocuments implements PortalExamSittingDocumentsInterface 
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
+	#[\Override]
 	public function sitting(string $assessorRef, string $sittingId): PortalOutcome {
 		if ($assessorRef === '' || $sittingId === '') {
 			return new PortalOutcome(status: 422, body: ['error' => 'incomplete'], reason: 'incomplete');

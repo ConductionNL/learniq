@@ -139,6 +139,9 @@ class ComplianceRollupController extends Controller {
 	 *
 	 * @spec openspec/parity/capabilities.json#comp-assign-from-hr-roles
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-an-assignment-can-be-narrowed-to-one-audience
+	 *
+	 * @no-admin-idor-exempt the guard is assignableRegulation() in the AssignableRegulation trait, which the checker
+	 *     does not read: ActionAuthService::requireAction('regulation.assign') throws 403 before the regulation is read.
 	 */
 	#[NoAdminRequired]
 	public function assignRegulation(string $id='', string $audienceKind='', string $audience='', string $dueDate=''): JSONResponse {

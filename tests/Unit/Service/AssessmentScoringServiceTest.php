@@ -38,6 +38,7 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Learniq\Service\AssessmentScoringService
  * @uses   \OCA\Learniq\Lifecycle\AssessmentScoringHandler
  * @uses   \OCA\Learniq\Lifecycle\TenantScopedQuery
+ * @uses   \OCA\Learniq\Support\ResultArrays
  */
 class AssessmentScoringServiceTest extends TestCase {
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * Dashboard tiles: the widget declarations CnDashboardPage takes, built the
  * same way on every dashboard that shows them.
  *
@@ -143,7 +143,11 @@ export function outOfScopeTile(id, title, labels) {
 				{ key: 'courseName', label: labels.course },
 				{ key: 'regulationSlug', label: labels.regulation },
 				{ key: 'dueDate', label: labels.dueDate, format: 'date' },
-				{ key: 'outOfScopeSince', label: labels.outOfScopeSince, format: 'date' },
+				{
+					key: 'outOfScopeSince',
+					label: labels.outOfScopeSince,
+					format: 'date',
+				},
 			],
 			rowRoute: 'EnrolmentDetail',
 			emptyText: labels.empty,

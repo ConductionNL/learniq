@@ -103,6 +103,7 @@ class PortfolioGradeEmitHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-persist-grading-domain-objects-in-openregister
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
@@ -142,13 +143,10 @@ class PortfolioGradeEmitHandler implements IEventListener {
 			return;
 		}
 
-		$saved = $this->objectService->saveObject(
-			object: $this->gradeEntryFor(portfolio: $portfolio, portfolioId: $portfolioId, grader: $event->getUserId() ?? ''),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA))
-		);
+		$entry   = $this->gradeEntryFor(portfolio: $portfolio, portfolioId: $portfolioId, grader: $event->getUserId() ?? '');
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA));
 
-		$gradeEntryId = $saved->jsonSerialize()['id'] ?? null;
-
+		$gradeEntryId = $this->objectService->saveObject(object: $entry, options: $options)->jsonSerialize()['id'] ?? null;
 		if ($gradeEntryId === null) {
 			return;
 		}

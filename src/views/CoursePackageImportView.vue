@@ -273,7 +273,9 @@ export default {
 
 			try {
 				this.report = await postImportFile(
-					generateUrl('/apps/learniq/api/course-management/course-package-import'),
+					generateUrl(
+						'/apps/learniq/api/course-management/course-package-import',
+					),
 					formData,
 				)
 			} catch (err) {

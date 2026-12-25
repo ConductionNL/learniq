@@ -81,6 +81,7 @@ class PageBootReadsTest extends TestCase {
 				return ($stored[$key] ?? $default);
 			}
 		);
+		$config->method('getUserKeys')->willReturn(array_keys($stored));
 		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);
 
@@ -164,4 +165,26 @@ class PageBootReadsTest extends TestCase {
 
 		self::assertSame(expected: $manifest['walkthrough']['completionConfigKey'], actual: PageBootReadsInterface::WALKTHROUGH_KEY);
 	}//end testTheWalkthroughKeyIsTheManifests()
+
+	/**
+	 * Every non-empty `pref_` value travels under its stored key; nothing stored is still an object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-reader-s-stored-preferences
+	 */
+	public function testUserPreferencesCarryEveryStoredPreference(): void {
+		$stored = [
+			'pref_cnsavedviewmenu' => '[{"id":"a"}]',
+			'pref_columnscourses'  => '["name"]',
+			'pref_emptyone'        => '',
+			'unrelated'            => 'x',
+		];
+
+		$expected = ['values' => (object) ['cnsavedviewmenu' => '[{"id":"a"}]', 'columnscourses' => '["name"]']];
+		$carried  = $this->boot(setup: null, admin: false, stored: $stored)->userPreferences(user: $this->user(uid: 'jan'));
+		self::assertEquals(expected: $expected, actual: $carried);
+		$empty = $this->boot(setup: null, admin: false)->userPreferences(user: $this->user(uid: 'jan'));
+		self::assertSame(expected: '{}', actual: json_encode(value: $empty['values']));
+	}//end testUserPreferencesCarryEveryStoredPreference()
 }//end class

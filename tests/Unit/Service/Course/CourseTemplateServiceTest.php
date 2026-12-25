@@ -229,6 +229,24 @@ class CourseTemplateServiceTest extends TestCase {
 	}//end testStructureReadsAllLessonsInOneQuery()
 
 	/**
+	 * A pre-existing module saved with `order: null` is listed after the
+	 * module with `order: 1`, not first.
+	 *
+	 * @return void
+	 * @spec   openspec/specs/course-management/spec.md#scenario-a-pre-existing-module-without-an-order-value-sorts-last-not-first
+	 */
+	public function testAModuleWithANullOrderIsListedAfterOrderOne(): void {
+		[$records] = $this->tree();
+		$modules = [
+			['id' => 'm-null', 'name' => 'Imported', 'order' => null, 'parentCourseId' => 'c-1'],
+			['id' => 'm-one', 'name' => 'First', 'order' => 1, 'parentCourseId' => 'c-1'],
+		];
+		$tree = $this->service(records: $records, modules: $modules)->structure(courseId: 'c-1');
+
+		self::assertSame(['m-one', 'm-null'], array_column($tree['modules'], 'id'));
+	}//end testAModuleWithANullOrderIsListedAfterOrderOne()
+
+	/**
 	 * A course without modules asks for no lessons.
 	 *
 	 * @return void

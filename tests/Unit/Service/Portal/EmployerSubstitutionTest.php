@@ -145,6 +145,8 @@ class EmployerSubstitutionTest extends TestCase {
 	 * Bram goes instead of Tom on Monday: the booking keeps two places, Tom is withdrawn with the reason in words.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-sanne-goes-instead-of-tom
 	 */
 	public function testBramGoesInsteadOfTom(): void {
 		$service = $this->bookings(now: '2026-10-19T10:00:00+02:00');
@@ -264,22 +266,22 @@ class EmployerSubstitutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeadline(): void {
-		self::assertSame('2026-10-21T12:00:00+02:00', SubstitutionDeadline::moment(cohort: [], firstDay: '2026-10-22')?->format(DATE_ATOM));
-		self::assertSame('2026-10-23T12:00:00+02:00', SubstitutionDeadline::moment(cohort: [], firstDay: '2026-10-26')?->format(DATE_ATOM), 'a Monday course day: Friday 12.00');
+		self::assertSame('2026-10-21T12:00:00+02:00', (new SubstitutionDeadline())->moment(cohort: [], firstDay: '2026-10-22')?->format(DATE_ATOM));
+		self::assertSame('2026-10-23T12:00:00+02:00', (new SubstitutionDeadline())->moment(cohort: [], firstDay: '2026-10-26')?->format(DATE_ATOM), 'a Monday course day: Friday 12.00');
 		self::assertSame(
 			'2026-10-20T17:00:00+02:00',
-			SubstitutionDeadline::moment(cohort: ['substituteUntil' => '2026-10-20T15:00:00Z'], firstDay: '2026-10-22')?->format(DATE_ATOM)
+			(new SubstitutionDeadline())->moment(cohort: ['substituteUntil' => '2026-10-20T15:00:00Z'], firstDay: '2026-10-22')?->format(DATE_ATOM)
 		);
-		self::assertNull(SubstitutionDeadline::moment(cohort: [], firstDay: null));
+		self::assertNull((new SubstitutionDeadline())->moment(cohort: [], firstDay: null));
 		self::assertSame(
 			'2026-10-21T12:00:00+02:00',
-			SubstitutionDeadline::moment(cohort: ['substituteUntil' => 'next week-ish'], firstDay: '2026-10-22')?->format(DATE_ATOM),
+			(new SubstitutionDeadline())->moment(cohort: ['substituteUntil' => 'next week-ish'], firstDay: '2026-10-22')?->format(DATE_ATOM),
 			'an unreadable explicit deadline falls back to the default rule'
 		);
-		self::assertNull(SubstitutionDeadline::refusal(deadline: SubstitutionDeadline::moment(cohort: [], firstDay: '2026-10-22'), now: new DateTimeImmutable('2026-10-21T12:00:00+02:00')));
+		self::assertNull((new SubstitutionDeadline())->refusal(deadline: (new SubstitutionDeadline())->moment(cohort: [], firstDay: '2026-10-22'), now: new DateTimeImmutable('2026-10-21T12:00:00+02:00')));
 		self::assertSame(
 			'Vervangen kan tot vrijdag 12:00 uur. Bel de planning.',
-			SubstitutionDeadline::refusal(deadline: SubstitutionDeadline::moment(cohort: [], firstDay: '2026-10-26'), now: new DateTimeImmutable('2026-10-24T09:00:00+02:00'))
+			(new SubstitutionDeadline())->refusal(deadline: (new SubstitutionDeadline())->moment(cohort: [], firstDay: '2026-10-26'), now: new DateTimeImmutable('2026-10-24T09:00:00+02:00'))
 		);
 	}//end testTheDeadline()
 

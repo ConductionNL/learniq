@@ -24,7 +24,14 @@
 				<a :href="link" target="_blank" rel="noopener">{{ link }}</a>
 			</p>
 			<p class="check-in-code__count">
-				{{ n('learniq', '%n learner checked in', '%n learners checked in', checkInCount) }}
+				{{
+					n(
+						'learniq',
+						'%n learner checked in',
+						'%n learners checked in',
+						checkInCount,
+					)
+				}}
 			</p>
 		</CnQrCode>
 	</div>
@@ -32,7 +39,11 @@
 
 <script>
 import { CnQrCode } from '@conduction/nextcloud-vue'
-import { CHECK_IN_READ_SECONDS, checkInCodePath, qrFromCodeResponse } from '../utils/checkInCode.js'
+import {
+	CHECK_IN_READ_SECONDS,
+	checkInCodePath,
+	qrFromCodeResponse,
+} from '../utils/checkInCode.js'
 
 export default {
 	name: 'CheckInCode',
@@ -82,7 +93,9 @@ export default {
 		countdownTemplate() {
 			return this.isOnline
 				? this.t('learniq', 'This code holds until you close check-in.')
-				: this.t('learniq', 'Changes in {seconds} s', { seconds: '{seconds}' })
+				: this.t('learniq', 'Changes in {seconds} s', {
+						seconds: '{seconds}',
+					})
 		},
 	},
 

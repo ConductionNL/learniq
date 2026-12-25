@@ -44,6 +44,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Learniq\Support\TextValue
  * @uses   \OCA\Learniq\Service\Portal\PortalAnswers
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingStatusNote::class)]
 class EmployerBookingOrganisationTest extends TestCase {
 
 	private const COMPANY = 'co-jansen';

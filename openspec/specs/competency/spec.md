@@ -141,6 +141,7 @@ self-plus-privileged-roles shape `FinalGrade`/`GradeEntry` already use, extended
 object's stated audience specifically needs.
 
 #### Scenario: A manager reads team attainment; a learner reads only their own
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testAManagerReadsTeamAttainmentAndALearnerOnlyTheirOwn (phpunit) -->
 
 
 - **GIVEN** `CompetencyAttainment` rows for several learners
@@ -343,6 +344,8 @@ what learners have mastered.
 
 #### Scenario: Picking a subject narrows the matrix
 
+<!-- @e2e exclude covered by tests/unit-js/curriculumCoverage.test.mjs 'a subject selection narrows the rows; a framework without years gets one column' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the framework above, with K1 and K2 linked to the subject rekenen
 - **WHEN** the coordinator picks rekenen in the subject filter
 - **THEN** the matrix shows Getallen, K1 and K2 only, with the groep 5 column
@@ -363,6 +366,8 @@ assessed. A framework without coverage rows yet MUST show a notice that coverage
 course, assignment or assessment in it is saved, not an empty grid.
 
 #### Scenario: The gap list shows what to plan and what to test
+
+<!-- @e2e exclude covered by tests/unit-js/curriculumCoverage.test.mjs 'the gap list names uncovered and untested goals per subject and year' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** the framework above
 - **WHEN** the page renders
@@ -576,6 +581,7 @@ depth that is no longer a `levelId` of the framework MUST be read as `null`, nev
 A team lead or compliance officer MUST be able to load a `CompetencyFramework` with its proficiency scale and its tree of `Competency` nodes, whose leaves are the learning outcomes. A published mark on work aligned to one of those outcomes MUST create or update the learner's `CompetencyAttainment` for that outcome.
 
 #### Scenario: A teacher's mark lands on an outcome
+<!-- @e2e exclude covered by CompetencyAttainmentRollupHandlerTest::testAssignmentSubmissionPathCreatesAttainment (phpunit) -->
 
 - **GIVEN** a framework loaded with the kerntaak "Zorg verlenen" and its werkproces "Voert verpleegtechnische handelingen uit"
 - **AND** an assignment aligned to that werkproces

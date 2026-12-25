@@ -114,6 +114,7 @@ class MigrateDataExchangeToIntegriq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-existing-exchange-rows-are-moved-to-integriq-or-archived
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move learniq\'s data exchange jobs and mappings to integriq, archiving every row first';
 	}//end getName()
@@ -127,6 +128,7 @@ class MigrateDataExchangeToIntegriq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-existing-exchange-rows-are-moved-to-integriq-or-archived
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::MIGRATED_KEY, '') !== '') {
 			$output->info('Learniq data exchange: already moved to integriq, nothing to do.');
@@ -134,11 +136,11 @@ class MigrateDataExchangeToIntegriq implements IRepairStep {
 		}
 
 		$rows = [];
-		$total = 0;
 		foreach (self::RETIRED_SCHEMAS as $schema) {
 			$rows[$schema] = $this->readAll(schema: $schema);
-			$total += count($rows[$schema]);
 		}
+
+		$total = array_sum(array_map(count(...), $rows));
 
 		if ($total === 0) {
 			$output->info('Learniq data exchange: no retired exchange rows, nothing to move.');
@@ -156,6 +158,19 @@ class MigrateDataExchangeToIntegriq implements IRepairStep {
 			return;
 		}
 
+		$this->moveToIntegriq(rows: $rows, output: $output);
+	}//end run()
+
+	/**
+	 * Move the jobs and customised mappings to integriq, mark the step done
+	 * and report what moved.
+	 *
+	 * @param array<string, array<int, array<string, mixed>>> $rows   Rows per schema.
+	 * @param IOutput                                          $output Repair output.
+	 *
+	 * @return void
+	 */
+	private function moveToIntegriq(array $rows, IOutput $output): void {
 		$moved = $this->migrateJobs(rows: $rows);
 		$mappings = $this->migrateMappings(profiles: $rows['data-mapping-profile']);
 		$this->markMigrated();
@@ -168,7 +183,7 @@ class MigrateDataExchangeToIntegriq implements IRepairStep {
 		);
 		$output->info($summary);
 		$this->logger->info('[MigrateDataExchangeToIntegriq] ' . $summary);
-	}//end run()
+	}//end moveToIntegriq()
 
 	/**
 	 * Write every row to the archive file, once.

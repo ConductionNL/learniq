@@ -63,6 +63,7 @@ class AttendanceSummaryRecomputeJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-the-summary-follows-every-attendance-write
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		$learners = [];
 		foreach ($context->getEntries() as $entry) {

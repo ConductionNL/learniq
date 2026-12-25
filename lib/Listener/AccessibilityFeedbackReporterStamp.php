@@ -90,8 +90,9 @@ class AccessibilityFeedbackReporterStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/accessibility-conformance/spec.md#requirement-any-authenticated-user-must-be-able-to-report-an-accessibility-barrier
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
+		$write = (new SchemaWriteReader())->read(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || $write->slug !== self::SCHEMA) {
 			return;
 		}

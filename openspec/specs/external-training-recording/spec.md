@@ -66,12 +66,16 @@ alerts and renewal auto-enrolment cover external certificates. No Credential sch
 
 #### Scenario: External BHV certificate enters the expiry machinery
 
+<!-- @e2e exclude covered by ExternalTrainingControllerIssueCredentialTest::testAVerifiedRecordGetsASignedCredential (phpunit) -->
+
 - **GIVEN** a verified record "BHV herhaling" with `validUntil` 2027-06-01
 - **WHEN** the verifier opts to issue the linked credential
 - **THEN** a Credential exists with `source: manual` and `expiresAt: 2027-06-01`, linked via `credentialId`
 - **AND** the certification capability's expiry notification rules apply to it unchanged
 
 #### Scenario: A record belonging to another tenant cannot have a credential issued against it
+
+<!-- @e2e exclude covered by ExternalTrainingControllerCrossTenantTest::testIssueCredentialForAnotherTenantsRecordIsNotFoundAndIssuesNothing (phpunit) -->
 
 - **GIVEN** `ExternalTrainingRecord` R is `verified` and belongs to tenant B
 - **WHEN** a user authenticated as tenant A (holding the `external-training.issue-credential` action grant)
@@ -126,6 +130,8 @@ not match the caller's own tenant; it MUST instead behave as if the learner has 
 
 #### Scenario: Coverage of a learner in another tenant is not disclosed
 
+<!-- @e2e exclude covered by ExternalTrainingControllerCrossTenantTest::testCoverageOfAnotherTenantsLearnerIsNotDisclosed (phpunit) -->
+
 - **GIVEN** learner L belongs to tenant B and is covered for regulation `NIS2`
 - **WHEN** a user authenticated as tenant A (holding the `external-training.bulk-record` action grant) calls
   `learnerCoverage(learnerId: L, regulationSlug: 'NIS2')`
@@ -145,6 +151,8 @@ A compliance officer, hr member or administrator other than the submitter MUST b
 - **AND** the next coverage computation shows anna as covered by external training
 
 #### Scenario: A submitted record does not count yet
+
+<!-- @e2e exclude covered by ExternalTrainingServiceTest::testCoverageQueriesOnlyVerifiedExternalRecords and ExternalTrainingServiceTest::testUnverifiedExternalRecordDoesNotCover (phpunit) -->
 
 - **GIVEN** a `submitted` `ExternalTrainingRecord` for anna and regulation `NIS2` that nobody has verified
 - **WHEN** coverage is computed

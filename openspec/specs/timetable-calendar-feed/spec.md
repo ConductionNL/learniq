@@ -10,18 +10,22 @@ Subscribe to your own timetable in a calendar app through a private feed address
 The system MUST let a signed-in user create a personal timetable feed address and MUST serve that user's sessions at that address as iCalendar without a session, protected by an unguessable token. A cancelled lesson MUST appear with the cancelled status, and a substitute teacher and a changed room MUST appear in the event. The feed MUST contain only what the user's timetable page shows, within the school's timetable visibility policy.
 
 #### Scenario: A learner subscribes in their calendar
+<!-- @e2e exclude covered by TimetableFeedControllerTest::testFeedServesTheOwnersLessonsAsICalendar (phpunit) -->
 
 - **GIVEN** a learner on My timetable
 - **WHEN** the learner chooses Subscribe in your calendar, copies the address and adds it to a calendar app
 - **THEN** the calendar shows the learner's lessons for the coming twelve weeks with rooms
 
 #### Scenario: A cancelled lesson is shown as cancelled
+<!-- @e2e exclude covered by TimetableFeedControllerTest::testFeedServesTheOwnersLessonsAsICalendar (phpunit) -->
 
 - **GIVEN** a lesson cancelled this morning
 - **WHEN** the calendar app refreshes the feed
 - **THEN** the event has the cancelled status
 
 #### Scenario: A feed respects visibility
+
+<!-- @e2e exclude covered by TimetableFeedControllerTest::testHiddenTeachersPolicyKeepsTheSubstitutesNameOut (phpunit) -->
 
 - **GIVEN** a school policy that hides teacher names from learners
 - **WHEN** a learner's feed is fetched
@@ -32,6 +36,8 @@ The system MUST let a signed-in user create a personal timetable feed address an
 The system MUST let the user reset the feed address, and the old address MUST answer 404 immediately.
 
 #### Scenario: A leaked address is reset
+
+<!-- @e2e exclude covered by TimetableFeedControllerTest::testResetMakesTheOldAddressAnswer404 (phpunit) -->
 
 - **GIVEN** a user whose feed address was shared
 - **WHEN** the user chooses Reset link
@@ -48,6 +54,8 @@ The system MUST offer `occ learniq:timetable:feed-address <uid>`, which issues a
 - **THEN** her calendar Lesrooster carries her lessons after the subscription refreshes, and no REST call was needed
 
 #### Scenario: An unknown user is refused
+
+<!-- @e2e exclude covered by TimetableFeedAddressCommandTest::testUnknownUserIsRefused (phpunit) -->
 
 - **WHEN** an administrator runs the command for a user id that does not exist
 - **THEN** the command fails with "No such user" and no token is stored

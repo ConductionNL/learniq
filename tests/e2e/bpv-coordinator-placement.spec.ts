@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * @spec openspec/specs/bpv/spec.md
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 
@@ -85,15 +86,22 @@ async function fill(
 	value: string,
 	option?: string,
 ): Promise<void> {
-	const field = dialog.getByLabel(new RegExp(`^${label}( \\(optional\\))?$`)).first()
+	const field = dialog
+		.getByLabel(new RegExp(`^${label}( \\(optional\\))?$`))
+		.first()
 	if ((await field.getAttribute('role')) !== 'combobox') {
 		await field.fill(value)
 		return
 	}
 	await field.click()
 	await field.fill(value)
-	const listbox = dialog.page().locator(`#${await field.getAttribute('aria-controls')}`)
-	const choice = listbox.getByRole('option').filter({ hasText: option ?? value }).first()
+	const listbox = dialog
+		.page()
+		.locator(`#${await field.getAttribute('aria-controls')}`)
+	const choice = listbox
+		.getByRole('option')
+		.filter({ hasText: option ?? value })
+		.first()
 	await expect(choice).toBeVisible({ timeout: 30_000 })
 	await choice.click()
 }
@@ -151,16 +159,24 @@ test.describe('bpv: the coordinator registers a supervisor and links her to a pl
 	})
 
 	// @e2e bpv::a-coordinator-registers-a-workplace-supervisor
-	test('she registers Anja Visser as a supervisor and reads her back', async ({ browser }) => {
+	test('she registers Anja Visser as a supervisor and reads her back', async ({
+		browser,
+	}) => {
 		const page = await signInAs(browser, coordinator)
 		try {
 			await open(page, 'bpv/praktijkopleiders', 'Praktijkopleiders')
 			await page.getByRole('button', { name: 'Add Praktijkopleider' }).click()
-			const dialog = page.getByRole('dialog', { name: 'Create Praktijkopleider' })
+			const dialog = page.getByRole('dialog', {
+				name: 'Create Praktijkopleider',
+			})
 			await expect(dialog).toBeVisible({ timeout: 30_000 })
 			await fill(dialog, 'Given Name', 'Anja')
 			await fill(dialog, 'Family Name', `Visser ${run}`)
-			await fill(dialog, 'Email Address', `anja.visser.${run}@korenschoof.example`)
+			await fill(
+				dialog,
+				'Email Address',
+				`anja.visser.${run}@korenschoof.example`,
+			)
 			await fill(dialog, 'Leerbedrijf Name', `Bakkerij De Korenschoof ${run}`)
 			await fill(dialog, 'Leerbedrijf KVK Number', '87654321')
 			await dialog.getByRole('button', { name: 'Create', exact: true }).click()
@@ -185,36 +201,63 @@ test.describe('bpv: the coordinator registers a supervisor and links her to a pl
 			await page.goto(`${APP}/bpv/praktijkopleiders/${anjaId}`, {
 				waitUntil: 'domcontentloaded',
 			})
-			await expect(page.getByText(`anja.visser.${run}@korenschoof.example`).first()).toBeVisible({
+			await expect(
+				page.getByText(`anja.visser.${run}@korenschoof.example`).first(),
+			).toBeVisible({
 				timeout: 60_000,
 			})
-			await expect(page.getByText(`Bakkerij De Korenschoof ${run}`).first()).toBeVisible()
+			await expect(
+				page.getByText(`Bakkerij De Korenschoof ${run}`).first(),
+			).toBeVisible()
 		} finally {
 			await page.context().close()
 		}
 	})
 
 	// @e2e bpv::a-coordinator-records-a-supervisor
-	test('linked to the placement, the placement page names Anja Visser', async ({ browser }) => {
+	test('linked to the placement, the placement page names Anja Visser', async ({
+		browser,
+	}) => {
 		test.skip(anjaId === '', 'needs the supervisor from the previous test')
 		const page = await signInAs(browser, coordinator)
 		try {
-			await page.goto(`${APP}/bpv/placements/${korenschoof}`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByText(`Bakkerij De Korenschoof ${run}`).first()).toBeVisible({
+			await page.goto(`${APP}/bpv/placements/${korenschoof}`, {
+				waitUntil: 'domcontentloaded',
+			})
+			await expect(
+				page.getByText(`Bakkerij De Korenschoof ${run}`).first(),
+			).toBeVisible({
 				timeout: 60_000,
 			})
-			await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
-			const dialog = page.getByRole('dialog').filter({ hasText: /BPV Placement/i }).last()
+			await page
+				.getByRole('button', { name: 'Edit', exact: true })
+				.first()
+				.click()
+			const dialog = page
+				.getByRole('dialog')
+				.filter({ hasText: /BPV Placement/i })
+				.last()
 			await expect(dialog).toBeVisible({ timeout: 30_000 })
-			await fill(dialog, 'Praktijkopleider ID', `Visser ${run}`, `Anja Visser ${run}`)
+			await fill(
+				dialog,
+				'Praktijkopleider ID',
+				`Visser ${run}`,
+				`Anja Visser ${run}`,
+			)
 			await dialog.getByRole('button', { name: /^(Save|Update)$/ }).click()
 			await expect(dialog).toBeHidden({ timeout: 30_000 })
-			const linked = await (await fx.api()).get(`${OBJECTS}/bpv-placement/${korenschoof}`)
+			const linked = await (
+				await fx.api()
+			).get(`${OBJECTS}/bpv-placement/${korenschoof}`)
 			const body = await linked.json()
-			expect(body.practicalTrainerId, JSON.stringify(body).slice(0, 900)).toBe(anjaId)
+			expect(body.practicalTrainerId, JSON.stringify(body).slice(0, 900)).toBe(
+				anjaId,
+			)
 
 			await page.reload({ waitUntil: 'domcontentloaded' })
-			const trainer = page.getByText('Practical trainer', { exact: true }).first()
+			const trainer = page
+				.getByText('Practical trainer', { exact: true })
+				.first()
 			await expect(trainer).toBeVisible({ timeout: 60_000 })
 			await expect(page.getByText(`Anja Visser ${run}`).first()).toBeVisible()
 		} finally {

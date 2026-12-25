@@ -1,4 +1,4 @@
-/**
+/*!
  * The detail page as the boards draw it, declared once.
  *
  * A `type: "detail"` page that carries `config.board` is expanded here into
@@ -52,7 +52,13 @@ function historyWidget(id, history, maxDisplay) {
 			content[key] = history[key]
 		}
 	}
-	return { id, type: 'audit-trail', title: BOARD_HISTORY_TITLE, icon: 'History', content }
+	return {
+		id,
+		type: 'audit-trail',
+		title: BOARD_HISTORY_TITLE,
+		icon: 'History',
+		content,
+	}
 }
 
 /**
@@ -73,7 +79,9 @@ function isBoardDetailPage(page) {
  * @return {object|null}
  */
 function historyOptions(board) {
-	return board.history === false ? null : { tab: true, card: true, ...(board.history || {}) }
+	return board.history === false
+		? null
+		: { tab: true, card: true, ...(board.history || {}) }
 }
 
 /**
@@ -85,7 +93,9 @@ function historyOptions(board) {
  * @return {Array<object>}
  */
 function boardWidgets(config, history) {
-	const widgets = (config.widgets || []).filter((widget) => !GENERATED.has(widget?.id))
+	const widgets = (config.widgets || []).filter(
+		(widget) => !GENERATED.has(widget?.id),
+	)
 	const tabs = (config.board.tabs || []).map((tab) => ({ ...tab }))
 	if (history?.tab) {
 		widgets.push(historyWidget(BOARD_HISTORY_ID, history, 50))
@@ -108,7 +118,9 @@ function boardWidgets(config, history) {
  * @return {Array<object|string>}
  */
 function boardSideColumn(config, history) {
-	const sideColumn = (config.sideColumn || []).filter((entry) => !GENERATED.has(typeof entry === 'string' ? entry : entry?.id))
+	const sideColumn = (config.sideColumn || []).filter(
+		(entry) => !GENERATED.has(typeof entry === 'string' ? entry : entry?.id),
+	)
 	if (history?.card) {
 		sideColumn.push(historyWidget(BOARD_HISTORY_CARD_ID, history, 5))
 	}
@@ -130,7 +142,17 @@ function boardConfig(config, history) {
 		showWidgetActions: config.showWidgetActions ?? false,
 		widgets: boardWidgets(config, history),
 		sideColumn: boardSideColumn(config, history),
-		layout: [{ id: '1', widgetId: BOARD_TABS_ID, gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 18, showTitle: false }],
+		layout: [
+			{
+				id: '1',
+				widgetId: BOARD_TABS_ID,
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 12,
+				gridHeight: 18,
+				showTitle: false,
+			},
+		],
 	}
 }
 

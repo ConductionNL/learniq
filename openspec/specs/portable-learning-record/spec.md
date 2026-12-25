@@ -147,6 +147,8 @@ only the bundle content and MUST update `lastAccessedAt`/`accessCount`.
 
 #### Scenario: An expired share is denied even though its lifecycle is still `active`
 
+<!-- @e2e exclude covered by LearningRecordShareVerifyControllerTest::testExpiredShareIsDeniedDespiteActiveLifecycle (phpunit) -->
+
 <!-- @e2e tests/e2e/spec-coverage/portable-learning-record.spec.ts -->
 
 - **GIVEN** an `active` `LearningRecordShare` whose `expiresAt` has passed and which was never explicitly
@@ -221,6 +223,8 @@ unrecognised `sourceFormat` or unparseable file MUST produce `errorMessage` and 
 When a learner generates an export, learniq MUST store the signed bundle in the learner's own Files and show the learner where it is. The stored bundle MUST carry its own `proof` with the compact JWS, so anyone holding the file can verify it against the tenant's public key without asking learniq.
 
 #### Scenario: A learner takes their record to a new school
+
+<!-- @e2e exclude covered by tests/unit-js/myLearningRecordWrites.test.mjs 'Scenario "A learner takes their record to a new school"' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a learner on "My learning record"
 - **WHEN** they choose "Generate export"

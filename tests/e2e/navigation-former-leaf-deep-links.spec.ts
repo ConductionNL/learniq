@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *
  * @spec openspec/specs/navigation/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
@@ -63,25 +64,39 @@ async function opensDirectly(page: Page, leaf: Leaf): Promise<void> {
 		// Attached, not visible: a list page with a toolbar (Credentials) keeps its h1 for screen readers only.
 	).toBeAttached({ timeout: 30_000 })
 	// No redirect to the dashboard or a landing page.
-	expect(new URL(page.url()).pathname, `${leaf.path} keeps its address`).toBe(APP + leaf.path)
+	expect(new URL(page.url()).pathname, `${leaf.path} keeps its address`).toBe(
+		APP + leaf.path,
+	)
 }
 
 test.describe('navigation: former leaves open by their own address', () => {
-	test('every former Learning leaf opens its own page, starting with Courses', async ({ loggedInPage: page }) => {
+	test('every former Learning leaf opens its own page, starting with Courses', async ({
+		loggedInPage: page,
+	}) => {
 		for (const leaf of LEARNING) {
 			await opensDirectly(page, leaf)
 		}
 	})
 
-	test('every former People leaf opens its own page', async ({ loggedInPage: page }) => {
+	test('every former People leaf opens its own page', async ({
+		loggedInPage: page,
+	}) => {
 		for (const leaf of PEOPLE) {
 			await opensDirectly(page, leaf)
 		}
 	})
 
-	test('the leaderboard, which left the sidebar, still opens by its address', async ({ loggedInPage: page }) => {
+	test('the leaderboard, which left the sidebar, still opens by its address', async ({
+		loggedInPage: page,
+	}) => {
 		await page.goto(APP + '/engagement/leaderboard')
-		await expect(page.getByRole('heading', { name: 'Leaderboard', exact: true, level: 1 })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('heading', {
+				name: 'Leaderboard',
+				exact: true,
+				level: 1,
+			}),
+		).toBeVisible({ timeout: 30_000 })
 		expect(new URL(page.url()).pathname).toBe(APP + '/engagement/leaderboard')
 	})
 })

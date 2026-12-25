@@ -81,7 +81,11 @@ export function credentialVerdict(status, body, now = new Date()) {
 		return { ...base, state: 'unavailable' }
 	}
 	if (answer.error === 'signature_invalid') {
-		return { ...base, state: 'notGenuine', checks: checks(FAILED, PASSED, NOT_RUN) }
+		return {
+			...base,
+			state: 'notGenuine',
+			checks: checks(FAILED, PASSED, NOT_RUN),
+		}
 	}
 	if ('revokedAt' in answer || 'revocationReason' in answer) {
 		return {
@@ -103,15 +107,31 @@ export function credentialVerdict(status, body, now = new Date()) {
 		expiresAt: answer.expiresAt ?? null,
 	}
 	const named = {
-		title: typeof answer.title === 'string' && answer.title !== '' ? answer.title : null,
-		holderName: typeof answer.holderName === 'string' && answer.holderName !== '' ? answer.holderName : null,
+		title:
+			typeof answer.title === 'string' && answer.title !== ''
+				? answer.title
+				: null,
+		holderName:
+			typeof answer.holderName === 'string' && answer.holderName !== ''
+				? answer.holderName
+				: null,
 	}
 
 	if (answer.valid === true) {
-		return { ...details, ...named, state: 'valid', checks: checks(PASSED, PASSED, PASSED) }
+		return {
+			...details,
+			...named,
+			state: 'valid',
+			checks: checks(PASSED, PASSED, PASSED),
+		}
 	}
 	if (isPast(answer.expiresAt, now)) {
-		return { ...details, ...named, state: 'expired', checks: checks(PASSED, PASSED, FAILED) }
+		return {
+			...details,
+			...named,
+			state: 'expired',
+			checks: checks(PASSED, PASSED, FAILED),
+		}
 	}
 
 	// Signed and not revoked, but not issued (a draft or a withdrawn record).

@@ -122,6 +122,8 @@ class ExternalTrainingControllerIssueCredentialTest extends TestCase {
 		);
 		self::assertSame([], $missing, 'The saved credential lacks properties the Credential schema requires.');
 
+		self::assertSame('manual', $credential['source'] ?? null);
+		self::assertSame('2028-09-01', substr((string)($credential['expiresAt'] ?? ''), 0, 10), 'the credential expires when the record does');
 		self::assertNotSame('', $uuid, 'The credential is saved under the id it was signed with.');
 		self::assertSame($uuid, $response->getData()['credentialId']);
 		self::assertStringContainsString('/credentials/' . $uuid . '/verify', (string)$credential['openbadges3Payload']['id']);

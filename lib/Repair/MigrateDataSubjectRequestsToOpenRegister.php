@@ -148,6 +148,7 @@ class MigrateDataSubjectRequestsToOpenRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-privacy-requests-live-in-openregisters-data-subject-request-register
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move correction and deletion requests to the OpenRegister data subject request register';
 	}//end getName()
@@ -161,6 +162,7 @@ class MigrateDataSubjectRequestsToOpenRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-privacy-requests-live-in-openregisters-data-subject-request-register
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->sourceSchemaExists() === false) {
 			$output->info('Learniq privacy requests: this instance has no learniq data subject request schema, nothing to move.');
@@ -188,6 +190,21 @@ class MigrateDataSubjectRequestsToOpenRegister implements IRepairStep {
 			return;
 		}
 
+		$this->migrateAll(sources: $sources, migrated: $migrated, output: $output);
+	}//end run()
+
+	/**
+	 * Move every source request and report the counts.
+	 *
+	 * @param array<int, array<string, mixed>> $sources  The learniq requests.
+	 * @param array<string, bool>              $migrated What OpenRegister already holds, as alreadyMigrated() answers it.
+	 * @param IOutput                          $output   Repair output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-privacy-requests-live-in-openregisters-data-subject-request-register
+	 */
+	private function migrateAll(array $sources, array $migrated, IOutput $output): void {
 		$counts = ['moved' => 0, 'skipped' => 0, 'failed' => 0];
 		foreach ($sources as $row) {
 			$counts[$this->migrateOne(row: $row, migrated: $migrated)]++;
@@ -202,7 +219,7 @@ class MigrateDataSubjectRequestsToOpenRegister implements IRepairStep {
 		);
 		$output->info($summary);
 		$this->logger->info('[MigrateDataSubjectRequestsToOpenRegister] ' . $summary);
-	}//end run()
+	}//end migrateAll()
 
 	/**
 	 * Whether OpenRegister holds a learniq schema under the retired slug.

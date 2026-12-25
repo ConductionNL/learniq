@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener;
 
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
-use OCA\Learniq\Kernel\Contracts\WerkprocesAssessmentLearnerStampInterface;
+use OCA\Learniq\Kernel\Contracts\WerkprocesLearnerStampInterface;
 use OCA\Learniq\Support\SerialisedRow;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -66,7 +66,7 @@ use Throwable;
  *
  * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
  */
-class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesAssessmentLearnerStampInterface {
+class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesLearnerStampInterface {
 
 	private const REGISTER = 'learniq';
 
@@ -99,6 +99,7 @@ class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesAsse
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -139,6 +140,7 @@ class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesAsse
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function learnerOfPlacement(string $placementId): ?string {
 		if ($placementId === '') {
 			return null;

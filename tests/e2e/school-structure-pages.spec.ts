@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  *   @e2e openspec/specs/school-structure/spec.md#scenario-a-staff-members-roles-qualifications-and-working-days-are-recorded
  *   @e2e openspec/specs/school-structure/spec.md#scenario-a-school-records-its-exam-secretary-and-its-decaan
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
@@ -34,7 +35,10 @@ const LEVEL = 'vo'
 
 /** A short unique tag, so parallel and repeated runs never collide. */
 function tag(): string {
-	return Date.now().toString(36).slice(-5) + Math.floor(Math.random() * 1e3).toString(36)
+	return (
+		Date.now().toString(36).slice(-5)
+		+ Math.floor(Math.random() * 1e3).toString(36)
+	)
 }
 
 /** A BRIN that matches the schema pattern (two digits, two alphanumerics). */
@@ -45,7 +49,11 @@ function brin(): string {
 }
 
 /** Create or skip: a schema that did not import is an instance problem, not a red. */
-async function make(page: Page, slug: string, body: Record<string, unknown>): Promise<string> {
+async function make(
+	page: Page,
+	slug: string,
+	body: Record<string, unknown>,
+): Promise<string> {
 	const id = await createObject(page, slug, body)
 	test.skip(!id, `The ${slug} schema is not writable on this instance.`)
 	return id as string
@@ -81,16 +89,22 @@ test.describe('school-structure pages', () => {
 
 		await page.goto(`${APP}/schools/${schoolId}`)
 		const main = page.locator('#app-content-vue, #content, main').first()
-		await expect(main.getByText(schoolName).first()).toBeVisible({ timeout: 30_000 })
+		await expect(main.getByText(schoolName).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		// The data widget renders the school's own values.
 		await expect(main.getByText(code, { exact: true }).first()).toBeVisible()
 		await expect(main.getByText(/montessori/i).first()).toBeVisible()
 		// The related panel resolves the location that points back at it.
-		await expect(main.getByText(locationName).first()).toBeVisible({ timeout: 30_000 })
+		await expect(main.getByText(locationName).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		// The sidebar, opened from the header's More menu, carries the audit
 		// history, which already holds the create.
 		await page.getByRole('button', { name: 'More', exact: true }).first().click()
-		await page.getByRole('menuitem', { name: 'Open sidebar' }).click({ timeout: 30_000 })
+		await page
+			.getByRole('menuitem', { name: 'Open sidebar' })
+			.click({ timeout: 30_000 })
 		const sidebar = page.locator('.app-sidebar')
 		await expect(sidebar).toBeVisible({ timeout: 30_000 })
 		await expect(sidebar.getByRole('region', { name: 'History' })).toBeVisible()
@@ -102,7 +116,10 @@ test.describe('school-structure pages', () => {
 	}) => {
 		const t = tag()
 		const code = brin()
-		const schoolId = await make(page, 'school', { name: `Loc school ${t}`, brin: code })
+		const schoolId = await make(page, 'school', {
+			name: `Loc school ${t}`,
+			brin: code,
+		})
 		const name = `Satelliet ${t}`
 		const locationId = await make(page, 'vestiging', {
 			schoolId,
@@ -114,8 +131,12 @@ test.describe('school-structure pages', () => {
 		await page.goto(`${APP}/locations/${locationId}`)
 		const main = page.locator('#app-content-vue, #content, main').first()
 		await expect(main.getByText(name).first()).toBeVisible({ timeout: 30_000 })
-		await expect(main.getByText(`${code}00`, { exact: true }).first()).toBeVisible()
-		await expect(main.getByText(`${code}07`, { exact: true }).first()).toBeVisible()
+		await expect(
+			main.getByText(`${code}00`, { exact: true }).first(),
+		).toBeVisible()
+		await expect(
+			main.getByText(`${code}07`, { exact: true }).first(),
+		).toBeVisible()
 	})
 
 	test('the group page names the group, its location and its notes', async ({
@@ -123,7 +144,10 @@ test.describe('school-structure pages', () => {
 	}) => {
 		const t = tag()
 		const code = brin()
-		const schoolId = await make(page, 'school', { name: `Groep school ${t}`, brin: code })
+		const schoolId = await make(page, 'school', {
+			name: `Groep school ${t}`,
+			brin: code,
+		})
 		const locationName = `Hoofdgebouw ${t}`
 		const locationId = await make(page, 'vestiging', {
 			schoolId,
@@ -143,13 +167,17 @@ test.describe('school-structure pages', () => {
 
 		await page.goto(`${APP}/cohorts/${cohortId}`)
 		// The header reads the group's own name, not the page-type label.
-		await expect(page.getByRole('heading', { name: cohortName }).first()).toBeVisible({
+		await expect(
+			page.getByRole('heading', { name: cohortName }).first(),
+		).toBeVisible({
 			timeout: 30_000,
 		})
 		await expect(page.getByRole('heading', { name: /^Cohort$/ })).toHaveCount(0)
 		const main = page.locator('#app-content-vue, #content, main').first()
 		// The facts widget resolves the one location to its name.
-		await expect(main.getByText(locationName).first()).toBeVisible({ timeout: 30_000 })
+		await expect(main.getByText(locationName).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		// The notes widget shows the stored note.
 		await expect(main.getByText(note).first()).toBeVisible()
 	})
@@ -212,8 +240,18 @@ test.describe('school-structure pages', () => {
 			learnerIds: [],
 			teacherIds: ['admin'],
 		})
-		const wiskunde = await make(page, 'course', { code: `WIS-${t}`, name: `Wiskunde ${t}`, level: LEVEL, language: 'nl' })
-		const engels = await make(page, 'course', { code: `ENG-${t}`, name: `Engels ${t}`, level: LEVEL, language: 'nl' })
+		const wiskunde = await make(page, 'course', {
+			code: `WIS-${t}`,
+			name: `Wiskunde ${t}`,
+			level: LEVEL,
+			language: 'nl',
+		})
+		const engels = await make(page, 'course', {
+			code: `ENG-${t}`,
+			name: `Engels ${t}`,
+			level: LEVEL,
+			language: 'nl',
+		})
 		const a1 = await make(page, 'subjectteacherassignment', {
 			cohortId,
 			courseId: wiskunde,
@@ -258,8 +296,12 @@ test.describe('school-structure pages', () => {
 		const main = page.locator('#app-content-vue, #content, main').first()
 		await expect(main.getByText(user).first()).toBeVisible({ timeout: 30_000 })
 		await expect(main.getByText(qualification).first()).toBeVisible()
-		await expect(main.getByText(/career.counsellor|decaan/i).first()).toBeVisible()
-		await expect(main.getByText(/exam.secretary|examensecretaris/i).first()).toBeVisible()
+		await expect(
+			main.getByText(/career.counsellor|decaan/i).first(),
+		).toBeVisible()
+		await expect(
+			main.getByText(/exam.secretary|examensecretaris/i).first(),
+		).toBeVisible()
 		await expect(main.getByText(/thursday|donderdag/i).first()).toBeVisible()
 	})
 })

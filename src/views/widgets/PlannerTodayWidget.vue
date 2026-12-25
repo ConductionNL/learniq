@@ -16,11 +16,20 @@
 <template>
 	<div class="planner-today" data-testid="planner-today-widget">
 		<ul v-if="decisions.length > 0" class="planner-today__decisions">
-			<li v-for="day in decisions" :key="day.id" class="planner-today__decision">
+			<li
+				v-for="day in decisions"
+				:key="day.id"
+				class="planner-today__decision">
 				<strong>{{ participantsLine(day) }}</strong>
-				<span v-if="day.decideBy">{{ t('learniq', 'Decide by {date} whether the day goes ahead.', { date: day.decideBy }) }}</span>
+				<span v-if="day.decideBy">{{
+					t('learniq', 'Decide by {date} whether the day goes ahead.', {
+						date: day.decideBy,
+					})
+				}}</span>
 				<span v-if="day.next">{{ freeLine(day.next) }}</span>
-				<span v-else>{{ t('learniq', 'No other day of this course has places.') }}</span>
+				<span v-else>{{
+					t('learniq', 'No other day of this course has places.')
+				}}</span>
 				<router-link :to="'/cohorts/' + day.id">
 					{{ t('learniq', 'Open the course day') }}
 				</router-link>
@@ -40,36 +49,74 @@
 					v-for="day in week"
 					:key="day.date"
 					class="planner-today__week-day"
-					:class="{ 'planner-today__week-day--today': day.today, 'planner-today__week-day--past': day.past }"
+					:class="{
+						'planner-today__week-day--today': day.today,
+						'planner-today__week-day--past': day.past,
+					}"
 					:aria-current="day.today ? 'date' : null">
 					<span class="planner-today__week-label">{{ day.label }}</span>
-					<span v-if="day.today" class="planner-today__week-today">{{ t('learniq', 'today') }}</span>
+					<span v-if="day.today" class="planner-today__week-today">{{
+						t('learniq', 'today')
+					}}</span>
 					<ul v-if="day.days.length > 0" class="planner-today__week-items">
-						<li v-for="courseDay in day.days" :key="courseDay.id" class="planner-today__week-item">
+						<li
+							v-for="courseDay in day.days"
+							:key="courseDay.id"
+							class="planner-today__week-item">
 							<router-link :to="'/cohorts/' + courseDay.id">
 								{{ courseDay.course }}
 							</router-link>
-							<span class="planner-today__week-meta">{{ staffOf(courseDay) }}</span>
+							<span class="planner-today__week-meta">{{
+								staffOf(courseDay)
+							}}</span>
 							<template v-if="courseDay.capacity !== null">
-								<span>{{ t('learniq', '{taken} of {capacity}', { taken: courseDay.taken, capacity: courseDay.capacity }) }}</span>
+								<span>{{
+									t('learniq', '{taken} of {capacity}', {
+										taken: courseDay.taken,
+										capacity: courseDay.capacity,
+									})
+								}}</span>
 								<meter
 									class="planner-today__week-meter"
 									min="0"
 									:max="courseDay.capacity"
 									:value="courseDay.taken"
-									:aria-label="t('learniq', '{taken} of {capacity}', { taken: courseDay.taken, capacity: courseDay.capacity })" />
+									:aria-label="
+										t('learniq', '{taken} of {capacity}', {
+											taken: courseDay.taken,
+											capacity: courseDay.capacity,
+										})
+									" />
 							</template>
-							<span v-else>{{ n('learniq', '%n participant', '%n participants', courseDay.taken) }}</span>
+							<span v-else>{{
+								n(
+									'learniq',
+									'%n participant',
+									'%n participants',
+									courseDay.taken,
+								)
+							}}</span>
 						</li>
 					</ul>
-					<span v-else-if="day.past" class="planner-today__empty">{{ t('learniq', 'Past') }}</span>
-					<span v-else class="planner-today__empty">{{ t('learniq', 'No course day. The hall is free.') }}</span>
+					<span v-else-if="day.past" class="planner-today__empty">{{
+						t('learniq', 'Past')
+					}}</span>
+					<span v-else class="planner-today__empty">{{
+						t('learniq', 'No course day. The hall is free.')
+					}}</span>
 				</li>
 			</ol>
 		</template>
 
 		<p v-if="toConfirm > 0" class="planner-today__confirm">
-			{{ n('learniq', '%n enrolment to confirm', '%n enrolments to confirm', toConfirm) }}
+			{{
+				n(
+					'learniq',
+					'%n enrolment to confirm',
+					'%n enrolments to confirm',
+					toConfirm,
+				)
+			}}
 		</p>
 
 		<template v-if="occupancy.length > 0">
@@ -214,9 +261,17 @@ export default {
 		 */
 		freeLine(next) {
 			if (next.free === null) {
-				return this.t('learniq', 'On {date} there are still places free.', { date: next.date })
+				return this.t('learniq', 'On {date} there are still places free.', {
+					date: next.date,
+				})
 			}
-			return this.n('learniq', 'On {date} there is still %n place free.', 'On {date} there are still %n places free.', next.free, { date: next.date })
+			return this.n(
+				'learniq',
+				'On {date} there is still %n place free.',
+				'On {date} there are still %n places free.',
+				next.free,
+				{ date: next.date },
+			)
 		},
 
 		/**
@@ -227,7 +282,10 @@ export default {
 		takenLine(row) {
 			return row.capacity === null
 				? String(row.taken)
-				: this.t('learniq', '{taken} of {capacity}', { taken: row.taken, capacity: row.capacity })
+				: this.t('learniq', '{taken} of {capacity}', {
+						taken: row.taken,
+						capacity: row.capacity,
+					})
 		},
 
 		/**
@@ -243,16 +301,26 @@ export default {
 		 * @return {string} The line.
 		 */
 		staffOf(courseDay) {
-			const trainers = courseDay.trainers.length === 0 ? this.t('learniq', 'No trainer') : courseDay.trainers.join(', ')
-			const rooms = courseDay.rooms.length === 0 ? this.t('learniq', 'No room') : courseDay.rooms.join(', ')
+			const trainers =
+				courseDay.trainers.length === 0
+					? this.t('learniq', 'No trainer')
+					: courseDay.trainers.join(', ')
+			const rooms =
+				courseDay.rooms.length === 0
+					? this.t('learniq', 'No room')
+					: courseDay.rooms.join(', ')
 			return trainers + ' · ' + rooms
 		},
 
 		staffLine(row) {
-			const trainers = row.trainers === 0
-				? this.t('learniq', 'No trainer')
-				: this.n('learniq', '%n trainer', '%n trainers', row.trainers)
-			const rooms = row.rooms.length === 0 ? this.t('learniq', 'No room') : row.rooms.join(', ')
+			const trainers =
+				row.trainers === 0
+					? this.t('learniq', 'No trainer')
+					: this.n('learniq', '%n trainer', '%n trainers', row.trainers)
+			const rooms =
+				row.rooms.length === 0
+					? this.t('learniq', 'No room')
+					: row.rooms.join(', ')
 			return trainers + ' · ' + rooms
 		},
 	},
@@ -349,7 +417,8 @@ export default {
 .planner-today__occupancy th,
 .planner-today__occupancy td {
 	text-align: start;
-	padding: calc(var(--default-grid-baseline, 4px) * 1) calc(var(--default-grid-baseline, 4px) * 2);
+	padding: calc(var(--default-grid-baseline, 4px) * 1)
+		calc(var(--default-grid-baseline, 4px) * 2);
 	border-bottom: 1px solid var(--color-border);
 }
 

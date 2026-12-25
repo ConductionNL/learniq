@@ -25,6 +25,7 @@ namespace OCA\Learniq\Tests\Unit\Service\CoursePackage;
 use OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter;
 use OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter;
 use OCA\Learniq\Service\CoursePackage\ImportOrigin;
+use OCA\Learniq\Service\CoursePackage\ScormEntryName;
 use OCA\Learniq\Service\CoursePackage\ImportReportOutcome;
 use OCA\Learniq\Service\CoursePackage\ScormCourseImporter;
 use OCA\Learniq\Service\CoursePackage\ScormManifestParser;
@@ -52,6 +53,8 @@ use ZipArchive;
 #[UsesClass(ImportOrigin::class)]
 #[UsesClass(ImportReportOutcome::class)]
 #[UsesClass(CoursePackageImportReporter::class)]
+#[UsesClass(ScormEntryName::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CoursePackage\ManifestElements::class)]
 class ScormCourseImporterTest extends TestCase {
 
 	/**
@@ -251,9 +254,9 @@ class ScormCourseImporterTest extends TestCase {
 			$this->assertStringNotContainsString('..', $path);
 		}
 
-		$this->assertFalse(ScormCourseImporter::staysInside(name: '/etc/passwd'));
-		$this->assertFalse(ScormCourseImporter::staysInside(name: 'C:\\x.dll'));
-		$this->assertTrue(ScormCourseImporter::staysInside(name: 'assets/sco.js'));
+		$this->assertFalse((new ScormEntryName())->staysInside(name: '/etc/passwd'));
+		$this->assertFalse((new ScormEntryName())->staysInside(name: 'C:\\x.dll'));
+		$this->assertTrue((new ScormEntryName())->staysInside(name: 'assets/sco.js'));
 	}//end testAnEscapingEntryIsDroppedAndNotWritten()
 
 	/**

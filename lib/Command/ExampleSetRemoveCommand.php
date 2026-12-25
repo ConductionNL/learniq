@@ -77,6 +77,7 @@ class ExampleSetRemoveCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-loaded-set-can-be-removed-exactly
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:example-set:remove')
 			->setDescription(description: 'Remove a loaded example set (po, vo, mbo, he, corporate or training)')
@@ -103,6 +104,7 @@ class ExampleSetRemoveCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-loaded-set-can-be-removed-exactly
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$profileId = (string)$input->getArgument('id');
 		$apply     = (bool)$input->getOption('apply');

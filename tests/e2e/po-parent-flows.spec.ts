@@ -304,6 +304,7 @@ test.describe('po: teacher and parent flows', () => {
 		await shot(parent, 'b2-absence-sent')
 
 		// A child that is not hers is refused by portaliq before it is stored.
+		// @e2e portal-contribution::a-guardian-cannot-report-an-absence-for-a-child-that-is-not-theirs
 		const refused = await parent.request.post(
 			'/apps/portaliq/portal/api/collections/learniq/excuse-request',
 			{
@@ -326,7 +327,10 @@ test.describe('po: teacher and parent flows', () => {
 		await shot(staff, 'b3-teacher-sees-report')
 		// The lifecycle actions sit in the header's More menu; the "Actions"
 		// button further down belongs to the Related card.
-		await staff.getByRole('button', { name: 'More', exact: true }).first().click()
+		await staff
+			.getByRole('button', { name: 'More', exact: true })
+			.first()
+			.click()
 		await staff.getByRole('menuitem', { name: 'Approve' }).click()
 		// The detail page no longer prints the lifecycle; the record says it.
 		await expect
@@ -374,6 +378,7 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test('c1. the guardian reads the news on the site', async () => {
+		// @e2e portal-contribution::a-school-wide-news-item-reaches-the-guardian
 		await openPage(parent, 'news')
 		await expect(
 			parent.getByRole('heading', { level: 1, name: 'Nieuws' }),
@@ -424,6 +429,9 @@ test.describe('po: teacher and parent flows', () => {
 	test('d. a parent-teacher conference is booked, planned and recorded', async ({
 		browser,
 	}) => {
+		// @e2e parent-conferences::a-guardian-books-a-conversation-and-sees-the-time
+		// @e2e parent-conferences::the-teacher-records-the-gespreksverslag
+		// @e2e parent-conferences::a-teacher-records-a-conversation-report-after-a-completed-slot
 		// Two teacher sessions and five staff pages: on a loaded instance this
 		// flow alone measured 3.1 minutes (2026-10-02).
 		test.setTimeout(300_000)
@@ -548,6 +556,10 @@ test.describe('po: teacher and parent flows', () => {
 	test('d2. the guardian picks a free time, and the teacher acknowledges it', async ({
 		browser,
 	}) => {
+		// @e2e portal-contribution::the-guardian-books-a-time-and-sees-the-teachers-answer
+		// @e2e parent-conferences::a-guardian-books-a-free-time
+		// @e2e parent-conferences::the-teacher-acknowledges-and-the-parent-sees-it
+		// @e2e parent-conferences::book-a-free-time
 		test.setTimeout(300_000)
 		// A run of its own evening, so the time picker's labels never match a
 		// time an earlier run left open.
@@ -666,6 +678,8 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test("e. the guardian reads the grades on her child's published report cards, never a draft", async () => {
+		// @e2e portal-contribution::a-primary-school-guardian-sees-her-childs-report-card-grades
+		// @e2e portal-contribution::a-draft-report-card-never-reaches-the-guardian
 		// A primary school records no grade entries: the grades are on the
 		// report cards (portal-parent-report-card-grades). The teacher starts
 		// a new report card for Vera; it stays a draft.
@@ -696,6 +710,8 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test('f. the guardian opens her child: figures, report cards, homework, attendance, calendar and news', async () => {
+		// @e2e portal-contribution::fatima-opens-vera
+		// @e2e portal-contribution::homework-of-groep-7
 		await openPage(parent, `learniq/parentChildren/${CHILD.ref}`)
 		const head = parent.getByTestId('record-head')
 		await expect(head).toContainText(`${CHILD.name} Hulstkamp`)
@@ -843,8 +859,12 @@ test.describe('po: teacher and parent flows', () => {
 		const asked = await teacherCreate('permission-request', {
 			title,
 			explanation: 'We gaan met de bus. Graag uw toestemming.',
-			happensOn: new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10),
-			respondBy: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+			happensOn: new Date(Date.now() + 14 * 86_400_000)
+				.toISOString()
+				.slice(0, 10),
+			respondBy: new Date(Date.now() + 7 * 86_400_000)
+				.toISOString()
+				.slice(0, 10),
 			cohortId: GROUP_7,
 			learnerRefs: [CHILD.ref, OTHER_CHILD],
 			treatSilenceAsRefusal: true,
@@ -857,28 +877,42 @@ test.describe('po: teacher and parent flows', () => {
 		await expect
 			.poll(
 				async () =>
-					(await portalRows('permission-request', 'parentPermissionRequests')).some(
-						(row) => (row.id ?? row['@self']?.id) === requestId,
-					),
+					(
+						await portalRows(
+							'permission-request',
+							'parentPermissionRequests',
+						)
+					).some((row) => (row.id ?? row['@self']?.id) === requestId),
 				{ timeout: 15_000 },
 			)
 			.toBe(true)
 		await openPage(parent, 'learniq/parentPermissionRequests')
-		await expect(parent.getByText(title).first()).toBeVisible({ timeout: 15_000 })
+		await expect(parent.getByText(title).first()).toBeVisible({
+			timeout: 15_000,
+		})
 		await shot(parent, 'i1-permission-request')
 
-		const answerUrl = '/apps/portaliq/portal/api/collections/learniq/permission-request?actionId=answerPermissionRequest'
+		const answerUrl =
+			'/apps/portaliq/portal/api/collections/learniq/permission-request?actionId=answerPermissionRequest'
 		// For a child that is not hers the answer is refused, and nothing is stored.
 		const refused = await parent.request.post(answerUrl, {
 			headers: bearer(),
-			data: { permissionRequestId: requestId, learnerRef: OTHER_CHILD, answer: 'yes' },
+			data: {
+				permissionRequestId: requestId,
+				learnerRef: OTHER_CHILD,
+				answer: 'yes',
+			},
 		})
 		expect(refused.status(), await refused.text()).toBeGreaterThanOrEqual(400)
 
 		// For Vera it is taken, stamped with the guardian and her assurance.
 		const answered = await parent.request.post(answerUrl, {
 			headers: bearer(),
-			data: { permissionRequestId: requestId, learnerRef: CHILD.ref, answer: 'yes' },
+			data: {
+				permissionRequestId: requestId,
+				learnerRef: CHILD.ref,
+				answer: 'yes',
+			},
 		})
 		expect(answered.status(), await answered.text()).toBeLessThan(300)
 
@@ -891,9 +925,14 @@ test.describe('po: teacher and parent flows', () => {
 				(row: Record<string, any>) => row.permissionRequestId === requestId,
 			)
 		}
-		await expect.poll(async () => (await responses()).length, { timeout: 15_000 }).toBe(1)
+		await expect
+			.poll(async () => (await responses()).length, { timeout: 15_000 })
+			.toBe(1)
 		const [response] = await responses()
-		created.push({ schema: 'permission-response', id: String(response.id ?? response['@self']?.id) })
+		created.push({
+			schema: 'permission-response',
+			id: String(response.id ?? response['@self']?.id),
+		})
 		expect(response.learnerRef).toBe(CHILD.ref)
 		expect(response.answer).toBe('yes')
 		expect(response.answeredByRef).toBe(GUARDIAN.ref)
@@ -904,9 +943,14 @@ test.describe('po: teacher and parent flows', () => {
 		const staff = await signInToNextcloud(browser, TEACHER)
 		await staff.goto(`/index.php/apps/learniq/permission-slips/${requestId}`)
 		await dismissTour(staff)
-		await expect(staff.getByText('1 of 2 answered')).toBeVisible({ timeout: 30_000 })
+		await expect(staff.getByText('1 of 2 answered')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(staff.getByText('Not answered counts as no.')).toBeVisible()
-		const yes = staff.locator('section, div').filter({ has: staff.getByText('Answered yes', { exact: true }) }).last()
+		const yes = staff
+			.locator('section, div')
+			.filter({ has: staff.getByText('Answered yes', { exact: true }) })
+			.last()
 		await expect(yes).toContainText(CHILD.name)
 		await shot(staff, 'i2-teacher-outcome')
 		await staff.close()
@@ -1244,7 +1288,10 @@ async function pickChild(form: Locator, name: string): Promise<void> {
 	// Wait for the form to draw one of the two before choosing how to answer.
 	await expect(cards.or(select).first()).toBeVisible({ timeout: 20_000 })
 	if ((await cards.count()) > 0) {
-		await cards.getByRole('radio', { name: new RegExp(`^${name}\\b`) }).first().check()
+		await cards
+			.getByRole('radio', { name: new RegExp(`^${name}\\b`) })
+			.first()
+			.check()
 		return
 	}
 	await select.selectOption({ label: name })
@@ -1259,7 +1306,10 @@ async function pickChild(form: Locator, name: string): Promise<void> {
  * @return {Promise<void>}
  */
 async function fillAbsenceDay(form: Locator, iso: string): Promise<void> {
-	if ((await form.getByRole('group', { name: 'Wanneer?', exact: true }).count()) > 0) {
+	if (
+		(await form.getByRole('group', { name: 'Wanneer?', exact: true }).count())
+		> 0
+	) {
 		await fillDate(form, 'Wanneer?', iso)
 		return
 	}

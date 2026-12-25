@@ -2203,7 +2203,7 @@
             },
             "PermissionRequest": {
                 "slug": "permission-request",
-                "icon": "FileSignOutline",
+                "icon": "FileSign",
                 "version": "0.1.0",
                 "title": "Permission Request",
                 "description": "A school asking the guardians of a cohort or of named learners for permission (a school trip, a photo, an activity): what it is about, the date, and the deadline to answer by. Silence counts as a refusal unless the school says otherwise. Answers are PermissionResponse objects, one per learner (permission-slips).",
@@ -9069,19 +9069,23 @@
                     },
                     "externalId": {
                         "type": "string",
+                        "title": "External id",
                         "description": "The class's id in the student administration system (Magister, Somtoday, ParnasSys, Eduarte, Osiris). Set by the class roster sync, which matches a class on externalId and externalSource, never on its name. Null for a group made in learniq."
                     },
                     "externalSource": {
                         "type": "string",
+                        "title": "Source system",
                         "description": "The student administration system this class comes from, e.g. magister. When set, the name, school year, programme year, learnerIds and teacherIds come from that source and are read only in learniq; notes, work groups and the report card template stay editable."
                     },
                     "syncedAt": {
                         "type": "string",
                         "format": "date-time",
+                        "title": "Last synchronised",
                         "description": "When the class roster sync last landed this class. Server-owned."
                     },
                     "syncChanges": {
                         "type": "integer",
+                        "title": "Changes in last sync",
                         "description": "How many memberships the last class roster sync changed in this class (joiners plus leavers). Server-owned."
                     },
                     "teamLeaderId": {
@@ -27285,17 +27289,20 @@
                                 "date": {
                                     "type": "string",
                                     "format": "date",
-                                    "title": "Date"
+                                    "title": "Date",
+                                    "description": "The date of this evening."
                                 },
                                 "from": {
                                     "type": "string",
                                     "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                                    "title": "From"
+                                    "title": "From",
+                                    "description": "The time the first conversation of this evening starts, as HH:MM."
                                 },
                                 "until": {
                                     "type": "string",
                                     "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                                    "title": "Until"
+                                    "title": "Until",
+                                    "description": "The time the last conversation of this evening ends, as HH:MM."
                                 }
                             }
                         }

@@ -729,6 +729,13 @@
 												"corporate",
 												"training"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"hr",
+												"admin"
+											]
 										}
 									}
 								},
@@ -745,6 +752,13 @@
 												"corporate",
 												"training"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"hr",
+												"admin"
+											]
 										}
 									}
 								},
@@ -753,21 +767,45 @@
 									"label": "Accessibility statement",
 									"route": "AccessibilityStatement",
 									"order": 30,
-									"icon": "InformationOutline"
+									"icon": "InformationOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "AccessibilityLimitationsMenu",
 									"label": "Accessibility limitations",
 									"route": "AccessibilityLimitations",
 									"order": 40,
-									"icon": "HumanWheelchair"
+									"icon": "HumanWheelchair",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "AccessibilityFeedbacksMenu",
 									"label": "Accessibility feedback",
 									"route": "AccessibilityFeedbacks",
 									"order": 50,
-									"icon": "CommentOutline"
+									"icon": "CommentOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "AiProcessingDisclosureMenu",
@@ -798,6 +836,13 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
 										}
 									}
 								},
@@ -821,6 +866,13 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"administration-manager",
+												"admin"
 											]
 										}
 									}
@@ -893,6 +945,13 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"administration-manager",
+												"admin"
 											]
 										}
 									}

@@ -385,4 +385,27 @@ class ExternalTrainingServiceTest extends TestCase {
 		$this->assertSame('', $payload['learnerId']);
 		$this->assertNull($payload['learnerUserId']);
 	}//end testAManualCredentialWithoutALearnerReadsNoProfile()
+	/**
+	 * Coverage asks only for verified records of this learner and regulation, so a submitted one never counts.
+	 *
+	 * @return void
+	 */
+	public function testCoverageQueriesOnlyVerifiedExternalRecords(): void {
+		$queries = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $query) use (&$queries): array {
+				$queries[] = $query['filters'];
+				return [];
+			}
+		);
+		$svc = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+
+		self::assertFalse($svc->isLearnerCovered('anna', 'NIS2', new DateTimeImmutable(self::NOW)));
+
+		$external = array_values(array_filter($queries, static fn (array $f): bool => ($f['regulationSlug'] ?? null) === 'NIS2' && ($f['lifecycle'] ?? null) === 'verified'));
+		self::assertNotSame([], $external, 'the external-record lookup must filter lifecycle=verified');
+		self::assertSame('anna', $external[0]['learnerId']);
+	}//end testCoverageQueriesOnlyVerifiedExternalRecords()
+
 }//end class

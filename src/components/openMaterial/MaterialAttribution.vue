@@ -8,11 +8,19 @@
  @spec openspec/specs/open-learning-material/spec.md#requirement-material-carries-its-source-and-attribution
 -->
 <template>
-	<div v-if="parts.fromSource" class="material-attribution" data-testid="material-attribution">
+	<div
+		v-if="parts.fromSource"
+		class="material-attribution"
+		data-testid="material-attribution">
 		<span class="material-attribution__source">{{ sourceLine }}</span>
 		<span class="material-attribution__sentence">{{ sentence }}</span>
 		<span v-if="notAllowed" class="material-attribution__blocked" role="note">
-			{{ t('learniq', 'Not allowed in this course: the licence forbids commercial use.') }}
+			{{
+				t(
+					'learniq',
+					'Not allowed in this course: the licence forbids commercial use.',
+				)
+			}}
 		</span>
 	</div>
 </template>
@@ -44,7 +52,9 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-material-carries-its-source-and-attribution
 		 */
 		sourceLine() {
-			return [this.t('learniq', 'From Edurep'), this.parts.collection].filter(Boolean).join(' · ')
+			return [this.t('learniq', 'From Edurep'), this.parts.collection]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/**
@@ -53,9 +63,17 @@ export default {
 		 */
 		sentence() {
 			if (this.parts.licence === '') {
-				return this.t('learniq', '{makers}, own terms. Link only: learniq does not copy or play it.', { makers: this.parts.makers || this.parts.collection })
+				return this.t(
+					'learniq',
+					'{makers}, own terms. Link only: learniq does not copy or play it.',
+					{ makers: this.parts.makers || this.parts.collection },
+				)
 			}
-			const base = this.t('learniq', 'Attribution: {makers}, {licence}, via {collection}.', this.parts)
+			const base = this.t(
+				'learniq',
+				'Attribution: {makers}, {licence}, via {collection}.',
+				this.parts,
+			)
 			return [base, ...this.licenceNotes()].join(' ')
 		},
 	},
@@ -69,7 +87,12 @@ export default {
 			const terms = licenceTerms(this.material.license)
 			const notes = []
 			if (terms.sa) {
-				notes.push(this.t('learniq', 'Share a changed version under the same licence.'))
+				notes.push(
+					this.t(
+						'learniq',
+						'Share a changed version under the same licence.',
+					),
+				)
 			}
 			if (terms.nc) {
 				notes.push(this.t('learniq', 'Not for paid courses.'))

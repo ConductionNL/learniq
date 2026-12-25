@@ -43,7 +43,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
-use OCA\Learniq\Kernel\Contracts\LearningRecordAggregationServiceInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordAggregationInterface;
 use OCA\Learniq\Support\SerialisedRow;
 use OCA\OpenRegister\Service\ObjectService;
 
@@ -53,7 +53,7 @@ use OCA\OpenRegister\Service\ObjectService;
  *
  * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-2-1
  */
-class LearningRecordAggregationService implements LearningRecordAggregationServiceInterface {
+class LearningRecordAggregationService implements LearningRecordAggregationInterface {
 
 	private const REGISTER = 'learniq';
 
@@ -101,6 +101,7 @@ class LearningRecordAggregationService implements LearningRecordAggregationServi
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-2-2
 	 */
+	#[\Override]
 	public function resolveLearnerRefForUser(string $ncUserId): ?string {
 		if ($ncUserId === '') {
 			return null;
@@ -141,6 +142,7 @@ class LearningRecordAggregationService implements LearningRecordAggregationServi
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function compose(string $learnerRef): array {
 		$learner = $this->learnerScope(learnerRef: $learnerRef);
 
@@ -350,11 +352,7 @@ class LearningRecordAggregationService implements LearningRecordAggregationServi
 				$percentage = $percentageByCourseId[$courseId];
 			}
 
-			$summary[] = [
-				'courseId' => $courseId,
-				'completedCount' => $row['completedCount'],
-				'percentage' => $percentage,
-			];
+			$summary[] = ['courseId' => $courseId, 'completedCount' => $row['completedCount'], 'percentage' => $percentage];
 		}
 
 		return $summary;
@@ -406,10 +404,7 @@ class LearningRecordAggregationService implements LearningRecordAggregationServi
 
 			$key = ($courseId ?? '');
 			if (isset($countByCourseId[$key]) === false) {
-				$countByCourseId[$key] = [
-					'courseId' => $courseId,
-					'completedCount' => 0,
-				];
+				$countByCourseId[$key] = ['courseId' => $courseId, 'completedCount' => 0];
 			}
 
 			$countByCourseId[$key]['completedCount']++;

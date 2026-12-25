@@ -151,7 +151,9 @@ export default {
 				completed: this.t('learniq', 'Done'),
 				failed: this.t('learniq', 'Not passed'),
 			}
-			return labels[lifecycle] ?? (lifecycle || this.t('learniq', 'Not started'))
+			return (
+				labels[lifecycle] ?? (lifecycle || this.t('learniq', 'Not started'))
+			)
 		},
 	},
 }

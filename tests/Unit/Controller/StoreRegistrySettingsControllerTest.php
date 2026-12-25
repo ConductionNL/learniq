@@ -163,6 +163,9 @@ class StoreRegistrySettingsControllerTest extends TestCase {
 			'not http'           => [['url' => 'ftp://store.example.nl']],
 			'no scheme'          => [['url' => 'store.example.nl']],
 			'credentials in url' => [['url' => 'https://user:CHANGE_ME@store.example.nl']],
+			'user only in url'   => [['url' => 'https://user@store.example.nl']],
+			'password only'      => [['url' => 'https://:CHANGE_ME@store.example.nl']],
+			'no host'            => [['url' => 'https:/path/only']],
 			'register capitals'  => [['url' => 'https://store.example.nl', 'register' => 'Learniq']],
 			'register path'      => [['url' => 'https://store.example.nl', 'register' => '../other']],
 		];

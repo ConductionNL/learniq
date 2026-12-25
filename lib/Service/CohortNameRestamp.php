@@ -77,6 +77,7 @@ class CohortNameRestamp implements CohortNameRestampInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-the-child-switcher-shows-the-childs-group
 	 */
+	#[\Override]
 	public function restamp(string $cohortId, string $name): void {
 		try {
 			$enrolments = $this->objectService->findAll(

@@ -67,7 +67,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 
 /**
@@ -148,7 +147,7 @@ class LeaderboardController extends Controller {
 		}
 
 		$cohort = $this->fetchObject(id: $cohortId, schema: self::COHORT_SCHEMA);
-		$refusal = $this->cohortRefusal(user: $user, cohort: $cohort);
+		$refusal = $this->cohortRefusal(uid: $user->getUID(), cohort: $cohort);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -160,19 +159,19 @@ class LeaderboardController extends Controller {
 	 * Why the caller may not see this cohort's ranking: it does not exist,
 	 * or they are neither admin nor a member; null when they may.
 	 *
-	 * @param IUser                    $user   The authenticated caller.
+	 * @param string                   $uid    The authenticated caller's user id.
 	 * @param array<string,mixed>|null $cohort The Cohort data array, or null when not found.
 	 *
 	 * @return JSONResponse|null
 	 *
 	 * @phpstan-assert-if-false !null $cohort
 	 */
-	private function cohortRefusal(IUser $user, ?array $cohort): ?JSONResponse {
+	private function cohortRefusal(string $uid, ?array $cohort): ?JSONResponse {
 		if ($cohort === null) {
 			return new JSONResponse(data: ['error' => 'Cohort not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		if ($this->isCohortMember(user: $user, cohort: $cohort) === false) {
+		if ($this->isCohortMember(uid: $uid, cohort: $cohort) === false) {
 			return new JSONResponse(data: ['error' => 'Not authorized'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
@@ -226,17 +225,15 @@ class LeaderboardController extends Controller {
 	 * True when the caller is admin, or their NC user id is in
 	 * Cohort.learnerIds/teacherIds.
 	 *
-	 * @param IUser $user The authenticated caller.
+	 * @param string $uid The authenticated caller's user id.
 	 * @param array<string,mixed> $cohort The Cohort data array.
 	 *
 	 * @return bool
 	 */
-	private function isCohortMember(IUser $user, array $cohort): bool {
-		if ($this->groupManager->isAdmin($user->getUID()) === true) {
+	private function isCohortMember(string $uid, array $cohort): bool {
+		if ($this->groupManager->isAdmin($uid) === true) {
 			return true;
 		}
-
-		$uid = $user->getUID();
 
 		return $this->lists(ids: ($cohort['learnerIds'] ?? []), uid: $uid)
 			|| $this->lists(ids: ($cohort['teacherIds'] ?? []), uid: $uid);

@@ -35,6 +35,7 @@ namespace OCA\Learniq\Controller;
  * @spec exclude Controller plumbing, not a behavioural requirement.
  */
 trait PortalFormFields {
+	use PortalStringParam;
 
 	/**
 	 * The whitelisted fields the form sent.
@@ -53,19 +54,4 @@ trait PortalFormFields {
 		return $body;
 	}//end body()
 
-	/**
-	 * A request parameter as a trimmed string, '' when absent or not a string.
-	 *
-	 * @param string $name The parameter.
-	 *
-	 * @return string
-	 */
-	private function stringParam(string $name): string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end stringParam()
 }//end trait

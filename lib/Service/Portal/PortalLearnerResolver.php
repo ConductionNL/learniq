@@ -62,6 +62,7 @@ class PortalLearnerResolver implements PortalLearnerResolverInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-portal-test-requests-are-accepted-only-from-portaliqs-signed-forward
 	 */
+	#[\Override]
 	public function resolve(string $learnerRef): ?PortalLearner {
 		$profile = $this->profiles->byRef(learnerRef: $learnerRef);
 		if ($profile === null) {

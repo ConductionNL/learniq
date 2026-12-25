@@ -24,7 +24,11 @@ export function parseSchoolPhone(raw) {
 	if (text === '') {
 		return ''
 	}
-	if (text.length > MAX_PHONE_LENGTH || !/^\+?[0-9 ().-]+$/.test(text) || !/[0-9]/.test(text)) {
+	if (
+		text.length > MAX_PHONE_LENGTH
+		|| !/^\+?[0-9 ().-]+$/.test(text)
+		|| !/[0-9]/.test(text)
+	) {
 		return null
 	}
 	return text
@@ -51,7 +55,9 @@ export async function loadSchoolPhone(endpoint) {
  * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
  */
 export async function saveSchoolPhone(endpoint, phone) {
-	const { data } = await endpoint.http.put(endpoint.url, { [SCHOOL_PHONE_SETTING]: phone })
+	const { data } = await endpoint.http.put(endpoint.url, {
+		[SCHOOL_PHONE_SETTING]: phone,
+	})
 	const stored = String(data?.config?.[SCHOOL_PHONE_SETTING] ?? '')
 	if (stored !== phone) {
 		throw new Error('settings write did not store the school phone number')

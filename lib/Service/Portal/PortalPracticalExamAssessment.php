@@ -134,6 +134,7 @@ class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInte
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
+	#[\Override]
 	public function submit(string $assessorRef, string $trust, array $body): PortalOutcome {
 		$assurance = (self::TRUST_TO_ASSURANCE[$trust] ?? 'basic');
 		$pair = ['sittingId' => $this->text(value: ($body['examSittingId'] ?? null)), 'learnerRef' => $this->text(value: ($body['learnerRef'] ?? null))];
@@ -192,15 +193,26 @@ class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInte
 				]
 			);
 		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[PortalPracticalExamAssessment] A practical exam assessment could not be stored: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return new PortalOutcome(status: 502, body: ['error' => 'downstream_error'], reason: 'downstream');
+			return $this->downstream(exception: $exception);
 		}//end try
 
 		return $this->stored(saved: $saved, request: array_merge($request, ['created' => $existing === null]));
 	}//end store()
+
+	/**
+	 * Log a failed store and answer 502.
+	 *
+	 * @param Throwable $exception What went wrong downstream.
+	 *
+	 * @return PortalOutcome 502 `{error}`.
+	 */
+	private function downstream(Throwable $exception): PortalOutcome {
+		$this->logger->error(
+			'[PortalPracticalExamAssessment] A practical exam assessment could not be stored: {msg}',
+			['msg' => $exception->getMessage(), 'exception' => $exception]
+		);
+		return new PortalOutcome(status: 502, body: ['error' => 'downstream_error'], reason: 'downstream');
+	}//end downstream()
 
 	/**
 	 * Save the stamped assessment, over the assessor's own earlier one when there is one.
@@ -280,6 +292,7 @@ class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInte
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
+	#[\Override]
 	public function draft(string $assessorRef, string $sittingId, string $learnerRef): PortalOutcome {
 		$pair = ['sittingId' => $sittingId, 'learnerRef' => $learnerRef];
 		if (self::anyEmpty(values: [$assessorRef, $sittingId, $learnerRef]) === true) {

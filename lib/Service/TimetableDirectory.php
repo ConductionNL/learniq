@@ -121,6 +121,7 @@ class TimetableDirectory implements TimetableDirectoryInterface {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-user-opens-another-timetable-the-school-allows
 	 */
+	#[\Override]
 	public function lessonsOf(string $kind, string $id, string $from, string $to): array {
 		if ($kind === 'cohort') {
 			return $this->cohortLessons(id: $id, window: [$from, $to]);

@@ -119,7 +119,10 @@ function splitByAnswer(asked, latest) {
  */
 export function permissionOutcome(request, responses) {
 	const asked = refsOf(request?.learnerRefs)
-	const { yes, no, notAnswered } = splitByAnswer(asked, latestAnswers(request, responses))
+	const { yes, no, notAnswered } = splitByAnswer(
+		asked,
+		latestAnswers(request, responses),
+	)
 	const silenceRefuses = request?.treatSilenceAsRefusal !== false
 	return {
 		yes,
@@ -144,9 +147,14 @@ export function permissionOutcome(request, responses) {
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-teacher-sees-who-has-not-answered
  */
 export async function loadPermissionAnswers(requestId, getJson) {
-	const request = oneObject(await getJson(objectsUrl('permission-request', requestId)))
+	const request = oneObject(
+		await getJson(objectsUrl('permission-request', requestId)),
+	)
 	const responses = listRows(
-		await getJson(objectsUrl('permission-response'), { permissionRequestId: requestId, _limit: 1000 }),
+		await getJson(objectsUrl('permission-response'), {
+			permissionRequestId: requestId,
+			_limit: 1000,
+		}),
 	)
 	return { request: { ...request, id: request.id ?? requestId }, responses }
 }

@@ -96,6 +96,7 @@ class SupportRequestSubmitHandler implements IEventListener, SupportRequestSubmi
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
@@ -123,7 +124,6 @@ class SupportRequestSubmitHandler implements IEventListener, SupportRequestSubmi
 		$supportRequest = $event->getObject()->jsonSerialize();
 		$supportRequestId = (string)($supportRequest['id'] ?? ($supportRequest['uuid'] ?? ''));
 		$learnerId = (string)($supportRequest['learnerId'] ?? '');
-		$tenantId = (string)($supportRequest['tenant_id'] ?? '');
 
 		if ($supportRequestId === '' || $learnerId === '') {
 			$this->logger->warning(
@@ -133,31 +133,8 @@ class SupportRequestSubmitHandler implements IEventListener, SupportRequestSubmi
 			return;
 		}
 
-		$requestedBy = (string)($supportRequest['raisedBy'] ?? '');
-		if ($requestedBy === '') {
-			$requestedBy = 'system';
-		}
-
-		try {
-			$jobId = $this->integriq->requestJob(
-				target: self::SWV_TARGET,
-				direction: 'export',
-				ownerRef: self::SUPPORT_REQUEST_SCHEMA . '/' . $supportRequestId,
-				scope: [
-					'schema' => self::SUPPORT_REQUEST_SCHEMA,
-					'recordIds' => [$supportRequestId],
-					'tenantId' => $tenantId,
-					'receiverId' => $this->appConfig->getValueString('learniq', self::RECEIVER_CONFIG_KEY, ''),
-				],
-				mappingSlug: self::SWV_MAPPING,
-				requestedBy: $requestedBy,
-				name: 'SWV zorgvraag'
-			);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[SupportRequestSubmitHandler] No SWV exchange for SupportRequest {id}: {msg}',
-				['id' => $supportRequestId, 'msg' => $exception->getMessage()]
-			);
+		$jobId = $this->askSwvJob(supportRequest: $supportRequest, supportRequestId: $supportRequestId);
+		if ($jobId === null) {
 			return;
 		}
 
@@ -169,9 +146,63 @@ class SupportRequestSubmitHandler implements IEventListener, SupportRequestSubmi
 			)
 		);
 
-		// System context (dossier-review): hr, compliance officers and team leads may submit a
-		// support request, and DossierReview create is administration managers, coordinators and
-		// instructors only.
+		$this->openParentReview(jobId: $jobId, learnerId: $learnerId, tenantId: (string)($supportRequest['tenant_id'] ?? ''));
+
+	}//end requestSwvJob()
+
+	/**
+	 * Ask integriq for the SWV export job of one support request.
+	 *
+	 * @param array<string, mixed> $supportRequest   The support request.
+	 * @param string               $supportRequestId Its id.
+	 *
+	 * @return string|null The job id, or null when integriq refused (logged).
+	 */
+	private function askSwvJob(array $supportRequest, string $supportRequestId): ?string {
+		$requestedBy = (string)($supportRequest['raisedBy'] ?? '');
+		if ($requestedBy === '') {
+			$requestedBy = 'system';
+		}
+
+		try {
+			return $this->integriq->requestJob(
+				target: self::SWV_TARGET,
+				direction: 'export',
+				ownerRef: self::SUPPORT_REQUEST_SCHEMA . '/' . $supportRequestId,
+				scope: [
+					'schema' => self::SUPPORT_REQUEST_SCHEMA,
+					'recordIds' => [$supportRequestId],
+					'tenantId' => (string)($supportRequest['tenant_id'] ?? ''),
+					'receiverId' => $this->appConfig->getValueString('learniq', self::RECEIVER_CONFIG_KEY, ''),
+				],
+				mappingSlug: self::SWV_MAPPING,
+				requestedBy: $requestedBy,
+				name: 'SWV zorgvraag'
+			);
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				'[SupportRequestSubmitHandler] No SWV exchange for SupportRequest {id}: {msg}',
+				['id' => $supportRequestId, 'msg' => $exception->getMessage()]
+			);
+			return null;
+		}
+
+	}//end askSwvJob()
+
+	/**
+	 * Open the parents' review of the exchange.
+	 *
+	 * System context (dossier-review): hr, compliance officers and team leads may submit a
+	 * support request, and DossierReview create is administration managers, coordinators and
+	 * instructors only.
+	 *
+	 * @param string $jobId     The exchange job.
+	 * @param string $learnerId The learner's user id.
+	 * @param string $tenantId  The tenant.
+	 *
+	 * @return void
+	 */
+	private function openParentReview(string $jobId, string $learnerId, string $tenantId): void {
 		$this->objectService->saveObject(
 			object: [
 				'exchangeJobId' => $jobId,
@@ -184,5 +215,5 @@ class SupportRequestSubmitHandler implements IEventListener, SupportRequestSubmi
 			_rbac: false
 		);
 
-	}//end requestSwvJob()
+	}//end openParentReview()
 }//end class

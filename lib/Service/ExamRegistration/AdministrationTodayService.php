@@ -71,6 +71,7 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
 	 */
+	#[\Override]
 	public function today(): array {
 		$today = $this->todayDate();
 		$open  = $this->lists->openLists();
@@ -119,6 +120,7 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-exam-registration-and-certificate-issue/tasks.md
 	 */
+	#[\Override]
 	public function expiring(string $before): array {
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $before) !== 1) {
 			throw new CourseDayException(message: 'Give the date as yyyy-mm-dd.', status: 400);
@@ -149,21 +151,9 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 	 * @return array<string, mixed>
 	 */
 	private function expiringRow(array $credential, string $expires): array {
-		$renewal = null;
-		$ref     = (string)($credential['renewalEnrolmentId'] ?? '');
-		if ($ref !== '') {
-			$enrolment = $this->one(schema: 'enrolment', id: $ref);
-			if ($enrolment !== null && ($enrolment['lifecycle'] ?? '') !== 'withdrawn') {
-				$renewal = [
-					'enrolmentId' => $ref,
-					'firstDay' => ($enrolment['firstDay'] ?? null),
-					'dayLabel' => ($enrolment['dayLabel'] ?? null),
-				];
-			}
-		}
-
-		$line = ($credential['renewalLine'] ?? null);
-		if ($line === null && $renewal !== null && ($renewal['dayLabel'] ?? null) !== null) {
+		$renewal = $this->renewalOf(credential: $credential);
+		$line    = ($credential['renewalLine'] ?? null);
+		if ($line === null && ($renewal['dayLabel'] ?? null) !== null) {
 			$line = 'Herhaling op ' . $renewal['dayLabel'];
 		}
 
@@ -177,6 +167,31 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 			'renewalLine' => ($line ?? 'Geen herhaling geboekt'),
 		];
 	}//end expiringRow()
+
+	/**
+	 * The booked renewal enrolment of a certificate, null when none or withdrawn.
+	 *
+	 * @param array<string, mixed> $credential The certificate.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function renewalOf(array $credential): ?array {
+		$ref = (string)($credential['renewalEnrolmentId'] ?? '');
+		if ($ref === '') {
+			return null;
+		}
+
+		$enrolment = $this->one(schema: 'enrolment', id: $ref);
+		if ($enrolment === null || ($enrolment['lifecycle'] ?? '') === 'withdrawn') {
+			return null;
+		}
+
+		return [
+			'enrolmentId' => $ref,
+			'firstDay' => ($enrolment['firstDay'] ?? null),
+			'dayLabel' => ($enrolment['dayLabel'] ?? null),
+		];
+	}//end renewalOf()
 
 	/**
 	 * The course days in rounding off: their certificates are to be issued.

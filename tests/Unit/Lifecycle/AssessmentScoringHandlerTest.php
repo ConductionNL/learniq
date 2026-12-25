@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Learniq\Lifecycle\AssessmentScoringHandler
  * @uses   \OCA\Learniq\Lifecycle\ResponseScoring
  * @uses   \OCA\Learniq\Lifecycle\TenantScopedQuery
+ * @uses   \OCA\Learniq\Support\ResultArrays
  */
 class AssessmentScoringHandlerTest extends TestCase {
 
@@ -147,6 +148,7 @@ class AssessmentScoringHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-auto-scoring-reads-the-stored-answer-shape
+	 * @spec openspec/specs/assessment/spec.md#scenario-a-wrapped-correct-answer-earns-its-points
 	 */
 	public function testTheStoredValueShapeIsScored(): void {
 		$handler = self::makeHandler(

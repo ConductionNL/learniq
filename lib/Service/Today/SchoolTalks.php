@@ -99,15 +99,7 @@ final class SchoolTalks {
 		$total = count($pupils);
 		$when  = $this->daysText(days: $days);
 
-		$closing = [];
-		if ($when !== '') {
-			$closing[] = $this->l10n->t('On %s.', [$when]);
-		}
-
-		$closes = (new MentorTalks(l10n: $this->l10n))->openUntil(rounds: array_values($current), now: $now);
-		if ($closes !== null && $count < $total) {
-			$closing[] = $this->l10n->t('Choosing is possible until %s.', [$this->format(day: $closes, pattern: 'EEEE d MMMM')]);
-		}
+		$closing = $this->closingText(when: $when, rounds: array_values($current), facts: [$count, $total, $now]);
 
 		return [
 			'rows' => [
@@ -122,9 +114,33 @@ final class SchoolTalks {
 			'planned' => $count,
 			'total' => $total,
 			'days' => $when,
-			'closing' => implode(' ', $closing),
+			'closing' => $closing,
 		];
 	}//end card()
+
+	/**
+	 * The closing sentences: when the talks are, and until when choosing is possible while pupils are still open.
+	 *
+	 * @param string                     $when   The days text, empty when there are none.
+	 * @param list<array<string, mixed>> $rounds The current rounds.
+	 * @param array{0: int, 1: int, 2: DateTimeImmutable} $facts Planned count, total and now.
+	 *
+	 * @return string
+	 */
+	private function closingText(string $when, array $rounds, array $facts): string {
+		[$count, $total, $now] = $facts;
+		$closing = [];
+		if ($when !== '') {
+			$closing[] = $this->l10n->t('On %s.', [$when]);
+		}
+
+		$closes = (new MentorTalks(l10n: $this->l10n))->openUntil(rounds: $rounds, now: $now);
+		if ($closes !== null && $count < $total) {
+			$closing[] = $this->l10n->t('Choosing is possible until %s.', [$this->format(day: $closes, pattern: 'EEEE d MMMM')]);
+		}
+
+		return implode(' ', $closing);
+	}//end closingText()
 
 	/**
 	 * The pupils of the groups whose cohort one of the current rounds invites, once each.

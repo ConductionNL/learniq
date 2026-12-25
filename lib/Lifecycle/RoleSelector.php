@@ -104,25 +104,30 @@ class RoleSelector {
 			return 'learner';
 		}
 
+		return $this->highestBackedRole(roles: $roles, user: $user);
+	}//end calculate()
+
+	/**
+	 * The claimed role of the highest priority that an NC group vouches for, or 'learner'.
+	 *
+	 * @param array<int,mixed> $roles The roles claimed on the profile.
+	 * @param mixed            $user  The user the claim is about, when one is in context.
+	 *
+	 * @return string
+	 */
+	private function highestBackedRole(array $roles, mixed $user): string {
 		$bestRole = 'learner';
 		$bestPriority = 0;
-
 		foreach ($roles as $role) {
-			$priority = self::PRIORITY[$role] ?? 0;
-			if ($priority <= $bestPriority) {
-				continue;
+			$priority = (self::PRIORITY[$role] ?? 0);
+			if ($priority > $bestPriority && $this->roleIsBackedByGroup(role: $role, user: $user) === true) {
+				$bestPriority = $priority;
+				$bestRole = $role;
 			}
-
-			if ($this->roleIsBackedByGroup(role: $role, user: $user) === false) {
-				continue;
-			}
-
-			$bestPriority = $priority;
-			$bestRole = $role;
-		}//end foreach
+		}
 
 		return $bestRole;
-	}//end calculate()
+	}//end highestBackedRole()
 
 	/**
 	 * Whether a claimed role is backed by the NC group that must vouch for it.

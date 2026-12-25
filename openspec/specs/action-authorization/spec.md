@@ -11,11 +11,15 @@ learniq SHALL keep one action matrix per instance that maps each action id (for 
 
 #### Scenario: An allowed group runs the action
 
+<!-- @e2e exclude covered by ActionMatrixGuardScenariosTest::testAnAllowedGroupRunsTheAction (phpunit) -->
+
 - **GIVEN** `compliance.department-rollup` allows the group `hr`
 - **WHEN** a member of `hr` requests the department roll-up
 - **THEN** the roll-up is returned
 
 #### Scenario: A user outside the action's groups is refused
+
+<!-- @e2e exclude covered by ActionMatrixGuardScenariosTest::testAUserOutsideTheGroupsIsRefused (phpunit) -->
 
 - **GIVEN** `audit-pack.export` allows no group besides the administrators, as seeded
 - **WHEN** a teacher requests an audit pack
@@ -27,11 +31,15 @@ Admin settings, Learniq SHALL show the matrix with one row per action, one colum
 
 #### Scenario: An administrator lets team leads run an action
 
+<!-- @e2e exclude covered by ActionMatrixGuardScenariosTest::testTickingTeamLeadsLetsThemRunTheAction, ActionMatrixControllerTest::testASavedMatrixTakesEffectOnTheNextGuardedCall (phpunit) -->
+
 - **GIVEN** `regulation.assign` allows `compliance-officers` and `hr`, as seeded
 - **WHEN** an administrator ticks `team-leads` for it and saves
 - **THEN** a team lead can assign the rule's courses on the next request
 
 #### Scenario: A malformed save keeps the old matrix
+
+<!-- @e2e exclude covered by ActionMatrixControllerTest::testAMalformedWriteIsRejectedAndChangesNothing (phpunit) -->
 
 - **GIVEN** a stored matrix
 - **WHEN** a save arrives without one of the seeded actions

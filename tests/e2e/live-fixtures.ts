@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  * context: no session cookie, so no CSRF token and no dependency on the
  * browser's login state.
  */
+
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { request as playwrightRequest } from '@playwright/test'
@@ -177,7 +178,9 @@ export class LiveFixtures {
 	async object(slug: string, body: Record<string, unknown>): Promise<string> {
 		const api = await this.api()
 		const url = `/index.php/apps/openregister/api/objects/learniq/${slug}`
-		let res = await api.post(url, { data: { tenant_id: await this.tenant(), ...body } })
+		let res = await api.post(url, {
+			data: { tenant_id: await this.tenant(), ...body },
+		})
 		let created = await res.json().catch(() => null)
 		// OpenRegister starts every object in its schema's initial state and refuses
 		// another one on create (`lifecycle-invalid-initial`). Create it in that
@@ -186,7 +189,9 @@ export class LiveFixtures {
 		const startsElsewhere = created?.errors?.code === 'lifecycle-invalid-initial'
 		if (startsElsewhere && typeof wanted === 'string') {
 			const { lifecycle: _ignored, ...initial } = body
-			res = await api.post(url, { data: { tenant_id: await this.tenant(), ...initial } })
+			res = await api.post(url, {
+				data: { tenant_id: await this.tenant(), ...initial },
+			})
 			created = await res.json().catch(() => null)
 		}
 		const id = objectIdOf(created)
@@ -211,21 +216,34 @@ export class LiveFixtures {
 	 * @param id The uuid.
 	 * @param lifecycle The state.
 	 */
-	private async moveTo(slug: string, id: string, lifecycle: string): Promise<void> {
+	private async moveTo(
+		slug: string,
+		id: string,
+		lifecycle: string,
+	): Promise<void> {
 		const api = await this.api()
 		if (slug === 'course' && lifecycle === 'published') {
-			const lesson = await this.object('lesson', { courseId: id, name: `Les ${this.run}`, order: 1, contentType: 'text' })
+			const lesson = await this.object('lesson', {
+				courseId: id,
+				name: `Les ${this.run}`,
+				order: 1,
+				contentType: 'text',
+			})
 			await this.moveTo('lesson', lesson, 'published')
 		}
 		if (slug === 'programme' && lifecycle === 'published') {
 			const programme = await this.read('programme', id)
-			const courseIds = Array.isArray(programme.courseIds) ? programme.courseIds.map(String) : []
-			const required = courseIds[0] ?? await this.object('course', {
-				code: `PLAN-${this.run}`,
-				name: `Plan course ${this.run}`,
-				level: String(programme.level ?? 'corporate'),
-				language: 'nl',
-			})
+			const courseIds = Array.isArray(programme.courseIds)
+				? programme.courseIds.map(String)
+				: []
+			const required =
+				courseIds[0]
+				?? (await this.object('course', {
+					code: `PLAN-${this.run}`,
+					name: `Plan course ${this.run}`,
+					level: String(programme.level ?? 'corporate'),
+					language: 'nl',
+				}))
 			const plan = await this.object('curriculum-plan', {
 				name: `Plan ${this.run}`,
 				kind: 'pta',
@@ -233,12 +251,20 @@ export class LiveFixtures {
 				requiredCourseIds: [required],
 			})
 			await this.moveTo('curriculum-plan', plan, 'published')
-			const linked = await api.patch(`/index.php/apps/openregister/api/objects/learniq/programme/${id}`, { data: { curriculumPlanId: plan } })
+			const linked = await api.patch(
+				`/index.php/apps/openregister/api/objects/learniq/programme/${id}`,
+				{ data: { curriculumPlanId: plan } },
+			)
 			if (!linked.ok()) {
-				throw new Error(`linking a curriculum plan to a programme was refused: HTTP ${linked.status()} ${(await linked.text()).slice(0, 600)}`)
+				throw new Error(
+					`linking a curriculum plan to a programme was refused: HTTP ${linked.status()} ${(await linked.text()).slice(0, 600)}`,
+				)
 			}
 		}
-		const res = await api.patch(`/index.php/apps/openregister/api/objects/learniq/${slug}/${id}`, { data: { lifecycle } })
+		const res = await api.patch(
+			`/index.php/apps/openregister/api/objects/learniq/${slug}/${id}`,
+			{ data: { lifecycle } },
+		)
 		const moved = await res.json().catch(() => null)
 		if (!res.ok() || moved?.lifecycle !== lifecycle) {
 			throw new Error(
@@ -540,7 +566,12 @@ export function listJobs(
 		],
 		// 5000 jobs with their arguments run past the default 1 MB of output
 		// (ENOBUFS) on an instance with an example set loaded.
-		{ encoding: 'utf8', timeout: 60_000, stdio: 'pipe', maxBuffer: 256 * 1024 * 1024 },
+		{
+			encoding: 'utf8',
+			timeout: 60_000,
+			stdio: 'pipe',
+			maxBuffer: 256 * 1024 * 1024,
+		},
 	)
 	return (JSON.parse(listed) as Array<{ id: string; argument: string }>).map(
 		(job) => {

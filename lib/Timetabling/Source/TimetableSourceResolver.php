@@ -63,6 +63,7 @@ class TimetableSourceResolver implements TimetableSourceResolverInterface {
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-a-resolver-picks-planninq-when-it-is-installed-req-001
 	 */
+	#[\Override]
 	public function current(): TimetableSource {
 		if ($this->appConfig->getValueString('learniq', self::CONFIG_KEY, 'auto') === LocalSessionTimetableSource::NAME) {
 			return $this->local;

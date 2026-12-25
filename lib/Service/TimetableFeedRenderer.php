@@ -61,6 +61,7 @@ class TimetableFeedRenderer implements TimetableFeedRendererInterface {
 	 *
 	 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-calendar-subscription-feed
 	 */
+	#[\Override]
 	public function render(IUser $owner, array $sessions, int $now): string {
 		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($owner));
 

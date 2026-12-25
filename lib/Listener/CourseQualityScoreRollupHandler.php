@@ -87,6 +87,7 @@ class CourseQualityScoreRollupHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/course-evaluation/spec.md#scenario-a-new-response-recomputes-the-course-s-quality-score
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$response = $this->submittedResponse(event: $event);
 		$scope = self::scopeOf(response: $response ?? []);
@@ -98,13 +99,9 @@ class CourseQualityScoreRollupHandler implements IEventListener {
 		$result = $this->evaluator->evaluate(...$scope);
 		$fields = $scope + self::pick(row: $result, keys: self::SCORE_FIELDS) + ['tenant_id' => $response['tenant_id'] ?? ''];
 
-		$this->objectService->saveObject(
-			object: array_merge($this->findExisting(scope: $scope) ?? [], $fields),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: self::LEARNIQ_REGISTER,
-					schema: self::COURSE_QUALITY_SCORE_SCHEMA
-				))
-		);
+		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::COURSE_QUALITY_SCORE_SCHEMA);
+		$row    = array_merge($this->findExisting(scope: $scope) ?? [], $fields);
+		$this->objectService->saveObject(object: $row, options: new ObjectSaveOptions(target: $target));
 	}//end handle()
 
 	/**

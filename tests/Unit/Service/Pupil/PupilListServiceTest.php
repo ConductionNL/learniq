@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Support\SchoolYear
  * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilGrades::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilSignals::class)]
 class PupilListServiceTest extends TestCase {
 
 	private RollCallAccess&MockObject $access;
@@ -157,6 +159,8 @@ class PupilListServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAViewNarrowsTheRowsNotTheCounts(): void {
+		// A teacher who mentors none of these groups; IUser::getUID() has no return type before NC 35, so an unstubbed double answers null.
+		$this->user->method('getUID')->willReturn('ruud');
 		$groep7 = ['id' => 'groep-7', 'learnerIds' => ['lina', 'vera']];
 		$this->access->method('cohortsFor')->willReturn([$groep7]);
 		$this->access->method('chosenCohort')->willReturn($groep7);
@@ -177,6 +181,8 @@ class PupilListServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignalFirstReachesTheRules(): void {
+		// A teacher who mentors none of these groups; IUser::getUID() has no return type before NC 35, so an unstubbed double answers null.
+		$this->user->method('getUID')->willReturn('ruud');
 		$klas = ['id' => 'v3a', 'learnerIds' => ['anne', 'noor']];
 		$this->access->method('cohortsFor')->willReturn([$klas]);
 		$this->access->method('chosenCohort')->willReturn($klas);
@@ -199,6 +205,8 @@ class PupilListServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyGroupReadsNothing(): void {
+		// A teacher who mentors none of these groups; IUser::getUID() has no return type before NC 35, so an unstubbed double answers null.
+		$this->user->method('getUID')->willReturn('ruud');
 		$empty = ['id' => 'nieuw', 'name' => 'Nieuw', 'learnerIds' => []];
 		$this->access->method('cohortsFor')->willReturn([$empty]);
 		$this->access->method('chosenCohort')->willReturn($empty);

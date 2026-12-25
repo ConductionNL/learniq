@@ -44,6 +44,7 @@ class PortalInviteAssessorCommand extends AbstractBpvPortalInviteCommand {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:portal:invite-assessor')
 			->setDescription(description: 'Invite an external assessor the school already created to the exam portal')
@@ -57,6 +58,7 @@ class PortalInviteAssessorCommand extends AbstractBpvPortalInviteCommand {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function role(): string {
 		return 'assessor';
 	}//end role()
@@ -66,6 +68,7 @@ class PortalInviteAssessorCommand extends AbstractBpvPortalInviteCommand {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function personArgument(): string {
 		return 'externalAssessorRef';
 	}//end personArgument()

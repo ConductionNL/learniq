@@ -101,6 +101,7 @@ class ElectiveSignUpRules implements IEventListener {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-every-sign-up-obeys-the-same-rules-whoever-writes-it
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->isWrite(event: $event) === false) {
 			return;
@@ -210,8 +211,7 @@ class ElectiveSignUpRules implements IEventListener {
 			return self::NOT_IN_OFFER;
 		}
 
-		$learnerId = (string)($signUp['learnerId'] ?? '');
-		if ($caller['staff'] === false && $caller['integration'] === false && $learnerId !== $caller['uid']) {
+		if ($this->writesForAnother(signUp: $signUp, caller: $caller) === true) {
 			return self::OWN_NAME;
 		}
 
@@ -227,6 +227,22 @@ class ElectiveSignUpRules implements IEventListener {
 
 		return $this->placesRefusal(offer: $offer, signUp: $signUp, key: $key);
 	}//end refusal()
+
+	/**
+	 * Whether a caller who is neither staff nor an integration writes a sign-up for someone else.
+	 *
+	 * @param array<string, mixed>                                                     $signUp The sign-up as it would be written.
+	 * @param array{uid: string, admin: bool, staff: bool, integration: bool, via: string} $caller The writer.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#requirement-every-sign-up-obeys-the-same-rules-whoever-writes-it
+	 */
+	private function writesForAnother(array $signUp, array $caller): bool {
+		$learnerId = (string)($signUp['learnerId'] ?? '');
+
+		return $caller['staff'] === false && $caller['integration'] === false && $learnerId !== $caller['uid'];
+	}//end writesForAnother()
 
 	/**
 	 * The offer's lesson with this key, or null.

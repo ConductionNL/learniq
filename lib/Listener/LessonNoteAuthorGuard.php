@@ -41,14 +41,12 @@ use OCA\Learniq\Service\StaffGroupCheck;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Refuses a lesson note written by someone who does not teach or cover the lesson.
@@ -58,6 +56,7 @@ use Throwable;
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-adds-a-note-to-a-lesson
  */
 class LessonNoteAuthorGuard implements IEventListener {
+	use ListenerReads;
 
 	/**
 	 * Schema slug this listener guards.
@@ -100,6 +99,7 @@ class LessonNoteAuthorGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-adds-a-note-to-a-lesson
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -120,30 +120,56 @@ class LessonNoteAuthorGuard implements IEventListener {
 		$note = ($entity->getObject() ?? []);
 
 		if ($this->mayWrite(uid: $uid, note: $note) === false) {
-			$event->setErrors(
-				[
-					'reason'  => 'lesson-note-not-your-lesson',
-					'message' => 'Only the teachers of a lesson can add a note to it.',
-				]
-			);
-			$event->stopPropagation();
-			$this->logger->info('[LessonNoteAuthorGuard] Refused a lesson note by {uid}.', ['uid' => $uid]);
+			$this->refuse(event: $event, uid: $uid);
 			return;
 		}
 
-		// The author is the server's to write: the caller on create, and
-		// unchanged on update.
-		$author = $uid;
+		$note['authorId'] = $this->authorOf(event: $event, uid: $uid);
+		$entity->setObject($note);
+	}//end handle()
+
+	/**
+	 * Refuse the write: the caller teaches none of the lesson.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write being guarded.
+	 * @param string                                  $uid   The caller.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-adds-a-note-to-a-lesson
+	 */
+	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $uid): void {
+		$event->setErrors(
+			[
+				'reason'  => 'lesson-note-not-your-lesson',
+				'message' => 'Only the teachers of a lesson can add a note to it.',
+			]
+		);
+		$event->stopPropagation();
+		$this->logger->info('[LessonNoteAuthorGuard] Refused a lesson note by {uid}.', ['uid' => $uid]);
+	}//end refuse()
+
+	/**
+	 * The note's author, which is the server's to write: the caller on
+	 * create, and unchanged on update.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write being guarded.
+	 * @param string                                  $uid   The caller.
+	 *
+	 * @return string The author's user id.
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-adds-a-note-to-a-lesson
+	 */
+	private function authorOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $uid): string {
 		if ($event instanceof ObjectUpdatingEvent === true) {
 			$previous = (string)(($event->getOldObject()?->getObject() ?? [])['authorId'] ?? '');
 			if ($previous !== '') {
-				$author = $previous;
+				return $previous;
 			}
 		}
 
-		$note['authorId'] = $author;
-		$entity->setObject($note);
-	}//end handle()
+		return $uid;
+	}//end authorOf()
 
 	/**
 	 * Whether the caller may write this note.
@@ -210,21 +236,7 @@ class LessonNoteAuthorGuard implements IEventListener {
 	 * @return array<string,mixed>|null The object, or null when it cannot be found.
 	 */
 	private function load(string $schema, string $id): ?array {
-		try {
-			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema), _rbac: false);
-		} catch (Throwable $exception) {
-			$this->logger->debug(
-				'[LessonNoteAuthorGuard] {schema} {id} not readable: {msg}',
-				['schema' => $schema, 'id' => $id, 'msg' => $exception->getMessage()]
-			);
-			return null;
-		}
-
-		if ($object === null) {
-			return null;
-		}
-
-		return (array)$object->jsonSerialize();
+		return $this->findRowUnchecked(register: self::REGISTER, schema: $schema, id: $id, label: 'LessonNoteAuthorGuard');
 	}//end load()
 
 	/**
@@ -235,13 +247,7 @@ class LessonNoteAuthorGuard implements IEventListener {
 	 * @return bool
 	 */
 	private function isLessonNote(ObjectEntity $entity): bool {
-		try {
-			return $this->schemaResolver->guardSchemaSlug(entity: $entity) === self::NOTE_SCHEMA;
-		} catch (Throwable $exception) {
-			// Not knowing the schema is not knowing it is ours: never break
-			// another app's writes.
-			return false;
-		}
+		return $this->guardSlugOrEmpty(entity: $entity) === self::NOTE_SCHEMA;
 	}//end isLessonNote()
 
 	/**

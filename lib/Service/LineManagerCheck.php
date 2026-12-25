@@ -65,19 +65,11 @@ class LineManagerCheck implements LineManagerCheckInterface {
 	 *
 	 * @spec openspec/changes/enrolment-catalogue-self-signup/specs/enrolment/spec.md#requirement-a-request-waits-for-a-teacher-or-manager
 	 */
+	#[\Override]
 	public function managesLearners(IUser $user): bool {
 		try {
-			$rows = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register'  => AppIdentity::APP_ID,
-						'schema'    => 'learner-profile',
-						'managerId' => $user->getUID(),
-					],
-					'limit'   => 1,
-				],
-				_rbac: false
-			);
+			$filters = ['register' => AppIdentity::APP_ID, 'schema' => 'learner-profile', 'managerId' => $user->getUID()];
+			$rows = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => 1], _rbac: false);
 		} catch (Throwable $e) {
 			return false;
 		}

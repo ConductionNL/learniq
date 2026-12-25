@@ -81,6 +81,7 @@ class MarkRubricCompletionGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$criteria = $this->rubricCriteria(object: $object);
 		if ($criteria === null) {
@@ -212,10 +213,7 @@ class MarkRubricCompletionGuard implements LifecycleGuardInterface {
 	 */
 	private function fetchObject(string $id, string $schema): ?array {
 		try {
-			$obj = $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: $schema)
-			);
+			$obj = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: $schema));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[MarkRubricCompletionGuard] Could not read {schema} {id}: {msg}',

@@ -33,7 +33,12 @@ export const RULE_KINDS = ['score-below', 'assessment-min-score', 'lesson-comple
  * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-teacher-walks-the-course-as-a-learner
  */
 function simulatedScore(raw) {
-	if (raw === undefined || raw === null || raw === '' || Number.isNaN(Number(raw))) {
+	if (
+		raw === undefined
+		|| raw === null
+		|| raw === ''
+		|| Number.isNaN(Number(raw))
+	) {
 		return null
 	}
 	return Number(raw)
@@ -147,7 +152,9 @@ function isSavableRule(rule) {
  * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#requirement-next-step-rules
  */
 function storedThreshold(value) {
-	return value === '' || value === null || value === undefined ? null : Number(value)
+	return value === '' || value === null || value === undefined
+		? null
+		: Number(value)
 }
 
 /**

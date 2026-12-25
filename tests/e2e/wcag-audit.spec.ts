@@ -40,13 +40,20 @@ const APP_BASE = '/index.php/apps/learniq'
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const BLOCKING_IMPACTS = new Set(['serious', 'critical'])
 
-const OUT_DIR = process.env.WCAG_AUDIT_DIR
+const OUT_DIR =
+	process.env.WCAG_AUDIT_DIR
 	?? path.resolve(__dirname, '..', '..', 'test-results', 'wcag-audit', AUDIENCE)
 
-type ManifestPage = { id: string, route: string, type?: string, config?: Record<string, any> }
+type ManifestPage = {
+	id: string
+	route: string
+	type?: string
+	config?: Record<string, any>
+}
 
-const pages: ManifestPage[] = (effectiveManifest as any).pages
-	.filter((p: any) => typeof p.route === 'string')
+const pages: ManifestPage[] = (effectiveManifest as any).pages.filter(
+	(p: any) => typeof p.route === 'string',
+)
 
 /**
  * The schema whose first object fills a page's route parameter.
@@ -82,7 +89,10 @@ const PARAM_SCHEMAS: Record<string, string> = {
  * and the gradebook's `:planId`, which is a curriculum plan). The register
  * defaults to learniq.
  */
-const PAGE_PARAM_SCHEMAS: Record<string, Record<string, { register?: string, schema: string }>> = {
+const PAGE_PARAM_SCHEMAS: Record<
+	string,
+	Record<string, { register?: string; schema: string }>
+> = {
 	FlowDetail: { id: { register: 'flows', schema: 'flow' } },
 	ElectiveRoster: { id: { schema: 'elective-offer' } },
 	MarkSubmissionView: { id: { schema: 'submission' } },
@@ -117,12 +127,17 @@ function idOf(o: any): string | null {
  * @param schema The schema slug.
  * @return The object, or null when none is readable.
  */
-async function firstObject(page: Page, register: string, schema: string): Promise<any | null> {
+async function firstObject(
+	page: Page,
+	register: string,
+	schema: string,
+): Promise<any | null> {
 	// Flows live in OpenRegister's native flow store (ADR-065), not in an
 	// object register: read learniq's own flows there.
-	const url = register === 'flows' && schema === 'flow'
-		? '/index.php/apps/openregister/api/flows?app=learniq&_limit=1'
-		: `/index.php/apps/openregister/api/objects/${register}/${schema}?_limit=1`
+	const url =
+		register === 'flows' && schema === 'flow'
+			? '/index.php/apps/openregister/api/flows?app=learniq&_limit=1'
+			: `/index.php/apps/openregister/api/objects/${register}/${schema}?_limit=1`
 	const res = await page.request.get(url, { failOnStatusCode: false })
 	if (!res.ok()) {
 		return null
@@ -163,7 +178,8 @@ async function concreteRoute(page: Page, p: ManifestPage): Promise<string | null
 	const values: Record<string, string> = {}
 	let child: any = null
 	for (const param of [...params].reverse()) {
-		const target = PAGE_PARAM_SCHEMAS[p.id]?.[param]
+		const target =
+			PAGE_PARAM_SCHEMAS[p.id]?.[param]
 			?? (PARAM_SCHEMAS[param] ? { schema: PARAM_SCHEMAS[param] } : null)
 		const fromChild = child?.[param]
 		if (typeof fromChild === 'string' && fromChild !== '') {
@@ -173,7 +189,11 @@ async function concreteRoute(page: Page, p: ManifestPage): Promise<string | null
 		if (!target) {
 			return null
 		}
-		const object = await firstObject(page, target.register ?? 'learniq', target.schema)
+		const object = await firstObject(
+			page,
+			target.register ?? 'learniq',
+			target.schema,
+		)
 		const id = idOf(object)
 		if (id === null) {
 			return null
@@ -208,27 +228,46 @@ test.describe(`learniq WCAG 2.1 A/AA audit as ${AUDIENCE} (${pages.length} pages
 					record.status = 'unreachable'
 					return
 				}
-				await page.goto(`${APP_BASE}${route}`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
+				await page.goto(`${APP_BASE}${route}`, {
+					waitUntil: 'domcontentloaded',
+					timeout: 30_000,
+				})
 				// Let the SPA render its page before scanning: wait until the app
 				// content has children and no loading spinner remains (networkidle
 				// never settles on Nextcloud, ADR-074 rule 4).
-				await page.waitForFunction(
-					() => {
-						// learniq's own content, not Nextcloud's #content wrapper, which
-						// has children before the page has rendered anything.
-						const content = document.querySelector('#app-content-vue, main.app-content')
-						return !!content && content.children.length > 0
-							&& (content as HTMLElement).innerText.trim() !== ''
-							&& !content.querySelector('.loading-icon, .icon-loading')
-					},
-					undefined,
-					{ timeout: 20_000 },
-				).catch(() => undefined)
+				await page
+					.waitForFunction(
+						() => {
+							// learniq's own content, not Nextcloud's #content wrapper, which
+							// has children before the page has rendered anything.
+							const content = document.querySelector(
+								'#app-content-vue, main.app-content',
+							)
+							return (
+								!!content
+								&& content.children.length > 0
+								&& (content as HTMLElement).innerText.trim() !== ''
+								&& !content.querySelector(
+									'.loading-icon, .icon-loading',
+								)
+							)
+						},
+						undefined,
+						{ timeout: 20_000 },
+					)
+					.catch(() => undefined)
 				record.url = new URL(page.url()).pathname
-				const results = await new AxeBuilder({ page }).withTags(TAGS).analyze()
+				const results = await new AxeBuilder({ page })
+					.withTags(TAGS)
+					.analyze()
 				record.status = 'scanned'
 				record.passes = results.passes.length
-				record.incomplete = results.incomplete.map((v) => ({ id: v.id, impact: v.impact, tags: v.tags, nodes: v.nodes.length }))
+				record.incomplete = results.incomplete.map((v) => ({
+					id: v.id,
+					impact: v.impact,
+					tags: v.tags,
+					nodes: v.nodes.length,
+				}))
 				record.violations = results.violations.map((v) => ({
 					id: v.id,
 					impact: v.impact,
@@ -237,13 +276,20 @@ test.describe(`learniq WCAG 2.1 A/AA audit as ${AUDIENCE} (${pages.length} pages
 					nodes: v.nodes.length,
 					targets: v.nodes.slice(0, 5).map((n) => n.target.join(' ')),
 				}))
-				const blocking = results.violations.filter((v) => BLOCKING_IMPACTS.has(v.impact ?? ''))
+				const blocking = results.violations.filter((v) =>
+					BLOCKING_IMPACTS.has(v.impact ?? ''),
+				)
 				expect(
-					blocking.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s)`),
+					blocking.map(
+						(v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s)`,
+					),
 					`${p.id}: serious/critical WCAG 2.1 A/AA violations`,
 				).toEqual([])
 			} finally {
-				fs.writeFileSync(path.join(OUT_DIR, `${p.id}.json`), JSON.stringify(record, null, '\t'))
+				fs.writeFileSync(
+					path.join(OUT_DIR, `${p.id}.json`),
+					JSON.stringify(record, null, '\t'),
+				)
 				if (page !== loggedInPage) {
 					await page.context().close()
 				}

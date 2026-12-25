@@ -25,10 +25,12 @@ function canonical(value) {
 	}
 
 	if (value && typeof value === 'object') {
-		return Object.keys(value).sort().reduce((out, key) => {
-			out[key] = canonical(value[key])
-			return out
-		}, {})
+		return Object.keys(value)
+			.sort()
+			.reduce((out, key) => {
+				out[key] = canonical(value[key])
+				return out
+			}, {})
 	}
 
 	return value
@@ -85,14 +87,28 @@ export function planVersionChanges(current, previous) {
 			}
 
 			const earlier = before.get(id)
-			if (JSON.stringify(canonical(item)) !== JSON.stringify(canonical(earlier))) {
-				changes.push({ kind, change: 'changed', id, description, before: String(earlier.description ?? '') })
+			if (
+				JSON.stringify(canonical(item))
+				!== JSON.stringify(canonical(earlier))
+			) {
+				changes.push({
+					kind,
+					change: 'changed',
+					id,
+					description,
+					before: String(earlier.description ?? ''),
+				})
 			}
 		}
 
 		for (const [id, item] of before) {
 			if (!now.has(id)) {
-				changes.push({ kind, change: 'removed', id, description: String(item.description ?? '') })
+				changes.push({
+					kind,
+					change: 'removed',
+					id,
+					description: String(item.description ?? ''),
+				})
 			}
 		}
 	}

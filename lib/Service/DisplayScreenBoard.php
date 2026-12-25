@@ -74,6 +74,7 @@ class DisplayScreenBoard implements DisplayScreenBoardInterface {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-display-screen-shows-todays-lessons-and-changes-without-a-signed-in-user
 	 */
+	#[\Override]
 	public function forScreen(array $screen): array {
 		$cache = $this->cacheFactory->createDistributed('learniq-display');
 		$key = (string)($screen['id'] ?? '');

@@ -19,7 +19,13 @@
 		@closing="$emit('close')">
 		<div class="conference-report">
 			<p class="conference-report__muted">
-				{{ t('learniq', 'The report goes into the dossier of {name}. Parents do not see it; the mentor and the care coordinator do.', { name: learnerName || t('learniq', 'the pupil') }) }}
+				{{
+					t(
+						'learniq',
+						'The report goes into the dossier of {name}. Parents do not see it; the mentor and the care coordinator do.',
+						{ name: learnerName || t('learniq', 'the pupil') },
+					)
+				}}
 			</p>
 			<div class="conference-report__pair">
 				<NcSelect
@@ -54,14 +60,26 @@
 				rows="5"
 				data-testid="conference-report-narrative" />
 			<div class="conference-report__pair">
-				<NcTextField :modelValue="recorderName" :label="t('learniq', 'Recorded by')" readonly />
-				<NcTextField :modelValue="recordedAtLabel" :label="t('learniq', 'Recorded on')" readonly />
+				<NcTextField
+					:modelValue="recorderName"
+					:label="t('learniq', 'Recorded by')"
+					readonly />
+				<NcTextField
+					:modelValue="recordedAtLabel"
+					:label="t('learniq', 'Recorded on')"
+					readonly />
 			</div>
 			<p class="conference-report__muted">
-				{{ t('learniq', 'A draft you can still change. Choose Record report when the report is ready.') }}
+				{{
+					t(
+						'learniq',
+						'A draft you can still change. Choose Record report when the report is ready.',
+					)
+				}}
 			</p>
 			<DialogNoticeFallback :notice="notice" />
-			<DialogMissingFields :fields="slotId ? [] : [t('learniq', 'Conversation')]" />
+			<DialogMissingFields
+				:fields="slotId ? [] : [t('learniq', 'Conversation')]" />
 		</div>
 		<template #actions>
 			<NcButton
@@ -95,12 +113,28 @@ import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import { profileName } from '../utils/learnerName.js'
 import { conferenceReportBody, dayLabel } from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
-import { announceSaved, callerTenant, createObject, currentUserId, listObjects, readObject, runTransition } from './dialogRequests.js'
+import {
+	announceSaved,
+	callerTenant,
+	createObject,
+	currentUserId,
+	listObjects,
+	readObject,
+	runTransition,
+} from './dialogRequests.js'
 
 export default {
 	name: 'ConferenceReportDialog',
 
-	components: { CnDialog, DialogMissingFields, DialogNoticeFallback, NcButton, NcSelect, NcTextArea, NcTextField },
+	components: {
+		CnDialog,
+		DialogMissingFields,
+		DialogNoticeFallback,
+		NcButton,
+		NcSelect,
+		NcTextArea,
+		NcTextField,
+	},
 
 	props: {
 		/** The ConferenceSlot the report is about, when the opener knows it. */
@@ -144,7 +178,17 @@ export default {
 		slotOptions() {
 			return this.slots.map((entry) => ({
 				value: entry.id,
-				label: [entry.slotLabel || dayLabel(entry.startsAt, getLanguage(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }), entry.location].filter(Boolean).join(', '),
+				label: [
+					entry.slotLabel
+						|| dayLabel(entry.startsAt, getLanguage(), {
+							weekday: 'short',
+							hour: '2-digit',
+							minute: '2-digit',
+						}),
+					entry.location,
+				]
+					.filter(Boolean)
+					.join(', '),
 			}))
 		},
 
@@ -161,7 +205,10 @@ export default {
 		 * @spec openspec/specs/parent-conferences/spec.md
 		 */
 		recordedAtLabel() {
-			return dayLabel(this.recordedAt, getLanguage(), { hour: '2-digit', minute: '2-digit' })
+			return dayLabel(this.recordedAt, getLanguage(), {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 
 		/**
@@ -185,7 +232,10 @@ export default {
 				return
 			}
 			try {
-				this.learnerName = profileName(await readObject('learner-profile', this.slot.learnerRef)) || this.learnerName
+				this.learnerName =
+					profileName(
+						await readObject('learner-profile', this.slot.learnerRef),
+					) || this.learnerName
 			} catch {
 				// The account id stays as the name.
 			}
@@ -208,7 +258,11 @@ export default {
 				: await listObjects('conference-slot', filters)
 			this.slots = slots.filter((entry) => entry.learnerId || entry.learnerRef)
 		} catch (error) {
-			this.notice = requestRefusal(error, this.t('learniq', 'Not found.'), this.t('learniq', 'Your conversations could not be read.'))
+			this.notice = requestRefusal(
+				error,
+				this.t('learniq', 'Not found.'),
+				this.t('learniq', 'Your conversations could not be read.'),
+			)
 		} finally {
 			this.loadingSlots = false
 		}
@@ -229,10 +283,17 @@ export default {
 			try {
 				await this.createReportOnce()
 				await this.recordReport(record)
-				announceSaved('learniq:conference-report:saved', { reportId: this.savedId, recorded: record })
+				announceSaved('learniq:conference-report:saved', {
+					reportId: this.savedId,
+					recorded: record,
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not saved.'), this.t('learniq', 'The report could not be saved.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not saved.'),
+					this.t('learniq', 'The report could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -247,15 +308,18 @@ export default {
 			if (this.savedId) {
 				return
 			}
-			const report = await createObject('conference-report', conferenceReportBody({
-				slot: this.slot,
-				slotId: this.slotId,
-				narrative: this.narrative,
-				attendees: this.attendees,
-				recordedBy: currentUserId(),
-				recordedAt: this.recordedAt,
-				tenant: callerTenant(),
-			}))
+			const report = await createObject(
+				'conference-report',
+				conferenceReportBody({
+					slot: this.slot,
+					slotId: this.slotId,
+					narrative: this.narrative,
+					attendees: this.attendees,
+					recordedBy: currentUserId(),
+					recordedAt: this.recordedAt,
+					tenant: callerTenant(),
+				}),
+			)
 			this.savedId = report?.id ?? ''
 		},
 

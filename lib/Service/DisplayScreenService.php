@@ -76,6 +76,7 @@ class DisplayScreenService implements DisplayScreenServiceInterface {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-an-administrator-sets-up-a-display-screen
 	 */
+	#[\Override]
 	public function issueToken(string $screenId): ?string {
 		$screen = $this->loadAsCaller(screenId: $screenId);
 		if ($screen === null) {
@@ -103,6 +104,7 @@ class DisplayScreenService implements DisplayScreenServiceInterface {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-an-administrator-sets-up-a-display-screen
 	 */
+	#[\Override]
 	public function revoke(string $screenId): bool {
 		$screen = $this->loadAsCaller(screenId: $screenId);
 		if ($screen === null) {
@@ -129,6 +131,7 @@ class DisplayScreenService implements DisplayScreenServiceInterface {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-display-screen-shows-todays-lessons-and-changes-without-a-signed-in-user
 	 */
+	#[\Override]
 	public function screenForToken(string $token): ?array {
 		$parts = explode('.', $token, 2);
 		if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {

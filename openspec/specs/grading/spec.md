@@ -177,6 +177,7 @@ grade their `ExemptionCase` or `FraudCase` concerns — without widening read ac
 school.
 
 #### Scenario: An exam-board member reads a grade tied to their case
+<!-- @e2e exclude covered by ExamBoardGradeReadTest::testAnExamBoardMemberReadsAGradeTiedToTheirCase (phpunit) -->
 - **GIVEN** a user in the `examboard` NC group, and a `GradeEntry` linked via `exemptionCaseId` or
   `fraudCaseId` to a case they are handling
 - **WHEN** they request that `GradeEntry` or its `FinalGrade`
@@ -189,12 +190,17 @@ invalidated`), guarded by `FraudCaseInvalidationGuard`, which permits the transi
 by `FraudCaseDecisionHandler` (an `exam-board` capability listener), never invoked directly by a user action.
 
 #### Scenario: Invalidate is blocked without a fraud-proven decision
+
+<!-- @e2e exclude covered by FraudCaseInvalidationGuardTest::testNotYetDecidedBlocks, FraudCaseInvalidationGuardTest::testDecidedUnfoundedBlocks (phpunit) -->
+
 - **GIVEN** a `GradeEntry` in `concept` with `fraudCaseId` set to a `FraudCase` that is not yet `decided`, or
   `decided` with `verdict: unfounded`
 - **WHEN** `invalidate` is attempted
 - **THEN** `FraudCaseInvalidationGuard` blocks it
 
 #### Scenario: Invalidate succeeds once the linked case is decided fraud-proven
+
+<!-- @e2e exclude covered by FraudCaseInvalidationGuardTest::testDecidedFraudProvenAllowsInvalidate (phpunit) -->
 - **GIVEN** a `GradeEntry` in `concept` with `fraudCaseId` set to a `FraudCase` that is `decided` with
   `verdict: fraud-proven`
 - **WHEN** `FraudCaseDecisionHandler` drives `invalidate`
@@ -271,11 +277,15 @@ fails with an error, the stored `learnerRef` MUST be kept.
 
 #### Scenario: A forged learnerRef is replaced by the derived one
 
+<!-- @e2e exclude covered by GradeEntryLearnerRefStampTest::testAForgedLearnerRefIsReplaced (phpunit) -->
+
 - **GIVEN** LearnerProfiles `lp-1` (`ncUserId: "pupil-1"`) and `lp-2` (`ncUserId: "pupil-2"`)
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-1"` and `learnerRef: "lp-2"`
 - **THEN** the stored entry carries `learnerRef: "lp-1"`
 
 #### Scenario: A learner without a profile stays out of the portal
+
+<!-- @e2e exclude covered by GradeEntryLearnerRefStampTest::testALearnerWithoutAProfileStaysOutOfThePortal (phpunit) -->
 
 - **GIVEN** no LearnerProfile with `ncUserId: "pupil-9"`
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-9"` and a client-sent `learnerRef`
@@ -283,12 +293,16 @@ fails with an error, the stored `learnerRef` MUST be kept.
 
 #### Scenario: The survivor of a merge wins over the merged-away profile
 
+<!-- @e2e exclude covered by GradeEntryLearnerRefStampTest::testTheSurvivorOfAMergeIsStamped (phpunit) -->
+
 - **GIVEN** LearnerProfiles `lp-old` (`ncUserId: "pupil-1"`, `mergedInto: "lp-new"`) and `lp-new`
   (`ncUserId: "pupil-1"`, `mergedInto` empty)
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-1"`
 - **THEN** the stored entry carries `learnerRef: "lp-new"`
 
 #### Scenario: A failed lookup on update keeps the stored learnerRef
+
+<!-- @e2e exclude covered by GradeEntryLearnerRefStampTest::testAFailedLookupOnUpdateKeepsTheStoredValue (phpunit) -->
 
 - **GIVEN** a stored `GradeEntry` with `learnerId: "pupil-1"` and `learnerRef: "lp-1"`
 - **WHEN** it is updated while the LearnerProfile lookup throws

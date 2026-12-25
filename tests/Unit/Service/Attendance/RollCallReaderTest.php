@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Pins which stored rows the roll call reads back, over a store that ignores the filters.
  */
 #[CoversClass(RollCallReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Attendance\AbsenceReportsOnDay::class)]
 class RollCallReaderTest extends TestCase {
 
 	/**
@@ -167,7 +168,7 @@ class RollCallReaderTest extends TestCase {
 		self::assertSame([], $reader->allowedLeaveOn(learnerIds: [], date: '2026-10-02'));
 
 		$approved = ['ann' => ['id' => 'e1', 'lifecycle' => 'approved'], 'bob' => ['id' => 'e2', 'lifecycle' => 'submitted']];
-		$merged = RollCallReader::withLeave(reports: $approved, leave: ['ann' => ['id' => 'l1'], 'bob' => ['id' => 'l9'], 'cas' => ['id' => 'l8']]);
+		$merged = $reader->withLeave(reports: $approved, leave: ['ann' => ['id' => 'l1'], 'bob' => ['id' => 'l9'], 'cas' => ['id' => 'l8']]);
 		self::assertSame(['ann' => 'e1', 'bob' => 'l9', 'cas' => 'l8'], array_map(static fn (array $row): string => $row['id'], $merged));
 	}//end testAllowedLeaveReadsAsAnApprovedReport()
 
@@ -247,7 +248,7 @@ class RollCallReaderTest extends TestCase {
 		);
 		self::assertSame(
 			expected: ['s1', 's2', 'sx'],
-			actual: array_column($reader->sessionsOn(cohortId: 'g1', date: '2026-10-05', zone: $zone, withCancelled: true), 'id')
+			actual: array_column($reader->sessionsWithCancelledOn(cohortId: 'g1', date: '2026-10-05', zone: $zone), 'id')
 		);
 	}//end testSessionsOnALocalDay()
 

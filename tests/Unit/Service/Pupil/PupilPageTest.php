@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Learniq\Service\Pupil\PupilPage
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilInitials::class)]
 class PupilPageTest extends TestCase {
 
 	/**
@@ -27,7 +28,7 @@ class PupilPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testVerasHeaderShowsTodaysStateWithoutASignal(): void {
-		$header = PupilPage::header(
+		$header = (new PupilPage())->header(
 			profile: ['givenName' => 'Vera', 'familyName' => 'Hulstkamp', 'ageYears' => 10],
 			cohort: ['name' => 'Groep 7'],
 			todayState: 'in-class',
@@ -58,7 +59,7 @@ class PupilPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStudentInAPlacementShowsTheQualificationAndCrebo(): void {
-		$header = PupilPage::header(
+		$header = (new PupilPage())->header(
 			profile: ['fullName' => 'Milan de Groot', 'givenName' => 'Milan', 'familyName' => 'de Groot', 'ageYears' => '19'],
 			cohort: ['name' => 'MZ2A'],
 			todayState: 'not-registered',
@@ -79,9 +80,9 @@ class PupilPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testInitialsFallBackToTheFullName(): void {
-		$this->assertSame('NB', PupilPage::header(profile: ['fullName' => 'noor van bakker'], cohort: [], todayState: '', flags: [], placement: null)['initials']);
-		$this->assertSame('C', PupilPage::header(profile: ['fullName' => 'Cher'], cohort: [], todayState: '', flags: [], placement: null)['initials']);
-		$this->assertSame('', PupilPage::header(profile: [], cohort: [], todayState: '', flags: [], placement: null)['initials']);
+		$this->assertSame('NB', (new PupilPage())->header(profile: ['fullName' => 'noor van bakker'], cohort: [], todayState: '', flags: [], placement: null)['initials']);
+		$this->assertSame('C', (new PupilPage())->header(profile: ['fullName' => 'Cher'], cohort: [], todayState: '', flags: [], placement: null)['initials']);
+		$this->assertSame('', (new PupilPage())->header(profile: [], cohort: [], todayState: '', flags: [], placement: null)['initials']);
 	}//end testInitialsFallBackToTheFullName()
 
 	/**
@@ -90,7 +91,7 @@ class PupilPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOldestOpenSignalIsThePill(): void {
-		$pill = PupilPage::statePill(
+		$pill = (new PupilPage())->statePill(
 			todayState: 'in-class',
 			flags: [
 				['lifecycle' => 'open', 'flagKind' => 'signal-verzuim', 'windowEnd' => '2026-10-20'],
@@ -110,10 +111,10 @@ class PupilPageTest extends TestCase {
 	public function testTheRunningPlacement(): void {
 		$this->assertSame(
 			['id' => 'b', 'lifecycle' => 'active'],
-			PupilPage::runningPlacement(placements: [['id' => 'a', 'lifecycle' => 'confirmed'], ['id' => 'b', 'lifecycle' => 'active']])
+			(new PupilPage())->runningPlacement(placements: [['id' => 'a', 'lifecycle' => 'confirmed'], ['id' => 'b', 'lifecycle' => 'active']])
 		);
-		$this->assertSame(['id' => 'a', 'lifecycle' => 'confirmed'], PupilPage::runningPlacement(placements: [['id' => 'a', 'lifecycle' => 'confirmed']]));
-		$this->assertNull(PupilPage::runningPlacement(placements: [['id' => 'c', 'lifecycle' => 'completed'], ['id' => 'd', 'lifecycle' => 'proposed']]));
+		$this->assertSame(['id' => 'a', 'lifecycle' => 'confirmed'], (new PupilPage())->runningPlacement(placements: [['id' => 'a', 'lifecycle' => 'confirmed']]));
+		$this->assertNull((new PupilPage())->runningPlacement(placements: [['id' => 'c', 'lifecycle' => 'completed'], ['id' => 'd', 'lifecycle' => 'proposed']]));
 	}//end testTheRunningPlacement()
 
 	/**
@@ -123,7 +124,7 @@ class PupilPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testPeopleOfAPupilWithAPlanAndADuo(): void {
-		$people = PupilPage::people(
+		$people = (new PupilPage())->people(
 			cohort: [
 				'teacherIds' => ['daan', 'els'],
 				'teacherAssignments' => [
@@ -157,7 +158,7 @@ class PupilPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testPeopleOfAStudentInAPlacementWithoutAPlan(): void {
-		$people = PupilPage::people(
+		$people = (new PupilPage())->people(
 			cohort: ['teacherIds' => ['', 'slb-sara']],
 			plans: [['lifecycle' => 'draft', 'coordinatorId' => 'zoco']],
 			placement: ['practicalTrainerId' => 'po-uuid', 'schoolCoachId' => '']
@@ -180,7 +181,7 @@ class PupilPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlanUnderEvaluationStillRuns(): void {
-		$people = PupilPage::people(cohort: [], plans: [['lifecycle' => 'under-evaluation', 'coordinatorId' => 'zoco']], placement: null);
+		$people = (new PupilPage())->people(cohort: [], plans: [['lifecycle' => 'under-evaluation', 'coordinatorId' => 'zoco']], placement: null);
 
 		$this->assertSame([['role' => PupilPage::CARE_COORDINATOR, 'userId' => 'zoco', 'noPlan' => false]], $people);
 	}//end testAPlanUnderEvaluationStillRuns()
@@ -194,7 +195,7 @@ class PupilPageTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function testTheHeaderShowsTheSchoolsPupilNumberNotThePersonalNumber(): void {
-		$header = PupilPage::header(
+		$header = (new PupilPage())->header(
 			profile: ['fullName' => 'Vera Hulstkamp', 'pupilNumber' => '20231457', 'personalNumber' => '123456782'],
 			cohort: [],
 			todayState: 'in-class',
@@ -204,7 +205,7 @@ class PupilPageTest extends TestCase {
 		$this->assertSame(expected: '20231457', actual: $header['pupilNumber']);
 		$this->assertNotContains(needle: '123456782', haystack: $header);
 
-		$blank = PupilPage::header(
+		$blank = (new PupilPage())->header(
 			profile: ['pupilNumber' => '  ', 'personalNumber' => '123456782'],
 			cohort: [],
 			todayState: '',
@@ -223,7 +224,7 @@ class PupilPageTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public function testTheGroupsTeamLeaderAndCareerCoachAreAmongThePeople(): void {
-		$people = PupilPage::people(
+		$people = (new PupilPage())->people(
 			cohort: ['teacherIds' => ['daan'], 'teamLeaderId' => 'tl-iris', 'careerCoachId' => 'slb-sara'],
 			plans: [],
 			placement: ['practicalTrainerId' => 'po-uuid', 'schoolCoachId' => 'bpv-bas']
@@ -241,7 +242,7 @@ class PupilPageTest extends TestCase {
 			actual: $people
 		);
 
-		$none = PupilPage::people(cohort: ['teamLeaderId' => '', 'careerCoachId' => null], plans: [], placement: null);
+		$none = (new PupilPage())->people(cohort: ['teamLeaderId' => '', 'careerCoachId' => null], plans: [], placement: null);
 		$this->assertSame(expected: [['role' => PupilPage::CARE_COORDINATOR, 'userId' => null, 'noPlan' => true]], actual: $none);
 	}//end testTheGroupsTeamLeaderAndCareerCoachAreAmongThePeople()
 
@@ -254,7 +255,7 @@ class PupilPageTest extends TestCase {
 	 */
 	public function testTheSupportLessonIsAmongThePeople(): void {
 		$line   = ['role' => PupilPage::SUPPORT_LESSON, 'userId' => null, 'name' => 'Steunles wiskunde A · Meneer Demir', 'from' => '2026-10-06'];
-		$people = PupilPage::people(cohort: ['teacherIds' => ['sanne']], plans: [], placement: null, lessons: [$line]);
+		$people = (new PupilPage())->people(cohort: ['teacherIds' => ['sanne']], plans: [], placement: null, lessons: [$line]);
 
 		$this->assertSame(
 			expected: [
@@ -272,7 +273,7 @@ class PupilPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGuardiansOfTheParentCard(): void {
-		$guardians = PupilPage::guardians(
+		$guardians = (new PupilPage())->guardians(
 			profiles: [
 				['uuid' => 'g1', 'givenName' => 'Erik', 'familyName' => 'Bakker', 'ncUserId' => 'vo-ouder-1', 'hasParentalAuthority' => true],
 				['uuid' => 'g2', 'givenName' => 'Ilse', 'familyName' => 'van der Berg', 'hasParentalAuthority' => false],

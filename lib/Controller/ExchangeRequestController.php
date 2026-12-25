@@ -30,10 +30,8 @@ use OCA\Learniq\Exception\ExchangeRequestRefusedException;
 use OCA\Learniq\Exception\IntegriqUnavailableException;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\IntegriqExchangeClientInterface;
-use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerActions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -42,7 +40,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
-use OCP\IUserSession;
 
 /**
  * A person asks for one export (contract.md, `POST /apps/learniq/api/exchange/requests`).
@@ -55,6 +52,8 @@ use OCP\IUserSession;
  * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
  */
 class ExchangeRequestController extends Controller {
+
+	use SavesInSchema;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const DOSSIER_REVIEW_SCHEMA = 'dossier-review';
@@ -83,20 +82,6 @@ class ExchangeRequestController extends Controller {
 	private const REVIEWED_TARGETS = ['oso', 'swv'];
 
 	/**
-	 * Current user session.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * ADR-023 action matrix.
-	 *
-	 * @var ActionAuthService
-	 */
-	private readonly ActionAuthService $actionAuth;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest               $request       HTTP request.
@@ -106,31 +91,29 @@ class ExchangeRequestController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		CallerActions $caller,
+		private readonly CallerActions $caller,
 		private readonly IntegriqExchangeClientInterface $integriq,
 		private readonly ObjectService $objectService,
 	) {
-		$this->userSession = $caller->userSession;
-		$this->actionAuth = $caller->actionAuth;
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
 	 * Ask integriq for one exchange job.
 	 *
-	 * @return JSONResponse `{jobId}` (201), or 400/401/403/409/503.
+	 * @return JSONResponse `{jobId}` (201), or 400/401/403/409/503, or 500 with the jobId when the review could not be opened.
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
 		try {
-			$this->actionAuth->requireAction(user: $user, action: 'exchange.request');
+			$this->caller->actionAuth->requireAction(user: $user, action: 'exchange.request');
 		} catch (OCSForbiddenException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
 		}
@@ -146,7 +129,12 @@ class ExchangeRequestController extends Controller {
 			return $jobId;
 		}
 
-		$this->openDossierReview(jobId: $jobId, request: ['target' => $target, 'learnerId' => $learnerId]);
+		if ($this->openDossierReview(jobId: $jobId, request: ['target' => $target, 'learnerId' => $learnerId]) === false) {
+			return new JSONResponse(
+				data: ['error' => 'The export was requested, but the parents\' review could not be opened', 'jobId' => $jobId],
+				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+			);
+		}
 
 		return new JSONResponse(data: ['jobId' => $jobId], statusCode: Http::STATUS_CREATED);
 	}//end create()
@@ -210,20 +198,27 @@ class ExchangeRequestController extends Controller {
 	 * @param string               $jobId   The export job.
 	 * @param array<string, mixed> $request target and learnerId.
 	 *
-	 * @return void
+	 * @return bool False when the review could not be saved; true otherwise.
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
 	 */
-	private function openDossierReview(string $jobId, array $request): void {
-		if ($request['learnerId'] !== '' && in_array($request['target'], self::REVIEWED_TARGETS, true) === true) {
-			$this->objectService->saveObject(
-				object: ['exchangeJobId' => $jobId, 'target' => $request['target'], 'learnerUserId' => $request['learnerId'], 'status' => 'pending'],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: self::LEARNIQ_REGISTER,
-						schema: self::DOSSIER_REVIEW_SCHEMA
-					))
-			);
+	private function openDossierReview(string $jobId, array $request): bool {
+		if ($request['learnerId'] === '' || in_array($request['target'], self::REVIEWED_TARGETS, true) === false) {
+			return true;
 		}
+
+		try {
+			$this->saveInSchema(
+				object: ['exchangeJobId' => $jobId, 'target' => $request['target'], 'learnerUserId' => $request['learnerId'], 'status' => 'pending'],
+				register: self::LEARNIQ_REGISTER,
+				schema: self::DOSSIER_REVIEW_SCHEMA
+			);
+		} catch (\Exception) {
+			// ObjectService::saveObject() documents @throws Exception (validation, storage).
+			return false;
+		}
+
+		return true;
 	}//end openDossierReview()
 
 	/**

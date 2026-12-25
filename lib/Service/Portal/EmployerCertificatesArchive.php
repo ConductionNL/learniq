@@ -77,6 +77,7 @@ class EmployerCertificatesArchive implements EmployerCertificatesArchiveInterfac
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
 	 */
+	#[\Override]
 	public function make(string $organisationRef): PortalOutcome {
 		$organisationRef = trim($organisationRef);
 		$today           = date('Y-m-d', $this->time->getTime());

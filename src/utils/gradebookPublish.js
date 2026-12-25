@@ -174,7 +174,10 @@ function bandsOver(values, scale) {
 	const highest = Math.max(...values)
 	const low = scaleBound(scale?.min, lowest)
 	const high = scaleBound(scale?.max, highest)
-	return countBands(values, bandsFor(Math.min(low, lowest), Math.max(high, highest)))
+	return countBands(
+		values,
+		bandsFor(Math.min(low, lowest), Math.max(high, highest)),
+	)
 }
 
 /**

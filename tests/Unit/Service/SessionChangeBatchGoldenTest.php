@@ -72,12 +72,36 @@ class SessionChangeBatchGoldenTest extends TestCase {
 			$logger = new CapturingLogger();
 			$batch = $this->service(logger: $logger)->apply(input: $input, callerId: $callerId);
 			$id = (string)($batch['id'] ?? '');
-			$record = ['batch' => $batch, 'calls' => $this->calls, 'log' => $logger->records];
+			$record = self::plain(value: ['batch' => $batch, 'calls' => $this->calls, 'log' => $logger->records]);
 			$actual[$name] = json_decode(str_replace($id, '{batch}', (string)json_encode($record)), true);
 		}
 
 		$this->assertMatchesGolden(file: self::GOLDEN, actual: $actual);
 	}//end testApplyMatchesGolden()
+
+	/**
+	 * Cut the `@self` metadata of every serialised object down to its identity.
+	 *
+	 * The service returns objects as OpenRegister serialises them, with every
+	 * metadata column OpenRegister has today; a golden that captured them would
+	 * change whenever OpenRegister adds one.
+	 *
+	 * @param mixed $value Any value.
+	 *
+	 * @return mixed
+	 */
+	private static function plain(mixed $value): mixed {
+		if (is_array($value) === false) {
+			return $value;
+		}
+
+		$value = array_map(static fn (mixed $item): mixed => self::plain(value: $item), $value);
+		if (isset($value['@self']) === true && is_array($value['@self']) === true) {
+			$value['@self'] = array_intersect_key($value['@self'], array_flip(['id', 'uuid', 'slug', 'register', 'schema', 'name']));
+		}
+
+		return $value;
+	}//end plain()
 
 	/**
 	 * The service over fixed lessons.

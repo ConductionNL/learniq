@@ -106,6 +106,7 @@ class PortalPermissionAnswer implements PortalPermissionAnswerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-permission-slips
 	 */
+	#[\Override]
 	public function answer(string $guardianRef, string $trust, array $body, ?DateTimeImmutable $now=null): PortalOutcome {
 		$assurance = (self::TRUST_TO_ASSURANCE[$trust] ?? 'basic');
 		$floor     = $this->floor();

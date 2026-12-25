@@ -53,6 +53,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Portal\StudentSubjectPage
  * @uses   \OCA\Learniq\Portal\WorkGroupFlowActions
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Portal\StudentBpvPages::class)]
 class ExcuseRecoveryActionTest extends TestCase {
 
 	/**

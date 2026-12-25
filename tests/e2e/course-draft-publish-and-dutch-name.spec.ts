@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @e2e course-management::a-teacher-gives-a-course-its-dutch-name
  * @spec openspec/specs/course-management/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
@@ -50,7 +51,10 @@ test.describe('course-management: draft until published, and a Dutch name', () =
 		await fx.teardown()
 	})
 
-	test('a new course is out of the catalogue in draft, and in it once published', async ({ browser, loggedInPage: page }) => {
+	test('a new course is out of the catalogue in draft, and in it once published', async ({
+		browser,
+		loggedInPage: page,
+	}) => {
 		const courseId = await fx.object('course', {
 			code: `EXB-${fx.run}`,
 			name: excel,
@@ -59,7 +63,13 @@ test.describe('course-management: draft until published, and a Dutch name', () =
 			selfEnrolment: 'open',
 		})
 		// CoursePublishGuard wants a published lesson.
-		await fx.object('lesson', { courseId, name: `Les 1 ${fx.run}`, order: 1, contentType: 'text', lifecycle: 'published' })
+		await fx.object('lesson', {
+			courseId,
+			name: `Les 1 ${fx.run}`,
+			order: 1,
+			contentType: 'text',
+			lifecycle: 'published',
+		})
 		expect((await fx.read('course', courseId)).lifecycle).toBe('draft')
 		await fx.object('course', {
 			code: `WVV-${fx.run}`,
@@ -77,19 +87,38 @@ test.describe('course-management: draft until published, and a Dutch name', () =
 			// Draft: the learner does not find it, while a published control
 			// course of this run, found by the same search, is listed.
 			await searchCatalogue(learnerPage, fx.run)
-			await expect(learnerPage.locator('.course-catalogue__card', { hasText: control })).toHaveCount(1, { timeout: 60_000 })
-			await expect(learnerPage.locator('.course-catalogue__card', { hasText: excel })).toHaveCount(0)
+			await expect(
+				learnerPage.locator('.course-catalogue__card', { hasText: control }),
+			).toHaveCount(1, { timeout: 60_000 })
+			await expect(
+				learnerPage.locator('.course-catalogue__card', { hasText: excel }),
+			).toHaveCount(0)
 
 			// The admin publishes it from the course page.
-			await page.goto(`${APP}/courses/${courseId}`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByRole('heading', { name: excel }).first()).toBeVisible({ timeout: 60_000 })
-			await page.getByRole('button', { name: 'More', exact: true }).first().click()
-			await page.getByRole('menuitem', { name: 'Publish', exact: true }).click()
-			const confirm = page.getByRole('dialog').getByRole('button', { name: /^Publish$/ })
+			await page.goto(`${APP}/courses/${courseId}`, {
+				waitUntil: 'domcontentloaded',
+			})
+			await expect(
+				page.getByRole('heading', { name: excel }).first(),
+			).toBeVisible({ timeout: 60_000 })
+			await page
+				.getByRole('button', { name: 'More', exact: true })
+				.first()
+				.click()
+			await page
+				.getByRole('menuitem', { name: 'Publish', exact: true })
+				.click()
+			const confirm = page
+				.getByRole('dialog')
+				.getByRole('button', { name: /^Publish$/ })
 			if (await confirm.isVisible({ timeout: 5_000 }).catch(() => false)) {
 				await confirm.click()
 			}
-			await expect.poll(async () => (await fx.read('course', courseId)).lifecycle, { timeout: 30_000 }).toBe('published')
+			await expect
+				.poll(async () => (await fx.read('course', courseId)).lifecycle, {
+					timeout: 30_000,
+				})
+				.toBe('published')
 
 			// Published: the learner finds it.
 			const cards = await searchCatalogue(learnerPage, excel)
@@ -99,22 +128,36 @@ test.describe('course-management: draft until published, and a Dutch name', () =
 		}
 	})
 
-	test('the Dutch name entered in the course form is stored next to the English name', async ({ loggedInPage: page }) => {
+	test('the Dutch name entered in the course form is stored next to the English name', async ({
+		loggedInPage: page,
+	}) => {
 		const courseId = await fx.object('course', {
 			code: `WAH-${fx.run}`,
 			name: `Working at height ${fx.run}`,
 			level: 'corporate',
 			language: 'en',
 		})
-		await page.goto(`${APP}/courses/${courseId}`, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByRole('heading', { name: `Working at height ${fx.run}` }).first()).toBeVisible({ timeout: 60_000 })
+		await page.goto(`${APP}/courses/${courseId}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		await expect(
+			page
+				.getByRole('heading', { name: `Working at height ${fx.run}` })
+				.first(),
+		).toBeVisible({ timeout: 60_000 })
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
 		const dialog = page.getByRole('dialog')
 		await dialog.getByLabel(/Course Name \(Dutch\)/).fill('Werken op hoogte')
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		await expect.poll(async () => (await fx.read('course', courseId)).name_nl, { timeout: 30_000 }).toBe('Werken op hoogte')
-		expect((await fx.read('course', courseId)).name).toBe(`Working at height ${fx.run}`)
+		await expect
+			.poll(async () => (await fx.read('course', courseId)).name_nl, {
+				timeout: 30_000,
+			})
+			.toBe('Werken op hoogte')
+		expect((await fx.read('course', courseId)).name).toBe(
+			`Working at height ${fx.run}`,
+		)
 	})
 })

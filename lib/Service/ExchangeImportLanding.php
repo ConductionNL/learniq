@@ -129,6 +129,7 @@ class ExchangeImportLanding implements ExchangeImportLandingInterface {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-records-integriq-hands-back-for-an-import-land-in-learniq
 	 */
+	#[\Override]
 	public function land(string $target, string $jobId, array $scope, array $records): array {
 		$accepted = 0;
 		$rejected = [];

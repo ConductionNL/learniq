@@ -96,45 +96,74 @@ class EngagementSignalJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/student-analytics/spec.md#scenario-time-on-task-accumulates-across-statements
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($context->getEntries() as $entry) {
-			$learnerId = (string)($entry['learnerId'] ?? '');
-			$courseId = (string)($entry['courseId'] ?? '');
-
-			if ($learnerId === '' || $courseId === '') {
-				continue;
-			}
-
-			$tenantId = (string)($entry['tenantId'] ?? '');
-
-			try {
-				$engagementScore = $this->recomputeEngagementScore(
-					learnerId: $learnerId,
-					courseId: $courseId,
-					tenantId: $tenantId
-				);
-
-				$this->checkThresholds(
-					learnerId: $learnerId,
-					courseId: $courseId,
-					tenantId: $tenantId,
-					engagementScore: $engagementScore
-				);
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[EngagementSignalJob] Recompute failed for entry',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'learnerId' => $learnerId,
-						'courseId' => $courseId,
-						'error' => $e->getMessage(),
-					]
-				);
-			}
-		}//end foreach
+			$this->processEntry(entry: $entry);
+		}
 
 	}//end runDeferred()
+
+	/**
+	 * Recompute one learner's engagement for one course and check its
+	 * thresholds. An entry without a learner or a course is skipped; a
+	 * failure is logged and does not stop the other entries.
+	 *
+	 * @param array<string, mixed> $entry The deferred entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/student-analytics/spec.md#scenario-time-on-task-accumulates-across-statements
+	 */
+	private function processEntry(array $entry): void {
+		$learnerId = (string)($entry['learnerId'] ?? '');
+		$courseId = (string)($entry['courseId'] ?? '');
+
+		if ($learnerId === '' || $courseId === '') {
+			return;
+		}
+
+		$tenantId = (string)($entry['tenantId'] ?? '');
+
+		try {
+			$engagementScore = $this->recomputeEngagementScore(
+				learnerId: $learnerId,
+				courseId: $courseId,
+				tenantId: $tenantId
+			);
+
+			$this->checkThresholds(
+				learnerId: $learnerId,
+				courseId: $courseId,
+				tenantId: $tenantId,
+				engagementScore: $engagementScore
+			);
+		} catch (\Throwable $e) {
+			$this->logFailure(learnerId: $learnerId, courseId: $courseId, error: $e);
+		}
+	}//end processEntry()
+
+	/**
+	 * Log an entry whose recompute failed.
+	 *
+	 * @param string     $learnerId NC user ID of the learner.
+	 * @param string     $courseId  UUID of the Course.
+	 * @param \Throwable $error     What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logFailure(string $learnerId, string $courseId, \Throwable $error): void {
+		$this->logger->warning(
+			message: '[EngagementSignalJob] Recompute failed for entry',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'learnerId' => $learnerId,
+				'courseId' => $courseId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logFailure()
 
 	/**
 	 * Recompute and persist the learner's EngagementScore for a course.

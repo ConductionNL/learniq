@@ -58,9 +58,7 @@ function titlePropFor(widget) {
  */
 function ownProps(widget) {
 	const props = widget.props
-	return props && typeof props === 'object' && !Array.isArray(props)
-		? props
-		: {}
+	return props && typeof props === 'object' && !Array.isArray(props) ? props : {}
 }
 
 /**

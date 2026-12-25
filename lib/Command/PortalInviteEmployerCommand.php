@@ -65,6 +65,7 @@ class PortalInviteEmployerCommand extends Command {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:portal:invite-employer')
 			->setDescription(description: 'Invite the contact person of a client company the institute already created to the employer portal')
@@ -83,6 +84,7 @@ class PortalInviteEmployerCommand extends Command {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$tenant = $this->tenants->bySlug(slug: (string)$input->getArgument('organisation'));
 		if ($tenant === null) {

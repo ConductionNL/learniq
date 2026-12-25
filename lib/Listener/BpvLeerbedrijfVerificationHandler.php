@@ -107,6 +107,7 @@ class BpvLeerbedrijfVerificationHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

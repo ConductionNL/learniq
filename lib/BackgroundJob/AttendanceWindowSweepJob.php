@@ -108,8 +108,9 @@ class AttendanceWindowSweepJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/attendance/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
-		$year = SchoolYear::of(date: $this->today(), start: $this->schoolYear->start());
+		$year = (new SchoolYear())->yearOf(date: $this->today(), start: $this->schoolYear->start());
 		if ($year === null) {
 			return;
 		}

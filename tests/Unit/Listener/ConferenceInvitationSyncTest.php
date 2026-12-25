@@ -92,6 +92,8 @@ class ConferenceInvitationSyncTest extends TestCase {
 	 * She cancels it: his row is open again.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-cancelled-time-asks-again
 	 */
 	public function testABookedTimeEndsTheTaskAndACancelBringsItBack(): void {
 		$this->listener()->handle(new ObjectCreatedEvent(OrEntityFactory::make($this->round(), 'conference-round')));

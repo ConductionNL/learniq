@@ -72,9 +72,10 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 	 */
+	#[\Override]
 	public function today(): array {
 		$today   = $this->time->getDateTime()->format('Y-m-d');
-		$until   = PlannerToday::occupancyUntil(today: $today);
+		$until   = (new PlannerToday())->occupancyUntil(today: $today);
 		$coming  = $this->comingDays(today: $today);
 		$facts   = [];
 		$toCheck = [];
@@ -139,7 +140,7 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 			'decision' => self::decisionOf(value: ($cohort['goDecision'] ?? null)),
 			'minimum' => self::intOf(value: ($cohort['minParticipants'] ?? null)),
 			'capacity' => self::intOf(value: ($cohort['capacity'] ?? null)),
-			'participants' => CourseDayStatusService::participants(bookings: $bookings, enrolments: $enrolments),
+			'participants' => $this->days->participants(bookings: $bookings, enrolments: $enrolments),
 			'decideBy' => self::dateOrNull(value: ($cohort['goDecisionBy'] ?? null)),
 			'sessions' => $sessions,
 			'bookingsToConfirm' => count(array_filter($bookings, static fn (array $row): bool => ($row['lifecycle'] ?? 'received') === 'received')),
@@ -168,7 +169,7 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 		$rows = [];
 		foreach ($coming as $id => $cohort) {
 			$day = $facts[$id];
-			if (PlannerToday::needsDecision(day: $day, today: $today) === false) {
+			if ((new PlannerToday())->needsDecision(day: $day, today: $today) === false) {
 				continue;
 			}
 
@@ -180,7 +181,7 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 				'participants' => $day['participants'],
 				'minimum' => $day['minimum'],
 				'decideBy' => $day['decideBy'],
-				'workingDaysLeft' => PlannerToday::workingDaysUntil(today: $today, date: (string)$day['decideBy']),
+				'workingDaysLeft' => (new PlannerToday())->workingDaysUntil(today: $today, date: (string)$day['decideBy']),
 				'next' => ($this->days->alternatives(cohortId: $id)[0] ?? null),
 			];
 		}

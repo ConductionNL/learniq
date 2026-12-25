@@ -1,4 +1,4 @@
-/**
+/*!
  * cmi5 AU (Assignable Unit) launch-URL builder — the five launch query
  * parameters the cmi5 spec requires an LMS to append when opening an AU:
  * `endpoint`, `fetch`, `actor`, `activityId`, `registration`.

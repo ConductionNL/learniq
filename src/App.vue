@@ -59,7 +59,9 @@
 		<!-- The personal calendar feed, beside the library's default sections
 		     (attendance-timetable-calendar-feed, nextcloud-vue secret-address-card). -->
 		<template #user-settings-sections>
-			<NcAppSettingsSection id="learniq-calendar-feed" :name="translateForApp(calendarFeed.title)">
+			<NcAppSettingsSection
+				id="learniq-calendar-feed"
+				:name="translateForApp(calendarFeed.title)">
 				<CnSecretAddressCard v-bind="calendarFeed" />
 			</NcAppSettingsSection>
 		</template>
@@ -70,7 +72,11 @@
 import { CnAppRoot, CnSecretAddressCard } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { loadState } from '@nextcloud/initial-state'
-import { getCanonicalLocale, translatePlural as ncN, translate as ncT } from '@nextcloud/l10n'
+import {
+	getCanonicalLocale,
+	translatePlural as ncN,
+	translate as ncT,
+} from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcAppSettingsSection } from '@nextcloud/vue'
 import { markRaw } from 'vue'
@@ -147,7 +153,10 @@ export default {
 				}),
 
 				// The course days board's move (training-provider-course-days T4).
-				...createCourseDayHandlers({ post: (url, body) => axios.post(url, body), generateUrl }),
+				...createCourseDayHandlers({
+					post: (url, body) => axios.post(url, body),
+					generateUrl,
+				}),
 			},
 
 			/**
@@ -156,7 +165,8 @@ export default {
 			 */
 			formatters: createFormatters(getCanonicalLocale, {
 				t: (text, vars) => ncT('learniq', text, vars),
-				n: (one, other, count, vars) => ncN('learniq', one, other, count, vars),
+				n: (one, other, count, vars) =>
+					ncN('learniq', one, other, count, vars),
 			}),
 
 			/**
@@ -176,7 +186,9 @@ export default {
 		 * @return {object}
 		 */
 		calendarFeed() {
-			return calendarFeedCardProps(loadState('learniq', 'primaryRole', 'learner'))
+			return calendarFeedCardProps(
+				loadState('learniq', 'primaryRole', 'learner'),
+			)
 		},
 
 		/**

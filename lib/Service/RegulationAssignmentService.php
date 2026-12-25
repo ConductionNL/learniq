@@ -98,6 +98,7 @@ class RegulationAssignmentService implements RegulationAssignmentServiceInterfac
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-an-assignment-can-be-narrowed-to-one-audience
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-course-is-bound-to-the-rule-it-trains-for
 	 */
+	#[\Override]
 	public function assign(array $regulation, ?array $audience=null, ?string $dueDate=null): array {
 		$result = ['created' => 0, 'skipped' => 0, 'inScope' => 0, 'courses' => 0];
 		$slug = (string)($regulation['slug'] ?? '');
@@ -185,6 +186,7 @@ class RegulationAssignmentService implements RegulationAssignmentServiceInterfac
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-change-of-department-roles-or-job-title-re-runs-the-assignment-for-that-person
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-dropping-out-of-scope-is-marked-never-withdrawn
 	 */
+	#[\Override]
 	public function assignPerson(array $profile, string $today): array {
 		$result = ['created' => [], 'outOfScope' => []];
 		$userId = (string)($profile['ncUserId'] ?? '');
@@ -332,18 +334,9 @@ class RegulationAssignmentService implements RegulationAssignmentServiceInterfac
 	 *
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-an-assignment-can-be-narrowed-to-one-audience
 	 */
+	#[\Override]
 	public function audienceOf(string $kind, string $value): array|false|null {
-		$kind = trim($kind);
-		$value = trim($value);
-		if ($kind === '' && $value === '') {
-			return null;
-		}
-
-		if (in_array($kind, RegulationAudienceResolver::AUDIENCE_KINDS, true) === false || $value === '') {
-			return false;
-		}
-
-		return ['kind' => $kind, 'value' => $value];
+		return (new RegulationRequestInput())->audienceOf(kind: $kind, value: $value);
 	}//end audienceOf()
 
 	/**
@@ -355,19 +348,9 @@ class RegulationAssignmentService implements RegulationAssignmentServiceInterfac
 	 *
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-an-assignment-can-be-narrowed-to-one-audience
 	 */
+	#[\Override]
 	public function dueDateOf(string $value): string|false|null {
-		$value = trim($value);
-		if ($value === '') {
-			return null;
-		}
-
-		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) !== 1
-			|| checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]) === false
-		) {
-			return false;
-		}
-
-		return $value;
+		return (new RegulationRequestInput())->dueDateOf(value: $value);
 	}//end dueDateOf()
 
 	/**

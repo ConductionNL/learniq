@@ -123,6 +123,7 @@ class ContributionRaiser implements ContributionRaiserInterface {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-school-raises-a-fees-contributions-in-shillinq-from-learniq
 	 */
+	#[\Override]
 	public function activeFeeItem(string $id): ?array {
 		if ($id === '') {
 			return null;
@@ -148,6 +149,7 @@ class ContributionRaiser implements ContributionRaiserInterface {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-school-raises-a-fees-contributions-in-shillinq-from-learniq
 	 */
+	#[\Override]
 	public function administrationId(string $given): string {
 		$given = trim($given);
 		if ($given !== '') {
@@ -164,6 +166,7 @@ class ContributionRaiser implements ContributionRaiserInterface {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-school-raises-a-fees-contributions-in-shillinq-from-learniq
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return $this->shillinq->isAvailable();
 	}//end isAvailable()
@@ -181,6 +184,7 @@ class ContributionRaiser implements ContributionRaiserInterface {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-school-raises-a-fees-contributions-in-shillinq-from-learniq
 	 */
+	#[\Override]
 	public function raise(array $feeItem, string $administrationId, array $options = []): array {
 		$learnerIds = $this->learnersOf(feeItem: $feeItem);
 		if ($learnerIds === []) {
@@ -417,30 +421,52 @@ class ContributionRaiser implements ContributionRaiserInterface {
 				continue;
 			}
 
-			$existing = $this->rows(schema: 'entitlement', filters: ['feeItemId' => (string)$feeItem['id'], 'learnerId' => $result['learnerId']], limit: 1);
-			$entitlement = ($existing[0] ?? [
-				'feeItemId' => (string)$feeItem['id'],
-				'learnerId' => $result['learnerId'],
-				'grantedResourceKind' => $resourceKind,
-				'grantedResourceId' => ($feeItem['linkedCourseId'] ?? ($feeItem['linkedCohortId'] ?? null)),
-				'lifecycle' => 'pending',
-				'tenant_id' => ($feeItem['tenant_id'] ?? null),
-			]);
-			if (($entitlement['lifecycle'] ?? 'pending') !== 'pending' || ($entitlement['paymentRequestRef'] ?? null) === $requestId) {
-				continue;
+			$entitlement = $this->entitlementOf(feeItem: $feeItem, learnerId: $result['learnerId']);
+			if (($entitlement['lifecycle'] ?? 'pending') === 'pending' && ($entitlement['paymentRequestRef'] ?? null) !== $requestId) {
+				$this->saveEntitlement(entitlement: array_merge($entitlement, ['paymentRequestRef' => $requestId]));
 			}
-
-			$this->objectService->saveObject(
-				object: array_merge($entitlement, ['paymentRequestRef' => $requestId]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: 'entitlement'),
-					uuid: $entitlement['id'] ?? null
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		}//end foreach
+		}
 	}//end linkEntitlements()
+
+	/**
+	 * The learner's stored Entitlement for a fee, or a new pending one.
+	 *
+	 * @param array<string, mixed> $feeItem      The FeeItem.
+	 * @param string               $learnerId    The learner.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function entitlementOf(array $feeItem, string $learnerId): array {
+		$existing = $this->rows(schema: 'entitlement', filters: ['feeItemId' => (string)$feeItem['id'], 'learnerId' => $learnerId], limit: 1);
+
+		return ($existing[0] ?? [
+			'feeItemId' => (string)$feeItem['id'],
+			'learnerId' => $learnerId,
+			'grantedResourceKind' => (self::RESOURCE_KIND[(string)($feeItem['kind'] ?? '')] ?? null),
+			'grantedResourceId' => ($feeItem['linkedCourseId'] ?? ($feeItem['linkedCohortId'] ?? null)),
+			'lifecycle' => 'pending',
+			'tenant_id' => ($feeItem['tenant_id'] ?? null),
+		]);
+	}//end entitlementOf()
+
+	/**
+	 * Saves an Entitlement without RBAC or tenancy checks.
+	 *
+	 * @param array<string, mixed> $entitlement The Entitlement.
+	 *
+	 * @return void
+	 */
+	private function saveEntitlement(array $entitlement): void {
+		$this->objectService->saveObject(
+			object: $entitlement,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::REGISTER, schema: 'entitlement'),
+				uuid: $entitlement['id'] ?? null
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveEntitlement()
 
 	/**
 	 * Rows of one learniq schema as arrays, without RBAC.

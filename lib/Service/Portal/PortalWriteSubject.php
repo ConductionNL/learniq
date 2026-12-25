@@ -86,6 +86,7 @@ class PortalWriteSubject implements PortalWriteSubjectInterface {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-pupil-hands-in-a-portal-draft-through-learniqs-own-endpoint
 	 */
+	#[\Override]
 	public function wroteItThemselves(string $ref): bool {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

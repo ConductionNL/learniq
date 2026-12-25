@@ -57,7 +57,7 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\PersonalTimetableServiceInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableProjectorInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableSourceResolverInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Listener\ListenerObjectAccess;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -75,6 +75,9 @@ use RuntimeException;
  * @spec openspec/specs/personal-timetable/spec.md#requirement-the-timetable-is-a-read-surface-only-over-existing-objects
  */
 class TimetableController extends Controller {
+
+	use ListenerObjectAccess;
+
 	/**
 	 * OpenRegister register slug that owns the Learniq schemas.
 	 *
@@ -181,12 +184,7 @@ class TimetableController extends Controller {
 			);
 		}
 
-		if (($to === null || trim($to) === '') && ($from === null || trim($from) === '')) {
-			[$from] = $this->projector->resolveWindow(from: null, to: null);
-			$to = gmdate(DATE_ATOM, ((int)strtotime($from) + (56 * 86400)));
-		}
-
-		[$windowFrom, $windowTo] = $this->projector->resolveWindow(from: $from, to: $to);
+		[$windowFrom, $windowTo] = $this->cohortWindow(from: $from, to: $to);
 		$source = $this->sources->current();
 
 		try {
@@ -206,6 +204,23 @@ class TimetableController extends Controller {
 			statusCode: Http::STATUS_OK
 		);
 	}//end cohort()
+
+	/**
+	 * The window a cohort read covers: the asked one, or eight weeks from now when none is asked.
+	 *
+	 * @param string|null $from Inclusive ISO 8601 window start (optional).
+	 * @param string|null $to   Exclusive ISO 8601 window end (optional).
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private function cohortWindow(?string $from, ?string $to): array {
+		if (($to === null || trim($to) === '') && ($from === null || trim($from) === '')) {
+			[$from] = $this->projector->resolveWindow(from: null, to: null);
+			$to = gmdate(DATE_ATOM, ((int)strtotime($from) + (56 * 86400)));
+		}
+
+		return $this->projector->resolveWindow(from: $from, to: $to);
+	}//end cohortWindow()
 
 	/**
 	 * The groups the caller is the mentor of, for the Mentor class scope of My timetable.
@@ -239,7 +254,7 @@ class TimetableController extends Controller {
 	 */
 	private function canReadCohort(string $cohortId): bool {
 		try {
-			$cohort = $this->objectService->find(id: $cohortId, options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: 'cohort'));
+			$cohort = $this->findRow(register: self::LEARNIQ_REGISTER, schema: 'cohort', id: $cohortId);
 		} catch (\Exception $e) {
 			$this->logger->debug('[TimetableController] Cohort {id} not readable: {msg}', ['id' => $cohortId, 'msg' => $e->getMessage()]);
 			return false;

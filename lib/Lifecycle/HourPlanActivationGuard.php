@@ -73,6 +73,7 @@ class HourPlanActivationGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-programme-has-an-hour-plan-over-its-whole-length
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$refusal = ($this->incompleteRefusal(plan: $object) ?? $this->siblingRefusal(plan: $object, userId: $userId));
 

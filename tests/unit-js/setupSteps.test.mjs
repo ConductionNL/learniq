@@ -55,6 +55,11 @@ test('the segment step says the menus follow the answer', () => {
 		nl[step('segment').body],
 		'the segment step body has a Dutch translation',
 	)
+	// Scenario "Reading the segment step": in both languages the body says the
+	// menus follow the choice and that it can change later under App settings.
+	assert.match(step('segment').body, /change it later under App settings/)
+	assert.match(nl[step('segment').body], /menu's die daarbij horen/)
+	assert.match(nl[step('segment').body], /later wijzigen onder App-instellingen/)
 })
 
 test('no step is required, so setup never gates the app', () => {

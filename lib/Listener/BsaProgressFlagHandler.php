@@ -107,6 +107,7 @@ class BsaProgressFlagHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/study-progress/spec.md#requirement-credit-earned-and-at-risk-detection-are-declared-calculations-not-a-timedjob
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false || $this->isPublishedGradeEntry(event: $event) === false) {
 			return;
@@ -229,60 +230,73 @@ class BsaProgressFlagHandler implements IEventListener {
 	 * @spec openspec/specs/study-progress/spec.md#requirement-credit-earned-and-at-risk-detection-are-declared-calculations-not-a-timedjob
 	 */
 	private function checkTrajectory(array $trajectory, array $learner): void {
-		$learnerId = $learner['learnerId'];
-		$tenantId = $learner['tenantId'];
-		$interimNormEcts = $trajectory['interimNormEcts'] ?? null;
-		if ($interimNormEcts === null) {
-			// No interim pace threshold configured — nothing to check ahead
-			// of the guideline for this trajectory.
-			return;
-		}
-
 		$now = $this->timeFactory->now();
-		if ($this->windowHasOpened(trajectory: $trajectory, now: $now) === false) {
-			// No usable windowOpensAt, or the interim-check window has not
-			// opened yet.
+		$facts = $this->checkableFacts(trajectory: $trajectory, now: $now);
+		if ($facts === null) {
 			return;
 		}
 
-		$programmeId = $trajectory['programmeId'] ?? '';
-		$bsaTrajectoryId = $trajectory['id'] ?? ($trajectory['uuid'] ?? '');
-		$academicYear = $trajectory['academicYear'] ?? '';
-
-		if ($programmeId === '' || $bsaTrajectoryId === '') {
-			return;
-		}
-
-		$result = $this->evaluator->evaluate(programmeId: $programmeId, learnerId: $learnerId);
-		$ectsEarned = $result['ectsEarned'];
-
-		if ($ectsEarned >= (float)$interimNormEcts) {
+		$learnerId = $learner['learnerId'];
+		$ectsEarned = $this->evaluator->evaluate(programmeId: $facts['programmeId'], learnerId: $learnerId)['ectsEarned'];
+		if ($ectsEarned >= $facts['ectsRequiredAtCheck']) {
 			// Not at risk.
 			return;
 		}
 
-		if ($this->hasOpenFlag(learnerId: $learnerId, bsaTrajectoryId: $bsaTrajectoryId) === true) {
+		if ($this->hasOpenFlag(learnerId: $learnerId, bsaTrajectoryId: $facts['bsaTrajectoryId']) === true) {
 			// Idempotency: do not duplicate an already-open flag for this
 			// learner + trajectory.
 			return;
 		}
 
-		$this->objectService->saveObject(
-			object: [
-				'learnerId' => $learnerId,
-				'programmeId' => $programmeId,
-				'bsaTrajectoryId' => $bsaTrajectoryId,
-				'academicYear' => $academicYear,
-				'ectsEarned' => $ectsEarned,
-				'ectsRequiredAtCheck' => (float)$interimNormEcts,
-				'flaggedAt' => $now->format(\DATE_ATOM),
-				'lifecycle' => 'open',
-				'tenant_id' => $tenantId,
-			],
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::BSA_PROGRESS_FLAG_SCHEMA))
-		);
+		$flag = [
+			'learnerId' => $learnerId,
+			'programmeId' => $facts['programmeId'],
+			'bsaTrajectoryId' => $facts['bsaTrajectoryId'],
+			'academicYear' => $facts['academicYear'],
+			'ectsEarned' => $ectsEarned,
+			'ectsRequiredAtCheck' => $facts['ectsRequiredAtCheck'],
+			'flaggedAt' => $now->format(\DATE_ATOM),
+			'lifecycle' => 'open',
+			'tenant_id' => $learner['tenantId'],
+		];
+		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::BSA_PROGRESS_FLAG_SCHEMA);
+		$this->objectService->saveObject(object: $flag, options: new ObjectSaveOptions(target: $target));
 
 	}//end checkTrajectory()
+
+	/**
+	 * The flag facts of a trajectory that can be checked now, or null when it has
+	 * no interim norm, its window has not opened, or it lacks a programme or id.
+	 *
+	 * @param array<string,mixed> $trajectory BsaTrajectory data.
+	 * @param DateTimeImmutable   $now        The current moment.
+	 *
+	 * @return array{programmeId: mixed, bsaTrajectoryId: mixed, academicYear: mixed, ectsRequiredAtCheck: float}|null
+	 *
+	 * @spec openspec/specs/study-progress/spec.md#requirement-credit-earned-and-at-risk-detection-are-declared-calculations-not-a-timedjob
+	 */
+	private function checkableFacts(array $trajectory, DateTimeImmutable $now): ?array {
+		$interimNormEcts = $trajectory['interimNormEcts'] ?? null;
+		if ($interimNormEcts === null || $this->windowHasOpened(trajectory: $trajectory, now: $now) === false) {
+			// No interim pace threshold configured, no usable windowOpensAt,
+			// or the interim-check window has not opened yet.
+			return null;
+		}
+
+		$programmeId = $trajectory['programmeId'] ?? '';
+		$bsaTrajectoryId = $trajectory['id'] ?? ($trajectory['uuid'] ?? '');
+		if ($programmeId === '' || $bsaTrajectoryId === '') {
+			return null;
+		}
+
+		return [
+			'programmeId' => $programmeId,
+			'bsaTrajectoryId' => $bsaTrajectoryId,
+			'academicYear' => $trajectory['academicYear'] ?? '',
+			'ectsRequiredAtCheck' => (float)$interimNormEcts,
+		];
+	}//end checkableFacts()
 
 	/**
 	 * Whether a trajectory's interim-check window has opened at the given moment.

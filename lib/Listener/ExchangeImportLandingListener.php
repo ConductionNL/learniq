@@ -75,6 +75,7 @@ class ExchangeImportLandingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-records-integriq-hands-back-for-an-import-land-in-learniq
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::RECEIVED_EVENT) === false
 			|| (string)$this->read(event: $event, getter: 'getOwnerApp') !== self::OWNER_APP

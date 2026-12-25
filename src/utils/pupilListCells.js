@@ -28,19 +28,23 @@
  */
 export function pupilSignalText(value, row, words) {
 	switch (value) {
-	case 'attendance-flag':
-		return words.t('Absent without notice')
-	case 'nearing-threshold':
-		return words.t('Close to the absence limit')
-	case 'insufficient-grades': {
-		// The subjects whose average is insufficient; an older answer only counts grades.
-		const count = Number(row?.insufficientSubjects ?? row?.insufficientCount)
-		return Number.isFinite(count) && count > 0
-			? words.n('%n subject insufficient', '%n subjects insufficient', count)
-			: words.t('Three or more insufficient grades')
-	}
-	default:
-		return typeof value === 'string' ? value : ''
+		case 'attendance-flag':
+			return words.t('Absent without notice')
+		case 'nearing-threshold':
+			return words.t('Close to the absence limit')
+		case 'insufficient-grades': {
+			// The subjects whose average is insufficient; an older answer only counts grades.
+			const count = Number(row?.insufficientSubjects ?? row?.insufficientCount)
+			return Number.isFinite(count) && count > 0
+				? words.n(
+						'%n subject insufficient',
+						'%n subjects insufficient',
+						count,
+					)
+				: words.t('Three or more insufficient grades')
+		}
+		default:
+			return typeof value === 'string' ? value : ''
 	}
 }
 
@@ -59,10 +63,20 @@ export function mentorTalkText(value, locale, words, timeZone) {
 		return words.t('Not chosen yet')
 	}
 	const zone = timeZone ? { timeZone } : {}
-	const day = new Intl.DateTimeFormat(locale || undefined, { weekday: 'short', day: 'numeric', month: 'short', ...zone })
+	const day = new Intl.DateTimeFormat(locale || undefined, {
+		weekday: 'short',
+		day: 'numeric',
+		month: 'short',
+		...zone,
+	})
 		.format(date)
 		.replace(/\./g, '')
-	const time = new Intl.DateTimeFormat(locale || undefined, { hour: '2-digit', minute: '2-digit', hour12: false, ...zone }).format(date)
+	const time = new Intl.DateTimeFormat(locale || undefined, {
+		hour: '2-digit',
+		minute: '2-digit',
+		hour12: false,
+		...zone,
+	}).format(date)
 	return words.t('{date}, {time}', { date: day, time })
 }
 

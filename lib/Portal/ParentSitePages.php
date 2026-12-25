@@ -93,7 +93,7 @@ class ParentSitePages {
 			'home' => true,
 			// No child switcher: the board's overview is about both children at
 			// once, the cards and the calendar included (REPORT-2, item 4).
-			'blocks' => self::overviewBlocks(sources: $sources),
+			'blocks' => $this->overviewBlocks(sources: $sources),
 		];
 	}//end overviewPage()
 
@@ -106,20 +106,20 @@ class ParentSitePages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
 	 */
-	private static function overviewBlocks(array $sources): array {
+	private function overviewBlocks(array $sources): array {
 		return [
 			// The greeting's one button opens the absence form (lane L2: `label` plus one target).
 			['type' => 'greeting', 'label' => 'Report absent', 'action' => 'createExcuseRequest'],
-			self::tasksBlock(),
+			$this->tasksBlock(),
 			// "Geef toestemming voor het schoolreisje" (permission-slips T4).
-			ParentPermissionSlips::tasksBlock(),
+			(new ParentPermissionSlips())->tasksBlock(),
 			// A leave request the school has not decided yet, with its answer date.
 			(new ParentLeaveRequests())->overviewBlock(),
-			self::childrenBlock(),
+			$this->childrenBlock(),
 			['type' => 'news', 'label' => 'New from school', 'limit' => 3],
 			// "Deze maand": this month only (portaliq calendar `range`).
 			['type' => 'calendar', 'label' => 'This month', 'display' => 'tiles', 'range' => 'month', 'sources' => $sources],
-			self::latestGradesBlock(),
+			$this->latestGradesBlock(),
 			// "Rapporten": the report cards on each child's own page.
 			['type' => 'cta', 'page' => 'parentChildren', 'label' => 'Reports'],
 		];
@@ -132,7 +132,7 @@ class ParentSitePages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
 	 */
-	private static function tasksBlock(): array {
+	private function tasksBlock(): array {
 		return [
 			'type' => 'tasks',
 			'label' => 'Still to do',
@@ -148,7 +148,7 @@ class ParentSitePages {
 			// (portaliq lookup-by-row-field). Without a name the title
 			// falls back to the round's name.
 			'titleTemplate' => 'Pick a time for the parent-teacher conversation of {childName}',
-			'lookups' => [self::childNameLookup()],
+			'lookups' => [$this->childNameLookup()],
 			'buttonLabel' => 'Pick a time',
 			// "Kiezen kan tot en met vrijdag 16 oktober" in the card's line.
 			'dueInLine' => true,
@@ -162,7 +162,7 @@ class ParentSitePages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
 	 */
-	private static function childrenBlock(): array {
+	private function childrenBlock(): array {
 		return [
 			'type' => 'collection',
 			'label' => 'My children',
@@ -175,7 +175,7 @@ class ParentSitePages {
 			// derived, never stored: a report of this child that covers
 			// today reads "Reported sick", a school day without one
 			// "At school", a weekend or holiday neither.
-			'status' => self::childStatus(),
+			'status' => $this->childStatus(),
 		];
 	}//end childrenBlock()
 
@@ -187,14 +187,14 @@ class ParentSitePages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
 	 */
-	public static function latestGradesBlock(): array {
+	public function latestGradesBlock(): array {
 		return [
 			'type' => 'collection',
 			'label' => 'Latest grades',
 			'collection' => 'parentGrades',
 			'display' => 'rows',
 			'titleFields' => ['childName', 'courseName', 'methodName'],
-			'lookups' => [self::childNameLookup()],
+			'lookups' => [$this->childNameLookup()],
 			'statusField' => 'value',
 			'limit' => 6,
 			'sort' => ['field' => 'gradedAt', 'direction' => 'desc'],
@@ -209,7 +209,7 @@ class ParentSitePages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
 	 */
-	public static function childNameLookup(): array {
+	public function childNameLookup(): array {
 		return [
 			'as' => 'childName',
 			'collection' => self::CHILDREN,
@@ -253,7 +253,7 @@ class ParentSitePages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
 	 */
-	public static function childStatus(): array {
+	public function childStatus(): array {
 		return [
 			'collection' => 'parentExcuseRequests',
 			'matchField' => 'learnerRef',
@@ -296,7 +296,7 @@ class ParentSitePages {
 					'dateField' => 'dateFrom',
 					// "Sami · Ziek": the child's first name through a lookup on the
 					// report's own learnerRef (portaliq #1408), then the kind.
-					'lookups' => [self::childNameLookup()],
+					'lookups' => [$this->childNameLookup()],
 					'titleFields' => ['childName', 'reasonKind'],
 					'quoteField' => 'reason',
 					'statusField' => 'lifecycle',

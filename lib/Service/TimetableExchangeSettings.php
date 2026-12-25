@@ -67,6 +67,7 @@ class TimetableExchangeSettings implements TimetableExchangeSettingsInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-an-administrator-keeps-the-group-code-maps-and-the-swv-receiver-on-the-admin-page
 	 */
+	#[\Override]
 	public function groupMaps(): array {
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::GROUP_MAPS_KEY, ''), true);
 		$maps    = [];
@@ -86,6 +87,7 @@ class TimetableExchangeSettings implements TimetableExchangeSettingsInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-an-import-without-a-posted-map-uses-the-kept-map
 	 */
+	#[\Override]
 	public function groupMapFor(string $source): array {
 		return ($this->groupMaps()[$source] ?? []);
 	}//end groupMapFor()
@@ -97,6 +99,7 @@ class TimetableExchangeSettings implements TimetableExchangeSettingsInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-an-administrator-keeps-the-group-code-maps-and-the-swv-receiver-on-the-admin-page
 	 */
+	#[\Override]
 	public function swvReceiverId(): string {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, SupportRequestSubmitHandlerInterface::RECEIVER_CONFIG_KEY, '');
 	}//end swvReceiverId()
@@ -111,6 +114,7 @@ class TimetableExchangeSettings implements TimetableExchangeSettingsInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-an-administrator-keeps-the-group-code-maps-and-the-swv-receiver-on-the-admin-page
 	 */
+	#[\Override]
 	public function validate(mixed $groupMaps, string $receiverId): ?string {
 		if ($receiverId !== '' && preg_match(self::RECEIVER_PATTERN, $receiverId) !== 1) {
 			return 'The SWV receiver is a lowercase name such as swv-kindkans.';
@@ -139,6 +143,7 @@ class TimetableExchangeSettings implements TimetableExchangeSettingsInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-an-administrator-keeps-the-group-code-maps-and-the-swv-receiver-on-the-admin-page
 	 */
+	#[\Override]
 	public function save(array $groupMaps, string $receiverId): void {
 		$clean = [];
 		foreach (self::ROSTER_SOURCES as $source) {

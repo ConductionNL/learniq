@@ -225,6 +225,11 @@ class LessonOnboardingImportGoldenTest extends TestCase {
 		$engine = $this->createMock(TransitionEngine::class);
 		$engine->method('transition')->willReturnCallback(
 			function (...$args) use ($switches) {
+				// A mock receives every optional parameter too: a newer OpenRegister adds some, so trailing nulls are not part of the call.
+				while ($args !== [] && end($args) === null) {
+					array_pop($args);
+				}
+
 				$this->calls[] = ['transition' => $args];
 				if (($switches['transitionThrows'] ?? false) === true) {
 					throw new RuntimeException('guard refused');

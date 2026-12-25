@@ -65,6 +65,7 @@ class SchoolPhone implements SchoolPhoneInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 */
+	#[\Override]
 	public function phone(): string {
 		return self::normalise(stored: $this->appConfig->getValueString(AppIdentity::APP_ID, self::KEY, ''));
 	}//end phone()

@@ -70,6 +70,7 @@ class PortalInviteGuardianCommand extends Command {
 	 * @spec openspec/changes/portal-guardian-invitation/specs/portal-identity/spec.md#requirement-the-school-links-a-guardian-to-the-parent-portal-req-pid-004
 	 * @spec openspec/changes/portal-guardian-invitation-letter/specs/portal-identity/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:portal:invite-guardian')
 			->setDescription(description: 'Invite a guardian to the parent portal with an email address the school verified')
@@ -91,6 +92,7 @@ class PortalInviteGuardianCommand extends Command {
 	 * @spec openspec/changes/portal-guardian-invitation-mail/specs/portal-identity/spec.md
 	 * @spec openspec/changes/portal-guardian-invitation-letter/specs/portal-identity/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$result = $this->invitations->invite(
 			guardianRef: (string)$input->getArgument('guardianRef'),
