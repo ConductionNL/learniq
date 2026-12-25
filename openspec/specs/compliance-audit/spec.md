@@ -38,7 +38,6 @@ Audience-targeted bulk-enrol of compliance modules (all employees / by departmen
 The system MUST capture attestations with timestamp, IP, employee ID, regulation code, and score.
 
 #### Scenario: Attestation captured with provenance
-<!-- @e2e exclude Attestation signing is the AttestationSigningGuard lifecycle seam (HMAC over the canonical payload); verified by PHPUnit AttestationSigningGuardTest. No scholiq DOM surface. -->
 
 - **GIVEN** a learner completing a mandatory compliance lesson
 - **WHEN** the attestation is signed
@@ -64,7 +63,6 @@ An entry that cannot be attributed to a tenant (its object no longer exists, lie
 `AuditPackExportController::export()` MUST have a controller-level automated test asserting the pack holds only the caller's tenant's entries, with an audit-trail double that drops unknown filters as the real mapper does, and that a date range with no matching entries produces a header-only ZIP rather than an error.
 
 #### Scenario: Audit pack exported for a regulation
-<!-- @e2e exclude ZIP-stream backend artefact (AuditPackExportController::export) gated by the ADR-023 audit-pack.export action; no DOM surface to drive the download stream. -->
 
 - **GIVEN** a regulation slug and a date range
 - **WHEN** an authorized officer requests the audit pack
@@ -98,7 +96,6 @@ An entry that cannot be attributed to a tenant (its object no longer exists, lie
 A learner MUST count as covered for a Regulation when they have a signed Attestation, OR a valid Credential, OR a `verified` ExternalTrainingRecord with a matching `regulationSlug` whose `validUntil` (when set) has not passed. The coverage view MUST show which evidence class covers each learner. `submitted` and `rejected` records MUST NOT affect coverage.
 
 #### Scenario: Verified classroom training turns coverage green
-<!-- @e2e exclude Coverage predicate (ExternalTrainingService::isLearnerCovered / coveringEvidenceClass) verified by PHPUnit ExternalTrainingServiceTest::testVerifiedExternalRecordCovers, exposed at runtime via externalTraining#learnerCoverage. No single drivable DOM scenario. -->
 
 - **GIVEN** a Regulation `NIS2` whose coverage shows a board member as uncovered
 - **AND** a `verified` ExternalTrainingRecord for that learner with `regulationSlug: NIS2` and no `validUntil`

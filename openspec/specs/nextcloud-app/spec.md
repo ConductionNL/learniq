@@ -147,11 +147,12 @@ The per-user app "User settings" dialog MUST present the user's Scholiq notifica
 - **THEN** it loads the current overrides via `GET /apps/openregister/api/notification-preferences` and renders each toggle in its stored state (default on)
 
 ### Requirement: Consistent monochrome navigation icons
-Every `menu[]` entry in `src/manifest.json` MUST use an icon from the monochrome Nextcloud `icon-*` family so the navigation renders in a single consistent colour; coloured `icon-category-*` glyphs MUST NOT be mixed into the menu.
+Every `menu[]` entry in `src/manifest.json` and its `src/manifest.d/` fragments MUST use a monochrome icon: an MDI icon name (such as `ChartBoxOutline`) or an `icon-*` class from the monochrome Nextcloud family, so the navigation renders in a single consistent colour; coloured `icon-category-*` glyphs MUST NOT be mixed into the menu.
 
 #### Scenario: All menu icons are monochrome
-- **WHEN** the manifest `menu` array is inspected
-- **THEN** every entry's `icon` value is a monochrome `icon-*` class and none is an `icon-category-*` value
+<!-- @e2e exclude covered by tests/unit-js/menuIconsMonochrome.test.mjs 'every menu entry has an icon that is an MDI name or a monochrome icon class' and 'no menu entry uses a coloured icon-category class' (node unit test, npm run test:js-unit) -->
+- **WHEN** the `menu` arrays of the manifest and its fragments are inspected
+- **THEN** every entry's `icon` value is an MDI icon name or a monochrome `icon-*` class and none is an `icon-category-*` value
 
 ### Requirement: Provide a configurable generic OpenRegister object store initialised at boot
 The frontend MUST initialise a generic Pinia object store at application boot, configuring it with the OpenRegister object and schema base URLs. The store MUST allow registering named object types (type → schema + register) and fetching objects of a registered type with arbitrary query params, returning an empty array (and warning) for unregistered types and on fetch failure. Boot initialisation MUST also trigger the initial settings fetch.
@@ -254,19 +255,6 @@ The system MUST persist `LearniqSettings` (`segment`: `po`/`vo`/`mbo`/`he`/`corp
 - **GIVEN** the `LearniqSettings` page is configured
 - **WHEN** an administrator navigates to it
 - **THEN** the page renders via the standard declarative data/related widgets, matching every other schema's detail page in this app
-
-### Requirement: Segment-based menu visibility is not implemented by a config-kind change
-No `visibleIf` condition MUST reference `segment` (or any runtime path derived from it) in a `config`-kind change, because `visibleIf` resolves exclusively against `manifest.runtime.*`, which only an app-specific PHP `IInitialState` provider plus JS wiring can populate — a `code`-kind change. Declaring such a condition without that wiring would activate the shared library's undefined-runtime fail-safe (hide the item for every tenant), which is a regression, not a feature.
-
-#### Scenario: No menu item's visibleIf references segment yet
-- **GIVEN** this change's manifest diff
-- **WHEN** every `visibleIf` block in the changed files is inspected
-- **THEN** none references `segment` or a `workspace.segment`/`config.segment` runtime path
-
-#### Scenario: The follow-up code change closes the loop
-- **GIVEN** a future `code`-kind change adds the PHP `IInitialState` provider and the `src/main.js` runtime population for `segment`
-- **WHEN** that change also adds `visibleIf: {"workspace.segment": {...}}` to corporate-flavoured menu items
-- **THEN** the gating becomes real, because the runtime path it reads is now actually populated
 
 ### Requirement: Menus follow the kind of organisation
 Menu entries whose subject belongs to specific kinds of organisation MUST carry `visibleIf: {"workspace.segment": {"in": [...]}}` listing the segments that see them: staff compliance and external training for companies and training institutes; engagement and course evaluation for MBO, higher education, companies and training institutes; work placements (BPV) for MBO; study progress (BSA) for higher education; exam board, exam accommodations, applications, admissions rounds and review board for secondary school and up; subject choices for secondary school, MBO and higher education; school advies for primary and secondary school. Entries of the school shape (people, classes, attendance, schools and locations, pupil dossier, group plans, support requests, report periods and cards, parent conferences) MUST NOT carry a segment gate. This supersedes the `segment-feature-flags` requirement "Segment-based menu visibility is not implemented by a config-kind change": its precondition, an unpopulated `runtime.workspace`, no longer holds since `segment-runtime-bridge`.
@@ -581,9 +569,11 @@ No `ObjectService::findAll()` call under `lib/` MAY use `id` or `uuid` as a `fil
 
 #### Scenario: The known list shrinks with the fix
 
+<!-- @e2e exclude covered by FindAllFilterKeysAreDeclaredTest::testEveryFindAllFilterKeyInLibIsDeclaredOnTheTargetSchema (phpunit) -->
+
 - **GIVEN** the 29 `id` and `uuid` entries in `FindAllFilterKeysAreDeclaredTest::KNOWN_UNDECLARED`
 - **WHEN** their reads move the id into `ids`
-- **THEN** the entries are deleted and the test passes with the six remaining entries
+- **THEN** the entries are deleted and the test passes; `KNOWN_UNDECLARED` is now empty, so any entry that returns fails the test as new
 
 ### Requirement: Schemas learniq retired leave the instance once their rows are kept elsewhere
 
@@ -651,6 +641,7 @@ A detail page that declares `config.board` MUST render one tab strip holding the
 - **AND** there is no Volgen pill and no "bewerken" button beside a field
 
 #### Scenario: A page without the board key keeps its own layout
+<!-- @e2e exclude covered by tests/unit-js/boardDetailOptIn.test.mjs 'a detail page without config.board carries none of the board-only keys' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a detail page without `config.board`
 - **WHEN** the board detail pattern is written into the fragments
 - **THEN** the page's widgets, layout and sidebar stay as declared
