@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -46,19 +46,38 @@ const ADMIN = {
 }
 
 /** The set's assessor and the shares granted to him, as the descriptor ships them. */
-const SET = JSON.parse(readFileSync(path.resolve(__dirname, '..', '..', 'lib', 'Settings', 'profiles', 'mbo.json'), 'utf8'))
+const SET = JSON.parse(
+	readFileSync(
+		path.resolve(
+			__dirname,
+			'..',
+			'..',
+			'lib',
+			'Settings',
+			'profiles',
+			'mbo.json',
+		),
+		'utf8',
+	),
+)
 const OBJECTS = SET['x-openregister'].seedData.objects
 const ASSESSOR_ROW = OBJECTS['external-assessor'][0]
-const SHARES: Array<Record<string, string>> = OBJECTS['portfolio-share']
-	.filter((row: Record<string, string>) => row.sharedWithExternalAssessorId === ASSESSOR_ROW.uuid && row.lifecycle === 'active')
+const SHARES: Array<Record<string, string>> = OBJECTS['portfolio-share'].filter(
+	(row: Record<string, string>) =>
+		row.sharedWithExternalAssessorId === ASSESSOR_ROW.uuid
+		&& row.lifecycle === 'active',
+)
 
 const RUN = Date.now().toString(36)
 const SUBJECT = `lq-e2e-mbo-beoordelaar-${RUN}`
 
 test.describe.configure({ mode: 'serial' })
 
-test.describe('the mbo set\'s assessor', () => {
-	test.skip(!ENABLED, 'set AUDIENCE_FLOW_E2E=1 on an instance with portaliq and the mbo set loaded')
+test.describe("the mbo set's assessor", () => {
+	test.skip(
+		!ENABLED,
+		'set AUDIENCE_FLOW_E2E=1 on an instance with portaliq and the mbo set loaded',
+	)
 
 	const created: SeededRow[] = []
 	let admin: APIRequestContext
@@ -67,7 +86,9 @@ test.describe('the mbo set\'s assessor', () => {
 	test.beforeAll(async ({ browser }) => {
 		test.setTimeout(300_000)
 		admin = await asUser(ADMIN)
-		const loaded = await admin.get(`/index.php/apps/openregister/api/objects/learniq/external-assessor/${ASSESSOR_ROW.uuid}`)
+		const loaded = await admin.get(
+			`/index.php/apps/openregister/api/objects/learniq/external-assessor/${ASSESSOR_ROW.uuid}`,
+		)
 		test.skip(!loaded.ok(), 'the mbo example set is not loaded')
 
 		const mode = await requireSignInMode(admin, PORTAL, 'public')
@@ -79,14 +100,29 @@ test.describe('the mbo set\'s assessor', () => {
 			displayName: `${ASSESSOR_ROW.givenName} ${ASSESSOR_ROW.familyName}`,
 			claims: { learniq: { externalAssessorId: ASSESSOR_ROW.uuid } },
 		})
-		const page = await (await browser.newContext({ storageState: undefined, locale: 'nl-NL' })).newPage()
-		const login = await page.request.post('/apps/portaliq/portal/api/session/dev-login', {
-			data: { subjectRef: SUBJECT, audience: 'external-assessor', organisation: mode.organisation },
-		})
-		test.skip(login.status() === 404, 'portaliq dev sign-in is off (portaliq/dev_login_enabled)')
+		const page = await (
+			await browser.newContext({ storageState: undefined, locale: 'nl-NL' })
+		).newPage()
+		const login = await page.request.post(
+			'/apps/portaliq/portal/api/session/dev-login',
+			{
+				data: {
+					subjectRef: SUBJECT,
+					audience: 'external-assessor',
+					organisation: mode.organisation,
+				},
+			},
+		)
+		test.skip(
+			login.status() === 404,
+			'portaliq dev sign-in is off (portaliq/dev_login_enabled)',
+		)
 		expect(login.status(), await login.text()).toBe(200)
 		const token = String((await login.json()).token ?? '')
-		await page.addInitScript(([key, value]) => sessionStorage.setItem(key, value), [SITE_TOKEN_KEY, token])
+		await page.addInitScript(
+			([key, value]) => sessionStorage.setItem(key, value),
+			[SITE_TOKEN_KEY, token],
+		)
 		assessor = { page, token }
 	})
 
@@ -99,7 +135,11 @@ test.describe('the mbo set\'s assessor', () => {
 		// @e2e example-sets::the-assessor-has-candidates
 		expect(SHARES).toHaveLength(2)
 
-		const rows = await portalRows(assessor, 'portfolio-share', 'eaSharedPortfolios')
+		const rows = await portalRows(
+			assessor,
+			'portfolio-share',
+			'eaSharedPortfolios',
+		)
 		const ids = rows.map((row) => String(row.id))
 		for (const share of SHARES) {
 			expect(ids).toContain(share.uuid)
@@ -108,15 +148,30 @@ test.describe('the mbo set\'s assessor', () => {
 		await openRoute(assessor.page, PORTAL, 'learniq/eaSharedPortfolios')
 		const page = assessor.page
 		for (const share of SHARES) {
-			const row = rows.find((candidate) => String(candidate.id) === share.uuid) as Record<string, unknown>
-			const line = page.locator('tr, li, article').filter({ hasText: share.learnerName }).filter({ hasText: share.portfolioTitle })
+			const row = rows.find(
+				(candidate) => String(candidate.id) === share.uuid,
+			) as Record<string, unknown>
+			const line = page
+				.locator('tr, li, article')
+				.filter({ hasText: share.learnerName })
+				.filter({ hasText: share.portfolioTitle })
 			await expect(line.first()).toBeVisible({ timeout: 20_000 })
 			// The date his access runs to, as the load moved it, in the page's words.
 			const until = new Date(String(row.expiresAt))
-			const day = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', timeZone: 'Europe/Amsterdam' }).format(until)
-			const month = new Intl.DateTimeFormat('nl-NL', { month: 'short', timeZone: 'Europe/Amsterdam' }).format(until).replace('.', '')
+			const day = new Intl.DateTimeFormat('nl-NL', {
+				day: 'numeric',
+				timeZone: 'Europe/Amsterdam',
+			}).format(until)
+			const month = new Intl.DateTimeFormat('nl-NL', {
+				month: 'short',
+				timeZone: 'Europe/Amsterdam',
+			})
+				.format(until)
+				.replace('.', '')
 			const iso = String(row.expiresAt).slice(0, 10)
-			await expect(line.first()).toContainText(new RegExp(`${iso}|${day} ${month}|${day}-${until.getMonth() + 1}-`))
+			await expect(line.first()).toContainText(
+				new RegExp(`${iso}|${day} ${month}|${day}-${until.getMonth() + 1}-`),
+			)
 		}
 	})
 })

@@ -98,6 +98,7 @@ class HourWeekTotalRollup implements IEventListener {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-hours-are-shown-against-the-hours-that-were-agreed
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$placementId = $this->placementOfWrittenWeek(event: $event);
 		if ($placementId === '') {

@@ -80,6 +80,7 @@ class AttendanceSummaryListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-the-summary-follows-every-attendance-write
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false
 			&& $event instanceof ObjectUpdatedEvent === false

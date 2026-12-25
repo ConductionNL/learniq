@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Learniq\Service\SchemaRows
  * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]
 class RegulationAssignPersonTest extends TestCase {
 
 	private const TODAY = '2026-11-13';
@@ -292,4 +293,21 @@ class RegulationAssignPersonTest extends TestCase {
 		self::assertFalse(condition: $service->dueDateOf(value: '2026-02-30'));
 		self::assertSame(expected: '2026-02-28', actual: $service->dueDateOf(value: ' 2026-02-28 '));
 	}//end testDueDateOf()
+
+	/**
+	 * A rule in draft enrols nobody, although its audience (everyone) holds
+	 * the person and it has a published course.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-draft-rule-does-not-count
+	 */
+	public function testADraftRuleEnrolsNobody(): void {
+		$this->store['regulation'] = [$this->store['regulation'][2]];
+
+		$result = $this->service()->assignPerson(profile: self::person(department: 'Kantoor'), today: self::TODAY);
+
+		self::assertSame(['created' => [], 'outOfScope' => []], $result);
+		self::assertSame([], $this->saved);
+	}//end testADraftRuleEnrolsNobody()
 }//end class

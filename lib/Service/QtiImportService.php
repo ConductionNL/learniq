@@ -114,6 +114,7 @@ class QtiImportService implements QtiImportServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-4
 	 */
+	#[\Override]
 	public function import(string $packagePath, string $itemBankId, string $tenantId = ''): array {
 		$tmpDir = sys_get_temp_dir() . '/learniq_qti_' . bin2hex(random_bytes(8));
 		mkdir($tmpDir, 0700, true);

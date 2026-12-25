@@ -247,9 +247,10 @@ class ConnectionsDeclarationTest extends TestCase {
 			$url = (string)$connection['settingsUrl'];
 			$this->assertMatchesRegularExpression(pattern: '~^/settings/admin/learniq#([a-z-]+)$~', string: $url, message: $connection['key']);
 			$anchor = substr($url, (strpos($url, '#') + 1));
-			$this->assertStringContainsString(
-				needle: "{ id: '" . $anchor . "',",
-				haystack: $adminPage,
+			// Prettier breaks a long tab entry over lines, so match any whitespace.
+			$this->assertMatchesRegularExpression(
+				pattern: "~\\{\\s*id: '" . preg_quote($anchor, '~') . "',~",
+				string: $adminPage,
 				message: $connection['key'] . ' links to a missing tab'
 			);
 			$this->assertStringContainsString(

@@ -80,6 +80,7 @@ class BackfillGradeEntryLearnerRef implements IRepairStep {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-existing-gradeentries-are-back-filled-once
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Stamp the learner profile on existing grades so the portal can show them';
 	}//end getName()
@@ -93,6 +94,7 @@ class BackfillGradeEntryLearnerRef implements IRepairStep {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-existing-gradeentries-are-back-filled-once
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$cache = [];
 		$counts = $this->rows->walk(

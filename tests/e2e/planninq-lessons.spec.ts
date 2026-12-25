@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
  *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 
@@ -25,7 +26,8 @@ import { LiveFixtures, signInAs } from './live-fixtures.ts'
 
 const TIMETABLE = '/index.php/apps/learniq/my-timetable'
 const PICKER = '/index.php/apps/learniq/subject-choice/picker'
-const PLANNINQ_LESSONS = '/index.php/apps/openregister/api/objects/planninq/timetableSession'
+const PLANNINQ_LESSONS =
+	'/index.php/apps/openregister/api/objects/planninq/timetableSession'
 const MEETING = 'https://meet.example.org/lq-e2e-planninq-lesson'
 
 /**
@@ -69,7 +71,13 @@ async function pick(page: Page, name: string, option: string): Promise<void> {
 	const box = page.getByRole('combobox', { name }).first()
 	await box.click()
 	await page.keyboard.type(option)
-	await expect(page.getByRole('listbox').getByRole('option').filter({ hasText: option }).first()).toBeVisible()
+	await expect(
+		page
+			.getByRole('listbox')
+			.getByRole('option')
+			.filter({ hasText: option })
+			.first(),
+	).toBeVisible()
 	await page.keyboard.press('Enter')
 }
 
@@ -88,7 +96,12 @@ test.describe('lessons from planninq', () => {
 	 */
 	async function planninqLesson(lesson: Record<string, unknown>): Promise<void> {
 		const res = await admin.post(PLANNINQ_LESSONS, {
-			data: { sourceSystem: 'e2e', externalRef: `e2e-${fx.run}-${lessons.length}`, status: 'scheduled', ...lesson },
+			data: {
+				sourceSystem: 'e2e',
+				externalRef: `e2e-${fx.run}-${lessons.length}`,
+				status: 'scheduled',
+				...lesson,
+			},
 		})
 		const text = await res.text()
 		expect(res.status(), text).toBeLessThan(300)
@@ -102,8 +115,18 @@ test.describe('lessons from planninq', () => {
 		test.skip(!register.ok(), 'planninq is not installed on this instance')
 
 		learner = await fx.user('learner', ['learners'])
-		await fx.object('learner-profile', { ncUserId: learner.id, givenName: 'Planning', familyName: fx.run })
-		const ownGroup = await fx.object('cohort', { name: `Planninq klas ${fx.run}`, period: 'year', academicYear: '2026-2027', learnerIds: [learner.id], teacherIds: [] })
+		await fx.object('learner-profile', {
+			ncUserId: learner.id,
+			givenName: 'Planning',
+			familyName: fx.run,
+		})
+		const ownGroup = await fx.object('cohort', {
+			name: `Planninq klas ${fx.run}`,
+			period: 'year',
+			academicYear: '2026-2027',
+			learnerIds: [learner.id],
+			teacherIds: [],
+		})
 
 		// An online lesson of her own group, held in planninq.
 		await planninqLesson({
@@ -151,21 +174,34 @@ test.describe('lessons from planninq', () => {
 	// @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
 	test('Join on a planninq lesson opens the meeting', async ({ browser }) => {
 		const page = await signInAs(browser, learner)
-		await page.context().route('https://meet.example.org/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Meeting</title>' }))
+		await page.context().route('https://meet.example.org/**', (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: 'text/html',
+				body: '<title>Meeting</title>',
+			}),
+		)
 		await page.goto(TIMETABLE, { waitUntil: 'domcontentloaded' })
-		const lesson = page.locator('.my-timetable__session', { hasText: name('Online Engels') })
+		const lesson = page.locator('.my-timetable__session', {
+			hasText: name('Online Engels'),
+		})
 		await expect(lesson).toHaveCount(1, { timeout: 30_000 })
 		const join = lesson.getByTestId('session-join')
 		await expect(join).toBeVisible()
 		await expect(join).toHaveAttribute('target', '_blank')
-		const [tab] = await Promise.all([page.context().waitForEvent('page'), join.click()])
+		const [tab] = await Promise.all([
+			page.context().waitForEvent('page'),
+			join.click(),
+		])
 		await tab.waitForLoadState('domcontentloaded').catch(() => undefined)
 		expect(tab.url()).toContain('meet.example.org/lq-e2e-planninq-lesson')
 		await page.context().close()
 	})
 
 	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
-	test('two overlapping planninq electives are warned about in the picker', async ({ browser }) => {
+	test('two overlapping planninq electives are warned about in the picker', async ({
+		browser,
+	}) => {
 		test.setTimeout(120_000)
 		const page = await signInAs(browser, learner)
 		await page.goto(PICKER, { waitUntil: 'domcontentloaded' })

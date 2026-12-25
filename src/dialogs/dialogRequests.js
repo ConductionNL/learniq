@@ -40,7 +40,11 @@ export async function readObject(schema, id) {
  */
 export async function listObjects(schema, params = {}) {
 	const { data } = await axios.get(generateUrl(objectsUrl(schema)), { params })
-	return Array.isArray(data?.results) ? data.results : Array.isArray(data) ? data : []
+	return Array.isArray(data?.results)
+		? data.results
+		: Array.isArray(data)
+			? data
+			: []
 }
 
 /**
@@ -80,7 +84,10 @@ export async function updateObject(schema, id, body) {
  * @spec openspec/specs/nextcloud-app/spec.md#requirement-every-custom-page-renders-a-registered-component
  */
 export async function runTransition(id, action, data = {}) {
-	const response = await axios.post(generateUrl(transitionUrl(id)), { action, data })
+	const response = await axios.post(generateUrl(transitionUrl(id)), {
+		action,
+		data,
+	})
 	return response.data
 }
 

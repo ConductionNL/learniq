@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
@@ -26,9 +27,9 @@ const APP = '/index.php/apps/learniq'
  * @param heading The group heading.
  */
 function group(finder: Locator, heading: string): Locator {
-	return finder
-		.locator('.learniq-global-search__group')
-		.filter({ has: finder.page().getByRole('heading', { name: heading, exact: true }) })
+	return finder.locator('.learniq-global-search__group').filter({
+		has: finder.page().getByRole('heading', { name: heading, exact: true }),
+	})
 }
 
 /**
@@ -41,7 +42,9 @@ function group(finder: Locator, heading: string): Locator {
 async function search(page: Page, term: string): Promise<Locator> {
 	await page.goto(`${APP}/people`, { waitUntil: 'domcontentloaded' })
 	const finder = page.locator('.learniq-global-search')
-	const box = finder.getByRole('textbox', { name: 'Search learners, staff and cohorts' })
+	const box = finder.getByRole('textbox', {
+		name: 'Search learners, staff and cohorts',
+	})
 	await expect(box).toBeVisible({ timeout: 60_000 })
 	await box.fill(term)
 	return finder
@@ -89,14 +92,24 @@ test.describe('dashboard: the People fast finder', () => {
 		const learners = group(finder, 'Learners')
 		const staff = group(finder, 'Staff')
 		const cohorts = group(finder, 'Cohorts')
-		await expect(learners.getByRole('link', { name: `${name} Leerling` })).toBeVisible({
+		await expect(
+			learners.getByRole('link', { name: `${name} Leerling` }),
+		).toBeVisible({
 			timeout: 60_000,
 		})
-		await expect(staff.getByRole('link', { name: `${name} Docent` })).toBeVisible()
-		await expect(cohorts.getByRole('link', { name: `${name} groep` })).toBeVisible()
+		await expect(
+			staff.getByRole('link', { name: `${name} Docent` }),
+		).toBeVisible()
+		await expect(
+			cohorts.getByRole('link', { name: `${name} groep` }),
+		).toBeVisible()
 		// Each in its own group only.
-		await expect(learners.getByRole('link', { name: `${name} Docent` })).toHaveCount(0)
-		await expect(staff.getByRole('link', { name: `${name} Leerling` })).toHaveCount(0)
+		await expect(
+			learners.getByRole('link', { name: `${name} Docent` }),
+		).toHaveCount(0)
+		await expect(
+			staff.getByRole('link', { name: `${name} Leerling` }),
+		).toHaveCount(0)
 
 		// Keyboard: Tab reaches a result, Enter opens its detail page.
 		const staffLink = staff.getByRole('link', { name: `${name} Docent` })
@@ -104,15 +117,25 @@ test.describe('dashboard: the People fast finder', () => {
 		let reached = false
 		for (let i = 0; i < 20 && !reached; i++) {
 			await page.keyboard.press('Tab')
-			reached = await staffLink.evaluate((el) => el === document.activeElement || el.contains(document.activeElement))
+			reached = await staffLink.evaluate(
+				(el) =>
+					el === document.activeElement
+					|| el.contains(document.activeElement),
+			)
 		}
 		expect(reached, 'Tab reaches the staff result').toBe(true)
 		await page.keyboard.press('Enter')
-		await expect(page).toHaveURL(new RegExp(`/learner-profiles/${ids.staff}$`), { timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/learner-profiles/${ids.staff}$`), {
+			timeout: 30_000,
+		})
 
 		// The cohort result opens the cohort.
 		const again = await search(page, name)
-		await group(again, 'Cohorts').getByRole('link', { name: `${name} groep` }).click()
-		await expect(page).toHaveURL(new RegExp(`/cohorts/${ids.cohort}$`), { timeout: 30_000 })
+		await group(again, 'Cohorts')
+			.getByRole('link', { name: `${name} groep` })
+			.click()
+		await expect(page).toHaveURL(new RegExp(`/cohorts/${ids.cohort}$`), {
+			timeout: 30_000,
+		})
 	})
 })

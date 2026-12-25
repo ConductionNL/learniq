@@ -180,7 +180,12 @@
 				:title="t('learniq', 'What would one more mark do?')"
 				class="grade-impact__section grade-impact__forecast">
 				<p class="grade-impact__forecast-hint">
-					{{ t('learniq', 'Enter a possible next mark and its weight. This is a forecast only; no grade is saved.') }}
+					{{
+						t(
+							'learniq',
+							'Enter a possible next mark and its weight. This is a forecast only; no grade is saved.',
+						)
+					}}
 				</p>
 				<div class="grade-impact__forecast-inputs">
 					<NcTextField

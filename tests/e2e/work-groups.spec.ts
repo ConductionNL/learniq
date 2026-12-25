@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  * @e2e enrolment::a-learner-switches-groups
  * @e2e enrolment::one-member-hands-in-for-the-group
  */
+
 import { writeFileSync } from 'fs'
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures, signInAs } from './live-fixtures.ts'
@@ -148,7 +149,9 @@ test.describe('work groups', () => {
 			await page.goto(`${APP}/my-work-groups`, {
 				waitUntil: 'domcontentloaded',
 			})
-			const set = page.getByTestId('cn-grouped-cards-group').filter({ hasText: setName })
+			const set = page
+				.getByTestId('cn-grouped-cards-group')
+				.filter({ hasText: setName })
 			await expect(set).toBeVisible({ timeout: 60_000 })
 
 			const full = set.getByTestId('cn-grouped-cards-item').filter({
@@ -228,7 +231,9 @@ test.describe('work groups', () => {
 			await page.goto(`${APP}/my-work-groups`, {
 				waitUntil: 'domcontentloaded',
 			})
-			const set = page.getByTestId('cn-grouped-cards-group').filter({ hasText: setName })
+			const set = page
+				.getByTestId('cn-grouped-cards-group')
+				.filter({ hasText: setName })
 			await expect(set).toBeVisible({ timeout: 60_000 })
 			const five = set.getByTestId('cn-grouped-cards-item').filter({
 				hasText: 'Groep 5',

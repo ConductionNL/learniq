@@ -107,6 +107,7 @@ class SubmissionOwnerStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-the-server-stamps-who-a-submission-belongs-to
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -188,10 +189,7 @@ class SubmissionOwnerStamp implements IEventListener {
 				$assignment = $this->assignment(id: (string)($payload['assignmentId'] ?? ''));
 			}
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[SubmissionOwnerStamp] Could not check a portal hand-in: {msg}',
-				['msg' => $exception->getMessage()]
-			);
+			$this->logger->warning('[SubmissionOwnerStamp] Could not check a portal hand-in: {msg}', ['msg' => $exception->getMessage()]);
 			return ['stamp' => [], 'refuse' => 'submission-lookup-failed'];
 		}
 
@@ -213,14 +211,9 @@ class SubmissionOwnerStamp implements IEventListener {
 			$tenant = $profileTenant;
 		}
 
-		return [
-			'stamp' => [
-				'learnerIds' => [(string)$profile['ncUserId']],
-				'learnerRefs' => [(string)$profile['id']],
-				'learnerRef' => (string)$profile['id'],
-				'tenant_id' => $tenant,
-			],
-		];
+		$learnerRef = (string)$profile['id'];
+		$stamp = ['learnerIds' => [(string)$profile['ncUserId']], 'learnerRefs' => [$learnerRef], 'learnerRef' => $learnerRef, 'tenant_id' => $tenant];
+		return ['stamp' => $stamp];
 	}//end portalStamp()
 
 	/**

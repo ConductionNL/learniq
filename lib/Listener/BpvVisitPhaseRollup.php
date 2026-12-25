@@ -101,6 +101,7 @@ class BpvVisitPhaseRollup implements IEventListener {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$entity = null;
 		if ($event instanceof ObjectUpdatedEvent === true) {

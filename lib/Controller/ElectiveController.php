@@ -40,8 +40,7 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\ElectiveBoardInterface;
 use OCA\Learniq\Kernel\Contracts\ElectiveServiceInterface;
 use OCA\Learniq\Service\ActionAuthService;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -59,6 +58,7 @@ use Throwable;
  * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-for-an-optional-lesson-inside-the-window
  */
 class ElectiveController extends Controller {
+	use SavesInSchema;
 
 	public const ACTION = 'elective.manage';
 	private const NO_OFFER = 'This offer cannot be found.';
@@ -233,6 +233,30 @@ class ElectiveController extends Controller {
 	}//end write()
 
 	/**
+	 * Write a sign-up, keeping the caller's RBAC for a staff write.
+	 *
+	 * @param array<string, mixed> $signUp  The sign-up.
+	 * @param bool                 $asStaff Whether the write keeps the caller's RBAC.
+	 *
+	 * @return mixed The saved object.
+	 */
+	private function persist(array $signUp, bool $asStaff): mixed {
+		if ($asStaff === true) {
+			return $this->saveInSchema(
+				object: $signUp,
+				register: ElectiveServiceInterface::REGISTER,
+				schema: ElectiveServiceInterface::SIGN_UP_SCHEMA
+			);
+		}
+
+		return $this->saveInSchemaUnchecked(
+			object: $signUp,
+			register: ElectiveServiceInterface::REGISTER,
+			schema: ElectiveServiceInterface::SIGN_UP_SCHEMA
+		);
+	}//end persist()
+
+	/**
 	 * Save a sign-up; the rules listener answers a refusal with its reason.
 	 *
 	 * @param array<string, mixed> $signUp  The sign-up.
@@ -243,14 +267,7 @@ class ElectiveController extends Controller {
 	 */
 	private function save(array $signUp, bool $asStaff, bool $created): JSONResponse {
 		try {
-			$saved = $this->objectService->saveObject(
-				object: $signUp,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: ElectiveServiceInterface::REGISTER,
-						schema: ElectiveServiceInterface::SIGN_UP_SCHEMA
-					)),
-				_rbac: $asStaff
-			);
+			$saved = $this->persist(signUp: $signUp, asStaff: $asStaff);
 		} catch (Throwable $exception) {
 			return new JSONResponse(data: ['error' => $this->reason(exception: $exception)], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}

@@ -345,6 +345,9 @@ class AdmissionAdviceStampTest extends TestCase {
 		);
 
 		(new SchedulingListenerRegistrar())->register(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(needle: ObjectCreatingEvent::class . ' => ' . AdmissionAdviceStamp::class, haystack: $registered);
 		self::assertContains(needle: ObjectUpdatingEvent::class . ' => ' . AdmissionAdviceStamp::class, haystack: $registered);

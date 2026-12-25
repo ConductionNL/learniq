@@ -149,6 +149,7 @@ class LearnerMergeService implements LearnerMergeServiceInterface {
 	 *
 	 * @spec openspec/parity/capabilities.json#gov-merge-duplicate-accounts
 	 */
+	#[\Override]
 	public function refusalReason(array $profile): ?string {
 		$targetId = (string)($profile['mergedInto'] ?? '');
 		$reason = self::targetRefusal(targetId: $targetId, ownId: $this->profileId(profile: $profile));
@@ -219,6 +220,7 @@ class LearnerMergeService implements LearnerMergeServiceInterface {
 	 *
 	 * @spec openspec/parity/capabilities.json#gov-merge-duplicate-accounts
 	 */
+	#[\Override]
 	public function moveRecords(array $merged): int {
 		$survivor = $this->loadProfile(id: (string)($merged['mergedInto'] ?? ''));
 		if ($survivor === null) {
@@ -276,11 +278,26 @@ class LearnerMergeService implements LearnerMergeServiceInterface {
 	 * @return int How many records were saved.
 	 */
 	private function moveSchema(string $schema, array $move): int {
-		$fields = $move['fields'];
-		$rewrites = $move['rewrites'];
+		$pending = $this->pendingRows(schema: $schema, move: $move);
+		foreach ($pending as $row) {
+			$this->moveRow(schema: $schema, row: $row, move: $move);
+		}
+
+		return count($pending);
+	}//end moveSchema()
+
+	/**
+	 * The records of a schema that point at a merged account, by id, without the signed evidence.
+	 *
+	 * @param string                     $schema Schema slug.
+	 * @param array<string,array<mixed>> $move   The reference `fields` on the schema and the `rewrites` (old value to new value).
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function pendingRows(string $schema, array $move): array {
 		$pending = [];
-		foreach ($fields as $field) {
-			foreach (array_keys($rewrites) as $old) {
+		foreach ($move['fields'] as $field) {
+			foreach (array_keys($move['rewrites']) as $old) {
 				foreach ($this->findRows(schema: $schema, filters: [$field => $old]) as $row) {
 					$rowId = $this->profileId(profile: $row);
 					if (self::isSignedEvidence(schema: $schema, row: $row) === true) {
@@ -296,27 +313,37 @@ class LearnerMergeService implements LearnerMergeServiceInterface {
 			}
 		}
 
-		foreach ($pending as $rowId => $row) {
-			foreach ($fields as $field) {
-				$current = $row[$field] ?? null;
-				if (is_string($current) === true && isset($rewrites[$current]) === true) {
-					$row[$field] = $rewrites[$current];
-				}
-			}
+		return $pending;
+	}//end pendingRows()
 
-			unset($row['@self']);
-			$this->objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: $schema),
-					uuid: $rowId
-				)
-			);
-			$this->logger->info('[LearnerMergeService] Moved {schema} {id} to the surviving learner.', ['schema' => $schema, 'id' => $rowId]);
+	/**
+	 * Rewrites one record's account fields to the survivor and saves it.
+	 *
+	 * @param string                     $schema Schema slug.
+	 * @param array<string,mixed>        $row    The record.
+	 * @param array<string,array<mixed>> $move   The reference `fields` on the schema and the `rewrites` (old value to new value).
+	 *
+	 * @return void
+	 */
+	private function moveRow(string $schema, array $row, array $move): void {
+		$rowId = $this->profileId(profile: $row);
+		foreach ($move['fields'] as $field) {
+			$current = $row[$field] ?? null;
+			if (is_string($current) === true && isset($move['rewrites'][$current]) === true) {
+				$row[$field] = $move['rewrites'][$current];
+			}
 		}
 
-		return count($pending);
-	}//end moveSchema()
+		unset($row['@self']);
+		$this->objectService->saveObject(
+			object: $row,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: $schema),
+				uuid: $rowId
+			)
+		);
+		$this->logger->info('[LearnerMergeService] Moved {schema} {id} to the surviving learner.', ['schema' => $schema, 'id' => $rowId]);
+	}//end moveRow()
 
 	/**
 	 * Whether a record is signed evidence the merge must leave where it is.

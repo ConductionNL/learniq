@@ -21,12 +21,15 @@ use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Learniq\Service\Today\LessonFacts;
 
 /**
  * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
  */
 #[CoversClass(AbsentToday::class)]
 #[UsesClass(LessonsToday::class)]
+#[UsesClass(LessonFacts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceFinder::class)]
 class AbsentTodayTest extends TestCase {
 
 	/**

@@ -92,6 +92,7 @@ class AttendanceFlagResolveGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if (self::hasMasRoute(object: $object) === true || $this->wasReported(object: $object) === false) {
 			return GuardResult::allow();

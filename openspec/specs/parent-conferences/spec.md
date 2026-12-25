@@ -20,6 +20,8 @@ separate `x-openregister-relations` block). `ConferenceReport` MUST NOT be `appe
 
 #### Scenario: All five schemas persist with their declared lifecycles
 
+<!-- @e2e exclude covered by DomainSchemaPersistenceTest::testTheFiveConferenceSchemasCarryTheirLifecycle (phpunit) -->
+
 - **GIVEN** the parent-conferences schemas are registered
 - **WHEN** a `ConferenceRound`, `TeacherAvailability`, `ConferenceSignup`, `ConferenceSlot`, and
   `ConferenceReport` are each created
@@ -61,6 +63,7 @@ rule with `recipients: [{kind: field, field: invitedLearnerIds}]` and an inline 
 `nl` and `en` strings, per the verified dialect (`openspec/specs/scholiq-notifications/spec.md`).
 
 #### Scenario: Every learner in the round's cohorts is invited
+<!-- @e2e exclude covered by ConferenceInvitationActionTest::testTheRoundsCohortsAreInvitedOnce (phpunit) -->
 
 - **GIVEN** a `ConferenceRound` scoped to two cohorts totalling 40 learners
 - **WHEN** the round transitions `draft → invitations-sent`
@@ -77,11 +80,15 @@ client-supplied claim) and passes only when the caller is listed in the target l
 
 #### Scenario: A linked guardian can submit a signup for their own child
 
+<!-- @e2e exclude covered by RequestSubmitControllerTest::testAConferenceSignupTakesTenantAndLearnerRefFromTheServer, ConferenceSignupGuardianGuardTest::testLinkedGuardianPasses (phpunit) -->
+
 - **GIVEN** a guardian whose NC user id is in `LearnerProfile.parentIds` for learner L
 - **WHEN** they submit a `ConferenceSignup` naming learner L
 - **THEN** the `submit` transition succeeds and the signup moves to `submitted`
 
 #### Scenario: An unrelated user cannot submit a signup for someone else's child
+
+<!-- @e2e exclude covered by ConferenceSignupGuardianGuardTest::testUnrelatedUserIsBlocked (phpunit) -->
 
 - **GIVEN** an authenticated user whose NC user id is NOT in `LearnerProfile.parentIds` for learner L
   and who is not learner L
@@ -103,6 +110,8 @@ submitted availability.
 
 #### Scenario: Conflict-free generation from sign-ups and availability
 
+<!-- @e2e exclude covered by ConferenceScheduleGeneratorTest::testConflictFreeGenerationAcrossTeachersAndSignups (phpunit) -->
+
 - **GIVEN** a `ConferenceRound` with submitted `TeacherAvailability` for 3 teachers and 20 submitted
   `ConferenceSignup`s each requesting 1–3 of those teachers
 - **WHEN** the round transitions to `generate`
@@ -112,6 +121,8 @@ submitted availability.
   could not be met
 
 #### Scenario: Republish after a last-minute cancellation does not disturb confirmed slots
+
+<!-- @e2e exclude covered by ConferenceScheduleGeneratorTest::testRegenerateAfterCancellationFreesExactlyThatSignupsMinutes (phpunit) -->
 
 - **GIVEN** a `scheduled` round with some `confirmed` `ConferenceSlot`s and one `ConferenceSignup`
   that just moved to `cancelled`, freeing its teacher's slot
@@ -166,6 +177,8 @@ The `parent` portal contribution MUST list the conference rounds in `booking-ope
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A guardian cannot book for another child
+
+<!-- @e2e exclude covered by ConferenceSlotBookingStampTest::testAGuardianCannotBookForAnotherFamilysChild (phpunit) -->
 - **GIVEN** the same guardian
 - **WHEN** she books naming a child that does not list her
 - **THEN** the booking is refused and nothing is stored
@@ -174,6 +187,7 @@ The `parent` portal contribution MUST list the conference rounds in `booking-ope
 The `send-invitations` transition MUST fill `invitedLearnerIds` (Nextcloud user ids) and `invitedLearnerRefs` (LearnerProfile uuids) from the round's cohorts, each learner once.
 
 #### Scenario: A round for one group invites its pupils
+<!-- @e2e exclude covered by ConferenceInvitationActionTest::testTheRoundsCohortsAreInvitedOnce (phpunit) -->
 - **GIVEN** a round for Groep 7
 - **WHEN** it moves to `invitations-sent`
 - **THEN** every pupil of Groep 7 is in `invitedLearnerIds` and `invitedLearnerRefs`
@@ -188,6 +202,7 @@ Members of `instructors` MUST be able to create a `ConferenceReport`, and MUST b
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A teacher cannot read another teacher's report
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testATeacherCannotReadAnotherTeachersReport (phpunit) -->
 - **GIVEN** a report recorded by one group teacher
 - **WHEN** a teacher of another group asks for it
 - **THEN** it is not returned
@@ -196,6 +211,9 @@ Members of `instructors` MUST be able to create a `ConferenceReport`, and MUST b
 A `ConferenceRound` MUST carry `bookingMode`, `direct` or `preference`. A new round without a value MUST get `direct` when the instance runs as a primary school (segment `po`) and `preference` otherwise. A round without a value MUST behave as `preference`, so a round stored before this requirement keeps its flow. A round with direct booking MUST NOT be planned by the scheduling generator.
 
 #### Scenario: A primary school's new round books directly
+
+<!-- @e2e exclude covered by ConferenceRoundBookingModeStampTest::testAPrimarySchoolRoundBooksDirectly (phpunit) -->
+
 - **GIVEN** an instance running as a primary school
 - **WHEN** a teacher creates a conference round without a booking mode
 - **THEN** the round's `bookingMode` is `direct`
@@ -217,16 +235,23 @@ When a round with direct booking moves to `booking-open` (`open-booking`, or `cr
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A group that cannot be read opens nothing
+<!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testAnUnreadableGroupRefusesInsteadOfOpeningToEveryInvitedPupil (phpunit) -->
 - **GIVEN** a direct round with a group that cannot be read, and a teacher who teaches none of its other groups
 - **WHEN** booking opens
 - **THEN** no free slot is written for that teacher and the failure is logged
 
 #### Scenario: A teacher of a group without invited pupils offers nobody a time
+
+<!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testATaughtGroupWithoutInvitedPupilsOffersNobody (phpunit) -->
+
 - **GIVEN** a direct round where none of the invited pupils is in the group the teacher teaches
 - **WHEN** booking opens
 - **THEN** the teacher's free slots name no pupil who may book them
 
 #### Scenario: Running it again adds only what is missing
+
+<!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testRunningAgainAddsOnlyWhatIsMissing (phpunit) -->
+
 - **GIVEN** free slots that already exist
 - **WHEN** the teacher runs `create-free-slots`
 - **THEN** no time is written twice
@@ -241,6 +266,9 @@ A portal booking of a free time MUST be refused unless the child lists the guard
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A second booking of the same time is refused
+
+<!-- @e2e exclude covered by ConferenceSlotBookingStampTest::testTheSecondFamilyOnTheSameTimeIsRefused (phpunit) -->
+
 - **GIVEN** a time another booking already took
 - **WHEN** a guardian books it
 - **THEN** the booking is refused and the time stays with the first booking
@@ -268,16 +296,22 @@ Only the slot's teacher, or a member of `admin`, `coordinators`, `team-leads` or
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: The teacher declines with a note
+
+<!-- @e2e exclude covered by ConferenceSlotBookingSyncTest::testADeclinedTimeTellsTheParentWhyAndIsFreeAgain (phpunit) -->
 - **GIVEN** a booked time
 - **WHEN** the teacher declines it with a note
 - **THEN** the booking is declined with that note, and the same time is free again
 
 #### Scenario: Another teacher cannot answer the booking
+<!-- @e2e exclude covered by ConferenceSlotTeacherGuardTest::testAnotherTeacherOrNoUserIsRefused (phpunit) -->
 - **GIVEN** a time booked with one teacher
 - **WHEN** another teacher acknowledges it
 - **THEN** the transition is refused
 
 #### Scenario: A late cancel is refused
+
+<!-- @e2e exclude covered by ConferenceSlotBookingSyncTest::testEveryLatePortalCancelIsRefusedWithTheSameAnswer (phpunit) -->
+
 - **GIVEN** a round whose booking window has closed
 - **WHEN** the parent cancels her time in the portal
 - **THEN** the cancel is refused
@@ -392,23 +426,27 @@ A conference round MUST carry `pupilMayBook`, default false. Only when it is tru
 - **GIVEN** a round for groep 7 parents with `pupilMayBook: false`
 - **WHEN** a pupil account tries to book a time
 - **THEN** the booking is refused and no time changes
-- @e2e exclude refusal asserted in the guard's unit tests
+- @e2e exclude a security rule no page can show: a pupil's portal offers no booking when pupilMayBook is false, so the refusal is reachable only by a hand-made call (the guard's unit tests)
 
 ### Requirement: The guardian gets one task per child per open conference round
 
 For every conference round in `booking-open`, the system MUST keep one invitation row per invited child. The row MUST be `open` while that child has no conversation time in the round, `booked` once the child has one, and `closed` when the round is no longer open for booking or the child is no longer invited. A booked, cancelled or declined time MUST move the child's row right after the write. The round itself MUST NOT be changed.
 
 #### Scenario: One child booked, the other not
+<!-- @e2e exclude covered by ConferenceInvitationsTest::testEachInvitedChildGetsARowAndOnlyTheOneWithoutATimeIsOpen (phpunit) -->
 - **GIVEN** groep 7's round is open with Vera's time acknowledged, and groep 4's round is open with no time for Sami
 - **WHEN** the invitations are written
 - **THEN** Vera's row in groep 7's round is `booked` and Sami's row in groep 4's round is `open`
 
 #### Scenario: A cancelled time asks again
+<!-- @e2e exclude covered by ConferenceInvitationSyncTest::testABookedTimeEndsTheTaskAndACancelBringsItBack (phpunit) -->
 - **GIVEN** Sami's row is `booked` through a booked time
 - **WHEN** the guardian cancels that time
 - **THEN** Sami's row is `open` again
 
 #### Scenario: A closed round asks nothing
+
+<!-- @e2e exclude covered by ConferenceInvitationsTest::testAClosedRoundAsksNothing (phpunit) -->
 - **GIVEN** a round in `booking-closed`
 - **WHEN** its invitations are synced
 - **THEN** no new row is written and an open row becomes `closed`
@@ -425,6 +463,8 @@ A teacher MUST be able to create a `TeacherAvailability` for a conference round 
 
 #### Scenario: A draft availability is not used
 
+<!-- @e2e exclude covered by ConferenceScheduleGeneratorTest::testADraftAvailabilityIsNotUsed (phpunit) -->
+
 - **GIVEN** a teacher's availability that is still `draft`
 - **WHEN** booking opens for the round
 - **THEN** no free slot is made from it
@@ -435,11 +475,15 @@ The booking page MUST let a guardian pick the round, the child and the teachers 
 
 #### Scenario: A guardian asks for the mentor and the maths teacher
 
+<!-- @e2e exclude covered by tests/unit-js/conferenceTeacherOrder.test.mjs 'Scenario "A guardian asks for the mentor and the maths teacher"' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a round offering five teachers and a guardian linked to the child
 - **WHEN** the guardian picks the round, the child, then the mentor and the maths teacher in that order, and submits
 - **THEN** the signup is `submitted` with `requestedTeacherIds` holding the mentor first and the maths teacher second
 
 #### Scenario: A teacher outside the round cannot be asked for
+
+<!-- @e2e exclude covered by tests/unit-js/conferenceTeacherOrder.test.mjs 'Scenario "A teacher outside the round cannot be asked for"' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a round whose `teacherIds` do not include a certain teacher
 - **WHEN** the guardian opens the teacher list

@@ -97,6 +97,7 @@ class ArchiveRetiredPaymentObjects implements IRepairStep {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-retired-payment-rows-are-archived-before-their-schemas-go
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Archive the retired orders, order lines and payment transactions to a JSON file';
 	}//end getName()
@@ -110,6 +111,7 @@ class ArchiveRetiredPaymentObjects implements IRepairStep {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-retired-payment-rows-are-archived-before-their-schemas-go
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$folder = $this->freshFolder(output: $output);
 		if ($folder !== null) {

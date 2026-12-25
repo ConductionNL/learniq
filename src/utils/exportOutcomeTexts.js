@@ -1,4 +1,4 @@
-/**
+/*!
  * The sentences the export page shows for a publish outcome and for a
  * sharing-gate reason, in the user's language.
  *
@@ -29,29 +29,45 @@ function storeCouldNotTake() {
 
 /** Publish outcomes other than ok, each with its sentence. */
 const PUBLISH_TEXTS = new Map([
-	['not_configured', () => t(
-		'learniq',
-		'No course marketplace is set up yet. Ask your administrator.',
-	)],
-	['too_large', () => t(
-		'learniq',
-		'This course is too large for the marketplace.',
-	)],
+	[
+		'not_configured',
+		() =>
+			t(
+				'learniq',
+				'No course marketplace is set up yet. Ask your administrator.',
+			),
+	],
+	[
+		'too_large',
+		() => t('learniq', 'This course is too large for the marketplace.'),
+	],
 	['store_unreachable', storeCouldNotTake],
 	['store_rejected', storeCouldNotTake],
 	['store_invalid_response', storeCouldNotTake],
-	['rate_limited', () => t(
-		'learniq',
-		'The course marketplace is busy. Try again in a few minutes.',
-	)],
-	['forbidden', () => t(
-		'learniq',
-		'You may not publish courses to the marketplace. Your administrator decides who may.',
-	)],
-	['publish_not_supported', () => t(
-		'learniq',
-		'This server cannot publish to a course marketplace yet. Ask your administrator to update OpenRegister.',
-	)],
+	[
+		'rate_limited',
+		() =>
+			t(
+				'learniq',
+				'The course marketplace is busy. Try again in a few minutes.',
+			),
+	],
+	[
+		'forbidden',
+		() =>
+			t(
+				'learniq',
+				'You may not publish courses to the marketplace. Your administrator decides who may.',
+			),
+	],
+	[
+		'publish_not_supported',
+		() =>
+			t(
+				'learniq',
+				'This server cannot publish to a course marketplace yet. Ask your administrator to update OpenRegister.',
+			),
+	],
 ])
 
 /**
@@ -72,11 +88,9 @@ export function publishText(outcome) {
  * @return {string} The sentence.
  */
 function lessonNotOpen(name) {
-	return t(
-		'learniq',
-		'Lesson {name} has a licence that does not allow sharing.',
-		{ name },
-	)
+	return t('learniq', 'Lesson {name} has a licence that does not allow sharing.', {
+		name,
+	})
 }
 
 /**
@@ -96,24 +110,32 @@ function materialNotOpen(name) {
 /** Sharing-gate reason codes, each with its sentence (given the named item). */
 const BLOCKER_TEXTS = new Map([
 	['licence-missing', () => t('learniq', 'Set a licence on the course first.')],
-	['licence-not-open', () => t(
-		'learniq',
-		'The course licence does not allow sharing. Choose an open licence.',
-	)],
-	['author-missing', () => t(
-		'learniq',
-		'Name the author on the course, so others can credit them.',
-	)],
+	[
+		'licence-not-open',
+		() =>
+			t(
+				'learniq',
+				'The course licence does not allow sharing. Choose an open licence.',
+			),
+	],
+	[
+		'author-missing',
+		() =>
+			t(
+				'learniq',
+				'Name the author on the course, so others can credit them.',
+			),
+	],
 	['lesson-licence-not-open', lessonNotOpen],
 	['material-licence-not-open', materialNotOpen],
-	['pupil-data-not-confirmed', () => t(
-		'learniq',
-		'Confirm that the package holds no pupil data.',
-	)],
-	['rights-not-confirmed', () => t(
-		'learniq',
-		'Confirm that the school may share everything in it.',
-	)],
+	[
+		'pupil-data-not-confirmed',
+		() => t('learniq', 'Confirm that the package holds no pupil data.'),
+	],
+	[
+		'rights-not-confirmed',
+		() => t('learniq', 'Confirm that the school may share everything in it.'),
+	],
 ])
 
 /**
@@ -124,5 +146,5 @@ const BLOCKER_TEXTS = new Map([
  */
 export function blockerText(blocker) {
 	const text = BLOCKER_TEXTS.get(blocker?.code)
-	return text ? text(blocker?.name ?? '') : blocker?.code ?? ''
+	return text ? text(blocker?.name ?? '') : (blocker?.code ?? '')
 }

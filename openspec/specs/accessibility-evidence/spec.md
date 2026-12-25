@@ -17,11 +17,15 @@ The system MUST let an accessibility owner record for each WCAG 2.1 A and AA suc
 
 #### Scenario: A failure needs a limitation
 
+<!-- @e2e exclude covered by AccessibilityStatementFailureGuardTest::testAFailureWithoutALimitationIsRefusedWithTheCriterion (phpunit) -->
+
 - **GIVEN** a criterion set to fail with no linked limitation
 - **WHEN** the owner publishes the statement
 - **THEN** the publish is denied with the reason
 
 #### Scenario: Untested criteria are visible
+
+<!-- @e2e exclude covered by ConformanceEvidenceTest::testTheTableShowsResultsAndCountsTheUntested, ConformanceEvidenceTest::testTwelveUntestedCriteriaAreCounted (phpunit) -->
 
 - **GIVEN** a statement with 12 criteria not tested
 - **WHEN** the conformance table is read

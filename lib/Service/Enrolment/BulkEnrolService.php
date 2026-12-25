@@ -71,6 +71,7 @@ class BulkEnrolService implements BulkEnrolServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-bulk-enrolment-via-cohort-role-department-or-csv
 	 */
+	#[\Override]
 	public function enrol(array $course, array $cohort): array {
 		$outcome = ['enrolled' => 0, 'skipped' => 0, 'refused' => []];
 		$learnerIds = array_filter(
@@ -114,17 +115,8 @@ class BulkEnrolService implements BulkEnrolServiceInterface {
 	 * @return bool
 	 */
 	private function hasOpenEnrolment(string $courseId, string $learnerId): bool {
-		$rows = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => 'enrolment',
-					'courseId' => $courseId,
-					'learnerId' => $learnerId,
-				],
-			],
-			_rbac: false
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => 'enrolment', 'courseId' => $courseId, 'learnerId' => $learnerId];
+		$rows = $this->objectService->findAll(config: ['filters' => $filters], _rbac: false);
 
 		foreach ($rows as $row) {
 			$data = $row;

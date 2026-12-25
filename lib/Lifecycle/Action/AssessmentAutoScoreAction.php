@@ -71,6 +71,7 @@ class AssessmentAutoScoreAction implements ContextLifecycleActionInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-8
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 

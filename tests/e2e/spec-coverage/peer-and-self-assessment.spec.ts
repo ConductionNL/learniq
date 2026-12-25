@@ -4,9 +4,9 @@
  * Gate-19 e2e coverage — peer-and-self-assessment spec UI scenarios.
  *
  * Covers (UI-observable surface):
- *   @e2e peer-and-self-assessment::a-reviewer-completes-an-assigned-peerreview
- *   @e2e peer-and-self-assessment::a-learner-completes-a-self-assessment-after-submitting
- *   @e2e peer-and-self-assessment::blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+ *   @e2e assignments::a-reviewer-completes-an-assigned-peerreview
+ *   @e2e assignments::a-learner-completes-a-self-assessment-after-submitting
+ *   @e2e assignments::blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
  *
  * NOTE — LIVE RUN DEFERRED, same posture as personal-timetable.spec.ts. The
  * allocator invariants (round-robin/random exclude self, manual is a no-op,
@@ -54,7 +54,7 @@ test.describe('peer-and-self-assessment — reviewer/learner/author flows (live 
 		true,
 		'LIVE RUN DEFERRED: needs PeerReviewMarkingView.vue / SelfAssessmentView.vue compiled into the deployed bundle, plus a seeded Assignment (peerReviewEnabled, selfAssessmentEnabled, blind anonymity, rubricId) with two Submissions, an allocated and released PeerReview and a SelfAssessment, on an ISOLATED instance — deploying an unbuilt frontend to the shared dev instance is prohibited. Allocator, guard, aggregator and controller invariants are covered by PeerReviewAllocationServiceTest, RubricScoresCompletionGuardTest, PeerFeedbackAggregatorTest and PeerReviewControllerTest.',
 	)
-	// @e2e peer-and-self-assessment::a-reviewer-completes-an-assigned-peerreview
+	// @e2e assignments::a-reviewer-completes-an-assigned-peerreview
 	test('a seeded reviewer opens PeerReviewMarkingView, scores the rubric, and submits', async ({
 		loggedInPage: page,
 	}) => {
@@ -64,7 +64,9 @@ test.describe('peer-and-self-assessment — reviewer/learner/author flows (live 
 		await page.waitForSelector('.peer-review-marking-view', { timeout: 15_000 })
 
 		// Every rubric criterion renders with selectable levels.
-		const criteria = page.locator('.peer-review-marking-view__rubric .cn-choice-matrix__row')
+		const criteria = page.locator(
+			'.peer-review-marking-view__rubric .cn-choice-matrix__row',
+		)
 		await expect(criteria.first()).toBeVisible()
 
 		// Score every visible criterion by picking its first level.
@@ -79,7 +81,7 @@ test.describe('peer-and-self-assessment — reviewer/learner/author flows (live 
 		).toBeVisible()
 	})
 
-	// @e2e peer-and-self-assessment::a-learner-completes-a-self-assessment-after-submitting
+	// @e2e assignments::a-learner-completes-a-self-assessment-after-submitting
 	test('a seeded learner opens SelfAssessmentView, scores their own submission, and submits', async ({
 		loggedInPage: page,
 	}) => {
@@ -88,7 +90,9 @@ test.describe('peer-and-self-assessment — reviewer/learner/author flows (live 
 		)
 		await page.waitForSelector('.self-assessment-view', { timeout: 15_000 })
 
-		const criteria = page.locator('.self-assessment-view__rubric .cn-choice-matrix__row')
+		const criteria = page.locator(
+			'.self-assessment-view__rubric .cn-choice-matrix__row',
+		)
 		await expect(criteria.first()).toBeVisible()
 
 		const count = await criteria.count()
@@ -102,7 +106,7 @@ test.describe('peer-and-self-assessment — reviewer/learner/author flows (live 
 		).toBeVisible()
 	})
 
-	// @e2e peer-and-self-assessment::blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+	// @e2e assignments::blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
 	test('the submission author sees the PeerFeedbackSummary panel without a reviewer identity (blind mode)', async ({
 		loggedInPage: page,
 	}) => {

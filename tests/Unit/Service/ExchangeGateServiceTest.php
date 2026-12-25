@@ -297,6 +297,9 @@ class ExchangeGateServiceTest extends TestCase {
 	 * A partner link awaiting approval blocks its target; a target without one is free.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-job-for-a-partner-gated-target-cannot-run-before-approval
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-approval-unblocks-the-run-transition
 	 */
 	public function testAPartnerLinkAwaitsApproval(): void {
 		$this->rows['learniq/dossier-review'] = [['id' => 'dr-1', 'exchangeJobId' => 'job-4', 'status' => 'approved']];
@@ -313,6 +316,9 @@ class ExchangeGateServiceTest extends TestCase {
 	 * A job that names a teldatum waits for its confirmed count.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-rod-job-requiring-a-teldatum-check-cannot-run-before-confirmation
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-confirmation-unblocks-the-run-transition
 	 */
 	public function testTheTeldatumIsNotConfirmed(): void {
 		$this->learners();

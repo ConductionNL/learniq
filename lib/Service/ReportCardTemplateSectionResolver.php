@@ -40,7 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
-use OCA\Learniq\Kernel\Contracts\ReportCardTemplateSectionResolverInterface;
+use OCA\Learniq\Kernel\Contracts\ReportCardSectionResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/report-card/spec.md#requirement-composition-is-a-declared-transition-triggered-php-composer-not-a-dataexchangejob-and-not-a-timedjob
  */
-class ReportCardTemplateSectionResolver implements ReportCardTemplateSectionResolverInterface {
+class ReportCardTemplateSectionResolver implements ReportCardSectionResolverInterface {
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const REPORT_CARD_TEMPLATE_SCHEMA = 'report-card-template';
@@ -84,6 +84,7 @@ class ReportCardTemplateSectionResolver implements ReportCardTemplateSectionReso
 	 *
 	 * @spec openspec/specs/report-card/spec.md#scenario-a-templated-cohort-composes-only-the-sections-its-template-declares
 	 */
+	#[\Override]
 	public function resolveSectionKinds(mixed $rawTemplateId): ?array {
 		if ($rawTemplateId === null || $rawTemplateId === '') {
 			return null;
@@ -124,6 +125,7 @@ class ReportCardTemplateSectionResolver implements ReportCardTemplateSectionReso
 	 *
 	 * @spec openspec/specs/report-card/spec.md#scenario-an-untemplated-cohort-composes-exactly-as-before-this-change
 	 */
+	#[\Override]
 	public function sectionEnabled(string $kind, ?array $sectionKinds): bool {
 		if ($sectionKinds === null) {
 			return true;
@@ -147,6 +149,7 @@ class ReportCardTemplateSectionResolver implements ReportCardTemplateSectionReso
 	 *
 	 * @spec openspec/specs/report-card/spec.md#scenario-a-templated-cohort-composes-only-the-sections-its-template-declares
 	 */
+	#[\Override]
 	public function attendanceSectionEnabled(bool $attendanceIncluded, ?array $sectionKinds): bool {
 		if ($attendanceIncluded === false) {
 			return false;

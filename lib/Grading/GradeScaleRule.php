@@ -60,36 +60,6 @@ final class GradeScaleRule {
 	}//end __construct()
 
 	/**
-	 * The rule of a stored GradeScale.
-	 *
-	 * @param array<string, mixed> $scale The GradeScale object.
-	 *
-	 * @return self
-	 *
-	 * @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes
-	 */
-	public static function fromScale(array $scale): self {
-		$threshold = null;
-		if (is_numeric($scale['passThreshold'] ?? null) === true) {
-			$threshold = (float) $scale['passThreshold'];
-		}
-
-		$bands = [];
-		foreach ((array) ($scale['bands'] ?? []) as $band) {
-			if (is_array($band) === true) {
-				$bands[] = $band;
-			}
-		}
-
-		return new self(
-			kind: (string) ($scale['kind'] ?? 'numeric'),
-			passThreshold: $threshold,
-			roundingRule: (string) ($scale['roundingRule'] ?? 'none'),
-			bands: $bands
-		);
-	}//end fromScale()
-
-	/**
 	 * The final value rounded by the scale's rule.
 	 *
 	 * @param float $value The aggregated value.
@@ -102,7 +72,7 @@ final class GradeScaleRule {
 		return match ($this->roundingRule) {
 			'half-up-1dp' => round($value, 1, PHP_ROUND_HALF_UP),
 			'half-up-int' => round($value, 0, PHP_ROUND_HALF_UP),
-			'nearest-half' => (round($value * 2, 0, PHP_ROUND_HALF_UP) / 2),
+			'nearest-half' => (round($value * 2.0, 0, PHP_ROUND_HALF_UP) / 2.0),
 			default => $value,
 		};
 	}//end round()

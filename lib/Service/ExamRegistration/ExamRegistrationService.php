@@ -91,6 +91,7 @@ class ExamRegistrationService implements ExamRegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-exam-registration-list-closes-at-its-moment-and-names-who-is-incomplete
 	 */
+	#[\Override]
 	public function open(string $cohortId, array $exam): array {
 		$bodyName       = (string)($exam['bodyName'] ?? '');
 		$closesAt       = (string)($exam['closesAt'] ?? '');
@@ -135,6 +136,7 @@ class ExamRegistrationService implements ExamRegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
 	 */
+	#[\Override]
 	public function show(string $id): array {
 		$list = $this->requireList(id: $id);
 		if (($list['lifecycle'] ?? 'open') === 'open') {
@@ -159,6 +161,7 @@ class ExamRegistrationService implements ExamRegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-exam-registration-list-closes-at-its-moment-and-names-who-is-incomplete
 	 */
+	#[\Override]
 	public function close(string $id, ?string $userId): array {
 		$list = $this->requireList(id: $id);
 		if (($list['lifecycle'] ?? 'open') !== 'open') {
@@ -182,6 +185,7 @@ class ExamRegistrationService implements ExamRegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-exam-registration-list-closes-at-its-moment-and-names-who-is-incomplete
 	 */
+	#[\Override]
 	public function closeDue(): int {
 		$closed = 0;
 		$now    = $this->now();
@@ -210,6 +214,7 @@ class ExamRegistrationService implements ExamRegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-exam-registration-list-closes-at-its-moment-and-names-who-is-incomplete
 	 */
+	#[\Override]
 	public function export(string $id): array {
 		$list = $this->requireList(id: $id);
 		if (($list['lifecycle'] ?? 'open') === 'open') {
@@ -248,6 +253,7 @@ class ExamRegistrationService implements ExamRegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-exam-registration-list-closes-at-its-moment-and-names-who-is-incomplete
 	 */
+	#[\Override]
 	public function markSent(string $id, string $userId): array {
 		$list = $this->requireList(id: $id);
 		if (($list['lifecycle'] ?? 'open') !== 'closed') {
@@ -276,6 +282,7 @@ class ExamRegistrationService implements ExamRegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-certificates-of-a-finished-course-day-are-issued-in-one-action
 	 */
+	#[\Override]
 	public function recordResult(string $id, string $enrolmentId, string $result, string $userId): array {
 		if (in_array($result, ['pass', 'fail', ''], true) === false) {
 			throw new CourseDayException(message: 'A result is pass or fail.', status: 400);
@@ -325,6 +332,7 @@ class ExamRegistrationService implements ExamRegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-certificates-of-a-finished-course-day-are-issued-in-one-action
 	 */
+	#[\Override]
 	public function forCourseDay(string $cohortId): array {
 		return $this->many(schema: self::SCHEMA, filters: ['cohortId' => $cohortId]);
 	}//end forCourseDay()
@@ -338,6 +346,7 @@ class ExamRegistrationService implements ExamRegistrationServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
 	 */
+	#[\Override]
 	public function openLists(): array {
 		$views = [];
 		foreach ($this->many(schema: self::SCHEMA, filters: ['lifecycle' => 'open']) as $list) {

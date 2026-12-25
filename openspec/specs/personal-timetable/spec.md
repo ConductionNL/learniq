@@ -26,12 +26,16 @@ caller with no cohorts MUST receive an empty timetable (not an error) and an emp
 
 #### Scenario: A learner sees this week's sessions for their enrolled cohorts
 
+<!-- @e2e exclude covered by TimetableControllerTest::testLearnerSeesEnrolledCohortSessions (phpunit) -->
+
 - **GIVEN** a learner enrolled in one or more cohorts that have scheduled sessions this week
 - **WHEN** the learner requests their timetable for the current week
 - **THEN** the system MUST return the `Session` objects for those cohorts within the week, ordered by `startsAt`, each with `title`, `startsAt`, `endsAt`, `location`, `roomId` (and resolved Room detail when set), `lifecycle`, `substituteTeacherId`, `changeReasonKind`, and `changeReason`
 - **AND** sessions of cohorts the learner is not in MUST NOT appear
 
 #### Scenario: A teacher sees the sessions of the cohorts they teach
+
+<!-- @e2e exclude covered by TimetableControllerTest::testTeacherSeesTaughtCohortSessions (phpunit) -->
 
 - **GIVEN** a teacher listed in `teacherIds` of one or more cohorts with scheduled sessions
 - **WHEN** the teacher requests their timetable
@@ -40,11 +44,15 @@ caller with no cohorts MUST receive an empty timetable (not an error) and an emp
 
 #### Scenario: A user with no cohorts gets an empty timetable
 
+<!-- @e2e exclude covered by TimetableControllerTest::testNoCohortsReturnsEmptyOk (phpunit) -->
+
 - **GIVEN** a signed-in user who is neither a teacher of nor enrolled in any cohort
 - **WHEN** they request their timetable
 - **THEN** the system MUST return an empty list (HTTP 200) and an empty `changes` list, never an error
 
 #### Scenario: Today's cancellation surfaces in the dagrooster changes list even for a future Session
+
+<!-- @e2e exclude covered by TimetableControllerTest::testTodaysCancellationSurfacesInChangesRegardlessOfWindow (phpunit) -->
 
 - **GIVEN** a learner enrolled in a cohort with a Session scheduled for tomorrow
 - **WHEN** a teacher cancels that Session today
@@ -112,6 +120,8 @@ The personal timetable MUST include the lessons where the caller is the substitu
 
 #### Scenario: A substitute reads the cover note
 
+<!-- @e2e exclude covered by TimetableControllerTest::testSubstituteSeesTheCoverNote (phpunit) -->
+
 - **GIVEN** teacher e.devries assigned as substitute for Tuesday's "Wiskunde B, 4 havo", which has a cover note
 - **WHEN** e.devries opens "My timetable"
 - **THEN** Tuesday shows that lesson marked "Cover"
@@ -123,6 +133,8 @@ A user in `team-leads` or `compliance-officers` MUST be able to set, for learner
 
 #### Scenario: A school lets learners see every room
 
+<!-- @e2e exclude covered by TimetableVisibilityServiceTest::testSchoolPolicyOverridesTheDefaults (phpunit) -->
+
 - **GIVEN** a team lead on the learniq settings page
 - **WHEN** they set learners to see all rooms and save
 - **THEN** a learner's timetable picker lists every room of the school
@@ -132,6 +144,8 @@ A user in `team-leads` or `compliance-officers` MUST be able to set, for learner
 Learniq MUST offer a Timetables page where a user picks a group, teacher or room and sees that week's lessons, listing only the timetables the policy allows the user, and `GET /api/timetable/of` MUST refuse any other with a reason.
 
 #### Scenario: A learner looks up their maths teacher
+
+<!-- @e2e exclude covered by TimetableVisibilityServiceTest::testLearnerRelatedTeachersAndRooms (phpunit) -->
 
 - **GIVEN** learner m.yilmaz whose lessons include "Wiskunde B" taught by j.devries, and the default policy
 - **WHEN** m.yilmaz opens "Timetables", chooses teachers and picks j.devries
@@ -179,7 +193,7 @@ The screen's address MUST show, without a signed-in user, the day's lessons in i
 
 #### Scenario: A revoked address shows nothing
 
-<!-- @e2e exclude Public route answer; covered by DisplayScreenPublicControllerTest::testRevokedTokenIsNotFound. -->
+<!-- @e2e exclude covered by DisplayScreenServiceTest::testRevokedTokenIsRefused, DisplayScreenPublicControllerTest::testRevokedTokenIsNotFound (phpunit) -->
 
 - **GIVEN** a screen whose address was revoked
 - **WHEN** anyone requests `GET /api/public/display/{token}` with the old token
@@ -191,7 +205,7 @@ The screen's output MUST NOT contain a learner's name or id, a user id, the free
 
 #### Scenario: A sick teacher's reason stays private
 
-<!-- @e2e exclude Output shape of a public route; covered by DisplayScreenPublicControllerTest::testOutputKeysArePinned. -->
+<!-- @e2e exclude covered by DisplayScreenPublicControllerTest::testCancelledLessonIsMarked, DisplayScreenPublicControllerTest::testOutputKeysArePinned (phpunit) -->
 
 - **GIVEN** a cancelled lesson with the reason "Meneer De Vries is ziek"
 - **WHEN** the screen loads its data
@@ -208,6 +222,8 @@ learniq MUST offer a week page with the working days as columns and the school's
 - **THEN** the heading reads "Week 41 · maandag 5 tot en met vrijdag 9 oktober · 20 lessen en 1 overleg" and Monday is marked today
 
 #### Scenario: A change from the roosterkamer
+
+<!-- @e2e exclude covered by SessionMoveNoticeHandlerTest::testARoomMoveRecordsTheRoomItLeft, SessionMoveNoticeHandlerTest::testATimeMoveRecordsNoRoomItLeft, SessionMoveNoticeHandlerTest::testALocationMoveRecordsTheLocationItLeft (phpunit) -->
 - **GIVEN** the roosterkamer moves Wednesday's third hour of V4c from room 1.12 to room 0.14
 - **WHEN** the week is opened again
 - **THEN** that lesson reads "Nederlands · niet in 1.12" with the pill "Lokaal 0.14"

@@ -62,6 +62,7 @@ class OsoDossierReviewGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['learnerUserId'];
 	}//end storedOwnershipFields()
@@ -103,6 +104,7 @@ class OsoDossierReviewGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(object: $object, userId: $userId) === true) {
 			return GuardResult::allow();

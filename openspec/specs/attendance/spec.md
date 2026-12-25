@@ -107,6 +107,8 @@ silent limitation.
 
 #### Scenario: A guarded manual check records a real per-learner crossing and creates an AttendanceFlag
 
+<!-- @e2e exclude covered by AttendanceThresholdCrossingGuardTest::testCrossingAtOrAboveLimitIsAllowed, AttendanceFlagCreationHandlerTest::testCheckThresholdCreatesAttendanceFlag (phpunit) -->
+
 - **GIVEN** an `AttendanceThreshold` and a specific learner's externally-computed unexcused-lesuren value
   that meets or exceeds the threshold's `limit`
 - **WHEN** the `check-threshold` transition is invoked with that learner id and metric value as inputs
@@ -115,6 +117,8 @@ silent limitation.
   learner
 
 #### Scenario: A guarded manual check below the limit is refused
+
+<!-- @e2e exclude covered by AttendanceThresholdCrossingGuardTest::testCrossingAtOrAboveLimitIsAllowed, AttendanceThresholdCrossingGuardTest::testBelowLimitIsRefused (phpunit) -->
 
 - **GIVEN** an `AttendanceThreshold` and a learner's metric value below the threshold's `limit`
 - **WHEN** the `check-threshold` transition is invoked with that value
@@ -156,6 +160,7 @@ MUST NOT alter the existing `in-handling → reported` transition guard.
 - **THEN** it runs as a `DataExchangeJob` (see `data-exchange`) and is not implemented inline in this spec
 
 #### Scenario: Verzuimloket report composes from records and intervention history
+<!-- @e2e exclude covered by DataExchangePayloadBuilderQueryTest::testALeerplichtFileResolvesItsBreachingRecords (phpunit) -->
 
 - **GIVEN** an `AttendanceFlag` with populated `breachingRecordIds` and two recorded `interventions`
 - **WHEN** its `leerplicht`-target `DataExchangeJob` composes the verzuimloket dossier
@@ -199,6 +204,8 @@ of the finding.
 
 #### Scenario: A langdurig-relatief-verzuim flag is classified distinctly from a routine signal
 
+<!-- @e2e exclude covered by AttendanceFlagKindTest::testALangdurigRelatiefVerzuimFlagIsItsOwnKind (phpunit) -->
+
 - **GIVEN** an `AttendanceThreshold` crossing that represents a langdurig relatief verzuim case
 - **WHEN** the resulting `AttendanceFlag` is created with `flagKind: "langdurig-relatief-verzuim"`
 - **THEN** it is distinguishable from a routine `signal-verzuim` flag by that field alone
@@ -228,17 +235,23 @@ The `thresholdCrossed` notification of `AttendanceThreshold` MUST name the mento
 
 #### Scenario: A university workgroup requirement is not a leerplicht signal
 
+<!-- @e2e exclude covered by AttendanceFlagCreationHandlerTest::testTheFlagKindFollowsTheThresholdKind (phpunit) -->
+
 - **GIVEN** an active AttendanceThreshold with `kind: college-aanwezigheid`
 - **WHEN** a guarded `check-threshold` records a crossing for a student
 - **THEN** the created AttendanceFlag has `flagKind: attendance-requirement`
 
 #### Scenario: A company compliance presence requirement is neutral
 
+<!-- @e2e exclude covered by AttendanceFlagCreationHandlerTest::testTheFlagKindFollowsTheThresholdKind (phpunit) -->
+
 - **GIVEN** an active AttendanceThreshold with `kind: compliance-presence`
 - **WHEN** a crossing is recorded for an employee
 - **THEN** the created AttendanceFlag has `flagKind: attendance-requirement`
 
 #### Scenario: The leerplicht profile still raises a verzuim signal
+
+<!-- @e2e exclude covered by AttendanceFlagCreationHandlerTest::testTheFlagKindFollowsTheThresholdKind (phpunit) -->
 
 - **GIVEN** an active AttendanceThreshold with `kind: leerplicht-16uur`
 - **WHEN** a crossing is recorded for a pupil
@@ -253,6 +266,8 @@ A coordinator or administrator MUST record the municipality's case route (MAS ro
 - THEN the flag stays `reported` and `municipalityFeedback.recordedBy` is that coordinator
 
 #### Scenario: the report is not sent yet
+
+<!-- @e2e exclude covered by AttendanceFlagReportGuardTest::testTheReportIsNotSentYet (phpunit) -->
 - GIVEN an attendance flag in `in-handling` whose integriq job is `queued`
 - WHEN someone tries to move it to `reported`
 - THEN the transition is refused until integriq concluded the job `succeeded`
@@ -397,6 +412,7 @@ Every `ExcuseRequest` write MUST stamp `teacherIds` on the server with the teach
 - **AND** `juf-7` sees it in the list of absence reports, and the teacher of Groep 8 does not
 
 #### Scenario: Coordinators and directors see every report
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testCoordinatorsAndDirectorsSeeEveryReport (phpunit) -->
 - **GIVEN** absence reports for pupils in several groups
 - **WHEN** a member of `coordinators` or `administration-managers` opens the list of absence reports
 - **THEN** they see the reports of every group
@@ -462,6 +478,9 @@ The upgrade MUST write `learnerRef` on every stored absence report and conferenc
 For each pupil with an attendance threshold, `attendance-summary` MUST carry the lesuren without permission in the threshold's window ending today, the limit, and a line "{n} van {limit} uur". A pupil whose count is at or above the threshold's `warnAtHours` and under its limit MUST be listed as nearing the limit to the teachers of the pupil's groups, the mentor and the head of the school. Reaching the warning level MUST NOT create an `attendance-flag` or any report.
 
 #### Scenario: Sem at 14 of 16
+
+<!-- @e2e exclude covered by AttendanceWindowExampleSetTest::testTheCollegeWarnsAboutSemAtFourteen (phpunit) -->
+
 - **GIVEN** Sem missed 14 lesuren without permission in the last four weeks, and the threshold warns at 12
 - **WHEN** his teacher opens Today
 - **THEN** Sem is listed with "14 van 16 uur" and no flag exists for him
@@ -476,6 +495,8 @@ For each pupil with an attendance threshold, `attendance-summary` MUST carry the
 A course day's session MAY be split into parts (morning, afternoon); attendance MUST then be registered per participant per part, with an arrival time when late, and the trainer's Today MUST name the part that has begun and is not yet registered.
 
 #### Scenario: The afternoon has begun
+
+<!-- @e2e exclude covered by SessionPartAttendanceTest::testTheAfternoonHasBegunAndWaitsForItsRegister (phpunit) -->
 - **GIVEN** the morning of "Storingen zoeken aan warmtepompen" is registered (8 of 9, Mehmet Kaya at 10.15)
 - **WHEN** Henk Dekker opens Today at 13.05
 - **THEN** the card reads "De middag is begonnen. Vul de aanwezigheid in." with "Vanochtend waren er 8 van de 9"
@@ -491,6 +512,7 @@ An `AttendanceRecord` MUST carry a `status` of `present`, `absent-unexcused`, `a
 - **THEN** the record has status `late` and `lateMinutes` 10, and it does not count as an unexcused absence
 
 #### Scenario: An excused absence
+<!-- @e2e exclude covered by RollCallMarksTest::testAnApprovedNoteReadsAsAnExcusedAbsence (phpunit) -->
 
 - **GIVEN** an approved absence note for a learner
 - **WHEN** the learner's attendance for that lesson is read
@@ -519,12 +541,16 @@ A coordinator or administrator MUST be able to create and change an `AttendanceT
 
 #### Scenario: A school warns at eight hours
 
+<!-- @e2e exclude covered by OwnAbsenceLimitTest::testASchoolWarnsAtEightHours (phpunit) -->
+
 - **GIVEN** the statutory threshold of 16 unexcused lesson hours in a rolling four weeks
 - **WHEN** a coordinator adds an active threshold "Vroeg signaal bij verzuim" of 8 unexcused lesson hours in a rolling four weeks
 - **THEN** a learner with 9 unexcused lesson hours in that window gets a flag from the school's own threshold
 - **AND** no report goes to the authority, because the statutory threshold is not crossed
 
 #### Scenario: The school lowers its limit
+
+<!-- @e2e exclude covered by OwnAbsenceLimitTest::testTheSchoolLowersItsLimit (phpunit) -->
 
 - **GIVEN** the school's own threshold at 10 lesson hours
 - **WHEN** a coordinator changes it to 8 and saves
@@ -555,11 +581,16 @@ learniq MUST keep a `leave-request` per pupil and range of days, with who asked,
 - **THEN** the request reads allowed, with the directeur's name and the moment, and Hamza's attendance on those two days reads as absent with permission
 
 #### Scenario: More than ten school days
+
+<!-- @e2e exclude covered by LeaveDecisionGuardTest::testMoreThanTenSchoolDaysIsForwardedOnly (phpunit) -->
 - **GIVEN** a request for twelve school days
 - **WHEN** the directeur opens it
 - **THEN** it offers no "Toestaan" or "Afwijzen", only "Doorsturen naar de leerplichtambtenaar"
 
 #### Scenario: A refusal without a reason
+
+<!-- @e2e exclude covered by LeaveDecisionGuardTest::testARefusalWithoutAReasonIsNotSaved (phpunit) -->
+
 - **GIVEN** an open request
 - **WHEN** the teamleider chooses "Afwijzen" with an empty note
 - **THEN** the refusal is not saved, and the message reads "Afwijzen zonder reden kan niet: de ouders lezen uw reden in het bericht."
@@ -578,6 +609,9 @@ The staff list of open leave requests MUST show the pupil, the group, the days, 
 An `excuse-request` MUST record `seenBy` and `seenAt` the first time a member of staff in its `teacherIds` opens it, alone or inside the register that lists it. Later openings MUST NOT change them, and seeing MUST NOT change the lifecycle.
 
 #### Scenario: Juf Esra opens the register
+
+<!-- @e2e exclude covered by RollCallServiceTest::testAGroupTeachersFirstLookIsRecordedOnce (phpunit) -->
+
 - **GIVEN** Fatima reported Sami ill at 7.40 on Monday 5 October
 - **WHEN** juf Esra opens the register of groep 4 at 8.12
 - **THEN** the report reads seen by juf Esra at 8.12 and is still `submitted`
@@ -587,11 +621,15 @@ An `excuse-request` MUST record `seenBy` and `seenAt` the first time a member of
 An `excuse-request` MAY name `fromLessonHour` and `toLessonHour` on a single day; then only the attendance of the lessons in those hours MUST follow its decision. An illness MAY leave `dateTo` empty; it then covers each following school day until `reportRecovered` sets the last day, which MUST NOT be before `dateFrom`.
 
 #### Scenario: Noor leaves after the fourth hour
+
+<!-- @e2e exclude covered by ExcuseApprovalLessonHoursTest::testNoorLeavesAfterTheFourthHour (phpunit) -->
 - **GIVEN** Erik reports Noor for hours 5 to 7 on Monday 5 October
 - **WHEN** the report is approved
 - **THEN** only the attendance of hours 5, 6 and 7 reads absent with permission
 
 #### Scenario: Better on Wednesday
+
+<!-- @e2e exclude covered by RollCallServiceTest::testAnOpenIllnessCoversEachDayUntilEnded (phpunit) -->
 - **GIVEN** an open illness report from Monday without a last day
 - **WHEN** the parent reports recovery with last day Tuesday
 - **THEN** the report ends on Tuesday and Wednesday's register no longer lists it
@@ -600,7 +638,6 @@ An `excuse-request` MAY name `fromLessonHour` and `toLessonHour` on a single day
 The roll-call page MUST list every pupil of one group for one day, each starting as present. A teacher MUST be able to mark a pupil late with a number of minutes (quick choices 5, 10 and 15, or any whole number from 1 to 600), absent with permission with a reason (`illness`, `appointment` or `other`), or absent without permission, with one tap or key per pupil. One save MUST write one `AttendanceRecord` per changed pupil, carrying `lateMinutes` for a late mark and `absenceReasonKind` for an absence, and MUST leave unchanged pupils alone. A late mark MUST name its minutes and an absence with permission MUST name its reason, or the save is refused. The page MUST work at phone width, with the keyboard alone, and with a screen reader.
 
 #### Scenario: The teacher marks one pupil late and one absent without permission
-@e2e exclude Covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testSaveWritesLateMinutesAndAnUnauthorisedAbsence) and checked live on the throwaway primary school as po-leerkracht-09 for Groep 7.
 - **GIVEN** the teacher of Groep 7 opens today's register
 - **WHEN** they mark Vera late by 10 minutes and Daan absent without permission, and save
 - **THEN** Vera's record has status `late` and `lateMinutes` 10
@@ -617,13 +654,11 @@ The roll-call page MUST list every pupil of one group for one day, each starting
 A member of `instructors` MUST open only the registers of groups whose `teacherIds` or `teacherAssignments` list them. Members of `coordinators`, `administration-managers`, `team-leads` (the teamleider, who reads the head's Today) and `admin` MUST open the register of any group. Anyone else MUST be refused. The server MUST check this on every read and save, and MUST write the records itself.
 
 #### Scenario: A teacher cannot open another group
-@e2e exclude Access rule on the endpoint; covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testATeacherCannotOpenAnotherGroup).
 - **GIVEN** the teacher of Groep 7
 - **WHEN** they ask for the register of Groep 3
 - **THEN** the answer is refused and nothing is shown
 
 #### Scenario: A coordinator opens any group
-@e2e exclude Access rule on the endpoint; covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testACoordinatorOpensAnyGroup) and checked live as po-ib-01.
 - **GIVEN** a member of `coordinators`
 - **WHEN** they open the roll-call
 - **THEN** they can choose every group of the school
@@ -640,6 +675,8 @@ For a pupil without a saved mark that day, an `ExcuseRequest` in `approved` that
 A group teacher MUST be able to save today's register as often as needed. An earlier day MUST be read-only for a group teacher once a teacher saved it, and MUST stay open to them while nobody saved it. Coordinators, administration-managers and admins MUST be able to save any day up to today. Nobody MUST save a day after today.
 
 #### Scenario: Yesterday is read-only for the teacher
+
+<!-- @e2e exclude covered by RollCallServiceTest::testAnEarlierSavedDayIsReadOnlyForTheTeacher (phpunit) -->
 - **GIVEN** the teacher saved yesterday's register
 - **WHEN** they open it today
 - **THEN** it is shown read-only, with a note to ask a coordinator
@@ -648,7 +685,8 @@ A group teacher MUST be able to save today's register as often as needed. An ear
 When the group has no lesson that day, saving the register MUST create one `Session` for the group and day, titled with the group's name and the date, and timed like the group's most recent earlier lesson on the same weekday, or 08:30 to 14:30 when it has none. It MUST NOT create a second lesson when one exists.
 
 #### Scenario: The first register of a new school year
-@e2e exclude Covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testSavingADayWithoutALessonCreatesOne) and checked live.
+
+<!-- @e2e exclude covered by RollCallServiceTest::testSavingADayWithoutALessonCreatesOne (phpunit) -->
 - **GIVEN** Groep 7 has no lesson on 2 October 2026
 - **WHEN** the teacher saves that day's register
 - **THEN** a lesson "Groep 7, 2 October 2026" exists and the records point at it
@@ -666,6 +704,9 @@ The menu MUST offer "Today's register" to `instructors`, `coordinators` and `adm
 The system MUST keep one `AttendanceSummary` per learner per school year with `absentDays`, `absentAuthorisedDays`, `absentUnauthorisedDays`, `lateCount`, `lateMinutes` and `updatedAt`. A school year MUST run from 1 August to 31 July. The day of a record MUST be the date of its Session's `startsAt`, or of its `markedAt` when the Session cannot be read. A date with at least one `absent-excused` or `absent-unexcused` record MUST count as one absent day; it MUST count as without permission when at least one of its absences is `absent-unexcused`, otherwise as with permission. Every `late` record MUST add one to `lateCount` and its `lateMinutes` to `lateMinutes`; a late record without `lateMinutes` MUST add its lesson length minus `minutesAttended` when both are known, and nothing otherwise. A `left-early` record MUST NOT be counted.
 
 #### Scenario: A primary school pupil's year adds up
+
+<!-- @e2e exclude covered by AttendanceSummaryCalculatorTest::testCountsDaysPermissionAndLateness (phpunit) -->
+
 - **GIVEN** a pupil ill on two days (excused), absent without permission on one day, late twice by 10 and 5 minutes, and once left early
 - **WHEN** the summary is counted
 - **THEN** it shows 3 absent days, 2 with permission, 1 without, 2 times late and 15 minutes late
@@ -701,7 +742,7 @@ Every create, update and delete of an `AttendanceRecord` MUST lead to a recount 
 A member of `instructors` MUST read only the summaries whose `teacherIds` contains them; the server MUST stamp `teacherIds` with the teachers of the pupil's current groups on every recount. Members of `coordinators`, `administration-managers` and `compliance-officers` MUST read every summary. Nobody MUST create or update a summary through the API.
 
 #### Scenario: A teacher reads the summaries of their own pupils
-@e2e exclude Register rule; covered by tests/Unit/Settings/AttendanceSummaryRegisterTest.php (testReadRulesAndNoClientWrites).
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testATeacherReadsTheSummariesOfTheirOwnPupils (phpunit) -->
 - **GIVEN** the teacher of Groep 7
 - **WHEN** they list attendance summaries
 - **THEN** they see the summaries of Groep 7 pupils only
@@ -756,6 +797,7 @@ The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard`
 - **AND** the page shows the guard's reason
 
 #### Scenario: No exchange is linked
+<!-- @e2e exclude covered by AttendanceFlagReportGuardTest::testAManualReportNeedsNoJob (phpunit; the report guard lets the `report` transition through) -->
 
 - **GIVEN** a flag in `in-handling` without a `dataExchangeJobId`
 - **WHEN** the user chooses "Mark as reported"
@@ -765,7 +807,7 @@ The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard`
 
 On a `reported` flag the page MUST offer "Record the municipality's answer", which asks for the MAS route and a note and runs `recordMunicipalityFeedback`. The dialog MUST NOT ask for `receivedAt` or `recordedBy`.
 
-#### Scenario: A coordinator records the MAS route
+#### Scenario: A coordinator records the MAS route (municipality's answer is recorded from the page)
 
 - **GIVEN** a flag in `reported`
 - **WHEN** a user in `compliance-officers` chooses "Record the municipality's answer", types a MAS route and saves

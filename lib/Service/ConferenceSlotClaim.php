@@ -94,6 +94,7 @@ class ConferenceSlotClaim implements ConferenceSlotClaimInterface {
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function claim(string $slotId, array $round, array $booking): array {
 		$roundId = (string)($round['id'] ?? '');
 		$slotLock = self::lockKey(name: 'slot/' . $slotId);
@@ -239,19 +240,8 @@ class ConferenceSlotClaim implements ConferenceSlotClaimInterface {
 	 * @return int
 	 */
 	private function bookingsOf(string $roundId, string $learnerRef): int {
-		$rows = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => self::SLOT_SCHEMA,
-					'conferenceRoundId' => $roundId,
-					'learnerRef' => $learnerRef,
-				],
-				'limit' => 100,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => self::SLOT_SCHEMA, 'conferenceRoundId' => $roundId, 'learnerRef' => $learnerRef];
+		$rows = $this->objectService->findAll(['filters' => $filters, 'limit' => 100], _rbac: false, _multitenancy: false);
 
 		$count = 0;
 		foreach ($rows as $row) {

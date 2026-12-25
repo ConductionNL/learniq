@@ -86,6 +86,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-accommodations-in-the-schedule
 	 */
+	#[\Override]
 	public function overview(string $sittingId): ?array {
 		$sitting = $this->sitting(sittingId: $sittingId);
 		if ($sitting === null) {
@@ -108,6 +109,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-invigilator-assignment
 	 */
+	#[\Override]
 	public function availableInvigilators(string $sittingId): ?array {
 		$sitting = $this->sitting(sittingId: $sittingId);
 		if ($sitting === null) {
@@ -126,6 +128,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-exam-periods-and-sittings
 	 */
+	#[\Override]
 	public function sitting(string $sittingId): ?array {
 		if ($sittingId === '') {
 			return null;
@@ -154,6 +157,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-invigilator-assignment
 	 */
+	#[\Override]
 	public function bookedInvigilators(string $sittingId): array {
 		$places = $this->assignmentsByState(sittingId: $sittingId);
 
@@ -169,6 +173,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-invigilator-assignment
 	 */
+	#[\Override]
 	public function coveringAvailability(array $sitting): array {
 		$start = strtotime((string)($sitting['startsAt'] ?? ''));
 		$end = strtotime((string)($sitting['endsAt'] ?? ''));
@@ -210,16 +215,10 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 					continue;
 				}
 
-				$entry = ($byLearner[$learner] ?? ['learnerId' => $learner, 'extraTimePercent' => 0, 'separateRoom' => false]);
-				if (($row['accommodationKind'] ?? '') === 'extra-time-percentage') {
-					$entry['extraTimePercent'] = max($entry['extraTimePercent'], (int)($row['value'] ?? 0));
-				}
-
-				if (($row['accommodationKind'] ?? '') === 'separate-room') {
-					$entry['separateRoom'] = true;
-				}
-
-				$byLearner[$learner] = $entry;
+				$byLearner[$learner] = self::withAccommodation(
+					entry: ($byLearner[$learner] ?? ['learnerId' => $learner, 'extraTimePercent' => 0, 'separateRoom' => false]),
+					row: $row
+				);
 			}
 		}//end foreach
 
@@ -239,6 +238,28 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	}//end accommodations()
 
 	/**
+	 * A learner's accommodation entry with one more accommodation row applied:
+	 * the largest extra-time percentage wins, a separate room sticks.
+	 *
+	 * @param array{learnerId: string, extraTimePercent: int, separateRoom: bool} $entry The entry so far.
+	 * @param array<string, mixed>                                                $row   The accommodation row.
+	 *
+	 * @return array{learnerId: string, extraTimePercent: int, separateRoom: bool} The entry.
+	 */
+	private static function withAccommodation(array $entry, array $row): array {
+		$kind = ($row['accommodationKind'] ?? '');
+		if ($kind === 'extra-time-percentage') {
+			$entry['extraTimePercent'] = max($entry['extraTimePercent'], (int)($row['value'] ?? 0));
+		}
+
+		if ($kind === 'separate-room') {
+			$entry['separateRoom'] = true;
+		}
+
+		return $entry;
+	}//end withAccommodation()
+
+	/**
 	 * The end time with extra time applied, rounded up to the minute.
 	 *
 	 * @param array<string, mixed> $sitting The sitting.
@@ -253,7 +274,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 			return $end->format(DATE_ATOM);
 		}
 
-		$minutes = (int)ceil((($end->getTimestamp() - $start->getTimestamp()) / 60) * (1 + ($percent / 100)));
+		$minutes = (int)ceil(((float)($end->getTimestamp() - $start->getTimestamp()) / 60.0) * (1.0 + ((float)$percent / 100.0)));
 
 		return $start->modify('+' . $minutes . ' minutes')->format(DATE_ATOM);
 	}//end endFor()

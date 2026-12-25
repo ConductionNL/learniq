@@ -70,6 +70,7 @@ class ExamObjectionDecisionGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$refusal = $this->refusal(object: $object);
 		if ($refusal === null) {

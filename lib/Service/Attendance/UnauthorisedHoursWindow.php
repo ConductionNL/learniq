@@ -115,7 +115,7 @@ class UnauthorisedHoursWindow {
 	 * @spec openspec/specs/attendance/spec.md
 	 */
 	public function count(array $records, array $sessions, array $threshold, string $today): float {
-		$last = DateTimeImmutable::createFromFormat('!Y-m-d', $today);
+		$last = date_create_immutable_from_format('!Y-m-d', $today);
 		if ($last === false) {
 			return 0.0;
 		}

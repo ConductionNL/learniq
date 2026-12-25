@@ -376,7 +376,9 @@ function siteProblems(found, declared) {
 		} else if (entry.source !== 'tree' && entry.source !== 'external') {
 			problems.push(`site source must be "tree" or "external": ${site}`)
 		} else if (
-			(entry.json || []).some((rel) => !fs.existsSync(path.join(REPO_ROOT, rel)))
+			(entry.json || []).some(
+				(rel) => !fs.existsSync(path.join(REPO_ROOT, rel)),
+			)
 		) {
 			problems.push(`site names a json file that does not exist: ${site}`)
 		} else if (
@@ -453,8 +455,9 @@ function valuesUnder(node, fields) {
  */
 function scan(root = REPO_ROOT) {
 	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'))
-			.translations || {}
+		JSON.parse(
+			fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'),
+		).translations || {}
 	const literals = new Set()
 	const sites = []
 	for (const rel of serverFiles(root)) {
@@ -471,7 +474,10 @@ function scan(root = REPO_ROOT) {
 			continue
 		}
 		const text = fs.readFileSync(file, 'utf8')
-		const found = fields === null ? literalsIn(text, '.json') : valuesUnder(JSON.parse(text), fields)
+		const found =
+			fields === null
+				? literalsIn(text, '.json')
+				: valuesUnder(JSON.parse(text), fields)
 		found.forEach((l) => literals.add(l))
 	}
 	const external = Object.values(declared)

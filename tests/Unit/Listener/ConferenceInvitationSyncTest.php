@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar;
 use OCA\Learniq\Listener\ConferenceInvitationSync;
 use OCA\Learniq\Repair\BackfillConferenceInvitations;
@@ -91,6 +92,8 @@ class ConferenceInvitationSyncTest extends TestCase {
 	 * She cancels it: his row is open again.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-cancelled-time-asks-again
 	 */
 	public function testABookedTimeEndsTheTaskAndACancelBringsItBack(): void {
 		$this->listener()->handle(new ObjectCreatedEvent(OrEntityFactory::make($this->round(), 'conference-round')));
@@ -155,8 +158,11 @@ class ConferenceInvitationSyncTest extends TestCase {
 
 		(new CollaborationListenerRegistrar())->register($context);
 
-		self::assertContains([ObjectCreatedEvent::class, ConferenceInvitationSync::class], $wired);
-		self::assertContains([ObjectUpdatedEvent::class, ConferenceInvitationSync::class], $wired);
+		// A filtered boot listener now, built for round and slot writes only.
+		$filtered = array_map(static fn (array $row): array => [$row[0], $row[1]], BootListenerRegistrar::filteredTable());
+		self::assertNotContains([ObjectCreatedEvent::class, ConferenceInvitationSync::class], $wired);
+		self::assertContains([ObjectCreatedEvent::class, ConferenceInvitationSync::class], $filtered);
+		self::assertContains([ObjectUpdatedEvent::class, ConferenceInvitationSync::class], $filtered);
 		self::assertStringContainsString(
 			'<step>OCA\Learniq\Repair\BackfillConferenceInvitations</step>',
 			(string)file_get_contents(__DIR__.'/../../../appinfo/info.xml')

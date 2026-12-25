@@ -54,6 +54,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Initialize Learniq register and schemas via ConfigurationService';
 	}//end getName()
@@ -67,6 +68,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-26
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('Initializing Learniq configuration...');
 

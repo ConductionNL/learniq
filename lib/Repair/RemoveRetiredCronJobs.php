@@ -105,6 +105,7 @@ class RemoveRetiredCronJobs implements IRepairStep {
 	 * @spec exclude See the class docblock — no capability spec covers the
 	 *  namespace move this step cleans up after.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Remove background-job registrations for the retired Learniq\Cron namespace';
 	}//end getName()
@@ -130,6 +131,7 @@ class RemoveRetiredCronJobs implements IRepairStep {
 	 *  Declared here rather than at the call site: psalm needs a docblock, and
 	 *  phpcs forbids one before a statement.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (self::RETIRED_JOB_CLASSES as $class) {
 			try {

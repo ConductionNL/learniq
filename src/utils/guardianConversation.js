@@ -17,7 +17,10 @@ export function guardianConversationView(answer) {
 		return { messages: [], canReply: false, state: 'unavailable' }
 	}
 	const messages = (Array.isArray(answer.messages) ? answer.messages : [])
-		.filter((message) => message && typeof message.text === 'string' && message.text !== '')
+		.filter(
+			(message) =>
+				message && typeof message.text === 'string' && message.text !== '',
+		)
 		.map((message) => ({
 			id: message.id || `${message.threadId}-${message.time}`,
 			side: message.side === 'us' ? 'us' : 'them',

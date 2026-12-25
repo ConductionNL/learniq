@@ -57,6 +57,13 @@ class AdmissionsWaitlistPromoterTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * The findAll() configs the handler sent.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $queries = [];
+
+	/**
 	 * Build a handler with stubbed collaborators.
 	 *
 	 * @param array<int, array<string, mixed>> $waitlisted Rows returned for a waitlisted-application query.
@@ -67,6 +74,7 @@ class AdmissionsWaitlistPromoterTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($waitlisted) {
+				$this->queries[] = $config;
 				if (($config['filters']['schema'] ?? '') === 'admission' && ($config['filters']['lifecycle'] ?? '') === 'waitlisted') {
 					return $waitlisted;
 				}
@@ -132,6 +140,24 @@ class AdmissionsWaitlistPromoterTest extends TestCase {
 		self::assertSame('promote', $this->transitions[0]['action']);
 
 	}//end testOldestWaitlistedApplicationPromotedOnWithdrawal()
+
+	/**
+	 * The waitlist is read for the freed seat's round, in its tenant when the seat names one.
+	 *
+	 * @return void
+	 */
+	public function testTheWaitlistIsReadForTheRoundAndTenantOfTheFreedSeat(): void {
+		$handler = $this->makeHandler(waitlisted: []);
+
+		$handler->handle($this->makeEvent(['id' => 'app-placed', 'admissionsRoundId' => 'round-1', 'tenant_id' => 'tenant-a'], 'withdrawn'));
+		$handler->handle($this->makeEvent(['id' => 'app-placed', 'admissionsRoundId' => 'round-2'], 'withdrawn'));
+
+		self::assertCount(2, $this->queries);
+		self::assertSame('round-1', $this->queries[0]['filters']['admissionsRoundId']);
+		self::assertSame('tenant-a', $this->queries[0]['filters']['tenant_id']);
+		self::assertSame('round-2', $this->queries[1]['filters']['admissionsRoundId']);
+		self::assertArrayNotHasKey('tenant_id', $this->queries[1]['filters']);
+	}//end testTheWaitlistIsReadForTheRoundAndTenantOfTheFreedSeat()
 
 	/**
 	 * A rejection FROM placed also promotes the oldest waitlisted applicant.

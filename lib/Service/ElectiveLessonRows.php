@@ -206,22 +206,33 @@ class ElectiveLessonRows {
 			$changes++;
 		}
 
+		return $changes + $this->deleteLeftovers(stored: $stored);
+	}//end sync()
+
+	/**
+	 * Remove the stored rows no fresh row took over.
+	 *
+	 * @param array<string, list<array<string, mixed>>> $stored The left-over rows, by lesson key.
+	 *
+	 * @return int The rows removed.
+	 *
+	 * @throws Throwable When OpenRegister refuses a delete.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	private function deleteLeftovers(array $stored): int {
+		$removed = 0;
+		$target  = new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA);
 		foreach ($stored as $rows) {
 			foreach ($rows as $old) {
-				$this->objects->deleteObject(
-					new ObjectDeletion(
-						uuid: $this->idOf(row: $old),
-						target: new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA)
-					),
-					_rbac: false,
-					_multitenancy: false
-				);
-				$changes++;
+				$deletion = new ObjectDeletion(uuid: $this->idOf(row: $old), target: $target);
+				$this->objects->deleteObject($deletion, _rbac: false, _multitenancy: false);
+				$removed++;
 			}
 		}
 
-		return $changes;
-	}//end sync()
+		return $removed;
+	}//end deleteLeftovers()
 
 	/**
 	 * Bring the lesson rows of every open offer in line, as after a load of

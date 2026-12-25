@@ -112,6 +112,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
+	#[\Override]
 	public function signUp(PortalLearner $learner, string $offerId, ?DateTimeImmutable $now=null): PortalOutcome {
 		$now = ($now ?? new DateTimeImmutable());
 		$offer = $this->visibleOffer(learner: $learner, offerId: $offerId);
@@ -142,6 +143,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
 	 */
+	#[\Override]
 	public function signUpForLesson(PortalLearner $learner, string $lessonId, ?DateTimeImmutable $now=null): PortalOutcome {
 		$now = ($now ?? new DateTimeImmutable());
 		$row = $this->lessonRows->find(lessonId: $lessonId);
@@ -186,24 +188,10 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 			'lessonStartsAt' => (string)$lesson['startsAt'],
 			'status' => 'signed-up',
 			'tenant_id' => (string)($offer['tenant_id'] ?? $learner->tenantId),
-		];
-		$signUp['timetableSessionRef'] = $lesson['timetableSessionRef'];
-		if ($lesson['sessionId'] !== null) {
-			unset($signUp['timetableSessionRef']);
-			$signUp['sessionId'] = $lesson['sessionId'];
-		}
+		] + $this->lessonKey(lesson: $lesson);
 
 		try {
-			$saved = $this->objects->runAs(
-				user: $learner->user,
-				operation: fn () => $this->objects->saveObject(
-					object: $signUp,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: ElectiveServiceInterface::SIGN_UP_SCHEMA)
-					),
-					_rbac: false
-				)
-			);
+			$saved = $this->saveAs(learner: $learner, signUp: $signUp);
 		} catch (Throwable $exception) {
 			$veto = $this->vetoReason(exception: $exception);
 			if ($veto === null) {
@@ -220,6 +208,42 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	}//end write()
 
 	/**
+	 * How the lesson is identified: by its session when it has one, else by its timetable reference.
+	 *
+	 * @param array<string, mixed> $lesson The lesson.
+	 *
+	 * @return array<string, mixed> One of `sessionId` or `timetableSessionRef`.
+	 */
+	private function lessonKey(array $lesson): array {
+		if ($lesson['sessionId'] !== null) {
+			return ['sessionId' => $lesson['sessionId']];
+		}
+
+		return ['timetableSessionRef' => $lesson['timetableSessionRef']];
+	}//end lessonKey()
+
+	/**
+	 * Save the sign-up as the pupil, without the session's own rights.
+	 *
+	 * @param PortalLearner        $learner The pupil.
+	 * @param array<string, mixed> $signUp  The sign-up record.
+	 *
+	 * @return mixed What the object service saved.
+	 */
+	private function saveAs(PortalLearner $learner, array $signUp): mixed {
+		return $this->objects->runAs(
+			user: $learner->user,
+			operation: fn () => $this->objects->saveObject(
+				object: $signUp,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: ElectiveServiceInterface::SIGN_UP_SCHEMA)
+				),
+				_rbac: false
+			)
+		);
+	}//end saveAs()
+
+	/**
 	 * The pupil-facing message for a reason, in her language.
 	 *
 	 * @param string     $reason The reason.
@@ -229,6 +253,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
+	#[\Override]
 	public function message(string $reason, ?IUser $user): string {
 		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
 

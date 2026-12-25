@@ -83,6 +83,7 @@ class ExampleSetDates implements ExampleSetDatesInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 */
+	#[\Override]
 	public function currentOffset(): int {
 		return $this->demoDates->offsetFor(today: $this->time->now());
 	}//end currentOffset()
@@ -98,6 +99,7 @@ class ExampleSetDates implements ExampleSetDatesInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-reload-in-another-week-moves-what-exists-and-a-reload-in-the-same-week-writes-nothing
 	 */
+	#[\Override]
 	public function appliedOffset(string $setId): ?int {
 		$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, self::KEY_PREFIX . $setId, '');
 		if (preg_match('/^-?\d+$/', $stored) === 1) {
@@ -213,10 +215,7 @@ class ExampleSetDates implements ExampleSetDatesInterface {
 		try {
 			return $this->moveStored(target: ['uuid' => $uuid, 'register' => $register, 'schema' => $schema], days: $days);
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[ExampleSetDates] could not move {uuid}: {msg}',
-				['uuid' => $uuid, 'msg' => $exception->getMessage()]
-			);
+			$this->logger->warning('[ExampleSetDates] could not move {uuid}: {msg}', ['uuid' => $uuid, 'msg' => $exception->getMessage()]);
 			return 'failed';
 		}//end try
 	}//end moveOne()

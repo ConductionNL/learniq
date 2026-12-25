@@ -1,4 +1,4 @@
-/**
+/*!
  * The SovereigntyPolicy singleton as the AI-processing disclosure page reads
  * and writes it: the record shape the page keeps, the edit form it seeds and
  * the payload it saves.

@@ -563,7 +563,9 @@ export default {
 				sessionIds: this.selectedIds,
 				changeReasonKind: this.changeReasonKind,
 				changeReason: this.changeReason || null,
-				substituteTeacherId: this.mode === 'substitute' ? this.trimmedSubstitute() : null,
+				substituteTeacherId:
+					this.mode === 'substitute' ? this.trimmedSubstitute() : null,
+
 				roomId: this.mode === 'room' ? this.roomId : null,
 			}
 		},

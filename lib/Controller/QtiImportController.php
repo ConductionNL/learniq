@@ -32,11 +32,9 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Controller;
 
-use Closure;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
 use OCA\Learniq\Kernel\Contracts\QtiImportServiceInterface;
-use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerActions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -44,7 +42,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
-use OCP\IUserSession;
 
 /**
  * Handles QTI package upload and import into an ItemBank.
@@ -61,20 +58,6 @@ use OCP\IUserSession;
  */
 class QtiImportController extends Controller {
 	/**
-	 * Nextcloud user session.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * ADR-023 action authorization service.
-	 *
-	 * @var ActionAuthService
-	 */
-	private readonly ActionAuthService $actionAuth;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -87,11 +70,9 @@ class QtiImportController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly QtiImportServiceInterface $qtiImportService,
-		CallerActions $caller,
+		private readonly CallerActions $caller,
 		private readonly CallerTenantResolverInterface $tenants,
 	) {
-		$this->userSession = $caller->userSession;
-		$this->actionAuth = $caller->actionAuth;
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
@@ -112,6 +93,10 @@ class QtiImportController extends Controller {
 	 * @return JSONResponse JSON with created item UUIDs and count, or an error.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-4
+	 *
+	 * @no-admin-idor-exempt the guard is admitImporter() -> ImportCaller::admit(), which the checker does not
+	 *     resolve (built with new): ActionAuthService::requireAction('qti.import') throws 403 before anything is read or
+	 *     written, and items are written scoped to the caller's tenant.
 	 */
 	#[NoAdminRequired]
 	public function import(string $itemBankId = ''): JSONResponse {
@@ -124,7 +109,7 @@ class QtiImportController extends Controller {
 		// Same pattern as AuditPackExportController::export().
 		$tenantId = $this->tenants->resolve(user: $user);
 
-		$upload = UploadedPackage::fromRequest(request: $this->request);
+		$upload = (new UploadedPackage())->fromRequest(request: $this->request);
 		if ($upload instanceof JSONResponse) {
 			return $upload;
 		}
@@ -143,7 +128,7 @@ class QtiImportController extends Controller {
 	 * @return IUser|JSONResponse
 	 */
 	private function admitImporter(string $itemBankId): IUser|JSONResponse {
-		$user = (new ImportCaller(userSession: $this->userSession, actionAuth: $this->actionAuth))->admit(action: 'qti.import');
+		$user = (new ImportCaller(userSession: $this->caller->userSession, actionAuth: $this->caller->actionAuth))->admit(action: 'qti.import');
 		if ($user instanceof JSONResponse || $itemBankId !== '') {
 			return $user;
 		}
@@ -158,11 +143,11 @@ class QtiImportController extends Controller {
 	 * Run the import: the created item ids, 422 when the package is refused,
 	 * 500 on any other failure.
 	 *
-	 * @param Closure():array<int,string> $import The import of the uploaded package.
+	 * @param callable():array<int,string> $import The import of the uploaded package.
 	 *
 	 * @return JSONResponse
 	 */
-	private function importItems(Closure $import): JSONResponse {
+	private function importItems(callable $import): JSONResponse {
 		try {
 			$createdIds = $import();
 		} catch (\RuntimeException $e) {
@@ -171,7 +156,7 @@ class QtiImportController extends Controller {
 				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		} catch (\Throwable $e) {
-			return UploadedPackage::importFailed(exception: $e);
+			return (new UploadedPackage())->importFailed(exception: $e);
 		}
 
 		return $this->itemsResponse(createdIds: $createdIds);

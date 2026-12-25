@@ -74,6 +74,7 @@ class EnrolmentProgressRollupHandler implements IEventListener {
 	 * @spec openspec/specs/enrolment/spec.md#scenario-progress-percentage-recomputes-when-a-lesson-is-completed
 	 * @spec openspec/specs/progress-tracking/spec.md#requirement-a-lesson-completion-belongs-to-one-enrolment
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// Created AND updated: a re-completion or a changed score on an
 		// existing row owes a roll-up too (learniq#945).

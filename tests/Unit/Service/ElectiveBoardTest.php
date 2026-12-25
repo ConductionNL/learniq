@@ -115,6 +115,10 @@ class ElectiveBoardTest extends TestCase {
 		$roster = $this->board()->roster('offer-1', new DateTimeImmutable('2026-10-08T09:00:00+02:00'));
 
 		self::assertSame(['j.bakker'], array_column($roster['lessons'][0]['signUps'], 'learnerId'));
+		self::assertSame(
+			['id' => 'su-1', 'learnerId' => 'j.bakker', 'learnerName' => 'j.bakker', 'status' => 'signed-up', 'madeVia' => null],
+			$roster['lessons'][0]['signUps'][0]
+		);
 		self::assertSame(['t.smit', 'a.jansen'], $roster['lessons'][0]['notSignedUp']);
 		self::assertFalse($roster['lessons'][0]['windowOpen']);
 		self::assertSame(['j.bakker', 'a.jansen'], $roster['lessons'][1]['notSignedUp']);

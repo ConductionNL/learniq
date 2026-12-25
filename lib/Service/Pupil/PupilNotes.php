@@ -66,11 +66,11 @@ final class PupilNotes {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
-	public static function of(array $notes, string $readerId, array $names, array $subjects, IL10N $l10n, DateTimeZone $zone): array {
+	public function notesOf(array $notes, string $readerId, array $names, array $subjects, IL10N $l10n, DateTimeZone $zone): array {
 		$readable = array_values(
 			array_filter(
 				$notes,
-				static fn (array $note): bool => self::readable(note: $note, readerId: $readerId)
+				fn (array $note): bool => $this->readable(note: $note, readerId: $readerId)
 			)
 		);
 
@@ -84,14 +84,14 @@ final class PupilNotes {
 		foreach ($readable as $note) {
 			$authorId = (string)($note['authorId'] ?? '');
 			$name     = ($names[$authorId] ?? $authorId);
-			$author   = self::authorOf(name: $name, subject: ($subjects[$authorId] ?? ''));
+			$author   = $this->authorOf(name: $name, subject: ($subjects[$authorId] ?? ''));
 			if ($authorId === $readerId) {
 				$author = $l10n->t('You');
 			}
 
 			$date = (string)($note['date'] ?? '');
 			$line = $author;
-			$day  = self::shortDay(date: $date, l10n: $l10n, zone: $zone);
+			$day  = $this->shortDay(date: $date, l10n: $l10n, zone: $zone);
 			if ($day !== '') {
 				$line .= ' · ' . $day;
 			}
@@ -99,7 +99,7 @@ final class PupilNotes {
 			$rows[] = [
 				'id'       => (string)($note['id'] ?? ($note['uuid'] ?? '')),
 				'author'   => $name,
-				'initials' => self::initialsOf(name: $name),
+				'initials' => $this->initialsOf(name: $name),
 				'line'     => $line,
 				'body'     => trim((string)($note['body'] ?? '')),
 				'date'     => $date,
@@ -107,7 +107,7 @@ final class PupilNotes {
 		}//end foreach
 
 		return $rows;
-	}//end of()
+	}//end notesOf()
 
 	/**
 	 * Whether the reader sees the note on the card: the team's notes and her own, never an empty one.
@@ -117,7 +117,7 @@ final class PupilNotes {
 	 *
 	 * @return bool
 	 */
-	private static function readable(array $note, string $readerId): bool {
+	private function readable(array $note, string $readerId): bool {
 		if (trim((string)($note['body'] ?? '')) === '') {
 			return false;
 		}
@@ -137,7 +137,7 @@ final class PupilNotes {
 	 *
 	 * @return string
 	 */
-	private static function authorOf(string $name, string $subject): string {
+	private function authorOf(string $name, string $subject): string {
 		if ($subject === '') {
 			return $name;
 		}
@@ -152,7 +152,7 @@ final class PupilNotes {
 	 *
 	 * @return string
 	 */
-	private static function initialsOf(string $name): string {
+	private function initialsOf(string $name): string {
 		$parts = preg_split('/\s+/', trim($name), -1, PREG_SPLIT_NO_EMPTY);
 		if ($parts === false || $parts === []) {
 			return '';
@@ -175,7 +175,7 @@ final class PupilNotes {
 	 *
 	 * @return string
 	 */
-	private static function shortDay(string $date, IL10N $l10n, DateTimeZone $zone): string {
+	private function shortDay(string $date, IL10N $l10n, DateTimeZone $zone): string {
 		if (preg_match('/^\d{4}-\d{2}-\d{2}/', $date) !== 1) {
 			return '';
 		}

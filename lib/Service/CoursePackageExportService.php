@@ -101,6 +101,7 @@ class CoursePackageExportService implements CoursePackageExportServiceInterface 
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-exporting-a-course-produces-a-portable-common-cartridge-package
 	 */
+	#[\Override]
 	public function exportCommonCartridge(string $courseId, string $exportingUser): string {
 		$tree = $this->gatherCourseTree(courseId: $courseId, exportingUser: $exportingUser);
 
@@ -153,6 +154,7 @@ class CoursePackageExportService implements CoursePackageExportServiceInterface 
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-exporting-a-course-produces-a-lossless-scholiq-native-json-tree
 	 */
+	#[\Override]
 	public function exportScholiqJson(string $courseId, string $exportingUser): string {
 		$tree = $this->gatherCourseTree(courseId: $courseId, exportingUser: $exportingUser);
 

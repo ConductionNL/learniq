@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Listener\CohortNameCascade;
 use OCA\Learniq\Listener\ReadableCopyStamp;
@@ -395,10 +396,14 @@ class ReadableCopyStampTest extends TestCase {
 		);
 
 		(new IntegrityListenerRegistrar())->register(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . ReadableCopyStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . ReadableCopyStamp::class, $registered);
-		self::assertContains(ObjectUpdatedEvent::class . ' => ' . CohortNameCascade::class, $registered);
+		// The cohort rename cascade is a filtered boot listener now.
+		self::assertContains(ObjectUpdatedEvent::class . ' => ' . CohortNameCascade::class, array_map(static fn (array $row): string => $row[0] . ' => ' . $row[1], BootListenerRegistrar::filteredTable()));
 	}//end testTheListenersAreRegistered()
 
 	/**

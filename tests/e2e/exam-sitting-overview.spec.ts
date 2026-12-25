@@ -31,8 +31,17 @@ const SITTINGS = '/index.php/apps/learniq/api/exam-sittings'
 const PERIOD = 'Toetsweek 1'
 
 interface Overview {
-	accommodations: Array<{ learnerId: string; endsAt: string; extraTimePercent: number }>
-	invigilators: { needed: number; confirmed: string[]; pending: string[]; open: number }
+	accommodations: Array<{
+		learnerId: string
+		endsAt: string
+		extraTimePercent: number
+	}>
+	invigilators: {
+		needed: number
+		confirmed: string[]
+		pending: string[]
+		open: number
+	}
 }
 
 /**
@@ -71,9 +80,13 @@ test.describe('extra time and free invigilators on an exam sitting', () => {
 		api = await apiAs(planner.id, planner.password)
 
 		const [period] = await fx.find('exam-period', { name: PERIOD })
-		test.skip(period === undefined, `the vo example set is not loaded: no exam period "${PERIOD}"`)
-		const sittings = (await fx.find('exam-sitting', { examPeriodId: String(period.id) }))
-			.sort((a, b) => String(a.startsAt).localeCompare(String(b.startsAt)))
+		test.skip(
+			period === undefined,
+			`the vo example set is not loaded: no exam period "${PERIOD}"`,
+		)
+		const sittings = (
+			await fx.find('exam-sitting', { examPeriodId: String(period.id) })
+		).sort((a, b) => String(a.startsAt).localeCompare(String(b.startsAt)))
 		expect(sittings.length, `the sittings of ${PERIOD}`).toBeGreaterThan(0)
 		const sitting = sittings[0]
 		sittingId = String(sitting.id)
@@ -83,7 +96,7 @@ test.describe('extra time and free invigilators on an exam sitting', () => {
 		if ((await overview()).accommodations.length === 0) {
 			const cohort = await fx.read('cohort', String(sitting.cohortIds[0]))
 			const learnerId = String(cohort.learnerIds?.[0] ?? '')
-			expect(learnerId, 'a pupil in the sitting\'s class').not.toBe('')
+			expect(learnerId, "a pupil in the sitting's class").not.toBe('')
 			const accommodation = await fx.object('exam-accommodation', {
 				learnerId,
 				submittedBy: 'admin',
@@ -91,7 +104,10 @@ test.describe('extra time and free invigilators on an exam sitting', () => {
 				value: 25,
 			})
 			const admin = await fx.api()
-			const approved = await admin.post(`${OBJECTS}/${accommodation}/transition`, { data: { action: 'approve' } })
+			const approved = await admin.post(
+				`${OBJECTS}/${accommodation}/transition`,
+				{ data: { action: 'approve' } },
+			)
 			expect(approved.status(), await approved.text()).toBe(200)
 		}
 
@@ -100,14 +116,23 @@ test.describe('extra time and free invigilators on an exam sitting', () => {
 		await fx.object('invigilator-availability', {
 			invigilatorId: colleague.id,
 			examPeriodId: String(period.id),
-			availableFrom: new Date(new Date(sitting.startsAt).getTime() - hour).toISOString(),
-			availableUntil: new Date(new Date(sitting.endsAt).getTime() + hour).toISOString(),
+			availableFrom: new Date(
+				new Date(sitting.startsAt).getTime() - hour,
+			).toISOString(),
+			availableUntil: new Date(
+				new Date(sitting.endsAt).getTime() + hour,
+			).toISOString(),
 		})
 	})
 
 	test.afterAll(async () => {
 		// The request "Ask" wrote is the planner's, made in the browser.
-		const asked = await fx.find('invigilator-assignment', { examSittingId: sittingId, invigilatorId: colleague.id }).catch(() => [])
+		const asked = await fx
+			.find('invigilator-assignment', {
+				examSittingId: sittingId,
+				invigilatorId: colleague.id,
+			})
+			.catch(() => [])
 		for (const row of asked) {
 			fx.adopt('invigilator-assignment', String(row.id))
 		}
@@ -117,7 +142,9 @@ test.describe('extra time and free invigilators on an exam sitting', () => {
 
 	// @e2e openspec/specs/exam-schedule/spec.md#scenario-a-learner-with-25-percent-extra-time
 	// @e2e openspec/specs/exam-schedule/spec.md#scenario-ask-a-free-colleague
-	test('the planner reads the end time, asks a free colleague and sees the counts change', async ({ browser }) => {
+	test('the planner reads the end time, asks a free colleague and sees the counts change', async ({
+		browser,
+	}) => {
 		test.setTimeout(180_000)
 		const before = await overview()
 		const [row] = before.accommodations
@@ -126,30 +153,52 @@ test.describe('extra time and free invigilators on an exam sitting', () => {
 
 		const page = await signInAs(browser, planner)
 		await page.goto(`/index.php/apps/learniq/exam-sittings/${sittingId}`)
-		await expect(page.getByText('Extra time and invigilators').first()).toBeVisible({ timeout: 60_000 })
+		await expect(
+			page.getByText('Extra time and invigilators').first(),
+		).toBeVisible({ timeout: 60_000 })
 
 		// The end time with the extra time, in the browser's own clock format.
 		const clock = await page.evaluate(
-			(iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+			(iso) =>
+				new Date(iso).toLocaleTimeString([], {
+					hour: '2-digit',
+					minute: '2-digit',
+				}),
 			row.endsAt,
 		)
-		const learnerRow = page.locator('.exam-sitting-overview__row').filter({ hasText: `Ends at ${clock}` }).first()
+		const learnerRow = page
+			.locator('.exam-sitting-overview__row')
+			.filter({ hasText: `Ends at ${clock}` })
+			.first()
 		await expect(learnerRow).toBeVisible()
 		await expect(learnerRow).toContainText(`${row.extraTimePercent}%`)
 
 		// The places, then the colleague in the free list.
 		const places = page.getByTestId('exam-sitting-places')
 		await expect(places).toHaveText(placesLine(before))
-		const ask = page.getByRole('button', { name: new RegExp(`^Ask .*${colleague.id}`) })
+		const ask = page.getByRole('button', {
+			name: new RegExp(`^Ask .*${colleague.id}`),
+		})
 		await expect(ask).toBeVisible()
 		await ask.click()
 
 		// A pending request for her, and the section reloaded.
 		await expect
-			.poll(async () => (await fx.find('invigilator-assignment', { examSittingId: sittingId, invigilatorId: colleague.id })).map((r) => r.lifecycle), { timeout: 30_000 })
+			.poll(
+				async () =>
+					(
+						await fx.find('invigilator-assignment', {
+							examSittingId: sittingId,
+							invigilatorId: colleague.id,
+						})
+					).map((r) => r.lifecycle),
+				{ timeout: 30_000 },
+			)
 			.toEqual(['pending'])
 		const after = await overview()
-		expect(after.invigilators.pending.length).toBe(before.invigilators.pending.length + 1)
+		expect(after.invigilators.pending.length).toBe(
+			before.invigilators.pending.length + 1,
+		)
 		await expect(places).toHaveText(placesLine(after))
 		await expect(ask).toHaveCount(0)
 		await page.context().close()

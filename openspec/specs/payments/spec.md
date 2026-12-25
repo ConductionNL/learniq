@@ -29,6 +29,8 @@ product (contractonderwijs, a paid course). `FeeItem` MUST carry `x-openregister
 
 #### Scenario: A contractonderwijs course is declared non-voluntary
 
+<!-- @e2e exclude covered by PaymentsToShillinqRegisterTest::testAContractonderwijsFeeItemIsNonVoluntaryByDefaultAndLinksItsCourse (phpunit) -->
+
 
 - **GIVEN** an MBO administrator authoring a `FeeItem` for a paid contractonderwijs course
 - **WHEN** they save it with `kind: mbo-contractonderwijs`, `voluntary: false`, and `linkedCourseId` set
@@ -72,6 +74,8 @@ The `Entitlement` `grant` transition (pending → active) MUST pass `FeeItemVolu
 
 #### Scenario: A settled contribution unlocks a paid course
 
+<!-- @e2e exclude covered by FeeItemVoluntaryEntitlementGuardTest::testNonVoluntaryFeeItemAllowsGrantWhenPaymentSettled, EntitlementPaymentSettledGuardTest::testASettledRequestForThisFeeAndLearnerAllowsTheGrant (phpunit) -->
+
 - **GIVEN** a pending `Entitlement` for `leerling-001` on a non-voluntary contractonderwijs `FeeItem` `fee-1`
 - **AND** shillinq holds `PaymentRequest` `pr-1` for `fee-1` and `leerling-001` with `settledAt` set, named in `paymentRequestRef`
 - **WHEN** the `grant` transition is attempted
@@ -79,11 +83,15 @@ The `Entitlement` `grant` transition (pending → active) MUST pass `FeeItemVolu
 
 #### Scenario: Without shillinq nothing is granted
 
+<!-- @e2e exclude covered by EntitlementPaymentSettledGuardTest::testWithoutShillinqTheGuardFailsClosed (phpunit) -->
+
 - **GIVEN** shillinq is not installed
 - **WHEN** the `grant` transition is attempted on any Entitlement
 - **THEN** it is refused with a message that payments run through shillinq
 
 #### Scenario: A request for another learner does not count
+
+<!-- @e2e exclude covered by EntitlementPaymentSettledGuardTest::testASettledRequestForSomethingElseRefuses (phpunit) -->
 
 - **GIVEN** a settled `PaymentRequest` for `fee-1` whose `beneficiary` is `leerling-009`
 - **WHEN** the `grant` transition is attempted on `leerling-001`'s Entitlement
@@ -95,12 +103,16 @@ When OpenRegister reports an update of a shillinq `PaymentRequest` (register `sh
 
 #### Scenario: The course opens after the guardian pays
 
+<!-- @e2e exclude covered by ShillinqContributionSettledListenerTest::testTheSettledEdgeGrantsTheLearnersEntitlementForThatFee (phpunit) -->
+
 - **GIVEN** a pending Entitlement `ent-1` for `fee-1` and `leerling-001`
 - **WHEN** shillinq saves `pr-1` for `fee-1` and `leerling-001` with `settledAt` for the first time
 - **THEN** `ent-1` carries `paymentRequestRef: pr-1`, the `paymentSettledAt` and the `paymentSettledVia`
 - **AND** its `grant` transition is fired
 
 #### Scenario: A later save of a settled request changes nothing
+
+<!-- @e2e exclude covered by ShillinqContributionSettledListenerTest::testOnlyTheEdgeCounts (phpunit) -->
 
 - **GIVEN** `pr-1` already carries `settledAt`
 - **WHEN** shillinq saves it again
@@ -112,6 +124,8 @@ An administrator holding `fee-item.raise-contributions` MUST be able to raise an
 
 #### Scenario: The ouderbijdrage goes to the parents of group 7a
 
+<!-- @e2e exclude covered by ContributionRaiserTest::testAGroupFeeIsRaisedForTheGuardiansOfItsLearners (phpunit) -->
+
 - **GIVEN** a voluntary schoolkassa FeeItem of 60 euro for group 7a, whose learners have guardians with e-mail addresses
 - **WHEN** the administrator raises its contributions
 - **THEN** shillinq receives one recipient per learner with kind `parental-contribution` and `voluntary: true`
@@ -119,11 +133,15 @@ An administrator holding `fee-item.raise-contributions` MUST be able to raise an
 
 #### Scenario: A paid course waits for its payment
 
+<!-- @e2e exclude covered by ContributionRaiserTest::testAPaidCourseCreatesAPendingEntitlementLinkedToTheRequest (phpunit) -->
+
 - **GIVEN** a non-voluntary course FeeItem and an employee enrolled on the course
 - **WHEN** the administrator raises its contributions
 - **THEN** the employee has a pending Entitlement whose `paymentRequestRef` is the request shillinq returned
 
 #### Scenario: Raising twice is safe
+
+<!-- @e2e exclude covered by ContributionRaiserTest::testRaisingTwiceIsSafe (phpunit) -->
 
 - **GIVEN** the contributions were raised once
 - **WHEN** the administrator raises them again
@@ -135,11 +153,15 @@ On upgrade, before the register import, learniq MUST write every `order`, `order
 
 #### Scenario: A school's orders are kept for the accountant
 
+<!-- @e2e exclude covered by ArchiveRetiredPaymentObjectsTest::testEveryRetiredRowIsWrittenToTheArchive (phpunit) -->
+
 - **GIVEN** two orders, one order line and one payment transaction
 - **WHEN** the upgrade runs
 - **THEN** `retired-payments.json` holds all four, counted per schema
 
 #### Scenario: A second upgrade writes nothing
+
+<!-- @e2e exclude covered by ArchiveRetiredPaymentObjectsTest::testASecondRunLeavesTheArchiveAlone (phpunit) -->
 
 - **GIVEN** the archive exists
 - **WHEN** the upgrade runs again

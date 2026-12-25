@@ -85,6 +85,7 @@ class ConferenceSlotTeacherGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($userId === '') {
 			return GuardResult::deny(self::DENIAL);

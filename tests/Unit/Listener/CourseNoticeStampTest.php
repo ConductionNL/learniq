@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\Learniq\Listener\CourseNoticeStamp;
-use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
+use OCA\Learniq\Listener\PreWriteListenerRouter;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -122,8 +122,8 @@ class CourseNoticeStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStampIsRegisteredOnCreateAndUpdate(): void {
-		$source = (string)file_get_contents((new \ReflectionClass(IntegrityListenerRegistrar::class))->getFileName());
-		self::assertMatchesRegularExpression(pattern: '/ObjectCreatingEvent::class,\s*listener: CourseNoticeStamp::class/', string: $source);
-		self::assertMatchesRegularExpression(pattern: '/ObjectUpdatingEvent::class,\s*listener: CourseNoticeStamp::class/', string: $source);
+		$routed = array_map(static fn (array $row): string => $row[0].' => '.$row[1], PreWriteListenerRouter::LISTENERS);
+		self::assertContains(ObjectCreatingEvent::class.' => '.CourseNoticeStamp::class, $routed);
+		self::assertContains(ObjectUpdatingEvent::class.' => '.CourseNoticeStamp::class, $routed);
 	}//end testTheStampIsRegisteredOnCreateAndUpdate()
 }//end class

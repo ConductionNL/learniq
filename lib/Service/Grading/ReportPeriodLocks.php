@@ -69,6 +69,7 @@ class ReportPeriodLocks implements ReportPeriodLocksInterface {
 	 *
 	 * @spec openspec/specs/governance-four-eyes/spec.md#requirement-second-approver-for-changes-to-approved-data
 	 */
+	#[\Override]
 	public function isLocked(array $period, ?int $now = null): bool {
 		if (($period['isLocked'] ?? null) === true) {
 			return true;
@@ -137,6 +138,7 @@ class ReportPeriodLocks implements ReportPeriodLocksInterface {
 	 *
 	 * @spec openspec/specs/governance-four-eyes/spec.md#requirement-second-approver-for-changes-to-approved-data
 	 */
+	#[\Override]
 	public function lockedPeriodFor(array $entry): ?array {
 		$period = $this->governing(entry: $entry);
 		if ($period === null || $this->isLocked(period: $period) === false) {

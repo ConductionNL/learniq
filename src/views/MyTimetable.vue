@@ -40,7 +40,9 @@
 						<ChevronLeft :size="20" />
 					</template>
 				</NcButton>
-				<span v-if="mode !== 'grid'" class="my-timetable__range">{{ rangeLabel }}</span>
+				<span v-if="mode !== 'grid'" class="my-timetable__range">{{
+					rangeLabel
+				}}</span>
 				<NcButton
 					variant="secondary"
 					:disabled="loading"
@@ -133,9 +135,7 @@
 			</ul>
 		</CnDetailCard>
 
-		<CnDetailCard
-			v-if="!loading && !error"
-			class="my-timetable__week">
+		<CnDetailCard v-if="!loading && !error" class="my-timetable__week">
 			<NcEmptyContent
 				v-if="sessions.length === 0 && standby.length === 0"
 				:name="t('learniq', 'No sessions')"
@@ -165,7 +165,9 @@
 					:class="{ 'my-timetable__day--today': day.isToday }">
 					<header class="my-timetable__day-head">
 						<span class="my-timetable__day-name">{{ day.weekday }}</span>
-						<span class="my-timetable__day-date">{{ day.dateLabel }}</span>
+						<span class="my-timetable__day-date">{{
+							day.dateLabel
+						}}</span>
 					</header>
 					<ul class="my-timetable__sessions">
 						<li
@@ -180,7 +182,9 @@
 							}}</span>
 						</li>
 						<li
-							v-if="day.sessions.length === 0 && day.standby.length === 0"
+							v-if="
+								day.sessions.length === 0 && day.standby.length === 0
+							"
 							class="my-timetable__none">
 							{{ t('learniq', 'No sessions') }}
 						</li>
@@ -194,7 +198,9 @@
 							}">
 							<div
 								:tabindex="isLearniqSession(session) ? 0 : undefined"
-								:role="isLearniqSession(session) ? 'button' : undefined"
+								:role="
+									isLearniqSession(session) ? 'button' : undefined
+								"
 								class="my-timetable__session-main"
 								:aria-label="sessionAria(session)"
 								@click="openSession(session)"
@@ -258,7 +264,10 @@
 											v-if="note.audience === 'cover'"
 											class="my-timetable__note-audience">
 											{{
-												t('learniq', 'For the covering teacher')
+												t(
+													'learniq',
+													'For the covering teacher',
+												)
 											}}
 										</em>
 									</li>
@@ -266,7 +275,8 @@
 							</details>
 							<NcButton
 								v-if="
-									joinUrl(session) && session.lifecycle !== 'cancelled'
+									joinUrl(session)
+									&& session.lifecycle !== 'cancelled'
 								"
 								class="my-timetable__session-manage"
 								variant="secondary"
@@ -286,7 +296,9 @@
 								v-if="session.canAddNote"
 								class="my-timetable__session-manage"
 								variant="tertiary"
-								:aria-label="t('learniq', 'Add a note to this lesson')"
+								:aria-label="
+									t('learniq', 'Add a note to this lesson')
+								"
 								@click="notingSession = session">
 								{{ t('learniq', 'Add note') }}
 							</NcButton>
@@ -307,7 +319,12 @@
 		<p
 			v-if="!loading && !error && mode === 'grid' && sessions.length > 0"
 			class="my-timetable__hint">
-			{{ t('learniq', 'Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.') }}
+			{{
+				t(
+					'learniq',
+					'Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.',
+				)
+			}}
 		</p>
 
 		<SubstitutionModal
@@ -331,10 +348,24 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader, CnSecretAddressCard, CnSegmentedControl, CnWeekGrid } from '@conduction/nextcloud-vue'
+import {
+	CnDetailCard,
+	CnPageHeader,
+	CnSecretAddressCard,
+	CnSegmentedControl,
+	CnWeekGrid,
+} from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { getLanguage } from '@nextcloud/l10n'
-import { NcActionButton, NcActions, NcActionSeparator, NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import {
+	NcActionButton,
+	NcActions,
+	NcActionSeparator,
+	NcButton,
+	NcEmptyContent,
+	NcLoadingIcon,
+	NcNoteCard,
+} from '@nextcloud/vue'
 import CalendarSync from 'vue-material-design-icons/CalendarSync.vue'
 import ChevronLeft from 'vue-material-design-icons/ChevronLeft.vue'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
@@ -350,7 +381,15 @@ import {
 } from '../api/timetable.js'
 import { calendarFeedCardProps } from '../utils/calendarFeedCard.js'
 import { joinUrl } from '../utils/onlineLesson.js'
-import { defaultTimetableMode, isoWeek, lessonHourRows, timetableScopes, weekGridItems, weekRangeWords, withBreaks } from '../utils/weekGrid.js'
+import {
+	defaultTimetableMode,
+	isoWeek,
+	lessonHourRows,
+	timetableScopes,
+	weekGridItems,
+	weekRangeWords,
+	withBreaks,
+} from '../utils/weekGrid.js'
 
 /**
  * Compute the Monday (00:00, local) of the week containing `date`.
@@ -429,7 +468,9 @@ export default {
 		 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-calendar-subscription-feed
 		 */
 		calendarFeed() {
-			return calendarFeedCardProps(loadState('learniq', 'primaryRole', 'learner'))
+			return calendarFeedCardProps(
+				loadState('learniq', 'primaryRole', 'learner'),
+			)
 		},
 
 		/**
@@ -439,7 +480,9 @@ export default {
 		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
 		 */
 		scopes() {
-			return timetableScopes(this.mentorClasses, (text, vars) => t('learniq', text, vars))
+			return timetableScopes(this.mentorClasses, (text, vars) =>
+				t('learniq', text, vars),
+			)
 		},
 
 		/**
@@ -449,7 +492,10 @@ export default {
 		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
 		 */
 		scopeOptions() {
-			return this.scopes.map((option) => ({ value: option.id, label: option.label }))
+			return this.scopes.map((option) => ({
+				value: option.id,
+				label: option.label,
+			}))
 		},
 
 		/**
@@ -473,7 +519,9 @@ export default {
 		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
 		 */
 		pageTitle() {
-			return this.mode === 'grid' ? t('learniq', 'Week timetable') : t('learniq', 'My timetable')
+			return this.mode === 'grid'
+				? t('learniq', 'Week timetable')
+				: t('learniq', 'My timetable')
 		},
 
 		/**
@@ -566,7 +614,11 @@ export default {
 		 */
 		gridItems() {
 			// Her own week marks her next lesson (board vaartveld/LqBoard "straks").
-			return weekGridItems(this.sessions, (text, vars) => t('learniq', text, vars), this.scope === 'mine' ? new Date() : null)
+			return weekGridItems(
+				this.sessions,
+				(text, vars) => t('learniq', text, vars),
+				this.scope === 'mine' ? new Date() : null,
+			)
 		},
 
 		/**
@@ -576,12 +628,24 @@ export default {
 		 * @return {string} The caption.
 		 */
 		gridCaption() {
-			const lessons = this.sessions.filter((session) => session.lifecycle !== 'cancelled').length
-			return this.n('learniq', 'Week {week} · {range} · {count} lesson', 'Week {week} · {range} · {count} lessons', lessons, {
-				week: isoWeek(this.weekStart),
-				range: weekRangeWords(this.weekStart, getLanguage(), (text, vars) => t('learniq', text, vars)),
-				count: lessons,
-			})
+			const lessons = this.sessions.filter(
+				(session) => session.lifecycle !== 'cancelled',
+			).length
+			return this.n(
+				'learniq',
+				'Week {week} · {range} · {count} lesson',
+				'Week {week} · {range} · {count} lessons',
+				lessons,
+				{
+					week: isoWeek(this.weekStart),
+					range: weekRangeWords(
+						this.weekStart,
+						getLanguage(),
+						(text, vars) => t('learniq', text, vars),
+					),
+					count: lessons,
+				},
+			)
 		},
 
 		visibleDays() {

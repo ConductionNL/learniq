@@ -72,6 +72,7 @@ class AssessmentAccessFacts implements AssessmentAccessFactsInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-an-attempt-starts-only-inside-the-availability-window-and-with-the-access-code
 	 */
+	#[\Override]
 	public function assessmentAccess(string $assessmentId, array $item): array {
 		$window = $this->policy->windowBlock(assessment: $item, now: new DateTimeImmutable());
 

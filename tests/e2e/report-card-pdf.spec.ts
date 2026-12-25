@@ -62,7 +62,10 @@ const GUARDIAN = {
 	sub: 'digid-fatima-hulstkamp',
 	email: 'fatima.hulstkamp@example.org',
 }
-const CHILD = { ref: 'ee010008-0000-4000-8000-000000000415', userId: 'po-leerling-147' }
+const CHILD = {
+	ref: 'ee010008-0000-4000-8000-000000000415',
+	userId: 'po-leerling-147',
+}
 // A published report card of a child who is not hers.
 const OTHER_CHILDS_CARD = 'ee010013-0000-4000-8000-000000000143'
 const GROUP_7 = 'ee010006-0000-4000-8000-000000000006'
@@ -75,8 +78,14 @@ const RENDER_TIMEOUT = 120_000
 test.describe.configure({ mode: 'serial' })
 
 test.describe('report card PDF to guardians', () => {
-	test.skip(!ENABLED, 'set PO_FLOW_E2E=1 on an instance prepared as po-parent-flows.spec.ts describes')
-	test.skip(ENABLED && ISSUER === '', 'set PO_FLOW_OIDC_ISSUER to the issuer the organisation is configured with')
+	test.skip(
+		!ENABLED,
+		'set PO_FLOW_E2E=1 on an instance prepared as po-parent-flows.spec.ts describes',
+	)
+	test.skip(
+		ENABLED && ISSUER === '',
+		'set PO_FLOW_OIDC_ISSUER to the issuer the organisation is configured with',
+	)
 
 	let stub: StubDigid
 	let admin: APIRequestContext
@@ -91,14 +100,27 @@ test.describe('report card PDF to guardians', () => {
 		admin = await basic(ADMIN)
 		teacher = await basic(TEACHER)
 
-		const filinq = await admin.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
-		const enabled: string[] = (await filinq.json().catch(() => ({})))?.ocs?.data?.apps ?? []
-		test.skip(!enabled.includes('filinq'), 'filinq is not enabled on this instance, so no PDF can be rendered')
+		const filinq = await admin.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		)
+		const enabled: string[] =
+			(await filinq.json().catch(() => ({})))?.ocs?.data?.apps ?? []
+		test.skip(
+			!enabled.includes('filinq'),
+			'filinq is not enabled on this instance, so no PDF can be rendered',
+		)
 
-		stub = await startStubDigid(ISSUER, CLIENT_ID, path.join(SHOTS, 'stub-key.pem'))
-		const invite = await admin.post(`/apps/learniq/api/portal/guardians/${GUARDIAN.ref}/invite`, {
-			data: { email: GUARDIAN.email, organisation: ORGANISATION },
-		})
+		stub = await startStubDigid(
+			ISSUER,
+			CLIENT_ID,
+			path.join(SHOTS, 'stub-key.pem'),
+		)
+		const invite = await admin.post(
+			`/apps/learniq/api/portal/guardians/${GUARDIAN.ref}/invite`,
+			{
+				data: { email: GUARDIAN.email, organisation: ORGANISATION },
+			},
+		)
 		expect(invite.status(), await invite.text()).toBe(200)
 		parent = await signInAsGuardian(browser)
 	})
@@ -106,38 +128,53 @@ test.describe('report card PDF to guardians', () => {
 	test.afterAll(async () => {
 		if (cardId !== '') {
 			const res = await admin
-				.delete(`/apps/openregister/api/objects/learniq/report-card/${cardId}`)
+				.delete(
+					`/apps/openregister/api/objects/learniq/report-card/${cardId}`,
+				)
 				.catch(() => null)
 			if (!res || res.status() >= 300) {
-				console.warn(`report-card-pdf cleanup could not remove report-card/${cardId}`)
+				console.warn(
+					`report-card-pdf cleanup could not remove report-card/${cardId}`,
+				)
 			}
 		}
 		await stub?.close()
 	})
 
-	test('1. publishing a finalised report card renders its PDF onto the card @e2e', async ({ browser }) => {
+	test('1. publishing a finalised report card renders its PDF onto the card @e2e', async ({
+		browser,
+	}) => {
 		test.setTimeout(RENDER_TIMEOUT + 60_000)
-		const created = await teacher.post('/apps/openregister/api/objects/learniq/report-card', {
-			data: {
-				learnerId: CHILD.userId,
-				reportPeriodId: REPORT_PERIOD_1,
-				cohortId: GROUP_7,
-				subjectGrades: [],
-				mentorComment: `Rapport met PDF (${RUN})`,
-				tenant_id: TENANT,
+		const created = await teacher.post(
+			'/apps/openregister/api/objects/learniq/report-card',
+			{
+				data: {
+					learnerId: CHILD.userId,
+					reportPeriodId: REPORT_PERIOD_1,
+					cohortId: GROUP_7,
+					subjectGrades: [],
+					mentorComment: `Rapport met PDF (${RUN})`,
+					tenant_id: TENANT,
+				},
 			},
-		})
+		)
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const card = await created.json()
 		cardId = String(card.id ?? card.uuid ?? '')
 		expect(cardId).not.toBe('')
 
-		expect(await transition(cardId, 'pullIntoReview')).toBe('rapportvergadering-review')
+		expect(await transition(cardId, 'pullIntoReview')).toBe(
+			'rapportvergadering-review',
+		)
 		expect(await transition(cardId, 'finalise')).toBe('finalised')
-		expect(await transition(cardId, 'publishToParents')).toBe('published-to-parents')
+		expect(await transition(cardId, 'publishToParents')).toBe(
+			'published-to-parents',
+		)
 
 		await expect
-			.poll(async () => (await readCard(cardId)).docudeskRenderStatus, { timeout: RENDER_TIMEOUT })
+			.poll(async () => (await readCard(cardId)).docudeskRenderStatus, {
+				timeout: RENDER_TIMEOUT,
+			})
 			.toBe('rendered')
 
 		const files = await cardFiles(cardId)
@@ -149,9 +186,16 @@ test.describe('report card PDF to guardians', () => {
 		const staff = await signInToNextcloud(browser, TEACHER)
 		await staff.goto(`/index.php/apps/learniq/report-cards/${cardId}`)
 		await expect(
-			staff.getByText(String(firstFile.name ?? firstFile.title), { exact: false }).first(),
+			staff
+				.getByText(String(firstFile.name ?? firstFile.title), {
+					exact: false,
+				})
+				.first(),
 		).toBeVisible({ timeout: 30_000 })
-		await staff.screenshot({ path: path.join(SHOTS, '1-staff-card.png'), fullPage: true })
+		await staff.screenshot({
+			path: path.join(SHOTS, '1-staff-card.png'),
+			fullPage: true,
+		})
 		await staff.context().close()
 	})
 
@@ -162,7 +206,8 @@ test.describe('report card PDF to guardians', () => {
 			{ headers: bearer() },
 		)
 		expect(res.status(), await res.text()).toBe(200)
-		const listed: Array<Record<string, any>> = (await res.json()).object?._files ?? []
+		const listed: Array<Record<string, any>> =
+			(await res.json()).object?._files ?? []
 		expect(listed).toHaveLength(1)
 
 		const download = await parent.request.get(
@@ -171,7 +216,9 @@ test.describe('report card PDF to guardians', () => {
 		)
 		expect(download.status()).toBe(200)
 		expect(download.headers()['content-type'] ?? '').toContain('application/pdf')
-		expect((await download.body()).subarray(0, 5).toString('latin1')).toBe('%PDF-')
+		expect((await download.body()).subarray(0, 5).toString('latin1')).toBe(
+			'%PDF-',
+		)
 	})
 
 	test("3. another child's report card file answers 404 @e2e", async () => {
@@ -201,12 +248,17 @@ test.describe('report card PDF to guardians', () => {
 		expect(cardId, 'flow 1 published no card').not.toBe('')
 		const before = String((await readCard(cardId)).docudeskRequestedAt ?? '')
 
-		expect(await transition(cardId, 'rerenderToPdf')).toBe('published-to-parents')
+		expect(await transition(cardId, 'rerenderToPdf')).toBe(
+			'published-to-parents',
+		)
 		await expect
 			.poll(
 				async () => {
 					const card = await readCard(cardId)
-					return card.docudeskRenderStatus === 'rendered' && String(card.docudeskRequestedAt ?? '') !== before
+					return (
+						card.docudeskRenderStatus === 'rendered'
+						&& String(card.docudeskRequestedAt ?? '') !== before
+					)
 				},
 				{ timeout: RENDER_TIMEOUT },
 			)
@@ -224,27 +276,43 @@ test.describe('report card PDF to guardians', () => {
 	 * @return {Promise<Page>} The signed-in site page.
 	 */
 	async function signInAsGuardian(browser: Browser): Promise<Page> {
-		const page = await (await browser.newContext({ storageState: undefined, locale: 'nl-NL' })).newPage()
+		const page = await (
+			await browser.newContext({ storageState: undefined, locale: 'nl-NL' })
+		).newPage()
 		// The forwarded stub port can be briefly unreachable; see po-parent-flows.
 		for (let attempt = 1; ; attempt++) {
-			stub.nextLogin({ sub: GUARDIAN.sub, email: GUARDIAN.email, acr: ACR_SUBSTANTIAL })
+			stub.nextLogin({
+				sub: GUARDIAN.sub,
+				email: GUARDIAN.email,
+				acr: ACR_SUBSTANTIAL,
+			})
 			await page.goto(SITE)
-			await page.getByTestId('site-account-signin').waitFor({ timeout: 15_000 })
+			await page
+				.getByTestId('site-account-signin')
+				.waitFor({ timeout: 15_000 })
 			await page.getByTestId('site-account-signin-route').first().click()
 			const landed = await page
-				.waitForURL(/\/apps\/portaliq\/site[^#]*route=%2Fmijn/, { timeout: 15_000 })
+				.waitForURL(/\/apps\/portaliq\/site[^#]*route=%2Fmijn/, {
+					timeout: 15_000,
+				})
 				.then(() => true)
 				.catch(() => false)
 			if (landed) {
 				break
 			}
-			expect(attempt, `sign-in did not return to the site: ${page.url()}`).toBeLessThan(8)
+			expect(
+				attempt,
+				`sign-in did not return to the site: ${page.url()}`,
+			).toBeLessThan(8)
 			await page.waitForTimeout(5_000)
 		}
-		const readToken = async () => await page.evaluate((key) => sessionStorage.getItem(key), SITE_TOKEN_KEY)
+		const readToken = async () =>
+			await page.evaluate((key) => sessionStorage.getItem(key), SITE_TOKEN_KEY)
 		await expect.poll(readToken, { timeout: 20_000 }).toBeTruthy()
 		token = (await readToken()) ?? ''
-		const session = await page.request.get('/apps/portaliq/portal/api/session', { headers: bearer() })
+		const session = await page.request.get('/apps/portaliq/portal/api/session', {
+			headers: bearer(),
+		})
 		expect((await session.json()).trust).toBe('substantial')
 		return page
 	}
@@ -266,9 +334,16 @@ test.describe('report card PDF to guardians', () => {
 	 * @return {Promise<string>} The lifecycle after the move.
 	 */
 	async function transition(id: string, action: string): Promise<string> {
-		const res = await teacher.post(`/apps/openregister/api/objects/${id}/transition`, { data: { action } })
+		const res = await teacher.post(
+			`/apps/openregister/api/objects/${id}/transition`,
+			{ data: { action } },
+		)
 		const body = await res.json().catch(() => ({}))
-		return body.lifecycle ?? body.object?.lifecycle ?? `${res.status()} ${JSON.stringify(body).slice(0, 200)}`
+		return (
+			body.lifecycle
+			?? body.object?.lifecycle
+			?? `${res.status()} ${JSON.stringify(body).slice(0, 200)}`
+		)
 	}
 
 	/**
@@ -278,7 +353,9 @@ test.describe('report card PDF to guardians', () => {
 	 * @return {Promise<Record<string, any>>} The card.
 	 */
 	async function readCard(id: string): Promise<Record<string, any>> {
-		const res = await admin.get(`/apps/openregister/api/objects/learniq/report-card/${id}`)
+		const res = await admin.get(
+			`/apps/openregister/api/objects/learniq/report-card/${id}`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		return await res.json()
 	}
@@ -290,7 +367,9 @@ test.describe('report card PDF to guardians', () => {
 	 * @return {Promise<Array<Record<string, any>>>} The files.
 	 */
 	async function cardFiles(id: string): Promise<Array<Record<string, any>>> {
-		const res = await admin.get(`/apps/openregister/api/objects/learniq/report-card/${id}/files`)
+		const res = await admin.get(
+			`/apps/openregister/api/objects/learniq/report-card/${id}/files`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
 		return Array.isArray(body) ? body : (body.results ?? [])
@@ -303,7 +382,10 @@ test.describe('report card PDF to guardians', () => {
  * @param {{user: string, pass: string}} who The account.
  * @return {Promise<APIRequestContext>} The context.
  */
-async function basic(who: { user: string; pass: string }): Promise<APIRequestContext> {
+async function basic(who: {
+	user: string
+	pass: string
+}): Promise<APIRequestContext> {
 	return await request.newContext({
 		baseURL: baseUrl(),
 		extraHTTPHeaders: {
@@ -320,9 +402,15 @@ async function basic(who: { user: string; pass: string }): Promise<APIRequestCon
  * @param {{user: string, pass: string}} who The account.
  * @return {Promise<Page>} The page.
  */
-async function signInToNextcloud(browser: Browser, who: { user: string; pass: string }): Promise<Page> {
+async function signInToNextcloud(
+	browser: Browser,
+	who: { user: string; pass: string },
+): Promise<Page> {
 	const page = await (
-		await browser.newContext({ storageState: undefined, viewport: { width: 1400, height: 1000 } })
+		await browser.newContext({
+			storageState: undefined,
+			viewport: { width: 1400, height: 1000 },
+		})
 	).newPage()
 	await page.goto('/index.php/login')
 	await page.locator('input[name="user"]').fill(who.user)

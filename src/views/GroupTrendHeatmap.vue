@@ -41,7 +41,7 @@
 		<!-- Loading -->
 		<div v-if="loading" class="group-trend-heatmap__loading" aria-live="polite">
 			<span class="icon-loading" aria-hidden="true" />
-			<span>{{ t('learniq', 'Loading grade trends...') }}</span>
+			<span>{{ t('learniq', 'Loading grade trends…') }}</span>
 		</div>
 
 		<!-- Error -->
@@ -90,7 +90,10 @@
 								:key="period"
 								class="group-trend-heatmap__cell"
 								:class="cellClass(row.averagesByPeriod[period])">
-								<span v-if="row.averagesByPeriod[period] !== undefined">
+								<span
+									v-if="
+										row.averagesByPeriod[period] !== undefined
+									">
 									{{ formatAverage(row.averagesByPeriod[period]) }}
 								</span>
 								<span v-else class="group-trend-heatmap__cell-empty"
@@ -238,8 +241,12 @@ export default {
 		 */
 		async readCohortsAndEntries() {
 			const [cohortsResp, entriesResp] = await readAll([
-				generateUrl('/apps/openregister/api/objects/learniq/Cohort?_limit=200'),
-				generateUrl('/apps/openregister/api/objects/learniq/grade-entry?_limit=500&lifecycle=published'),
+				generateUrl(
+					'/apps/openregister/api/objects/learniq/Cohort?_limit=200',
+				),
+				generateUrl(
+					'/apps/openregister/api/objects/learniq/grade-entry?_limit=500&lifecycle=published',
+				),
 			])
 			assertOk(cohortsResp, 'Cohort fetch failed')
 			assertOk(entriesResp, 'GradeEntry fetch failed')

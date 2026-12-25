@@ -10,6 +10,7 @@
 
  @spec openspec/specs/enrolment/spec.md#scenario-progress-percentage-is-visible-on-the-learners-my-learning-dashboard
 -->
+<!-- @visual exclude Dashboard card rendered inside LearniqDashboards and LearniqLearnerHome (mandatory training); the visual surface is LearniqDashboards, which carries the baseline. -->
 <template>
 	<div class="my-training-widget">
 		<div v-if="loading" class="my-training-widget__loading">

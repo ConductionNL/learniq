@@ -317,6 +317,8 @@ explicit `order` value (append-to-end), never as an error or as position zero.
 
 #### Scenario: A pre-existing module without an order value sorts last, not first
 
+<!-- @e2e exclude covered by CourseTemplateServiceTest::testAModuleWithANullOrderIsListedAfterOrderOne (phpunit) -->
+
 - **GIVEN** two sibling modules, one with `order: 1` and one with `order: null`
 - **WHEN** `CourseBuilder` renders the module list
 - **THEN** the `order: 1` module is listed first and the `order: null` module is listed after it
@@ -594,6 +596,8 @@ terminal state.
 
 #### Scenario: A fully-supported package resolves to succeeded
 
+<!-- @e2e exclude covered by CoursePackageImportReporterTest::testPersistReportSucceededWhenEverythingImported (phpunit) -->
+
 - **GIVEN** a Common Cartridge package containing only resource types this importer fully supports
 - **WHEN** the package is imported
 - **THEN** every entry has `outcome: imported`, `resourcesDegraded` and `resourcesDropped` are both `0`, and
@@ -623,6 +627,8 @@ OpenRegister `x-property-rbac` rule would hide from that user in the UI MUST NOT
 
 #### Scenario: Exporting a course produces a portable Common Cartridge package
 
+<!-- @e2e exclude covered by CoursePackageExportServiceTest::testExportCommonCartridgeContainsManifestAndResolvedFiles (phpunit) -->
+
 - **GIVEN** a `Course` with `Lesson`s, `Material`s (including file-backed materials), and an `Assessment` with
   `Item`s
 - **WHEN** an authorised user requests a Common Cartridge export
@@ -630,6 +636,8 @@ OpenRegister `x-property-rbac` rule would hide from that user in the UI MUST NOT
   file bytes, and the assessment items in QTI 3.0 form
 
 #### Scenario: Exporting a course produces a lossless scholiq-native JSON tree
+
+<!-- @e2e exclude covered by CoursePackageExportServiceTest::testExportScholiqJsonProducesALosslessTree, CoursePackageRoundTripTest::testScholiqJsonExportReimportsToAnEquivalentObjectGraph (phpunit) -->
 
 - **GIVEN** the same `Course` as above
 - **WHEN** an authorised user requests a scholiq-native export
@@ -686,6 +694,8 @@ The system MUST offer a share export, separate from the regular export, that ref
 - **THEN** `blockers` holds `material-licence-not-open` naming that material
 
 #### Scenario: Missing confirmations are named
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testMissingConfirmationsAreNamed (phpunit) -->
 - **GIVEN** an openly licensed course with an author
 - **WHEN** a share export is requested without `noPupilData` and without `rightsCleared`
 - **THEN** `blockers` holds `pupil-data-not-confirmed` and `rights-not-confirmed`, and no consent record is written
@@ -694,6 +704,8 @@ The system MUST offer a share export, separate from the regular export, that ref
 The share package MUST be learniq JSON without `@self`, `tenant_id`, material `fileRef`, `sessionId`, `cohortId`, `curriculumPlanId`, `curriculumPlanComponentId`, `programmeIds`, `gradeEntryComponentId`, `gradeScaleId` or an assessment's `accessCode`, and with an empty LTI placement list. It MUST add a `sharing` block with the licence, author, subject, education levels, language, goals covered and the share date, and MUST NOT name the Nextcloud user who confirmed.
 
 #### Scenario: An assessment access code does not travel
+
+<!-- @e2e exclude covered by CourseSharePackageBuilderTest::testSchoolBoundPersonalAndSecretFieldsAreRemoved (phpunit) -->
 - **GIVEN** an assessment with `accessCode: "KLAS3B"` and `cohortId` set
 - **WHEN** its course is share-exported
 - **THEN** the package's assessment has neither `accessCode` nor `cohortId`
@@ -702,6 +714,8 @@ The share package MUST be learniq JSON without `@self`, `tenant_id`, material `f
 A successful share export MUST write a `CourseShareConsent` with the course, the course name, purpose `download`, the confirming user, the time, both confirmations and the licence. If the record cannot be written, the export MUST fail. `CourseShareConsent` MUST be readable by `instructors`, `team-leads`, `coordinators`, `administration-managers`, `compliance-officers` and the confirming user, creatable by the four course-authoring groups, and updatable by `administration-managers` only.
 
 #### Scenario: A school leader sees who shared what
+
+<!-- @e2e exclude covered by CourseShareExportServiceTest::testAnOpenCourseIsStrippedAndRecorded (phpunit) -->
 - **GIVEN** teacher `docent-07` share-exported course "Nederlands havo 4"
 - **WHEN** a user in `administration-managers` lists course share consents
 - **THEN** a record shows `docent-07`, the time, both confirmations and `CC-BY-SA-4.0`
@@ -709,8 +723,11 @@ A successful share export MUST write a `CourseShareConsent` with the course, the
 ### Requirement: The export page offers sharing with the confirmations
 The course package export page MUST offer a "Share outside the school" switch that shows the two confirmations, sends the share request, and lists the refusal reasons in the user's language.
 
+Sharing is the ADR-023 action `course-package.share` (seed `["admin", "team-leads"]`); a teacher shares only after an administrator adds their group to that row in Action authorization. Without the right, the request is refused before the sharing gate runs.
+
 #### Scenario: A teacher sees why sharing is refused
-- **GIVEN** the switch is on and the course has no author
+- **GIVEN** a teacher whose group the action matrix admits for `course-package.share`
+- **AND** the switch is on and the course has no author
 - **WHEN** the teacher submits
 - **THEN** the page lists "Name the author on the course, so others can credit them."
 
@@ -755,6 +772,8 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 `POST /api/store/publish` MUST require the `course-package.share` action and MUST run the sharing gate with the two confirmations; a refusal MUST be 422 with `blockers`. On a pass it MUST record a `CourseShareConsent` with purpose `store`, then POST the registry object to `<registry_url>/index.php/apps/openregister/api/objects/<register>/shared-course-package` with the registry token as a Bearer header only, after `SecurityService::assertSafeFetchUrl()`, with redirects refused and 10 second timeouts. A package over 20 MB MUST be refused without a request.
 
 #### Scenario: Publishing without a registry
+
+<!-- @e2e exclude covered by CourseStorePublicationTest::testNotConfigured (phpunit) -->
 - **GIVEN** the gate passes and `registry_url` is empty
 - **WHEN** the teacher publishes
 - **THEN** the outcome is `not_configured` and no request is made
@@ -765,6 +784,8 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 - **THEN** the outcome is `store_unreachable` and no request is made
 
 #### Scenario: A published course is findable
+
+<!-- @e2e exclude covered by CourseStorePublicationTest::testPublished (phpunit) -->
 - **GIVEN** the gate passes and the registry accepts the POST
 - **WHEN** the teacher publishes "Betoog schrijven, havo 4"
 - **THEN** the response carries outcome `ok` and a slug starting with `course-package-`
@@ -797,6 +818,8 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 - **THEN** it validates with the four properties absent
 
 #### Scenario: A lesson without a licence falls back to its course
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testLessonLicenceFallsBackToTheCourse (phpunit) -->
 - **GIVEN** a `Lesson` with no `license` in a `Course` with `license: "CC-BY-4.0"`
 - **WHEN** a consumer resolves the lesson's licence
 - **THEN** it uses `CC-BY-4.0`, as the lesson `license` description states
@@ -879,7 +902,6 @@ notice that says the same.
 
 ### Requirement: Every assist result is a draft the teacher keeps or discards
 
-<!-- @e2e exclude Needs a live hermiq answer; the draft insertion and the save guard are covered by tests/unit-js/lessonAssist.test.mjs ("draft blocks are marked and never serialised with the marker", "pending drafts block save"). -->
 
 An outline, a question list or a rewrite MUST be inserted as a `richText` block marked as an AI draft: an
 outline or question list at the end of the lesson, a rewrite directly after the block it came from. A draft
@@ -920,6 +942,8 @@ Installing from the course marketplace MUST require the ADR-023 action `course-s
 - **THEN** the install passes the action check and the course is imported as the user's own copy
 
 #### Scenario: The package import stays with administrators
+
+<!-- @e2e exclude covered by StoreActionDefaultsSeedTest::testPackageImportNamesOnlyAdmin, PackageImportControllersGoldenTest::testCoursePackageRefusalsInOrder (phpunit) -->
 - **GIVEN** the same teacher
 - **WHEN** the teacher uploads a Moodle backup on the import page
 - **THEN** the request is refused, because `course-package.import` still names only `admin`
@@ -928,11 +952,15 @@ Installing from the course marketplace MUST require the ADR-023 action `course-s
 The ADR-023 action `course-package.share` MUST be seeded `["admin", "team-leads"]`, and the store's publish groups MUST be read from that row (store-publish-through-plane).
 
 #### Scenario: A team lead publishes
+
+<!-- @e2e exclude covered by StoreAccessServiceTest::testATeamLeadInstallsAndPublishes (phpunit) -->
 - **GIVEN** a user in `team-leads` and a course that passes the sharing gate
 - **WHEN** the user publishes it to the store
 - **THEN** the matrix and the plane both admit the user
 
 #### Scenario: A teacher cannot publish
+
+<!-- @e2e exclude covered by CourseStorePublicationTest::testForbidden, StoreActionDefaultsSeedTest::testSharingNamesAdminAndTeamLeadsOnly (phpunit) -->
 - **GIVEN** a user in `instructors` only
 - **WHEN** the user calls `POST /api/store/publish`
 - **THEN** the response is 403 and nothing leaves the school
@@ -974,7 +1002,7 @@ The app MUST provide initial state `storeAccess` as `{install, publish}` for the
 
 #### Scenario: A team lead opens the export screen
 - **GIVEN** a user in `team-leads` whose primary role is `team-lead`
-- **WHEN** the user opens the menu
+- **WHEN** the user opens the menu (in the default simple structure: the settings foldout, where the course-package tools live)
 - **THEN** "Export course package" is listed, and the export screen shows "Publish to the course marketplace"
 
 ### Requirement: An administrator connects the course registry in the admin settings
@@ -1002,6 +1030,8 @@ The Learniq admin settings page MUST offer a "Marketplace" section with the regi
 Learniq MUST publish a shared course only through OpenRegister's `GenericStoreService::publish()`, with the `CourseStoreDescriptor` descriptor and the registry object `CourseStoreRegistryObject` builds. Learniq MUST NOT build a registry URL, read the registry token, or open an HTTP client for a publish. The descriptor MUST name the object properties that may leave the server (`publishFields`) and the groups that may send them (`publishGroups`), and `publishGroups` MUST be the groups learniq's own permission matrix holds for the action `course-package.share`. This supersedes the transport sentence of "Publishing sends a gated package to the registry" (lesson-sharing-via-store-plane): the sharing gate and the `CourseShareConsent` record with purpose `store` still run first, but the SSRF guard, the redirect refusal, the timeouts, the Bearer token and the 20 MiB cap are the plane's. FEATURES tier: should (sharing, D22).
 
 #### Scenario: A passing course is published through the plane
+
+<!-- @e2e exclude covered by StoreControllerTest::testAPassingCourseIsPublished (phpunit) -->
 - **GIVEN** a configured registry, a user the matrix and the plane both admit, and a course that passes the sharing gate
 - **WHEN** the user publishes "Betoog schrijven, havo 4"
 - **THEN** learniq calls `GenericStoreService::publish()` once with the course marketplace descriptor and a payload whose `slug` starts with `course-package-`
@@ -1058,6 +1088,8 @@ Learniq MUST probe the installed OpenRegister before it uses the publish path: `
 Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Comment`), never inside a `Lesson`. Its `authorization` MUST grant read, create, update and delete only to staff groups (`instructors`, `team-leads`, `coordinators`, `hr`, `compliance-officers`, `administration-managers` for read; the groups that may write lessons for create, update and delete) and MUST NOT contain `authenticated`, `learners` or `guardians`, with or without a match. The schema MUST NOT be searchable. FEATURES tier: must (privacy of pupil-related staff notes).
 
 #### Scenario: A learner asks for the notes of a lesson
+
+<!-- @e2e exclude covered by TeacherNoteLearnerAccessTest::testALearnerAndAGuardianCannotReachATeacherNote (phpunit) -->
 - **GIVEN** a learner in the `learners` group, and a lesson with the note "Sem heeft hier extra uitleg nodig"
 - **WHEN** the learner lists `lesson-teacher-note` objects filtered on that lesson
 - **THEN** OpenRegister's authorization gives the learner no read rule to match, and nothing is returned
@@ -1103,6 +1135,8 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 When the onboarding importer turns a presentation into a lesson draft, the lesson MUST receive only learner-facing blocks, and every slide's speaker note MUST be written as a `LessonTeacherNote` on that lesson, following the block of its slide.
 
 #### Scenario: A presentation with speaker notes
+
+<!-- @e2e exclude covered by LessonOnboardingImporterTest::testSlideNotesGoToTheStaffStoreNotTheLesson (phpunit) -->
 - **GIVEN** a confirmed presentation whose slide 3 has the note "Vraag naar de rol van licht"
 - **WHEN** it is imported
 - **THEN** the lesson's blocks carry no note, and one `LessonTeacherNote` with that text follows slide 3's block
@@ -1337,21 +1371,27 @@ The connection registry MUST report LTI tools as available when integriq's launc
 A course day (`cohort` of a training course) MUST carry a minimum and a maximum number of participants, the date by which the provider decides whether it goes ahead, and a status derived from its bookings, enrolments, decision and date (open, goes ahead, full, rounding off, done, cancelled), recomputed on every change. A day that reaches its minimum MUST move to goes ahead without anyone dragging it. A planner MUST be able to decide go or no-go, and on no-go move its participants to another day of the same course with free places.
 
 #### Scenario: Four of six
+
+<!-- @e2e exclude covered by tests/unit-js/plannerToday.test.mjs 'four of six: the card names the course, the day, the minimum, the decision date and the next day with places' (node unit test, npm run test:js-unit) -->
 - **GIVEN** Hybride warmtepomp on 22 October has 4 participants, minimum 6, decide by Thursday 8 October
 - **WHEN** Sophie opens Today on Monday 5 October
 - **THEN** the card reads "Hybride warmtepomp op 22 oktober heeft 4 deelnemers. Het minimum is 6." and names the next day of that course with places
 
 #### Scenario: The sixth booking
+
+<!-- @e2e exclude covered by CourseDayStatusTest::testTheSixthBookingMakesTheDayGoAhead (phpunit) -->
+
 - **GIVEN** the same day at 5 participants
 - **WHEN** a sixth participant is booked
 - **THEN** the day's status is goes ahead
-- @e2e exclude derivation asserted in unit tests
 
 ### Requirement: A course says what to bring
 
 A course MAY list what a participant brings; a participant's next course day and the public course page MUST show that list.
 
 #### Scenario: F-gassen
+
+<!-- @e2e exclude covered by ParticipantSitePagesTest::testTomReadsWhatToBringOnHisNextCourseDay (phpunit) -->
 - **GIVEN** F-gassen: herhaling en examen lists a valid ID, the current certificate and work shoes
 - **WHEN** Tom opens his next course day on his phone
 - **THEN** he reads the three lines under "Meenemen"
@@ -1459,6 +1499,8 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 
 #### Scenario: A package with three SCOs
 
+<!-- @e2e exclude covered by ScormCourseImporterTest::testThreeScosBecomeThreeLessonsInOrder (phpunit) -->
+
 - **GIVEN** a SCORM 1.2 zip whose manifest lists three SCOs
 - **WHEN** it is imported
 - **THEN** the course gets three lessons in the manifest's order
@@ -1484,6 +1526,8 @@ A lesson imported from a SCORM 1.2 package MUST play through the SCORM 1.2 runti
 The import report MUST list a SCORM 2004 SCO as reduced with the reason "SCORM 2004 is not played yet", and MUST list a zip entry outside the package root, with `..` or an absolute path, as dropped. Such an entry MUST NOT be written.
 
 #### Scenario: A SCORM 2004 package
+
+<!-- @e2e exclude covered by ScormCourseImporterTest::testAScorm2004ScoIsDegradedWithTheReason (phpunit) -->
 
 - **GIVEN** a SCORM 2004 zip with one SCO
 - **WHEN** it is imported

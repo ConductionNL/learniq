@@ -1,4 +1,4 @@
-/**
+/*!
  * Lesson notes (timetabling-lesson-note): which lessons a series note lands
  * on, and the object a note is stored as.
  *
@@ -123,6 +123,22 @@ export function noteFor(lesson, form) {
 		note.sessionId = lesson.id
 	}
 	return note
+}
+
+/**
+ * The tenant field of a note on this lesson. The LessonNote schema requires
+ * `tenant_id`: without it OpenRegister refuses every note with a 400. The
+ * note takes the lesson's own tenant, or the caller's when the lesson has
+ * none (a planninq lesson); no field when neither is known.
+ *
+ * @param {object} lesson The target lesson.
+ * @param {string|null} callerTenant The caller's tenant id, the fallback.
+ * @return {object} `{ tenant_id }`, or an empty object.
+ * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-adds-a-note-to-a-lesson
+ */
+export function noteTenant(lesson, callerTenant) {
+	const tenant = lesson.tenant_id || callerTenant
+	return tenant ? { tenant_id: tenant } : {}
 }
 
 /**

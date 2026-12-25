@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use InvalidArgumentException;
-use OCA\Learniq\Service\DetachedJws;
+use OCA\Learniq\Service\DetachedJwsCodec;
 use OCA\Learniq\Service\JwsProofVerifier;
 use OCA\Learniq\Service\KeyManagementService;
 use OCA\Learniq\Service\SigningKeyConfigKey;
@@ -129,7 +129,7 @@ class KeyManagementServiceTest extends TestCase {
 	 */
 	private static function kidOf(array $certificate): string {
 		$header = (string)strstr((string)$certificate['proof']['jws'], '.', true);
-		$decoded = json_decode((string)DetachedJws::base64UrlDecode(encoded: $header), true);
+		$decoded = json_decode((string)(new DetachedJwsCodec())->base64UrlDecode(encoded: $header), true);
 
 		return (string)($decoded['kid'] ?? '');
 	}//end kidOf()

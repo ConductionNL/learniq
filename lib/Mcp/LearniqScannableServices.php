@@ -40,10 +40,11 @@ class LearniqScannableServices implements IMcpScannableServices {
 	/**
 	 * The classes carrying `#[McpTool]` methods.
 	 *
-	 * @return array<int, class-string> The service classes.
+	 * @return list<class-string> The service classes.
 	 *
 	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-no-hand-written-mcp-tool-code-remains-in-learniq-req-006
 	 */
+	#[\Override]
 	public function getScannableServiceClasses(): array {
 		return [LearniqAgentTools::class];
 	}//end getScannableServiceClasses()

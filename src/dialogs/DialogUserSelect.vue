@@ -20,7 +20,9 @@
 			:placeholder="placeholder || t('learniq', 'Type a name')"
 			@search="search"
 			@update:modelValue="pick" />
-		<span v-if="helperText" class="dialog-user-select__help">{{ helperText }}</span>
+		<span v-if="helperText" class="dialog-user-select__help">{{
+			helperText
+		}}</span>
 	</div>
 </template>
 
@@ -63,7 +65,9 @@ export default {
 		selected() {
 			const option = (id) => ({ id, label: this.known[id] || id })
 			if (this.multiple) {
-				return (Array.isArray(this.modelValue) ? this.modelValue : []).map(option)
+				return (Array.isArray(this.modelValue) ? this.modelValue : []).map(
+					option,
+				)
 			}
 			return this.modelValue ? option(this.modelValue) : null
 		},
@@ -89,10 +93,22 @@ export default {
 		async search(query) {
 			this.searching = true
 			try {
-				const { data } = await axios.get(generateOcsUrl('core/autocomplete/get'), {
-					params: { search: query || '', itemType: ' ', itemId: ' ', 'shareTypes[]': 0, limit: 20 },
-				})
-				this.options = (data?.ocs?.data ?? []).map((user) => ({ id: user.id, label: user.label || user.id }))
+				const { data } = await axios.get(
+					generateOcsUrl('core/autocomplete/get'),
+					{
+						params: {
+							search: query || '',
+							itemType: ' ',
+							itemId: ' ',
+							'shareTypes[]': 0,
+							limit: 20,
+						},
+					},
+				)
+				this.options = (data?.ocs?.data ?? []).map((user) => ({
+					id: user.id,
+					label: user.label || user.id,
+				}))
 				for (const user of this.options) {
 					this.known[user.id] = user.label
 				}
@@ -111,7 +127,10 @@ export default {
 		 */
 		pick(value) {
 			if (this.multiple) {
-				this.$emit('update:modelValue', (value ?? []).map((user) => user.id))
+				this.$emit(
+					'update:modelValue',
+					(value ?? []).map((user) => user.id),
+				)
 				return
 			}
 			this.$emit('update:modelValue', value?.id ?? '')

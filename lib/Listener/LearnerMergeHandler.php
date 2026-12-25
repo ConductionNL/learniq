@@ -74,6 +74,7 @@ class LearnerMergeHandler implements IEventListener {
 	 *
 	 * @spec openspec/parity/capabilities.json#gov-merge-duplicate-accounts
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

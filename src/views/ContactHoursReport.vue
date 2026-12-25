@@ -133,10 +133,16 @@
 							<td>{{ courseName(cohort, course.courseId) }}</td>
 							<td>
 								{{
-									n('learniq', '{attended} of {given} hour', '{attended} of {given} hours', Number(course.given ?? 0), {
-										attended: hours(course.attended),
-										given: hours(course.given),
-									})
+									n(
+										'learniq',
+										'{attended} of {given} hour',
+										'{attended} of {given} hours',
+										Number(course.given ?? 0),
+										{
+											attended: hours(course.attended),
+											given: hours(course.given),
+										},
+									)
 								}}
 								<strong v-if="course.below">{{
 									t('learniq', 'below the margin')
@@ -196,9 +202,7 @@ function courseCsvRow(cohort, course) {
 function csvText(rows) {
 	return rows
 		.map((row) =>
-			row
-				.map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
-				.join(','),
+			row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(','),
 		)
 		.join('\n')
 }

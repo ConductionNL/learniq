@@ -70,6 +70,7 @@ class ContributionBeneficiaryResolver implements ContributionBeneficiaryResolver
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-an-entitlement-is-granted-only-once-shillinq-reports-its-payment-request-settled
 	 */
+	#[\Override]
 	public function feeItemIdOf(array $request): ?string {
 		$subject = ($request['subject'] ?? null);
 		if (is_array($subject) === false || ($subject['app'] ?? null) !== self::APP) {
@@ -95,6 +96,7 @@ class ContributionBeneficiaryResolver implements ContributionBeneficiaryResolver
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-an-entitlement-is-granted-only-once-shillinq-reports-its-payment-request-settled
 	 */
+	#[\Override]
 	public function learnerIdOf(array $request): ?string {
 		$beneficiary = ($request['beneficiary'] ?? null);
 		if (is_array($beneficiary) === false) {
@@ -110,13 +112,40 @@ class ContributionBeneficiaryResolver implements ContributionBeneficiaryResolver
 			return $id;
 		}
 
-		$schema = strtolower((string)preg_replace('/[^A-Za-z]/', '', (string)$beneficiary['schema']));
-		if (($beneficiary['register'] ?? self::REGISTER) !== self::REGISTER || $schema !== 'learnerprofile') {
+		if ($this->namesLearnerProfile(beneficiary: $beneficiary) === false) {
 			return null;
 		}
 
-		$profile = $this->objectService->find(
-			id: $id,
+		return $this->ncUserIdOfProfile(profileId: $id);
+	}//end learnerIdOf()
+
+	/**
+	 * Whether the beneficiary points at a learner profile in the learner register.
+	 *
+	 * @param array<string, mixed> $beneficiary The beneficiary reference.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/payments/spec.md#requirement-an-entitlement-is-granted-only-once-shillinq-reports-its-payment-request-settled
+	 */
+	private function namesLearnerProfile(array $beneficiary): bool {
+		$schema = strtolower((string)preg_replace('/[^A-Za-z]/', '', (string)$beneficiary['schema']));
+
+		return ($beneficiary['register'] ?? self::REGISTER) === self::REGISTER && $schema === 'learnerprofile';
+	}//end namesLearnerProfile()
+
+	/**
+	 * The Nextcloud user id stored on a learner profile, or null when there is none.
+	 *
+	 * @param string $profileId The learner profile id.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/payments/spec.md#requirement-an-entitlement-is-granted-only-once-shillinq-reports-its-payment-request-settled
+	 */
+	private function ncUserIdOfProfile(string $profileId): ?string {
+		$profile  = $this->objectService->find(
+			id: $profileId,
 			options: new ObjectFindOptions(register: self::REGISTER, schema: self::PROFILE_SCHEMA),
 			_rbac: false,
 			_multitenancy: false
@@ -127,5 +156,5 @@ class ContributionBeneficiaryResolver implements ContributionBeneficiaryResolver
 		}
 
 		return $ncUserId;
-	}//end learnerIdOf()
+	}//end ncUserIdOfProfile()
 }//end class

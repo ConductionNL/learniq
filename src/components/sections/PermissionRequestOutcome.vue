@@ -22,7 +22,10 @@
 			v-else-if="outcome.asked === 0"
 			:name="t('learniq', 'No learners asked')"
 			:description="
-				t('learniq', 'Name the learners on the request to see who has answered.')
+				t(
+					'learniq',
+					'Name the learners on the request to see who has answered.',
+				)
 			" />
 		<template v-else>
 			<p class="permission-outcome__summary">
@@ -47,9 +50,7 @@
 				<h3 class="permission-outcome__heading">
 					{{ group.title }} ({{ group.refs.length }})
 				</h3>
-				<p
-					v-if="group.refs.length === 0"
-					class="permission-outcome__none">
+				<p v-if="group.refs.length === 0" class="permission-outcome__none">
 					{{ t('learniq', 'Nobody') }}
 				</p>
 				<ul v-else class="permission-outcome__list">
@@ -72,7 +73,10 @@ import { generateUrl } from '@nextcloud/router'
 import { NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { canSeeHandInStatus } from '../../utils/handInStatus.js'
 import { createLearnerNameResolver } from '../../utils/learnerName.js'
-import { loadPermissionAnswers, permissionOutcome } from '../../utils/permissionOutcome.js'
+import {
+	loadPermissionAnswers,
+	permissionOutcome,
+} from '../../utils/permissionOutcome.js'
 
 /**
  * The decoded body of an app-relative path.
@@ -81,8 +85,8 @@ import { loadPermissionAnswers, permissionOutcome } from '../../utils/permission
  * @param {object} [params] Query parameters.
  * @return {Promise<unknown>}
  */
-async function fetchJson (path, params) {
-  return (await axios.get(generateUrl(path), params ? { params } : undefined)).data
+async function fetchJson(path, params) {
+	return (await axios.get(generateUrl(path), params ? { params } : undefined)).data
 }
 
 const resolver = createLearnerNameResolver({
@@ -128,9 +132,21 @@ export default {
 		 */
 		groups() {
 			return [
-				{ id: 'not-answered', title: this.t('learniq', 'Not answered'), refs: this.outcome.notAnswered },
-				{ id: 'yes', title: this.t('learniq', 'Answered yes'), refs: this.outcome.yes },
-				{ id: 'no', title: this.t('learniq', 'Answered no'), refs: this.outcome.no },
+				{
+					id: 'not-answered',
+					title: this.t('learniq', 'Not answered'),
+					refs: this.outcome.notAnswered,
+				},
+				{
+					id: 'yes',
+					title: this.t('learniq', 'Answered yes'),
+					refs: this.outcome.yes,
+				},
+				{
+					id: 'no',
+					title: this.t('learniq', 'Answered no'),
+					refs: this.outcome.no,
+				},
 			]
 		},
 	},
@@ -166,7 +182,10 @@ export default {
 			this.loading = true
 			this.loadError = ''
 			try {
-				const { request, responses } = await loadPermissionAnswers(this.requestId, fetchJson)
+				const { request, responses } = await loadPermissionAnswers(
+					this.requestId,
+					fetchJson,
+				)
 				this.request = request
 				this.responses = responses
 				await this.loadNames()
@@ -187,7 +206,11 @@ export default {
 		 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-teacher-sees-who-has-not-answered
 		 */
 		async loadNames() {
-			const refs = [...this.outcome.notAnswered, ...this.outcome.yes, ...this.outcome.no]
+			const refs = [
+				...this.outcome.notAnswered,
+				...this.outcome.yes,
+				...this.outcome.no,
+			]
 			const names = await Promise.all(
 				refs.map((ref) => resolver.nameOf({ ref, userId: '' })),
 			)

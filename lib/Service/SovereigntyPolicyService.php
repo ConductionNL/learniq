@@ -107,6 +107,7 @@ class SovereigntyPolicyService implements SovereigntyPolicyServiceInterface {
 	 *
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-no-policy-set-yet-defaults-to-the-documented-default
 	 */
+	#[\Override]
 	public function currentPolicy(): string {
 		try {
 			$existing = $this->objectService->findAll(
@@ -183,6 +184,7 @@ class SovereigntyPolicyService implements SovereigntyPolicyServiceInterface {
 	 *
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#requirement-the-system-must-refuse-to-let-an-ai-assisted-feature-take-effect-when-its-verified-or-unverified-locality-violates-the-school-s-policy
 	 */
+	#[\Override]
 	public function isCompliant(string $locality, bool $verified): bool {
 		$policy = $this->currentPolicy();
 

@@ -40,11 +40,9 @@ use RuntimeException;
  * A guardian asks leave for her own child only; the pupil's teachers are stamped.
  *
  * @covers \OCA\Learniq\Listener\LeaveRequestPortalStamp
- * @uses   \OCA\Learniq\Listener\Registrar\AttemptLimitListenerRegistrar
  * @uses   \OCA\Learniq\Listener\Registrar\CaseListenerRegistrar
  * @uses   \OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar
  * @uses   \OCA\Learniq\Listener\Registrar\ConferenceListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\ContentPathListenerRegistrar
  * @uses   \OCA\Learniq\Listener\Registrar\ElectiveListenerRegistrar
  * @uses   \OCA\Learniq\Listener\Registrar\EventListenerWiring
  * @uses   \OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar
@@ -59,7 +57,6 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Listener\Registrar\RegistersEventListeners
  * @uses   \OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar
  * @uses   \OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\StandbyListenerRegistrar
  * @uses   \OCA\Learniq\Listener\Registrar\TransitionBridgeListenerRegistrar
  */
 class LeaveRequestPortalStampTest extends TestCase {
@@ -236,6 +233,9 @@ class LeaveRequestPortalStampTest extends TestCase {
 		);
 
 		(new EventListenerWiring())->registerAll(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . LeaveRequestPortalStamp::class, $registered);
 		self::assertNotContains(ObjectUpdatingEvent::class . ' => ' . LeaveRequestPortalStamp::class, $registered);

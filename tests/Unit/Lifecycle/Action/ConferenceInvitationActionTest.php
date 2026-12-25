@@ -47,6 +47,9 @@ class ConferenceInvitationActionTest extends TestCase {
 	 * register.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-every-learner-in-the-rounds-cohorts-is-invited
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-round-for-one-group-invites-its-pupils
 	 */
 	public function testTheRoundsCohortsAreInvitedOnce(): void {
 		$cohorts = [
@@ -77,6 +80,12 @@ class ConferenceInvitationActionTest extends TestCase {
 		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/learniq_register.json'), true);
 		$send = $register['components']['schemas']['ConferenceRound']['x-openregister-lifecycle']['transitions']['send-invitations'];
 		$this->assertContains(['action' => ConferenceInvitationAction::class], $send['actions']);
+
+		// Each invited learner is notified by the declared transition rule.
+		$rule = $register['components']['schemas']['ConferenceRound']['x-openregister-notifications']['invitationsSent'];
+		$this->assertSame(['type' => 'transition', 'action' => 'send-invitations'], $rule['trigger']);
+		$this->assertSame(['nc-notification'], $rule['channels']);
+		$this->assertSame([['kind' => 'field', 'field' => 'invitedLearnerIds']], $rule['recipients']);
 	}//end testTheRoundsCohortsAreInvitedOnce()
 	/**
 	 * A blank cohort id is never read, an unreadable cohort is logged and

@@ -78,6 +78,7 @@ class ContactHoursService implements ContactHoursServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-coordinator-compares-owed-given-and-attended-contact-hours
 	 */
+	#[\Override]
 	public function forPeriod(string $from, string $to, ?string $cohortId=null): array {
 		$margin = max(0, min(100, $this->appConfig->getValueInt('learniq', self::MARGIN_KEY, 10)));
 		$cohorts = $this->reader->cohorts(from: $from, to: $to, cohortId: $cohortId);
@@ -263,16 +264,11 @@ class ContactHoursService implements ContactHoursServiceInterface {
 		$given = [];
 		$held = [];
 		foreach ($rows as $row) {
-			$day = substr((string)($row['startsAt'] ?? ''), 0, 10);
-			if ($day < $from || $day > $to || ($row['lifecycle'] ?? '') === 'cancelled') {
+			if ($this->heldInPeriod(row: $row, from: $from, to: $to) === false) {
 				continue;
 			}
 
-			$courseId = (string)($row['courseId'] ?? '');
-			if ($courseId === '') {
-				$courseId = (string)($byName[mb_strtolower((string)($row['subject'] ?? ($row['title'] ?? '')))] ?? '');
-			}
-
+			$courseId = $this->courseIdOf(row: $row, byName: $byName);
 			if ($courseId === '') {
 				continue;
 			}
@@ -286,6 +282,38 @@ class ContactHoursService implements ContactHoursServiceInterface {
 
 		return [$given, $held];
 	}//end given()
+
+	/**
+	 * Whether a lesson falls inside the period and was not cancelled.
+	 *
+	 * @param array<string, mixed> $row  The lesson.
+	 * @param string               $from First day (Y-m-d).
+	 * @param string               $to   Last day (Y-m-d).
+	 *
+	 * @return bool True for a lesson that was (or is to be) held in the period.
+	 */
+	private function heldInPeriod(array $row, string $from, string $to): bool {
+		$day = substr((string)($row['startsAt'] ?? ''), 0, 10);
+
+		return $day >= $from && $day <= $to && ($row['lifecycle'] ?? '') !== 'cancelled';
+	}//end heldInPeriod()
+
+	/**
+	 * A lesson's course: its own course id, else the course named by its subject or title.
+	 *
+	 * @param array<string, mixed> $row    The lesson.
+	 * @param array<string, string> $byName Period course ids keyed by lower-cased name.
+	 *
+	 * @return string The course id, or '' when the lesson has no known course.
+	 */
+	private function courseIdOf(array $row, array $byName): string {
+		$courseId = (string)($row['courseId'] ?? '');
+		if ($courseId !== '') {
+			return $courseId;
+		}
+
+		return (string)($byName[mb_strtolower((string)($row['subject'] ?? ($row['title'] ?? '')))] ?? '');
+	}//end courseIdOf()
 
 	/**
 	 * Attended hours per learner and course, from records on held lessons.
@@ -303,7 +331,7 @@ class ContactHoursService implements ContactHoursServiceInterface {
 				continue;
 			}
 
-			$hours = (float)($record['lesuren'] ?? ((float)($record['minutesAttended'] ?? 0) / 60));
+			$hours = (float)($record['lesuren'] ?? ((float)($record['minutesAttended'] ?? 0) / 60.0));
 			$learnerId = (string)($record['learnerId'] ?? '');
 			$attended[$learnerId][$lesson['courseId']] = ($attended[$learnerId][$lesson['courseId']] ?? 0.0) + $hours;
 		}
@@ -345,7 +373,7 @@ class ContactHoursService implements ContactHoursServiceInterface {
 				'courseId' => (string)$courseId,
 				'attended' => $mine,
 				'given' => round($given, 2),
-				'below' => $mine < round($given * (100 - $hours->margin) / 100, 2),
+				'below' => $mine < round((float)$given * (100.0 - (float)$hours->margin) / 100.0, 2),
 			];
 		}
 

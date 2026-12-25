@@ -44,6 +44,7 @@ class PortalInviteTrainerCommand extends AbstractBpvPortalInviteCommand {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:portal:invite-trainer')
 			->setDescription(description: 'Invite a workplace trainer the school already created to the BPV portal')
@@ -57,6 +58,7 @@ class PortalInviteTrainerCommand extends AbstractBpvPortalInviteCommand {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function role(): string {
 		return 'trainer';
 	}//end role()
@@ -66,6 +68,7 @@ class PortalInviteTrainerCommand extends AbstractBpvPortalInviteCommand {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function personArgument(): string {
 		return 'praktijkopleiderRef';
 	}//end personArgument()

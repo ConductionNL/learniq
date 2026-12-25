@@ -24,7 +24,10 @@ export function toNumber(value) {
 		return null
 	}
 
-	const number = typeof value === 'number' ? value : Number(String(value).trim().replace(',', '.'))
+	const number =
+		typeof value === 'number'
+			? value
+			: Number(String(value).trim().replace(',', '.'))
 	return Number.isFinite(number) ? number : null
 }
 
@@ -42,7 +45,9 @@ export function entryWeight(entry, plan) {
 		return own
 	}
 
-	const component = (plan?.components ?? []).find((c) => c.componentId === entry?.componentId)
+	const component = (plan?.components ?? []).find(
+		(c) => c.componentId === entry?.componentId,
+	)
 	const planWeight = toNumber(component?.weight)
 	return planWeight !== null ? planWeight : 1
 }
@@ -55,7 +60,13 @@ export function entryWeight(entry, plan) {
  * @spec openspec/specs/grading/spec.md#requirement-a-learner-sees-what-one-more-mark-would-do-to-their-average
  */
 export function passMark(plan) {
-	const rule = (plan?.passRules ?? []).find((r) => r && (r.componentId === null || r.componentId === undefined || r.componentId === ''))
+	const rule = (plan?.passRules ?? []).find(
+		(r) =>
+			r
+			&& (r.componentId === null
+				|| r.componentId === undefined
+				|| r.componentId === ''),
+	)
 	const minValue = toNumber(rule?.minValue)
 	return minValue !== null ? minValue : DEFAULT_PASS_MARK
 }
@@ -105,7 +116,10 @@ export function forecastAverage({ entries, plan, mark, weight }) {
 	}
 
 	const current = weightedAverage(marks)
-	const average = weightedAverage([...marks, { value: nextMark, weight: nextWeight }])
+	const average = weightedAverage([
+		...marks,
+		{ value: nextMark, weight: nextWeight },
+	])
 	const threshold = passMark(plan)
 
 	return { current, average, passMark: threshold, passes: average >= threshold }

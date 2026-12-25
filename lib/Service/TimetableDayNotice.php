@@ -102,7 +102,7 @@ final class TimetableDayNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-the-changes-to-her-timetable-of-a-day
 	 */
-	public static function isChanged(array $session): bool {
+	public function isChanged(array $session): bool {
 		if (($session['lifecycle'] ?? '') === 'cancelled') {
 			return true;
 		}
@@ -125,8 +125,8 @@ final class TimetableDayNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-the-changes-to-her-timetable-of-a-day
 	 */
-	public static function dayOf(mixed $startsAt): string {
-		$moment = self::moment(value: $startsAt);
+	public function dayOf(mixed $startsAt): string {
+		$moment = $this->moment(value: $startsAt);
 		if ($moment === null) {
 			return '';
 		}
@@ -143,8 +143,8 @@ final class TimetableDayNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-the-changes-to-her-timetable-of-a-day
 	 */
-	public static function subject(string $day): string {
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $day, new DateTimeZone(self::ZONE));
+	public function subject(string $day): string {
+		$date = date_create_immutable_from_format('!Y-m-d', $day, new DateTimeZone(self::ZONE));
 		if ($date === false) {
 			return 'Roosterwijziging';
 		}
@@ -162,13 +162,13 @@ final class TimetableDayNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-the-changes-to-her-timetable-of-a-day
 	 */
-	public static function text(array $sessions): string {
-		$changed = array_values(array_filter($sessions, static fn (array $session): bool => self::isChanged(session: $session)));
-		usort($changed, static fn (array $left, array $right): int => strcmp(self::sortKey(session: $left), self::sortKey(session: $right)));
+	public function text(array $sessions): string {
+		$changed = array_values(array_filter($sessions, fn (array $session): bool => $this->isChanged(session: $session)));
+		usort($changed, fn (array $left, array $right): int => strcmp($this->sortKey(session: $left), $this->sortKey(session: $right)));
 
 		$sentences = [];
 		foreach ($changed as $session) {
-			$sentences[] = self::sentence(session: $session);
+			$sentences[] = $this->sentence(session: $session);
 		}
 
 		return implode(' ', $sentences);
@@ -183,32 +183,32 @@ final class TimetableDayNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-the-changes-to-her-timetable-of-a-day
 	 */
-	public static function sentence(array $session): string {
+	public function sentence(array $session): string {
 		$title = trim((string) ($session['title'] ?? ''));
 		if ($title === '') {
 			$title = 'De les';
 		}
 
-		$hour = self::hourPhrase(session: $session);
+		$hour = $this->hourPhrase(session: $session);
 
 		if (($session['lifecycle'] ?? '') === 'cancelled') {
 			if (str_starts_with($hour, 'het ') === true) {
-				return 'Het ' . substr($hour, 4) . ' ' . self::lowerFirst(word: $title) . ' vervalt.';
+				return 'Het ' . substr($hour, 4) . ' ' . $this->lowerFirst(word: $title) . ' vervalt.';
 			}
 
-			return self::upperFirst(word: $title) . ' ' . $hour . ' vervalt.';
+			return $this->upperFirst(word: $title) . ' ' . $hour . ' vervalt.';
 		}
 
 		if (is_string($session['substituteTeacherId'] ?? null) === true && $session['substituteTeacherId'] !== '') {
-			return self::upperFirst(word: $title) . ' krijg je ' . $hour . ' van een invaller.';
+			return $this->upperFirst(word: $title) . ' krijg je ' . $hour . ' van een invaller.';
 		}
 
 		$room = trim((string) ($session['location'] ?? ''));
 		if ($room !== '') {
-			return self::upperFirst(word: $title) . ' zit ' . $hour . ' in ' . self::lowerFirst(word: $room) . '.';
+			return $this->upperFirst(word: $title) . ' zit ' . $hour . ' in ' . $this->lowerFirst(word: $room) . '.';
 		}
 
-		return self::upperFirst(word: $title) . ' is ' . $hour . ' anders dan in je rooster.';
+		return $this->upperFirst(word: $title) . ' is ' . $hour . ' anders dan in je rooster.';
 	}//end sentence()
 
 	/**
@@ -218,13 +218,13 @@ final class TimetableDayNotice {
 	 *
 	 * @return string
 	 */
-	private static function hourPhrase(array $session): string {
+	private function hourPhrase(array $session): string {
 		$lessonHour = $session['lessonHour'] ?? null;
 		if (is_numeric($lessonHour) === true && (int) $lessonHour > 0) {
 			return 'het ' . (int) $lessonHour . 'e uur';
 		}
 
-		$moment = self::moment(value: ($session['startsAt'] ?? null));
+		$moment = $this->moment(value: ($session['startsAt'] ?? null));
 		if ($moment === null) {
 			return 'vandaag';
 		}
@@ -239,8 +239,8 @@ final class TimetableDayNotice {
 	 *
 	 * @return string
 	 */
-	private static function sortKey(array $session): string {
-		$moment = self::moment(value: ($session['startsAt'] ?? null));
+	private function sortKey(array $session): string {
+		$moment = $this->moment(value: ($session['startsAt'] ?? null));
 		if ($moment === null) {
 			return '9999';
 		}
@@ -255,7 +255,7 @@ final class TimetableDayNotice {
 	 *
 	 * @return DateTimeImmutable|null
 	 */
-	private static function moment(mixed $value): ?DateTimeImmutable {
+	private function moment(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || trim($value) === '') {
 			return null;
 		}
@@ -274,7 +274,7 @@ final class TimetableDayNotice {
 	 *
 	 * @return string
 	 */
-	private static function lowerFirst(string $word): string {
+	private function lowerFirst(string $word): string {
 		$first = explode(' ', $word)[0];
 		if (in_array($first, self::CAPITALISED, true) === true) {
 			return $word;
@@ -294,7 +294,7 @@ final class TimetableDayNotice {
 	 *
 	 * @return string
 	 */
-	private static function upperFirst(string $word): string {
+	private function upperFirst(string $word): string {
 		return mb_strtoupper(mb_substr($word, 0, 1)) . mb_substr($word, 1);
 	}//end upperFirst()
 }//end class

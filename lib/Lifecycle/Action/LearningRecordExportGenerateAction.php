@@ -70,6 +70,7 @@ class LearningRecordExportGenerateAction implements ContextLifecycleActionInterf
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-a-learner-initiated-export-produces-a-signed-dual-shaped-bundle
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 

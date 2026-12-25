@@ -52,7 +52,6 @@ use OCA\Learniq\Service\ConferenceBookingMode;
 use OCA\Learniq\Support\TextValue;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -68,6 +67,8 @@ use Throwable;
  * @spec openspec/changes/portal-parent-conference-booking/specs/parent-conferences/spec.md
  */
 class ConferenceSignupPortalStamp implements IEventListener {
+
+	use ListenerReads;
 
 	private const REGISTER = 'learniq';
 
@@ -116,6 +117,7 @@ class ConferenceSignupPortalStamp implements IEventListener {
 	 *
 	 * @spec openspec/changes/portal-parent-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false || $event->isPropagationStopped() === true) {
 			return;
@@ -149,10 +151,7 @@ class ConferenceSignupPortalStamp implements IEventListener {
 		try {
 			$outcome = $this->outcomeFor(payload: $payload);
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[ConferenceSignupPortalStamp] Could not check a portal signup: {msg}',
-				['msg' => $exception->getMessage()]
-			);
+			$this->logger->warning('[ConferenceSignupPortalStamp] Could not check a portal signup: {msg}', ['msg' => $exception->getMessage()]);
 			$outcome = ['refuse' => 'signup-lookup-failed'];
 		}
 
@@ -275,21 +274,7 @@ class ConferenceSignupPortalStamp implements IEventListener {
 	 * @return array<string, mixed>|null
 	 */
 	private function row(string $id, string $schema): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$object = $this->objectService->find(
-			id: $id,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($object === null) {
-			return null;
-		}
-
-		return $object->jsonSerialize();
+		return $this->findRowAsSystem(register: self::REGISTER, schema: $schema, id: $id);
 	}//end row()
 
 	/**

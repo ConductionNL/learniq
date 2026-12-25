@@ -1929,7 +1929,7 @@
         "Training institute": "Opleidingsinstituut",
         "A fictional training institute with open courses, participants from client companies and a full year.": "Een verzonnen opleidingsinstituut met open cursussen, deelnemers van klantbedrijven en een volledig jaar.",
         "Which example data do you want?": "Welke voorbeeldgegevens wil je?",
-        "Example data fills the lists, detail pages and dashboards, so you see the app working straight away. Each set shows one kind of organisation. Each card has its own Load button. Pick \"None\" on a production install.": "Voorbeeldgegevens vullen de lijsten, detailpagina's en dashboards, zodat je de app meteen aan het werk ziet. Elke set laat één soort organisatie zien. Elke kaart heeft een eigen knop Laden. Kies \"Geen\" op een productie-installatie.",
+        "Example data fills the lists, detail pages and dashboards, so you see the app working straight away. Each set shows one kind of organisation. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Voorbeeldgegevens vullen de lijsten, detailpagina's en dashboards, zodat je de app meteen aan het werk ziet. Elke set laat één soort organisatie zien. Vink de sets aan die je wilt en klik op Laden. De aangevinkte sets laden na elkaar, elk met de voortgang op de eigen kaart. Kies \"Geen\" op een productie-installatie.",
         "What kind of organisation is this?": "Wat voor organisatie is dit?",
         "Pick the one that fits best. The app shows the menus that fit it. You can change it later under App settings.": "Kies wat het beste past. De app toont de menu's die daarbij horen. Je kunt het later wijzigen onder App-instellingen.",
         "Groups 1 to 8, guardians, report cards and pupil tracking.": "Groep 1 tot en met 8, ouders, rapporten en leerlingvolgsysteem.",
@@ -7675,7 +7675,13 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n met een signaal",
             "%n met een signaal"
-        ]
+        ],
+        "External id": "Extern id",
+        "Last synchronised": "Laatst gesynchroniseerd",
+        "Changes in last sync": "Wijzigingen bij laatste synchronisatie",
+        "The date of this evening.": "De datum van deze avond.",
+        "The time the first conversation of this evening starts, as HH:MM.": "Het tijdstip waarop het eerste gesprek van deze avond begint, als UU:MM.",
+        "The time the last conversation of this evening ends, as HH:MM.": "Het tijdstip waarop het laatste gesprek van deze avond eindigt, als UU:MM."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

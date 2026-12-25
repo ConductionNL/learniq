@@ -22,7 +22,8 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures.ts'
 import { requireFixture } from '../seeded.ts'
 
-const LESSON_LIST_API = '/index.php/apps/openregister/api/objects/learniq/lesson?_limit=50'
+const LESSON_LIST_API =
+	'/index.php/apps/openregister/api/objects/learniq/lesson?_limit=50'
 
 const WIKIWIJS = {
 	source: 'edurep',
@@ -47,14 +48,20 @@ const WIKIWIJS = {
  * @param page The logged-in page.
  * @return The lesson's id and course id, or null.
  */
-async function findLesson(page: Page): Promise<{ id: string, courseId: string } | null> {
+async function findLesson(
+	page: Page,
+): Promise<{ id: string; courseId: string } | null> {
 	const resp = await page.request.get(LESSON_LIST_API)
 	if (!resp.ok()) {
 		return null
 	}
 	const body = await resp.json()
-	const lesson = (body.results ?? []).find((row: { courseId?: string }) => row.courseId)
-	return lesson ? { id: lesson.id ?? lesson.uuid, courseId: lesson.courseId } : null
+	const lesson = (body.results ?? []).find(
+		(row: { courseId?: string }) => row.courseId,
+	)
+	return lesson
+		? { id: lesson.id ?? lesson.uuid, courseId: lesson.courseId }
+		: null
 }
 
 /**
@@ -64,9 +71,17 @@ async function findLesson(page: Page): Promise<{ id: string, courseId: string } 
  * @return {Promise<void>}
  */
 async function servePanel(page: Page): Promise<void> {
-	await page.route('**/apps/learniq/api/open-material/panel**', (route) => route.fulfill({
-		json: { enabled: true, available: true, defaultLevels: ['VO'], collectionsOff: ['KlasCement'], linkCollections: ['Schooltv'] },
-	}))
+	await page.route('**/apps/learniq/api/open-material/panel**', (route) =>
+		route.fulfill({
+			json: {
+				enabled: true,
+				available: true,
+				defaultLevels: ['VO'],
+				collectionsOff: ['KlasCement'],
+				linkCollections: ['Schooltv'],
+			},
+		}),
+	)
 }
 
 /**
@@ -76,9 +91,14 @@ async function servePanel(page: Page): Promise<void> {
  * @param lesson The lesson.
  * @return {Promise<void>}
  */
-async function openSearch(page: Page, lesson: { id: string, courseId: string }): Promise<void> {
+async function openSearch(
+	page: Page,
+	lesson: { id: string; courseId: string },
+): Promise<void> {
 	// No `#`: the router is history mode (see course-authoring-ux.spec.ts).
-	await page.goto(`/index.php/apps/learniq/courses/${lesson.courseId}/lessons/${lesson.id}/compose`)
+	await page.goto(
+		`/index.php/apps/learniq/courses/${lesson.courseId}/lessons/${lesson.id}/compose`,
+	)
 	await expect(page.getByText('Compose lesson')).toBeVisible({ timeout: 20_000 })
 	const palette = page.getByTestId('cn-block-list-palette')
 	await palette.getByRole('combobox').click()
@@ -89,33 +109,68 @@ async function openSearch(page: Page, lesson: { id: string, courseId: string }):
 }
 
 test.describe('open-learning-material — the search panel in the lesson editor', () => {
-	test('a teacher searches and adds a CC BY result as a link', async ({ loggedInPage: page }) => {
+	test('a teacher searches and adds a CC BY result as a link', async ({
+		loggedInPage: page,
+	}) => {
 		const lesson = await findLesson(page)
 		requireFixture(lesson, 'a Lesson that belongs to a course')
 		await servePanel(page)
 		let searched = ''
 		await page.route('**/apps/learniq/api/open-material/search**', (route) => {
 			searched = new URL(route.request().url()).searchParams.get('query') ?? ''
-			return route.fulfill({ json: { total: 1, page: 1, pageSize: 10, records: [WIKIWIJS], facets: { 'meta.repository.id': [{ value: 'wikiwijsmaken', count: 35 }, { value: 'KlasCement', count: 32 }] } } })
+			return route.fulfill({
+				json: {
+					total: 1,
+					page: 1,
+					pageSize: 10,
+					records: [WIKIWIJS],
+					facets: {
+						'meta.repository.id': [
+							{ value: 'wikiwijsmaken', count: 35 },
+							{ value: 'KlasCement', count: 32 },
+						],
+					},
+				},
+			})
 		})
-		await page.route('**/apps/learniq/api/open-material/materials', (route) => route.fulfill({
-			status: 201,
-			json: { id: 'e2e-material-1', title: WIKIWIJS.title, kind: 'link', source: 'edurep', sourceId: WIKIWIJS.sourceId, sourceUrl: WIKIWIJS.url, sourceCollection: 'wikiwijsmaken', authors: WIKIWIJS.authors, license: 'CC-BY-4.0' },
-		}))
+		await page.route('**/apps/learniq/api/open-material/materials', (route) =>
+			route.fulfill({
+				status: 201,
+				json: {
+					id: 'e2e-material-1',
+					title: WIKIWIJS.title,
+					kind: 'link',
+					source: 'edurep',
+					sourceId: WIKIWIJS.sourceId,
+					sourceUrl: WIKIWIJS.url,
+					sourceCollection: 'wikiwijsmaken',
+					authors: WIKIWIJS.authors,
+					license: 'CC-BY-4.0',
+				},
+			}),
+		)
 
-		await openSearch(page, lesson as { id: string, courseId: string })
-		await page.getByRole('searchbox', { name: 'Search in Edurep' }).fill('betoog')
+		await openSearch(page, lesson as { id: string; courseId: string })
+		await page
+			.getByRole('searchbox', { name: 'Search in Edurep' })
+			.fill('betoog')
 		await page.getByRole('button', { name: 'Search', exact: true }).click()
 
 		await expect(page.getByTestId('open-material-result')).toHaveCount(1)
 		expect(searched).toBe('betoog')
-		await expect(page.getByTestId('open-material-result')).toContainText('CC BY 4.0')
+		await expect(page.getByTestId('open-material-result')).toContainText(
+			'CC BY 4.0',
+		)
 		await page.getByTestId('open-material-add').click()
 		await expect(page.getByTestId('open-material-search')).toBeHidden()
-		await expect(page.getByTestId('material-attribution').first()).toContainText('Kirstin Beekman')
+		await expect(page.getByTestId('material-attribution').first()).toContainText(
+			'Kirstin Beekman',
+		)
 	})
 
-	test('options stay visible and can be ticked again while a filter is on', async ({ loggedInPage: page }) => {
+	test('options stay visible and can be ticked again while a filter is on', async ({
+		loggedInPage: page,
+	}) => {
 		const lesson = await findLesson(page)
 		requireFixture(lesson, 'a Lesson that belongs to a course')
 		await servePanel(page)
@@ -129,42 +184,72 @@ test.describe('open-learning-material — the search panel in the lesson editor'
 					pageSize: 10,
 					records: [WIKIWIJS],
 					facets: {
-						'lom.educational.context': [{ value: 'VO', count: 13 }, { value: 'WO', count: 15 }],
-						'lom.rights.copyrightandotherrestrictions': [{ value: 'cc-by-40', count: 36 }],
-						'meta.repository.id': [{ value: 'wikiwijsmaken', count: 35 }, { value: 'KlasCement', count: 25 }],
+						'lom.educational.context': [
+							{ value: 'VO', count: 13 },
+							{ value: 'WO', count: 15 },
+						],
+						'lom.rights.copyrightandotherrestrictions': [
+							{ value: 'cc-by-40', count: 36 },
+						],
+						'meta.repository.id': [
+							{ value: 'wikiwijsmaken', count: 35 },
+							{ value: 'KlasCement', count: 25 },
+						],
 					},
 				},
 			})
 		})
 
-		await openSearch(page, lesson as { id: string, courseId: string })
-		await page.getByRole('searchbox', { name: 'Search in Edurep' }).fill('betoog')
+		await openSearch(page, lesson as { id: string; courseId: string })
+		await page
+			.getByRole('searchbox', { name: 'Search in Edurep' })
+			.fill('betoog')
 		await page.getByRole('button', { name: 'Search', exact: true }).click()
 
 		const filters = page.getByRole('complementary', { name: 'Filters' })
 		// The facet options are checkboxes; their words also appear in the hint.
-		const option = (name: string) => filters.getByRole('checkbox', { name: new RegExp(`^${name.replace(/[()]/g, '\\$&')}`) })
+		const option = (name: string) =>
+			filters.getByRole('checkbox', {
+				name: new RegExp(`^${name.replace(/[()]/g, '\\$&')}`),
+			})
 		await expect(option('KlasCement (Flanders)')).toBeAttached()
 		await filters.getByText('CC BY 4.0').first().click()
 		await expect(option('CC BY 4.0')).toBeAttached()
-		await expect.poll(() => asked.at(-1)?.getAll('excludeLicenses[]')).toEqual(['CC-BY-4.0'])
+		await expect
+			.poll(() => asked.at(-1)?.getAll('excludeLicenses[]'))
+			.toEqual(['CC-BY-4.0'])
 		await filters.getByText('CC BY 4.0').first().click()
-		await expect.poll(() => asked.at(-1)?.getAll('excludeLicenses[]')).toEqual([])
+		await expect
+			.poll(() => asked.at(-1)?.getAll('excludeLicenses[]'))
+			.toEqual([])
 	})
 
-	test('when Edurep does not answer, the panel says so and offers a retry', async ({ loggedInPage: page }) => {
+	test('when Edurep does not answer, the panel says so and offers a retry', async ({
+		loggedInPage: page,
+	}) => {
 		const lesson = await findLesson(page)
 		requireFixture(lesson, 'a Lesson that belongs to a course')
 		await servePanel(page)
-		await page.route('**/apps/learniq/api/open-material/search**', (route) => route.fulfill({ status: 503, json: { error: 'Edurep did not answer within 10 seconds. (source-unavailable)' } }))
+		await page.route('**/apps/learniq/api/open-material/search**', (route) =>
+			route.fulfill({
+				status: 503,
+				json: {
+					error: 'Edurep did not answer within 10 seconds. (source-unavailable)',
+				},
+			}),
+		)
 
-		await openSearch(page, lesson as { id: string, courseId: string })
-		await page.getByRole('searchbox', { name: 'Search in Edurep' }).fill('betoog')
+		await openSearch(page, lesson as { id: string; courseId: string })
+		await page
+			.getByRole('searchbox', { name: 'Search in Edurep' })
+			.fill('betoog')
 		await page.getByRole('button', { name: 'Search', exact: true }).click()
 
 		const state = page.getByTestId('open-material-state')
 		await expect(state).toContainText('Edurep does not answer')
 		await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Search your own files' })).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: 'Search your own files' }),
+		).toBeVisible()
 	})
 })

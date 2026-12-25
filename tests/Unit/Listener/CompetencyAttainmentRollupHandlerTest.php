@@ -319,6 +319,8 @@ class CompetencyAttainmentRollupHandlerTest extends TestCase {
 	 * appends the GradeEntry + Submission ids as evidence.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/competency/spec.md#scenario-a-teachers-mark-lands-on-an-outcome
 	 */
 	public function testAssignmentSubmissionPathCreatesAttainment(): void {
 		$handler = $this->makeHandler();

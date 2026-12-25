@@ -65,6 +65,7 @@ class RegulationAssignmentHandler implements IEventListener {
 	 *
 	 * @spec openspec/parity/capabilities.json#comp-assign-from-hr-roles
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

@@ -161,7 +161,12 @@ async function movedToAsked(
 	// One state at a time along the schema's transitions, so each step's guard
 	// runs as it would for a person; a schema this repository does not ship
 	// is moved in one step.
-	for (const state of lifecyclePath(register, schema, String(row?.lifecycle ?? ''), asked)) {
+	for (const state of lifecyclePath(
+		register,
+		schema,
+		String(row?.lifecycle ?? ''),
+		asked,
+	)) {
 		const res = await api.patch(
 			`/apps/openregister/api/objects/${register}/${schema}/${id}`,
 			{ data: { lifecycle: state } },
@@ -186,7 +191,12 @@ async function movedToAsked(
  * @param {string} to The state asked for.
  * @return {string[]} The states to move through, ending with `to`.
  */
-function lifecyclePath(register: string, schema: string, from: string, to: string): string[] {
+function lifecyclePath(
+	register: string,
+	schema: string,
+	from: string,
+	to: string,
+): string[] {
 	const transitions = register === 'learniq' ? learniqTransitions(schema) : []
 	const queue: string[][] = [[from]]
 	const seen = new Set([from])
@@ -214,11 +224,24 @@ function lifecyclePath(register: string, schema: string, from: string, to: strin
  * @param {string} schema The schema slug.
  * @return {Array<{from: string | string[], to: string}>} The transitions.
  */
-function learniqTransitions(schema: string): Array<{ from: string | string[]; to: string }> {
-	const file = path.join(__dirname, '..', '..', '..', 'lib', 'Settings', 'learniq_register.json')
-	const schemas = JSON.parse(fs.readFileSync(file, 'utf8'))?.components?.schemas ?? {}
+function learniqTransitions(
+	schema: string,
+): Array<{ from: string | string[]; to: string }> {
+	const file = path.join(
+		__dirname,
+		'..',
+		'..',
+		'..',
+		'lib',
+		'Settings',
+		'learniq_register.json',
+	)
+	const schemas =
+		JSON.parse(fs.readFileSync(file, 'utf8'))?.components?.schemas ?? {}
 	const found = Object.values(schemas).find((s: any) => s?.slug === schema) as any
-	return Object.values(found?.['x-openregister-lifecycle']?.transitions ?? {}) as Array<{ from: string | string[]; to: string }>
+	return Object.values(
+		found?.['x-openregister-lifecycle']?.transitions ?? {},
+	) as Array<{ from: string | string[]; to: string }>
 }
 
 /**
@@ -245,7 +268,9 @@ export async function createRowIfSupported(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<Record<string, any> | undefined> {
-	const res = await postInInitialState(api, register, schema, data).catch(() => null)
+	const res = await postInInitialState(api, register, schema, data).catch(
+		() => null,
+	)
 	if (!res || res.status() >= 300) {
 		console.log(
 			`fixture: this instance would not create a ${schema}${res ? ` (${res.status()}: ${(await res.text()).slice(0, 200)})` : ''}`,

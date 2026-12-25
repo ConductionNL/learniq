@@ -43,8 +43,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\CheckIn;
 
 use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\CheckInServiceInterface;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Support\FindOrNull;
@@ -55,7 +53,6 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
-use Throwable;
 
 /**
  * Checks and writes one self check-in.
@@ -99,6 +96,7 @@ class CheckInService implements CheckInServiceInterface {
 	 * @spec openspec/specs/attendance/spec.md#scenario-a-learner-scans-the-code-at-the-start-of-the-lesson
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-self-check-in-never-overwrites-a-mark
 	 */
+	#[\Override]
 	public function checkIn(string $windowId, string $code, string $userId, ?string $learnerRef = null, ?IUser $runAs = null): PortalOutcome {
 		$context = $this->context(windowId: $windowId, userId: $userId);
 		if ($context instanceof PortalOutcome) {
@@ -127,24 +125,32 @@ class CheckInService implements CheckInServiceInterface {
 			'status' => $status,
 			'markedVia' => 'self-check-in',
 			'markedBy' => $userId,
-			'markedAt' => $this->now()->format(DateTimeInterface::ATOM),
+			'markedAt' => $this->now()->format(DATE_ATOM),
 			'tenant_id' => (string)($window['tenant_id'] ?? ($session['tenant_id'] ?? '')),
 		];
-
-		$write = fn () => $this->objects->saveObject(
-			object: $record,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::RECORD_SCHEMA)),
-			_rbac: false
-		);
-		if ($runAs === null) {
-			$write();
-			return new PortalOutcome(status: Http::STATUS_OK, body: ['status' => $status, 'sessionId' => (string)$session['id']]);
-		}
-
-		$this->objects->runAs(user: $runAs, operation: $write);
+		$this->saveRecord(record: $record, runAs: $runAs);
 
 		return new PortalOutcome(status: Http::STATUS_OK, body: ['status' => $status, 'sessionId' => (string)$session['id']]);
 	}//end checkIn()
+
+	/**
+	 * Store an attendance record, as the pupil for a portal check-in.
+	 *
+	 * @param array<string, mixed> $record The attendance record.
+	 * @param IUser|null           $runAs  The pupil's account for a portal check-in, null in the app.
+	 *
+	 * @return void
+	 */
+	private function saveRecord(array $record, ?IUser $runAs): void {
+		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::RECORD_SCHEMA);
+		$write  = fn () => $this->objects->saveObject(object: $record, options: new ObjectSaveOptions(target: $target), _rbac: false);
+		if ($runAs === null) {
+			$write();
+			return;
+		}
+
+		$this->objects->runAs(user: $runAs, operation: $write);
+	}//end saveRecord()
 
 	/**
 	 * Check a learner in with only the code on the board: the window is the
@@ -161,6 +167,7 @@ class CheckInService implements CheckInServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function checkInWithCode(string $code, string $userId, ?string $learnerRef = null, ?IUser $runAs = null): PortalOutcome {
 		foreach ($this->openWindows() as $window) {
 			$windowId = (string)$window['id'];
@@ -182,6 +189,7 @@ class CheckInService implements CheckInServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function openFor(string $userId): array {
 		$open = [];
 		foreach ($this->openWindows() as $window) {
@@ -234,6 +242,7 @@ class CheckInService implements CheckInServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function show(string $windowId, string $userId): PortalOutcome {
 		$context = $this->context(windowId: $windowId, userId: $userId);
 		if ($context instanceof PortalOutcome) {
@@ -422,7 +431,7 @@ class CheckInService implements CheckInServiceInterface {
 	 * @return DateTimeImmutable
 	 */
 	private function now(): DateTimeImmutable {
-		return (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
+		return new DateTimeImmutable('@' . $this->time->getTime());
 	}//end now()
 
 	/**
@@ -437,10 +446,11 @@ class CheckInService implements CheckInServiceInterface {
 			return null;
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable) {
+		$parsed = strtotime($value);
+		if ($parsed === false) {
 			return null;
 		}
+
+		return new DateTimeImmutable('@' . $parsed);
 	}//end date()
 }//end class

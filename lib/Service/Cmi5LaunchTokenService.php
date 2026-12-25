@@ -103,6 +103,7 @@ class Cmi5LaunchTokenService implements Cmi5LaunchTokenServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#2-cmi5launchtokenservice
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->storedPrivateKey() !== '' && $this->publicKeyPem() !== '';
 	}//end isEnabled()
@@ -116,6 +117,7 @@ class Cmi5LaunchTokenService implements Cmi5LaunchTokenServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#1-key-provisioning
 	 */
+	#[\Override]
 	public function generateKeyPair(): array {
 		$resource = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
 		if ($resource === false) {
@@ -151,6 +153,7 @@ class Cmi5LaunchTokenService implements Cmi5LaunchTokenServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#1-key-provisioning
 	 */
+	#[\Override]
 	public function keyStatus(): ?array {
 		$publicPem = $this->publicKeyPem();
 		if ($publicPem === '') {
@@ -176,6 +179,7 @@ class Cmi5LaunchTokenService implements Cmi5LaunchTokenServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#2-cmi5launchtokenservice
 	 */
+	#[\Override]
 	public function mintLaunchToken(
 		string $learnerId,
 		string $lessonId,
@@ -229,6 +233,25 @@ class Cmi5LaunchTokenService implements Cmi5LaunchTokenServiceInterface {
 			return null;
 		}
 
+		$claims = $this->signedClaims(parts: $parts, publicPem: $publicPem);
+		if ($claims === null || $this->isLive(claims: $claims) === false) {
+			return null;
+		}
+
+		return $claims;
+	}//end verifyLaunchToken()
+
+	/**
+	 * The claims of a token whose RS256 signature verifies, or null.
+	 *
+	 * @param array<int, string> $parts     The three JWT segments.
+	 * @param string             $publicPem The public key.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#3-lrs-ingest-controller
+	 */
+	private function signedClaims(array $parts, string $publicPem): ?array {
 		$verified = openssl_verify(
 			$parts[0] . '.' . $parts[1],
 			$this->base64UrlDecode(data: $parts[2]),
@@ -240,12 +263,21 @@ class Cmi5LaunchTokenService implements Cmi5LaunchTokenServiceInterface {
 			return null;
 		}
 
-		if ((int)($claims['exp'] ?? 0) <= time() || (string)($claims['sub'] ?? '') === '') {
-			return null;
-		}
-
 		return $claims;
-	}//end verifyLaunchToken()
+	}//end signedClaims()
+
+	/**
+	 * Whether the claims name a subject and have not expired.
+	 *
+	 * @param array<string, mixed> $claims The token claims.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#3-lrs-ingest-controller
+	 */
+	private function isLive(array $claims): bool {
+		return (int)($claims['exp'] ?? 0) > time() && (string)($claims['sub'] ?? '') !== '';
+	}//end isLive()
 
 	/**
 	 * Wrap a launch JWT into the cmi5 `auth-token` the AU sends as `Authorization: Basic <auth-token>`.
@@ -265,6 +297,7 @@ class Cmi5LaunchTokenService implements Cmi5LaunchTokenServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#7-basic-auth-reachability
 	 */
+	#[\Override]
 	public function authToken(string $launchToken): string {
 		return base64_encode($launchToken);
 	}//end authToken()

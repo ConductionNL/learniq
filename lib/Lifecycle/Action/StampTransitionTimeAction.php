@@ -58,6 +58,7 @@ class StampTransitionTimeAction implements ContextLifecycleActionInterface {
 	 *
 	 * @spec openspec/specs/compliance-audit/spec.md#requirement-revoking-a-signed-attestation-records-a-reason-and-changes-nothing-else
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 		$timeField  = ($context->parameters['timeField'] ?? null);

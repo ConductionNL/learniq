@@ -26,11 +26,7 @@ export const COMPLIANCE_TYPE = `${REGISTER}-${COMPLIANCE_SCHEMA}`
  */
 function registerComplianceType(store) {
 	if (typeof store.registerObjectType === 'function') {
-		store.registerObjectType(
-			COMPLIANCE_TYPE,
-			COMPLIANCE_SCHEMA,
-			REGISTER,
-		)
+		store.registerObjectType(COMPLIANCE_TYPE, COMPLIANCE_SCHEMA, REGISTER)
 	}
 }
 
@@ -42,9 +38,7 @@ function registerComplianceType(store) {
  */
 function fetchCompliance(store) {
 	return typeof store.fetchCollection === 'function'
-		? store
-			.fetchCollection(COMPLIANCE_TYPE, { _limit: 1 })
-			.catch(() => [])
+		? store.fetchCollection(COMPLIANCE_TYPE, { _limit: 1 }).catch(() => [])
 		: []
 }
 
@@ -77,9 +71,7 @@ export async function readCompliance(store) {
  * @return {string|null} The id.
  */
 export function complianceIdOf(existing) {
-	return existing.id
-		?? (existing['@self'] && existing['@self'].id)
-		?? null
+	return existing.id ?? (existing['@self'] && existing['@self'].id) ?? null
 }
 
 /**
@@ -91,12 +83,10 @@ export function complianceIdOf(existing) {
 export function complianceFormOf(existing) {
 	return {
 		privacyconvenantSigned: !!existing.privacyconvenantSigned,
-		verwerkersovereenkomstUrl:
-			existing.verwerkersovereenkomstUrl || '',
+		verwerkersovereenkomstUrl: existing.verwerkersovereenkomstUrl || '',
 
 		privacybijsluiterUrl: existing.privacybijsluiterUrl || '',
-		privacybijsluiterVersion:
-			existing.privacybijsluiterVersion || '',
+		privacybijsluiterVersion: existing.privacybijsluiterVersion || '',
 	}
 }
 

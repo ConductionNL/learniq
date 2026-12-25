@@ -39,7 +39,7 @@ interface ContextLifecycleActionInterface extends LifecycleActionInterface {
 	 * @return array<string, mixed> The object payload, with any self-mutations applied. Return
 	 *                              `$context->objectData` unchanged for pure side-effect actions.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec exclude OpenRegister test stub; its requirement is the object-lifecycle capability in the openregister repository, not in learniq.
 	 */
 	public function execute(LifecycleActionContext $context): array;
 }//end interface

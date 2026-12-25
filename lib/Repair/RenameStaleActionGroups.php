@@ -74,6 +74,7 @@ class RenameStaleActionGroups implements IRepairStep {
 	 *
 	 * @spec openspec/parity/capabilities.json#comp-roll-up-by-department
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Let compliance officers and administration managers use the actions granted to them';
 	}//end getName()
@@ -87,6 +88,7 @@ class RenameStaleActionGroups implements IRepairStep {
 	 *
 	 * @spec openspec/parity/capabilities.json#comp-roll-up-by-department
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$matrix = $this->actionAuth->getMatrix();
 		$renamed = $this->rename(matrix: $matrix);

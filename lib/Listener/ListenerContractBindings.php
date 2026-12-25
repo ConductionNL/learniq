@@ -23,7 +23,7 @@ namespace OCA\Learniq\Listener;
 
 use OCA\Learniq\Kernel\Contracts\SessionChangeNoticeHandlerInterface;
 use OCA\Learniq\Kernel\Contracts\SupportRequestSubmitHandlerInterface;
-use OCA\Learniq\Kernel\Contracts\WerkprocesAssessmentLearnerStampInterface;
+use OCA\Learniq\Kernel\Contracts\WerkprocesLearnerStampInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -52,7 +52,7 @@ final class ListenerContractBindings {
 	private const BINDINGS = [
 		SessionChangeNoticeHandlerInterface::class => SessionChangeNoticeHandler::class,
 		SupportRequestSubmitHandlerInterface::class => SupportRequestSubmitHandler::class,
-		WerkprocesAssessmentLearnerStampInterface::class => WerkprocesAssessmentLearnerStamp::class,
+		WerkprocesLearnerStampInterface::class => WerkprocesAssessmentLearnerStamp::class,
 	];
 
 	/**

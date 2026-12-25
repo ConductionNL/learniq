@@ -188,6 +188,8 @@ class AiTranslatedCatalogueTest extends TestCase {
 		$this->assertGreaterThan(1000, $listing['total'], 'The round 1 and round 2 seed is shipped.');
 		$keys = array_column($listing['items'], 'key');
 		$this->assertContains('Everyone has handed in.', $keys);
+		// "Status message" had its Dutch value before 2026-09-25, so it is no round 2 string.
+		$this->assertNotContains(needle: 'Status message', haystack: $keys);
 	}
 	/**
 	 * A sidecar language that is no locale code, or that has no catalogue,

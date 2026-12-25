@@ -283,7 +283,10 @@ function addMeasureNodes(graph, measures) {
 			label: measure.description,
 			kind: 'measure',
 		})
-		graph.edges.push({ source: graph.rootId, target: `measure:${measure.measureId}` })
+		graph.edges.push({
+			source: graph.rootId,
+			target: `measure:${measure.measureId}`,
+		})
 	}
 }
 
@@ -470,4 +473,3 @@ export function signUrl(kind, id) {
 		.endpoint
 	return `/apps/learniq/api/sign/${endpoint}/${encodeURIComponent(id)}`
 }
-

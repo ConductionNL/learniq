@@ -16,7 +16,8 @@
 import { expect, test } from '../fixtures.ts'
 
 // Every learniq schema requires tenant_id; the instance's default tenant.
-const TENANT = process.env.LEARNIQ_E2E_TENANT ?? '00000000-0000-4000-8000-000000000000'
+const TENANT =
+	process.env.LEARNIQ_E2E_TENANT ?? '00000000-0000-4000-8000-000000000000'
 
 test.describe('timetabling-enrolment-forecast', () => {
 	// @e2e openspec/specs/student-analytics/spec.md#scenario-a-deputy-head-forecasts-havo-4
@@ -36,7 +37,10 @@ test.describe('timetabling-enrolment-forecast', () => {
 				},
 			},
 		)
-		expect(created.ok(), `${created.status()} ${await created.text()}`).toBeTruthy()
+		expect(
+			created.ok(),
+			`${created.status()} ${await created.text()}`,
+		).toBeTruthy()
 
 		await page.goto('/index.php/apps/learniq/reports/enrolment-forecast')
 		await expect(

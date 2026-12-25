@@ -70,6 +70,7 @@ class BackfillConferenceInvitations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Write one conference invitation per invited child for the rounds open for booking';
 	}//end getName()
@@ -83,6 +84,7 @@ class BackfillConferenceInvitations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$rounds = 0;
 		$written = 0;

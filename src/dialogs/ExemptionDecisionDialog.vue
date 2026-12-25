@@ -47,7 +47,11 @@
 			<CnDialogActions
 				:saving="busy"
 				:canSubmit="ready"
-				:confirmLabel="form.decision === 'reject' ? t('learniq', 'Reject the request') : t('learniq', 'Grant exemption')"
+				:confirmLabel="
+					form.decision === 'reject'
+						? t('learniq', 'Reject the request')
+						: t('learniq', 'Grant exemption')
+				"
 				:cancelLabel="t('learniq', 'Cancel')"
 				@cancel="$emit('close')"
 				@submit="decide" />
@@ -62,14 +66,27 @@ import { NcTextArea, NcTextField } from '@nextcloud/vue'
 import DialogFacts from './DialogFacts.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import { profileName } from '../utils/learnerName.js'
-import { canDecideExemption, dayLabel, decisionData, exemptionSteps } from './dialogBodies.js'
+import {
+	canDecideExemption,
+	dayLabel,
+	decisionData,
+	exemptionSteps,
+} from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
 import { announceSaved, readObject, runTransition } from './dialogRequests.js'
 
 export default {
 	name: 'ExemptionDecisionDialog',
 
-	components: { CnChoiceCards, CnDialog, CnDialogActions, DialogFacts, DialogNoticeFallback, NcTextArea, NcTextField },
+	components: {
+		CnChoiceCards,
+		CnDialog,
+		CnDialogActions,
+		DialogFacts,
+		DialogNoticeFallback,
+		NcTextArea,
+		NcTextField,
+	},
 
 	props: {
 		/** The ExemptionCase's uuid. */
@@ -103,7 +120,11 @@ export default {
 		 * @spec openspec/specs/exam-board/spec.md
 		 */
 		eyebrow() {
-			return this.learnerName ? this.t('learniq', 'Exemption request, {name}', { name: this.learnerName }) : this.t('learniq', 'Exemption request')
+			return this.learnerName
+				? this.t('learniq', 'Exemption request, {name}', {
+						name: this.learnerName,
+					})
+				: this.t('learniq', 'Exemption request')
 		},
 
 		/**
@@ -111,7 +132,9 @@ export default {
 		 * @spec openspec/specs/exam-board/spec.md
 		 */
 		componentLabel() {
-			const component = (this.plan.components ?? []).find((entry) => entry.componentId === this.exemption.componentId)
+			const component = (this.plan.components ?? []).find(
+				(entry) => entry.componentId === this.exemption.componentId,
+			)
 			const part = component?.label || this.exemption.componentId || ''
 			return this.plan.name ? `${part} (${this.plan.name})` : part
 		},
@@ -123,10 +146,18 @@ export default {
 		facts() {
 			const grounds = this.groundsText()
 			return [
-				{ label: this.t('learniq', 'Pupil'), value: [this.learnerName, this.learner.groupLabel].filter(Boolean).join(', ') },
+				{
+					label: this.t('learniq', 'Pupil'),
+					value: [this.learnerName, this.learner.groupLabel]
+						.filter(Boolean)
+						.join(', '),
+				},
 				{ label: this.t('learniq', 'Part'), value: this.componentLabel },
 				{ label: this.t('learniq', 'Grounds'), value: grounds },
-				{ label: this.t('learniq', 'Submitted'), value: dayLabel(this.exemption.submittedAt, getLanguage()) },
+				{
+					label: this.t('learniq', 'Submitted'),
+					value: dayLabel(this.exemption.submittedAt, getLanguage()),
+				},
 			]
 		},
 
@@ -137,8 +168,18 @@ export default {
 		decisionOptions() {
 			const name = this.learnerName || this.t('learniq', 'the pupil')
 			return [
-				{ value: 'grant', label: this.t('learniq', 'Grant'), description: this.t('learniq', 'The part counts as exempted') },
-				{ value: 'reject', label: this.t('learniq', 'Reject'), description: this.t('learniq', '{name} takes part as usual', { name }) },
+				{
+					value: 'grant',
+					label: this.t('learniq', 'Grant'),
+					description: this.t('learniq', 'The part counts as exempted'),
+				},
+				{
+					value: 'reject',
+					label: this.t('learniq', 'Reject'),
+					description: this.t('learniq', '{name} takes part as usual', {
+						name,
+					}),
+				},
 			]
 		},
 
@@ -149,8 +190,16 @@ export default {
 		consequence() {
 			const name = this.learnerName || this.t('learniq', 'the pupil')
 			return this.form.decision === 'reject'
-				? this.t('learniq', '{name} and the parents get the decision with the rationale.', { name })
-				: this.t('learniq', 'When granted, the grade overview of {name} gets an exemption line for this part. {name} and the parents get the decision with the rationale.', { name })
+				? this.t(
+						'learniq',
+						'{name} and the parents get the decision with the rationale.',
+						{ name },
+					)
+				: this.t(
+						'learniq',
+						'When granted, the grade overview of {name} gets an exemption line for this part. {name} and the parents get the decision with the rationale.',
+						{ name },
+					)
 		},
 
 		/**
@@ -179,7 +228,11 @@ export default {
 		try {
 			this.exemption = await readObject('exemption-case', this.objectId)
 		} catch (error) {
-			this.notice = requestRefusal(error, this.t('learniq', 'Not found.'), this.t('learniq', 'The request could not be read.'))
+			this.notice = requestRefusal(
+				error,
+				this.t('learniq', 'Not found.'),
+				this.t('learniq', 'The request could not be read.'),
+			)
 			return
 		}
 		await this.readLearnerAndPlan()
@@ -194,8 +247,12 @@ export default {
 		 */
 		async readLearnerAndPlan() {
 			const [learner, plan] = await Promise.allSettled([
-				this.exemption.learnerId ? readObject('learner-profile', this.exemption.learnerId) : Promise.resolve({}),
-				this.exemption.curriculumPlanId ? readObject('curriculum-plan', this.exemption.curriculumPlanId) : Promise.resolve({}),
+				this.exemption.learnerId
+					? readObject('learner-profile', this.exemption.learnerId)
+					: Promise.resolve({}),
+				this.exemption.curriculumPlanId
+					? readObject('curriculum-plan', this.exemption.curriculumPlanId)
+					: Promise.resolve({}),
 			])
 			this.learner = learner.value ?? {}
 			this.plan = plan.value ?? {}
@@ -207,7 +264,9 @@ export default {
 		groundsText() {
 			const kind = this.groundsKindLabel()
 			const description = this.exemption.groundsDescription ?? ''
-			return kind && description ? `${kind}: ${description}` : kind || description
+			return kind && description
+				? `${kind}: ${description}`
+				: kind || description
 		},
 
 		/**
@@ -233,16 +292,33 @@ export default {
 			this.busy = true
 			this.notice = null
 			try {
-				for (const step of exemptionSteps(this.exemption.lifecycle, this.form.decision)) {
-					await runTransition(this.objectId, step, step === 'startAssessment' ? {} : decisionData(this.form))
+				for (const step of exemptionSteps(
+					this.exemption.lifecycle,
+					this.form.decision,
+				)) {
+					await runTransition(
+						this.objectId,
+						step,
+						step === 'startAssessment' ? {} : decisionData(this.form),
+					)
 					if (step === 'startAssessment') {
-						this.exemption = { ...this.exemption, lifecycle: 'in-assessment' }
+						this.exemption = {
+							...this.exemption,
+							lifecycle: 'in-assessment',
+						}
 					}
 				}
-				announceSaved('learniq:exemption-case:decided', { caseId: this.objectId, decision: this.form.decision })
+				announceSaved('learniq:exemption-case:decided', {
+					caseId: this.objectId,
+					decision: this.form.decision,
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not decided.'), this.t('learniq', 'The decision could not be saved.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not decided.'),
+					this.t('learniq', 'The decision could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}

@@ -83,6 +83,7 @@ class PastCourseDaysJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$today = $this->time->now()->setTimezone(new DateTimeZone(self::ZONE))->format('Y-m-d');
 		$moved = 0;

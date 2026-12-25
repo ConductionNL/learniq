@@ -45,6 +45,7 @@ class SchoolAdviesRodTiming implements SchoolAdviesRodTimingInterface {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-the-voorlopig-school-advice-goes-to-rod-when-it-is-given
 	 */
+	#[\Override]
 	public function voorlopigDue(array $advies): bool {
 		foreach (['voorlopigAdviesLevel', 'voorlopigAdviesDate', 'learnerId'] as $field) {
 			if ((string)($advies[$field] ?? '') === '') {

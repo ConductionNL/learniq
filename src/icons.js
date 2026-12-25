@@ -46,6 +46,8 @@ import Briefcase from 'vue-material-design-icons/Briefcase.vue'
 import BriefcaseCheckOutline from 'vue-material-design-icons/BriefcaseCheckOutline.vue'
 import BriefcaseOutline from 'vue-material-design-icons/BriefcaseOutline.vue'
 import Calendar from 'vue-material-design-icons/Calendar.vue'
+import CalendarAccount from 'vue-material-design-icons/CalendarAccount.vue'
+import CalendarAccountOutline from 'vue-material-design-icons/CalendarAccountOutline.vue'
 import CalendarCheckOutline from 'vue-material-design-icons/CalendarCheckOutline.vue'
 import CalendarClockOutline from 'vue-material-design-icons/CalendarClockOutline.vue'
 import CalendarMultiselectOutline from 'vue-material-design-icons/CalendarMultiselectOutline.vue'
@@ -64,9 +66,11 @@ import ChartLine from 'vue-material-design-icons/ChartLine.vue'
 import ChartLineVariant from 'vue-material-design-icons/ChartLineVariant.vue'
 import ChatOutline from 'vue-material-design-icons/ChatOutline.vue'
 import Check from 'vue-material-design-icons/Check.vue'
+import CheckboxMarkedCircleOutline from 'vue-material-design-icons/CheckboxMarkedCircleOutline.vue'
 import CheckboxMarkedOutline from 'vue-material-design-icons/CheckboxMarkedOutline.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import CheckDecagramOutline from 'vue-material-design-icons/CheckDecagramOutline.vue'
+import ClipboardCheckMultipleOutline from 'vue-material-design-icons/ClipboardCheckMultipleOutline.vue'
 import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
 import ClipboardEditOutline from 'vue-material-design-icons/ClipboardEditOutline.vue'
 import ClipboardList from 'vue-material-design-icons/ClipboardList.vue'
@@ -87,6 +91,7 @@ import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
 import Door from 'vue-material-design-icons/Door.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import Earth from 'vue-material-design-icons/Earth.vue'
+import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
 import EmoticonOutline from 'vue-material-design-icons/EmoticonOutline.vue'
 import ExportVariant from 'vue-material-design-icons/ExportVariant.vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
@@ -138,6 +143,7 @@ import MonitorDashboard from 'vue-material-design-icons/MonitorDashboard.vue'
 import NotebookOutline from 'vue-material-design-icons/NotebookOutline.vue'
 import NoteTextOutline from 'vue-material-design-icons/NoteTextOutline.vue'
 import OfficeBuilding from 'vue-material-design-icons/OfficeBuilding.vue'
+import OfficeBuildingOutline from 'vue-material-design-icons/OfficeBuildingOutline.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import Package from 'vue-material-design-icons/Package.vue'
 import PackageDown from 'vue-material-design-icons/PackageDown.vue'
@@ -180,6 +186,7 @@ import TrendingUp from 'vue-material-design-icons/TrendingUp.vue'
 import Trophy from 'vue-material-design-icons/Trophy.vue'
 import TrophyOutline from 'vue-material-design-icons/TrophyOutline.vue'
 import TrophyVariantOutline from 'vue-material-design-icons/TrophyVariantOutline.vue'
+import Upload from 'vue-material-design-icons/Upload.vue'
 import VideoOutline from 'vue-material-design-icons/VideoOutline.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
 import Web from 'vue-material-design-icons/Web.vue'
@@ -219,6 +226,8 @@ export default {
 	BriefcaseCheckOutline,
 	BriefcaseOutline,
 	Calendar,
+	CalendarAccount,
+	CalendarAccountOutline,
 	CalendarCheckOutline,
 	CalendarClockOutline,
 	CalendarMultiselectOutline,
@@ -237,9 +246,11 @@ export default {
 	ChartLineVariant,
 	ChatOutline,
 	Check,
+	CheckboxMarkedCircleOutline,
 	CheckCircleOutline,
 	CheckDecagramOutline,
 	CheckboxMarkedOutline,
+	ClipboardCheckMultipleOutline,
 	ClipboardCheckOutline,
 	ClipboardEditOutline,
 	ClipboardList,
@@ -260,6 +271,7 @@ export default {
 	Door,
 	Download,
 	Earth,
+	EmailOutline,
 	EmoticonOutline,
 	ExportVariant,
 	Eye,
@@ -311,6 +323,7 @@ export default {
 	NoteTextOutline,
 	NotebookOutline,
 	OfficeBuilding,
+	OfficeBuildingOutline,
 	OpenInNew,
 	Package,
 	PackageDown,
@@ -353,6 +366,7 @@ export default {
 	Trophy,
 	TrophyOutline,
 	TrophyVariantOutline,
+	Upload,
 	VideoOutline,
 	ViewDashboardOutline,
 	Web,

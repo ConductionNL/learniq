@@ -45,6 +45,26 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Learniq\Lifecycle\XapiCompletionHandler;
 use OCA\Learniq\Listener\AssessmentDrawResolver;
 use OCA\Learniq\Listener\AttendanceSummaryListener;
+use OCA\Learniq\Listener\BpvVisitPhaseRollup;
+use OCA\Learniq\Listener\CohortNameCascade;
+use OCA\Learniq\Listener\ConferenceInvitationSync;
+use OCA\Learniq\Listener\ConferenceSlotBookingSync;
+use OCA\Learniq\Listener\ElectiveOfferCopiesStamp;
+use OCA\Learniq\Listener\ConferenceSlotPupilMayBookCascade;
+use OCA\Learniq\Listener\ConferenceWaitlistPlacement;
+use OCA\Learniq\Listener\CourseDayStatusCascade;
+use OCA\Learniq\Listener\EmployerBookingCascade;
+use OCA\Learniq\Listener\ExamProgressCascade;
+use OCA\Learniq\Listener\LearningRecordCreatedTransition;
+use OCA\Learniq\Listener\NonCommercialWithholdingCascade;
+use OCA\Learniq\Listener\PlacementQualificationCascade;
+use OCA\Learniq\Listener\SessionMoveNoticeHandler;
+use OCA\Learniq\Listener\TimetableDayNoticeHandler;
+use OCA\Learniq\Listener\TrainerStepTaskSync;
+use OCA\Learniq\Listener\SchoolAdviesVoorlopigRodHandler;
+use OCA\Learniq\Listener\HourWeekTotalRollup;
+use OCA\Learniq\Listener\LearnerGroupLabelCascade;
+use OCA\Learniq\Listener\ProfileScopeChangeHandler;
 use OCA\Learniq\Listener\CompetencyAttainmentRollupHandler;
 use OCA\Learniq\Listener\EngagementSignalHandler;
 use OCA\Learniq\Listener\EnrolmentProgressRollupHandler;
@@ -151,6 +171,136 @@ class BootListenerRegistrar {
 	];
 
 	/**
+	 * Post-write cascades that react to one learniq schema only. They were
+	 * plain register() listeners, so every object write instance-wide built
+	 * each of them only for its schema guard to return. Narrowed here they
+	 * are built for their own schema alone. Post-write (`*ed`) events only:
+	 * the shared proxy does not consult isPropagationStopped(), which no
+	 * post-write listener uses. The schema listed is exactly the one the
+	 * listener's own guard tests, so nothing it handled before is skipped.
+	 *
+	 * @var list<array{0: class-string, 1: class-string, 2: list<string>, 3: list<string>}>
+	 */
+	private const POST_WRITE_LISTENERS = [
+		// HR-fed profiles (compliance-assign-from-hr-roles): a created profile
+		// or a change of department, roles or job title re-runs the
+		// mandatory-training assignment for that one person.
+		[ObjectCreatedEvent::class, ProfileScopeChangeHandler::class, ['learniq'], ['learner-profile']],
+		[ObjectUpdatedEvent::class, ProfileScopeChangeHandler::class, ['learniq'], ['learner-profile']],
+		// A pupil's group line in the guardian's menu follows the enrolment
+		// (school-portals-use-the-new-blocks).
+		[ObjectCreatedEvent::class, LearnerGroupLabelCascade::class, ['learniq'], ['enrolment']],
+		[ObjectUpdatedEvent::class, LearnerGroupLabelCascade::class, ['learniq'], ['enrolment']],
+		// A placement's approved hours stay equal to the sum of its weeks,
+		// because the trainer's progress card reads one row and a total that
+		// lived only in a query could never reach it (internship-hours).
+		[ObjectCreatedEvent::class, HourWeekTotalRollup::class, ['learniq'], ['bpv-hour-week']],
+		[ObjectUpdatedEvent::class, HourWeekTotalRollup::class, ['learniq'], ['bpv-hour-week']],
+		// The placement is saved again when one of its visits changes, so its
+		// phase follows (bpv-coach-today-and-placement-board T1).
+		[ObjectCreatedEvent::class, BpvVisitPhaseRollup::class, ['learniq'], ['bpv-visit']],
+		[ObjectUpdatedEvent::class, BpvVisitPhaseRollup::class, ['learniq'], ['bpv-visit']],
+	];
+
+	/**
+	 * More post-write cascades, each narrowed to exactly the schemas its own
+	 * guard tests (a `WATCHED`/`MOVES` map's keys, or its one schema
+	 * literal). Same reasoning and same restriction to `*ed` events as
+	 * POST_WRITE_LISTENERS.
+	 *
+	 * @var list<array{0: class-string, 1: class-string, 2: list<string>, 3: list<string>}>
+	 */
+	private const CASCADE_LISTENERS = [
+		// A course day's status follows its bookings, enrolments, sessions,
+		// minimum and decision, deferred (training-provider-course-days).
+		[ObjectCreatedEvent::class, CourseDayStatusCascade::class, ['learniq'], ['enrolment', 'course-booking', 'session', 'cohort']],
+		[ObjectUpdatedEvent::class, CourseDayStatusCascade::class, ['learniq'], ['enrolment', 'course-booking', 'session', 'cohort']],
+		// A company booking follows its participants' enrolments, birth dates
+		// and names, deferred (employer-portal-audience).
+		[ObjectCreatedEvent::class, EmployerBookingCascade::class, ['learniq'], ['enrolment', 'learner-profile', 'course-booking']],
+		[ObjectUpdatedEvent::class, EmployerBookingCascade::class, ['learniq'], ['enrolment', 'learner-profile', 'course-booking']],
+		// The learner's own export or share moves on as soon as it is created.
+		[ObjectCreatedEvent::class, LearningRecordCreatedTransition::class, ['learniq'], ['learning-record-export', 'learning-record-share']],
+		// A renamed cohort's copies follow.
+		[ObjectUpdatedEvent::class, CohortNameCascade::class, ['learniq'], ['cohort']],
+		// A new sitting re-derives the exam progress line (its transition half
+		// stays in GradingListenerRegistrar).
+		[ObjectCreatedEvent::class, ExamProgressCascade::class, ['learniq'], ['exam-sitting']],
+		// The voorlopig school advice goes to ROD once it is due (gate 61).
+		[ObjectCreatedEvent::class, SchoolAdviesVoorlopigRodHandler::class, ['learniq'], ['school-advies']],
+		[ObjectUpdatedEvent::class, SchoolAdviesVoorlopigRodHandler::class, ['learniq'], ['school-advies']],
+		// A hand-placed slot for a waitlisted signup schedules the signup once
+		// every requested teacher has a slot.
+		[ObjectCreatedEvent::class, ConferenceWaitlistPlacement::class, ['learniq'], ['conference-slot']],
+		// One invitation row per invited child: a round or a child's time
+		// moves, the round's rows follow.
+		[ObjectCreatedEvent::class, ConferenceInvitationSync::class, ['learniq'], ['conference-round', 'conference-slot']],
+		[ObjectUpdatedEvent::class, ConferenceInvitationSync::class, ['learniq'], ['conference-round', 'conference-slot']],
+		// A round that starts or stops letting pupils book: its times follow.
+		[ObjectUpdatedEvent::class, ConferenceSlotPupilMayBookCascade::class, ['learniq'], ['conference-round']],
+	];
+
+	/**
+	 * The schemas TrainerStepTaskSync::route() handles.
+	 *
+	 * @var list<string>
+	 */
+	private const TRAINER_STEP_SCHEMAS = ['bpv-placement', 'werkproces-assessment', 'praktijkovereenkomst', 'pok-signature', 'praktijkopleider'];
+
+	/**
+	 * The post-write halves of listeners whose other half (a transition)
+	 * stays a plain registration, plus two session notices. Each is narrowed
+	 * to exactly the schemas its own guard accepts, as in CASCADE_LISTENERS.
+	 *
+	 * @var list<array{0: class-string, 1: class-string, 2: list<string>, 3: list<string>}>
+	 */
+	private const ROUTED_LISTENERS = [
+		// A trainer's step tasks follow the placement, assessment, agreement,
+		// signature or trainer they are read from (site-workplace-trainer-portal-design T5).
+		[ObjectCreatedEvent::class, TrainerStepTaskSync::class, ['learniq'], self::TRAINER_STEP_SCHEMAS],
+		[ObjectUpdatedEvent::class, TrainerStepTaskSync::class, ['learniq'], self::TRAINER_STEP_SCHEMAS],
+		// Non-commercial material in a paid course is withheld, and follows
+		// the course, its fee items and its material.
+		[ObjectCreatedEvent::class, NonCommercialWithholdingCascade::class, ['learniq'], ['course', 'fee-item', 'material']],
+		[ObjectUpdatedEvent::class, NonCommercialWithholdingCascade::class, ['learniq'], ['course', 'fee-item', 'material']],
+		[ObjectDeletedEvent::class, NonCommercialWithholdingCascade::class, ['learniq'], ['course', 'fee-item', 'material']],
+		// A placement's qualification label follows the placement.
+		[ObjectCreatedEvent::class, PlacementQualificationCascade::class, ['learniq'], ['bpv-placement']],
+		[ObjectUpdatedEvent::class, PlacementQualificationCascade::class, ['learniq'], ['bpv-placement']],
+		// A session moved outside a change batch notifies its learners and parents.
+		[ObjectUpdatedEvent::class, SessionMoveNoticeHandler::class, ['learniq'], ['session']],
+		// A group's changes of one day as one message (the transition half stays plain).
+		[ObjectUpdatedEvent::class, TimetableDayNoticeHandler::class, ['learniq'], ['session']],
+		// An offer's copies and lesson rows follow the offer and its sign-ups
+		// (the pre-write half stays plain: it stops on a stopped event).
+		[ObjectCreatedEvent::class, ElectiveOfferCopiesStamp::class, ['learniq'], ['elective-offer', 'elective-sign-up']],
+		[ObjectUpdatedEvent::class, ElectiveOfferCopiesStamp::class, ['learniq'], ['elective-offer', 'elective-sign-up']],
+		// A booked time acknowledged, declined or cancelled: the booking follows
+		// (the pre-write half stays plain).
+		[ObjectUpdatedEvent::class, ConferenceSlotBookingSync::class, ['learniq'], ['conference-slot']],
+	];
+
+	/**
+	 * Every table-driven filtered subscription: event, listener, registers, schemas.
+	 *
+	 * The boot listeners first, then the learning-analytics bridges, then the
+	 * post-write cascades, in table order.
+	 *
+	 * @return list<array{0: class-string, 1: class-string, 2: list<string>, 3: list<string>}>
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
+	 */
+	public static function filteredTable(): array {
+		return [
+			...self::BOOT_LISTENERS,
+			...self::ANALYTICS_LISTENERS,
+			...self::POST_WRITE_LISTENERS,
+			...self::CASCADE_LISTENERS,
+			...self::ROUTED_LISTENERS,
+		];
+	}//end filteredTable()
+
+	/**
 	 * Subscribe every boot-phase filtered object listener.
 	 *
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
@@ -161,8 +311,7 @@ class BootListenerRegistrar {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
 	 */
 	public function register(IEventDispatcher $dispatcher, string $appId): void {
-		// The boot listeners first, then the learning-analytics bridges, in table order.
-		foreach ([...self::BOOT_LISTENERS, ...self::ANALYTICS_LISTENERS] as [$event, $listener, $registers, $schemas]) {
+		foreach (self::filteredTable() as [$event, $listener, $registers, $schemas]) {
 			$this->registerFilteredObjectListener(
 				dispatcher: $dispatcher,
 				subscription: ['appId' => $appId, 'event' => $event, 'listener' => $listener, 'registers' => $registers, 'schemas' => $schemas]
@@ -263,7 +412,7 @@ class BootListenerRegistrar {
 	public function registerFilteredObjectListener(IEventDispatcher $dispatcher, array $subscription): void {
 		$event = $subscription['event'];
 		$listener = $subscription['listener'];
-		$subscriber = '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
+		$subscriber = $this->subscriptionClass();
 		if (class_exists($subscriber) === true) {
 			$subscriber::subscribe(
 				dispatcher: $dispatcher,
@@ -290,4 +439,18 @@ class BootListenerRegistrar {
 		$dispatcher->addServiceListener($event, $listener);
 
 	}//end registerFilteredObjectListener()
+
+	/**
+	 * The OpenRegister class that records the register/schema interest of a listener.
+	 *
+	 * A method so a test can name a class that does not exist: a real server has
+	 * always loaded the true one, so its absence cannot be arranged there.
+	 *
+	 * @return string The class name, leading backslash included.
+	 *
+	 * @spec openspec/specs/competency/spec.md#requirement-coverage-is-recomputed-on-save-for-the-touched-frameworks-only-never-by-a-timedjob
+	 */
+	protected function subscriptionClass(): string {
+		return '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
+	}//end subscriptionClass()
 }//end class

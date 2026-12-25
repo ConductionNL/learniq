@@ -86,6 +86,13 @@ class ListenerSchemaResolverTest extends TestCase {
 	private function mapperReturning(array $map): object {
 		return new class($map) {
 			/**
+			 * The organisation-filter flag of every find() call, in order.
+			 *
+			 * @var list<bool>
+			 */
+			public array $multitenancy = [];
+
+			/**
 			 * Constructor.
 			 *
 			 * @param array<string,string> $map Id => slug.
@@ -98,13 +105,15 @@ class ListenerSchemaResolverTest extends TestCase {
 			/**
 			 * Resolve an id to a slug-bearing entity.
 			 *
-			 * @param string $id The id to resolve.
+			 * @param string $id            The id to resolve.
+			 * @param bool   $_multitenancy Whether the organisation filter applies, as on the real mappers.
 			 *
 			 * @return object
 			 *
 			 * @throws \RuntimeException When the id is unknown.
 			 */
-			public function find(string $id): object {
+			public function find(string $id, bool $_multitenancy=true): object {
+				$this->multitenancy[] = $_multitenancy;
 				if (array_key_exists($id, $this->map) === false) {
 					throw new \RuntimeException('not found');
 				}
@@ -212,6 +221,49 @@ class ListenerSchemaResolverTest extends TestCase {
 		$this->assertSame('xapi-statement', $resolver->schemaSlug(entity: $entity));
 
 	}//end testResolvesRegisterAndSchemaIdsToSlugs()
+
+	/**
+	 * The slug lookups go to the mappers without the organisation filter.
+	 *
+	 * OpenRegister's write path has already loaded the object's schema and
+	 * register unfiltered, and the mappers' request cache is keyed by that
+	 * flag: an unfiltered find() is a cache hit, a filtered one a fresh query
+	 * on every write. An exact id resolves to the same row either way.
+	 *
+	 * @return void
+	 */
+	public function testLooksUpSlugsWithoutTheOrganisationFilter(): void {
+		$schemaMapper = $this->mapperReturning(map: ['1280' => 'xapi-statement']);
+		$registerMapper = $this->mapperReturning(map: ['9' => 'learniq']);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $service) use ($schemaMapper, $registerMapper) {
+				if (str_contains($service, 'SchemaMapper') === true) {
+					return $schemaMapper;
+				}
+
+				return $registerMapper;
+			}
+		);
+
+		$contract = $this->createMock(ListenerSlugContract::class);
+		$contract->method('isEnabled')->willReturn(true);
+
+		$resolver = new ListenerSchemaResolver(
+			container: $container,
+			contract: $contract,
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$entity = $this->entity(registerId: '9', schemaId: '1280');
+		$this->assertSame('xapi-statement', $resolver->schemaSlug(entity: $entity));
+		$this->assertSame('learniq', $resolver->registerSlug(entity: $entity));
+
+		$this->assertSame([false], $schemaMapper->multitenancy);
+		$this->assertSame([false], $registerMapper->multitenancy);
+
+	}//end testLooksUpSlugsWithoutTheOrganisationFilter()
 
 	/**
 	 * The same holds for the other in-scope gate schemas.

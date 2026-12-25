@@ -95,6 +95,7 @@ class RolloverService implements RolloverServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-school-year-rollover/tasks.md
 	 */
+	#[\Override]
 	public function proposeDefaultMapping(array $fromCohorts): array {
 		$mappings = [];
 		foreach ($fromCohorts as $cohort) {
@@ -135,6 +136,7 @@ class RolloverService implements RolloverServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-school-year-rollover/tasks.md
 	 */
+	#[\Override]
 	public function preview(array $plan): array {
 		$mappings = (array)($plan['mappings'] ?? []);
 		$overrides = $this->indexOverrides(overrides: (array)($plan['learnerOverrides'] ?? []));
@@ -252,6 +254,7 @@ class RolloverService implements RolloverServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-school-year-rollover/tasks.md
 	 */
+	#[\Override]
 	public function previewMatchesMappings(array $plan): bool {
 		$stored = ($plan['dryRunReport'] ?? null);
 		if (is_array($stored) === false) {

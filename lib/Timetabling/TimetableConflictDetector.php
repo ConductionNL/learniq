@@ -108,6 +108,7 @@ class TimetableConflictDetector implements TimetableConflictDetectorInterface {
 	 * @spec openspec/specs/timetabling/spec.md#scenario-re-scanning-an-unchanged-window-does-not-create-duplicate-conflicts
 	 * @spec openspec/specs/timetabling/spec.md#scenario-an-exam-session-exceeding-room-capacity-is-flagged-as-room-capacity-exceeded
 	 */
+	#[\Override]
 	public function scan(array $sessions): void {
 		if (empty($sessions) === true) {
 			return;

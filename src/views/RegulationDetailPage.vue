@@ -89,7 +89,7 @@ const OBJECT_TYPE = `${REGISTER}-${SCHEMA}`
  *
  * @param {object} store The object store.
  * @return {Promise<object|null>} The schema.
- * @spec openspec/specs/compliance/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 function schemaLookup(store) {
 	return typeof store.fetchSchema === 'function'
@@ -104,7 +104,7 @@ function schemaLookup(store) {
  * @param {object} store The object store.
  * @param {string} param The route slug.
  * @return {Promise<object|null>} The Regulation.
- * @spec openspec/specs/compliance/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 async function fetchByIdentity(store, param) {
 	if (typeof store.fetchObject !== 'function') {
@@ -121,7 +121,7 @@ async function fetchByIdentity(store, param) {
  * @param {object} store The object store.
  * @param {string} param The route slug.
  * @return {Promise<object|null>} The Regulation.
- * @spec openspec/specs/compliance/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 async function fetchBySlug(store, param) {
 	const results = await store
@@ -137,7 +137,7 @@ async function fetchBySlug(store, param) {
  * @param {object} store The object store.
  * @param {string} param The route slug.
  * @return {Promise<object|null>} The Regulation, or null.
- * @spec openspec/specs/compliance/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 async function findRegulation(store, param) {
 	const object = await fetchByIdentity(store, param)
@@ -152,7 +152,7 @@ async function findRegulation(store, param) {
  *
  * @param {object} object The object.
  * @return {string} The id.
- * @spec openspec/specs/compliance/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 function objectIdOf(object) {
 	const realId = object.id ?? (object['@self'] && object['@self'].id)
@@ -164,7 +164,7 @@ function objectIdOf(object) {
  *
  * @param {object} store The object store.
  * @return {object|null} The schema.
- * @spec openspec/specs/compliance/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 function storedSchema(store) {
 	return (
@@ -180,7 +180,7 @@ function storedSchema(store) {
  * @param {object} object The object.
  * @param {string} fallback The id to use without a uuid.
  * @return {string} The uuid.
- * @spec openspec/specs/compliance/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 function pushUuidOf(object, fallback) {
 	return (object['@self'] && object['@self'].uuid) ?? object.uuid ?? fallback
@@ -329,10 +329,13 @@ export default {
 		 *
 		 * @param {string} key The subscription key.
 		 * @return {boolean} True when nothing needs doing.
-		 * @spec openspec/specs/compliance/spec.md
+		 * @spec openspec/specs/realtime-updates/spec.md
 		 */
 		isLiveOn(key) {
-			return Boolean(this.liveHandle && this.liveKey === key) || this.livePendingKey === key
+			return (
+				Boolean(this.liveHandle && this.liveKey === key)
+				|| this.livePendingKey === key
+			)
 		},
 
 		/**
@@ -340,7 +343,7 @@ export default {
 		 *
 		 * @param {string} key The subscription key.
 		 * @return {void}
-		 * @spec openspec/specs/compliance/spec.md
+		 * @spec openspec/specs/realtime-updates/spec.md
 		 */
 		clearPendingKey(key) {
 			if (this.livePendingKey === key) {
@@ -354,7 +357,7 @@ export default {
 		 * @param {object} store The object store.
 		 * @param {{uuid: string, key: string}} target The object and its subscription key.
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/compliance/spec.md
+		 * @spec openspec/specs/realtime-updates/spec.md
 		 */
 		async subscribeLive(store, target) {
 			try {
@@ -390,7 +393,7 @@ export default {
 		 * @param {object} store The object store.
 		 * @param {{uuid: string, key: string}} target The object and its subscription key.
 		 * @return {() => void} The unwatch.
-		 * @spec openspec/specs/compliance/spec.md
+		 * @spec openspec/specs/realtime-updates/spec.md
 		 */
 		watchLiveObject(store, target) {
 			return this.$watch(
@@ -408,7 +411,7 @@ export default {
 		 * @param {object|null} fresh The refetched object.
 		 * @param {string} key The subscription key it came for.
 		 * @return {void}
-		 * @spec openspec/specs/compliance/spec.md
+		 * @spec openspec/specs/realtime-updates/spec.md
 		 */
 		applyLiveObject(fresh, key) {
 			if (fresh && this.liveKey === key && this.detailObjectContext.value) {
@@ -490,7 +493,7 @@ export default {
 		 * Show that the slug names no regulation, and stop listening.
 		 *
 		 * @return {void}
-		 * @spec openspec/specs/compliance/spec.md
+		 * @spec openspec/specs/realtime-updates/spec.md
 		 */
 		showNotFound() {
 			this.loading = false
@@ -504,7 +507,7 @@ export default {
 		 * @param {object} store The object store.
 		 * @param {{object: object, schema: (object|null)}} found The regulation and its fetched schema.
 		 * @return {void}
-		 * @spec openspec/specs/compliance/spec.md
+		 * @spec openspec/specs/realtime-updates/spec.md
 		 */
 		showRegulation(store, found) {
 			this.objectId = objectIdOf(found.object)

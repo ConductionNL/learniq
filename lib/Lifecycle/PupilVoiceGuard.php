@@ -89,6 +89,7 @@ class PupilVoiceGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(record: $object) === true) {
 			return GuardResult::allow();
@@ -119,41 +120,65 @@ class PupilVoiceGuard implements LifecycleGuardInterface {
 			return false;
 		}
 
-		$heard = $pupilVoice['heard'] ?? false;
-		$waived = $pupilVoice['waived'] ?? false;
+		if ($this->voiceSatisfied(pupilVoice: $pupilVoice) === true) {
+			return true;
+		}
+
+		$this->logNotSatisfied(recordId: $recordId, pupilVoice: $pupilVoice);
+		return false;
+	}//end allows()
+
+	/**
+	 * Whether the pupil was heard, or the hearing was waived with a reason.
+	 *
+	 * @param array<string,mixed> $pupilVoice The record's pupilVoice object.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.3
+	 */
+	private function voiceSatisfied(array $pupilVoice): bool {
+		if (($pupilVoice['heard'] ?? false) === true) {
+			return true;
+		}
+
+		return ($pupilVoice['waived'] ?? false) === true && $this->hasWaiverReason(pupilVoice: $pupilVoice) === true;
+	}//end voiceSatisfied()
+
+	/**
+	 * Whether the pupilVoice carries a non-blank waiverReason.
+	 *
+	 * @param array<string,mixed> $pupilVoice The record's pupilVoice object.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.3
+	 */
+	private function hasWaiverReason(array $pupilVoice): bool {
 		$waiverReason = $pupilVoice['waiverReason'] ?? null;
+		return is_string($waiverReason) === true && trim($waiverReason) !== '';
+	}//end hasWaiverReason()
 
-		if ($heard === true) {
-			return true;
-		}
-
-		if ($waived === true && is_string($waiverReason) === true && trim($waiverReason) !== '') {
-			return true;
-		}
-
-		$reasonSet = (is_string($waiverReason) === true && trim($waiverReason) !== '');
-
-		$waivedLabel = 'false';
-		if ($waived === true) {
-			$waivedLabel = 'true';
-		}
-
-		$reasonSetLabel = 'false';
-		if ($reasonSet === true) {
-			$reasonSetLabel = 'true';
-		}
-
-		// Heard is known false here (the heard===true branch above already returned).
+	/**
+	 * Log why the hearing right blocks the record (heard is known false here).
+	 *
+	 * @param mixed               $recordId   The record's id, for the log line.
+	 * @param array<string,mixed> $pupilVoice The record's pupilVoice object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.3
+	 */
+	private function logNotSatisfied(mixed $recordId, array $pupilVoice): void {
+		$context = [
+			'id' => $recordId,
+			'waived' => var_export(($pupilVoice['waived'] ?? false) === true, true),
+			'reasonSet' => var_export($this->hasWaiverReason(pupilVoice: $pupilVoice), true),
+		];
 		$this->logger->info(
 			'[PupilVoiceGuard] DeliberationRecord {id}: hoorrecht not satisfied '
 			. '(heard=false, waived={waived}, waiverReason set={reasonSet}) — blocking record transition.',
-			[
-				'id' => $recordId,
-				'waived' => $waivedLabel,
-				'reasonSet' => $reasonSetLabel,
-			]
+			$context
 		);
-
-		return false;
-	}//end allows()
+	}//end logNotSatisfied()
 }//end class

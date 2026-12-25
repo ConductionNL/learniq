@@ -77,6 +77,7 @@ class LookupIntegrityMiddleware extends Middleware {
 	 *
 	 * @spec exclude error translation for every learniq controller; it adds no feature behaviour
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		if ($exception instanceof MultipleObjectsReturnedException === false) {
 			throw $exception;

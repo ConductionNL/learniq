@@ -61,7 +61,7 @@ final class SubstitutionDeadline {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
-	public static function moment(array $cohort, ?string $firstDay): ?DateTimeImmutable {
+	public function moment(array $cohort, ?string $firstDay): ?DateTimeImmutable {
 		$zone = new DateTimeZone(CourseDayLines::ZONE);
 		$explicit = trim((string)($cohort['substituteUntil'] ?? ''));
 		if ($explicit !== '') {
@@ -72,7 +72,7 @@ final class SubstitutionDeadline {
 			}
 		}
 
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', (string)$firstDay, $zone);
+		$day = date_create_immutable_from_format('!Y-m-d', (string)$firstDay, $zone);
 		if ($day === false) {
 			return null;
 		}
@@ -88,14 +88,14 @@ final class SubstitutionDeadline {
 	/**
 	 * The refusal once the deadline passed, or null while a substitute may still be sent.
 	 *
-	 * @param DateTimeImmutable|null $deadline The deadline, from {@see self::moment()}; null when there is none yet.
+	 * @param DateTimeImmutable|null $deadline The deadline, from {@see $this->moment()}; null when there is none yet.
 	 * @param DateTimeImmutable      $now      The moment of the request.
 	 *
 	 * @return string|null The refusal in words, e.g. "Vervangen kan tot woensdag 12:00 uur. Bel de planning."
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
-	public static function refusal(?DateTimeImmutable $deadline, DateTimeImmutable $now): ?string {
+	public function refusal(?DateTimeImmutable $deadline, DateTimeImmutable $now): ?string {
 		if ($deadline === null || $now <= $deadline) {
 			return null;
 		}
