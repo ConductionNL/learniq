@@ -57,7 +57,7 @@ class ManifestElements {
 		}
 
 		$found = [];
-		foreach ($this->candidates(parent: $parent, descendantsNamed: ($deep === true ? $name : null)) as $node) {
+		foreach ($this->candidates(parent: $parent, descendantsNamed: $this->descendantName(name: $name, deep: $deep)) as $node) {
 			if ($node instanceof DOMElement && $node->localName === $name) {
 				$found[] = $node;
 			}
@@ -65,6 +65,18 @@ class ManifestElements {
 
 		return $found;
 	}//end elements()
+
+	/**
+	 * The name to look for among every descendant, or null when only the direct children count.
+	 *
+	 * @param string $name The local name.
+	 * @param bool   $deep Whether to search all descendants.
+	 *
+	 * @return string|null
+	 */
+	private function descendantName(string $name, bool $deep): ?string {
+		return ($deep === true ? $name : null);
+	}//end descendantName()
 
 	/**
 	 * The nodes to inspect: the direct children, or every descendant with the name when deep.

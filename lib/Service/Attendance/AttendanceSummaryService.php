@@ -255,13 +255,12 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 * @return array<string, mixed>
 	 */
 	private function yearData(array $facts, ?array $row): array {
-		$year = $facts['year'];
 		$kept = new AttendanceSummaryFacts();
 		$learnerId = $facts['learnerId'];
 		$identity = [
 			'learnerId' => $learnerId,
 			'learnerRef' => ($facts['learnerRef'] ?? $kept->text(value: ($row['learnerRef'] ?? null)) ?? $this->resolveRef(learnerId: $learnerId)),
-			'schoolYear' => $year,
+			'schoolYear' => $facts['year'],
 		];
 		$audience = [
 			'teacherIds' => ($facts['teachers'] ?? $kept->storedTeachers(row: $row)),
@@ -269,7 +268,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 			'tenant_id' => ($kept->text(value: ($row['tenant_id'] ?? null)) ?? $facts['tenantId']),
 		];
 
-		return array_merge($identity, ($facts['counts'][$year] ?? $this->calculator->emptyCounts()), $audience, ($facts['windowFields'][$year] ?? []));
+		return array_merge($identity, ($facts['counts'][$facts['year']] ?? $this->calculator->emptyCounts()), $audience, ($facts['windowFields'][$facts['year']] ?? []));
 	}//end yearData()
 
 	/**
