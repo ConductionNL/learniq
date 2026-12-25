@@ -385,6 +385,8 @@ class RolloverService implements RolloverServiceInterface {
 	 * @param string $learnerId The learner id.
 	 *
 	 * @return list<array<string,mixed>> The enrolments.
+	 *
+	 * @spec openspec/changes/archive/2026-06-15-school-year-rollover/tasks.md
 	 */
 	public function enrolmentsOf(string $learnerId): array {
 		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => 'enrolment', 'learnerId' => $learnerId];
