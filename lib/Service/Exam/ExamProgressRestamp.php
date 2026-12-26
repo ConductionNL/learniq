@@ -143,20 +143,15 @@ class ExamProgressRestamp {
 	 */
 	private function copies(string $learnerUserId, DateTimeImmutable $now): array {
 		$enrolments = $this->rows(schema: 'enrolment', filters: ['learnerId' => $learnerUserId]);
+		$active     = array_filter(
+			$enrolments,
+			static fn (array $enrolment): bool => in_array($enrolment['lifecycle'] ?? null, ['withdrawn', 'failed'], true) === false
+		);
+		$cohortIds  = self::filledValues(rows: $active, key: 'cohortId');
+		$programmes = self::filledValues(rows: $active, key: 'programmeId');
 		$plan       = [];
-		$cohortIds  = [];
-		foreach ($enrolments as $enrolment) {
-			if (in_array($enrolment['lifecycle'] ?? null, ['withdrawn', 'failed'], true) === true) {
-				continue;
-			}
-
-			if (is_string($enrolment['cohortId'] ?? null) === true && $enrolment['cohortId'] !== '') {
-				$cohortIds[] = $enrolment['cohortId'];
-			}
-
-			if ($plan === [] && is_string($enrolment['programmeId'] ?? null) === true && $enrolment['programmeId'] !== '') {
-				$plan = $this->planOf(programmeId: $enrolment['programmeId']);
-			}
+		if ($programmes !== []) {
+			$plan = $this->planOf(programmeId: $programmes[0]);
 		}
 
 		$entries  = $this->rows(schema: 'grade-entry', filters: ['learnerId' => $learnerUserId]);
@@ -171,6 +166,26 @@ class ExamProgressRestamp {
 
 		return $this->progress->derive(plan: $plan, entries: $entries, sittings: $sittings, now: $now) + ['keuzedeelLabel' => $line];
 	}//end copies()
+
+	/**
+	 * The non-empty string values one key holds across rows, in row order.
+	 *
+	 * @param array<array<string, mixed>> $rows The rows.
+	 * @param string                      $key  The key to read.
+	 *
+	 * @return list<string>
+	 */
+	private static function filledValues(array $rows, string $key): array {
+		$values = [];
+		foreach ($rows as $row) {
+			$value = $row[$key] ?? null;
+			if (is_string($value) === true && $value !== '') {
+				$values[] = $value;
+			}
+		}
+
+		return $values;
+	}//end filledValues()
 
 	/**
 	 * The planned sittings of the cohorts, each with its exam code.
