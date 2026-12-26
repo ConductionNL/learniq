@@ -410,7 +410,7 @@ same state) alongside the existing `cancel` transition; both `cancel` and `subst
 
 #### Scenario: An existing Session without any new field set continues to validate
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testASessionWithoutTheLaterFieldsStillValidates (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a pre-existing `Session` row with `roomId`, `externalRef`, `substituteTeacherId`,
   `changeReasonKind`, `changeReason`, `affectedLearnerIds`, and `affectedParentIds` all unset
@@ -440,7 +440,7 @@ existing `Cohort` consumer (enrolment, attendance, rollover) is required to bran
 
 #### Scenario: An existing Cohort without a declared kind defaults to teaching
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testACohortWithoutAKindDefaultsToTeaching (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a `Cohort` row created before this change, with no `kind` value stored
 - **WHEN** the row is read
@@ -495,7 +495,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 
 #### Scenario: A pre-existing Cohort without a location is unaffected
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testACohortWithoutALocationOrNotesResolvesThemToNull (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a pre-existing `Cohort` row with no `locationId` set
 - **WHEN** it is read
@@ -519,7 +519,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 
 #### Scenario: A pre-existing Cohort without notes is unaffected
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testACohortWithoutALocationOrNotesResolvesThemToNull (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a pre-existing `Cohort` row with no `notes` set
 - **WHEN** it is read
@@ -565,7 +565,7 @@ The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `tea
 
 #### Scenario: A pre-existing Cohort without teacherAssignments is unaffected
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testACohortWithoutTeacherAssignmentsResolvesToAnEmptyList (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a pre-existing `Cohort` row with no `teacherAssignments` set
 - **WHEN** it is read
@@ -597,7 +597,7 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 
 #### Scenario: An existing Staff row stays valid
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testAStaffRowWithTheOriginalRolesStaysValid (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a `Staff` row stored before this change with `roles: ["teacher", "mentor"]`
 - **WHEN** it is read and saved again
