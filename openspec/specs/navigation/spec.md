@@ -410,11 +410,15 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 - **AND** it MUST NOT show Courses, Assignments, Today's register or Enrolments as menu entries
 
 #### Scenario: A teacher sees the teacher's ten
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user whose primary role is `instructor`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, Groups, My timetable, Lessons and assignments, Grades, Learners, Attendance, Progress and Care and dossier, and nothing else in the main list
 
 #### Scenario: A learner keeps their own entries
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user whose primary role is `learner`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, My timetable, Course catalogue, My learning record, Check in, My work groups, My evaluations, Optional lessons and Pick electives
@@ -478,11 +482,15 @@ learniq MUST show the simple structure unless the app setting `menu_structure` h
 - **AND** the next time somebody opens learniq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'only the word full selects the full structure' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens learniq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the admin section reads the stored structure and refuses a save that stored nothing' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
@@ -509,11 +517,15 @@ A structure profile MAY overlay a page by id. An overlay that names a page the m
 In the simple structure the navigation MUST open with a brand block (the instance's logo, the app name and the instance's name as caption) and, for the roles the Today dashboard is for, a primary button that opens the register of today. The instance's name MUST come from the theming capabilities at boot, and the logo MUST be the active set's emblem (thematiq's `nldesign.logos.emblem`) or, without one, the theming logo; the app MUST NOT name a school. A value the instance does not answer MUST stay empty. A reader the button's gate does not pass for, or whose gate nothing can judge, MUST NOT get the button. The full structure MUST keep the navigation without them.
 
 #### Scenario: The brand block names the instance
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the simple navigation opens with the brand block, named after the instance' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 
 #### Scenario: The button follows the role
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the primary button opens the register of today, for the Today roles only' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built for a teacher
 - **THEN** `nav.primaryAction` MUST open the Today's register page
@@ -521,11 +533,15 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 - **THEN** there MUST be no `nav.primaryAction`
 
 #### Scenario: The instance has no theming answer
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a theming value the instance does not answer stays empty, never a guess' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the brand block shows the emblem, not the whole wordmark, when the set ships one' and 'the brand block falls back to the theming logo without an emblem, and is empty without either' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
 - **THEN** `nav.brand.logo` MUST be that emblem
