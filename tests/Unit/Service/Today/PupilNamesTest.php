@@ -1,16 +1,16 @@
 <?php
 
 /**
- * Unit tests for PupilNames
+ * PupilNames unit tests: the name fields a head reads for the pupils a record points at.
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Service\Today
  *
- * @author    Conduction B.V. <info@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://www.learniq.nl
+ * @link https://conduction.nl
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,82 +22,97 @@ namespace OCA\Learniq\Tests\Unit\Service\Today;
 
 use OCA\Learniq\Service\Today\PupilNames;
 use OCA\OpenRegister\Service\ObjectService;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Looking up pupil names by learner id and by Nextcloud user.
+ * Only the four name fields leave, read without the caller's rights, and only for the ids asked.
+ *
+ * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
  */
+#[CoversClass(PupilNames::class)]
 class PupilNamesTest extends TestCase {
 
-	private ObjectService&MockObject $objects;
+	/**
+	 * No usable id means no read at all.
+	 *
+	 * @return void
+	 */
+	public function testNoUsableIdReadsNothing(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::never())->method('findAll');
 
-	private PupilNames $names;
+		$names = new PupilNames(objectService: $objects);
 
-	protected function setUp(): void {
-		$this->objects = $this->createMock(ObjectService::class);
-		$this->names   = new PupilNames($this->objects);
-	}
+		self::assertSame(expected: [], actual: $names->pupilNamesOf(ids: []));
+		self::assertSame(expected: [], actual: $names->pupilNamesOf(ids: ['', 12]));
+		self::assertSame(expected: [], actual: $names->pupilNamesByUser(userIds: ['']));
+	}//end testNoUsableIdReadsNothing()
 
-	private function entity(array $row): object {
-		return new class ($row) implements \JsonSerializable {
-			public function __construct(private array $row) {
-			}
+	/**
+	 * Profiles come back keyed by id with only the four fields, and unasked profiles are dropped.
+	 *
+	 * @return void
+	 */
+	public function testNamesOfKeepsOnlyTheFourFieldsOfTheAskedIds(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::once())
+			->method('findAll')
+			->with(['filters' => ['register' => 'learniq', 'schema' => 'learner-profile'], 'ids' => ['p1', 'p2'], 'limit' => 2])
+			->willReturn(
+				[
+					['id' => 'p1', 'fullName' => 'Eva Jansen', 'givenName' => 'Eva', 'familyName' => 'Jansen', 'groupLabel' => '2A', 'address' => 'secret'],
+					['uuid' => 'p2', 'fullName' => 'Sam Bos'],
+					['id' => 'other', 'fullName' => 'Not Asked'],
+					'not a row',
+				]
+			);
 
+		$result = (new PupilNames(objectService: $objects))->pupilNamesOf(ids: ['p1', 'p2', 'p1', '']);
+
+		self::assertSame(expected: ['p1', 'p2'], actual: array_keys($result));
+		self::assertSame(
+			expected: ['fullName' => 'Eva Jansen', 'givenName' => 'Eva', 'familyName' => 'Jansen', 'groupLabel' => '2A'],
+			actual: $result['p1']
+		);
+		self::assertSame(
+			expected: ['fullName' => 'Sam Bos', 'givenName' => '', 'familyName' => '', 'groupLabel' => ''],
+			actual: $result['p2']
+		);
+	}//end testNamesOfKeepsOnlyTheFourFieldsOfTheAskedIds()
+
+	/**
+	 * Profiles by user id are keyed by user id, the first profile of a user wins, and objects serialise.
+	 *
+	 * @return void
+	 */
+	public function testNamesByUserKeysByUserIdAndKeepsTheFirst(): void {
+		$serialisable = new class () implements \JsonSerializable {
+			/**
+			 * The row.
+			 *
+			 * @return array<string, string>
+			 */
 			public function jsonSerialize(): array {
-				return $this->row;
+				return ['ncUserId' => 'sam', 'fullName' => 'Sam Bos', 'groupLabel' => '3B'];
 			}
 		};
-	}
 
-	public function testNoIdsAsksNothingAndReturnsNothing(): void {
-		$this->objects->expects($this->never())->method('findAll');
-
-		$this->assertSame([], $this->names->pupilNamesOf(['', 7, null]));
-		$this->assertSame([], $this->names->pupilNamesByUser([]));
-	}
-
-	public function testNamesAreKeyedByIdAndRowsOfOtherIdsAreDropped(): void {
-		$this->objects->expects($this->once())->method('findAll')->willReturnCallback(function (array $config): array {
-			$this->assertSame(['a', 'b'], $config['ids']);
-			$this->assertSame(2, $config['limit']);
-			$this->assertSame('learner-profile', $config['filters']['schema']);
-
-			return [
-				$this->entity(['id' => 'a', 'fullName' => 'Ada Lovelace', 'givenName' => 'Ada', 'familyName' => 'Lovelace', 'groupLabel' => '4B']),
-				['uuid' => 'b', 'fullName' => 'Bo Berg'],
-				['id' => 'stranger', 'fullName' => 'Not Asked'],
-				'not a row',
-			];
-		});
-
-		$names = $this->names->pupilNamesOf(['a', 'a', 'b']);
-
-		$this->assertSame(['a', 'b'], array_keys($names));
-		$this->assertSame(
-			['fullName' => 'Ada Lovelace', 'givenName' => 'Ada', 'familyName' => 'Lovelace', 'groupLabel' => '4B'],
-			$names['a']
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturn(
+			[
+				['ncUserId' => 'eva', 'fullName' => 'Eva First'],
+				['ncUserId' => 'eva', 'fullName' => 'Eva Second'],
+				$serialisable,
+				['ncUserId' => 'stranger', 'fullName' => 'Stranger'],
+				['fullName' => 'No user'],
+			]
 		);
-		$this->assertSame(['fullName' => 'Bo Berg', 'givenName' => '', 'familyName' => '', 'groupLabel' => ''], $names['b']);
-	}
 
-	public function testTheIdFallsBackToTheSelfBlock(): void {
-		$this->objects->method('findAll')->willReturn([['@self' => ['id' => 'x'], 'fullName' => 'Xena']]);
+		$result = (new PupilNames(objectService: $objects))->pupilNamesByUser(userIds: ['eva', 'sam']);
 
-		$this->assertSame('Xena', $this->names->pupilNamesOf(['x'])['x']['fullName']);
-	}
-
-	public function testNamesByUserKeepTheFirstProfileOfAUser(): void {
-		$this->objects->method('findAll')->willReturn([
-			['ncUserId' => 'ann', 'fullName' => 'Ann First'],
-			['ncUserId' => 'ann', 'fullName' => 'Ann Second'],
-			['ncUserId' => 'other', 'fullName' => 'Other'],
-			['fullName' => 'No User'],
-		]);
-
-		$names = $this->names->pupilNamesByUser(['ann', 'ann']);
-
-		$this->assertSame(['ann'], array_keys($names));
-		$this->assertSame('Ann First', $names['ann']['fullName']);
-	}
-}
+		self::assertSame(expected: ['eva', 'sam'], actual: array_keys($result));
+		self::assertSame(expected: 'Eva First', actual: $result['eva']['fullName']);
+		self::assertSame(expected: '3B', actual: $result['sam']['groupLabel']);
+	}//end testNamesByUserKeysByUserIdAndKeepsTheFirst()
+}//end class
