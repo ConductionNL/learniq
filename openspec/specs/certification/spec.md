@@ -519,6 +519,8 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: A revoked certificate in the browser
 
+<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testVerifyReturnsRevocationDataForRevokedCredential and ::testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName (phpunit: the answer the page draws from carries the revocation date and no title or name) -->
+
 - **GIVEN** a revoked certificate
 - **WHEN** someone opens its link in a browser
 - **THEN** the page says it is no longer valid, with the revocation date, and shows no title or name
@@ -530,6 +532,8 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 - **THEN** the page says it is no longer valid, with the expiry date, the title and the name
 
 #### Scenario: An unknown id in the browser
+
+<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName (phpunit, the unknown case: not valid, no title and no name) -->
 
 - **GIVEN** an id that matches no certificate
 - **WHEN** someone opens a verification link with that id in a browser
