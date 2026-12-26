@@ -586,6 +586,8 @@ The system MUST let hr and compliance-officers upload a CSV of existing certific
 
 #### Scenario: A clean file
 
+<!-- @e2e exclude covered by tests/Unit/Service/CredentialMigrationRunTest.php::testACleanFileOfThreeRowsPreviewsReadyThenIsTakenOver (phpunit) -->
+
 - **GIVEN** a CSV with 3 rows whose learners and courses exist
 - **WHEN** a compliance officer uploads it
 - **THEN** the preview shows 3 rows as ready and nothing is stored
@@ -593,12 +595,16 @@ The system MUST let hr and compliance-officers upload a CSV of existing certific
 
 #### Scenario: A row with an unknown learner
 
+<!-- @e2e exclude covered by tests/Unit/Service/CredentialMigrationRunTest.php::testARowWithAnUnknownLearnerIsRefusedAndTheOthersAreStillWritten (phpunit; the refusal reason is the service's English text, shown translated by the page) -->
+
 - **GIVEN** a CSV row with an email nobody at the organisation has
 - **WHEN** it is uploaded
 - **THEN** the preview shows that row as refused with "Geen medewerker met dit e-mailadres"
 - **AND** the other rows are still written on confirm
 
 #### Scenario: The same file twice
+
+<!-- @e2e exclude covered by tests/Unit/Service/CredentialMigrationRunTest.php::testEarlierMigrationsAndRepeatedRowsAreDuplicates (phpunit) -->
 
 - **GIVEN** a file that was already taken over
 - **WHEN** it is uploaded again
