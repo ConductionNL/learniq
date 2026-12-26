@@ -19,6 +19,8 @@ App-local detail views resolving an OpenRegister object through the shared libra
 
 #### Scenario: Regulation detail refreshes when the regulation changes elsewhere
 
+@e2e exclude covered by tests/unit-js/regulationDetailResolve.test.mjs 'a slug the matcher knows shows the regulation with its schema and subscribes to it' (node unit test, npm run test:js-unit; the refetch itself is the shared library's liveUpdatesPlugin)
+
 
 - **GIVEN** a regulation detail page is open and subscribed to `or-object-{uuid}` for the resolved regulation
 - **WHEN** that regulation object is updated by another session
@@ -26,7 +28,7 @@ App-local detail views resolving an OpenRegister object through the shared libra
 
 #### Scenario: Subscription is re-scoped on slug change and released on unmount
 
-@e2e exclude Subscription-handle bookkeeping is internal state with no UI surface; covered by the shared library's unit tests.
+@e2e exclude Subscription-handle bookkeeping is internal state with no UI surface; covered by tests/unit-js/regulationDetailResolve.test.mjs 'a subscription released while it was made is dropped, one in flight is not repeated, a failed one is reset' (node unit test, npm run test:js-unit)
 
 - **GIVEN** the regulation detail page holds a live object subscription
 - **WHEN** the route slug resolves to a different regulation, resolution fails (not found), or the component is destroyed
