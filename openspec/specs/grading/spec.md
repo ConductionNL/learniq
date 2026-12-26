@@ -70,7 +70,7 @@ than being recorded as `manual`. When `sourceKind = portfolio`, `GradeEntry` MUS
 
 #### Scenario: A graded course-bound portfolio creates a traceable concept GradeEntry
 
-<!-- @e2e exclude Cross-schema event-to-object-write bridge is backend logic verified by PHPUnit PortfolioGradeEmitHandlerTest, mirroring GradeRollupHandlerTest::testAssessmentResultGradedCreatesConceptGradeEntry's equivalent coverage. -->
+<!-- @e2e exclude Cross-schema event-to-object-write bridge is backend logic verified by PHPUnit PortfolioGradeEmitHandlerTest::testGradedPortfolioCreatesConceptGradeEntry. -->
 
 - **GIVEN** a `course-bound` `Portfolio` with `gradeValue` set, in `submitted` state
 - **WHEN** the portfolio transitions to `graded`

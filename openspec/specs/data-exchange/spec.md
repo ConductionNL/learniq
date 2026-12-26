@@ -385,7 +385,7 @@ or complete for this school's record, and a human confirms it once.
 - **WHEN** they attempt the `accept` or `reject` transition on an `OsoImportDossier`
 - **THEN** the corresponding guard denies the transition
 
-<!-- @e2e exclude Role-gate logic verified by PHPUnit OsoImportAcceptGuardTest::testDeniesNonCoordinator and
+<!-- @e2e exclude Role-gate logic verified by PHPUnit OsoImportAcceptGuardTest::testUnauthorisedActorIsDenied and
      OsoImportRejectGuardTest::testDeniesNonCoordinator, mirroring MunicipalityFeedbackGuardTest's coverage
      shape; no scholiq DOM surface for either guard. -->
 
