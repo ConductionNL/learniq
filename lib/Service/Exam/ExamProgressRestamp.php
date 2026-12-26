@@ -161,10 +161,7 @@ class ExamProgressRestamp {
 		);
 		$cohortIds  = self::filledValues(rows: $active, key: 'cohortId');
 		$programmes = self::filledValues(rows: $active, key: 'programmeId');
-		$plan       = [];
-		if ($programmes !== []) {
-			$plan = $this->planOf(programmeId: $programmes[0]);
-		}
+		$plan       = $this->firstPlan(programmeIds: $programmes);
 
 		$entries  = $this->rows(schema: 'grade-entry', filters: ['learnerId' => $learnerUserId]);
 		$sittings = $this->plannedSittings(cohortIds: $cohortIds);
@@ -221,6 +218,24 @@ class ExamProgressRestamp {
 
 		return $sittings;
 	}//end plannedSittings()
+
+	/**
+	 * The first non-empty curriculum plan among the programmes, in order, or an empty plan.
+	 *
+	 * @param list<string> $programmeIds The programmes of the active enrolments.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function firstPlan(array $programmeIds): array {
+		foreach ($programmeIds as $programmeId) {
+			$plan = $this->planOf(programmeId: $programmeId);
+			if ($plan !== []) {
+				return $plan;
+			}
+		}
+
+		return [];
+	}//end firstPlan()
 
 	/**
 	 * The curriculum plan of a programme.
