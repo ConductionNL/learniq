@@ -235,7 +235,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 */
 	private function writeYear(mixed $year, array $facts): bool {
 		$row = ($facts['existing'][$year] ?? null);
-		$data = $this->yearData(year: $year, facts: $facts);
+		$data = $this->yearData(facts: array_merge($facts, ['year' => $year]), row: $row);
 
 		if ($this->needsSave(row: $row, data: $data) === false) {
 			return false;
@@ -249,18 +249,17 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	/**
 	 * One school year's row as it is now: the counts, the shared learner fields and the window.
 	 *
-	 * @param mixed                $year  The school year.
-	 * @param array<string, mixed> $facts The loaded state and the learner's shared fields.
+	 * @param array<string, mixed>      $facts The loaded state and the learner's shared fields, with the school year under `year`.
+	 * @param array<string, mixed>|null $row   The stored row, null for a new one.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function yearData(mixed $year, array $facts): array {
+	private function yearData(array $facts, ?array $row): array {
 		$kept = new AttendanceSummaryFacts();
-		$row = ($facts['existing'][$year] ?? null);
 		$identity = [
 			'learnerId' => $facts['learnerId'],
 			'learnerRef' => ($facts['learnerRef'] ?? $kept->text(value: ($row['learnerRef'] ?? null)) ?? $this->resolveRef(learnerId: $facts['learnerId'])),
-			'schoolYear' => $year,
+			'schoolYear' => $facts['year'],
 		];
 		$audience = [
 			'teacherIds' => ($facts['teachers'] ?? $kept->storedTeachers(row: $row)),
@@ -268,7 +267,9 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 			'tenant_id' => ($kept->text(value: ($row['tenant_id'] ?? null)) ?? $facts['tenantId']),
 		];
 
-		return array_merge($identity, ($facts['counts'][$year] ?? $this->calculator->emptyCounts()), $audience, ($facts['windowFields'][$year] ?? []));
+		$counts = ($facts['counts'][$facts['year']] ?? $this->calculator->emptyCounts());
+
+		return array_merge($identity, $counts, $audience, ($facts['windowFields'][$facts['year']] ?? []));
 	}//end yearData()
 
 	/**

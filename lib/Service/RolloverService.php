@@ -369,9 +369,9 @@ class RolloverService implements RolloverServiceInterface {
 	 */
 	private function carryableFor(string $learnerId, bool $carryNonMandatory): int {
 		$count = 0;
-		foreach ($this->enrolmentsOf(learnerId: $learnerId) as $enrolment) {
-			$isOpen = in_array(($enrolment['lifecycle'] ?? ''), self::TERMINAL_ENROLMENT_STATES, true) === false;
-			if ($isOpen === true && ((bool)($enrolment['mandatory'] ?? false) === true || $carryNonMandatory === true)) {
+		foreach ($this->enrolmentRows(learnerId: $learnerId) as $row) {
+			$enrolment = $this->toArray(row: $row);
+			if ($this->isCarryable(enrolment: $enrolment, carryNonMandatory: $carryNonMandatory) === true) {
 				$count++;
 			}
 		}
@@ -380,17 +380,31 @@ class RolloverService implements RolloverServiceInterface {
 	}//end carryableFor()
 
 	/**
-	 * Every enrolment of a learner, as arrays.
+	 * The stored enrolments of one learner.
 	 *
 	 * @param string $learnerId The learner id.
 	 *
-	 * @return list<array<string,mixed>> The enrolments.
-	 *
-	 * @spec openspec/changes/archive/2026-06-15-school-year-rollover/tasks.md
+	 * @return iterable<mixed> The enrolment rows.
 	 */
-	public function enrolmentsOf(string $learnerId): array {
-		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => 'enrolment', 'learnerId' => $learnerId];
+	private function enrolmentRows(string $learnerId): iterable {
+		$query = ['learnerId' => $learnerId, 'schema' => 'enrolment', 'register' => self::LEARNIQ_REGISTER];
 
-		return array_values(array_map(fn (mixed $row): array => $this->toArray(row: $row), (array)$this->objectService->findAll(['filters' => $filters])));
-	}//end enrolmentsOf()
+		return $this->objectService->findAll(['filters' => $query]);
+	}//end enrolmentRows()
+
+	/**
+	 * Whether an enrolment would be carried over: not in a terminal state, and mandatory or opted in.
+	 *
+	 * @param array<string, mixed> $enrolment         The enrolment.
+	 * @param bool                 $carryNonMandatory Whether non-mandatory enrolments are carried too.
+	 *
+	 * @return bool
+	 */
+	private function isCarryable(array $enrolment, bool $carryNonMandatory): bool {
+		if (in_array(($enrolment['lifecycle'] ?? ''), self::TERMINAL_ENROLMENT_STATES, true) === true) {
+			return false;
+		}
+
+		return (bool)($enrolment['mandatory'] ?? false) === true || $carryNonMandatory === true;
+	}//end isCarryable()
 }//end class

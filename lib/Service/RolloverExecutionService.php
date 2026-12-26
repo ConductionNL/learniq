@@ -437,7 +437,19 @@ class RolloverExecutionService implements RolloverExecutionServiceInterface {
 			return;
 		}
 
-		foreach ($this->rolloverService->enrolmentsOf(learnerId: $learnerId) as $enrolment) {
+		$enrolments = $this->objectService->findAll(
+			[
+				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => 'enrolment',
+					'learnerId' => $learnerId,
+				],
+			]
+		);
+
+		foreach ($enrolments as $row) {
+			$enrolment = $this->rolloverService->toArray(row: $row);
+
 			if (in_array(($enrolment['lifecycle'] ?? ''), self::TERMINAL_ENROLMENT_STATES, true) === true) {
 				continue;
 			}

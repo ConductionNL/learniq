@@ -169,7 +169,7 @@ class KeuzedeelRules {
 		$today = $now->setTimezone(new DateTimeZone(self::ZONE))->format('Y-m-d');
 		$first = null;
 		foreach ($offers as $offer) {
-			$candidate = $this->openChoice(offer: $offer, state: ['chosen' => $chosen, 'today' => $today]);
+			$candidate = $this->unchosen(choice: $this->openChoice(offer: $offer, today: $today), chosen: $chosen);
 			$first = self::earlier(first: $first, candidate: $candidate);
 		}
 
@@ -180,23 +180,39 @@ class KeuzedeelRules {
 	 * An offer's open period and closing day, or null when it is not open or already chosen.
 	 *
 	 * @param array<string, mixed> $offer The offer.
-	 * @param array{chosen: array<string, array<string, mixed>>, today: string} $state Her choices by period and today as Y-m-d in the school's zone.
+	 * @param string               $today Today as Y-m-d in the school's zone.
 	 *
 	 * @return array{period: string, until: DateTimeImmutable}|null
 	 */
-	private function openChoice(array $offer, array $state): array|null {
+	private function openChoice(array $offer, string $today): array|null {
 		$closes = $this->day(value: $offer['choiceClosesOn'] ?? null);
 		$period = (string) ($offer['period'] ?? '');
 		if ($closes === null || ($offer['lifecycle'] ?? 'offered') !== 'offered') {
 			return null;
 		}
 
-		if ($state['today'] > $closes->format('Y-m-d') || isset($state['chosen'][$period]) === true) {
+		if ($today > $closes->format('Y-m-d')) {
 			return null;
 		}
 
 		return ['period' => $period, 'until' => $closes];
 	}//end openChoice()
+
+	/**
+	 * An open choice, or null when its period is already chosen.
+	 *
+	 * @param array{period: string, until: DateTimeImmutable}|null $choice The open choice, if any.
+	 * @param array<string, array<string, mixed>>                  $chosen Her choices by period.
+	 *
+	 * @return array{period: string, until: DateTimeImmutable}|null
+	 */
+	private function unchosen(array|null $choice, array $chosen): array|null {
+		if ($choice === null || isset($chosen[$choice['period']]) === true) {
+			return null;
+		}
+
+		return $choice;
+	}//end unchosen()
 
 	/**
 	 * The choice that closes first of two, the candidate being ignored when it is null.

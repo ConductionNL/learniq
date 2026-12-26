@@ -64,7 +64,7 @@ class RollCallMarks {
 		}
 
 		$report = $day['report'];
-		$row    = $this->blankRow(pupil: $pupil, links: ['learnerRef' => $learnerRef, 'report' => $report]);
+		$row    = $this->blankRow(pupil: array_merge($pupil, ['learnerRef' => $learnerRef]), report: $report);
 
 		if ($day['record'] !== null) {
 			return $this->savedRow(row: $row, record: $day['record']);
@@ -82,15 +82,15 @@ class RollCallMarks {
 	/**
 	 * A pupil's unmarked, present row.
 	 *
-	 * @param array<string, mixed> $pupil The pupil.
-	 * @param array{learnerRef: string|null, report: array<string, mixed>|null} $links The learner profile reference and the day's absence report, if any.
+	 * @param array<string, mixed>      $pupil  The pupil, with the learner profile reference under `learnerRef`.
+	 * @param array<string, mixed>|null $report The day's absence report, if any.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function blankRow(array $pupil, array $links): array {
+	private function blankRow(array $pupil, ?array $report): array {
 		return [
 			'learnerId' => $pupil['learnerId'],
-			'learnerRef' => $links['learnerRef'],
+			'learnerRef' => $pupil['learnerRef'],
 			'name' => $pupil['name'],
 			'status' => 'present',
 			'lateMinutes' => null,
@@ -99,7 +99,7 @@ class RollCallMarks {
 			'recordId' => null,
 			'markedVia' => null,
 			'saved' => false,
-			'report' => $this->reportSummary(report: $links['report']),
+			'report' => $this->reportSummary(report: $report),
 		];
 	}//end blankRow()
 
