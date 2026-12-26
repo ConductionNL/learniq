@@ -23,7 +23,7 @@ Per-role landing dashboards composed via `@conduction/nextcloud-vue` primitives 
 
 ## User Stories
 - As a mentor, I want a dashboard with absence patterns of my mentor class so I can spot a pupil with rising absence early.
-- As a manager, I want one dashboard with each report row showing assigned, in-progress, completed, overdue counts plus a heat-map by skill area.
+- As a manager, I want one dashboard with each report row showing assigned, in-progress, completed, overdue counts. The cohort test-score trend heat map is a separate view of `student-analytics` (`GroupTrendHeatmap`), not part of the team tab.
 - As a board member, I want live coverage % per regulation (BIO, AVG, NIS2, integriteit) with red/amber/green bands and 12-month trend.
 - As a school principal, I want to export an inspectie-ready overview of Cito results per leerjaar to demonstrate basisvaardigheden to the Onderwijsinspectie.
 - As a pupil, I want to see each new grade together with its weight and impact on my period average so I understand what to focus on next.
@@ -31,7 +31,7 @@ Per-role landing dashboards composed via `@conduction/nextcloud-vue` primitives 
 ## Acceptance Criteria
 - GIVEN a user logs in, WHEN their role resolves, THEN the matching dashboard layout loads as the default route (no manual selection).
 - GIVEN a board member opens the compliance dashboard, WHEN data loads, THEN coverage % per regulation renders with red/amber/green bands within 2 seconds.
-- GIVEN a manager opens the team tab, WHEN the page loads, THEN every report row shows assigned/in-progress/completed/overdue counts plus a skill-area heat map.
+- GIVEN a manager opens the team tab, WHEN the page loads, THEN every report row shows assigned/in-progress/completed/overdue counts. The team tab draws no skill-area heat map; the trend heat map is the `GroupTrendHeatmap` view of `student-analytics`.
 - GIVEN heavier cross-tenant analytics are needed, WHEN the user requests them, THEN the dashboard deep-links into launchpad (single-sign-on session shared).
 
 ## Requirements
