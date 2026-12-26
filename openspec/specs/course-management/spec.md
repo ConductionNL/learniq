@@ -1538,7 +1538,7 @@ The import report MUST list a SCORM 2004 SCO as reduced with the reason "SCORM 2
 
 #### Scenario: A zip entry tries to escape the folder
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by ScormCourseImporterTest::testAnEscapingEntryIsDroppedAndNotWritten (the entry is not written anywhere and the report lists it as dropped) (phpunit) -->
 
 - **GIVEN** a SCORM zip with an entry `../../config.php`
 - **WHEN** it is imported
