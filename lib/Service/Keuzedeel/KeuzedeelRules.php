@@ -110,15 +110,9 @@ class KeuzedeelRules {
 	 * @return string|null
 	 */
 	private static function choiceRefusal(array $offer, array $taken, array $mine): ?string {
-		$offerId = (string) ($offer['id'] ?? ($offer['uuid'] ?? ''));
-		foreach (self::occupying(choices: $mine) as $choice) {
-			if ((string) ($choice['offerId'] ?? '') === $offerId) {
-				return 'Je hebt dit keuzedeel al gekozen.';
-			}
-
-			if ((string) ($choice['period'] ?? '') === (string) ($offer['period'] ?? '')) {
-				return 'Je hebt voor periode ' . (string) ($offer['period'] ?? '') . ' al een keuzedeel gekozen.';
-			}
+		$own = self::ownChoiceRefusal(offer: $offer, mine: $mine);
+		if ($own !== null) {
+			return $own;
 		}
 
 		if (is_numeric($offer['places'] ?? null) === true && count(self::occupying(choices: $taken)) >= (int) $offer['places']) {
@@ -127,6 +121,30 @@ class KeuzedeelRules {
 
 		return null;
 	}//end choiceRefusal()
+
+	/**
+	 * Why the student's own choices refuse the offer, or null.
+	 *
+	 * @param array<string, mixed>       $offer The offer.
+	 * @param list<array<string, mixed>> $mine  The student's own choices.
+	 *
+	 * @return string|null
+	 */
+	private static function ownChoiceRefusal(array $offer, array $mine): ?string {
+		$offerId = (string) ($offer['id'] ?? ($offer['uuid'] ?? ''));
+		$period  = (string) ($offer['period'] ?? '');
+		foreach (self::occupying(choices: $mine) as $choice) {
+			if ((string) ($choice['offerId'] ?? '') === $offerId) {
+				return 'Je hebt dit keuzedeel al gekozen.';
+			}
+
+			if ((string) ($choice['period'] ?? '') === $period) {
+				return 'Je hebt voor periode ' . $period . ' al een keuzedeel gekozen.';
+			}
+		}
+
+		return null;
+	}//end ownChoiceRefusal()
 
 	/**
 	 * The page line for one period: "Keuzedeel periode 3: Nog niet gekozen, kan tot 16 oktober".

@@ -97,15 +97,28 @@ class ExamProgress {
 	private static function examComponents(array $plan): array {
 		$ids = [];
 		foreach ((array) ($plan['components'] ?? []) as $component) {
-			if (is_array($component) === true && ($component['kind'] ?? null) === 'assessment'
-				&& is_string($component['componentId'] ?? null) === true && $component['componentId'] !== ''
-			) {
+			if (self::isExamComponent(component: $component) === true) {
 				$ids[$component['componentId']] = true;
 			}
 		}
 
 		return array_keys($ids);
 	}//end examComponents()
+
+	/**
+	 * Whether a plan component is an assessment with a usable component id.
+	 *
+	 * @param mixed $component The plan component.
+	 *
+	 * @return bool
+	 */
+	private static function isExamComponent(mixed $component): bool {
+		if (is_array($component) === false || ($component['kind'] ?? null) !== 'assessment') {
+			return false;
+		}
+
+		return is_string($component['componentId'] ?? null) === true && $component['componentId'] !== '';
+	}//end isExamComponent()
 
 	/**
 	 * The exam components a published result at or above the pass mark covers.
@@ -144,15 +157,37 @@ class ExamProgress {
 	 * @return bool
 	 */
 	private static function counts(array $entry, array $components, string $planId): bool {
-		$component = $entry['componentId'] ?? null;
-		if (($entry['lifecycle'] ?? null) !== 'published' || is_string($component) === false
-			|| in_array($component, $components, true) === false || is_numeric($entry['value'] ?? null) === false
-		) {
+		if (self::isPublishedScore(entry: $entry) === false || self::inComponents(entry: $entry, components: $components) === false) {
 			return false;
 		}
 
 		return $planId === '' || isset($entry['curriculumPlanId']) === false || $entry['curriculumPlanId'] === $planId;
 	}//end counts()
+
+	/**
+	 * Whether a grade entry is published and holds a numeric value.
+	 *
+	 * @param array<string, mixed> $entry The grade entry.
+	 *
+	 * @return bool
+	 */
+	private static function isPublishedScore(array $entry): bool {
+		return ($entry['lifecycle'] ?? null) === 'published' && is_numeric($entry['value'] ?? null) === true;
+	}//end isPublishedScore()
+
+	/**
+	 * Whether a grade entry belongs to one of the exam components.
+	 *
+	 * @param array<string, mixed> $entry      The grade entry.
+	 * @param list<string>         $components The exam component ids.
+	 *
+	 * @return bool
+	 */
+	private static function inComponents(array $entry, array $components): bool {
+		$component = $entry['componentId'] ?? null;
+
+		return is_string($component) === true && in_array($component, $components, true) === true;
+	}//end inComponents()
 
 	/**
 	 * The pass mark of one component.
@@ -163,23 +198,49 @@ class ExamProgress {
 	 * @return float
 	 */
 	private static function passMark(array $plan, string $componentId): float {
-		$overall = null;
-		foreach ((array) ($plan['passRules'] ?? []) as $rule) {
-			if (is_array($rule) === false || is_numeric($rule['minValue'] ?? null) === false) {
-				continue;
-			}
-
+		$rules = self::validPassRules(plan: $plan);
+		foreach ($rules as $rule) {
 			if (($rule['componentId'] ?? null) === $componentId) {
 				return (float) $rule['minValue'];
 			}
-
-			if (($rule['componentId'] ?? null) === null) {
-				$overall = (float) $rule['minValue'];
-			}
 		}
 
-		return $overall ?? self::DEFAULT_PASS_MARK;
+		return self::overallPassMark(rules: $rules);
 	}//end passMark()
+
+	/**
+	 * The pass mark of the last rule that names no component, or the default.
+	 *
+	 * @param list<array<string, mixed>> $rules The valid pass rules.
+	 *
+	 * @return float
+	 */
+	private static function overallPassMark(array $rules): float {
+		$overall = array_filter($rules, static fn (array $rule): bool => ($rule['componentId'] ?? null) === null);
+		if ($overall === []) {
+			return self::DEFAULT_PASS_MARK;
+		}
+
+		$last = end($overall);
+
+		return (float) $last['minValue'];
+	}//end overallPassMark()
+
+	/**
+	 * The plan's pass rules that carry a numeric minimum value, in plan order.
+	 *
+	 * @param array<string, mixed> $plan The curriculum plan.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function validPassRules(array $plan): array {
+		$rules = array_filter(
+			(array) ($plan['passRules'] ?? []),
+			static fn ($rule): bool => is_array($rule) === true && is_numeric($rule['minValue'] ?? null) === true
+		);
+
+		return array_values($rules);
+	}//end validPassRules()
 
 	/**
 	 * The first planned sitting after now, with its line.
