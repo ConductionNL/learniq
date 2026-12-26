@@ -102,20 +102,32 @@ class PracticalExamBoardResults implements PracticalExamBoardResultsInterface {
 				continue;
 			}
 
-			$results[] = [
-				'assessmentId' => $this->idOf(row: $assessment),
-				'examSittingId' => $sittingId,
-				'learnerRef' => ($assessment['learnerRef'] ?? null),
-				'assessmentModelId' => ($assessment['assessmentModelId'] ?? null),
-				'criteria' => ($assessment['criteria'] ?? []),
-				'outcome' => ($assessment['outcome'] ?? null),
-				'assessorName' => ($assessment['assessorName'] ?? null),
-				'signatures' => $signatures,
-			];
+			$results[] = $this->resultRow(assessment: array_merge($assessment, ['examSittingId' => $sittingId, 'signatures' => $signatures]));
 		}//end foreach
 
 		return $results;
 	}//end forSitting()
+
+	/**
+	 * One co-signed result row.
+	 *
+	 * @param array<string, mixed> $assessment The submitted assessment: the exam sitting under `examSittingId`,
+	 *                                         both assessors' signatures under `signatures`.
+	 *
+	 * @return array<string, mixed> The result row.
+	 */
+	private function resultRow(array $assessment): array {
+		return [
+			'assessmentId' => $this->idOf(row: $assessment),
+			'examSittingId' => $assessment['examSittingId'],
+			'learnerRef' => ($assessment['learnerRef'] ?? null),
+			'assessmentModelId' => ($assessment['assessmentModelId'] ?? null),
+			'criteria' => ($assessment['criteria'] ?? []),
+			'outcome' => ($assessment['outcome'] ?? null),
+			'assessorName' => ($assessment['assessorName'] ?? null),
+			'signatures' => $assessment['signatures'],
+		];
+	}//end resultRow()
 
 	/**
 	 * Per candidate of the sitting, the assessor holding each live role.

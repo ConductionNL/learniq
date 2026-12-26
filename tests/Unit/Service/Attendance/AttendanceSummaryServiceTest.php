@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service\Attendance;
 
+use OCA\Learniq\Service\Attendance\AttendanceRowReader;
 use OCA\Learniq\Service\Attendance\AttendanceSummaryCalculator;
 use OCA\Learniq\Service\Attendance\AttendanceSummaryService;
 use OCA\Learniq\Service\Attendance\LateMinutes;
@@ -51,6 +52,7 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  */
 #[CoversClass(AttendanceSummaryService::class)]
 #[UsesClass(AttendanceSummaryCalculator::class)]
+#[UsesClass(AttendanceRowReader::class)]
 #[UsesClass(LateMinutes::class)]
 #[UsesClass(UnauthorisedHoursWindow::class)]
 #[UsesClass(CalendarSchoolYear::class)]

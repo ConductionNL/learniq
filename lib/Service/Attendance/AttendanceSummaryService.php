@@ -41,7 +41,6 @@ use OCA\Learniq\Kernel\Contracts\AttendanceSummaryServiceInterface;
 use OCA\Learniq\Service\LearnerManagerLookup;
 use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Service\PupilGroupTeachers;
-use OCA\Learniq\Support\ObjectRow;
 use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -58,8 +57,6 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	use SavesInSchema;
 
 	private const REGISTER = 'learniq';
-	private const RECORD_SCHEMA = 'attendance-record';
-	private const SESSION_SCHEMA = 'session';
 
 	/**
 	 * The schema of the attendance thresholds a pupil's window is read against.
@@ -69,27 +66,9 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	private const THRESHOLD_SCHEMA = 'attendance-threshold';
 
 	/**
-	 * Upper bound on one learner's counted records (absences and late
-	 * arrivals across every year they were at school).
-	 */
-	private const MAX_RECORDS = 5000;
-
-	/**
-	 * Lessons read per query.
-	 */
-	private const SESSION_CHUNK = 200;
-
-	/**
 	 * Namespace of the stable summary uuid.
 	 */
 	private const UUID_SEED = 'learniq.attendance-summary';
-
-	/**
-	 * Lesson dates already read, by uuid; null when the lesson is unknown.
-	 *
-	 * @var array<string, array{date: string, minutes: int|null}|null>
-	 */
-	private array $sessionCache = [];
 
 	/**
 	 * The threshold per tenant, read once per request.
@@ -113,11 +92,11 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	private readonly LearnerManagerLookup $mentors;
 
 	/**
-	 * Turns one OpenRegister result into a plain array.
+	 * Reads the records, stored rows and lesson dates, as plain arrays.
 	 *
-	 * @var ObjectRow
+	 * @var AttendanceRowReader
 	 */
-	private readonly ObjectRow $objectRow;
+	private readonly AttendanceRowReader $rows;
 
 	/**
 	 * Constructor.
@@ -130,6 +109,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 * @param LoggerInterface             $logger        PSR logger.
 	 * @param UnauthorisedHoursWindow|null $window Counts the lesuren without permission in the threshold's window.
 	 * @param LearnerManagerLookup|null    $mentors Resolves the pupil's mentor.
+	 * @param AttendanceRowReader|null     $rows Reads the records, rows and lesson dates.
 	 *
 	 * @return void
 	 */
@@ -142,10 +122,11 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 		private readonly LoggerInterface $logger,
 		?UnauthorisedHoursWindow $window = null,
 		?LearnerManagerLookup $mentors = null,
+		?AttendanceRowReader $rows = null,
 	) {
-		$this->objectRow = new ObjectRow();
 		$this->window = ($window ?? new UnauthorisedHoursWindow());
 		$this->mentors = ($mentors ?? new LearnerManagerLookup(objectService: $objectService));
+		$this->rows = ($rows ?? new AttendanceRowReader(objectService: $objectService, calculator: $calculator));
 	}//end __construct()
 
 	/**
@@ -194,10 +175,10 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 * @return array<string, mixed>
 	 */
 	private function loadState(string $learnerId, array $schoolYears): array {
-		$records = $this->countedRecords(learnerId: $learnerId);
-		$sessions = $this->sessionDays(ids: array_map(static fn (array $r): string => (string)($r['sessionId'] ?? ''), $records));
+		$records = $this->rows->countedRecords(learnerId: $learnerId);
+		$sessions = $this->rows->days(ids: array_map(static fn (array $r): string => (string)($r['sessionId'] ?? ''), $records));
 		$counts = $this->calculator->summarise(records: $records, sessions: $sessions);
-		$existing = $this->storedRows(learnerId: $learnerId);
+		$existing = $this->rows->storedRows(learnerId: $learnerId);
 
 		$asked = array_filter($schoolYears, [AttendanceSummaryCalculator::class, 'isSchoolYear']);
 		$years = array_unique(array_merge(array_keys($counts), array_keys($existing), $asked));
@@ -253,28 +234,8 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 * @return bool Whether the row was saved.
 	 */
 	private function writeYear(mixed $year, array $facts): bool {
-		$learnerId = $facts['learnerId'];
-		$learnerRef = $facts['learnerRef'];
-		$teachers = $facts['teachers'];
 		$row = ($facts['existing'][$year] ?? null);
-		$rowMentor = (new AttendanceSummaryFacts())->rowMentor(mentor: $facts['mentor'], row: $row);
-
-		$data = array_merge(
-			[
-				'learnerId' => $learnerId,
-				'learnerRef' => ($learnerRef
-					?? (new AttendanceSummaryFacts())->text(value: ($row['learnerRef'] ?? null))
-					?? $this->resolveRef(learnerId: $learnerId)),
-				'schoolYear' => $year,
-			],
-			($facts['counts'][$year] ?? $this->calculator->emptyCounts()),
-			[
-				'teacherIds' => ($teachers ?? (new AttendanceSummaryFacts())->storedTeachers(row: $row)),
-				'mentorId' => $rowMentor,
-				'tenant_id' => ((new AttendanceSummaryFacts())->text(value: ($row['tenant_id'] ?? null)) ?? $facts['tenantId']),
-			],
-			($facts['windowFields'][$year] ?? [])
-		);
+		$data = $this->yearData(facts: array_merge($facts, ['year' => $year]), row: $row);
 
 		if ($this->needsSave(row: $row, data: $data) === false) {
 			return false;
@@ -284,6 +245,32 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 
 		return true;
 	}//end writeYear()
+
+	/**
+	 * One school year's row as it is now: the counts, the shared learner fields and the window.
+	 *
+	 * @param array<string, mixed>      $facts The loaded state and the learner's shared fields, with the school year under `year`.
+	 * @param array<string, mixed>|null $row   The stored row, null for a new one.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function yearData(array $facts, ?array $row): array {
+		$kept = new AttendanceSummaryFacts();
+		$identity = [
+			'learnerId' => $facts['learnerId'],
+			'learnerRef' => ($facts['learnerRef'] ?? $kept->text(value: ($row['learnerRef'] ?? null)) ?? $this->resolveRef(learnerId: $facts['learnerId'])),
+			'schoolYear' => $facts['year'],
+		];
+		$audience = [
+			'teacherIds' => ($facts['teachers'] ?? $kept->storedTeachers(row: $row)),
+			'mentorId' => $kept->rowMentor(mentor: $facts['mentor'], row: $row),
+			'tenant_id' => ($kept->text(value: ($row['tenant_id'] ?? null)) ?? $facts['tenantId']),
+		];
+
+		$counts = ($facts['counts'][$facts['year']] ?? $this->calculator->emptyCounts());
+
+		return array_merge($identity, $counts, $audience, ($facts['windowFields'][$facts['year']] ?? []));
+	}//end yearData()
 
 	/**
 	 * Whether a summary row must be written: it names a tenant and is new or changed.
@@ -349,7 +336,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	private function lowestCandidate(array $rows, string $tenantId): ?array {
 		$chosen = null;
 		foreach ($rows as $row) {
-			$threshold = $this->toRow(object: $row);
+			$threshold = $this->rows->plain(object: $row);
 			if ($this->isCandidate(threshold: $threshold, tenantId: $tenantId) === true) {
 				$chosen = $this->lowerOf(threshold: $threshold, chosen: $chosen);
 			}
@@ -403,7 +390,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	#[\Override]
 	public function schoolYearsOf(array $sessionIds): array {
 		$years = [];
-		foreach ($this->sessionDays(ids: $sessionIds) as $session) {
+		foreach ($this->rows->days(ids: $sessionIds) as $session) {
 			$year = $this->calculator->schoolYearOf(date: $session['date']);
 			if ($year !== null) {
 				$years[$year] = true;
@@ -415,107 +402,6 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 
 		return $years;
 	}//end schoolYearsOf()
-
-	/**
-	 * The date and length of each known lesson, read in chunks and cached.
-	 *
-	 * @param array<int,string> $ids Session uuids.
-	 *
-	 * @return array<string, array{date: string, minutes: int|null}>
-	 */
-	private function sessionDays(array $ids): array {
-		$ids = array_values(array_unique(array_filter($ids, static fn (string $id): bool => $id !== '')));
-		$missing = array_values(array_filter($ids, fn (string $id): bool => array_key_exists($id, $this->sessionCache) === false));
-
-		foreach (array_chunk($missing, self::SESSION_CHUNK) as $chunk) {
-			$rows = $this->objectService->findAll(
-				config: [
-					'ids' => $chunk,
-					'filters' => ['register' => self::REGISTER, 'schema' => self::SESSION_SCHEMA],
-					'limit' => count($chunk),
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-			$found = $this->calculator->sessionDays(rows: array_map(fn ($row): array => $this->toRow(object: $row), $rows));
-			foreach ($chunk as $id) {
-				$this->sessionCache[$id] = ($found[$id] ?? null);
-			}
-		}
-
-		$days = [];
-		foreach ($ids as $id) {
-			if (($this->sessionCache[$id] ?? null) !== null) {
-				$days[$id] = $this->sessionCache[$id];
-			}
-		}
-
-		return $days;
-	}//end sessionDays()
-
-	/**
-	 * The learner's absences and late arrivals.
-	 *
-	 * @param string $learnerId Nextcloud user id.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function countedRecords(string $learnerId): array {
-		$rows = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => self::RECORD_SCHEMA,
-					'learnerId' => $learnerId,
-					// A list is an IN filter.
-					'status' => AttendanceSummaryCalculator::COUNTED_STATUSES,
-				],
-				'limit' => self::MAX_RECORDS,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		$records = [];
-		foreach ($rows as $row) {
-			$record = $this->toRow(object: $row);
-			// Never let a widened answer count another pupil's records.
-			if (($record['learnerId'] ?? null) === $learnerId) {
-				$records[] = $record;
-			}
-		}
-
-		return $records;
-	}//end countedRecords()
-
-	/**
-	 * The learner's stored summaries, keyed by school year.
-	 *
-	 * @param string $learnerId Nextcloud user id.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private function storedRows(string $learnerId): array {
-		$rows = $this->objectService->findAll(
-			config: [
-				'filters' => ['register' => self::REGISTER, 'schema' => self::SUMMARY_SCHEMA, 'learnerId' => $learnerId],
-				'limit' => 100,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		$byYear = [];
-		foreach ($rows as $row) {
-			$summary = $this->toRow(object: $row);
-			$year = (new AttendanceSummaryFacts())->text(value: ($summary['schoolYear'] ?? null));
-			if (($summary['learnerId'] ?? null) === $learnerId && $year !== null) {
-				$byYear[$year] = $summary;
-			}
-		}
-
-		return $byYear;
-	}//end storedRows()
 
 	/**
 	 * Save a recounted row: an update of the stored row, or a new row with a
@@ -623,14 +509,4 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 		}
 	}//end resolveRef()
 
-	/**
-	 * An OpenRegister result as an array.
-	 *
-	 * @param mixed $object An entity or an array.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toRow(mixed $object): array {
-		return $this->objectRow->asArray(object: $object);
-	}//end toRow()
 }//end class

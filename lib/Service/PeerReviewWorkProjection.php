@@ -104,25 +104,49 @@ class PeerReviewWorkProjection implements PeerReviewWorkProjectionInterface {
 		}
 
 		$isReviewer = ($callerId !== '' && ($review['reviewerId'] ?? null) === $callerId);
-		if ($isReviewer === false && ($callerId === '' || $this->groupManager->isAdmin($callerId) === false)) {
+		if ($isReviewer === false && $this->isAdmin(callerId: $callerId) === false) {
 			return ['verdict' => self::FORBIDDEN];
 		}
 
+		return $this->allowed(review: $review, isReviewer: $isReviewer);
+	}//end resolve()
+
+	/**
+	 * The projection of a review the caller may read, or not found when its submission is gone.
+	 *
+	 * @param array<string, mixed> $review     The peer review.
+	 * @param bool                 $isReviewer Whether the caller is its reviewer.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function allowed(array $review, bool $isReviewer): array {
 		$submission = $this->load(id: (string)($review['submissionId'] ?? ''), schema: self::SUBMISSION_SCHEMA);
 		if ($submission === null) {
 			return ['verdict' => self::NOT_FOUND];
 		}
 
 		$assignment = $this->load(id: (string)($review['assignmentId'] ?? ''), schema: self::ASSIGNMENT_SCHEMA);
+		$anonymity  = $this->anonymity(assignment: $assignment);
 
 		return [
 			'verdict' => self::ALLOWED,
 			'review' => $review,
-			'anonymity' => $this->anonymity(assignment: $assignment),
+			'anonymity' => $anonymity,
 			'submission' => $submission,
-			'hideAuthor' => $isReviewer === true && $this->anonymity(assignment: $assignment) === self::DOUBLE_BLIND,
+			'hideAuthor' => $isReviewer === true && $anonymity === self::DOUBLE_BLIND,
 		];
-	}//end resolve()
+	}//end allowed()
+
+	/**
+	 * Whether the caller is a signed-in administrator.
+	 *
+	 * @param string $callerId The caller's user id.
+	 *
+	 * @return bool True for an administrator.
+	 */
+	private function isAdmin(string $callerId): bool {
+		return $callerId !== '' && $this->groupManager->isAdmin($callerId) === true;
+	}//end isAdmin()
 
 	/**
 	 * The reviewer-facing projection of a resolved PeerReview.

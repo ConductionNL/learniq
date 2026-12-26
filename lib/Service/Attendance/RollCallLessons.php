@@ -121,20 +121,7 @@ class RollCallLessons {
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-day-without-a-lesson-gets-one-when-the-register-is-saved
 	 */
 	public function create(array $cohort, string $date, DateTimeZone $zone): array {
-		$cohortId = $this->idOf(row: $cohort);
-		$day = new DateTimeImmutable($date . 'T12:00:00', $zone);
-		[$start, $end] = $this->timesFor(cohortId: $cohortId, day: $day, zone: $zone);
-
-		$session = [
-			'cohortId' => $cohortId,
-			'title' => (string)($cohort['name'] ?? '') . ', ' . $this->dayName(day: $day),
-			'startsAt' => (new DateTimeImmutable($date . 'T' . $start . ':00', $zone))->format(DATE_ATOM),
-			'endsAt' => (new DateTimeImmutable($date . 'T' . $end . ':00', $zone))->format(DATE_ATOM),
-			'tenant_id' => (string)($cohort['tenant_id'] ?? ''),
-		];
-		if (is_string($cohort['courseId'] ?? null) === true && $cohort['courseId'] !== '') {
-			$session['courseId'] = $cohort['courseId'];
-		}
+		$session = $this->sessionFor(cohort: $cohort, day: new DateTimeImmutable($date . 'T12:00:00', $zone));
 
 		$created = $this->objectService->saveObject(
 			object: $session,
@@ -151,6 +138,45 @@ class RollCallLessons {
 
 		return array_merge($session, $row);
 	}//end create()
+
+	/**
+	 * The lesson object to save for a group on a day.
+	 *
+	 * @param array<string, mixed> $cohort The group.
+	 * @param DateTimeImmutable    $day    Noon of the day, in the caller's time zone.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sessionFor(array $cohort, DateTimeImmutable $day): array {
+		$cohortId = $this->idOf(row: $cohort);
+		[$start, $end] = $this->timesFor(cohortId: $cohortId, day: $day, zone: $day->getTimezone());
+
+		return array_merge(
+			[
+				'cohortId' => $cohortId,
+				'title' => (string)($cohort['name'] ?? '') . ', ' . $this->dayName(day: $day),
+				'startsAt' => $day->modify($start . ':00')->format(DATE_ATOM),
+				'endsAt' => $day->modify($end . ':00')->format(DATE_ATOM),
+				'tenant_id' => (string)($cohort['tenant_id'] ?? ''),
+			],
+			$this->courseOf(cohort: $cohort),
+		);
+	}//end sessionFor()
+
+	/**
+	 * The course field of a lesson, empty when the group has no course.
+	 *
+	 * @param array<string, mixed> $cohort The group.
+	 *
+	 * @return array<string, string>
+	 */
+	private function courseOf(array $cohort): array {
+		if (is_string($cohort['courseId'] ?? null) === true && $cohort['courseId'] !== '') {
+			return ['courseId' => $cohort['courseId']];
+		}
+
+		return [];
+	}//end courseOf()
 
 	/**
 	 * The day in the user's language, for instance "donderdag 17 september 2026".

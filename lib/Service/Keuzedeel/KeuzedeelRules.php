@@ -169,21 +169,70 @@ class KeuzedeelRules {
 		$today = $now->setTimezone(new DateTimeZone(self::ZONE))->format('Y-m-d');
 		$first = null;
 		foreach ($offers as $offer) {
-			$closes = $this->day(value: $offer['choiceClosesOn'] ?? null);
-			$period = (string) ($offer['period'] ?? '');
-			if (($offer['lifecycle'] ?? 'offered') !== 'offered' || $closes === null || $today > $closes->format('Y-m-d')
-				|| isset($chosen[$period]) === true
-			) {
-				continue;
-			}
-
-			if ($first === null || $closes < $first['until']) {
-				$first = ['period' => $period, 'until' => $closes];
-			}
+			$candidate = $this->unchosen(choice: $this->openChoice(offer: $offer, today: $today), chosen: $chosen);
+			$first = self::earlier(first: $first, candidate: $candidate);
 		}
 
 		return $first;
 	}//end firstClosing()
+
+	/**
+	 * An offer's open period and closing day, or null when it is not open or already chosen.
+	 *
+	 * @param array<string, mixed> $offer The offer.
+	 * @param string               $today Today as Y-m-d in the school's zone.
+	 *
+	 * @return array{period: string, until: DateTimeImmutable}|null
+	 */
+	private function openChoice(array $offer, string $today): array|null {
+		$closes = $this->day(value: $offer['choiceClosesOn'] ?? null);
+		$period = (string) ($offer['period'] ?? '');
+		if ($closes === null || ($offer['lifecycle'] ?? 'offered') !== 'offered') {
+			return null;
+		}
+
+		if ($today > $closes->format('Y-m-d')) {
+			return null;
+		}
+
+		return ['period' => $period, 'until' => $closes];
+	}//end openChoice()
+
+	/**
+	 * An open choice, or null when its period is already chosen.
+	 *
+	 * @param array{period: string, until: DateTimeImmutable}|null $choice The open choice, if any.
+	 * @param array<string, array<string, mixed>>                  $chosen Her choices by period.
+	 *
+	 * @return array{period: string, until: DateTimeImmutable}|null
+	 */
+	private function unchosen(array|null $choice, array $chosen): array|null {
+		if ($choice === null || isset($chosen[$choice['period']]) === true) {
+			return null;
+		}
+
+		return $choice;
+	}//end unchosen()
+
+	/**
+	 * The choice that closes first of two, the candidate being ignored when it is null.
+	 *
+	 * @param array{period: string, until: DateTimeImmutable}|null $first     The earliest so far.
+	 * @param array{period: string, until: DateTimeImmutable}|null $candidate The choice under test.
+	 *
+	 * @return array{period: string, until: DateTimeImmutable}|null
+	 */
+	private static function earlier(array|null $first, array|null $candidate): array|null {
+		if ($candidate === null) {
+			return $first;
+		}
+
+		if ($first === null || $candidate['until'] < $first['until']) {
+			return $candidate;
+		}
+
+		return $first;
+	}//end earlier()
 
 	/**
 	 * "Keuzedeel periode 3: Robotica gekozen" for her latest choice, or null without one.

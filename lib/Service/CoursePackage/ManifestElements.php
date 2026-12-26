@@ -57,12 +57,7 @@ class ManifestElements {
 		}
 
 		$found = [];
-		$nodes = $parent->childNodes;
-		if ($deep === true && $parent instanceof DOMElement) {
-			$nodes = $parent->getElementsByTagNameNS('*', $name);
-		}
-
-		foreach ($nodes as $node) {
+		foreach ($this->candidates(parent: $parent, descendantsNamed: $this->descendantName(name: $name, deep: $deep)) as $node) {
 			if ($node instanceof DOMElement && $node->localName === $name) {
 				$found[] = $node;
 			}
@@ -70,6 +65,38 @@ class ManifestElements {
 
 		return $found;
 	}//end elements()
+
+	/**
+	 * The name to look for among every descendant, or null when only the direct children count.
+	 *
+	 * @param string $name The local name.
+	 * @param bool   $deep Whether to search all descendants.
+	 *
+	 * @return string|null
+	 */
+	private function descendantName(string $name, bool $deep): ?string {
+		if ($deep === true) {
+			return $name;
+		}
+
+		return null;
+	}//end descendantName()
+
+	/**
+	 * The nodes to inspect: the direct children, or every descendant with the name when deep.
+	 *
+	 * @param DOMNode     $parent           The parent.
+	 * @param string|null $descendantsNamed The local name to look for among every descendant, or null for the direct children.
+	 *
+	 * @return iterable<DOMNode> The nodes.
+	 */
+	private function candidates(DOMNode $parent, ?string $descendantsNamed): iterable {
+		if ($descendantsNamed !== null && $parent instanceof DOMElement) {
+			return $parent->getElementsByTagNameNS('*', $descendantsNamed);
+		}
+
+		return $parent->childNodes;
+	}//end candidates()
 
 	/**
 	 * The first child element with this local name.

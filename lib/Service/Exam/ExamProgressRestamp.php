@@ -102,15 +102,7 @@ class ExamProgressRestamp {
 				return false;
 			}
 
-			$uuid   = (string) ($profile['id'] ?? ($profile['uuid'] ?? ''));
-			$object = array_merge($profile, $copies);
-			unset($object['@self'], $object['id']);
-			$this->objectService->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'learner-profile'), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->writeProfile(profile: $profile, copies: $copies);
 			return true;
 		} catch (Throwable $exception) {
 			$this->logger->warning(
@@ -120,6 +112,26 @@ class ExamProgressRestamp {
 			return false;
 		}//end try
 	}//end restamp()
+
+	/**
+	 * Write the profile back with its derived copies.
+	 *
+	 * @param array<string, mixed> $profile The stored learner profile.
+	 * @param array<string, mixed> $copies  The freshly derived copies.
+	 *
+	 * @return void
+	 */
+	private function writeProfile(array $profile, array $copies): void {
+		$uuid   = (string) ($profile['id'] ?? ($profile['uuid'] ?? ''));
+		$object = array_merge($profile, $copies);
+		unset($object['@self'], $object['id']);
+		$this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'learner-profile'), uuid: $uuid),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end writeProfile()
 
 	/**
 	 * The derived copies for one student.

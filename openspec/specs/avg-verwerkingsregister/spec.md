@@ -260,6 +260,8 @@ The privacy governance page MUST be a `type: "dashboard"` manifest page with no 
 
 #### Scenario: Two-factor adoption is unknown
 
+<!-- @e2e exclude covered by tests/unit-js/privacyGovernanceUnknownTiles.test.mjs 'every stat tile reads the overview endpoint and renders null as unknown' and PrivacyGovernanceControllerTest::testTwoFactorRegistryFailureDegradesToUnknown (node unit test, npm run test:js-unit; phpunit) -->
+
 - **GIVEN** no two-factor provider is registered
 - **WHEN** the overview loads
 - **THEN** the two-factor tile shows "unknown"
@@ -334,12 +336,16 @@ The record of processing MUST be built from the `x-openregister-processing` bloc
 
 #### Scenario: A new schema shows up in the record
 
+<!-- @e2e exclude covered by tests/unit-js/processingRecordFollowsSchemas.test.mjs 'a new schema with a processing block passes the check and names its activity for the record' (node unit test, npm run test:js-unit; learniq's half: the block is declared and checked, OpenRegister builds the record on import) -->
+
 - **GIVEN** a release adds a schema `MentorMeeting` with a processing block naming the activity "Leerlingbegeleiding"
 - **WHEN** the register is imported on an instance with OpenRegister's processing register
 - **THEN** the exported record of processing lists `MentorMeeting` under "Leerlingbegeleiding"
 - **AND** no person edited the record
 
 #### Scenario: A changed data category shows up in the record
+
+<!-- @e2e exclude covered by tests/unit-js/processingRecordFollowsSchemas.test.mjs 'a changed block keeps passing with its new data category, and a block that loses a field of the record is refused' (node unit test, npm run test:js-unit; learniq's half: the block is declared and checked, OpenRegister builds the record on import) -->
 
 - **GIVEN** a release adds a health data category to the processing block of `SupportRequest`
 - **WHEN** the register is imported again

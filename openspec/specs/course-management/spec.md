@@ -109,6 +109,8 @@ same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups
 
 #### Scenario: A SCORM 1.2 package's completion status produces a recognised xAPI statement
 
+<!-- @e2e exclude covered by tests/unit-js/scorm12Runtime.test.mjs 'completed/passed map to the XapiCompletionHandler-recognised verbs' (node unit test, npm run test:js-unit) and LrsControllerTest::testSessionCallerIsStamped (phpunit) -->
+
 - **GIVEN** a `Lesson` with `contentType: "scorm12"` and a learner has launched it
 - **WHEN** the package calls `LMSSetValue('cmi.core.lesson_status', 'completed')` (or `'passed'`)
 - **THEN** an xAPI statement is built with `verb.id` equal to `http://adlnet.gov/expapi/verbs/completed` or

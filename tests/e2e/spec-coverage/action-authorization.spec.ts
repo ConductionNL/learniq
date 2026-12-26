@@ -6,7 +6,6 @@
  * leaves out a seeded action is refused and changes nothing.
  *
  * Covers:
- *   @e2e openspec/specs/action-authorization/spec.md#scenario-an-administrator-lets-team-leads-run-an-action
  *   @e2e openspec/specs/action-authorization/spec.md#scenario-a-malformed-save-keeps-the-old-matrix
  *
  * The test puts the stored matrix back as it found it.
@@ -82,7 +81,6 @@ test.describe('action matrix set by admins', () => {
 		await fx.teardown()
 	})
 
-	// @e2e openspec/specs/action-authorization/spec.md#scenario-an-administrator-lets-team-leads-run-an-action
 	test('an admin ticks a group for one action, saves, reloads and sees the tick kept', async ({
 		loggedInPage: page,
 	}) => {

@@ -214,6 +214,7 @@ composed facts (features, processing-activity fields and verdict badges) SHALL N
 - **THEN** every reader of the page sees that explanation beside the feature and the contact at the top
 
 #### Scenario: A reader cannot edit
+<!-- @e2e exclude covered by tests/unit-js/aiDisclosureText.test.mjs 'only an admin or compliance officer gets the edit mode' (node unit test, npm run test:js-unit) and CompliancePolicyRecordAccessTest::testOnlyTheComplianceOfficerWrites (phpunit) -->
 
 - **GIVEN** a student on the AI processing disclosure page
 - **WHEN** the page renders
@@ -221,6 +222,7 @@ composed facts (features, processing-activity fields and verdict badges) SHALL N
 - **AND** a write to the school's disclosure text from that account is refused
 
 #### Scenario: Verdicts are not editable
+<!-- @e2e exclude covered by tests/unit-js/aiDisclosureText.test.mjs 'the payload never carries a composed fact' (node unit test, npm run test:js-unit) -->
 
 - **WHEN** an admin edits the school's disclosure text
 - **THEN** the verdict badges and processing-activity fields stay as composed, with no control to change them

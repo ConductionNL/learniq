@@ -101,6 +101,7 @@ The sidecar SHALL be seeded with every key that appears on an added line of `git
 `scripts/build-l10n-js.js` SHALL generate from and check only files whose name is a locale code (`xx.json`, `xxx.json` or `xx_YY.json`), so `npm run check:l10n-js` passes with the sidecar present.
 
 #### Scenario: check:l10n-js passes with the sidecar
+<!-- @e2e exclude covered by tests/unit-js/l10nBuildIgnoresSidecar.test.mjs 'check:l10n-js passes with the sidecar and writes no ai-translated.js' (node unit test, npm run test:js-unit) -->
 
 - GIVEN `l10n/ai-translated.json` exists
 - WHEN `npm run check:l10n-js` runs
