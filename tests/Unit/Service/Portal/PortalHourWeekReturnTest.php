@@ -39,6 +39,12 @@ class PortalHourWeekReturnTest extends TestCase {
 		$this->assertNull($result);
 	}
 
+	public function testZeroHoursOnAWeekWithoutDaysIsNotAReturn(): void {
+		$result = (new PortalHourWeekReturn())->returnFor(['days' => []], ['hoursApproved' => 0]);
+
+		$this->assertNull($result);
+	}
+
 	public function testApprovingZeroHoursOfAWeekWithDaysCountsAsAReturn(): void {
 		$result = (new PortalHourWeekReturn())->returnFor($this->week(), ['hoursApproved' => 0]);
 
