@@ -842,7 +842,7 @@ When portaliq is installed, loading an example set MUST leave its school with a 
 - **GIVEN** portaliq is installed and no portal has the slug `vaartveld`
 - **WHEN** the operator loads the vo set
 - **THEN** a published portal `vaartveld` titled "Mijn Zuiddrecht" exists with theme `example-voortgezet`, or with `vaartveld` when thematiq ships that set (example-portal-declares-its-site)
-- @e2e exclude a write through OpenRegister with no screen of its own, covered by PHPUnit `ExamplePortalProvisionerTest::testAMissingPortalIsCreatedWithTheExampleTheme`
+- @e2e exclude a write through OpenRegister with no screen of its own, covered by PHPUnit `ExamplePortalProvisionerTest::testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing` (created, published, titled, fallback theme) and `ExamplePortalProvisionerTest::testThePortalGetsTheDesignedThemeWhenThematiqShipsIt`
 
 #### Scenario: An existing portal without a theme gets the example theme
 - **GIVEN** the hand-made portal `wilgenboom` with no theme

@@ -106,7 +106,7 @@ optional `personalCircumstancesNote`. The `drafted → issued` transition MUST r
 
 #### Scenario: Issued warning carries a verifiable signature
 
-<!-- @e2e exclude HMAC signing at transition time is backend logic verified by PHPUnit BsaWarningSigningGuardTest::testIssueStampsSignature, mirroring the existing AttestationSigningGuardTest pattern. -->
+<!-- @e2e exclude HMAC signing at transition time is backend logic verified by PHPUnit: TenantSignatureActionTest::testSignatureAndKeyIdEndUpOnTheSavedObject (the action stamps the signature), LifecycleWriteActionsTest::testTransitionDeclaresItsWriteActions (`BsaWarning.issue` declares that action) and BsaWarningSigningGuardTest::testUnavailableTenantKeyRejected (no key, no issue). -->
 
 - **GIVEN** a drafted `BsaWarning` with `improvementPeriod` and `offeredGuidance` set
 - **WHEN** it transitions `drafted → issued`
