@@ -43,7 +43,7 @@ definition, or validation code for this capability.
 
 <!-- @e2e exclude OR-PA-1 review-due notification is OpenRegister's; the absence of a scholiq notification
      rule + presence of owner/review fields is verified by
-     ProcessingActivityCatalogueTest::testOwnerReviewFieldsPresentAndNoScholiqNotificationRule -->
+     ProcessingActivityCatalogueTest::testOwnerReviewFieldsPresentAndNoLearniqNotificationRule -->
 
 - **GIVEN** an activated entry whose `nextReviewAt` falls within the review window
 - **WHEN** OpenRegister's review-due evaluation runs (OR-PA-1)
