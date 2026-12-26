@@ -82,6 +82,21 @@ class PupilNamesTest extends TestCase {
 	}//end testNamesOfKeepsOnlyTheFourFieldsOfTheAskedIds()
 
 	/**
+	 * A profile whose id sits in the `@self` block is still found by that id.
+	 *
+	 * @return void
+	 */
+	public function testTheIdFallsBackToTheSelfBlock(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturn([['@self' => ['id' => 'x'], 'fullName' => 'Xena']]);
+
+		$result = (new PupilNames(objectService: $objects))->pupilNamesOf(ids: ['x']);
+
+		self::assertSame(expected: ['x'], actual: array_keys($result));
+		self::assertSame(expected: 'Xena', actual: $result['x']['fullName']);
+	}//end testTheIdFallsBackToTheSelfBlock()
+
+	/**
 	 * Profiles by user id are keyed by user id, the first profile of a user wins, and objects serialise.
 	 *
 	 * @return void
