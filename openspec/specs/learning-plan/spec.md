@@ -633,7 +633,7 @@ A Signature on a LearningPlan and a PokSignature on a work placement agreement M
 
 #### Scenario: A signature cannot be created through the objects API
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by SigningServiceTest::testTheSignatureSchemasDenyDirectCreation (phpunit: both schemas declare an authorization block with no group allowed to create) -->
 
 - **GIVEN** a user who is not an administrator
 - **WHEN** they create a Signature or PokSignature through OpenRegister's objects API
