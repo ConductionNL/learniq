@@ -144,15 +144,37 @@ class ExamProgress {
 	 * @return bool
 	 */
 	private static function counts(array $entry, array $components, string $planId): bool {
-		$component = $entry['componentId'] ?? null;
-		if (($entry['lifecycle'] ?? null) !== 'published' || is_string($component) === false
-			|| in_array($component, $components, true) === false || is_numeric($entry['value'] ?? null) === false
-		) {
+		if (self::isPublishedScore(entry: $entry) === false || self::inComponents(entry: $entry, components: $components) === false) {
 			return false;
 		}
 
 		return $planId === '' || isset($entry['curriculumPlanId']) === false || $entry['curriculumPlanId'] === $planId;
 	}//end counts()
+
+	/**
+	 * Whether a grade entry is published and holds a numeric value.
+	 *
+	 * @param array<string, mixed> $entry The grade entry.
+	 *
+	 * @return bool
+	 */
+	private static function isPublishedScore(array $entry): bool {
+		return ($entry['lifecycle'] ?? null) === 'published' && is_numeric($entry['value'] ?? null) === true;
+	}//end isPublishedScore()
+
+	/**
+	 * Whether a grade entry belongs to one of the exam components.
+	 *
+	 * @param array<string, mixed> $entry      The grade entry.
+	 * @param list<string>         $components The exam component ids.
+	 *
+	 * @return bool
+	 */
+	private static function inComponents(array $entry, array $components): bool {
+		$component = $entry['componentId'] ?? null;
+
+		return is_string($component) === true && in_array($component, $components, true) === true;
+	}//end inComponents()
 
 	/**
 	 * The pass mark of one component.
