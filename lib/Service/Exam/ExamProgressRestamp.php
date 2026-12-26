@@ -92,18 +92,7 @@ class ExamProgressRestamp {
 		}
 
 		try {
-			$profile = $this->first(schema: 'learner-profile', filters: ['ncUserId' => $learnerUserId]);
-			if ($profile === null) {
-				return false;
-			}
-
-			$copies = $this->copies(learnerUserId: $learnerUserId, now: $now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
-			if (self::differs(profile: $profile, copies: $copies) === false) {
-				return false;
-			}
-
-			$this->writeProfile(profile: $profile, copies: $copies);
-			return true;
+			return $this->restampProfile(learnerUserId: $learnerUserId, now: $now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'[ExamProgressRestamp] The exam progress of {user} could not be written: {msg}',
@@ -112,6 +101,29 @@ class ExamProgressRestamp {
 			return false;
 		}//end try
 	}//end restamp()
+
+	/**
+	 * Write the exam progress copies onto the learner's profile when they changed.
+	 *
+	 * @param string            $learnerUserId The learner's Nextcloud user id.
+	 * @param DateTimeImmutable $now           The moment.
+	 *
+	 * @return bool Whether the profile was written.
+	 */
+	private function restampProfile(string $learnerUserId, DateTimeImmutable $now): bool {
+		$profile = $this->first(schema: 'learner-profile', filters: ['ncUserId' => $learnerUserId]);
+		if ($profile === null) {
+			return false;
+		}
+
+		$copies = $this->copies(learnerUserId: $learnerUserId, now: $now);
+		if (self::differs(profile: $profile, copies: $copies) === false) {
+			return false;
+		}
+
+		$this->writeProfile(profile: $profile, copies: $copies);
+		return true;
+	}//end restampProfile()
 
 	/**
 	 * Write the profile back with its derived copies.
@@ -296,23 +308,45 @@ class ExamProgressRestamp {
 
 		$rows = [];
 		foreach ($this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $row) {
-			$data = $row;
-			if (is_array($row) === false) {
-				$data = (array) $row->jsonSerialize();
-			}
-
-			$matches = true;
-			foreach ($filters as $field => $value) {
-				if (($data[$field] ?? null) !== $value) {
-					$matches = false;
-				}
-			}
-
-			if ($matches === true) {
+			$data = self::rowData(row: $row);
+			if (self::matches(data: $data, filters: $filters) === true) {
 				$rows[] = $data;
 			}
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * A found row as an array.
+	 *
+	 * @param mixed $row An array or a serialisable object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rowData(mixed $row): array {
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return (array) $row->jsonSerialize();
+	}//end rowData()
+
+	/**
+	 * Whether a row holds exactly the filtered value in every filtered field.
+	 *
+	 * @param array<string, mixed> $data    The row.
+	 * @param array<string, mixed> $filters The field filters.
+	 *
+	 * @return bool
+	 */
+	private static function matches(array $data, array $filters): bool {
+		foreach ($filters as $field => $value) {
+			if (($data[$field] ?? null) !== $value) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end matches()
 }//end class
