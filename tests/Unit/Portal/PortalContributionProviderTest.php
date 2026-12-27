@@ -136,6 +136,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame([], $reflection->getInterfaceNames());
 		$this->assertFalse($reflection->getParentClass());
+		$this->assertSame(0, $reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0);
 		$constructor = $reflection->getConstructor();
 		$this->assertNotNull($constructor);
 		$this->assertSame(0, $constructor->getNumberOfRequiredParameters());
@@ -168,7 +169,7 @@ class PortalContributionProviderTest extends TestCase {
 
 	/**
 	 * getAudiences() (v2) returns exactly ['student','parent','praktijkopleider',
-	 * 'external-assessor'] and getAudience() (v1 fallback) is one of them. The `parent`
+	 * 'external-assessor','employer','participant'] and getAudience() (v1 fallback) is one of them. The `parent`
 	 * audience is re-enabled now that portaliq ships the reverse / scope-value `via` join
 	 * (match: 'scopeField'); `praktijkopleider` is the bpv-praktijkovereenkomst change's third
 	 * audience; `external-assessor` is the eportfolio change's fourth audience; `employer`
