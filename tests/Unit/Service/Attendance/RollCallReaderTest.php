@@ -102,6 +102,8 @@ class RollCallReaderTest extends TestCase {
 	 * of other pupils or in another state are skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/attendance/spec.md#scenario-a-parents-approved-sick-report-shows-up
 	 */
 	public function testTheReportsThatCoverTheDay(): void {
 		$reader = $this->reader(
