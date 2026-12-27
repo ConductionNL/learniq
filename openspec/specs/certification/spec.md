@@ -39,6 +39,9 @@ rotation is blocked within the 24-hour throttle window; and a `tenantId` that do
 server-resolved bound tenant is rejected (403) before any key-management call is made.
 
 #### Scenario: Credential issued with verifiable URL
+
+<!-- @e2e exclude server-side issuance; covered by CredentialIssuanceHandlerTest::testTheSignatureVerifiesAndThePayloadNamesTheSavedId (the Open Badges 3.0 payload's id is the credential's verificationUrl) and CredentialIssuanceHandlerTest::testACertificateIsIssuedWithASignedEuropassForm (the signed EDCI form, checked at the same URL by CredentialVerifyControllerTest::testAnUnchangedEuropassFileIsValidAndLeaksNothing) -->
+
 - **GIVEN** a learner who completes a course or exam with a defined certificate template
 - **WHEN** the credential is issued
 - **THEN** an EDCI / Europass credential and an Open Badges 3.0 badge are produced, each with a verifiable URL
@@ -57,6 +60,8 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 The system MUST detect expiries on a daily schedule and dispatch tiered notifications.
 
 #### Scenario: Daily expiry detection dispatches tiered notifications
+
+<!-- @e2e exclude partly built: the 30-day notice and the expiry notice to the learner are covered by CredentialExpiryNoticeRegisterTest (phpunit); the 90 and 60 day tiers and the manager and compliance-officer recipients are not built, tracked in learniq#3703 -->
 
 
 - **GIVEN** certifications carrying expiry dates
@@ -302,6 +307,8 @@ A reissue MUST NOT change a credential's `id`, `learnerId`, `courseId`, `issuedA
 
 #### Scenario: The certificate's history shows the reissue
 
+<!-- @e2e exclude covered by CredentialReissueServiceTest::testAReissueKeepsWhoAndWhenAndRecordsWhy (phpunit: the reissue writes who and why and never the issue date) and CredentialReissueServiceTest::testTheCredentialPagesReadAsRecorded -->
+
 - **GIVEN** a certificate issued on 12 June 2026 and reissued on 20 September 2026 by Sanne Jansen with the reason "tekst van de cursus aangepast"
 - **WHEN** an HR officer opens the certificate
 - **THEN** it still shows 12 June 2026 as the issue date
@@ -338,6 +345,8 @@ The learner a credential belongs to, and staff who may read the credential, MUST
 
 #### Scenario: A learner saves a certificate to their Europass profile
 
+<!-- @e2e exclude covered by CredentialEuropassControllerTest::testTheLearnerAndStaffDownload (phpunit: a JSON-LD file named after the course and date, holding the signed form) and ::testALearnerDownloadsTheirOwnCredential -->
+
 - **GIVEN** learner f.elamrani with an issued certificate for "Minor duurzame bedrijfsvoering"
 - **WHEN** f.elamrani opens the certificate and chooses "Download for Europass"
 - **THEN** a file named after the course and the issue date downloads
@@ -356,6 +365,8 @@ The learner a credential belongs to, and staff who may read the credential, MUST
 Users in `hr` or `compliance-officers` MUST be able to create the Europass form for a credential issued before this change, once, from the credential page. A revoked credential MUST be refused.
 
 #### Scenario: An HR officer backfills an old certificate
+
+<!-- @e2e exclude covered by CredentialEuropassControllerTest::testStaffBackfillOnceAndNeverForARevokedCredential (phpunit: HR creates the form once, after which the download is served) -->
 
 - **GIVEN** a certificate issued last year with an empty `edciPayload`
 - **WHEN** an HR officer opens it and chooses "Create Europass version"
@@ -513,6 +524,8 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: Someone opens a link they were given
 
+<!-- @e2e exclude covered by credentialVerdict.test.mjs 'a valid certificate is real and valid, with every check passed' (node test: the page's verdict, title, name and four checks) and CredentialVerifyControllerTest::testAValidOrExpiredCertificateCarriesTitleAndHolderName (phpunit: the answer it draws from) -->
+
 - **GIVEN** a valid certificate "Certificaat rekenen 2F" for Fenna de Jong
 - **WHEN** someone opens its verification link in a browser, signed out
 - **THEN** the page says "Echt en geldig" with the title, the name and the four checks
@@ -526,6 +539,8 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 - **THEN** the page says it is no longer valid, with the revocation date, and shows no title or name
 
 #### Scenario: An expired certificate in the browser
+
+<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testAnExpiredCertificateCarriesItsExpiryDateTitleAndName (phpunit: the answer the page draws from says not valid and carries the expiry date, the title and the name) and credentialVerdict.test.mjs 'an expired certificate keeps its title and name and fails only the expiry check' (node test: the page's verdict) -->
 
 - **GIVEN** a certificate "Certificaat rekenen 2F" for Fenna de Jong that expired on 1 September 2026
 - **WHEN** someone opens its link in a browser
@@ -641,6 +656,8 @@ Migrated certificates MUST count toward compliance coverage while valid, and the
 
 #### Scenario: A migrated certificate lapses
 
+<!-- @e2e exclude server-side listener on the expire transition; covered by CredentialRenewalListenerTest::testAMigratedCertificateLapsesIntoTheRefresher (phpunit) -->
+
 - **GIVEN** a migrated certificate that expires today, for a course with a refresher
 - **WHEN** it expires
 - **THEN** the learner is signed up for the refresher
@@ -725,6 +742,8 @@ A `Course` MUST be able to carry a `certificateTemplateSlug` that names a filinq
 
 #### Scenario: A teacher sets the template
 
+<!-- @e2e exclude the course form is rendered from the register schema; covered by CourseCertificateTemplateRegisterTest::testATeacherSetsTheTemplate (phpunit) -->
+
 - **GIVEN** a course without a certificate template
 - **WHEN** a teacher sets "Certificaatsjabloon" to `vca-basis` and saves
 - **THEN** the course stores `certificateTemplateSlug: vca-basis`
@@ -773,6 +792,8 @@ When a `Credential` is issued for a course with a `certificateTemplateSlug`, the
 The system MUST offer "PDF downloaden" on the certificate when `pdfRenderStatus` is `rendered`. The download MUST be allowed for the holder, hr and compliance-officers, and MUST be refused for anyone else.
 
 #### Scenario: The holder downloads
+
+<!-- @e2e exclude covered by CredentialControllerTest::testTheHolderDownloads (phpunit) -->
 
 - **GIVEN** a rendered certificate held by Tom
 - **WHEN** Tom chooses "PDF downloaden"

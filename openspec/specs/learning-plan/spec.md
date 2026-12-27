@@ -240,6 +240,8 @@ transition itself; the audit trail keeps each version.
 
 #### Scenario: Deliberation round recorded as immutable
 
+<!-- @e2e exclude register declaration; covered by ZorgvraagSwvTlvChainRegisterTest::testDeliberationRecordAppendOnlyAndRequiredOneOfShape (phpunit: the record transition lands in recorded and a correction is a new record) -->
+
 - **GIVEN** a consultation round with parents, the municipality, and a care partner
 - **WHEN** the coordinator records the `DeliberationRecord` with attendees and an outcome
 - **THEN** the record is persisted and lands in `recorded`, and any later correction creates a new record
@@ -546,6 +548,8 @@ schema is a role lens, not a page") and its enforcing ratchet, gate-68 `duplicat
 The teacher-facing titles and property descriptions of `GroupPlan`, `GroupPlanSubgroup`, `SupportRequest` and `ExamAccommodation` MUST describe differentiation by level, goal, time or material and the recording of support needs, in plain sentences without engineering rationale. Engineering rationale MUST live in the property's `x-notes`, which the form does not show. Every rewritten title and description MUST have an English catalogue key and a Dutch value.
 
 #### Scenario: A teacher fills in a subgroup
+
+<!-- @e2e exclude covered by SupportNeedsVocabularyTest::testTheDifferentiationFormsReadPlainly (phpunit: the subgroup's title and its approach description, each with a Dutch value) -->
 - **GIVEN** a Dutch-language teacher chooses "Subgroep toevoegen" on a group plan
 - **WHEN** the form renders
 - **THEN** the title reads "Subgroep" and the field "Aanpak" explains, in Dutch, how the group is taught to reach its goal
@@ -574,6 +578,7 @@ The AI features section in Settings MUST show one note that Learniq does not pro
 - **GIVEN** an administrator opens Learniq settings
 - **WHEN** the AI features section renders
 - **THEN** the note is shown with the NRO Kennisrotonde reference
+- @e2e exclude covered by SupportNeedsVocabularyTest::testSettingsCarryTheEvidenceNote (phpunit: the settings view carries the note with NRO Kennisrotonde)
 
 ### Requirement: Parent co-signs are verified against the learner's profile found on ncUserId
 
@@ -645,6 +650,8 @@ A `LearningPlanTemplate` MUST carry a `kind` (`opp`, `handelingsplan`, `iep`, `p
 
 #### Scenario: A coordinator starts a plan from a template
 
+<!-- @e2e exclude not built: nothing copies a template's kind or sections into a new plan, and LearningPlan has no sections; tracked in learniq#3706 -->
+
 - **GIVEN** an active template of kind `opp` with three sections
 - **WHEN** a coordinator creates a learning plan for a learner from that template
 - **THEN** the plan names the template, has kind `opp` and opens with the three sections
@@ -654,6 +661,8 @@ A `LearningPlanTemplate` MUST carry a `kind` (`opp`, `handelingsplan`, `iep`, `p
 A `LearningPlanEvaluation` MUST record the plan, the date and who evaluated, the outcome per goal, a narrative and the next review date. Its `record` transition (`draft` to `recorded`) MUST apply the goal outcomes to the plan's goals.
 
 #### Scenario: A coordinator records the evaluation
+
+<!-- @e2e exclude server-side transition listener; covered by LearningPlanEvaluationHandlerTest::testOutcomesAndNextReviewAreSaved and LearningPlanEvaluationOutcomesTest::testOnlyAMappedDifferentStatusChangesAGoal (phpunit) -->
 
 - **GIVEN** an active plan with two goals and a review date of today
 - **WHEN** the coordinator records an evaluation with "achieved" for the first goal and "partly achieved" for the second
@@ -665,6 +674,8 @@ A coordinator MUST be able to create a `LearningPlan` with a `kind` (`opp`, `han
 
 #### Scenario: A coordinator writes an action plan for a pupil
 
+<!-- @e2e exclude register and manifest declaration; covered by LearningPlanActionPlanTest::testAnActionPlanIsADraftNamingLearnerAndCoordinator and ::testThePupilsProfileListsThePlanAndOpensIt (phpunit) -->
+
 - **GIVEN** a learner profile for the pupil "leerling-001"
 - **WHEN** a coordinator creates a learning plan of kind `handelingsplan` with `learnerId` "leerling-001"
 - **THEN** the plan is stored as `draft` with kind `handelingsplan`, and the coordinator is its `coordinatorId`
@@ -675,6 +686,8 @@ A coordinator MUST be able to create a `LearningPlan` with a `kind` (`opp`, `han
 A learning plan MUST show its version number and link to the version it replaces (`supersedesId`), so a user can walk back through every earlier version. A user MUST be able to see what changed between a version and the one it replaces.
 
 #### Scenario: A coordinator opens the previous version of a plan
+
+<!-- @e2e tests/e2e/learning-plan-previous-version.spec.ts ('"Replaces" opens version 1 with its own goals and measures') -->
 
 - **GIVEN** an active learning plan at version 2 that replaces version 1
 - **WHEN** a coordinator opens version 2 and chooses "Replaces" in its versions panel

@@ -26,6 +26,9 @@ a bespoke schema property — the same convention `ExternalTrainingVerificationG
 `ExternalTrainingRecord`.
 
 #### Scenario: Evidence attachments are read via the OR attachment list
+
+<!-- @e2e exclude register declaration; covered by ExamCaseEvidenceRegisterTest::testEvidenceIsNotAPropertyOfTheCase (phpunit: neither case schema carries a property that stores files). The dossier view does not list the attachments yet. -->
+
 - **GIVEN** an `ExemptionCase` with one or more uploaded evidence files
 - **WHEN** `ExemptionDecisionGuard` or the detail view inspects the case
 - **THEN** evidence is read from the object's OpenRegister attachment list (`@self.files`), not a schema
@@ -37,6 +40,9 @@ on the transition payload, enforced by `ExemptionDecisionGuard` (an ADR-031 life
 combines an evidence-completeness precondition with actor-role scoping, neither expressible declaratively).
 
 #### Scenario: Grant or reject blocked without a rationale and policy reference
+
+<!-- @e2e exclude lifecycle guard; covered by ExemptionDecisionGuardTest::testNeitherFieldSetBlocks and ::testBothFieldsSetAllowsTransition (phpunit) -->
+
 - **GIVEN** an `ExemptionCase` in `in-assessment` with no `decisionRationale`/`policyReference` supplied
 - **WHEN** an exam-board member attempts `grant` or `reject`
 - **THEN** `ExemptionDecisionGuard` blocks the transition
@@ -51,6 +57,9 @@ transition (not a raw field write), so the standard audit trail and `gradePublis
 unchanged.
 
 #### Scenario: Granting an exemption creates and publishes a GradeEntry
+
+<!-- @e2e exclude server-side transition listener; covered by ExemptionGrantHandlerTest::testGrantedCaseCreatesAndPublishesGradeEntry (phpunit) -->
+
 - **GIVEN** an `ExemptionCase` for `curriculumPlanId`/`componentId` reaches `granted`
 - **WHEN** `ExemptionGrantHandler` processes the transition
 - **THEN** a `GradeEntry` with `sourceKind: exemption`, `value: null`, and `exemptionCaseId` set is created
@@ -140,6 +149,9 @@ both the accused learner and the reporter (`field: learnerId`, `field: reporterI
 dialect only (ADR-031), no imperative dispatch.
 
 #### Scenario: Exam-board members are notified of a new case
+
+<!-- @e2e exclude not built as specified: the register notifies the group compliance-officers on a new ExemptionCase or FraudCase, not examboard; tracked in learniq#3704 -->
+
 - **GIVEN** the `examboard` NC group has one or more members
 - **WHEN** a learner creates an `ExemptionCase` or a teacher creates a `FraudCase`
 - **THEN** every member of `examboard` receives a notification via the declared `x-openregister-notifications`
@@ -203,6 +215,9 @@ needed because the read-vs-display split in the previous requirement is genuine 
 manifest detail page cannot express. No PHP CRUD controllers.
 
 #### Scenario: Pages are manifest-declared with one shared dossier-view exception
+
+<!-- @e2e tests/e2e/spec-coverage/manifest-declarative-surfaces.spec.ts ('exam-board: ExamCaseDossierView is the only custom page, shared by both case types') -->
+
 - **GIVEN** the exam-board frontend is configured
 - **WHEN** the app renders `ExemptionCase` and `FraudCase` screens
 - **THEN** index/detail pages come from `src/manifest.json` and the only custom page is
@@ -213,6 +228,9 @@ manifest detail page cannot express. No PHP CRUD controllers.
 learniq MUST keep an `exam-objection` against one grade entry, with the moment it was submitted, the decision deadline from the exam regulation's term in working days, the examiner's response and the committee's decision with a rationale. A decision MUST NOT be saved without a rationale; a decision that changes the result MUST write the new result through the existing grade publish path and MUST leave the old one in the audit trail.
 
 #### Scenario: Engels spreken
+
+<!-- @e2e exclude the deadline is stamped server-side; covered by ExamObjectionDeadlineStampTest::testTheDeadlineIsTenWorkingDaysAfterSubmission (phpunit: filed Friday 25 September, decide by 9 October) and FirstTodayCardTest::testTheExamCommitteeCardsNameTheTermAndTheSittings (phpunit: the card names the day and that the examiner has responded) -->
+
 - **GIVEN** a student of MT3A objected on Friday 25 September, and the term is ten working days
 - **WHEN** the committee opens the objection
 - **THEN** it reads "beslissen voor vrijdag 9 oktober" and shows the examiner's response
@@ -222,6 +240,9 @@ learniq MUST keep an `exam-objection` against one grade entry, with the moment i
 The results of an exam sitting MUST stay provisional until the exam committee establishes them; establishing MUST record who and when for all results of the sitting at once, and the committee's Today MUST count the results waiting per sitting.
 
 #### Scenario: Fourteen results
+
+<!-- @e2e exclude covered by tests/Unit/Service/Today/FirstTodayCardTest.php::testTheExamCommitteeCardsNameTheTermAndTheSittings (phpunit: 14 results from 3 sittings on the committee's Today card) -->
+
 - **GIVEN** 14 results from 3 sittings are not established
 - **WHEN** a committee member opens Today
 - **THEN** "Resultaten vaststellen" reads "14 resultaten uit 3 afnames"
@@ -256,6 +277,7 @@ A `PracticalExamAssessment` MUST record the assessor it came from and the assura
 - GIVEN Ruud has filled three of five criteria
 - WHEN the connection drops and he returns
 - THEN his draft is there, with the three criteria he scored
+- @e2e exclude the portal keeps every step as an OpenRegister draft, declared server-side; covered by AssessorSitePagesTest::testEveryStepOfTheAssessmentIsKeptAsADraft (phpunit)
 
 ### Requirement: A practical exam result needs both assessors
 

@@ -92,6 +92,8 @@ A teacher of a lesson's cohort, the lesson's substitute, or a user in `team-lead
 
 #### Scenario: A teacher sets a topic for next week's lessons
 
+<!-- @e2e tests/e2e/lesson-note.spec.ts ('a teacher adds a note for this lesson and next week'), with lessonNotes.test.mjs 'a series note lands on the same lesson in the next weeks only' (node test) for the weeks after it -->
+
 - **GIVEN** the teacher of "Wiskunde B, 4 havo" on the lesson page of Tuesday's lesson
 - **WHEN** the teacher chooses "Add note", enters "Hoofdstuk 4: kansrekening, neem je rekenmachine mee", ticks the next three weeks and saves
 - **THEN** each of the four Tuesday lessons shows the note
@@ -109,6 +111,8 @@ A teacher of a lesson's cohort, the lesson's substitute, or a user in `team-lead
 The personal timetable MUST show learners the notes for learners on their own lessons, with the topic on the lesson and the text in its detail. A note for the covering teacher MUST NOT reach a learner through any route.
 
 #### Scenario: A learner reads the topic before class
+
+<!-- @e2e exclude covered by LessonNoteReaderGoldenTest::testNotesPerCallerMatchGolden (phpunit: the learner reads the learner note on her lesson, topic and text; the marker itself is drawn by MyTimetable from that answer) -->
 
 - **GIVEN** learner m.yilmaz in "Wiskunde B, 4 havo" and a learner note on Tuesday's lesson
 - **WHEN** m.yilmaz opens "My timetable"
@@ -177,6 +181,8 @@ A user in `team-leads` or `compliance-officers` MUST be able to create a display
 
 #### Scenario: A team lead puts the hall screen live
 
+<!-- @e2e exclude covered by DisplayScreenControllerTest::testATeamLeadGetsTheAddressOnce and DisplayScreenServiceTest::testHashStoredTokenReturnedOnce (phpunit: the address is answered once, with the note that it is shown once) -->
+
 - **GIVEN** a team lead on the display screens page
 - **WHEN** they create "Aula gebouw A" for the main location showing today, and choose "Create address"
 - **THEN** the address is shown once, with a note that it will not be shown again
@@ -186,6 +192,8 @@ A user in `team-leads` or `compliance-officers` MUST be able to create a display
 The screen's address MUST show, without a signed-in user, the day's lessons in its scope with time, group, subject, room and, when set, the teacher code, with cancelled lessons and lessons with another teacher or room marked. The page MUST refresh itself every minute and MUST keep showing the last data with the time it was updated when a refresh fails.
 
 #### Scenario: The hall screen shows a cancelled lesson
+
+<!-- @e2e exclude covered by DisplayScreenPublicControllerTest::testCancelledLessonIsMarked (phpunit: Wiskunde B for 4 havo marked cancelled on the screen's answer) -->
 
 - **GIVEN** the screen "Aula gebouw A" and the lesson "Wiskunde B, 4 havo" at 10:15 cancelled this morning
 - **WHEN** the screen's browser opens its address

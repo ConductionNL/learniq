@@ -774,6 +774,27 @@ class CredentialVerifyControllerTest extends TestCase {
 	}//end testAValidOrExpiredCertificateCarriesTitleAndHolderName()
 
 	/**
+	 * An expired certificate in the browser: the answer the page draws from says
+	 * not valid and carries the expiry date, the title and the holder's name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	public function testAnExpiredCertificateCarriesItsExpiryDateTitleAndName(): void {
+		$this->objectService->method('find')->willReturn(
+			$this->stubEntity(data: $this->namedCredential(overrides: ['lifecycle' => 'expired', 'isExpired' => true, 'expiresAt' => '2026-09-01T00:00:00+00:00']))
+		);
+
+		$data = $this->controller->verify('cred-named')->getData();
+
+		self::assertFalse(condition: $data['valid']);
+		self::assertSame(expected: '2026-09-01T00:00:00+00:00', actual: $data['expiresAt']);
+		self::assertSame(expected: 'F-gassen categorie 1', actual: $data['title']);
+		self::assertSame(expected: 'Sanne de Vries', actual: $data['holderName']);
+	}//end testAnExpiredCertificateCarriesItsExpiryDateTitleAndName()
+
+	/**
 	 * Revoked, forged, unknown and non-issued certificates answer without a title or a name.
 	 *
 	 * @return void
