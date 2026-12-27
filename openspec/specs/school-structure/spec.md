@@ -561,6 +561,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `teacherId`) as an OpenRegister object, distinct from `Cohort.teacherIds`. `Cohort.teacherIds` names who teaches the cohort generally; `SubjectTeacherAssignment` names who teaches a specific subject (`Course`) within that cohort.
 
 #### Scenario: A VO class has a different teacher per subject
+<!-- @e2e exclude covered by SchoolStructureStaffScenariosTest::testAnAssignmentNamesACohortACourseAndATeacher (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `Cohort` (a VO class) with two `Course`s, wiskunde and Engels
 - **WHEN** two `SubjectTeacherAssignment` objects are created, each naming the same `cohortId` but a different `courseId` and `teacherId`
 - **THEN** both persist independently, and neither depends on or duplicates `Cohort.teacherIds`
@@ -603,6 +604,7 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 `Staff.roles` MUST accept, in addition to `teacher`, `mentor`, `coordinator`, `teaching-assistant`, `support-staff`, `administrator` and `other`, the values `career-counsellor` (decaan, loopbaanbegeleider), `study-adviser` (studieadviseur), `remedial-teacher`, `care-coordinator` (intern begeleider, zorgcoördinator), `exam-secretary` (examensecretaris), `placement-coordinator` (stagecoördinator) and `confidential-counsellor` (vertrouwenspersoon). The seven original values MUST keep their position at the start of the enum, so no stored value changes meaning.
 
 #### Scenario: A school records its exam secretary and its decaan
+<!-- @e2e exclude covered by SchoolStructureStaffScenariosTest::testAStaffMemberCanHoldSeveralCounsellorAndExamRoles (phpunit, reads the shipped register schema) -->
 - **GIVEN** the `Staff` schema is registered
 - **WHEN** a `Staff` object is created with `roles: ["teacher", "career-counsellor", "exam-secretary"]`
 - **THEN** the object validates and all three tags persist
