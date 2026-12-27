@@ -897,6 +897,7 @@ A `Rubric` MUST hold an ordered list of criteria, each with a label, a weight an
 
 #### Scenario: A criterion with twice the weight counts twice
 
+<!-- @e2e exclude Node test tests/unit-js/rubricCriterionWeight.test.mjs. -->
 - **GIVEN** a rubric with "Structuur" weight 1 and "Argumentatie" weight 2
 - **WHEN** a teacher marks a submission and picks the top level on both
 - **THEN** "Argumentatie" contributes twice the points of "Structuur" to the mark

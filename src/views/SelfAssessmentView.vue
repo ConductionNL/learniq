@@ -198,7 +198,7 @@ export default {
 		 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-completes-a-self-assessment-before-submitting
 		 */
 		computedScore() {
-			return rubricPoints(this.selectedLevels)
+			return rubricPoints(this.selectedLevels, this.rubric)
 		},
 
 		/**
