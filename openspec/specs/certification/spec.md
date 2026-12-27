@@ -39,6 +39,9 @@ rotation is blocked within the 24-hour throttle window; and a `tenantId` that do
 server-resolved bound tenant is rejected (403) before any key-management call is made.
 
 #### Scenario: Credential issued with verifiable URL
+
+<!-- @e2e exclude server-side issuance; covered by CredentialIssuanceHandlerTest::testTheSignatureVerifiesAndThePayloadNamesTheSavedId (the Open Badges 3.0 payload's id is the credential's verificationUrl) and CredentialIssuanceHandlerTest::testACertificateIsIssuedWithASignedEuropassForm (the signed EDCI form, checked at the same URL by CredentialVerifyControllerTest::testAnUnchangedEuropassFileIsValidAndLeaksNothing) -->
+
 - **GIVEN** a learner who completes a course or exam with a defined certificate template
 - **WHEN** the credential is issued
 - **THEN** an EDCI / Europass credential and an Open Badges 3.0 badge are produced, each with a verifiable URL
@@ -57,6 +60,8 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 The system MUST detect expiries on a daily schedule and dispatch tiered notifications.
 
 #### Scenario: Daily expiry detection dispatches tiered notifications
+
+<!-- @e2e exclude partly built: the 30-day notice and the expiry notice to the learner are covered by CredentialExpiryNoticeRegisterTest (phpunit); the 90 and 60 day tiers and the manager and compliance-officer recipients are not built, tracked in learniq#3703 -->
 
 
 - **GIVEN** certifications carrying expiry dates
