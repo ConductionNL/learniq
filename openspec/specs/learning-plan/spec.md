@@ -239,6 +239,7 @@ link to the `SupportRequest`/`TlvApplication` it concerns. Once `recorded`, a co
 transition itself; the audit trail keeps each version.
 
 #### Scenario: Deliberation round recorded as immutable
+@e2e exclude partly covered by tests/Unit/Settings/ZorgvraagSwvTlvChainRegisterTest.php::testDeliberationRecordAppendOnlyAndRequiredOneOfShape (phpunit: DeliberationRecord is deliberately not appendOnly, it must name a support request or a TLV application, and the `record` transition goes from scheduled to recorded behind the pupil voice guard) and tests/Unit/Lifecycle/PupilVoiceGuardTest.php (the guard). That a correction creates a new record that points at the original through `correctsId` is not asserted by name, and the attendees and outcome are not driven.
 
 - **GIVEN** a consultation round with parents, the municipality, and a care partner
 - **WHEN** the coordinator records the `DeliberationRecord` with attendees and an outcome
