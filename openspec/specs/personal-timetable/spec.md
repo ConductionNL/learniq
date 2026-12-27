@@ -92,6 +92,8 @@ A teacher of a lesson's cohort, the lesson's substitute, or a user in `team-lead
 
 #### Scenario: A teacher sets a topic for next week's lessons
 
+<!-- @e2e tests/e2e/lesson-note.spec.ts ('a teacher adds a note for this lesson and next week'), with lessonNotes.test.mjs 'a series note lands on the same lesson in the next weeks only' (node test) for the weeks after it -->
+
 - **GIVEN** the teacher of "Wiskunde B, 4 havo" on the lesson page of Tuesday's lesson
 - **WHEN** the teacher chooses "Add note", enters "Hoofdstuk 4: kansrekening, neem je rekenmachine mee", ticks the next three weeks and saves
 - **THEN** each of the four Tuesday lessons shows the note
