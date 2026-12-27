@@ -636,7 +636,7 @@ provisioning or the sync.
 
 #### Scenario: Activating a Cohort provisions its Nextcloud group
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by CohortGroupProvisioningHandlerTest::testActivatingCohortProvisionsGroupAndAddsMembers (phpunit) -->
 
 - **GIVEN** a `Cohort` with `teacherIds: ["teacher-1"]`, `learnerIds: ["learner-1", "learner-2"]`, and `ncGroupId: null`
 - **WHEN** the Cohort's `activate` transition runs
@@ -644,7 +644,7 @@ provisioning or the sync.
 
 #### Scenario: Activating an already-provisioned Cohort does not provision a second group
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by CohortGroupProvisioningHandlerTest::testAlreadyProvisionedCohortIsNotReProvisioned (phpunit) -->
 
 - **GIVEN** a `Cohort` whose `ncGroupId` is already set
 - **WHEN** an `activate`-shaped event is handled for that Cohort again
@@ -652,7 +652,7 @@ provisioning or the sync.
 
 #### Scenario: Enrolling a learner into an active Cohort adds them to its group
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by CohortGroupProvisioningHandlerTest::testActivatingEnrolmentAddsLearnerToProvisionedGroup (phpunit) -->
 
 - **GIVEN** a `Cohort` with a provisioned `ncGroupId`
 - **WHEN** an `Enrolment` referencing that Cohort transitions `activate`
@@ -660,7 +660,7 @@ provisioning or the sync.
 
 #### Scenario: Withdrawing an enrolment removes the learner from the group
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by CohortGroupProvisioningHandlerTest::testWithdrawingEnrolmentRemovesLearnerFromGroup (phpunit) -->
 
 - **GIVEN** a `Cohort` with a provisioned `ncGroupId` and a learner currently a member of it via an active `Enrolment`
 - **WHEN** that `Enrolment` transitions `withdraw`
@@ -668,7 +668,7 @@ provisioning or the sync.
 
 #### Scenario: An Enrolment change on a not-yet-provisioned Cohort is a no-op, not an error
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by CohortGroupProvisioningHandlerTest::testEnrolmentChangeOnUnprovisionedCohortIsNoOp (phpunit) -->
 
 - **GIVEN** a `Cohort` whose `ncGroupId` is still null
 - **WHEN** an `Enrolment` referencing that Cohort transitions `activate` or `withdraw`
@@ -676,7 +676,7 @@ provisioning or the sync.
 
 #### Scenario: An unresolvable user id is skipped, not fatal
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by CohortGroupProvisioningHandlerTest::testUnresolvableUserIdIsSkippedNotFatal (phpunit) -->
 
 - **GIVEN** a `Cohort` with a `teacherIds` or `learnerIds` entry that does not resolve to a real Nextcloud user
 - **WHEN** the Cohort's `activate` transition runs

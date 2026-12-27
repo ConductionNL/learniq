@@ -748,7 +748,7 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 
 #### Scenario: An anonymous request is refused
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by StoreControllerTest::testAnonymousCallsAreRefused (search, install and publish answer 401 and reach no service) (phpunit) -->
 
 - **GIVEN** no session
 - **WHEN** `GET /api/store/items` is called
@@ -764,7 +764,7 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 
 #### Scenario: A package without a package body is refused
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by CourseStoreInstallerTest::testRefusedPackagesNameTheReason (the failure names the reason and nothing is imported) (phpunit) -->
 
 - **GIVEN** a registry object with no `package`
 - **WHEN** it is installed
@@ -1022,7 +1022,7 @@ The Learniq admin settings page MUST offer a "Marketplace" section with the regi
 
 #### Scenario: A non-administrator cannot read the connection
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by StoreRegistrySettingsControllerTest::testBothMethodsAreAdminOnly (both methods carry no NoAdminRequired attribute, so Nextcloud refuses a non-admin before the controller runs) (phpunit) -->
 
 - **GIVEN** a teacher
 - **WHEN** they call `GET /api/admin/store-registry`
@@ -1060,7 +1060,7 @@ Learniq MUST publish a shared course only through OpenRegister's `GenericStoreSe
 
 #### Scenario: The plane refuses a user the matrix admitted
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by StoreControllerTest::testThePlaneRefusesBeforeAnythingIsBuilt (403 forbidden, no package built, nothing published) (phpunit) -->
 
 - **GIVEN** the matrix entry for `course-package.share` is an empty list, so the plane names nobody
 - **WHEN** an administrator publishes
@@ -1079,7 +1079,7 @@ Learniq MUST probe the installed OpenRegister before it uses the publish path: `
 
 #### Scenario: An older OpenRegister
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by StoreControllerTest::testAnOpenRegisterWithoutThePublishPathIsNotImplemented (501 publish_not_supported and no gate or package build) (phpunit) -->
 
 - **GIVEN** an OpenRegister whose `StoreDescriptor` has no `publishFields`
 - **WHEN** a user searches the store
@@ -1098,7 +1098,7 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 
 #### Scenario: A guardian asks for a note by id
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by TeacherNoteLearnerAccessTest::testALearnerAndAGuardianCannotReachATeacherNote (phpunit) -->
 
 - **GIVEN** a guardian in the `guardians` group who knows a note's id
 - **WHEN** the guardian requests it
@@ -1114,7 +1114,7 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 
 #### Scenario: A stale client saves a note inside a lesson
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by TeacherNoteLearnerAccessTest::testTheLessonALearnerReadsCannotHoldANote (phpunit: the lesson schema's block type enum no longer lists teacherNote, so OpenRegister refuses it) -->
 
 - **GIVEN** a lesson body with a `teacherNote` block
 - **WHEN** it is saved to the objects API
@@ -1538,7 +1538,7 @@ The import report MUST list a SCORM 2004 SCO as reduced with the reason "SCORM 2
 
 #### Scenario: A zip entry tries to escape the folder
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by ScormCourseImporterTest::testAnEscapingEntryIsDroppedAndNotWritten (the entry is not written anywhere and the report lists it as dropped) (phpunit) -->
 
 - **GIVEN** a SCORM zip with an entry `../../config.php`
 - **WHEN** it is imported
