@@ -142,6 +142,8 @@ class CorporateExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-every-employee-is-enrolled-somewhere
+	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-company-set-is-one-consistent-company
 	 */
 	public function testTheCompanyHasItsPromisedShape(): void {
