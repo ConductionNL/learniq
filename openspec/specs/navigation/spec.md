@@ -179,7 +179,6 @@ The system MUST land each user on the role-aware dashboard (route `/`, component
 The "Onderwijs" group MUST list its items one level deep: no item in it MUST be a navigable parent or carry a disclosure control. For a teacher the group reads "Mijn rooster", "Lessen en opdrachten", "Cijfers"; for a learner it reads "Mijn rooster", "Cursuscatalogus", "Mijn leerdossier", "Inchecken", "Mijn werkgroepen", "Mijn evaluaties", "Keuzelessen", "Vakken kiezen". The former Learning leaves (`Courses`, `Curriculum`, `LearningPlans`, `Assignments`, `Assessments`, `Grades`) that no drawn item opens MUST stay routable and MUST be reachable as a card or link on the page of the item that covers them. The `LearningCards` tile-grid landing stays retired.
 
 #### Scenario: The teacher's Onderwijs group has no sub-items
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a teacher's sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** the group "Onderwijs" lists "Mijn rooster", "Lessen en opdrachten" and "Cijfers"
@@ -194,7 +193,6 @@ The "Onderwijs" group MUST list its items one level deep: no item in it MUST be 
 The "Leerlingen" group MUST list its items one level deep, with no navigable parent and no disclosure control, and MUST only render for the roles the boards draw it for. For a teacher, coordinator or study adviser it reads "Leerlingen", "Aanwezigheid", "Voortgang", "Zorg en dossier"; for hr and administrators "Leerlingen", "Aanwezigheid", "Personen", "Compliance"; for a compliance officer "Compliance"; for a team lead "Voortgang", "Aanmeldverzoeken"; for a confidential counsellor or care coordinator "Vertrouwelijke notities", "Vertrouwelijke meldingen". The former People leaves (`LearnerProfilesMenu`, `Enrolments`, `Attendance`, `Credentials`) MUST stay routable; the ones no drawn item opens MUST be reachable as a card or link on the page of the item that covers them. The `PeopleCards` tile-grid landing stays retired.
 
 #### Scenario: The teacher's Leerlingen group has no sub-items
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a teacher's sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** the group "Leerlingen" lists "Leerlingen", "Aanwezigheid", "Voortgang" and "Zorg en dossier"
@@ -254,7 +252,6 @@ The main sidebar SHALL show, for each primary role, exactly the items its board 
 | confidential counsellor, care coordinator | Vandaag, Mijn leren | Mijn rooster, Mijn leerdossier | Vertrouwelijke notities, Vertrouwelijke meldingen |
 
 #### Scenario: A teacher's sidebar holds ten items in three blocks
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a teacher's sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items' and 'each role sees its own menu' (node unit test, npm run test:js-unit) -->
 
 - GIVEN the effective manifest computed by `buildManifest()` for a teacher
 - WHEN the main sidebar items (not footer, not settings) are counted
@@ -362,21 +359,18 @@ The menu MUST offer the absence reports list (`ExcuseRequests`) exactly once to 
 
 #### Scenario: A group teacher opens the absence reports from the menu
 
-<!-- @e2e exclude covered by tests/unit-js/absenceReportsMenu.test.mjs 'every role that reads absence reports finds them in the menu, once' and 'every school segment shows the entry; an install that chose corporate does not' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-leerkracht-09` is a group teacher in a primary school
 - **WHEN** they open "Aanwezigheid" in the group "Leerlingen"
 - **THEN** it lists "Afwezigheidsmeldingen", which opens `/attendance/excuses`
 
 #### Scenario: A compliance officer finds the reports under Compliance
 
-<!-- @e2e exclude covered by tests/unit-js/absenceReportsMenu.test.mjs 'every role that reads absence reports finds them in the menu, once' (the compliance-officer case; node unit test, npm run test:js-unit) -->
 - **GIVEN** a compliance officer, whose group "Leerlingen" holds only "Compliance"
 - **WHEN** they open "Compliance"
 - **THEN** it lists "Afwezigheidsmeldingen"
 
 #### Scenario: Roles without read access get no entry
 
-<!-- @e2e exclude covered by tests/unit-js/absenceReportsMenu.test.mjs 'roles the register does not let read a report get no entry' and 'every school segment shows the entry; an install that chose corporate does not' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user whose primary role is `hr`, `team-lead`, `learner` or `guardian`, or a school that chose `corporate`
 - **WHEN** they open the menu
 - **THEN** no entry opens the absence reports
@@ -414,14 +408,12 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 
 #### Scenario: A teacher sees the teacher's ten
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user whose primary role is `instructor`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, Groups, My timetable, Lessons and assignments, Grades, Learners, Attendance, Progress and Care and dossier, and nothing else in the main list
 
 #### Scenario: A learner keeps their own entries
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user whose primary role is `learner`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, My timetable, Course catalogue, My learning record, Check in, My work groups, My evaluations, Optional lessons and Pick electives
@@ -486,14 +478,12 @@ learniq MUST show the simple structure unless the app setting `menu_structure` h
 
 #### Scenario: A stored value that is not a structure
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'only the word full selects the full structure' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens learniq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the admin section reads the stored structure and refuses a save that stored nothing' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
@@ -521,14 +511,12 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 
 #### Scenario: The brand block names the instance
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the simple navigation opens with the brand block, named after the instance' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 
 #### Scenario: The button follows the role
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the primary button opens the register of today, for the Today roles only' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built for a teacher
 - **THEN** `nav.primaryAction` MUST open the Today's register page
@@ -537,14 +525,12 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 
 #### Scenario: The instance has no theming answer
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a theming value the instance does not answer stays empty, never a guess' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the brand block shows the emblem, not the whole wordmark, when the set ships one' and 'the brand block falls back to the theming logo without an emblem, and is empty without either' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
 - **THEN** `nav.brand.logo` MUST be that emblem

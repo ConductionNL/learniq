@@ -148,8 +148,6 @@ The system MUST refuse any update that changes an evidence field of an `Attestat
 
 #### Scenario: A compliance officer edits a signed attestation
 
-<!-- @e2e exclude server-side save listener; covered by AttestationFreezeListenerTest::testAnEditOfASignedScoreIsRefused (phpunit) -->
-
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer saves it with a different `score`
 - **THEN** the save is refused with a message that a signed attestation cannot be changed
@@ -157,15 +155,11 @@ The system MUST refuse any update that changes an evidence field of an `Attestat
 
 #### Scenario: An administrator edits a signed attestation
 
-<!-- @e2e exclude server-side save listener, which asks for no user so an administrator is refused too; covered by AttestationFreezeListenerTest::testEveryEvidenceFieldIsFrozen with learnerId (phpunit) -->
-
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a Nextcloud administrator saves it with a different `learnerId`
 - **THEN** the save is refused
 
 #### Scenario: A drafted attestation is corrected
-
-<!-- @e2e exclude covered by AttestationFreezeListenerTest::testADraftedAttestationStaysEditable (phpunit: a courseId change on a drafted attestation passes) -->
 
 - **GIVEN** an attestation in state `drafted`
 - **WHEN** an hr user changes its `courseId`
@@ -177,16 +171,12 @@ The `revoke` transition MUST require a non-empty `revocationReason` and MUST sta
 
 #### Scenario: Revoke with a reason
 
-<!-- @e2e exclude lifecycle guard; covered by AttestationRevocationGuardTest::testRevokeWithAReasonIsAllowed and AttestationFreezeListenerTest::testRevokingCannotChangeEvidence (phpunit) -->
-
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer runs `revoke` with the reason "Signed for the wrong course"
 - **THEN** the attestation moves to `revoked` with that reason
 - **AND** its evidence fields and signature are unchanged
 
 #### Scenario: Revoke without a reason
-
-<!-- @e2e exclude lifecycle guard; covered by AttestationRevocationGuardTest::testRevokeWithoutAReasonIsRefused (phpunit) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer runs `revoke` without a reason

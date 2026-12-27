@@ -183,8 +183,6 @@ A user in `team-leads` or `compliance-officers` MUST be able to create a display
 
 #### Scenario: A team lead puts the hall screen live
 
-<!-- @e2e exclude covered by DisplayScreenControllerTest::testATeamLeadGetsTheAddressOnce and DisplayScreenServiceTest::testHashStoredTokenReturnedOnce (phpunit: the address is answered once, with the note that it is shown once) -->
-
 - **GIVEN** a team lead on the display screens page
 - **WHEN** they create "Aula gebouw A" for the main location showing today, and choose "Create address"
 - **THEN** the address is shown once, with a note that it will not be shown again
@@ -194,8 +192,6 @@ A user in `team-leads` or `compliance-officers` MUST be able to create a display
 The screen's address MUST show, without a signed-in user, the day's lessons in its scope with time, group, subject, room and, when set, the teacher code, with cancelled lessons and lessons with another teacher or room marked. The page MUST refresh itself every minute and MUST keep showing the last data with the time it was updated when a refresh fails.
 
 #### Scenario: The hall screen shows a cancelled lesson
-
-<!-- @e2e exclude covered by DisplayScreenPublicControllerTest::testCancelledLessonIsMarked (phpunit: Wiskunde B for 4 havo marked cancelled on the screen's answer) -->
 
 - **GIVEN** the screen "Aula gebouw A" and the lesson "Wiskunde B, 4 havo" at 10:15 cancelled this morning
 - **WHEN** the screen's browser opens its address
