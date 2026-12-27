@@ -271,6 +271,7 @@ A `PracticalExamAssessment` MUST record the assessor it came from and the assura
 - GIVEN Ruud has filled three of five criteria
 - WHEN the connection drops and he returns
 - THEN his draft is there, with the three criteria he scored
+- @e2e exclude the portal keeps every step as an OpenRegister draft, declared server-side; covered by AssessorSitePagesTest::testEveryStepOfTheAssessmentIsKeptAsADraft (phpunit)
 
 ### Requirement: A practical exam result needs both assessors
 
