@@ -382,6 +382,8 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 `LearniqSettings.segment` MUST accept exactly `po`, `vo`, `mbo`, `he`, `corporate` and `training`, default `corporate`, and MUST declare an `x-enum-labels` entry for each value so forms and filters show a label instead of the stored code. Every label MUST have an English and a Dutch catalogue key.
 
 #### Scenario: A training institute can record its kind
+<!-- @e2e exclude covered by SegmentFeatureFlagsRegisterTest::testLearniqSettingsIsAFlatSingletonDefaultingToCorporate (the enum holds training) and SegmentFeatureFlagsRegisterTest::testEverySegmentHasATranslatedLabel (the English and Dutch labels) (phpunit) -->
+
 - **GIVEN** the `LearniqSettings` schema
 - **WHEN** an administrator sets `segment` to `training`
 - **THEN** the value validates against the enum
