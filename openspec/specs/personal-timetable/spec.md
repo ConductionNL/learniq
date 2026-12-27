@@ -112,6 +112,8 @@ The personal timetable MUST show learners the notes for learners on their own le
 
 #### Scenario: A learner reads the topic before class
 
+<!-- @e2e exclude covered by LessonNoteReaderGoldenTest::testNotesPerCallerMatchGolden (phpunit: the learner reads the learner note on her lesson, topic and text; the marker itself is drawn by MyTimetable from that answer) -->
+
 - **GIVEN** learner m.yilmaz in "Wiskunde B, 4 havo" and a learner note on Tuesday's lesson
 - **WHEN** m.yilmaz opens "My timetable"
 - **THEN** Tuesday's lesson shows a note marker and, opened, the topic and text
