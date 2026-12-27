@@ -531,6 +531,7 @@ The parent audience MUST declare an overview page `parentOverview`, labelled "Ov
 The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block over `parentConferenceRounds` with `dueField: bookingClosesAt`, so each conference round in `booking-open` that invites one of her children shows as a task in portaliq's "Dit moet u nog doen". A task MUST name what to do ("Kies een tijd voor het oudergesprek") and the last day to book. A task MUST link to the booking page. With no open round, no task block MUST show, not an empty one. The task MUST NOT be narrowed per child by projecting `invitedLearnerRefs`: that list names other pupils.
 
 #### Scenario: An open conference round is a task
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'h. the guardian switches child, reads the task and reports Vera sick from the overview': the highlighted task on the overview names "Oudergesprekken"; the last day 9 October and the task opening the booking page are not asserted -->
 - GIVEN a conference round in `booking-open` that invites Vera and closes on 9 October
 - WHEN the guardian opens `/mijn`
 - THEN "Dit moet u nog doen" lists a task to pick a time, with the last day 9 October
