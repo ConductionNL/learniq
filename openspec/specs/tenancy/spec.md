@@ -36,6 +36,8 @@ Scope note: the list pages read objects through OpenRegister's object API, and l
 
 #### Scenario: A record made in the create dialog carries the tenant
 
+<!-- @e2e exclude covered by PageControllerTest::testIndexProvidesTheCallerTenant (phpunit: the page provides the caller's resolved tenant as the callerTenant initial state) and tests/unit-js/callerTenant.test.mjs 'boot reads callerTenant from the initial state and hands it to App' and 'App feeds it to CnAppRoot as the tenant context' (node test); the create dialog's own fill of tenant_id from that context is nextcloud-vue's behaviour and is not tested here -->
+
 - **GIVEN** a user bound to tenant T
 - **WHEN** the user creates a record through the app's create dialog
 - **THEN** the saved record's `tenant_id` is T
