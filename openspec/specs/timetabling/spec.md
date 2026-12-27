@@ -116,6 +116,7 @@ MUST be restricted to admin/coordinator/scheduling roles; it MUST NOT be surface
 they are notified separately, once a human has acted, via the substitution/cancellation notification below.
 
 #### Scenario: A coordinator sees a newly-detected conflict in their review queue
+<!-- @e2e exclude covered by tests/unit-js/timetablingConflictAndRoom.test.mjs 'a newly detected conflict is open, carries its kind, lessons and severity, and notifies the coordinators' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a `TimetableConflict` is created with `lifecycle: open`
 - **WHEN** a scheduling coordinator opens `TimetableConflictQueue`
@@ -377,6 +378,7 @@ A lesson changed as part of a batch MUST NOT send its own change message. The ba
 A user in `team-leads` or `compliance-officers` MUST be able to plan standby hours per teacher, weekly or on one date, with a time window, a location and a validity period. A teacher MUST see their own standby hours in their personal timetable.
 
 #### Scenario: A coordinator puts a teacher on standby
+<!-- @e2e exclude covered by StandbyCalendarScenarioTest::testAWeeklySlotIsABlockEveryTuesday and SubstitutionCandidateServiceTest::testStandbyBlocksOfAWeek (phpunit) -->
 
 - **GIVEN** a coordinator on the standby planning page for 2026-2027
 - **WHEN** they add teacher e.devries to Tuesday 10:15 to 11:05 at the main location and save
@@ -388,6 +390,7 @@ A user in `team-leads` or `compliance-officers` MUST be able to plan standby hou
 When a coordinator or the cohort's teacher assigns a substitute, the dialog MUST list the teachers on standby during the lesson first, then the teachers who work that day and have no lesson at that time, each with the reason they are listed, and MUST allow a search over all staff. A standby teacher who has a lesson at that time MUST be listed last with that reason. The absent teacher MUST NOT be listed. Learniq MUST NOT assign a substitute on its own.
 
 #### Scenario: A coordinator covers a sick teacher's lesson
+<!-- @e2e exclude covered by SubstitutionCandidateServiceTest::testStandbyFirstFreeNextBusyLast and ::testTheAbsentTeacherIsNeverListed (phpunit) and tests/unit-js/substitutionModalWrites.test.mjs 'a cancel, substitute or room change patches the session and closes' (node unit test) -->
 
 - **GIVEN** Tuesday's 10:15 "Wiskunde B, 4 havo" whose teacher is ill, and e.devries on standby then
 - **WHEN** the coordinator opens the lesson's substitution dialog
@@ -407,6 +410,7 @@ When a coordinator or the cohort's teacher assigns a substitute, the dialog MUST
 A planner MUST be able to book a `Room` of any kind (`classroom`, `lab`, `gym`, `auditorium`, `online` or `other`) for a `Session` by setting its `roomId`. The room's page MUST list the sessions booked in it. A booking whose cohort holds more learners than the room's `capacity` MUST be flagged as `room-capacity-exceeded`, without changing the booking.
 
 #### Scenario: A planner books the chemistry lab
+<!-- @e2e exclude covered by tests/unit-js/timetablingConflictAndRoom.test.mjs 'a lesson booked in the lab carries the room, and the lab's page lists it under booked sessions' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a room "Scheikundelokaal" of kind `lab` with capacity 24
 - **WHEN** a planner sets it as the room of Tuesday's chemistry lesson for "4 havo"
@@ -436,6 +440,7 @@ The timetable conflict queue MUST list `open` and `acknowledged` conflicts and l
 - **AND** both lessons keep their room, time and teacher
 
 #### Scenario: A coordinator resolves the conflict after moving a lesson
+<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueue.test.mjs 'resolving the conflict takes it out of the queue' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** the coordinator moved one of the two lessons to another room on its own page
 - **WHEN** they choose "Resolve" on the conflict
@@ -446,6 +451,7 @@ The timetable conflict queue MUST list `open` and `acknowledged` conflicts and l
 An administrator or coordinator who holds `exchange.request` MUST be able to choose a rostering system in the import dialog and start the import. Learniq MUST ask integriq to deliver that system's lessons to planninq, read the delivered lessons back and scan them for conflicts. The dialog MUST say the timetable was delivered and in which state, and the conflict queue MUST reload.
 
 #### Scenario: A coordinator imports from Zermelo
+<!-- @e2e exclude covered by PlanninqTimetableImportTest::testZermeloJobIsDeliveredAndRecorded and ::testConflictScanRunsOnPlanninqLessons (phpunit) and tests/unit-js/timetableConflictQueue.test.mjs 'a finished import reloads the conflict queue' (node unit test) -->
 
 - **GIVEN** planninq and integriq are installed and a coordinator holds `exchange.request`
 - **WHEN** they choose "Import a timetable", pick Zermelo and choose "Import"
@@ -453,6 +459,7 @@ An administrator or coordinator who holds `exchange.request` MUST be able to cho
 - **AND** the delivered lessons are scanned for conflicts and the conflict queue reloads
 
 #### Scenario: Planninq is not installed
+<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueue.test.mjs 'without planninq the import is offered but disabled, with the reason' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** planninq is not installed
 - **WHEN** a coordinator opens the timetable conflicts page
