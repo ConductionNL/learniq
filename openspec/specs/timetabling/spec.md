@@ -267,13 +267,15 @@ exceptions (lifecycle guard, cross-object write bridge, external-system bridge).
 The system MUST provide `SessionsToday` and `SessionsThisWeek` as manifest-declared `type: index` pages on the `Session` schema, each pre-scoped via `config.filter.startsAt` using the shared `@today`/`@today+Nd` filter-token grammar (`resolveFilterMap` → `resolveFilterTokens`, the same mechanism `LessonIndex`/`Submissions`/etc. already use with `@route.*` tokens).
 
 #### Scenario: A teacher opens today's sessions
-@e2e exclude partly covered by tests/unit-js/sessionListWindows.test.mjs "today's sessions list the Session rows that start from the start of today until the start of tomorrow" (node --test: SessionsToday is an index page on Session with the window @today to @today+1d). Resolving those tokens against real rows happens in the nextcloud-vue renderer and is not driven here.
+<!-- @e2e exclude covered by tests/unit-js/sessionsTodayAndWeekPages.test.mjs 'SessionsToday is an index of sessions that opens on today and ends before tomorrow' (node unit test, npm run test:js-unit; the listing itself is the index page's, fed this range; also tests/unit-js/sessionListWindows.test.mjs "today's sessions list the Session rows that start from the start of today until the start of tomorrow") -->
+
 - **GIVEN** `Session` rows exist across multiple days
 - **WHEN** `SessionsToday` is opened
 - **THEN** only sessions whose `startsAt` falls within the current day are listed
 
 #### Scenario: A teacher opens this week's sessions
-@e2e exclude partly covered by tests/unit-js/sessionListWindows.test.mjs "this week's sessions list the Session rows that start from today until seven days on" (node --test: SessionsThisWeek is an index page on Session with the window @today to @today+7d). Resolving those tokens against real rows happens in the nextcloud-vue renderer and is not driven here.
+<!-- @e2e exclude covered by tests/unit-js/sessionsTodayAndWeekPages.test.mjs 'SessionsThisWeek is an index of sessions that opens on today and ends before the eighth day' (node unit test, npm run test:js-unit; the listing itself is the index page's, fed this range; also tests/unit-js/sessionListWindows.test.mjs "this week's sessions list the Session rows that start from today until seven days on") -->
+
 - **GIVEN** `Session` rows exist across multiple weeks
 - **WHEN** `SessionsThisWeek` is opened
 - **THEN** only sessions whose `startsAt` falls within the next 7 days from today are listed
