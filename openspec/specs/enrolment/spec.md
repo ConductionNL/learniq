@@ -324,7 +324,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 
 #### Scenario: A pre-existing Enrolment without these fields is unaffected
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testInschrijvingPropertiesAreAdditiveAndNullable (phpunit: the three fields are nullable with a null default and the required list is unchanged) -->
 
 - **GIVEN** a pre-existing `Enrolment` row with none of the three fields set
 - **WHEN** it is read
@@ -767,7 +767,7 @@ When integriq hands learniq `class-roster` records, the system MUST upsert one `
 
 #### Scenario: A new class arrives
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by ClassRosterSyncTest::testANewClassArrives (cohort 3HV-B lands with its learners and externalSource magister) (phpunit) -->
 
 - **GIVEN** no cohort with external id `mag-3hvb-2026`
 - **WHEN** integriq hands over class 3HV-B with that id and 27 pupils
@@ -775,7 +775,7 @@ When integriq hands learniq `class-roster` records, the system MUST upsert one `
 
 #### Scenario: A pupil learniq does not know
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by ClassRosterSyncTest::testRefusalsNameTheFieldNotTheValue (ROSTER-UNKNOWN-PUPIL with offending field learnerIds) (phpunit) -->
 
 - **GIVEN** a class record with a member whose ECK iD matches no learner profile
 - **WHEN** the record is landed
@@ -787,7 +787,7 @@ When a synced cohort's members change, the system MUST give each new member the 
 
 #### Scenario: A pupil joins in November
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by ClassRosterSyncTest::testAPupilJoinsInNovember (the joiner gets an active roster-sync enrolment) (phpunit) -->
 
 - **GIVEN** synced cohort 3HV-B with a course enrolment for every member
 - **WHEN** the next sync adds Daan to 3HV-B
@@ -795,7 +795,7 @@ When a synced cohort's members change, the system MUST give each new member the 
 
 #### Scenario: A pupil moves to another class
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by ClassRosterSyncTest::testAPupilMovesToAnotherClass (the old enrolment is withdrawn with the leaver reason and nothing is deleted) (phpunit) -->
 
 - **GIVEN** Yara is a member of 3HV-B with an active enrolment for its course
 - **WHEN** the next sync moves her to 3HV-C
