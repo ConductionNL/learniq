@@ -78,7 +78,7 @@ return `null` for any audience other than `student` or `parent` (fail-closed).
 
 - GIVEN a constructed provider
 - WHEN `getAudiences()` and `getAudience()` are called
-- THEN `getAudiences()` returns exactly `['student','parent']` and `getAudience()` returns `'student'`, which is a member of `getAudiences()`
+- THEN `getAudiences()` returns exactly `['student','parent','praktijkopleider','external-assessor','employer','participant']` and `getAudience()` returns `'student'`, which is a member of `getAudiences()`
 - AND `getContribution()` returns `null` for a `teacher` subject and for an empty subject
 - @e2e exclude backend-only contract methods with no Scholiq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
