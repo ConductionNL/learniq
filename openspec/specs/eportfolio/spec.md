@@ -86,6 +86,8 @@ reference.
 
 #### Scenario: A BPV learner evidences a confirmed WerkprocesAssessment
 
+<!-- @e2e exclude covered by PortfolioWerkprocesEvidenceTest::testAnEntryEvidencesAWerkprocesAssessment (phpunit: an entry with evidenceKind werkproces-assessment and a werkprocesAssessmentId validates against the shipped schema; the add-to-portfolio action itself is OpenRegister's object create and is not tested here) -->
+
 - **GIVEN** a learner has a `confirmed` `WerkprocesAssessment` from their BPV placement
 - **WHEN** they add it to a `Portfolio` as evidence
 - **THEN** a `PortfolioEntry` is created with `evidenceKind: werkproces-assessment` and
