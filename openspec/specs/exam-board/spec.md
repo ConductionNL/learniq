@@ -37,6 +37,9 @@ on the transition payload, enforced by `ExemptionDecisionGuard` (an ADR-031 life
 combines an evidence-completeness precondition with actor-role scoping, neither expressible declaratively).
 
 #### Scenario: Grant or reject blocked without a rationale and policy reference
+
+<!-- @e2e exclude lifecycle guard; covered by ExemptionDecisionGuardTest::testNeitherFieldSetBlocks and ::testBothFieldsSetAllowsTransition (phpunit) -->
+
 - **GIVEN** an `ExemptionCase` in `in-assessment` with no `decisionRationale`/`policyReference` supplied
 - **WHEN** an exam-board member attempts `grant` or `reject`
 - **THEN** `ExemptionDecisionGuard` blocks the transition
@@ -51,6 +54,9 @@ transition (not a raw field write), so the standard audit trail and `gradePublis
 unchanged.
 
 #### Scenario: Granting an exemption creates and publishes a GradeEntry
+
+<!-- @e2e exclude server-side transition listener; covered by ExemptionGrantHandlerTest::testGrantedCaseCreatesAndPublishesGradeEntry (phpunit) -->
+
 - **GIVEN** an `ExemptionCase` for `curriculumPlanId`/`componentId` reaches `granted`
 - **WHEN** `ExemptionGrantHandler` processes the transition
 - **THEN** a `GradeEntry` with `sourceKind: exemption`, `value: null`, and `exemptionCaseId` set is created
@@ -213,6 +219,9 @@ manifest detail page cannot express. No PHP CRUD controllers.
 learniq MUST keep an `exam-objection` against one grade entry, with the moment it was submitted, the decision deadline from the exam regulation's term in working days, the examiner's response and the committee's decision with a rationale. A decision MUST NOT be saved without a rationale; a decision that changes the result MUST write the new result through the existing grade publish path and MUST leave the old one in the audit trail.
 
 #### Scenario: Engels spreken
+
+<!-- @e2e exclude the deadline is stamped server-side; covered by ExamObjectionDeadlineStampTest::testTheDeadlineIsTenWorkingDaysAfterSubmission (phpunit: filed Friday 25 September, decide by 9 October) -->
+
 - **GIVEN** a student of MT3A objected on Friday 25 September, and the term is ten working days
 - **WHEN** the committee opens the objection
 - **THEN** it reads "beslissen voor vrijdag 9 oktober" and shows the examiner's response
