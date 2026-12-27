@@ -106,6 +106,7 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
 `GradeEntry`.
 
 #### Scenario: Marking a Submission emits a GradeEntry
+<!-- @e2e exclude covered by tests/unit-js/markingViewsRequests.test.mjs 'returning a marked submission saves it, files a concept grade, links it and returns it' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a teacher marking a Submission against its Rubric
 - **WHEN** the marking is saved
 - **THEN** a `GradeEntry` is emitted or updated for the `grading` spec, and this spec does not compute the
@@ -122,6 +123,7 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
   unchanged until the teacher marks the Submission themselves
 
 #### Scenario: A configured peer-review weight only suggests, never writes, a blended score
+<!-- @e2e exclude covered by tests/unit-js/markSubmissionBlendedSuggestion.test.mjs (node unit test, npm run test:js-unit) -->
 - **GIVEN** an Assignment with `peerReviewWeightPercent: 20` and a `PeerFeedbackSummary.averageScore` for a
   Submission the teacher is marking
 - **WHEN** the teacher opens `MarkSubmissionView`
@@ -291,6 +293,7 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 `submit` transition MUST be guarded by the same `RubricScoresCompletionGuard` used by `PeerReview.submit`.
 
 #### Scenario: A learner completes a self-assessment before submitting
+<!-- @e2e exclude covered by tests/unit-js/markingViewsRequests.test.mjs 'a self-assessment is created, or updated, and then submitted' (node unit test, npm run test:js-unit) and RubricScoresCompletionGuardTest::testCompleteCoverageAndValidLearnerAllowsSubmitForSelfAssessment (phpunit) -->
 - **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `selfAssessmentTiming: before-submission`
 - **WHEN** the learner scores their own draft Submission against the Rubric and submits the `SelfAssessment`
 - **THEN** it transitions to `submitted`, independently of the Submission's own `draft → submitted` transition
