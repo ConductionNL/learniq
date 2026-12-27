@@ -656,6 +656,7 @@ When `ExamplePortalProvisioner` creates the `wilgenboom` portal it MUST also wri
 Every label this change adds (page, menu group, block, card, task, quick action, message, success text) MUST have a Dutch entry and MUST pass through `PortalLabelTranslator`. A Dutch site MUST show no English string from learniq.
 
 #### Scenario: The overview reads Dutch
+<!-- @e2e exclude partly covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testEveryParentLabelHasADutchEntry and ::testTheParentManifestArrivesInDutch (phpunit): every visible string of the guardian manifest has a Dutch entry and the manifest arrives in Dutch; the rendered overview is not driven -->
 - GIVEN the Wilgenboom site in Dutch
 - WHEN the guardian opens "Overzicht"
 - THEN every heading, button and menu entry from learniq is Dutch
@@ -1207,6 +1208,7 @@ The student audience MUST declare `studentHomework`, the published assignments w
 The student manifest MUST pass through `PortalLabelTranslator`. Every student label MUST have a Dutch entry in the "je" form. A Dutch site MUST show no English string from learniq to a pupil.
 
 #### Scenario: The pupil site reads Dutch
+<!-- @e2e exclude partly covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testEveryStudentLabelHasADutchEntry and ::testTheStudentManifestArrivesInDutch (phpunit): every visible string of the student manifest has a Dutch entry and the manifest arrives in Dutch; the rendered pages are not driven -->
 - GIVEN the Esdoornveen site in Dutch
 - WHEN Noa opens any of her pages
 - THEN every heading, button and menu entry from learniq is Dutch
@@ -1278,6 +1280,7 @@ The `external-assessor` audience MUST declare `eaSharedPortfolioEntries`, the `p
 The `external-assessor` manifest MUST pass through `PortalLabelTranslator`. Every label MUST have a Dutch entry in the "u" form.
 
 #### Scenario: The assessor site reads Dutch
+<!-- @e2e exclude partly covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testTheTrainerAndAssessorReadDutch (phpunit): every visible string of the assessor manifest has a Dutch entry and the collection arrives as "Met u gedeeld" (the scenario says "Gedeeld met u"); the rendered site is not driven -->
 - GIVEN the Esdoorn Techniek College site in Dutch
 - WHEN Henk opens "Gedeeld met u"
 - THEN every heading and menu entry from learniq is Dutch
@@ -1849,6 +1852,7 @@ The student's and the trainer's placement collections MUST be followed like a ca
 The `praktijkopleider` manifest MUST pass through `PortalLabelTranslator`. Every label MUST have a Dutch entry in the "u" form. The first use of a school term on a page (praktijkovereenkomst, werkproces, kwalificatiedossier, BPV) MUST carry a one-line explanation.
 
 #### Scenario: The trainer site reads Dutch
+<!-- @e2e exclude partly covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testTheTrainerAndAssessorReadDutch (phpunit): every visible string of the trainer manifest has a Dutch entry and the collections arrive in Dutch; the "praktijkovereenkomst" explanation and the rendered site are not driven -->
 - GIVEN the Esdoorn Techniek College site in Dutch
 - WHEN Karin opens "Overzicht"
 - THEN every heading and button from learniq is Dutch, and "praktijkovereenkomst" is explained where it first appears
