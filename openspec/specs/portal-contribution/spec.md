@@ -340,6 +340,7 @@ The `parent` contribution MUST list the free times of direct rounds for the guar
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: Free times name no child
+@e2e exclude covered by tests/Unit/Portal/ParentConferenceDirectBookingTest.php::testFreeTimesAreTheChildrensOwnAndFeedThePicker (phpunit: the free times collection projects no `learnerRef` field, so no row can carry a child reference; it is scoped by `eligibleLearnerRefs` through the child join and filtered on `lifecycle: free`).
 - **GIVEN** the free times collection
 - **WHEN** a guardian reads it
 - **THEN** no row carries a child reference
