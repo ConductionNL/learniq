@@ -835,14 +835,12 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 An index page whose schema holds a pupil's Nextcloud user id (`learnerId`, `learnerIds`, `affectedLearnerIds`, `checkedLearnerId`) MUST declare its columns, and MUST show that field through the `learnerName` cell. It MUST NOT show `learnerUserId` or `accusedLearnerUserId`. Where the schema stores the learner profile uuid in `learnerId` or `accusedLearnerId`, the column MUST resolve it to the profile's name. An index page MUST NOT show the tenant id.
 
 #### Scenario: A coordinator reads the attendance flags
-<!-- @e2e exclude covered by tests/unit-js/remainingListsReadPupilNames.test.mjs 'the three reported lists lead with the pupil and read as a teacher reads them' and 'no index page shows a pupil as a user id' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an attendance flag for po-leerling-139
 - **WHEN** a coordinator opens the attendance flags
 - **THEN** the first column is headed "Leerling" and names the pupil
 - **AND** the list shows no `po-leerling-139`, no tenant id and the group by name
 
 #### Scenario: The exam accommodations and the BSA flags
-<!-- @e2e exclude covered by tests/unit-js/remainingListsReadPupilNames.test.mjs 'the three reported lists lead with the pupil and read as a teacher reads them' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an exam accommodation and a BSA flag, each for a pupil with a learner profile
 - **WHEN** a coordinator opens either list
 - **THEN** the first column names the pupil
