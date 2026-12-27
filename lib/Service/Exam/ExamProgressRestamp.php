@@ -92,18 +92,7 @@ class ExamProgressRestamp {
 		}
 
 		try {
-			$profile = $this->first(schema: 'learner-profile', filters: ['ncUserId' => $learnerUserId]);
-			if ($profile === null) {
-				return false;
-			}
-
-			$copies = $this->copies(learnerUserId: $learnerUserId, now: $now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
-			if (self::differs(profile: $profile, copies: $copies) === false) {
-				return false;
-			}
-
-			$this->writeProfile(profile: $profile, copies: $copies);
-			return true;
+			return $this->restampProfile(learnerUserId: $learnerUserId, now: $now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'[ExamProgressRestamp] The exam progress of {user} could not be written: {msg}',
@@ -112,6 +101,29 @@ class ExamProgressRestamp {
 			return false;
 		}//end try
 	}//end restamp()
+
+	/**
+	 * Write the exam progress copies onto the learner's profile when they changed.
+	 *
+	 * @param string            $learnerUserId The learner's Nextcloud user id.
+	 * @param DateTimeImmutable $now           The moment.
+	 *
+	 * @return bool Whether the profile was written.
+	 */
+	private function restampProfile(string $learnerUserId, DateTimeImmutable $now): bool {
+		$profile = $this->first(schema: 'learner-profile', filters: ['ncUserId' => $learnerUserId]);
+		if ($profile === null) {
+			return false;
+		}
+
+		$copies = $this->copies(learnerUserId: $learnerUserId, now: $now);
+		if (self::differs(profile: $profile, copies: $copies) === false) {
+			return false;
+		}
+
+		$this->writeProfile(profile: $profile, copies: $copies);
+		return true;
+	}//end restampProfile()
 
 	/**
 	 * Write the profile back with its derived copies.
@@ -143,21 +155,13 @@ class ExamProgressRestamp {
 	 */
 	private function copies(string $learnerUserId, DateTimeImmutable $now): array {
 		$enrolments = $this->rows(schema: 'enrolment', filters: ['learnerId' => $learnerUserId]);
-		$plan       = [];
-		$cohortIds  = [];
-		foreach ($enrolments as $enrolment) {
-			if (in_array($enrolment['lifecycle'] ?? null, ['withdrawn', 'failed'], true) === true) {
-				continue;
-			}
-
-			if (is_string($enrolment['cohortId'] ?? null) === true && $enrolment['cohortId'] !== '') {
-				$cohortIds[] = $enrolment['cohortId'];
-			}
-
-			if ($plan === [] && is_string($enrolment['programmeId'] ?? null) === true && $enrolment['programmeId'] !== '') {
-				$plan = $this->planOf(programmeId: $enrolment['programmeId']);
-			}
-		}
+		$active     = array_filter(
+			$enrolments,
+			static fn (array $enrolment): bool => in_array($enrolment['lifecycle'] ?? null, ['withdrawn', 'failed'], true) === false
+		);
+		$cohortIds  = self::filledValues(rows: $active, key: 'cohortId');
+		$programmes = self::filledValues(rows: $active, key: 'programmeId');
+		$plan       = $this->firstPlan(programmeIds: $programmes);
 
 		$entries  = $this->rows(schema: 'grade-entry', filters: ['learnerId' => $learnerUserId]);
 		$sittings = $this->plannedSittings(cohortIds: $cohortIds);
@@ -171,6 +175,26 @@ class ExamProgressRestamp {
 
 		return $this->progress->derive(plan: $plan, entries: $entries, sittings: $sittings, now: $now) + ['keuzedeelLabel' => $line];
 	}//end copies()
+
+	/**
+	 * The non-empty string values one key holds across rows, in row order.
+	 *
+	 * @param array<array<string, mixed>> $rows The rows.
+	 * @param string                      $key  The key to read.
+	 *
+	 * @return list<string>
+	 */
+	private static function filledValues(array $rows, string $key): array {
+		$values = [];
+		foreach ($rows as $row) {
+			$value = $row[$key] ?? null;
+			if (is_string($value) === true && $value !== '') {
+				$values[] = $value;
+			}
+		}
+
+		return $values;
+	}//end filledValues()
 
 	/**
 	 * The planned sittings of the cohorts, each with its exam code.
@@ -194,6 +218,24 @@ class ExamProgressRestamp {
 
 		return $sittings;
 	}//end plannedSittings()
+
+	/**
+	 * The first non-empty curriculum plan among the programmes, in order, or an empty plan.
+	 *
+	 * @param list<string> $programmeIds The programmes of the active enrolments.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function firstPlan(array $programmeIds): array {
+		foreach ($programmeIds as $programmeId) {
+			$plan = $this->planOf(programmeId: $programmeId);
+			if ($plan !== []) {
+				return $plan;
+			}
+		}
+
+		return [];
+	}//end firstPlan()
 
 	/**
 	 * The curriculum plan of a programme.
@@ -281,23 +323,45 @@ class ExamProgressRestamp {
 
 		$rows = [];
 		foreach ($this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $row) {
-			$data = $row;
-			if (is_array($row) === false) {
-				$data = (array) $row->jsonSerialize();
-			}
-
-			$matches = true;
-			foreach ($filters as $field => $value) {
-				if (($data[$field] ?? null) !== $value) {
-					$matches = false;
-				}
-			}
-
-			if ($matches === true) {
+			$data = self::rowData(row: $row);
+			if (self::matches(data: $data, filters: $filters) === true) {
 				$rows[] = $data;
 			}
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * A found row as an array.
+	 *
+	 * @param mixed $row An array or a serialisable object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rowData(mixed $row): array {
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return (array) $row->jsonSerialize();
+	}//end rowData()
+
+	/**
+	 * Whether a row holds exactly the filtered value in every filtered field.
+	 *
+	 * @param array<string, mixed> $data    The row.
+	 * @param array<string, mixed> $filters The field filters.
+	 *
+	 * @return bool
+	 */
+	private static function matches(array $data, array $filters): bool {
+		foreach ($filters as $field => $value) {
+			if (($data[$field] ?? null) !== $value) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end matches()
 }//end class

@@ -266,12 +266,7 @@ class CoursePackageObjectWriter {
 	 */
 	private function extractUuid(mixed $saved): ?string {
 		if (is_array($saved) === true) {
-			$uuid = $saved['uuid'] ?? null;
-			if (is_string($uuid) === true) {
-				return $uuid;
-			}
-
-			return null;
+			return self::stringOrNull(value: ($saved['uuid'] ?? null));
 		}
 
 		// `is_callable()`, NOT `method_exists()`. ObjectEntity::getUuid() is
@@ -280,14 +275,24 @@ class CoursePackageObjectWriter {
 		// returned null for every save, leaving createCourse() with no course
 		// id and skipping the whole QTI item-bank import.
 		if (is_object($saved) === true && is_callable([$saved, 'getUuid']) === true) {
-			$uuid = $saved->getUuid();
-			if (is_string($uuid) === true) {
-				return $uuid;
-			}
-
-			return null;
+			return self::stringOrNull(value: $saved->getUuid());
 		}
 
 		return null;
 	}//end extractUuid()
+
+	/**
+	 * The value when it is a string, else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function stringOrNull(mixed $value): ?string {
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end stringOrNull()
 }//end class
