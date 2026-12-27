@@ -852,7 +852,7 @@ When portaliq is installed, loading an example set MUST leave its school with a 
 - @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnUnthemedPortalGetsTheThemeAndKeepsItsFields`; the themed page itself is portaliq's to test
 
 #### Scenario: A theme an administrator chose is kept
-@e2e exclude partly covered by tests/Unit/Service/ExamplePortalProvisionerTest.php::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty (phpunit: a portal with the theme rijkshuisstijl keeps it when the po set is loaded again, and is updated in place, not duplicated) and ::testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing (a second load of a complete portal writes nothing). A portal with an empty setting still gets that setting filled in, so "nothing is written" holds only when nothing is empty.
+@e2e exclude partly covered by tests/Unit/Portal/ExamplePortalProvisionerTest.php::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty (phpunit: a portal with the theme rijkshuisstijl keeps it when the po set is loaded again, and is updated in place, not duplicated) and ::testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing (a second load of a complete portal writes nothing). A portal with an empty setting still gets that setting filled in, so "nothing is written" holds only when nothing is empty.
 - **GIVEN** portal `wilgenboom` with theme `rijkshuisstijl`
 - **WHEN** the operator loads the po set again
 - **THEN** the theme stays `rijkshuisstijl` and nothing is written
