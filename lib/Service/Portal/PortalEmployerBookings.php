@@ -165,43 +165,87 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		}
 
 		return $this->guarded(
-			work: function () use ($organisationRef, $bookingId, $learnerRef): PortalOutcome {
-				$booking = $this->projection->one(schema: 'course-booking', id: $bookingId);
-				$profile = $this->projection->one(schema: 'learner-profile', id: $learnerRef);
-				if ($booking === null || ($booking['organisationRef'] ?? null) !== $organisationRef
-					|| $profile === null || ($profile['organisationRef'] ?? null) !== $organisationRef
-				) {
-					return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
-				}
-
-				$refusal = $this->refusals->placeRefusal(booking: $booking, learnerRef: $learnerRef);
-				if ($refusal !== null) {
-					return $refusal;
-				}
-
-				$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
-				$this->save(
-					schema: 'enrolment',
-					row: [
-						'learnerId' => (string)($profile['ncUserId'] ?? ''),
-						'learnerRef' => $learnerRef,
-						'courseId' => ($booking['courseId'] ?? ($cohort['courseId'] ?? null)),
-						'cohortId' => ($booking['cohortId'] ?? null),
-						'locationId' => ($cohort['locationId'] ?? null),
-						'bookingRef' => $bookingId,
-						'organisationRef' => $organisationRef,
-						'source' => 'hr',
-						'mandatory' => false,
-						'requestedAt' => (new DateTimeImmutable('now', new DateTimeZone(EmployerBookingFacts::ZONE)))->format(DATE_ATOM),
-						'tenant_id' => ($booking['tenant_id'] ?? null),
-					]
-				);
-				$booking = ($this->projection->project(bookingId: $bookingId) ?? $booking);
-
-				return new PortalOutcome(status: 201, body: $this->input()->bookingBody(booking: $booking));
-			}
+			work: fn (): PortalOutcome => $this->nameParticipant(organisationRef: $organisationRef, bookingId: $bookingId, learnerRef: $learnerRef)
 		);
 	}//end addParticipant()
+
+	/**
+	 * Enrol one of the company's people on an open place of its booking.
+	 *
+	 * @param string $organisationRef The company, from the claim.
+	 * @param string $bookingId       The booking.
+	 * @param string $learnerRef      The learner profile of the participant.
+	 *
+	 * @return PortalOutcome 201 with the booking, or 404 / 409 / 422.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
+	 */
+	private function nameParticipant(string $organisationRef, string $bookingId, string $learnerRef): PortalOutcome {
+		$booking = $this->projection->one(schema: 'course-booking', id: $bookingId);
+		$profile = $this->projection->one(schema: 'learner-profile', id: $learnerRef);
+		if ($this->ownedBy(row: $booking, organisationRef: $organisationRef) === false
+			|| $this->ownedBy(row: $profile, organisationRef: $organisationRef) === false
+		) {
+			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
+		}
+
+		$refusal = $this->refusals->placeRefusal(booking: $booking, learnerRef: $learnerRef);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$this->save(
+			schema: 'enrolment',
+			row: $this->participantEnrolment(
+				booking: $booking,
+				profile: $profile,
+				refs: ['learnerRef' => $learnerRef, 'bookingRef' => $bookingId, 'organisationRef' => $organisationRef]
+			)
+		);
+		$booking = ($this->projection->project(bookingId: $bookingId) ?? $booking);
+
+		return new PortalOutcome(status: 201, body: $this->input()->bookingBody(booking: $booking));
+	}//end nameParticipant()
+
+	/**
+	 * Whether a row was found and belongs to the company.
+	 *
+	 * @param array<string, mixed>|null $row             The row read.
+	 * @param string                    $organisationRef The company, from the claim.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $row
+	 */
+	private function ownedBy(?array $row, string $organisationRef): bool {
+		return $row !== null && ($row['organisationRef'] ?? null) === $organisationRef;
+	}//end ownedBy()
+
+	/**
+	 * The HR enrolment of a named participant on a booking's cohort.
+	 *
+	 * @param array<string, mixed>  $booking The booking.
+	 * @param array<string, mixed>  $profile The participant's learner profile.
+	 * @param array<string, string> $refs    `learnerRef`, `bookingRef` and `organisationRef`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function participantEnrolment(array $booking, array $profile, array $refs): array {
+		$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
+		return [
+			'learnerId' => (string)($profile['ncUserId'] ?? ''),
+			'learnerRef' => $refs['learnerRef'],
+			'courseId' => ($booking['courseId'] ?? ($cohort['courseId'] ?? null)),
+			'cohortId' => ($booking['cohortId'] ?? null),
+			'locationId' => ($cohort['locationId'] ?? null),
+			'bookingRef' => $refs['bookingRef'],
+			'organisationRef' => $refs['organisationRef'],
+			'source' => 'hr',
+			'mandatory' => false,
+			'requestedAt' => (new DateTimeImmutable('now', new DateTimeZone(EmployerBookingFacts::ZONE)))->format(DATE_ATOM),
+			'tenant_id' => ($booking['tenant_id'] ?? null),
+		];
+	}//end participantEnrolment()
 
 	/**
 	 * Store a birth date for one of the company's participants.
