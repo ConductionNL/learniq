@@ -11,6 +11,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
+import { criterionWeight } from './rubricMatrix.js'
+
 /**
  * The headers of a JSON read.
  *
@@ -100,15 +102,18 @@ export function rubricScoresOf(selectedLevels) {
 }
 
 /**
- * The sum of the points of the selected levels.
+ * The sum of the points of the selected levels, each times its criterion's
+ * weight. A level stored without a weight (scores saved before weights
+ * counted) counts once.
  *
- * @param {Record<string, {points: number}>} selectedLevels Criterion id to level.
+ * @param {Record<string, {points: number, weight?: number}>} selectedLevels Criterion id to level.
  * @return {number} The total.
  * @spec openspec/specs/assignments/spec.md#scenario-a-reviewer-completes-an-assigned-peerreview
+ * @spec openspec/specs/assignments/spec.md#scenario-a-criterion-with-twice-the-weight-counts-twice
  */
 export function rubricPoints(selectedLevels) {
 	return Object.values(selectedLevels).reduce(
-		(sum, sel) => sum + (sel.points || 0),
+		(sum, sel) => sum + (sel.points || 0) * criterionWeight(sel),
 		0,
 	)
 }
@@ -193,18 +198,24 @@ export function rubricComplete(rubric, selectedLevels) {
 }
 
 /**
- * Put saved rubric scores back into the selected levels, in place.
+ * Put saved rubric scores back into the selected levels, in place, each with
+ * its criterion's weight from the rubric (a saved score holds no weight).
  *
- * @param {Record<string, {levelId: string, points: number}>} selectedLevels Criterion id to level.
+ * @param {Record<string, {levelId: string, points: number, weight?: number}>} selectedLevels Criterion id to level.
  * @param {Array<{criterionId: string, levelId: string, points: number}>} scores The saved scores.
+ * @param {object|null} rubric The assignment's Rubric with `criteria`, when there is one.
  * @return {void}
  * @spec openspec/specs/assignments/spec.md#scenario-a-reviewer-completes-an-assigned-peerreview
+ * @spec openspec/specs/assignments/spec.md#scenario-a-criterion-with-twice-the-weight-counts-twice
  */
-export function restoreLevels(selectedLevels, scores) {
+export function restoreLevels(selectedLevels, scores, rubric = null) {
+	const criteria = rubric?.criteria ?? []
 	for (const score of scores) {
+		const criterion = criteria.find((one) => one.criterionId === score.criterionId)
 		selectedLevels[score.criterionId] = {
 			levelId: score.levelId,
 			points: score.points,
+			weight: criterionWeight(criterion),
 		}
 	}
 }

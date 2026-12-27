@@ -656,7 +656,7 @@ export default {
 				// a marker starts from their own mark, never from the Submission.
 				const source =
 					this.mode === 'marker' ? this.marksView.ownMark : this.submission
-				restoreLevels(this.selectedLevels, source.rubricScores ?? [])
+				restoreLevels(this.selectedLevels, source.rubricScores ?? [], this.rubric)
 				this.feedbackText = source.feedbackText ?? ''
 				if (source.proposedGrade != null) {
 					this.manualGrade = source.proposedGrade

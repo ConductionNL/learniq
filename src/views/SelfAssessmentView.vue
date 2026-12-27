@@ -273,6 +273,7 @@ export default {
 					restoreLevels(
 						this.selectedLevels,
 						this.selfAssessment.rubricScores ?? [],
+						this.rubric,
 					)
 					this.comments = this.selfAssessment.comments ?? ''
 				}
