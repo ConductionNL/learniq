@@ -861,7 +861,7 @@ An attempt a learner starts or saves through the app, not the portal, MUST be he
 
 #### Scenario: The server starts the clock
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by AssessmentAttemptLimitsTest::testStartCountsAttemptsAndStampsTheServerClock (the server stamps startedAt and attemptNumber 2) and AssessmentAttemptTimeLimitListenerTest::testTheLearnerCannotMoveTheStartOrTheNumber (a later save that moves them is refused) (phpunit) -->
 
 - **GIVEN** a test with `maxAttempts: 3` and one earlier attempt by the learner
 - **WHEN** the screen creates an attempt with `startedAt` in the future and `attemptNumber: 1`
