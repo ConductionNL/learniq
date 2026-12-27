@@ -222,7 +222,7 @@ crossings and `certification`'s renewal reminders (ADR-022) — NOT a PHP TimedJ
 
 #### Scenario: Approaching TLV expiry fires a declared notification
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by ZorgvraagSwvTlvChainRegisterTest::testTlvExpiringSoonCalculationShape and testTlvExpiringSoonNotificationShape (phpunit: the calculation and the idempotent calculatedChange notification are declared on the shipped register; OpenRegister fires them) -->
 
 - **GIVEN** a `TlvApplication` decided `approved` with a `validUntil` date
 - **WHEN** the calculated `tlvExpiringSoon` window is entered
