@@ -353,6 +353,7 @@ The effective manifest produced by `buildManifest(base, fragments, menuLayout)` 
 - AND the same admin user viewing the Scholiq nav after this change ships
 - WHEN comparing the rendered top-level groups, their order, and each group's children
 - THEN the two views MUST be identical — no group, leaf, or route appears, disappears, or moves
+- @e2e exclude One-off before/after comparison made when the menu was split into fragments: the pre-split tree it compares against no longer exists and the menu has been restructured since (role-grouped sidebar, simple structure), so no test can show it identical to that state. The split itself is pinned by the "Pre/post split diff is empty" check, and what the menu shows today per role is asserted by menu-personas.spec.ts and navigation-sidebar-groups-per-role.spec.ts
 
 ### Requirement: Every role that reads absence reports reaches them from the menu
 The menu MUST offer the absence reports list (`ExcuseRequests`) exactly once to every primary role whose group `ExcuseRequest` grants read (`instructor`, `coordinator`, `administration-manager`, `compliance-officer`) and to `admin`, and to no other role. The entry MUST stay visible on every install that did not choose the `corporate` segment.
