@@ -961,6 +961,8 @@ An `ItemBank` MUST hold `Item`s that any number of `Assessment`s reference, thro
 
 #### Scenario: Two tests use the same item
 
+<!-- @e2e exclude covered by AssessmentItemReferencesRegisterTest::testTwoTestsReferToTheSameItemById and testAReferenceWithoutAnItemIdIsRefused (phpunit; they hold the reference by id, the bank's single copy follows from it) -->
+
 - **GIVEN** an item bank "Breuken" with a published item "1/2 + 1/4"
 - **WHEN** a teacher adds that item to the tests "Toets blok 3" and "Herkansing blok 3"
 - **THEN** both tests reference the same item and the bank still holds one copy
@@ -981,6 +983,8 @@ An `ItemBank` MUST hold `Item`s that any number of `Assessment`s reference, thro
 An `Assessment` MUST take its items as a fixed list or a random draw from a bank. It MUST be able to carry `timeLimitMinutes`, `maxAttempts` and a `scoringScheme` of `points`, `passMark` or `irt`, with a `passMark` where that scheme needs one. Publishing MUST pass `AssessmentPublishGuard`.
 
 #### Scenario: A teacher builds a timed test with a pass mark
+
+<!-- @e2e exclude covered by AssessmentItemReferencesRegisterTest::testATimedTestKeepsItsTimeLimitAndPassMark (phpunit; it holds what the schema accepts, the publish transition is the lifecycle's) -->
 
 - **GIVEN** an item bank with ten published items
 - **WHEN** a teacher creates a test with five of them, a time limit of 45 minutes, scoring scheme `passMark` and pass mark 5.5, and publishes it
