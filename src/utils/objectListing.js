@@ -60,12 +60,14 @@ export function assertOk(resp, failure) {
  * The rows of a response, read as an empty answer when it is not ok.
  *
  * @param {Response} resp The response.
- * @return {Promise<Array|object>}
+ * @return {Promise<Array|object>} An empty array for a refused response.
  * @spec openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-opens-the-course-quality-report-and-sees-the-score-trend
  */
 export async function listOrEmpty(resp) {
-	const json = resp.ok ? await resp.json() : {}
-	return listOf(json)
+	if (!resp.ok) {
+		return []
+	}
+	return listOf(await resp.json())
 }
 
 /**
