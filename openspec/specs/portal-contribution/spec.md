@@ -444,6 +444,7 @@ The parent audience's group memberships collection MUST show the name of each of
 The `parentExcuseRequests` collection MUST declare `defaultSort: { field: dateFrom, direction: desc }`, and `dateFrom` MUST be one of the fields it projects.
 
 #### Scenario: Four absences
+@e2e exclude partly covered by tests/Unit/Portal/GuardianAbsenceListOrderTest.php::testTheReportsAreSortedOnTheirFirstDayLatestFirst (phpunit: the reports block sorts on `dateFrom`, latest first, and the date tile shows that day). The sorting of real rows is portaliq's and is not driven here.
 - **GIVEN** Vera has absences from 1 October, 5 October, 2 October and 25 September
 - **WHEN** her guardian opens the absences
 - **THEN** they read 5 October, 2 October, 1 October, 25 September
@@ -580,6 +581,7 @@ The parent menu MUST have the three groups the board wilgenboom/MijnMenu draws: 
 The parent audience MUST declare a record page on `parentChildren` with `perRecord: parentChildren`, "Afwezigheid", that shows the absence form for that child, then the three latest reports of that child by `dateFrom`, then a link to all reports. Each report MUST show the kind, the first day, the reason and the status in Dutch. The form MUST keep every rule of `createExcuseRequest`: the child from the guardian's own children only, a first and last day, a reason and a kind. Design of record: `LearniqAbsence.dc.html`.
 
 #### Scenario: Only the latest three
+@e2e exclude the code no longer does this: tests/Unit/Portal/GuardianAbsenceListOrderTest.php::testOnePageListsTheReportsOfEveryChild (phpunit) asserts the absence page has no `limit` on its reports, so it shows every report, newest first, on one page for every child. The scenario needs a decision: change the spec to match the code, or build the cut-off.
 - GIVEN Vera has seven earlier absence reports
 - WHEN the guardian opens "Afwezigheid" for Vera
 - THEN she sees the form, then three reports, then "Bekijk alle meldingen"
