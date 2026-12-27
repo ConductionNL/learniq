@@ -111,6 +111,7 @@ const FOOTER = [
 ]
 
 test.describe('warmtepompacademie: the website', () => {
+	// @e2e portal-contribution::the-academys-next-course-days
 	test('Home', async ({ page }, info) => {
 		await openSitePage(page, PORTAL, '/')
 		// The course days come from the live index: once the F-gassen day has
