@@ -466,6 +466,7 @@ For an `oso` or `swv` export, learniq's gate MUST refuse unless a `DossierReview
 - GIVEN a `DossierReview` for learner L and a user listed in L's `parentIds`
 - WHEN that user approves it
 - THEN it is `approved` with `reviewedBy` and `reviewedAt` stamped, and the gate allows the job
+- @e2e exclude server-side guard, stamp and gate; covered by OsoDossierReviewGuardTest::testAListedParentIsAllowed, LifecycleWriteActionsTest::testTransitionDeclaresItsWriteActions with DossierReview.approve (reviewedBy, reviewedAt) and ExchangeGateServiceTest::testAPartnerLinkAwaitsApproval (an approved review lets the job through) (phpunit)
 
 ### Requirement: The gate enforces partner approval, teldatum confirmation and flag handling
 The gate MUST refuse a job whose target has an `ExchangePartnerApproval` row and none `approved`; a job whose scope names a `teldatumDate` without a `confirmed` `TeldatumCheck` for that date and target; and a `leerplicht` job whose attendance flag is still `open`. A target with no partner approval row MUST NOT be blocked by partner approval.
@@ -861,6 +862,8 @@ The `BackfillLvsResultLearnerRef` repair step MUST stamp `learnerRef` on every e
 A user who holds `exchange.request` MUST be able to choose a target (`bron-rod`, `oso`, `leerplicht`, `swv`, `uwlr`, `edu-v`, `basispoort` or `hr`) and, where it applies, a learner or a cohort on the data exchange request page, and send the request. Learniq MUST ask integriq for an export job for that target with the target's mapping, and MUST answer with the job id. The jobs page MUST list the job. A user without the right, or an unknown target, MUST be refused.
 
 #### Scenario: An administrator sends pupil data to ROD
+
+<!-- @e2e exclude covered by ExchangeControllersTest::testACohortIsSentToRod (phpunit) -->
 
 - **GIVEN** integriq is installed with the ROD target configured, and an administrator who holds `exchange.request`
 - **WHEN** they open the data exchange request page, choose `bron-rod` and a cohort, and send
