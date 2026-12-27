@@ -307,6 +307,8 @@ A reissue MUST NOT change a credential's `id`, `learnerId`, `courseId`, `issuedA
 
 #### Scenario: The certificate's history shows the reissue
 
+<!-- @e2e exclude covered by CredentialReissueServiceTest::testAReissueKeepsWhoAndWhenAndRecordsWhy (phpunit: the reissue writes who and why and never the issue date) and CredentialReissueServiceTest::testTheCredentialPagesReadAsRecorded -->
+
 - **GIVEN** a certificate issued on 12 June 2026 and reissued on 20 September 2026 by Sanne Jansen with the reason "tekst van de cursus aangepast"
 - **WHEN** an HR officer opens the certificate
 - **THEN** it still shows 12 June 2026 as the issue date
@@ -343,6 +345,8 @@ The learner a credential belongs to, and staff who may read the credential, MUST
 
 #### Scenario: A learner saves a certificate to their Europass profile
 
+<!-- @e2e exclude covered by CredentialEuropassControllerTest::testTheLearnerAndStaffDownload (phpunit: a JSON-LD file named after the course and date, holding the signed form) and ::testALearnerDownloadsTheirOwnCredential -->
+
 - **GIVEN** learner f.elamrani with an issued certificate for "Minor duurzame bedrijfsvoering"
 - **WHEN** f.elamrani opens the certificate and chooses "Download for Europass"
 - **THEN** a file named after the course and the issue date downloads
@@ -361,6 +365,8 @@ The learner a credential belongs to, and staff who may read the credential, MUST
 Users in `hr` or `compliance-officers` MUST be able to create the Europass form for a credential issued before this change, once, from the credential page. A revoked credential MUST be refused.
 
 #### Scenario: An HR officer backfills an old certificate
+
+<!-- @e2e exclude covered by CredentialEuropassControllerTest::testStaffBackfillOnceAndNeverForARevokedCredential (phpunit: HR creates the form once, after which the download is served) -->
 
 - **GIVEN** a certificate issued last year with an empty `edciPayload`
 - **WHEN** an HR officer opens it and chooses "Create Europass version"
