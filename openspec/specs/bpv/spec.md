@@ -219,16 +219,19 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 `BpvPlacement` MUST declare an `authorization` block. Read MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads`, `coordinators` and `administration-managers`, to the user whose id is in `schoolCoachId`, and to the user whose id is in `learnerId`. Create and update MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads` and `coordinators`. The block MUST NOT grant delete.
 
 #### Scenario: A coordinator-only stagecoördinator sees the placements
+@e2e exclude partly covered by tests/Unit/Settings/BpvCoachAuthorizationRegisterTest.php::testBpvPlacementReadIsScopedToGroupsCoachAndLearner (phpunit: BpvPlacement read names the coordinators group beside the other staff groups). The read itself is enforced by OpenRegister and is not driven in this app.
 - **GIVEN** a user in the `coordinators` group and in no other learniq group
 - **WHEN** they open the BPV placements index
 - **THEN** the placements of their tenant are listed
 
 #### Scenario: The named coach reads their own placement
+@e2e exclude partly covered by tests/Unit/Settings/BpvCoachAuthorizationRegisterTest.php::testBpvPlacementReadIsScopedToGroupsCoachAndLearner (phpunit: a read entry matches schoolCoachId to the signed-in user) and ::testGroupsAreDeclaredAndMatchedFieldsExist (the matched field exists on the schema). The read itself is enforced by OpenRegister and is not driven in this app.
 - **GIVEN** a `BpvPlacement` whose `schoolCoachId` is user `coach-01`, who is in none of the listed groups
 - **WHEN** `coach-01` reads that placement
 - **THEN** the read succeeds, and a placement naming another coach stays hidden from them
 
 #### Scenario: A learner reads their own placement only
+@e2e exclude partly covered by tests/Unit/Settings/BpvCoachAuthorizationRegisterTest.php::testBpvPlacementReadIsScopedToGroupsCoachAndLearner (phpunit: a read entry matches learnerId to the signed-in user, and no group grant names learners). The read itself is enforced by OpenRegister and is not driven in this app.
 - **GIVEN** two placements, one with `learnerId` `leerling-01` and one for another learner
 - **WHEN** `leerling-01` lists placements
 - **THEN** only their own placement is returned
@@ -237,11 +240,13 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 `Praktijkopleider` MUST declare an `authorization` block. Read MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads`, `coordinators` and `administration-managers`; create and update to `instructors`, `hr`, `compliance-officers`, `team-leads` and `coordinators`. It MUST NOT carry a self-match entry, because a praktijkopleider has no Nextcloud account.
 
 #### Scenario: A coordinator registers a workplace supervisor
+@e2e exclude partly covered by tests/Unit/Settings/BpvCoachAuthorizationRegisterTest.php::testWritesGoToTheWriterGroupsAndNobodyDeletes (phpunit: Praktijkopleider create and update are granted to the writer groups, coordinators included, and delete is granted to nobody). The read itself is enforced by OpenRegister and is not driven in this app.
 - **GIVEN** a user in the `coordinators` group
 - **WHEN** they create a `Praktijkopleider` for a leerbedrijf
 - **THEN** the object is created and they can read it back
 
 #### Scenario: A learner cannot read supervisor contact details
+@e2e exclude partly covered by tests/Unit/Settings/BpvCoachAuthorizationRegisterTest.php::testPraktijkopleiderReadIsGroupOnly (phpunit: Praktijkopleider read names the staff groups only and carries no self-match entry). The read itself is enforced by OpenRegister and is not driven in this app.
 - **GIVEN** a user in no staff group
 - **WHEN** they list `Praktijkopleider` objects
 - **THEN** no object is returned
