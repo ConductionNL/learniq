@@ -668,6 +668,8 @@ A coordinator MUST be able to create a `LearningPlan` with a `kind` (`opp`, `han
 
 #### Scenario: A coordinator writes an action plan for a pupil
 
+<!-- @e2e exclude register and manifest declaration; covered by LearningPlanActionPlanTest::testAnActionPlanIsADraftNamingLearnerAndCoordinator and ::testThePupilsProfileListsThePlanAndOpensIt (phpunit) -->
+
 - **GIVEN** a learner profile for the pupil "leerling-001"
 - **WHEN** a coordinator creates a learning plan of kind `handelingsplan` with `learnerId` "leerling-001"
 - **THEN** the plan is stored as `draft` with kind `handelingsplan`, and the coordinator is its `coordinatorId`
