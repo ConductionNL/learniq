@@ -122,21 +122,18 @@ Profile 3b exists because the object-owner bypass does not make Tier-2's staff-o
 Once the register declares the blocks in REQ-001 through REQ-004, the next configuration import SHALL cause OpenRegister's `GroupProvisioner` to create every declared group id that does not already exist, as a real Nextcloud group, visible via `OCP\IGroupManager` and the `/cloud/groups` OCS endpoint. Provisioning is create-only: the created groups start with zero members and therefore deny every caller until an administrator populates them — that is OpenRegister's documented contract, not a defect of this change. This holds equally for the four groups this change's authorization blocks reference (`instructors`, `hr`, `compliance-officers`, `team-leads`) and the four declared only via the scope map (`learners`, `coordinators`, `guardians`, `administration-managers`).
 
 #### Scenario: An import that previously created nothing now creates all eight groups
-@e2e exclude partly covered by tests/Unit/Settings/RbacGroupsRegisterTest.php::testScopeMapListsTheEightCanonicalGroupsAndNoReservedPrincipal (phpunit: the scope map lists the eight ids). Creating the groups on import is OpenRegister's GroupProvisioner and is not driven in this app.
 - **GIVEN** none of the eight canonical group ids exists as a Nextcloud group before import (the measured pre-change state: `GET /cloud/groups` matched zero `/scholiq/i`-adjacent or role-named groups for this app)
 - **WHEN** the updated `scholiq_register.json` is imported
 - **THEN** a subsequent `GET /cloud/groups` lists all eight group ids
 - **AND** each of the eight has zero members immediately after import
 
 #### Scenario: A group deleted by an administrator is restored on the next import, even if content is otherwise unchanged
-@e2e exclude partly covered by tests/Unit/Settings/RbacGroupsRegisterTest.php::testLearnersIsProvisionedFromTheScopeMapOnly (phpunit: learners is declared in the scope map, so it is provisioned). Restoring a deleted group before the import skip check is OpenRegister behaviour and is not driven in this app.
 - **GIVEN** the register's stored content hash already matches the file (a re-import would otherwise be a no-op)
 - **AND** an administrator has since deleted the `learners` Nextcloud group by hand
 - **WHEN** the register is imported again
 - **THEN** `learners` exists again as a Nextcloud group (OpenRegister provisions declared groups before the import skip check, per `openregister/openspec/specs/rbac-scopes/spec.md`'s "Declared groups MUST be provisioned before the import skip check" requirement)
 
 #### Scenario: A ninth group, `authenticated`, is NOT provisioned: it is a reserved pseudo-principal
-@e2e exclude partly covered by tests/Unit/Settings/LearnerRecordAccessIsOwnRecordOnlyTest.php::testTheScopeMapNamesNoPseudoPrincipalAsAGroup (phpunit: the scope map names none of authenticated, public or admin as a group, while the Tier-3 catalogue read still uses authenticated) and RbacGroupsRegisterTest::testScopeMapListsTheEightCanonicalGroupsAndNoReservedPrincipal (the eight ids). That the import creates no such group is OpenRegister's RbacGroupCollector and is not driven in this app.
 - **GIVEN** REQ-003's 21 Tier-3 schemas each declare `authorization.read: ["authenticated"]` as a literal string
 - **AND** `RbacGroupCollector::RESERVED_PRINCIPALS` is `['admin', 'public', 'authenticated']`, because `PermissionHandler` and `MagicRbacHandler` treat `authenticated` as a pseudo-group (any logged-in user qualifies), never as a real, membership-tested group
 - **WHEN** the register is imported
