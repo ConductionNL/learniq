@@ -179,6 +179,7 @@ The system MUST land each user on the role-aware dashboard (route `/`, component
 The "Onderwijs" group MUST list its items one level deep: no item in it MUST be a navigable parent or carry a disclosure control. For a teacher the group reads "Mijn rooster", "Lessen en opdrachten", "Cijfers"; for a learner it reads "Mijn rooster", "Cursuscatalogus", "Mijn leerdossier", "Inchecken", "Mijn werkgroepen", "Mijn evaluaties", "Keuzelessen", "Vakken kiezen". The former Learning leaves (`Courses`, `Curriculum`, `LearningPlans`, `Assignments`, `Assessments`, `Grades`) that no drawn item opens MUST stay routable and MUST be reachable as a card or link on the page of the item that covers them. The `LearningCards` tile-grid landing stays retired.
 
 #### Scenario: The teacher's Onderwijs group has no sub-items
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a teacher's sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** the group "Onderwijs" lists "Mijn rooster", "Lessen en opdrachten" and "Cijfers"
@@ -193,6 +194,7 @@ The "Onderwijs" group MUST list its items one level deep: no item in it MUST be 
 The "Leerlingen" group MUST list its items one level deep, with no navigable parent and no disclosure control, and MUST only render for the roles the boards draw it for. For a teacher, coordinator or study adviser it reads "Leerlingen", "Aanwezigheid", "Voortgang", "Zorg en dossier"; for hr and administrators "Leerlingen", "Aanwezigheid", "Personen", "Compliance"; for a compliance officer "Compliance"; for a team lead "Voortgang", "Aanmeldverzoeken"; for a confidential counsellor or care coordinator "Vertrouwelijke notities", "Vertrouwelijke meldingen". The former People leaves (`LearnerProfilesMenu`, `Enrolments`, `Attendance`, `Credentials`) MUST stay routable; the ones no drawn item opens MUST be reachable as a card or link on the page of the item that covers them. The `PeopleCards` tile-grid landing stays retired.
 
 #### Scenario: The teacher's Leerlingen group has no sub-items
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a teacher's sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** the group "Leerlingen" lists "Leerlingen", "Aanwezigheid", "Voortgang" and "Zorg en dossier"
@@ -252,6 +254,7 @@ The main sidebar SHALL show, for each primary role, exactly the items its board 
 | confidential counsellor, care coordinator | Vandaag, Mijn leren | Mijn rooster, Mijn leerdossier | Vertrouwelijke notities, Vertrouwelijke meldingen |
 
 #### Scenario: A teacher's sidebar holds ten items in three blocks
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a teacher's sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items' and 'each role sees its own menu' (node unit test, npm run test:js-unit) -->
 
 - GIVEN the effective manifest computed by `buildManifest()` for a teacher
 - WHEN the main sidebar items (not footer, not settings) are counted

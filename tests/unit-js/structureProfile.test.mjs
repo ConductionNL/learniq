@@ -2522,3 +2522,38 @@ test('no menu entry is named for global search, in either profile and for any ro
 		}
 	}
 })
+
+/**
+ * The main sidebar of a role as a reader sees it: Dutch labels in menu order,
+ * a caption written as `# <label>`, and whether an entry has sub-items.
+ *
+ * @param {string} role The primary role.
+ * @return {Array<{text: string, hasChildren: boolean}>} The entries.
+ */
+function dutchSidebar(role) {
+	const dutch = readJson('l10n/source/nl.json').translations
+	return shown(build(SIMPLE, role))
+		.filter((item) => sectionOf(item) === 'main')
+		.sort((a, b) => a.order - b.order)
+		.map((item) => ({
+			text: (isCaption(item) ? '# ' : '') + (dutch[item.label] || item.label),
+			hasChildren: Array.isArray(item.children) && item.children.length > 0,
+		}))
+}
+
+test('a teacher\'s sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items', () => {
+	const sidebar = dutchSidebar('instructor')
+	assert.deepEqual(sidebar.map((item) => item.text), [
+		'Vandaag', 'Mijn leren', 'Groepen',
+		'# Onderwijs', 'Mijn rooster', 'Lessen en opdrachten', 'Cijfers',
+		'# Leerlingen', 'Leerlingen', 'Aanwezigheid', 'Voortgang', 'Zorg en dossier',
+	])
+	assert.equal(sidebar.filter((item) => !item.text.startsWith('# ')).length, 10)
+	assert.deepEqual(sidebar.filter((item) => item.hasChildren), [], 'no entry shows a disclosure control')
+})
+
+test('a coordinator\'s Onderwijs block reads Mijn rooster, Roosters and Lessen en opdrachten', () => {
+	const texts = dutchSidebar('coordinator').map((item) => item.text)
+	const onderwijs = texts.slice(texts.indexOf('# Onderwijs') + 1, texts.indexOf('# Leerlingen'))
+	assert.deepEqual(onderwijs, ['Mijn rooster', 'Roosters', 'Lessen en opdrachten'])
+})
