@@ -437,7 +437,7 @@ Every Submission MUST carry `learnerRefs`: the LearnerProfile UUID of each learn
 
 #### Scenario: A forged learnerRefs is replaced
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SubmissionLearnerRefsStampTest::testForgedLearnerRefsAreReplaced (phpunit) -->
 
 - **GIVEN** a client sends `learnerRefs: ["lp-002"]` with `learnerIds: ["leerling-001"]`
 - **WHEN** the Submission is created
@@ -445,7 +445,7 @@ Every Submission MUST carry `learnerRefs`: the LearnerProfile UUID of each learn
 
 #### Scenario: A failed lookup never blocks the upload
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SubmissionLearnerRefsStampTest::testAFailedLookupOnCreateStampsAnEmptyList (phpunit) -->
 
 - **GIVEN** the profile lookup fails
 - **WHEN** a Submission is created
@@ -713,7 +713,7 @@ On upgrade, every existing Submission MUST get the values the write-path stamps 
 
 #### Scenario: A second run changes nothing
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by BackfillSubmissionLearnerRefsTest::testASecondRunSavesNothing (phpunit) -->
 
 - **GIVEN** the repair step has run
 - **WHEN** it runs again
@@ -721,7 +721,7 @@ On upgrade, every existing Submission MUST get the values the write-path stamps 
 
 #### Scenario: A failed lookup leaves the row as it was
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by BackfillSubmissionLearnerRefsTest::testAFailedLookupLeavesTheRowAsItWas (phpunit) -->
 
 - **GIVEN** a Submission with stored `learnerRefs`, and a profile lookup that fails
 - **WHEN** the repair step runs
