@@ -134,18 +134,24 @@ product-neutral set (`learner`, `instructor`, `team-lead`, `coordinator`, `hr`, 
 (`teacher`, `principal`, `mentor`, `parent`) MUST NOT appear as `visibleIf` literals or resolver return values.
 
 #### Scenario: An instructor-group member sees the Learning-analytics trend heatmap
+<!-- @e2e exclude covered by tests/unit-js/roleGatedMenuVisibility.test.mjs 'an instructor sees the group trend heat map' and 'a role outside admin and instructor does not see the group trend heat map' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a signed-in user who is a member of the `instructors` Nextcloud group and no other privileged group
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Group Trend Heatmap menu item is visible
 - **AND** opening it renders the heatmap for their own cohorts
 
 #### Scenario: A coordinator-group member sees the Engagement configuration items
+<!-- @e2e exclude covered by tests/unit-js/roleGatedMenuVisibility.test.mjs 'a coordinator sees the engagement configuration items' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a signed-in user who is a member of the `coordinators` Nextcloud group and no other privileged group
 - **WHEN** they open the Scholiq navigation
 - **THEN** Point Rules, Engagement Levels, Leaderboards, Point Awards, Engagement Risk Thresholds, and Timetable
   Conflict Queue are all visible
 
 #### Scenario: A guardian-group member sees Book Conference Slots but no staff-only item
+<!-- @e2e exclude covered by tests/unit-js/roleGatedMenuVisibility.test.mjs 'a guardian books conference slots and sees no staff-only item' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a signed-in user who is a member of the `guardians` Nextcloud group and no other privileged group
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Book Conference Slots menu item is visible under Conferences
