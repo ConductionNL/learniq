@@ -264,10 +264,8 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 			return $this->answer->error(code: 'not_found', message: 'No handed-in submission with that id that you can read.');
 		}
 
-		$learnerId = (string)(($submission['learnerIds'] ?? [])[0] ?? '');
-		$component = (string)($assignment['curriculumPlanComponentId'] ?? '');
-		$plan      = $this->gradePlan->planOf(assignment: $assignment);
-		if ($learnerId === '' || $plan === null || $component === '') {
+		$target = $this->gradePlan->targetOf(submission: $submission, assignment: $assignment);
+		if ($target === null) {
 			return $this->answer->error(
 				code: 'invalid',
 				message: 'This assignment is not linked to a curriculum plan component (through its course), so it cannot carry a grade.'
@@ -276,12 +274,7 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 
 		return $this->write(
 			schema: 'grade-entry',
-			object: [
-				'learnerId'        => $learnerId,
-				'curriculumPlanId' => $plan['id'],
-				'componentId'      => $component,
-				'courseId'         => (string)($assignment['courseId'] ?? ''),
-				'gradeScaleId'     => $plan['gradeScaleId'],
+			object: $target + [
 				'sourceKind'       => 'assignment-submission',
 				'submissionId'     => $submissionId,
 				'value'            => $value,
