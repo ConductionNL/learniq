@@ -231,41 +231,71 @@ class SetupController extends Controller {
 		// the request.
 		$config = [];
 
-		$profile = $this->request->getParam(self::PROFILE_KEY);
-		if ($profile === null) {
-			$profile = $this->request->getParam(self::LEGACY_DATASET_KEY);
-		}
-
-		if ($profile !== null) {
-			$profileId = $this->scalarAnswer(value: $profile);
-			if ($this->isSelectableProfile(profileId: $profileId) === false) {
-				return $this->badRequest(message: 'No example set is called "' . $profileId . '".');
+		// In this order: a refused example set stops before the segment is written.
+		$savers = [
+			self::PROFILE_KEY => $this->saveProfileAnswer(...),
+			self::SEGMENT_KEY => $this->saveSegmentAnswer(...),
+		];
+		foreach ($savers as $key => $save) {
+			$answer = $save();
+			if ($answer instanceof JSONResponse) {
+				return $answer;
 			}
 
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, $profileId);
-			$config[self::PROFILE_KEY] = $profileId;
-		}
-
-		$segment = $this->request->getParam(self::SEGMENT_KEY);
-		if ($segment !== null) {
-			$code = $this->scalarAnswer(value: $segment);
-			if (in_array($code, SegmentServiceInterface::SEGMENTS, true) === false) {
-				return $this->badRequest(message: 'No kind of organisation is called "' . $code . '".');
+			if ($answer !== null) {
+				$config[$key] = $answer;
 			}
-
-			if ($this->maySetSegment() === false) {
-				return new JSONResponse(
-					data: ['success' => false, 'message' => 'Only an administrator or an administration manager can choose the kind of organisation.'],
-					statusCode: Http::STATUS_FORBIDDEN,
-				);
-			}
-
-			$this->segments->setSegment(segment: $code, actor: $this->userSession->getUser()?->getUID());
-			$config[self::SEGMENT_KEY] = $code;
 		}
 
 		return new JSONResponse(data: ['success' => true, 'config' => $config]);
 	}//end saveConfig()
+
+	/**
+	 * Store the posted example-set answer, under its current or its legacy key.
+	 *
+	 * @return string|JSONResponse|null The stored profile id, a 400 for a name no selectable set carries, or null when none was posted.
+	 */
+	private function saveProfileAnswer(): string|JSONResponse|null {
+		$profile = $this->request->getParam(self::PROFILE_KEY) ?? $this->request->getParam(self::LEGACY_DATASET_KEY);
+		if ($profile === null) {
+			return null;
+		}
+
+		$profileId = $this->scalarAnswer(value: $profile);
+		if ($this->isSelectableProfile(profileId: $profileId) === false) {
+			return $this->badRequest(message: 'No example set is called "' . $profileId . '".');
+		}
+
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, $profileId);
+		return $profileId;
+	}//end saveProfileAnswer()
+
+	/**
+	 * Store the posted kind of organisation, for a caller allowed to choose it.
+	 *
+	 * @return string|JSONResponse|null The stored segment code, a 400 or 403 refusal, or null when none was posted.
+	 */
+	private function saveSegmentAnswer(): string|JSONResponse|null {
+		$segment = $this->request->getParam(self::SEGMENT_KEY);
+		if ($segment === null) {
+			return null;
+		}
+
+		$code = $this->scalarAnswer(value: $segment);
+		if (in_array($code, SegmentServiceInterface::SEGMENTS, true) === false) {
+			return $this->badRequest(message: 'No kind of organisation is called "' . $code . '".');
+		}
+
+		if ($this->maySetSegment() === false) {
+			return new JSONResponse(
+				data: ['success' => false, 'message' => 'Only an administrator or an administration manager can choose the kind of organisation.'],
+				statusCode: Http::STATUS_FORBIDDEN,
+			);
+		}
+
+		$this->segments->setSegment(segment: $code, actor: $this->userSession->getUser()?->getUID());
+		return $code;
+	}//end saveSegmentAnswer()
 
 	/**
 	 * Run a privileged server-side setup action.
