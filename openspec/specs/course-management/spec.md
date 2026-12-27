@@ -788,6 +788,9 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 - **THEN** the outcome is `not_configured` and no request is made
 
 #### Scenario: A private registry address is refused
+
+<!-- @e2e exclude covered in part by StoreControllerTest::testEveryPlaneOutcomeMapsToAStatus ('store_unreachable' answers 502, phpunit) and StoreControllerTest::testASearchFailureIsUnreachable (a failing plane is a generic unreachable outcome without the upstream detail, phpunit); the address check itself (`SecurityService::assertSafeFetchUrl()` refusing `http://192.168.1.10`) is OpenRegister's, and learniq has no test that hands it a private address -->
+
 - **GIVEN** `registry_url` is `http://192.168.1.10`
 - **WHEN** the teacher publishes
 - **THEN** the outcome is `store_unreachable` and no request is made
