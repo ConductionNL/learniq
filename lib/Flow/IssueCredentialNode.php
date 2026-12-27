@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use OCP\IUser;
 use OCP\IUserSession;
 use OCP\WorkflowEngine\IManager;
 use RuntimeException;
@@ -158,34 +159,62 @@ class IssueCredentialNode implements ICallFlowNode {
 	#[\Override]
 	public function execute(FlowNodeCall $call): array {
 		$user = $this->subject->actor(session: $this->session);
-		$out     = [];
+		$out  = [];
 
 		foreach ($call->items as $item) {
-			$recordId = $this->subject->idOf(record: $this->subject->record(item: $item));
-			$record   = null;
-			if ($recordId !== '') {
-				$record = $this->callerTenant->findOwned(user: $user, id: $recordId, schema: 'external-training-record');
-			}
-
-			if ($record === null) {
-				throw new RuntimeException('Record not found');
-			}
-
-			$result = $this->issuer->issue(record: $record, issuedBy: $user->getUID());
-			if ($result['status'] >= 300) {
-				throw new RuntimeException((string)($result['body']['error'] ?? 'The credential could not be issued.'));
-			}
-
-			$json                 = $this->subject->record(item: $item);
-			$json['credentialId'] = (string)$result['body']['credentialId'];
-			if (is_array($item) === true && is_array($item['json'] ?? null) === true) {
-				$out[] = array_merge($item, ['json' => $json]);
-				continue;
-			}
-
-			$out[] = $json;
+			$out[] = $this->issuedItem(item: $item, user: $user);
 		}
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * Issue one item's credential and return the item carrying its `credentialId`.
+	 *
+	 * @param mixed $item The flow item.
+	 * @param IUser $user The acting user.
+	 *
+	 * @return mixed The item, with `credentialId` on its record.
+	 *
+	 * @throws RuntimeException With the reason the credential was not issued.
+	 */
+	private function issuedItem(mixed $item, IUser $user): mixed {
+		$record = $this->ownedRecord(item: $item, user: $user);
+		$result = $this->issuer->issue(record: $record, issuedBy: $user->getUID());
+		if ($result['status'] >= 300) {
+			throw new RuntimeException((string)($result['body']['error'] ?? 'The credential could not be issued.'));
+		}
+
+		$json                 = $this->subject->record(item: $item);
+		$json['credentialId'] = (string)$result['body']['credentialId'];
+		if (is_array($item) === true && is_array($item['json'] ?? null) === true) {
+			return array_merge($item, ['json' => $json]);
+		}
+
+		return $json;
+	}//end issuedItem()
+
+	/**
+	 * The external training record an item names, owned by the acting user's tenant.
+	 *
+	 * @param mixed $item The flow item.
+	 * @param IUser $user The acting user.
+	 *
+	 * @return array The record.
+	 *
+	 * @throws RuntimeException When the item names no record the user owns.
+	 */
+	private function ownedRecord(mixed $item, IUser $user): array {
+		$recordId = $this->subject->idOf(record: $this->subject->record(item: $item));
+		$record   = null;
+		if ($recordId !== '') {
+			$record = $this->callerTenant->findOwned(user: $user, id: $recordId, schema: 'external-training-record');
+		}
+
+		if ($record === null) {
+			throw new RuntimeException('Record not found');
+		}
+
+		return $record;
+	}//end ownedRecord()
 }//end class
