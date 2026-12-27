@@ -35,6 +35,7 @@ separate `x-openregister-relations` block). `ConferenceReport` MUST NOT be `appe
 configurable per-round), and a booking window (`bookingOpensAt`/`bookingClosesAt`).
 
 #### Scenario: A coordinator configures a round with a 10-minute slot and a 2-minute buffer
+@e2e exclude partly covered by tests/Unit/Settings/ConferenceRoundTimingFieldsTest.php (phpunit: ConferenceRound holds slotDurationMinutes, default 10, and bufferMinutes as whole minutes the coordinator can set, and names its cohorts as a list of cohort ids, its teachers and its booking window). That every generated slot is exactly as long as the round says and keeps the buffer before the next slot of the same teacher is not asserted: the generator tests in tests/Unit/Listener/ConferenceScheduleGeneratorTest.php all use a buffer of 0.
 
 - **GIVEN** a coordinator creates a `ConferenceRound` for a report period
 - **WHEN** they set `slotDurationMinutes: 10` and `bufferMinutes: 2` for three cohorts
