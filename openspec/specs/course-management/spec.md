@@ -915,6 +915,7 @@ The lesson MUST NOT be saved while any draft is pending, and the draft marker MU
 the addition MUST be saved with the next "Save lesson". No assist result MUST change `Lesson.lifecycle`.
 
 #### Scenario: A teacher keeps an AI outline
+<!-- @e2e exclude covered by tests/unit-js/lessonAssist.test.mjs 'drafts are marked, can be kept, and never reach OpenRegister with the marker' and tests/unit-js/lessonAssistPanel.test.mjs 'an outline posts the picked goals plus the typed one, and becomes a draft' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** hermiq returns an outline for the goal "De leerling kan breuken vergelijken en ordenen"
 - **WHEN** the draft block appears at the end of the lesson labelled as an AI draft with its model service
@@ -923,6 +924,7 @@ the addition MUST be saved with the next "Save lesson". No assist result MUST ch
 - **AND** "Save lesson" writes it to `Lesson.blocks` without any draft marker
 
 #### Scenario: A pending draft blocks the save
+<!-- @e2e exclude covered by tests/unit-js/courseLessonRequests.test.mjs 'a pending AI draft blocks the save: nothing is sent and the composer asks to keep or discard it' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a lesson with one AI draft block not yet kept or discarded
 - **WHEN** the teacher chooses "Save lesson"
@@ -930,6 +932,7 @@ the addition MUST be saved with the next "Save lesson". No assist result MUST ch
 - **AND** the composer asks the teacher to keep or discard the AI drafts first
 
 #### Scenario: A teacher adds a suggested goal
+<!-- @e2e exclude covered by tests/unit-js/courseLessonRequests.test.mjs 'an added suggested goal is saved in competencyIds, and the lifecycle is not sent' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** goal suggestions list a goal the lesson does not yet link
 - **WHEN** the teacher adds it and saves the lesson
@@ -940,6 +943,7 @@ the addition MUST be saved with the next "Save lesson". No assist result MUST ch
 Installing from the course marketplace MUST require the ADR-023 action `course-store.install`, seeded `["admin", "instructors", "team-leads"]`, and MUST NOT require `course-package.import`, which stays the right to import Canvas and Moodle packages. The seed MUST name only groups that may create the objects an install writes (course, lesson, material). FEATURES tier: should (sharing, D27).
 
 #### Scenario: A teacher installs a shared course
+<!-- @e2e exclude covered by StoreAccessServiceTest::testATeacherInstallsButDoesNotPublish and StoreControllerTest::testInstallReturnsTheReport (phpunit) -->
 - **GIVEN** a user in the `instructors` group only, and a configured registry holding "Betoog schrijven, havo 4"
 - **WHEN** the user installs it from the Marketplace
 - **THEN** the install passes the action check and the course is imported as the user's own copy
@@ -1494,6 +1498,7 @@ See `docs/ARCHITECTURE.md`. Uses entities: `Course`, `Module`, `Lesson`, `Learni
 The course package import MUST accept a zip whose root holds an `imsmanifest.xml` declaring SCORM 1.2 or SCORM 2004. It MUST read the manifest's organizations and resources, create one lesson per SCO in manifest order, and unpack the package into the course's folder in Nextcloud Files. Each lesson MUST get `contentType` `scorm12` or `scorm2004` by the manifest's schema version and `contentRef` set to the SCO's launch file.
 
 #### Scenario: A single-SCO SCORM 1.2 package
+<!-- @e2e exclude covered by ScormCourseImporterTest::testASingleScoPackageBecomesOneScorm12Lesson (phpunit) -->
 
 - **GIVEN** a course and a SCORM 1.2 zip with one SCO whose launch file is `index.html`
 - **WHEN** a teacher uploads it on the import screen and chooses "Pakket importeren"
