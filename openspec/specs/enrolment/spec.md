@@ -324,7 +324,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 
 #### Scenario: A pre-existing Enrolment without these fields is unaffected
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testInschrijvingPropertiesAreAdditiveAndNullable (phpunit: the three fields are nullable with a null default and the required list is unchanged) -->
 
 - **GIVEN** a pre-existing `Enrolment` row with none of the three fields set
 - **WHEN** it is read
