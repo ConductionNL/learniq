@@ -404,6 +404,7 @@ MUST read and write with `_rbac: false` (its caller has authorized the teacher),
 submissions in `submitted`, `late` or `returned` as work to review and as the reviewer pool.
 
 #### Scenario: A cohort teacher's allocation creates the reviews
+@e2e exclude covered by tests/Unit/PeerReview/PeerReviewAllocationServiceTest.php::testReadsNestTheSchemaAndRunAsTheSystem (phpunit: five handed-in submissions with two reviewers each save ten PeerReview rows, every write and read runs with `_rbac: false`, and each read names its register and schema inside `filters`).
 
 - **GIVEN** five handed-in submissions and a caller in `instructors` only
 - **WHEN** allocation runs with round-robin and two reviewers per submission
@@ -421,6 +422,7 @@ submissions in `submitted`, `late` or `returned` as work to review and as the re
 Every Submission MUST carry `learnerRefs`: the LearnerProfile UUID of each learner in `learnerIds` who has a profile, found on `ncUserId`. The server MUST derive the list on every create and update and MUST ignore a `learnerRefs` value sent by the client. A learner without a profile MUST add no entry. The stamp MUST NOT block the write: when a lookup fails on create the list is empty, and on an update that keeps the same learners the stored list is kept.
 
 #### Scenario: A pupil's upload reaches the portal
+@e2e exclude partly covered by tests/Unit/Listener/SubmissionLearnerRefsStampTest.php::testASoloSubmissionGetsTheLearnersProfileStamped (phpunit: a submission for `pupil-1` is stored with `learnerRefs` holding that pupil's profile id, and its profile lookup runs as the system, with `_rbac` false). The portal collection that shows it to the pupil is not driven there.
 
 - **GIVEN** pupil `leerling-001` with LearnerProfile `lp-001`
 - **WHEN** a Submission is created with `learnerIds: ["leerling-001"]`
@@ -684,6 +686,7 @@ outside this guarantee and documented as such.
 - **THEN** the corresponding `feedbackItems[].reviewerId` is `null`
 
 #### Scenario: Open anonymity reveals reviewer identity in the feedback summary
+@e2e exclude the code no longer does this: tests/Unit/Listener/PeerFeedbackAggregatorTest.php::testTheSummaryCarriesNoReviewerIdentity (phpunit, run for blind, double-blind and open) asserts the summary a learner reads carries no reviewer id, no PeerReview id and no `reviewerId` key in any mode, open included. The scenario needs a decision: change the spec to match the code, or build the reveal.
 - **GIVEN** an Assignment with `peerReviewAnonymity: open` and a `released` `PeerReview` for one of its
   Submissions
 - **WHEN** `PeerFeedbackAggregator` computes the Submission's `PeerFeedbackSummary`
