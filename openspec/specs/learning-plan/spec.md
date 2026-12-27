@@ -548,6 +548,8 @@ schema is a role lens, not a page") and its enforcing ratchet, gate-68 `duplicat
 The teacher-facing titles and property descriptions of `GroupPlan`, `GroupPlanSubgroup`, `SupportRequest` and `ExamAccommodation` MUST describe differentiation by level, goal, time or material and the recording of support needs, in plain sentences without engineering rationale. Engineering rationale MUST live in the property's `x-notes`, which the form does not show. Every rewritten title and description MUST have an English catalogue key and a Dutch value.
 
 #### Scenario: A teacher fills in a subgroup
+
+<!-- @e2e exclude covered by SupportNeedsVocabularyTest::testTheDifferentiationFormsReadPlainly (phpunit: the subgroup's title and its approach description, each with a Dutch value) -->
 - **GIVEN** a Dutch-language teacher chooses "Subgroep toevoegen" on a group plan
 - **WHEN** the form renders
 - **THEN** the title reads "Subgroep" and the field "Aanpak" explains, in Dutch, how the group is taught to reach its goal
@@ -684,6 +686,8 @@ A coordinator MUST be able to create a `LearningPlan` with a `kind` (`opp`, `han
 A learning plan MUST show its version number and link to the version it replaces (`supersedesId`), so a user can walk back through every earlier version. A user MUST be able to see what changed between a version and the one it replaces.
 
 #### Scenario: A coordinator opens the previous version of a plan
+
+<!-- @e2e tests/e2e/learning-plan-previous-version.spec.ts ('"Replaces" opens version 1 with its own goals and measures') -->
 
 - **GIVEN** an active learning plan at version 2 that replaces version 1
 - **WHEN** a coordinator opens version 2 and chooses "Replaces" in its versions panel
