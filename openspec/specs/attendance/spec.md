@@ -400,6 +400,7 @@ The check-in endpoint MUST NOT create a second record or change an existing `Att
 When an `ExcuseRequest` moves to `approved` or `rejected`, the transition MUST stamp `decidedBy` with the signed-in user who made the decision and `decidedAt` with the time of the decision.
 
 #### Scenario: The guardian sees who approved the report and when
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'b. an absence report goes from the guardian to the teacher and back': the report ends approved with a decidedAt; the teacher's id in decidedBy, the "Goedgekeurd" line with name and time and the inbox sentence are not asserted -->
 - **GIVEN** a guardian's absence report in `submitted`
 - **WHEN** the group teacher approves it
 - **THEN** the report carries `decidedBy` = the teacher's user id and a `decidedAt`
@@ -463,6 +464,7 @@ A repair step MUST stamp `teacherIds` on every existing `ExcuseRequest` the same
 - @e2e exclude schema contract; covered by tests/Unit/Settings/RequiredLearnerRefRegisterTest.php (testTheFragmentsAcceptThePupilAndRefuseItsAbsence)
 
 #### Scenario: The guardian picks her child from cards, never a free field
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'b0. the guardian reports the absence through the form on the site': it picks the child on the card group and sends the report; it does not assert the group and teacher on each card, the absence of "niet verplicht", the day cards or that a report without a child is refused -->
 - GIVEN the guardian's absence form on the Wilgenboom site, Fatima with Vera and Sami
 - WHEN she opens it
 - THEN "Wie is er afwezig?" offers one card per child of hers, with group and teacher, and no "niet verplicht"; a report without a child is not sent
@@ -492,6 +494,7 @@ For each pupil with an attendance threshold, `attendance-summary` MUST carry the
 - **THEN** Sem is listed with "14 van 16 uur" and no flag exists for him
 
 #### Scenario: The count drops
+<!-- @e2e exclude covered by tests/Unit/Service/Attendance/UnauthorisedHoursWindowTest.php::testAPupilNearingAndDroppingBelow (phpunit): Finn at 14 of 16 is nearing, a lesson excused back to 10 is not any more -->
 - **GIVEN** Finn is at 12 of 16
 - **WHEN** two of his hours are excused afterwards
 - **THEN** his count reads 10 of 16 and he is no longer listed
@@ -704,6 +707,7 @@ When the group has no lesson that day, saving the register MUST create one `Sess
 The menu MUST offer "Today's register" to `instructors`, `coordinators` and `administration-managers`. On the teacher dashboard, "Lessen om in te vullen" MUST list lessons that started today or earlier, newest first, and a click MUST open the roll-call for that lesson's group and day.
 
 #### Scenario: The newest lesson comes first
+<!-- @e2e exclude partly covered by RollCallLessons, which sorts the group's lessons newest first (lib/Service/Attendance/RollCallLessons.php) and is exercised by tests/Unit/Service/Attendance/RollCallLessonsTest.php; no test asserts the order of the dashboard list or the roll-call a click opens -->
 - **GIVEN** a group teacher with lessons on Monday and Tuesday
 - **WHEN** they open the teacher dashboard on Tuesday
 - **THEN** Tuesday's lesson is first in "Lessen om in te vullen"
@@ -818,6 +822,7 @@ The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard`
 On a `reported` flag the page MUST offer "Record the municipality's answer", which asks for the MAS route and a note and runs `recordMunicipalityFeedback`. The dialog MUST NOT ask for `receivedAt` or `recordedBy`.
 
 #### Scenario: A coordinator records the MAS route (municipality's answer is recorded from the page)
+<!-- @e2e exclude partly covered by tests/Unit/Listener/MunicipalityFeedbackStampListenerTest.php::testRecorderAndReceivedAtAreSavedOntoTheJob and tests/e2e/attendance-flag-closing.spec.ts 'after the MAS route is recorded the flag can be closed': the recorder is stamped and a recorded route lets the flag close, but no test chooses "Record the municipality's answer" on the page and types the route -->
 
 - **GIVEN** a flag in `reported`
 - **WHEN** a user in `compliance-officers` chooses "Record the municipality's answer", types a MAS route and saves
