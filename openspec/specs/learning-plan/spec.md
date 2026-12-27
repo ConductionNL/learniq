@@ -645,6 +645,8 @@ A `LearningPlanTemplate` MUST carry a `kind` (`opp`, `handelingsplan`, `iep`, `p
 
 #### Scenario: A coordinator starts a plan from a template
 
+@e2e exclude a save-time copy with no screen of its own; proven by tests/Unit/Listener/LearningPlanTemplateStampTest.php (testAPlanFromAnActiveTemplateTakesItsKindAndSections: kind opp and three sections; testSectionsTheCoordinatorAlreadyGaveAreKept; testAnEditNeverRestampsThePlan) (phpunit)
+
 - **GIVEN** an active template of kind `opp` with three sections
 - **WHEN** a coordinator creates a learning plan for a learner from that template
 - **THEN** the plan names the template, has kind `opp` and opens with the three sections
