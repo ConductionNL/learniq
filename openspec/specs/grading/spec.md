@@ -342,6 +342,8 @@ For an `all-must-pass` CurriculumPlan, the pass verdict MUST compare each `passR
 
 #### Scenario: A component below its minimum fails the plan
 
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testAComponentBelowItsMinValueFailsThePlan (phpunit); a calculation on register data, no screen of its own -->
+
 - **GIVEN** an `all-must-pass` plan with rules `{componentId: "comp-a", minValue: 5.5}` and `{componentId: "comp-b", minValue: 5.5}`
 - **AND** published entries `comp-a: 8.0` and `comp-b: 4.0`, so the average 6.0 clears a GradeScale threshold of 5.5
 - **WHEN** the final grade is evaluated
@@ -349,11 +351,15 @@ For an `all-must-pass` CurriculumPlan, the pass verdict MUST compare each `passR
 
 #### Scenario: Every component at or above its minimum passes
 
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testEveryComponentAtItsMinValuePasses (phpunit); a calculation on register data, no screen of its own -->
+
 - **GIVEN** the same plan with entries `comp-a: 6.0` and `comp-b: 5.5`
 - **WHEN** the final grade is evaluated
 - **THEN** `passed` is `true`
 
 #### Scenario: A final-grade rule compares the final value
+
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testAFinalGradeRuleComparesTheFinalValue (phpunit); a calculation on register data, no screen of its own -->
 
 - **GIVEN** an `all-must-pass` plan with the single rule `{componentId: null, minValue: 5.5}` and entries on components `comp-a: 7.0` and `comp-b: 6.0`
 - **WHEN** the final grade is evaluated
@@ -366,11 +372,15 @@ When a learner's published entries on a plan are all exemptions, the final value
 
 #### Scenario: An exempted unit passes
 
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testAnExemptionOnlyPlanPasses (phpunit); a calculation on register data, no screen of its own -->
+
 - **GIVEN** a plan with the single component `unit-1` and one published entry for `unit-1` with `sourceKind: exemption`
 - **WHEN** the final grade is evaluated
 - **THEN** the FinalGrade has `value: null` and `passed: true`
 
 #### Scenario: A partial exemption with a missing component stays open
+
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testAPartialExemptionStaysOpen (phpunit); a calculation on register data, no screen of its own -->
 
 - **GIVEN** a plan with components `unit-1` and `unit-2`, and only an exemption entry for `unit-1`
 - **WHEN** the final grade is evaluated
@@ -469,11 +479,15 @@ The final grade SHALL be rounded by its scale's `roundingRule` before it is comp
 
 #### Scenario: Rounding lifts a mark over the limit
 
+<!-- @e2e exclude covered by tests/Unit/Grading/GradeFormulaEvaluatorTest.php::testRoundingLiftsAMarkOverTheLimit (phpunit); a calculation on register data, no screen of its own -->
+
 - **GIVEN** a scale with a pass at 5.5 and rounding to one decimal half up
 - **WHEN** a learner's weighted average is 5.45
 - **THEN** the final grade is stored as 5.5 and passes
 
 #### Scenario: A band without the pass flag
+
+<!-- @e2e exclude covered by tests/Unit/Grading/GradeFormulaEvaluatorTest.php::testABandWithoutThePassFlagFails (phpunit); a calculation on register data, no screen of its own -->
 
 - **GIVEN** a letter scale where band E has no pass flag
 - **WHEN** a learner's final grade falls in band E
@@ -510,6 +524,8 @@ The gradebook of a group MUST show one row per learner and one column per compon
 For a curriculum plan with `formula: weighted-average`, the final grade MUST be the sum of each mark times its effective weight, divided by the sum of those weights. Each component's value, weight and contribution MUST appear in `FinalGrade.breakdown.components`.
 
 #### Scenario: Two marks with different weights
+
+<!-- @e2e exclude covered by tests/Unit/Grading/GradeAggregationEngineTest.php::testTwoMarksWithDifferentWeightsGiveTheirWeightedAverageAndBreakdown (phpunit); a calculation on register data, no screen of its own -->
 
 - **GIVEN** a plan with component A of weight 1 and component B of weight 3
 - **AND** published marks of 6.0 for A and 8.0 for B
