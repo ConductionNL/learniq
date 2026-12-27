@@ -32,12 +32,16 @@ The system SHALL NOT present the inherited generic "Assistant" AI-chat surface. 
 The system SHALL surface EU AI Act AI-feature governance from the Nextcloud **Admin Settings** page (`ScholiqSettings.vue`) by delegating to the central **Hermiq** app rather than a local register. When Hermiq is installed, the "AI Features" section SHALL present an affordance ("Open the AI-feature register in Hermiq") that full-navigates to `generateUrl('/apps/hermiq') + '/ai-features'`. When Hermiq is not installed, the section SHALL present an "install and enable Hermiq" notice instead, with no hard dependency and no crash. The same Settings page SHALL continue to render the AVG Art. 30 `scholiq-ai-features` AI-assisted-learning processing block.
 
 #### Scenario: AI-feature governance reachable via Hermiq when installed
+<!-- @e2e exclude covered in part by tests/e2e/spec-coverage/nextcloud-app.spec.ts (Playwright): the AI Features section shows either the Hermiq register button or the install notice, whichever the instance has, and the test requires one of them; %s is not asserted, because the suite runs against one instance whose Hermiq state it does not control (the `hermiqInstalled` computed in LearniqSettings.vue reads window.OC.appswebroots.hermiq) -->
+
 - **GIVEN** a user on the Scholiq Admin Settings page and Hermiq is installed
 - **WHEN** they view the "AI Features" section
 - **THEN** an "Open the AI-feature register in Hermiq" affordance is shown
 - **AND** activating it navigates to Hermiq's `/ai-features` register
 
 #### Scenario: Install notice when Hermiq is absent
+<!-- @e2e exclude covered in part by tests/e2e/spec-coverage/nextcloud-app.spec.ts (Playwright): the AI Features section shows either the Hermiq register button or the install notice, whichever the instance has, and the test requires one of them; %s is not asserted, because the suite runs against one instance whose Hermiq state it does not control (the `hermiqInstalled` computed in LearniqSettings.vue reads window.OC.appswebroots.hermiq) -->
+
 - **GIVEN** a user on the Scholiq Admin Settings page and Hermiq is not installed
 - **WHEN** they view the "AI Features" section
 - **THEN** an "install and enable Hermiq" notice is shown
