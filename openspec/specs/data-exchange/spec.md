@@ -59,11 +59,13 @@ The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the a
 - **GIVEN** an admin on the Learniq Admin Settings page (`AdminRoot.vue`)
 - **WHEN** the page renders
 - **THEN** a "Gegevensuitwisseling" settings section is shown with a link to the exchange jobs (`#/data-exchange/jobs`) and a link to the parent reviews (`#/data-exchange/parent-reviews`)
+- @e2e exclude covered by dataExchangeEntryPoints.test.mjs 'admin settings has a Data exchange tab whose section links to the jobs and the parent reviews' (node test)
 
 #### Scenario: An administrator reaches Uitwisselingen from Geavanceerd
 - **GIVEN** an administrator in the app
 - **WHEN** they open the settings foldout "Geavanceerd"
 - **THEN** it lists "Uitwisselingen", which opens `#/data-exchange/jobs`
+- @e2e exclude covered by dataExchangeEntryPoints.test.mjs 'the settings foldout lists Exchanges for administrators only, and it opens the jobs page' (node test)
 
 #### Scenario: Other roles do not see Uitwisselingen
 <!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Exchanges is one admin-only foldout entry that opens the jobs and links the gate pages' (node unit test, npm run test:js-unit) -->
