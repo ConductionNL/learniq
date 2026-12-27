@@ -571,6 +571,7 @@ The parent menu MUST have the three groups the board wilgenboom/MijnMenu draws: 
 - AND no entry reads "My child's grades" or "Your conference times"
 
 #### Scenario: An old route still opens
+@e2e exclude partly covered by tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianMenuIsGroupedPerChild (phpunit: the collection pages such as the absence reports and the grades are still declared as pages but carry `menu: false`, so they have no menu entry of their own). That the bookmarked address opens the page in the running portal is not driven here.
 - GIVEN a bookmark to `/mijn/learniq/parentExcuseRequests`
 - WHEN the guardian follows it
 - THEN the page opens as before, with no menu entry of its own
