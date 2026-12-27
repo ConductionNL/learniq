@@ -66,6 +66,11 @@ test('every former People leaf keeps its route as a page of its own', () => {
 	])
 })
 
+// @e2e navigation::former-leaf-routes-remain-directly-deep-linkable
+test('the three leaf routes the restructure names are still pages of their own', () => {
+	assertRoutable(['/courses', '/enrolments', '/credentials'])
+})
+
 test('no two pages share a route, so a deep link has one target', () => {
 	const routes = new Set(PAGES.map((page) => page.route))
 	assert.equal(routes.size, PAGES.length, 'no two pages share a route')
