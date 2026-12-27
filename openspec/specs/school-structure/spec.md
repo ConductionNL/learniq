@@ -373,6 +373,7 @@ The system MUST persist `Room` as an OpenRegister object: `name`/`code`, `capaci
 toggle — it is a resource-metadata object, the same shape as `Material`, not a Session-like state machine.
 
 #### Scenario: A coordinator creates a Room with capacity and facilities
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testARoomCarriesCapacityKindAndFacilities (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a coordinator creating a bookable resource
 - **WHEN** they set `name`, `capacity`, `kind`, and `facilities`
@@ -393,6 +394,7 @@ same state) alongside the existing `cancel` transition; both `cancel` and `subst
 `requires: SessionChangeGuard`.
 
 #### Scenario: A Session references a real Room instead of only a free-text location
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testASessionReferencesARoomAndKeepsItsLocationField (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a `Room` object with a declared `capacity`
 - **WHEN** a coordinator sets a Session's `roomId` to that Room
@@ -451,6 +453,7 @@ existing `Cohort` consumer (enrolment, attendance, rollover) is required to bran
 The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location` (vestigingscode, onderwijslocatiecode, address, `schoolId` reference) as OpenRegister objects, each a plain resource-metadata schema with no lifecycle. The `Location` schema's internal key/slug is `Vestiging` (`location` is already claimed by `shillinq` on the shared OpenRegister; see design.md Decision 4); this requirement uses "Location" throughout for the user-facing concept, matching the page title and menu label. — the same shape as `Room` (see "Room is persisted as a bookable resource"). No bestuur/board entity is introduced this round (decision D2); `School` is the top-level record.
 
 #### Scenario: A school and its locations are recorded
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testALocationResolvesBackToItsSchool (phpunit, reads the shipped register schema) -->
 - **GIVEN** the `School` and `Location` schemas are registered
 - **WHEN** an administrator creates a `School` with a BRIN and a `Location` referencing it via `schoolId`
 - **THEN** both persist as OpenRegister objects and the `Location` resolves back to its `School`
@@ -459,6 +462,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `School.brin` MUST be a pattern-validated DUO BRIN-nummer (4 characters: two digits followed by two alphanumeric characters). `School.pedagogicalConcept` MUST be one of `regular`, `montessori`, `dalton`, `jenaplan`, `freinet`, `vrijeschool`, `other`, defaulting to `regular`.
 
 #### Scenario: A montessori school records its pedagogical concept
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testAMontessoriSchoolRecordsItsPedagogicalConcept (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `School` being created for a montessori primary school
 - **WHEN** `pedagogicalConcept` is set to `montessori`
 - **THEN** the value persists and later school-year/reporting changes can read it to select the montessori-shaped reporting profile
@@ -474,6 +478,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `Location.vestigingscode` MUST be a required string identifying the DUO/RIO vestiging. `Location.onderwijslocatiecode` MUST be an independent, nullable string — a vestiging MAY have more than one onderwijslocatie (`legal-po-2026-09-25.md`: "BRIN, vestigingscode, onderwijslocatie" are three distinct codes, not one).
 
 #### Scenario: A vestiging with a separate onderwijslocatie is recorded
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testALocationKeepsBothCodesIndependently (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `Location` with `vestigingscode` "02VG00"
 - **WHEN** `onderwijslocatiecode` is set to a different RIO onderwijslocatie code for a satellite building
 - **THEN** both codes persist independently on the same `Location` object
@@ -490,6 +495,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `Cohort.locationId` MUST be an additive, nullable `$ref Location` field. This is the enforcement point for the DUO rule that a groep belongs to exactly one location (`legal-po-2026-09-25.md`: "one groep per location"): a `Cohort` object has at most one `locationId`, never an array.
 
 #### Scenario: A groep is assigned to its location
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testACohortNamesExactlyOneLocation (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `Cohort` representing a PO groep
 - **WHEN** `locationId` is set to a `Location` object's UUID
 - **THEN** the cohort resolves to exactly that one location, never more than one
@@ -515,6 +521,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `Cohort` MUST declare `notes` (nullable string) additively.
 
 #### Scenario: A coordinator adds a note to a group
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testACohortCarriesAFreeTextNote (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `Cohort`
 - **WHEN** `notes` is set to a free-text observation
 - **THEN** the value persists on the `Cohort` object
