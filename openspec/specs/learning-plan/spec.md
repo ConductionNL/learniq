@@ -240,6 +240,8 @@ transition itself; the audit trail keeps each version.
 
 #### Scenario: Deliberation round recorded as immutable
 
+<!-- @e2e exclude register declaration; covered by ZorgvraagSwvTlvChainRegisterTest::testDeliberationRecordAppendOnlyAndRequiredOneOfShape (phpunit: the record transition lands in recorded and a correction is a new record) -->
+
 - **GIVEN** a consultation round with parents, the municipality, and a care partner
 - **WHEN** the coordinator records the `DeliberationRecord` with attendees and an outcome
 - **THEN** the record is persisted and lands in `recorded`, and any later correction creates a new record
@@ -574,6 +576,7 @@ The AI features section in Settings MUST show one note that Learniq does not pro
 - **GIVEN** an administrator opens Learniq settings
 - **WHEN** the AI features section renders
 - **THEN** the note is shown with the NRO Kennisrotonde reference
+- @e2e exclude covered by SupportNeedsVocabularyTest::testSettingsCarryTheEvidenceNote (phpunit: the settings view carries the note with NRO Kennisrotonde)
 
 ### Requirement: Parent co-signs are verified against the learner's profile found on ncUserId
 
