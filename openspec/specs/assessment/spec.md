@@ -86,6 +86,7 @@ only.
 Any AI-assisted flag review MUST be registered via the `AiFeature` schema with a DPO acknowledgement before it can be enabled (ADR-005); v1 ships with `flagReviewMode: manual` only — `ai-assisted` is a future, gated feature.
 
 #### Scenario: AI-assisted flag review gated behind AiFeature DPO acknowledgement
+@e2e exclude partly covered by tests/Unit/Lifecycle/AssessmentPublishGuardTest.php::testHermiqNotInstalledBlocksAiAssistedPublish and ::testFeatureNotDpoEnabledBlocksAiAssistedPublish (phpunit: publishing an ai-assisted assessment is refused without Hermiq or without the DPO-enabled feature) and ::testManualProctoringSkipsDpoAndLocalityChecks (manual review is not gated). The gate now reads Hermiq's feature register, not the AiFeature schema this scenario names.
 - **GIVEN** an attempt to enable `flagReviewMode: ai-assisted`
 - **WHEN** the feature is activated
 - **THEN** it is blocked unless the AI-assisted review is registered via the `AiFeature` schema with a DPO acknowledgement (ADR-005); v1 permits only `flagReviewMode: manual`
@@ -285,6 +286,7 @@ required.
   for that learner and competency
 
 #### Scenario: An item author tags items by competency for cross-bank search without affecting grading
+@e2e exclude partly covered by tests/Unit/Settings/AssessmentResultAndItemFieldsTest.php::testAnItemCarriesCompetencyIdsBesideItsSubjectTags (phpunit: Item declares competencyIds and subjectTags as two separate list fields that start empty). The cross-bank filter itself is not driven there.
 
 - **GIVEN** an `Item` being authored in an `ItemBank`
 - **WHEN** the author sets `competencyIds` alongside the existing `subjectTags`
@@ -615,12 +617,14 @@ accommodation surface on the assessment itself").
 be tracked over time by querying their `AssessmentResult` history (finding 6.8).
 
 #### Scenario: An AssessmentResult records the referentieniveau achieved
+@e2e exclude covered by tests/Unit/Settings/AssessmentResultAndItemFieldsTest.php::testAnAssessmentResultRecordsTheReferentieniveauAchieved (phpunit: AssessmentResult declares referentieniveau as an optional field holding 1F, 1S, 2F, 2S, 3F and 3S). OpenRegister persists the saved value.
 
 - **GIVEN** an `AssessmentResult` for a taal or rekenen assessment
 - **WHEN** it is saved with `referentieniveau: "1F"`
 - **THEN** the value is persisted and readable on that attempt
 
 #### Scenario: A learner's referentieniveau history is visible over time
+@e2e exclude partly covered by tests/Unit/Settings/AssessmentResultAndItemFieldsTest.php::testALearnersLevelHistoryNeedsNoSchemaBeyondTheResultsThemselves (phpunit: every result names its learner and keeps its own level, which is all the query needs). Reading them back over time is not driven there.
 
 - **GIVEN** a learner with multiple `AssessmentResult` rows across different academic periods, each carrying
   a `referentieniveau`
