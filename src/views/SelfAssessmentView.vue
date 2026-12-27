@@ -270,11 +270,7 @@ export default {
 				await this.loadExistingSelfAssessment(submissionId)
 
 				if (this.selfAssessment) {
-					restoreLevels(
-						this.selectedLevels,
-						this.selfAssessment.rubricScores ?? [],
-						this.rubric,
-					)
+					restoreLevels(this.selectedLevels, this.selfAssessment.rubricScores ?? [], this.rubric)
 					this.comments = this.selfAssessment.comments ?? ''
 				}
 			} catch (err) {

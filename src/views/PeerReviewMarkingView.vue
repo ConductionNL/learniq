@@ -330,11 +330,7 @@ export default {
 
 				await this.loadWork(peerReviewId)
 
-				restoreLevels(
-					this.selectedLevels,
-					this.peerReview.rubricScores ?? [],
-					this.rubric,
-				)
+				restoreLevels(this.selectedLevels, this.peerReview.rubricScores ?? [], this.rubric)
 				this.comments = this.peerReview.comments ?? ''
 			} catch (err) {
 				this.error = this.t(
