@@ -758,7 +758,6 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 `POST /api/store/items/{slug}/install` MUST require the `course-package.import` action, MUST refuse a malformed slug with 400 and an unresolvable one with 404, and MUST import the resolved package through `CoursePackageImportService` as learniq JSON. The import MUST create new objects and MUST carry the course `license`, `author`, `subject`, `educationalLevels`, `language`, `level` and `description` onto the new course when their values are valid. The response MUST list each imported resource with status `installed`, `degraded` or `refused`.
 
 #### Scenario: A shared course is installed as a copy
-<!-- @e2e exclude covered by CourseStoreInstallerTest::testThePackageIsImportedAsACopy and CourseMetadataFilterTest::testAJsonImportKeepsTheCredit (phpunit) -->
 - **GIVEN** a resolvable shared package whose course is licensed CC BY-SA 4.0 by "Sectie Nederlands, OSG De Vaart"
 - **WHEN** an administrator installs it
 - **THEN** a new draft course exists with that licence and author, a new course code, and its own lessons
