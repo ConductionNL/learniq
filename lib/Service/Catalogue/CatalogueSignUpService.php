@@ -311,33 +311,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 * @return PortalOutcome
 	 */
 	private function create(PortalLearner $learner, array $target): PortalOutcome {
-		$courseId = $target['courseId'];
-		$tenantId = $target['tenantId'];
-		$lifecycle = 'pending';
-		if ($target['mode'] === 'open') {
-			$lifecycle = 'active';
-		}
-
-		$profile = $this->read(schema: 'learner-profile', id: $learner->profileRef);
-		if ($tenantId === '') {
-			$tenantId = $learner->tenantId;
-		}
-
-		$enrolment = array_filter(
-			[
-				'learnerId' => $learner->ncUserId,
-				'learnerRef' => $profile['id'] ?? null,
-				'courseId' => $courseId,
-				'programmeId' => $target['programmeId'],
-				'source' => 'self',
-				'mandatory' => $target['mandatory'],
-				'managerId' => $profile['managerId'] ?? null,
-				'requestedAt' => date(DATE_ATOM),
-				'lifecycle' => $lifecycle,
-				'tenant_id' => $tenantId,
-			],
-			static fn (mixed $value): bool => $value !== null
-		);
+		$enrolment = $this->enrolmentRow(learner: $learner, target: $target);
 
 		try {
 			$saved = $this->objects->runAs(
@@ -359,9 +333,50 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 
 		return new PortalOutcome(
 			status: Http::STATUS_OK,
-			body: ['enrolmentId' => $this->savedUuid(saved: $saved), 'courseId' => $courseId, 'lifecycle' => $lifecycle]
+			body: ['enrolmentId' => $this->savedUuid(saved: $saved), 'courseId' => $target['courseId'], 'lifecycle' => $enrolment['lifecycle']]
 		);
 	}//end create()
+
+	/**
+	 * The self enrolment to save: active for `open`, pending for `on-request`,
+	 * in the tenant of the course or programme, else the learner's own.
+	 *
+	 * @param PortalLearner                                                                                    $learner The learner.
+	 * @param array{courseId: string, mode: string, programmeId: ?string, mandatory: bool, tenantId: string} $target  What to enrol in.
+	 *
+	 * @return array<string, mixed> The enrolment, without the fields that have no value.
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-course-or-programme-says-whether-learners-may-sign-up
+	 */
+	private function enrolmentRow(PortalLearner $learner, array $target): array {
+		$lifecycle = 'pending';
+		if ($target['mode'] === 'open') {
+			$lifecycle = 'active';
+		}
+
+		$tenantId = $target['tenantId'];
+		if ($tenantId === '') {
+			$tenantId = $learner->tenantId;
+		}
+
+		$profile = $this->read(schema: 'learner-profile', id: $learner->profileRef);
+
+		return array_filter(
+			[
+				'learnerId' => $learner->ncUserId,
+				'learnerRef' => $profile['id'] ?? null,
+				'courseId' => $target['courseId'],
+				'programmeId' => $target['programmeId'],
+				'source' => 'self',
+				'mandatory' => $target['mandatory'],
+				'managerId' => $profile['managerId'] ?? null,
+				'requestedAt' => date(DATE_ATOM),
+				'lifecycle' => $lifecycle,
+				'tenant_id' => $tenantId,
+			],
+			static fn (mixed $value): bool => $value !== null
+		);
+	}//end enrolmentRow()
 
 	/**
 	 * The uuid of the saved enrolment, or '' when the save returned no entity.
