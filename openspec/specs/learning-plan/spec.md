@@ -648,6 +648,8 @@ A `LearningPlanTemplate` MUST carry a `kind` (`opp`, `handelingsplan`, `iep`, `p
 
 #### Scenario: A coordinator starts a plan from a template
 
+<!-- @e2e exclude not built: nothing copies a template's kind or sections into a new plan, and LearningPlan has no sections; tracked in learniq#3706 -->
+
 - **GIVEN** an active template of kind `opp` with three sections
 - **WHEN** a coordinator creates a learning plan for a learner from that template
 - **THEN** the plan names the template, has kind `opp` and opens with the three sections
@@ -657,6 +659,8 @@ A `LearningPlanTemplate` MUST carry a `kind` (`opp`, `handelingsplan`, `iep`, `p
 A `LearningPlanEvaluation` MUST record the plan, the date and who evaluated, the outcome per goal, a narrative and the next review date. Its `record` transition (`draft` to `recorded`) MUST apply the goal outcomes to the plan's goals.
 
 #### Scenario: A coordinator records the evaluation
+
+<!-- @e2e exclude server-side transition listener; covered by LearningPlanEvaluationHandlerTest::testOutcomesAndNextReviewAreSaved and LearningPlanEvaluationOutcomesTest::testOnlyAMappedDifferentStatusChangesAGoal (phpunit) -->
 
 - **GIVEN** an active plan with two goals and a review date of today
 - **WHEN** the coordinator records an evaluation with "achieved" for the first goal and "partly achieved" for the second
