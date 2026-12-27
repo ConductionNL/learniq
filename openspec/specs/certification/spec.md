@@ -527,6 +527,8 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: An expired certificate in the browser
 
+<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testAnExpiredCertificateCarriesItsExpiryDateTitleAndName (phpunit: the answer the page draws from says not valid and carries the expiry date, the title and the name) -->
+
 - **GIVEN** a certificate "Certificaat rekenen 2F" for Fenna de Jong that expired on 1 September 2026
 - **WHEN** someone opens its link in a browser
 - **THEN** the page says it is no longer valid, with the expiry date, the title and the name
@@ -640,6 +642,8 @@ Migrated certificates MUST count toward compliance coverage while valid, and the
 - **THEN** the regulation shows 80 percent
 
 #### Scenario: A migrated certificate lapses
+
+<!-- @e2e exclude server-side listener on the expire transition; covered by CredentialRenewalListenerTest::testAMigratedCertificateLapsesIntoTheRefresher (phpunit) -->
 
 - **GIVEN** a migrated certificate that expires today, for a course with a refresher
 - **WHEN** it expires
