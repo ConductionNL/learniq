@@ -172,6 +172,7 @@ teachers/coordinators and, per each object's existing RBAC, enrolled learners.
 - **THEN** the join-call action for the linked conversation is visible and usable to them
 
 #### Scenario: Talk not installed or not enabled degrades gracefully
+<!-- @e2e tests/e2e/spec-coverage/talk-classroom-spaces.spec.ts -->
 
 
 - **GIVEN** Nextcloud Talk (`spreed`) is not installed or not enabled for the current user
@@ -505,6 +506,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `School` and `Location` MUST render as manifest-declared index+detail page pairs under "Leerlingen, Scholen" in the menu (declared in `src/manifest.d/people.json`), matching the Enrolment/Credential convention: a data widget, a related widget, and an audit-history sidebar tab. No custom Vue view and no PHP CRUD controller.
 
 #### Scenario: A coordinator opens a School's detail page
+<!-- @e2e exclude covered by tests/unit-js/schoolAndGroupPages.test.mjs 'A coordinator opens a School's detail page' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the School/Location pages are configured
 - **WHEN** a coordinator goes to "Leerlingen, Scholen" and opens a School
 - **THEN** the detail page renders from the manifest (data + related widgets, audit tab), with no bespoke Vue component
@@ -529,11 +531,13 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `CohortDetail` MUST render a widget showing `Cohort.notes`, and a widget listing this cohort's `Session`s filtered to the current day using the manifest's `@today` filter-token grammar.
 
 #### Scenario: A coordinator reads and edits the group's notes from the group page
+<!-- @e2e exclude covered by tests/unit-js/schoolAndGroupPages.test.mjs 'A coordinator reads the group's notes on the group page' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `CohortDetail` for a cohort with `notes` set
 - **WHEN** the page renders
 - **THEN** the notes widget shows the current value
 
 #### Scenario: A coordinator sees only today's sessions for this cohort
+<!-- @e2e exclude covered by tests/unit-js/schoolAndGroupPages.test.mjs 'A coordinator sees only today's sessions for this cohort' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `CohortDetail` for a cohort with sessions on multiple days
 - **WHEN** the page renders
 - **THEN** the today's-sessions widget lists only sessions whose `startsAt` falls within the current day
@@ -575,6 +579,7 @@ The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `tea
 The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `workingDays`) as an OpenRegister object, a plain resource-metadata schema with no lifecycle (same shape as `Room`).
 
 #### Scenario: A staff member's roles, qualifications and working days are recorded
+<!-- @e2e exclude covered by StaffRecordRegisterTest::testAStaffMembersRolesQualificationsAndWorkingDaysAreRecorded and SubjectAndTeacherAssignmentRegisterTest::testStaffIsAPlainResourceMetadataSchema (phpunit) -->
 - **GIVEN** the `Staff` schema is registered
 - **WHEN** a `Staff` object is created with `roles: ["teacher", "mentor"]`, one or more `qualifications`, and `workingDays`
 - **THEN** all three persist on the `Staff` object
@@ -724,6 +729,7 @@ Learniq MUST let a user in `instructors`, `team-leads` or `compliance-officers` 
 For a school year, learniq MUST list per cohort the hour plan lines that apply to it: the plan of the cohort's programme for the intake year the cohort started in, filtered on the cohort's programme year, with the teachers assigned to that cohort and course. The list MUST be derived on every read and MUST be available as a page with a CSV export, at `GET /api/hour-plans/activities` for staff, and through an in-process query event for another fleet app. Learniq MUST NOT place any activity in a week, a day or a room.
 
 #### Scenario: A timetabler exports next year's activities
+<!-- @e2e exclude covered by HourPlanActivityServiceTest::testActivitiesOfASchoolYear (phpunit) and tests/unit-js/hourPlan.test.mjs 'the activities CSV quotes what needs quoting' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** cohort "MV2A" in its second year and an active hour plan for its intake
 - **WHEN** a timetabler opens "Teaching activities", picks 2026-2027 and exports
@@ -790,6 +796,7 @@ The learner profile schema MUST declare `configuration.objectNameField` as `{{ g
 - **AND** a second run saves nothing
 
 #### Scenario: A teacher reads the absence reports
+<!-- @e2e exclude covered by tests/unit-js/pupilsReadByName.test.mjs 'ExcuseRequests shows the pupil by name, not by user id' and 'every code a teacher list shows reads as a word, in Dutch too' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a guardian reported Vera ill
 - **WHEN** her teacher opens the absence reports in Dutch
 - **THEN** the row shows "Vera Hulstkamp", the dates, "Ziekte" and "Ingediend"
@@ -798,6 +805,7 @@ The learner profile schema MUST declare `configuration.objectNameField` as `{{ g
 A staff list that shows the pupil of a row MUST show the pupil's learner profile by name. It MUST resolve the profile through the row's `learnerRef` when the row carries one, and otherwise by the row's Nextcloud user id (`ncUserId` on the learner profile). It MUST NOT show the Nextcloud user id of a pupil that has a profile, and MUST NOT show an empty cell for a pupil that has none: that pupil keeps the user id. Each profile MUST be fetched at most once per page load.
 
 #### Scenario: A teacher reads a group's enrolments
+<!-- @e2e exclude covered by tests/unit-js/listsReadPupilNames.test.mjs 'no staff list shows a bare learner id' and 'the resolver names a pupil through learnerRef' (node unit test, npm run test:js-unit) -->
 - **GIVEN** Vera Hulstkamp (po-leerling-147) is enrolled in Groep 7
 - **WHEN** her teacher opens Groep 7 and reads the enrolments
 - **THEN** the row names the pupil "Vera Hulstkamp"
@@ -827,12 +835,14 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 An index page whose schema holds a pupil's Nextcloud user id (`learnerId`, `learnerIds`, `affectedLearnerIds`, `checkedLearnerId`) MUST declare its columns, and MUST show that field through the `learnerName` cell. It MUST NOT show `learnerUserId` or `accusedLearnerUserId`. Where the schema stores the learner profile uuid in `learnerId` or `accusedLearnerId`, the column MUST resolve it to the profile's name. An index page MUST NOT show the tenant id.
 
 #### Scenario: A coordinator reads the attendance flags
+<!-- @e2e exclude covered by tests/unit-js/remainingListsReadPupilNames.test.mjs 'the three reported lists lead with the pupil and read as a teacher reads them' and 'no index page shows a pupil as a user id' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an attendance flag for po-leerling-139
 - **WHEN** a coordinator opens the attendance flags
 - **THEN** the first column is headed "Leerling" and names the pupil
 - **AND** the list shows no `po-leerling-139`, no tenant id and the group by name
 
 #### Scenario: The exam accommodations and the BSA flags
+<!-- @e2e exclude covered by tests/unit-js/remainingListsReadPupilNames.test.mjs 'the three reported lists lead with the pupil and read as a teacher reads them' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an exam accommodation and a BSA flag, each for a pupil with a learner profile
 - **WHEN** a coordinator opens either list
 - **THEN** the first column names the pupil
@@ -917,6 +927,7 @@ A `Session` MUST carry its group, course, start and end time and a room. The gro
 In the subject choice picker, a learner MUST be able to pick a curriculum plan, an academic year and their electives, and submit them. Submitting MUST save the `SubjectChoice` and run its `submit` transition in the learner's own name, after which the choice is checked against the plan's elective rules.
 
 #### Scenario: A learner submits a valid choice
+<!-- @e2e exclude covered by tests/unit-js/subjectChoicePickerSubmit.test.mjs 'Scenario "A learner submits a valid choice"' (node unit test, npm run test:js-unit) and SubjectChoiceValidatorTest::testValidChoiceMovesToValidated (phpunit) -->
 
 - **GIVEN** learner Sem and a curriculum plan that asks for exactly two electives
 - **WHEN** Sem picks the plan, the year and two electives and chooses "Submit subject choice"
