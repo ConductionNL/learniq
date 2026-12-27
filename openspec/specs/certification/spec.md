@@ -513,6 +513,8 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: Someone opens a link they were given
 
+<!-- @e2e exclude covered by credentialVerdict.test.mjs 'a valid certificate is real and valid, with every check passed' (node test: the page's verdict, title, name and four checks) and CredentialVerifyControllerTest::testAValidOrExpiredCertificateCarriesTitleAndHolderName (phpunit: the answer it draws from) -->
+
 - **GIVEN** a valid certificate "Certificaat rekenen 2F" for Fenna de Jong
 - **WHEN** someone opens its verification link in a browser, signed out
 - **THEN** the page says "Echt en geldig" with the title, the name and the four checks
@@ -527,7 +529,7 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: An expired certificate in the browser
 
-<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testAnExpiredCertificateCarriesItsExpiryDateTitleAndName (phpunit: the answer the page draws from says not valid and carries the expiry date, the title and the name) -->
+<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testAnExpiredCertificateCarriesItsExpiryDateTitleAndName (phpunit: the answer the page draws from says not valid and carries the expiry date, the title and the name) and credentialVerdict.test.mjs 'an expired certificate keeps its title and name and fails only the expiry check' (node test: the page's verdict) -->
 
 - **GIVEN** a certificate "Certificaat rekenen 2F" for Fenna de Jong that expired on 1 September 2026
 - **WHEN** someone opens its link in a browser
