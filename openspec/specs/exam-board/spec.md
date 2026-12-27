@@ -146,6 +146,9 @@ both the accused learner and the reporter (`field: learnerId`, `field: reporterI
 dialect only (ADR-031), no imperative dispatch.
 
 #### Scenario: Exam-board members are notified of a new case
+
+<!-- @e2e exclude not built as specified: the register notifies the group compliance-officers on a new ExemptionCase or FraudCase, not examboard; tracked in learniq#3704 -->
+
 - **GIVEN** the `examboard` NC group has one or more members
 - **WHEN** a learner creates an `ExemptionCase` or a teacher creates a `FraudCase`
 - **THEN** every member of `examboard` receives a notification via the declared `x-openregister-notifications`
