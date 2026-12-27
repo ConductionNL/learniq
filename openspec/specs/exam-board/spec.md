@@ -26,6 +26,9 @@ a bespoke schema property — the same convention `ExternalTrainingVerificationG
 `ExternalTrainingRecord`.
 
 #### Scenario: Evidence attachments are read via the OR attachment list
+
+<!-- @e2e exclude register declaration; covered by ExamCaseEvidenceRegisterTest::testEvidenceIsNotAPropertyOfTheCase (phpunit: neither case schema carries a property that stores files). The dossier view does not list the attachments yet. -->
+
 - **GIVEN** an `ExemptionCase` with one or more uploaded evidence files
 - **WHEN** `ExemptionDecisionGuard` or the detail view inspects the case
 - **THEN** evidence is read from the object's OpenRegister attachment list (`@self.files`), not a schema
@@ -212,6 +215,9 @@ needed because the read-vs-display split in the previous requirement is genuine 
 manifest detail page cannot express. No PHP CRUD controllers.
 
 #### Scenario: Pages are manifest-declared with one shared dossier-view exception
+
+<!-- @e2e tests/e2e/spec-coverage/manifest-declarative-surfaces.spec.ts ('exam-board: ExamCaseDossierView is the only custom page, shared by both case types') -->
+
 - **GIVEN** the exam-board frontend is configured
 - **WHEN** the app renders `ExemptionCase` and `FraudCase` screens
 - **THEN** index/detail pages come from `src/manifest.json` and the only custom page is
