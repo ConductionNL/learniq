@@ -53,23 +53,31 @@ The system SHALL NOT maintain a local EU AI Act AI-feature governance register. 
 <!-- @e2e exclude Static-manifest / file-absence / schema-shape / guard-source assertions — verified by the manifest validator (no AiFeatures/AiFeatureDetail pages), the register-contract unit tests (schema shape + retained processing annotation), phpcs/lint on the re-pointed guard, and the ADR-005 amendment; not positive route-smoke DOM behaviours. -->
 
 #### Scenario: Local AI-feature governance pages are absent
+@e2e exclude static manifest content with no page to open; covered by tests/Unit/Settings/AiFeatureGovernanceIsDelegatedTest.php::testNoLocalAiFeaturePagesAreDeclared (phpunit: neither AiFeatures nor AiFeatureDetail is declared in the manifest or its fragments)
+
 - **GIVEN** the parsed `src/manifest.json`
 - **WHEN** its `pages[]` array is inspected
 - **THEN** no page with `id: "AiFeatures"` or `id: "AiFeatureDetail"` is present
 
 #### Scenario: The DPO-acknowledgement guard is removed
+@e2e exclude a file and a schema shape with no page to open; covered by tests/Unit/Settings/AiFeatureGovernanceIsDelegatedTest.php::testTheDpoAcknowledgementGuardIsRemovedAndTheSchemaHoldsNoGovernance (phpunit: AiFeatureDpoAckGuard.php does not exist, and the AiFeature schema has no lifecycle and only slug, name and description)
+
 - **GIVEN** the repository
 - **WHEN** `lib/Lifecycle/` is inspected
 - **THEN** `AiFeatureDpoAckGuard.php` does not exist
 - **AND** the `AiFeature` schema declares no `x-openregister-lifecycle` and no governance properties
 
 #### Scenario: The AVG Art. 30 processing carrier is retained
+@e2e exclude partly covered by tests/Unit/Settings/AiFeatureGovernanceIsDelegatedTest.php::testTheProcessingDeclarationIsRetained (phpunit: the AiFeature schema keeps the scholiq-ai-features processing declaration with its Art. 30 fields). The count of seven processing activities is not asserted; the register now declares more.
+
 - **GIVEN** the `AiFeature` schema in `lib/Settings/scholiq_register.json`
 - **WHEN** its `x-openregister-processing` annotation is inspected
 - **THEN** it declares `code: "scholiq-ai-features"` with the required Art. 30 catalogue fields
 - **AND** Scholiq's verwerkingsregister still declares seven processing activities
 
 #### Scenario: The proctoring DPO gate is sourced from Hermiq (fail closed)
+@e2e exclude covered by tests/Unit/Lifecycle/AssessmentPublishGuardTest.php::testHermiqNotInstalledBlocksAiAssistedPublish and ::testFeatureNotDpoEnabledBlocksAiAssistedPublish (phpunit: ai-assisted proctoring is refused without Hermiq or without the enabled feature) and ::testManualProctoringSkipsDpoAndLocalityChecks (manual proctoring is not gated)
+
 - **GIVEN** an Assessment with `proctoring.flagReviewMode: "ai-assisted"` and a non-empty `itemRefs`
 - **WHEN** it is published while Hermiq has no `enabled` `assessment-ai-proctor-review` feature (or Hermiq is not installed)
 - **THEN** `AssessmentPublishGuard` blocks the publish and logs actionable guidance (install Hermiq / DPO-enable the feature)
