@@ -63,6 +63,7 @@ An entry that cannot be attributed to a tenant (its object no longer exists, lie
 `AuditPackExportController::export()` MUST have a controller-level automated test asserting the pack holds only the caller's tenant's entries, with an audit-trail double that drops unknown filters as the real mapper does, and that a date range with no matching entries produces a header-only ZIP rather than an error.
 
 #### Scenario: Audit pack exported for a regulation
+<!-- @e2e exclude covered by AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (audit trail as ndjson and csv, manifest, signature-verification report, verwerkingsregister and external training in each pack) and AuditPackContentTest::testABrokenChainHidesTheKeyFingerprint (phpunit) -->
 
 - **GIVEN** a regulation slug and a date range
 - **WHEN** an authorized officer requests the audit pack
@@ -96,6 +97,7 @@ An entry that cannot be attributed to a tenant (its object no longer exists, lie
 A learner MUST count as covered for a Regulation when they have a signed Attestation, OR a valid Credential, OR a `verified` ExternalTrainingRecord with a matching `regulationSlug` whose `validUntil` (when set) has not passed. The coverage view MUST show which evidence class covers each learner. `submitted` and `rejected` records MUST NOT affect coverage.
 
 #### Scenario: Verified classroom training turns coverage green
+<!-- @e2e exclude covered by ExternalTrainingServiceTest::testVerifiedExternalRecordCovers and ::testVerifiedExternalRecordWithoutExpiryCovers (phpunit) -->
 
 - **GIVEN** a Regulation `NIS2` whose coverage shows a board member as uncovered
 - **AND** a `verified` ExternalTrainingRecord for that learner with `regulationSlug: NIS2` and no `validUntil`
