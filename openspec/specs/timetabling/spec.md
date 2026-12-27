@@ -267,11 +267,15 @@ exceptions (lifecycle guard, cross-object write bridge, external-system bridge).
 The system MUST provide `SessionsToday` and `SessionsThisWeek` as manifest-declared `type: index` pages on the `Session` schema, each pre-scoped via `config.filter.startsAt` using the shared `@today`/`@today+Nd` filter-token grammar (`resolveFilterMap` → `resolveFilterTokens`, the same mechanism `LessonIndex`/`Submissions`/etc. already use with `@route.*` tokens).
 
 #### Scenario: A teacher opens today's sessions
+<!-- @e2e exclude covered by tests/unit-js/sessionsTodayAndWeekPages.test.mjs 'SessionsToday is an index of sessions that opens on today and ends before tomorrow' (node unit test, npm run test:js-unit; the listing itself is the index page's, fed this range) -->
+
 - **GIVEN** `Session` rows exist across multiple days
 - **WHEN** `SessionsToday` is opened
 - **THEN** only sessions whose `startsAt` falls within the current day are listed
 
 #### Scenario: A teacher opens this week's sessions
+<!-- @e2e exclude covered by tests/unit-js/sessionsTodayAndWeekPages.test.mjs 'SessionsThisWeek is an index of sessions that opens on today and ends before the eighth day' (node unit test, npm run test:js-unit; the listing itself is the index page's, fed this range) -->
+
 - **GIVEN** `Session` rows exist across multiple weeks
 - **WHEN** `SessionsThisWeek` is opened
 - **THEN** only sessions whose `startsAt` falls within the next 7 days from today are listed
