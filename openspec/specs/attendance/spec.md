@@ -582,6 +582,7 @@ All in OpenRegister. New: `AttendanceRecord`, `ExcuseRequest`, `AttendanceThresh
 learniq MUST keep a `leave-request` per pupil and range of days, with who asked, the kind, the reason, the number of school days in the range and the date by which the school must decide. A request of at most ten school days MUST be decided ("Toestaan" or "Afwijzen") by a member of staff with the `administration-manager` or `team-lead` role (the directeur or the teamleider) for the pupil's school; a request of more than ten school days MUST be marked `forwarded` and MUST NOT be allowed or refused by the school itself. A refusal MUST carry a decision note. Every decision MUST record who decided and when.
 
 #### Scenario: The directeur allows a wedding
+@e2e exclude partly covered by tests/Unit/Service/Attendance/RollCallServiceTest.php::testAllowedLeavePrefillsAnAbsenceWithPermission (phpunit: allowed leave of kind wedding opens the register as absent with permission, leave still waiting or of another day changes nothing). Deciding the request and stamping the directeur's name and moment are not driven there.
 - **GIVEN** Hamza's parents asked leave for Thursday 29 and Friday 30 October for a wedding, on Wednesday 30 September
 - **WHEN** the directeur allows it on Monday 5 October
 - **THEN** the request reads allowed, with the directeur's name and the moment, and Hamza's attendance on those two days reads as absent with permission
@@ -606,6 +607,7 @@ learniq MUST keep a `leave-request` per pupil and range of days, with who asked,
 The staff list of open leave requests MUST show the pupil, the group, the days, the kind and "Beslis uiterlijk" with the deadline date, oldest request first, and MUST be readable only by staff who may decide for that pupil's school.
 
 #### Scenario: Two requests wait
+@e2e exclude partly covered by tests/Unit/Service/Today/LeaveToDecideTest.php::testTheBoardsTwoRequestsTheOneToDecideFirstOnTop (phpunit: the request with the earliest decide-by date is listed first) and tests/Unit/Service/Leave/LeaveCalendarTest.php::testTheSchoolAnswersWithinFiveSchoolDays (phpunit: a request asked Wednesday 30 September is to be decided by Wednesday 7 October). The staff list's "Beslis uiterlijk" wording is not driven there.
 - **GIVEN** the requests of the El Idrissi family (asked Wednesday) and the Jansen family (asked Friday)
 - **WHEN** the directeur of De Wilgenboom opens "Verlof te beslissen"
 - **THEN** the El Idrissi request is first, with "Beslis uiterlijk woensdag 7 oktober"
@@ -673,6 +675,7 @@ A member of `instructors` MUST open only the registers of groups whose `teacherI
 For a pupil without a saved mark that day, an `ExcuseRequest` in `approved` that covers the day MUST pre-fill "absent with permission", with `absenceReasonKind` taken from the report (`illness` stays `illness`, `medical-appointment` becomes `appointment`, anything else `other`) and the report's reason as the note. Saving it MUST link the record to the report through `excuseRequestId`. A report still in `submitted` MUST be shown next to the pupil and MUST NOT change the mark.
 
 #### Scenario: A parent's approved sick report shows up
+@e2e exclude covered by tests/Unit/Service/Attendance/RollCallServiceTest.php::testAnApprovedReportPrefillsAnAuthorisedAbsence (phpunit: an approved illness report covering the day opens as absent with permission, kind illness, note Griep, and a report still waiting changes nothing)
 - **GIVEN** an approved report for Vera from Monday to Wednesday, reason "Griep", kind `illness`
 - **WHEN** the teacher opens Tuesday's register
 - **THEN** Vera is marked absent with permission, reason ill, note "Griep"
