@@ -177,6 +177,27 @@ class GradeAggregationEngineTest extends TestCase {
 	}//end testWeightedAverageUsesPlanWeightsAndBreaksDown()
 
 	/**
+	 * Two marks with different weights: 6.0 at weight 1 and 8.0 at weight 3 give 7.5, with each component's contribution.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grading/spec.md#scenario-two-marks-with-different-weights
+	 */
+	public function testTwoMarksWithDifferentWeightsGiveTheirWeightedAverageAndBreakdown(): void {
+		$components = ['a' => ['weight' => 1], 'b' => ['weight' => 3]];
+		$entries = [
+			['componentId' => 'a', 'value' => 6.0, 'period' => 'P1'],
+			['componentId' => 'b', 'value' => 8.0, 'period' => 'P1'],
+		];
+
+		[$value, $breakdown] = $this->engine->applyFormula(formula: 'weighted-average', entries: $entries, components: $components);
+
+		$this->assertSame(7.5, $value);
+		$this->assertSame(6.0, $breakdown['components']['a']['contribution']);
+		$this->assertSame(24.0, $breakdown['components']['b']['contribution']);
+	}//end testTwoMarksWithDifferentWeightsGiveTheirWeightedAverageAndBreakdown()
+
+	/**
 	 * A per-entry weight overrides the plan weight; an unknown component weighs 1; no period is "unknown".
 	 *
 	 * @return void
