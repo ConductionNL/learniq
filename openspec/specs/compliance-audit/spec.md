@@ -39,7 +39,7 @@ The system MUST capture attestations with timestamp, IP, employee ID, regulation
 
 #### Scenario: Attestation captured with provenance
 
-<!-- @e2e exclude partly built: once signed the evidence fields, actorIp among them, are frozen (AttestationFreezeListenerTest::testEveryEvidenceFieldIsFrozen, phpunit), but nothing in lib/ writes actorIp at signing yet -->
+<!-- @e2e exclude partly built: once signed the evidence fields, actorIp among them, are frozen (AttestationFreezeListenerTest::testEveryEvidenceFieldIsFrozen, phpunit), but nothing in lib/ writes actorIp at signing yet, tracked in learniq#3705 -->
 
 - **GIVEN** a learner completing a mandatory compliance lesson
 - **WHEN** the attestation is signed
