@@ -535,6 +535,7 @@ When the roll-up writes a final grade whose plan uses the weighted average, it M
 The pupil reads these as sentences (board vaartveld/Detail, D-4: a sentence instead of a calculator); the forecast she types herself stays the requirement above.
 
 #### Scenario: Wiskunde A under 5,5
+<!-- @e2e exclude covered by SubjectStandingTest::testTheBoardsWiskundeA (phpunit) -->
 
 - **GIVEN** Fenna's Wiskunde A plan with SO hoofdstuk 1 (1×), Toets hoofdstuk 1 en 2 (3×), SO hoofdstuk 3 (1×) and Toets hoofdstuk 3 en 4 (3×), pass mark 5,5
 - **AND** her marks 6,1, 4,7 and 5,8 on the first three
@@ -544,6 +545,7 @@ The pupil reads these as sentences (board vaartveld/Detail, D-4: a sentence inst
 - **AND** `markNeeded` is 6,0, and a 5,0, 6,0 and 7,0 give 5,1, 5,5 and 5,9
 
 #### Scenario: Last year's final grade is not current
+<!-- @e2e exclude covered by SubjectStandingReaderTest::testOlderFinalGradesAreNoLongerCurrent, ::testRetireOthersSkipsRetiredAndForeignRows and ::testTheFieldsNameHerGroupsNextTest (phpunit) -->
 
 - **GIVEN** Fenna's final grade for Engels of last year's plan
 - **WHEN** the roll-up writes her Engels final grade of this year's plan
