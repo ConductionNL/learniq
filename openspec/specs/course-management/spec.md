@@ -1148,7 +1148,7 @@ An upgrade MUST move every `teacherNote` block of every lesson into a `LessonTea
 
 #### Scenario: An imported lesson from before this change
 
-<!-- @e2e exclude covered by MoveTeacherNotesOutOfLessonsTest::testALessonWithANoteKeepsItsLearnerBlocksAndGainsANote (note N is created after block A, the lesson keeps A and B) (phpunit) -->
+<!-- @e2e exclude covered by MoveTeacherNotesOutOfLessonsTest::testANoteMovesAndTheLessonIsStripped (note N is created after block A, the lesson keeps A and B) (phpunit) -->
 
 - **GIVEN** a lesson with blocks A, a note N, and B
 - **WHEN** the upgrade runs
@@ -1156,7 +1156,7 @@ An upgrade MUST move every `teacherNote` block of every lesson into a `LessonTea
 
 #### Scenario: The upgrade runs again after a partial failure
 
-<!-- @e2e exclude covered by MoveTeacherNotesOutOfLessonsTest::testARerunAfterAPartialFailureCreatesNoSecondNote (an existing note is not created again, the lesson is saved without N) (phpunit) -->
+<!-- @e2e exclude covered by MoveTeacherNotesOutOfLessonsTest::testARerunCreatesNothingTwice (an existing note is not created again, the lesson is saved without N) (phpunit) -->
 
 - **GIVEN** the note for N was created but the lesson save failed
 - **WHEN** the upgrade runs again
