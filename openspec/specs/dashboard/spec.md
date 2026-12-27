@@ -197,6 +197,8 @@ the effective manifest that the app's role resolver cannot emit, or (b) introduc
 collector reads (its OAS scope map or `authorization` blocks).
 
 #### Scenario: Gate fails on a role literal the resolver cannot produce
+
+@e2e exclude covered in part by tests/validate-menu-role-gates.js (npm run check:menu-role-gates): it parses the roles `DashboardRoleService::resolvePrimaryRole()` can emit and fails naming the menu item id and the literal, seen failing with `auditor` in a `visibleIf` of DashboardMentorMenu. The `role-resolvable` finding and the `failed` status are the fleet manifest cross-reference gate's (hydra-gates, run on pull requests), not learniq code, so no learniq test can hold them
 - **GIVEN** a pull request adds `"in": ["admin", "auditor"]` to a manifest `visibleIf.user.primaryRole` gate
 - **AND** `DashboardRoleService::resolvePrimaryRole()` has no path that can return `"auditor"`
 - **WHEN** the manifest cross-reference gate runs against the PR diff
@@ -205,6 +207,8 @@ collector reads (its OAS scope map or `authorization` blocks).
 - **AND** the gate's overall status is `failed`
 
 #### Scenario: Gate fails on a group name no declaration provisions
+
+@e2e exclude not learniq behaviour: the `group-declared` finding on an undeclared `isInGroup()` group is reported by the fleet manifest cross-reference gate (hydra-gates, run on pull requests); learniq holds only the call sites and the group declarations the gate reads, and no test of its own can fail on it
 - **GIVEN** a pull request adds a new `isInGroup($uid, 'auditors')` call to `DashboardRoleService`
 - **AND** no register/schema `authorization` block or OAS scope map anywhere in the app declares the group id
   `auditors`
@@ -213,6 +217,8 @@ collector reads (its OAS scope map or `authorization` blocks).
 - **AND** the gate's overall status is `failed`
 
 #### Scenario: Gate passes when every literal and every group are accounted for
+
+@e2e exclude covered in part by tests/validate-menu-role-gates.js (npm run check:menu-role-gates), which passes today for the role literals (10 emittable roles, every `visibleIf` literal among them). The group half and the `passed` status are the fleet manifest cross-reference gate's (hydra-gates, run on pull requests), not learniq code
 - **GIVEN** a pull request's manifest names only role literals `DashboardRoleService::resolvePrimaryRole()` can
   emit, and every `isInGroup()` call site names a group declared in the app's RBAC configuration
 - **WHEN** the manifest cross-reference gate runs against the PR diff
