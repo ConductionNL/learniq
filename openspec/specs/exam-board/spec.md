@@ -220,7 +220,7 @@ learniq MUST keep an `exam-objection` against one grade entry, with the moment i
 
 #### Scenario: Engels spreken
 
-<!-- @e2e exclude the deadline is stamped server-side; covered by ExamObjectionDeadlineStampTest::testTheDeadlineIsTenWorkingDaysAfterSubmission (phpunit: filed Friday 25 September, decide by 9 October) -->
+<!-- @e2e exclude the deadline is stamped server-side; covered by ExamObjectionDeadlineStampTest::testTheDeadlineIsTenWorkingDaysAfterSubmission (phpunit: filed Friday 25 September, decide by 9 October) and FirstTodayCardTest::testTheExamCommitteeCardsNameTheTermAndTheSittings (phpunit: the card names the day and that the examiner has responded) -->
 
 - **GIVEN** a student of MT3A objected on Friday 25 September, and the term is ten working days
 - **WHEN** the committee opens the objection
@@ -231,6 +231,9 @@ learniq MUST keep an `exam-objection` against one grade entry, with the moment i
 The results of an exam sitting MUST stay provisional until the exam committee establishes them; establishing MUST record who and when for all results of the sitting at once, and the committee's Today MUST count the results waiting per sitting.
 
 #### Scenario: Fourteen results
+
+<!-- @e2e exclude covered by tests/Unit/Service/Today/FirstTodayCardTest.php::testTheExamCommitteeCardsNameTheTermAndTheSittings (phpunit: 14 results from 3 sittings on the committee's Today card) -->
+
 - **GIVEN** 14 results from 3 sittings are not established
 - **WHEN** a committee member opens Today
 - **THEN** "Resultaten vaststellen" reads "14 resultaten uit 3 afnames"
