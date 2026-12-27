@@ -546,6 +546,7 @@ schema is a role lens, not a page") and its enforcing ratchet, gate-68 `duplicat
 The teacher-facing titles and property descriptions of `GroupPlan`, `GroupPlanSubgroup`, `SupportRequest` and `ExamAccommodation` MUST describe differentiation by level, goal, time or material and the recording of support needs, in plain sentences without engineering rationale. Engineering rationale MUST live in the property's `x-notes`, which the form does not show. Every rewritten title and description MUST have an English catalogue key and a Dutch value.
 
 #### Scenario: A teacher fills in a subgroup
+@e2e exclude partly covered by tests/Unit/Settings/SupportNeedsVocabularyTest.php::testTheDifferentiationFormsReadPlainly (phpunit: the subgroup's `approach` field is described in plain words about instruction time and material, and every title, description and label on the group plan and subgroup schemas that carries a note has an English key and a Dutch value). The form's Dutch heading "Subgroep" and the Dutch text of "Aanpak" are not asserted by name, and the form is not rendered.
 - **GIVEN** a Dutch-language teacher chooses "Subgroep toevoegen" on a group plan
 - **WHEN** the form renders
 - **THEN** the title reads "Subgroep" and the field "Aanpak" explains, in Dutch, how the group is taught to reach its goal
@@ -571,6 +572,7 @@ A unit test MUST scan `lib/`, `src/`, `templates/`, `appinfo/`, `docs/`, `opensp
 The AI features section in Settings MUST show one note that Learniq does not profile how a pupil prefers to learn, that research finds no benefit in matching lessons to such a profile, and that teachers differentiate by level, goal, time and material and record support needs instead.
 
 #### Scenario: An administrator reads the AI section
+@e2e exclude partly covered by tests/Unit/Settings/SupportNeedsVocabularyTest.php::testSettingsCarryTheEvidenceNote (phpunit: the settings view carries the differentiation note and names the NRO Kennisrotonde). That the note shows in the AI features section of the rendered page is not driven here.
 - **GIVEN** an administrator opens Learniq settings
 - **WHEN** the AI features section renders
 - **THEN** the note is shown with the NRO Kennisrotonde reference
