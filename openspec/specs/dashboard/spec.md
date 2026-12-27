@@ -161,6 +161,7 @@ product-neutral set (`learner`, `instructor`, `team-lead`, `coordinator`, `hr`, 
   Timetable Conflict Queue) are visible
 
 #### Scenario: A learner with no privileged group membership sees exactly the baseline set
+<!-- @e2e exclude not driven: no test signs in as a learner outside every privileged group and counts the 24 gated items; the gates themselves are pinned in tests/unit-js/segmentMenuGates.test.mjs, the baseline count is not -->
 - **GIVEN** a signed-in user with the `learner` role and no membership in `instructors`, `coordinators`,
   `team-leads`, `guardians`, `hr`, `compliance-officers`, or `administration-managers`, and not in the
   Nextcloud admin group
@@ -337,6 +338,7 @@ The boards draw the engagement tiles school-wide on learniq/LqTeacherToday (team
 When the user's primary role is `instructor`, the teacher dashboard's "Avg. engagement score" and "Open engagement flags" tiles MUST aggregate only engagement rows whose `learnerId` is listed in `learnerIds` of a cohort whose `teacherIds` lists the user. Any other role that reaches the teacher view MUST keep the school-wide tiles. While the scope is loading, and when the scope holds no pupils, a tile MUST NOT ask the server for an unfiltered aggregate.
 
 #### Scenario: The teacher of Groep 7 sees the engagement of Groep 7
+<!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'an engagement tile of a group teacher counts only the pupils of their groups' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-leerkracht-09` teaches Groep 7 and no other group
 - **WHEN** they open the teacher dashboard
 - **THEN** "Avg. engagement score" averages the scores of Groep 7's pupils only
@@ -404,6 +406,7 @@ In the simple structure the page at `/` MUST be a typed dashboard titled Today f
 - **AND** the Teaching dashboard MUST be one card away
 
 #### Scenario: A school's teacher reads the counters of her own day
+<!-- @e2e exclude not driven: tests/unit-js/structureProfile.test.mjs pins the Today tiles' endpoints and captions, but no test renders the primary and secondary school wording for a teacher -->
 - **GIVEN** a teacher in an example school set
 - **WHEN** she opens Today
 - **THEN** in the primary school she reads "Verwacht in de klas" and "Wacht op u"
@@ -510,6 +513,7 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 - **AND** the dashboard never asks for those lists without a filter
 
 #### Scenario: The lists show names, not ids
+<!-- @e2e exclude not driven: tests/unit-js/teacherScope.test.mjs 'every column of the teacher widgets is a field the schema has' checks the columns exist, not that a rendered row shows a name instead of a uuid -->
 - **WHEN** a teacher opens the teacher dashboard
 - **THEN** the cohort list shows each group's name, period and status, not a programme uuid
 - **AND** the session and assignment lists show each row's title
@@ -609,6 +613,7 @@ Today's "Absent in my lessons" (board vaartveld/LqToday, "Afwezig in mijn lessen
 Today's side column (board vaartveld/LqToday) MUST start with two tiles side by side: "To mark" ("Na te kijken") with the hand-ins of her own assignments she has not marked yet and under it how many of those came in today ("19 kwamen vandaag binnen", "vandaag niets binnengekomen" at zero), and "Reported absent" ("Afwezig gemeld") with the pupils absent in her lessons today and under it the pupils of her groups with a lesson of hers today ("van 102 leerlingen"). Each tile MUST read the same answer as the list under it (GET /api/today/review, GET /api/today/absent), which words the line under the number (arrivedLine, pupilsLine) so one and zero read right. They replace the four register counters Lessons today, Lessons this week, Assignments due and Unexcused today, which the board no longer draws.
 
 #### Scenario: Pieter Jansen's two tiles
+<!-- @e2e exclude partly covered by tests/unit-js/structureProfile.test.mjs 'the two side tiles read the endpoints of the lists under them, as LqToday draws them' (node unit test): the endpoints, value fields and captions are pinned, the numbers 31, 19, 3 and 102 come from the register and are not driven -->
 - **GIVEN** Pieter Jansen has 31 hand-ins to mark, 19 of which came in today, and 3 of the 102 pupils with a lesson of his today are absent
 - **WHEN** he opens Today
 - **THEN** the side column starts with "Na te kijken 31 / 19 kwamen vandaag binnen" beside "Afwezig gemeld 3 / van 102 leerlingen", with Afwezig in mijn lessen under them
