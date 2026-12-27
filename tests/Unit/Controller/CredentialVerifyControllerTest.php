@@ -386,6 +386,26 @@ class CredentialVerifyControllerTest extends TestCase {
 	}//end testVerifyReturns404ForUnknownCredential()
 
 	/**
+	 * Guessing ids: each unknown id answers 404 and is counted against the caller, and the 404 says nothing about any certificate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	public function testGuessingIdsAnswers404EachTimeAndCountsEveryGuess(): void {
+		$this->objectService->method('find')->willReturn(null);
+		$this->throttler->expects(self::exactly(3))->method('registerAttempt');
+
+		foreach (['guess-1', 'guess-2', 'guess-3'] as $guess) {
+			$response = $this->controller->verify($guess);
+
+			self::assertSame(404, $response->getStatus(), $guess);
+			// The whole answer: no title, no holder name, no dates, no issuer.
+			self::assertSame(['valid' => false, 'error' => 'not_found'], $response->getData(), $guess);
+		}
+	}//end testGuessingIdsAnswers404EachTimeAndCountsEveryGuess()
+
+	/**
 	 * ABSENCE ALSO ARRIVES AS AN EXCEPTION, NOT ONLY AS NULL.
 	 *
 	 * `ObjectService::find()` documents `@throws Exception If the object is
