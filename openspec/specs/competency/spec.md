@@ -351,6 +351,7 @@ what learners have mastered.
 - **THEN** the matrix shows Getallen, K1 and K2 only, with the groep 5 column
 
 #### Scenario: The report is a menu entry, not a card
+@e2e exclude covered by tests/unit-js/curriculumCoverageMenuEntry.test.mjs (node test: the manifest has one Curriculum coverage menu entry routing to the custom page, and no Reports card routes to it); a manifest contract, no browser needed
 
 - **GIVEN** the merged manifest
 - **WHEN** the Learning menu and the Reports page are read
