@@ -233,6 +233,8 @@ When a learner generates an export, learniq MUST store the signed bundle in the 
 
 #### Scenario: The downloaded bundle verifies on its own
 
+<!-- @e2e exclude covered by LearningRecordExportSigningServiceTest::testSignatureVerifiesAgainstTenantKey and ::testTamperedBundleFailsVerification (the JWS verifies against the tenant key and a bundle with one changed field does not) (phpunit) -->
+
 - **GIVEN** the bundle file the learner downloaded
 - **WHEN** a receiving school checks the JWS in its `proof` against the tenant's public key
 - **THEN** the signature verifies, and a bundle with one changed field does not verify
