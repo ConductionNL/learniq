@@ -48,6 +48,7 @@ The system MUST let the user reset the feed address, and the old address MUST an
 The system MUST offer `occ learniq:timetable:feed-address <uid>`, which issues a new feed address for that user exactly as the user's own reset does (any earlier address answers 404 at once) and prints it on one line, so a seed or an administrator can subscribe the user's calendar with `occ dav:create-subscription`. `--base-url` MUST build the address on a given base instead of `overwrite.cli.url`, and `--webcal` MUST print the `webcal://` form. An unknown user MUST be refused without issuing anything.
 
 #### Scenario: A seed subscribes a pupil's calendar to her timetable
+@e2e exclude covered in part by tests/Unit/Command/TimetableFeedAddressCommandTest.php::testPrintsTheInstanceAddress, ::testBaseUrl and ::testUnknownUserIsRefused (phpunit): the command prints the address on the given base URL and refuses an unknown user; that `occ dav:create-subscription` then fills the calendar after a refresh is Nextcloud's own and needs a running calendar server
 
 - **GIVEN** the vo example set is loaded and pupil vo-leerling-121 exists
 - **WHEN** the seed runs `occ learniq:timetable:feed-address vo-leerling-121 --base-url=http://localhost` and passes the printed address to `occ dav:create-subscription vo-leerling-121 Lesrooster <address>`

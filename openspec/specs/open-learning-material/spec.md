@@ -109,6 +109,7 @@ embedded or played inside learniq. Reason: Schooltv's FAQ (https://schooltv.nl/v
 NTR or NPO terms were reachable. The result card and the Material card say "speelt af op schooltv.nl".
 
 #### Scenario: A Schooltv video opens at the source
+@e2e exclude covered in part by tests/unit-js/openMaterialComponents.test.mjs::a Schooltv card speaks of Schooltv terms and plays at schooltv.nl (node unit test): a Schooltv record in link mode says "Plays on schooltv.nl" and carries the Schooltv terms badge; the new tab and the absence of a player are not drawn in a browser
 - **GIVEN** the record `/NTR/POMS/WO_NTR_20306689`
 - **WHEN** a learner opens it from a lesson
 - **THEN** schooltv.nl opens in a new tab and learniq renders no player
