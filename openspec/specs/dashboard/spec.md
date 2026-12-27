@@ -71,9 +71,11 @@ The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboa
 - **THEN** exactly one `CnDashboardPage` is present and the page heading appears once
 
 #### Scenario: Widgets declared on the manifest page
-- **GIVEN** the manifest `Dashboards` page
+
+@e2e exclude covered by tests/unit-js/dashboardPageWidgets.test.mjs (node --test): asserted from the effective manifest, no browser needed. Spec drift in the wording, corrected below: the `type: "dashboard"` pages declare each tile as an entry of `config.widgets` with its own widget `type`, and none uses `slots` any more. The landing page `Dashboards` is a `custom` page (component `LearniqDashboards`) and is not covered by this scenario
+- **GIVEN** a manifest page of `type: "dashboard"`
 - **WHEN** its `config` is read
-- **THEN** each KPI / manage tile is a distinct entry in `config.widgets` with a matching `slots["widget-<id>"]` mapping to its own widget component, and there is no single wrapper widget that re-renders the whole dashboard
+- **THEN** each KPI / manage tile is a distinct entry in `config.widgets` with its own widget `type`, and there is no single wrapper widget that re-renders the whole dashboard
 
 ### Requirement: Delegate heavy analytics to launchpad via deep links
 The system MUST delegate cross-tenant or heavy-aggregation analytics to launchpad via deep links rather than reimplementing.
