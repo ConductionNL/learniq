@@ -67,6 +67,8 @@ of the flag (ADR-008), never an in-place edit of a prior entry.
   notifications metadata, and `AttendanceFlag` is not `appendOnly`, its versions kept by the audit trail (ADR-008)
 
 #### Scenario: A mentor's intervention is recorded on the flag
+<!-- @e2e exclude covered by AttendanceFlagDeadlineCountRegisterTest::testAnInterventionCarriesItsAuthorAndTime (phpunit; the audited-version write is OpenRegister's own) -->
+
 
 - **GIVEN** an `AttendanceFlag` in `in-handling`
 - **WHEN** a mentor records a contact attempt with the learner as an intervention note
@@ -168,6 +170,8 @@ MUST NOT alter the existing `in-handling → reported` transition guard.
   not just the flag's summary metrics
 
 #### Scenario: Deadline countdown skips a vacation week
+<!-- @e2e exclude covered by AttendanceFlagDeadlineCountRegisterTest::testTheCountOnlyHoldsDaysWithAScheduledSession and testTheOverdueSignalReadsFiveSchoolDays (phpunit; they hold the declaration, the count is OpenRegister's) -->
+
 
 - **GIVEN** an `AttendanceFlag` raised on the last school day before a one-week vacation with no scheduled
   `Session`s
