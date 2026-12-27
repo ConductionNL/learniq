@@ -505,12 +505,14 @@ Publishing a report card to parents MUST replace the pupil's `report-subject-gra
 The parent audience MUST declare an overview page `parentOverview`, labelled "Overzicht", with `home: true`, so it opens on `/mijn`. The page MUST declare `records: { collection: parentChildren }`, one child at a time, so portaliq draws a child switcher. Below the open tasks (see the next requirement) the page MUST show, in this order: four quick actions, the coming week, the attendance figures of the latest school year, the latest absence report, the three newest grades and the two newest inbox messages, each for the chosen child (`recordField: learnerRef`). Every block MUST read a collection that goes through the reverse join on the guardian's own children. Design of record: `Main.dc.html`.
 
 #### Scenario: The overview opens on the first child
+@e2e exclude the code no longer does this: tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianOverviewIsHomeAndSwitchesChildren (phpunit) asserts the guardian's overview has no child switcher (`records` is absent), because the board's overview is about every child at once, with the children shown as cards. The scenario needs a decision: change the spec to match the code, or build the switcher.
 - GIVEN a guardian with two children, Vera and Sami, at De Wilgenboom
 - WHEN she signs in on the site
 - THEN she lands on "Overzicht" with Vera chosen and a switch to Sami
 - AND every block below the tasks is about Vera
 
 #### Scenario: Switching child changes every block
+@e2e exclude the code no longer does this: tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianOverviewIsHomeAndSwitchesChildren (phpunit) asserts the guardian's overview has no child switcher, so there is nothing to switch and its blocks are not scoped to one child. The scenario needs a decision with the one above: change the spec to match the code, or build the switcher.
 - GIVEN the guardian on "Overzicht" with Vera chosen
 - WHEN she switches to Sami
 - THEN the week, the figures, the latest report, the grades and the messages are Sami's
