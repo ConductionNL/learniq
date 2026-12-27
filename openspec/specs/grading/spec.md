@@ -545,6 +545,7 @@ The pupil reads these as sentences (board vaartveld/Detail, D-4: a sentence inst
 - **AND** `markNeeded` is 6,0, and a 5,0, 6,0 and 7,0 give 5,1, 5,5 and 5,9
 
 #### Scenario: Last year's final grade is not current
+<!-- @e2e exclude covered by SubjectStandingReaderTest::testOlderFinalGradesAreNoLongerCurrent, ::testRetireOthersSkipsRetiredAndForeignRows and ::testTheFieldsNameHerGroupsNextTest (phpunit) -->
 
 - **GIVEN** Fenna's final grade for Engels of last year's plan
 - **WHEN** the roll-up writes her Engels final grade of this year's plan
