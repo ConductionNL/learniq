@@ -787,6 +787,7 @@ A repair step MUST count the summary of every learner with attendance records, w
 - **THEN** the header shows no transition
 
 #### Scenario: The fields stay read only
+<!-- @e2e exclude covered by tests/unit-js/attendanceFlagPages.test.mjs 'Scenario "The fields stay read only"' (node unit test, npm run test:js-unit): both the list and the detail page are declared read only, with lifecycle transitions as the only actions -->
 
 - **GIVEN** an attendance flag in any state
 - **WHEN** a user in `compliance-officers` opens it
@@ -836,6 +837,7 @@ On a `reported` flag the page MUST offer "Record the municipality's answer", whi
 The `AttendanceFlags` list MUST show the lifecycle as a column and MUST let the user filter on it.
 
 #### Scenario: Filter on open flags
+<!-- @e2e exclude covered by tests/unit-js/attendanceFlagPages.test.mjs 'Scenario "Filter on open flags"' (node unit test, npm run test:js-unit): the Open quick filter selects the open lifecycle only; the listing itself is OpenRegister's -->
 
 - **GIVEN** flags in `open`, `in-handling` and `resolved`
 - **WHEN** the user filters the list on `open`
