@@ -86,7 +86,7 @@ a named, open gap, not a silent omission.
 
 #### Scenario: Auto-enrol on credential expiry
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by CredentialRenewalListenerTest::testExpiredCredentialCreatesAndLinksRenewalEnrolment (a credential-renewal Enrolment is created for the same learner and course and the credential's renewalEnrolmentId is set) (phpunit) -->
 
 - **GIVEN** a previously certified learner whose `Credential` transitions `issued` → `expired`
 - **WHEN** the `expire` transition is applied
