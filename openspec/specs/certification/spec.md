@@ -81,7 +81,7 @@ a named, open gap, not a silent omission.
 
 #### Scenario: Auto-enrol on credential expiry
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by CredentialRenewalListenerTest::testExpiredCredentialCreatesAndLinksRenewalEnrolment (a credential-renewal Enrolment is created for the same learner and course and the credential's renewalEnrolmentId is set) (phpunit) -->
 
 - **GIVEN** a previously certified learner whose `Credential` transitions `issued` → `expired`
 - **WHEN** the `expire` transition is applied
@@ -473,7 +473,7 @@ Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /a
 
 #### Scenario: Guessing ids is slowed down
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testGuessingIdsAnswers404EachTimeAndCountsEveryGuess (phpunit: three unknown ids each answer 404 and each registers one throttle attempt) -->
 
 - **GIVEN** an anonymous caller
 - **WHEN** the caller requests ids that do not exist, one after another
@@ -481,7 +481,7 @@ Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /a
 
 #### Scenario: An unknown id reveals no name
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testGuessingIdsAnswers404EachTimeAndCountsEveryGuess and testVerifyReturns404ForUnknownCredential (phpunit: the 404 body is exactly valid false and not_found) -->
 
 - **GIVEN** an anonymous caller
 - **WHEN** the caller requests an id that does not exist
@@ -493,7 +493,7 @@ An administrator SHALL be able to rotate the school's credential signing key. Ro
 
 #### Scenario: A certificate from before the rotation
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by KeyManagementServiceTest::testACertificateFromBeforeTheRotationStillVerifies (phpunit) -->
 
 - **GIVEN** a certificate signed in 2025 with the key that was active then
 - **WHEN** the administrator rotates the key and an employer checks the certificate afterwards
@@ -501,7 +501,7 @@ An administrator SHALL be able to rotate the school's credential signing key. Ro
 
 #### Scenario: A certificate after the rotation
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by KeyManagementServiceTest::testACertificateFromAfterTheRotationNamesTheNewKey (phpunit) -->
 
 - **GIVEN** a rotated key
 - **WHEN** a new certificate is issued
