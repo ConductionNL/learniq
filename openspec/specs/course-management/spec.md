@@ -973,7 +973,7 @@ An upgrade MUST apply the store defaults to an existing matrix exactly once: it 
 
 #### Scenario: An untouched instance upgrades
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by ApplyStoreRightsDefaultsTest::testAnUntouchedInstanceGetsBothDefaults (both rows written, other rows untouched, marker set) (phpunit) -->
 
 - **GIVEN** a matrix where `course-package.share` is `["admin"]` and `course-store.install` is absent
 - **WHEN** the upgrade runs
@@ -981,7 +981,7 @@ An upgrade MUST apply the store defaults to an existing matrix exactly once: it 
 
 #### Scenario: An administrator's choice survives
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by ApplyStoreRightsDefaultsTest::testTheStepRunsOnlyOnce (with the marker set nothing is written) (phpunit) -->
 
 - **GIVEN** the step ran once, and the administrator then set `course-package.share` back to `["admin"]`
 - **WHEN** a later upgrade runs
@@ -989,7 +989,7 @@ An upgrade MUST apply the store defaults to an existing matrix exactly once: it 
 
 #### Scenario: A customised row is left alone
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by ApplyStoreRightsDefaultsTest::testACustomisedShareRowIsLeftAlone (the customised share row stays, the install row is still added) (phpunit) -->
 
 - **GIVEN** a matrix where `course-package.share` is `["admin", "coordinators"]`
 - **WHEN** the upgrade runs for the first time
@@ -1149,7 +1149,7 @@ An upgrade MUST move every `teacherNote` block of every lesson into a `LessonTea
 
 #### Scenario: An imported lesson from before this change
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by MoveTeacherNotesOutOfLessonsTest::testANoteMovesAndTheLessonIsStripped (note N is created after block A, the lesson keeps A and B) (phpunit) -->
 
 - **GIVEN** a lesson with blocks A, a note N, and B
 - **WHEN** the upgrade runs
@@ -1157,7 +1157,7 @@ An upgrade MUST move every `teacherNote` block of every lesson into a `LessonTea
 
 #### Scenario: The upgrade runs again after a partial failure
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by MoveTeacherNotesOutOfLessonsTest::testARerunCreatesNothingTwice (an existing note is not created again, the lesson is saved without N) (phpunit) -->
 
 - **GIVEN** the note for N was created but the lesson save failed
 - **WHEN** the upgrade runs again
