@@ -616,11 +616,15 @@ be tracked over time by querying their `AssessmentResult` history (finding 6.8).
 
 #### Scenario: An AssessmentResult records the referentieniveau achieved
 
+<!-- @e2e exclude covered by AssessmentResultReferentieniveauRegisterTest::testEveryStatutoryLevelIsAcceptedAndNoOtherOne and testAResultWithoutALevelIsValid (phpunit; they hold what the schema accepts, the save is OpenRegister's) -->
+
 - **GIVEN** an `AssessmentResult` for a taal or rekenen assessment
 - **WHEN** it is saved with `referentieniveau: "1F"`
 - **THEN** the value is persisted and readable on that attempt
 
 #### Scenario: A learner's referentieniveau history is visible over time
+
+<!-- @e2e exclude covered by AssessmentResultReferentieniveauRegisterTest::testTheLevelSitsOnTheResultNextToTheLearner (phpunit; it holds that no new mechanism is declared, the learnerId query is OpenRegister's) -->
 
 - **GIVEN** a learner with multiple `AssessmentResult` rows across different academic periods, each carrying
   a `referentieniveau`
