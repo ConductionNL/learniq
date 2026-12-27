@@ -488,6 +488,7 @@ A grade notice MUST carry the child's `learnerRef` and the subject's `courseName
 The guardian's `createExcuseRequest` MUST declare a `summary` naming only its own fields, with a phrase for every kind of absence, and a `confirmation` with a title.
 
 #### Scenario: Sami is ill today
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'h. the guardian switches child, reads the task and reports Vera sick from the overview': the sentence above the send button reads "U meldt" and "<child> is" for Vera; the full line "de hele dag ziek" and the child Sami are not asserted -->
 - **GIVEN** the guardian picks Sami, today and "Ziekte"
 - **WHEN** she looks above the send button
 - **THEN** she reads "U meldt" and "Sami is de hele dag ziek"
@@ -592,6 +593,7 @@ The parent audience MUST declare a record page on `parentChildren` with `perReco
 - THEN she sees the form, then three reports, then "Bekijk alle meldingen"
 
 #### Scenario: A sick report in under a minute
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'h. the guardian switches child, reads the task and reports Vera sick from the overview': the "Ziekte" report is saved for the child; the phone viewport, the single-day pick and the confirmation sentence "De juf of meester heeft uw melding ontvangen." are not asserted (the test reads "Uw melding is verstuurd") -->
 - GIVEN the guardian on "Afwezigheid" for Vera on a phone
 - WHEN she picks the "Ziek" card, "Vandaag" as first and last day, and sends
 - THEN the report is saved for Vera with kind `illness`
@@ -1867,11 +1869,13 @@ Every Dutch string of the pupil's and student's portal MUST address her with "je
 The guardian's absence form MUST ask "Wanneer?" once, filling both `dateFrom` and `dateTo`: its `dateFrom` field is a named-days question that names `dateTo` as its `rangeEnd` (portaliq REQ-SDR-001). A one-day answer MUST send that day as `dateTo` as well, so the register's required last day is met without a listener; for the kind `illness` the last day MUST stay open (`openEndWhen`), so the child can be reported better later. The reason field stays. The open-end rule MUST NOT be translated: its values are answers the site compares.
 
 #### Scenario: Sami is at the dentist today
+<!-- @e2e exclude not driven: no test picks "Dokter of tandarts" with "Vandaag" and checks dateFrom and dateTo; tests/Unit/Portal/GuardianSitePagesTest.php pins the form's date range fields only -->
 - **GIVEN** his mother opens the absence form on Monday 5 October 2026
 - **WHEN** she picks Sami, "Vandaag" under "Wanneer?" and "Dokter of tandarts"
 - **THEN** the report is sent with `dateFrom` and `dateTo` both 5 October 2026
 
 #### Scenario: Sami is ill and not better yet
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ExcuseRecoveryActionTest.php (phpunit): dateTo is optional on the report and a recovery action sets the last day later; no test submits the form with "Vandaag" and "Ziek" and checks the stored report has no last day -->
 - **GIVEN** the same form
 - **WHEN** she picks "Vandaag" and "Ziek"
 - **THEN** the report is sent without a last day
