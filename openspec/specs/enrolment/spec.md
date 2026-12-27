@@ -828,7 +828,7 @@ The groups page MUST show when classes were last synced, from which source and h
 
 #### Scenario: A morning sync
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by CohortSyncLineTest::testTheEndpointWordsTheLineOverTheCallersGroups (phpunit: the endpoint words "Updated from Magister at 07.00, 3 changes" over the caller's groups; the Dutch wording is the nl catalogue entry "Bijgewerkt uit %1$s om %2$s, %3$s wijzigingen") -->
 
 - **GIVEN** a sync from Magister at 07.00 that changed 3 memberships
 - **WHEN** a coordinator opens Groepen
