@@ -105,7 +105,7 @@ batching/timing of an already-eligible notification, not whether the visibility 
 
 #### Scenario: Night publish defers notification to the resolved visibleFrom
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by GradeRollupHandlerTest::testNightPublishUnderNextSchoolDayPolicyResolvesAndStampsVisibleFrom (the next school day at 10:00 is stamped on the entry and on every fanned-out notification) (phpunit) -->
 
 - **GIVEN** a teacher batch-publishes a cohort's `GradeEntry`s at 23:40 under a `CurriculumPlan` whose
   `gradeVisibilityPolicy.mode` is `nextSchoolDay` at `10:00`
@@ -330,7 +330,7 @@ Publishing a GradeEntry MUST notify every parent in the learner's `LearnerProfil
 
 #### Scenario: The learner's own parents are notified
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by GradeRollupHandlerTest::testParentNotificationsReachTheParentsOnTheLearnersOwnProfile (only the learner's own parents receive a notice) (phpunit) -->
 
 - **GIVEN** pupil `leerling-001` whose profile lists `ouder-001` and `ouder-002`, and another pupil whose profile lists `ouder-099`
 - **WHEN** a grade for `leerling-001` is published
@@ -396,7 +396,7 @@ When a learner's published entries on a plan are all exemptions, the final value
 
 #### Scenario: A portal stamp and a teacher-side stamp find the same profile
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by LearnerRefResolverByRefTest::testOnlyTheAcrossTenantsLookupDropsTenantScoping and LearnerRefResolverTest::testResolvesTheProfileOfTheUser (phpunit) -->
 
 - **GIVEN** pupil `pupil-1` with active profile `lp-1`
 - **WHEN** a portal attempt is stamped (no session) and a teacher's grade is stamped (signed in)
@@ -405,7 +405,7 @@ When a learner's published entries on a plan are all exemptions, the final value
 
 #### Scenario: A merged-away profile is not a learner to act for
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by LearnerRefResolverByRefTest::testMergedDeletedAndUnknownProfilesAreNull (phpunit) -->
 
 - **GIVEN** profile `lp-old` merged into `lp-new`
 - **WHEN** a portal request names `lp-old`
