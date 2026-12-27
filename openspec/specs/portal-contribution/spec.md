@@ -1023,6 +1023,7 @@ Learniq MUST serve a `participant` audience whose collections are all scoped by 
 Learniq MUST serve an `employer` audience. Every employer collection MUST be scoped by `scopeField: organisationRef` with `scopeClaim: organisationRef`, except the editions she may book, which MUST be scoped by the cohort's `locationId` and the claim `editionLocationRef`. No employer collection MUST use a `via` join, and no employer collection MUST project a birth date. An enrolment MUST carry `organisationRef`, `learnerName` and `courseName` as readable copies taken from its learner profile and course on every save.
 
 #### Scenario: Linda sees Jansen's bookings and nobody else's
+<!-- @e2e exclude partly covered by tests/e2e/portal-design/warmtepompacademie.spec.ts 'MyOverview: what waits for her and the coming course days': Linda's overview shows Jansen Installatietechniek BV and its participants; that no other organisation's booking appears is not asserted -->
 - **GIVEN** Linda's portal account holds `organisationRef` of Jansen Installatietechniek BV
 - **WHEN** she opens Mijn academie
 - **THEN** she reads the bookings and participants of Jansen only
@@ -1476,6 +1477,7 @@ A company booking, and each participant's course day on it, MUST stop being comi
 Every field a portal collection projects, other than references the portal leaves out of a cell, MUST carry a label from learniq's catalogue. Every field with a fixed set of values MUST carry words for each value, also from the catalogue. A label or value labels a declaration sets itself MUST be kept.
 
 #### Scenario: Fatima reads Sami's absence reports
+<!-- @e2e exclude covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testStatusesAndAbsenceKindsArriveInDutch (phpunit): the kind illness arrives as "Ziekte" and the state submitted as "Ingediend", never the stored values; the signed-in page is not driven -->
 - **GIVEN** Sami's report of kind `illness` in state `submitted`
 - **WHEN** Fatima opens Afwezigheid in Dutch
 - **THEN** the report reads "Ziekte" and "Ingediend", never `illness` or `submitted`
@@ -1647,6 +1649,7 @@ A course MUST be able to carry a price excluding VAT, a VAT rate and a price not
 The parent, student and employer audiences MUST each declare a documents provider over the documents of their own records only: the guardian's children's published report cards and her own consent answers, grouped per child; the learner's own report cards, statements, signed agreements with their signing state, results and certificates; the employer's people's valid certificates. Every row MUST carry a group label, a title, a meta line in words and whether it is new; a draft or unpublished report card MUST NOT be offered.
 
 #### Scenario: Fatima's documents
+<!-- @e2e exclude partly covered by tests/e2e/portal-design/wilgenboom.spec.ts 'Documenten: the reports per child': the guardian's documents page shows the groups "Groep 7" and "Groep 4" and a PDF; each child's two reports and the "PDF, 2 pagina's" line are not asserted -->
 - **GIVEN** Vera and Sami each have two published report cards
 - **WHEN** Fatima opens Rapporten en documenten
 - **THEN** she reads a group "Groep 7" with Vera's two reports and a group "Groep 4" with Sami's, each "PDF, 2 pagina's"
