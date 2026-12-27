@@ -82,8 +82,8 @@ class AttestationActorIpStamp implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$write = (new SchemaWriteReader())->read(event: $event, schemaResolver: $this->schemaResolver);
-		if ($write === null || $write->slug !== self::SCHEMA) {
+		$write = $this->attestationWrite(event: $event);
+		if ($write === null) {
 			return;
 		}
 
@@ -95,6 +95,22 @@ class AttestationActorIpStamp implements IEventListener {
 
 		$write->event->setModifiedData(array_merge($modified, ['actorIp' => $this->request->getRemoteAddress()]));
 	}//end handle()
+
+	/**
+	 * The write, when it is an open write on the attestation schema.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return SchemaWrite|null
+	 */
+	private function attestationWrite(Event $event): ?SchemaWrite {
+		$write = (new SchemaWriteReader())->read(event: $event, schemaResolver: $this->schemaResolver);
+		if ($write !== null && $write->slug === self::SCHEMA) {
+			return $write;
+		}
+
+		return null;
+	}//end attestationWrite()
 
 	/**
 	 * Whether the stored attestation was already signed (an update, not the signing).
