@@ -221,6 +221,8 @@ class CorporateExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-mark-belongs-to-a-session-of-its-own-cohort
+	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-company-set-is-one-consistent-company
 	 */
 	public function testEveryMarkBelongsToASessionOfItsOwnCohort(): void {
@@ -262,6 +264,8 @@ class CorporateExampleSetTest extends TestCase {
 	 * renewal issued exactly one new credential, after the old one lapsed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-expired-certificate-opened-its-renewal
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-certificates-expire-and-renew-the-way-the-listener-does-it
 	 */
@@ -421,6 +425,8 @@ class CorporateExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-gap-is-on-the-plan
+	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-skills-gaps-plans-points-and-payments-agree-with-their-sources
 	 */
 	public function testTheSkillsGapIsWhatThePlansAddress(): void {
@@ -518,6 +524,8 @@ class CorporateExampleSetTest extends TestCase {
 	 * only follows an unfinished course.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-leaderboard-adds-up
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-skills-gaps-plans-points-and-payments-agree-with-their-sources
 	 */
@@ -689,6 +697,8 @@ class CorporateExampleSetTest extends TestCase {
 	 * `x-openregister-seed`, so the row only became reachable by moving.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-promoted-row-lives-in-the-set
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-register-no-longer-carries-the-dark-corporate-seed
 	 */
