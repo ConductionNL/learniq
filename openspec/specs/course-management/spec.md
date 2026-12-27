@@ -1520,6 +1520,8 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 
 #### Scenario: A zip that is not a SCORM package
 
+<!-- @e2e exclude covered in part by ScormCourseImporterTest::testAZipWithoutAScormManifestIsNotScorm and CoursePackageImportServiceTest::testATooShortFileIsUnrecognised (phpunit: a zip without a SCORM manifest is not taken as SCORM, and an unrecognised file fails with a message); the message naming all three accepted formats is not asserted -->
+
 - **GIVEN** a zip without `imsmanifest.xml` and without a Common Cartridge or Moodle signature
 - **WHEN** it is uploaded
 - **THEN** the import is refused with a message that names the accepted formats
@@ -1529,6 +1531,8 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 A lesson imported from a SCORM 1.2 package MUST play through the SCORM 1.2 runtime, and its completion MUST reach the learner's enrolment through the existing statement ingest.
 
 #### Scenario: The learner finishes the SCO
+
+<!-- @e2e exclude covered in part by tests/unit-js/scorm12Runtime.test.mjs 'createScorm12Api: onCompletion fires exactly once, on the earliest terminal-status signal' (node: the runtime reports `completed` once) and XapiCompletionHandlerTest::testTheJobCompletesTheEnrolmentOnTheFinalMandatoryLesson (phpunit: the statement completes the enrolment on the final mandatory lesson); no test plays a real SCORM package end to end -->
 
 - **GIVEN** a learner enrolled in a course with an imported SCORM 1.2 lesson
 - **WHEN** the package sets `cmi.core.lesson_status` to `completed`
