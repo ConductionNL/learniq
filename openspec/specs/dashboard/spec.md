@@ -191,7 +191,6 @@ the effective manifest that the app's role resolver cannot emit, or (b) introduc
 collector reads (its OAS scope map or `authorization` blocks).
 
 #### Scenario: Gate fails on a role literal the resolver cannot produce
-<!-- @e2e exclude CI gate, no page. Covered by tests/unit-js/segmentMenuGates.test.mjs 'the validator refuses a role literal the resolver cannot emit, naming the entry and the literal' (node unit test, npm run test:js-unit), which runs tests/validate-menu-role-gates.js on a mutated manifest -->
 - **GIVEN** a pull request adds `"in": ["admin", "auditor"]` to a manifest `visibleIf.user.primaryRole` gate
 - **AND** `DashboardRoleService::resolvePrimaryRole()` has no path that can return `"auditor"`
 - **WHEN** the manifest cross-reference gate runs against the PR diff
@@ -200,7 +199,6 @@ collector reads (its OAS scope map or `authorization` blocks).
 - **AND** the gate's overall status is `failed`
 
 #### Scenario: Gate fails on a group name no declaration provisions
-<!-- @e2e exclude CI gate, no page. Covered by DashboardRoleServiceTest::testEveryRoleGroupIsADeclaredScope (phpunit) -->
 - **GIVEN** a pull request adds a new `isInGroup($uid, 'auditors')` call to `DashboardRoleService`
 - **AND** no register/schema `authorization` block or OAS scope map anywhere in the app declares the group id
   `auditors`
@@ -209,7 +207,6 @@ collector reads (its OAS scope map or `authorization` blocks).
 - **AND** the gate's overall status is `failed`
 
 #### Scenario: Gate passes when every literal and every group are accounted for
-<!-- @e2e exclude CI gate, no page. Covered by tests/unit-js/segmentMenuGates.test.mjs 'the validator accepts the shipped gates' (node unit test) and DashboardRoleServiceTest::testEveryRoleGroupIsADeclaredScope (phpunit) -->
 - **GIVEN** a pull request's manifest names only role literals `DashboardRoleService::resolvePrimaryRole()` can
   emit, and every `isInGroup()` call site names a group declared in the app's RBAC configuration
 - **WHEN** the manifest cross-reference gate runs against the PR diff
