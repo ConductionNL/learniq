@@ -140,6 +140,7 @@ both the accused learner and the reporter (`field: learnerId`, `field: reporterI
 dialect only (ADR-031), no imperative dispatch.
 
 #### Scenario: Exam-board members are notified of a new case
+@e2e exclude partly covered by tests/Unit/Settings/ExamBoardNewCaseNotificationTest.php::testANewCaseNotifiesTheExamBoard (phpunit: ExemptionCase and FraudCase each declare an enabled notification rule that fires when the case is created, in the app's notification channel, in Dutch and English). The rule reaches the `compliance-officers` group, which is the exam board in the code; the scenario's `examboard` group does not exist, so the scenario's wording needs updating. Delivery to each member is OpenRegister's and is not driven here.
 - **GIVEN** the `examboard` NC group has one or more members
 - **WHEN** a learner creates an `ExemptionCase` or a teacher creates a `FraudCase`
 - **THEN** every member of `examboard` receives a notification via the declared `x-openregister-notifications`
