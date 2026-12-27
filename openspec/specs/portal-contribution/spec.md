@@ -53,7 +53,8 @@ ship in Scholiq.
 
 The app MUST ship `OCA\Scholiq\Portal\PortalContributionProvider` as a plain PHP
 class: no imports from portaliq, no `implements` clause, no `info.xml`
-dependency on portaliq, and no constructor dependencies. Portaliq discovers it
+dependency on portaliq, and no required constructor arguments (the optional
+collaborators the container hands in may all be absent). Portaliq discovers it
 by convention FQCN and duck-types it via `method_exists` (never `instanceof`),
 so without portaliq installed the class MUST be inert and MUST NOT change any
 app behaviour (ADR-046 amendment A1).
@@ -63,22 +64,22 @@ app behaviour (ADR-046 amendment A1).
 - GIVEN a PHP runtime where portaliq is not installed and no portaliq class is autoloadable
 - WHEN `new PortalContributionProvider()` is called
 - THEN the class instantiates without error
-- AND it declares no `implements` clause, no parent, no constructor, and no `use` of any portaliq symbol
+- AND it declares no `implements` clause, no parent, no required constructor argument, and no `use` of any portaliq symbol
 - @e2e exclude backend-only contract class with no Scholiq UI surface; the portal renders inside portaliq — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 ### Requirement: Provider declares both v2 and v1 audience methods (REQ-PCON-002)
 
 The provider MUST implement `getAudiences(): array` returning
-`['student','parent']` (contract v2, preferred by the registry) AND
+`['student','parent','praktijkopleider','external-assessor','employer','participant']` (contract v2, preferred by the registry) AND
 `getAudience(): string` returning `'student'` (v1 fallback), so it works against
 both registry generations (A2). `getContribution(array $subject): ?array` MUST
-return `null` for any audience other than `student` or `parent` (fail-closed).
+return `null` for any audience it does not serve (fail-closed).
 
 #### Scenario: Audience methods agree and unserved audiences get null
 
 - GIVEN a constructed provider
 - WHEN `getAudiences()` and `getAudience()` are called
-- THEN `getAudiences()` returns exactly `['student','parent']` and `getAudience()` returns `'student'`, which is a member of `getAudiences()`
+- THEN `getAudiences()` returns exactly `['student','parent','praktijkopleider','external-assessor','employer','participant']` and `getAudience()` returns `'student'`, which is a member of `getAudiences()`
 - AND `getContribution()` returns `null` for a `teacher` subject and for an empty subject
 - @e2e exclude backend-only contract methods with no Scholiq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
