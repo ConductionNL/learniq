@@ -120,6 +120,7 @@ The setup wizard MUST offer a `segment` choice step titled "What kind of organis
 `occ learniq:setup --segment <code> [--by <uid>]` MUST store the segment exactly as the wizard's `segment` step does, through the same SegmentService call, so a script without a web server (an image seed) can choose it. An unknown code MUST be refused with nothing written. `setBy` MUST be the `--by` user, which MUST exist, or else the alphabetically first member of the `admin` group.
 
 #### Scenario: An image seed chooses secondary school
+@e2e exclude partly covered by tests/Unit/Command/SetupSegmentCommandTest.php::testStoresTheSegmentAsTheFirstAdmin (phpunit: `learniq:setup --segment vo` stores the segment vo for the first admin and reports "Segment: vo, chosen by admin"). That the wizard's segment step then reports done is not asserted there.
 - **GIVEN** a fresh install with user `admin` in group `admin`
 - **WHEN** `occ learniq:setup --segment vo` runs
 - **THEN** the current `LearniqSettings` record carries `segment: vo` and `setBy: admin`
@@ -851,6 +852,7 @@ When portaliq is installed, loading an example set MUST leave its school with a 
 - @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnUnthemedPortalGetsTheThemeAndKeepsItsFields`; the themed page itself is portaliq's to test
 
 #### Scenario: A theme an administrator chose is kept
+@e2e exclude partly covered by tests/Unit/Portal/ExamplePortalProvisionerTest.php::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty (phpunit: a portal with the theme rijkshuisstijl keeps it when the po set is loaded again, and is updated in place, not duplicated) and ::testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing (a second load of a complete portal writes nothing). A portal with an empty setting still gets that setting filled in, so "nothing is written" holds only when nothing is empty.
 - **GIVEN** portal `wilgenboom` with theme `rijkshuisstijl`
 - **WHEN** the operator loads the po set again
 - **THEN** the theme stays `rijkshuisstijl` and nothing is written
