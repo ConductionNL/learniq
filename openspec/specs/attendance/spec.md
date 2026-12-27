@@ -100,7 +100,7 @@ silent limitation.
 
 #### Scenario: Threshold crossing fires via declared calculation trigger
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by AttendanceThresholdRegisterTest::testThresholdCrossedNotificationNotifiesTheCoordinators (phpunit: the rule is a declared calculatedChange on unexcusedLesuren that notifies the coordinators; OpenRegister fires it) -->
 
 - **GIVEN** an `AttendanceThreshold` rule expressed as a declared calculation
 - **WHEN** a cohort's aggregated unexcused-lesuren count crosses the limit
@@ -216,7 +216,7 @@ of the finding.
 
 #### Scenario: An existing AttendanceFlag without a declared flagKind defaults to signal-verzuim
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by AttendanceFlagKindTest::testALangdurigRelatiefVerzuimFlagIsItsOwnKind (phpunit: the schema declares signal-verzuim as the default and validates each declared kind) -->
 
 - **GIVEN** an `AttendanceFlag` row created before this change, with no `flagKind` value stored
 - **WHEN** the row is read
