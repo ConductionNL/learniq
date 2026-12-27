@@ -1217,7 +1217,7 @@ The student manifest MUST pass through `PortalLabelTranslator`. Every student la
 The pupil's overview MUST open, in this order, with: a `greeting` block (today's date and "Goedemorgen, {first name}"); today's timetable from `studentSessions`; her homework and tests as a `tasks` block over `studentHomework` with `display: highlight`, labelled "Huiswerk en toetsen"; her three newest grades, labelled "Laatste cijfers"; and her absence this school year as a `kpi` block over `studentAttendanceSummary`: days absent, times late and days without a report. Design of record: board vaartveld/MyOverview.
 
 #### Scenario: Noor opens her overview
-<!-- @e2e exclude partly covered by tests/e2e/portal-design/vaartveld.spec.ts: the overview reads "Huiswerk en toetsen", "Laatste cijfers" and "Afwezigheid dit schooljaar" in that order for the signed-in pupil (the test's account is Fenna); the greeting for Noor and the figures 1 day absent, 2 times late are not asserted -->
+<!-- @e2e exclude partly covered by tests/e2e/portal-design/vaartveld.spec.ts: the overview shows "Huiswerk en toetsen", "Laatste cijfers" and "Afwezigheid dit schooljaar" for the signed-in pupil (the test's account is Fenna); their order, the greeting for Noor and the figures 1 day absent, 2 times late are not asserted -->
 - **GIVEN** Noor Bakker of H4b signs in with her school account
 - **WHEN** she opens `/mijn`
 - **THEN** she reads "Goedemorgen, Noor", then "Huiswerk en toetsen" with her leesverslag, then "Laatste cijfers", then her absence this school year: 1 day absent, 2 times late
