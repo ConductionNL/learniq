@@ -115,34 +115,21 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 		$taughtCohortIds = [];
 		$electiveCourseIds = [];
 		$cohortIds = $this->resolveCallerCohortIds(uid: $uid, taught: $taughtCohortIds, electives: $electiveCourseIds);
-		$source = $this->sources->current();
 
-		// With planninq a teacher can have lessons of their own, and with
-		// learniq's own sessions a substitute has the lessons they cover
-		// (learniq#1134): both come from sessionsForTeacher(), so a caller
-		// without cohorts is still asked for them.
-		$cohortSessions = $source->sessionsForCohorts(cohortIds: $cohortIds, from: $windowFrom, to: $windowTo);
-		$teacherSessions = $source->sessionsForTeacher(userId: $uid, from: $windowFrom, to: $windowTo);
-
-		// Electives: a course the caller is enrolled in without a cohort (an
-		// approved subject choice) brings that course's lessons, whichever
-		// cohort holds them (timetabling-student-choice-placement D1, D3).
-		if ($electiveCourseIds !== []) {
-			$cohortSessions = array_merge(
-				$cohortSessions,
-				$source->sessionsForCourses(courseIds: $electiveCourseIds, from: $windowFrom, to: $windowTo)
-			);
-		}
-
-		if (empty($cohortSessions) === true && empty($teacherSessions) === true) {
+		$read = $this->rawSessions(
+			uid: $uid,
+			groups: ['cohortIds' => $cohortIds, 'electiveCourseIds' => $electiveCourseIds],
+			window: [$windowFrom, $windowTo]
+		);
+		$rawSessions = $read['sessions'];
+		if ($rawSessions === []) {
 			$this->logger->debug(
 				'[PersonalTimetableService] No sessions resolved for {uid}; returning empty timetable.',
 				['uid' => $uid, 'from' => $windowFrom, 'to' => $windowTo]
 			);
-			return ['sessions' => [], 'changes' => [], 'source' => $source->name()];
+			return ['sessions' => [], 'changes' => [], 'source' => $read['source']];
 		}
 
-		$rawSessions = $this->mergeById(first: $cohortSessions, second: $teacherSessions);
 		$roomCache = $this->preloadRooms(sessions: $rawSessions);
 
 		// Each lesson carries the notes the caller may read, and whether the
@@ -153,22 +140,68 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 			taughtCohortIds: $taughtCohortIds
 		);
 
-		// Each lesson names its group, so the week grid leads with "H4b"
-		// (board vaartveld/LqBoard).
-		$sessions = $this->withCohortNames(sessions: $sessions);
-		// Today's registers and the week's tests, for the grid's pills (board vaartveld/LqBoard).
-		$sessions = $this->states->annotate(
-			sessions: $sessions,
+		return [
+			'sessions' => $this->forTheGrid(sessions: $sessions),
+			'changes' => $this->projector->todaysChanges(rawSessions: $rawSessions, roomCache: $roomCache),
+			'source' => $read['source'],
+		];
+	}//end forUser()
+
+	/**
+	 * The projected lessons as the week grid shows them (board vaartveld/LqBoard):
+	 * each names its group, so the grid leads with "H4b", and carries today's
+	 * register state and the week's tests for its pills.
+	 *
+	 * @param array<int,array<string,mixed>> $sessions The projected lessons.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+	 */
+	private function forTheGrid(array $sessions): array {
+		return $this->states->annotate(
+			sessions: $this->withCohortNames(sessions: $sessions),
 			now: new DateTimeImmutable(),
 			zone: new DateTimeZone(date_default_timezone_get())
 		);
+	}//end forTheGrid()
 
-		return [
-			'sessions' => $sessions,
-			'changes' => $this->projector->todaysChanges(rawSessions: $rawSessions, roomCache: $roomCache),
-			'source' => $source->name(),
-		];
-	}//end forUser()
+	/**
+	 * The caller's lessons in the window, each once, from the current
+	 * timetable source: those of their cohorts and elective courses, then
+	 * those they teach or cover.
+	 *
+	 * @param string                                                               $uid    The caller.
+	 * @param array{cohortIds: array<int,string>, electiveCourseIds: array<int,string>} $groups The caller's cohorts and elective courses.
+	 * @param array{0: string, 1: string}                                          $window The window start (inclusive) and end (exclusive).
+	 *
+	 * @return array{source: string, sessions: array<int,array<string,mixed>>} The source's name and the lessons.
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+	 */
+	private function rawSessions(string $uid, array $groups, array $window): array {
+		[$from, $to] = $window;
+		$source      = $this->sources->current();
+
+		// With planninq a teacher can have lessons of their own, and with
+		// learniq's own sessions a substitute has the lessons they cover
+		// (learniq#1134): both come from sessionsForTeacher(), so a caller
+		// without cohorts is still asked for them.
+		$cohortSessions = $source->sessionsForCohorts(cohortIds: $groups['cohortIds'], from: $from, to: $to);
+		$teacherSessions = $source->sessionsForTeacher(userId: $uid, from: $from, to: $to);
+
+		// Electives: a course the caller is enrolled in without a cohort (an
+		// approved subject choice) brings that course's lessons, whichever
+		// cohort holds them (timetabling-student-choice-placement D1, D3).
+		if ($groups['electiveCourseIds'] !== []) {
+			$cohortSessions = array_merge(
+				$cohortSessions,
+				$source->sessionsForCourses(courseIds: $groups['electiveCourseIds'], from: $from, to: $to)
+			);
+		}
+
+		return ['source' => $source->name(), 'sessions' => $this->mergeById(first: $cohortSessions, second: $teacherSessions)];
+	}//end rawSessions()
 
 	/**
 	 * Add each projected session's group name as `cohortName`, read in one
