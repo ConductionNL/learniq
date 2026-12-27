@@ -52,6 +52,7 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 - **AND** the Teaching item renders the teacher dashboard (my courses, assignments to grade, sessions to mark, my cohorts)
 
 #### Scenario: A teacher switches Today to the mentor view
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Today offers the role choice Docent | Mentor as the board draws it' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a teacher who mentors 3B, on "Vandaag" in the simple structure
 - **WHEN** they choose "Mentor" in the role choice
 - **THEN** the page shows the open attendance flags of the pupils whose mentor they are, with their count, and the choice is kept for their next visit
@@ -478,6 +479,7 @@ Under the attention card, Today MUST show a main column with "Mijn lessen vandaa
 - **AND** "View all" opens an index page of that schema with the same filter
 
 #### Scenario: The columns hold what the board draws
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Today sits in two columns as the board draws it' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the Today dashboard
 - **WHEN** its layout is read
 - **THEN** the lessons and the signals sit at the left
@@ -487,6 +489,7 @@ Under the attention card, Today MUST show a main column with "Mijn lessen vandaa
 When the user's primary role is `instructor`, the teacher dashboard's cohort list MUST show only cohorts whose `teacherIds` lists the user. Its session and assignment lists MUST show only rows whose `cohortId` is one of those cohorts. Its course list MUST show only the courses those cohorts run: their `courseId`, and the `courseIds` of their programme. Any other role that reaches the teacher view MUST keep the school-wide lists. A list whose scope is empty MUST show no rows and MUST NOT ask the server for an unfiltered list. Each list MUST show fields its schema declares, never a raw reference id.
 
 #### Scenario: The teacher of Groep 7 sees Groep 7
+<!-- @e2e exclude covered by tests/unit-js/dashboardTeacherScope.test.mjs 'a group teacher gets the cohorts they teach and the courses those cohorts and programmes run' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-leerkracht-09` teaches Groep 7 and no other group
 - **WHEN** they open the teacher dashboard
 - **THEN** "Mijn groepen" lists Groep 7 only
@@ -517,6 +520,7 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 For the group teacher, subject teacher, mentor, intern begeleider and head of school, Today MUST show at most one First today card: the first rule of that role's ordered list (design.md) that has at least one row, as one sentence, one line of context and at most two actions. When no rule has a row, no card MUST show.
 
 #### Scenario: Meester Daan before 8.45
+<!-- @e2e exclude covered by FirstTodayRulesTest::testTheFirstRuleWithARowWinsAndLaterRulesAreNotRead and FirstTodayCardTest::testTheOpenRegisterNamesTheParentReports (phpunit) -->
 - **GIVEN** groep 7's register for Monday 5 October is not filled and two pupils were reported absent by their parents
 - **WHEN** Daan opens Today at 8.30
 - **THEN** the card reads "Het register van vandaag is nog niet ingevuld" with "Twee leerlingen zijn afgemeld door hun ouders" and the action "Register invullen"
@@ -534,6 +538,7 @@ For the group teacher, subject teacher, mentor, intern begeleider and head of sc
 A teacher who is the mentor of a cohort MUST be able to switch Today between Docent and Mentor; the Mentor view MUST narrow signals, conference counts and messages to the pupils of her mentor class. A teacher who is no mentor MUST NOT see the switch.
 
 #### Scenario: Mevrouw Kramer as mentor
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the Mentor view lists the signals in her class per pupil and counts her open attendance flags' and 'Today offers the role choice Docent | Mentor as the board draws it' (node unit test, npm run test:js-unit) -->
 - **GIVEN** Sanne Kramer is mentor of H4b
 - **WHEN** she switches to Mentor
 - **THEN** she reads "Mentorgesprekken volgende week, 16 van 27 gepland" and the signals of H4b only
@@ -543,6 +548,7 @@ A teacher who is the mentor of a cohort MUST be able to switch Today between Doc
 Today MUST offer per role the tiles of the proposal's table that learniq can count: registers not filled, parent reports waiting, submissions to mark, conference times chosen and to confirm, plans ending without evaluation, registers filled per group, pupils with three or more insufficient grades per year, lessons cancelled today, leave to decide. Each tile MUST open the list it counts with the same filter, and MUST count only rows the user may read.
 
 #### Scenario: The directeur at 9.05
+<!-- @e2e exclude covered by TodayCountFactsTest::testRegistersFilledPerGroupReadsSevenOfEight (phpunit) -->
 - **GIVEN** seven of eight groups filled their register
 - **WHEN** the directeur opens Today
 - **THEN** "Aanwezigheid per groep" reads "7 van 8 registers ingevuld", and opening it lists groep 3 as not filled
@@ -638,11 +644,13 @@ In secondary education (school kind `vo`) the head's Today (board vaartveld/LqRo
 Today MUST offer a reader whose Today role is the head (the directeur, the teamleider and an administrator: GET /api/today/counts answers `role: head`) the School today view (board vaartveld/LqRoleC), opened by default: the First today card across the full width, the head's tiles right under it and then the other dashboards. The Teacher view MUST NOT be offered to a head, because its lessons, marking and absences are a teacher's own and read empty for her; with no other view offered the page draws no view switch, as the board draws none. Every other reader MUST keep the Teacher view, opened by default, and MUST NOT be offered the School today view. A head who mentors a group is still offered the Mentor view.
 
 #### Scenario: Jeroen Smit opens Today
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a head gets the School today view, the first card with her tiles right under it, and no Teacher view' (node unit test, npm run test:js-unit) -->
 - **GIVEN** Jeroen Smit is teamleider bovenbouw (group team-leads) of a vo school and mentors no group
 - **WHEN** he opens Today
 - **THEN** the page shows the First today card and right under it the four tiles Aanwezig vandaag, Zonder melding deze week, Lessen vervallen vandaag and Leerlingen met 3+ onvoldoendes, with no view switch and none of the Teacher view's lessons, marking or absences
 
 #### Scenario: Pieter Jansen opens Today
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Today offers the role choice Docent | Mentor as the board draws it' and 'a head gets the School today view, the first card with her tiles right under it, and no Teacher view' (the School view is offered only to the head role) (node unit test, npm run test:js-unit) -->
 - **GIVEN** Pieter Jansen teaches Nederlands and mentors 3HV-B
 - **WHEN** he opens Today
 - **THEN** the Teacher view opens, the switch offers Teacher and Mentor, and School today is not offered
