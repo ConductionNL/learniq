@@ -68,6 +68,7 @@ class RollCallMarksTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/attendance/spec.md#scenario-an-excused-absence
+	 * @spec openspec/specs/attendance/spec.md#scenario-a-parents-approved-sick-report-shows-up
 	 */
 	public function testAnApprovedNoteReadsAsAnExcusedAbsence(): void {
 		$marks = new RollCallMarks();
