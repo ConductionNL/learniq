@@ -1498,7 +1498,6 @@ See `docs/ARCHITECTURE.md`. Uses entities: `Course`, `Module`, `Lesson`, `Learni
 The course package import MUST accept a zip whose root holds an `imsmanifest.xml` declaring SCORM 1.2 or SCORM 2004. It MUST read the manifest's organizations and resources, create one lesson per SCO in manifest order, and unpack the package into the course's folder in Nextcloud Files. Each lesson MUST get `contentType` `scorm12` or `scorm2004` by the manifest's schema version and `contentRef` set to the SCO's launch file.
 
 #### Scenario: A single-SCO SCORM 1.2 package
-<!-- @e2e exclude covered by ScormCourseImporterTest::testASingleScoPackageBecomesOneScorm12Lesson (phpunit) -->
 
 - **GIVEN** a course and a SCORM 1.2 zip with one SCO whose launch file is `index.html`
 - **WHEN** a teacher uploads it on the import screen and chooses "Pakket importeren"

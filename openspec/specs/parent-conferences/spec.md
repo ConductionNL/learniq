@@ -348,7 +348,6 @@ The conference rounds, conference slots and school calendar lists MUST declare t
 - **AND** no tenant id, uuid or user id
 
 #### Scenario: A round's status reads as a word
-<!-- @e2e exclude covered by tests/unit-js/conferenceScreensReadWords.test.mjs 'a round's status reads as a word: booking-closed reads "Boeken gesloten" in the round list' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a round whose lifecycle is `booking-closed`
 - **WHEN** a teacher reads the list of rounds in Dutch
 - **THEN** the status reads "Boeken gesloten"
@@ -377,7 +376,6 @@ The teacher availability list MUST show the round by name, the teacher by displa
 The teacher availability detail page MUST show the free time blocks as days and times in the reader's language and time zone, through the same `timeBlocks` formatter as the list. It MUST NOT show the stored JSON or ISO timestamps of the blocks.
 
 #### Scenario: A coordinator opens a teacher's availability
-<!-- @e2e exclude covered by tests/unit-js/availabilityDetailReadsWords.test.mjs 'the availability page shows its times through the list's formatter' and 'the formatter the page names is the one learniq registers' (node unit test, npm run test:js-unit) -->
 - **GIVEN** Meester Daan is free on Thursday 22 October from 18:00 to 20:00
 - **WHEN** a coordinator opens his availability in Dutch
 - **THEN** the Times field reads "do 22 okt, 18:00–20:00"

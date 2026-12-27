@@ -59,13 +59,11 @@ The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the a
 - **GIVEN** an admin on the Learniq Admin Settings page (`AdminRoot.vue`)
 - **WHEN** the page renders
 - **THEN** a "Gegevensuitwisseling" settings section is shown with a link to the exchange jobs (`#/data-exchange/jobs`) and a link to the parent reviews (`#/data-exchange/parent-reviews`)
-- @e2e exclude covered by dataExchangeEntryPoints.test.mjs 'admin settings has a Data exchange tab whose section links to the jobs and the parent reviews' (node test)
 
 #### Scenario: An administrator reaches Uitwisselingen from Geavanceerd
 - **GIVEN** an administrator in the app
 - **WHEN** they open the settings foldout "Geavanceerd"
 - **THEN** it lists "Uitwisselingen", which opens `#/data-exchange/jobs`
-- @e2e exclude covered by dataExchangeEntryPoints.test.mjs 'the settings foldout lists Exchanges for administrators only, and it opens the jobs page' (node test)
 
 #### Scenario: Other roles do not see Uitwisselingen
 <!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Exchanges is one admin-only foldout entry that opens the jobs and links the gate pages' (node unit test, npm run test:js-unit) -->
@@ -469,7 +467,6 @@ For an `oso` or `swv` export, learniq's gate MUST refuse unless a `DossierReview
 - GIVEN a `DossierReview` for learner L and a user listed in L's `parentIds`
 - WHEN that user approves it
 - THEN it is `approved` with `reviewedBy` and `reviewedAt` stamped, and the gate allows the job
-- @e2e exclude server-side guard, stamp and gate; covered by OsoDossierReviewGuardTest::testAListedParentIsAllowed, LifecycleWriteActionsTest::testTransitionDeclaresItsWriteActions with DossierReview.approve (reviewedBy, reviewedAt) and ExchangeGateServiceTest::testAPartnerLinkAwaitsApproval (an approved review lets the job through) (phpunit)
 
 ### Requirement: The gate enforces partner approval, teldatum confirmation and flag handling
 The gate MUST refuse a job whose target has an `ExchangePartnerApproval` row and none `approved`; a job whose scope names a `teldatumDate` without a `confirmed` `TeldatumCheck` for that date and target; and a `leerplicht` job whose attendance flag is still `open`. A target with no partner approval row MUST NOT be blocked by partner approval.

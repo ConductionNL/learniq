@@ -530,16 +530,12 @@ An `AttendanceFlag` in `reported` MUST NOT move to `resolved` until `municipalit
 
 #### Scenario: Closing a flag without the municipality's answer
 
-<!-- @e2e exclude a server-side lifecycle guard with no page of its own; covered by AttendanceFlagResolveGuardTest::testClosingAReportedFlagWithoutTheAnswerIsRefused (phpunit), which refuses the resolve of a reported flag with no answer and checks the refusal reason. The flag staying `reported` is the lifecycle engine's part and is not asserted there -->
-
 - **GIVEN** an attendance flag in `reported` with no `municipalityFeedback`
 - **WHEN** a coordinator resolves the flag
 - **THEN** the transition is refused with the reason that the municipality's answer is not recorded yet
 - **AND** the flag stays `reported`
 
 #### Scenario: Closing a flag after the municipality answered
-
-<!-- @e2e exclude a server-side lifecycle guard with no page of its own; covered by AttendanceFlagResolveGuardTest::testClosingAfterTheMunicipalityAnsweredIsAllowed (phpunit), which lets the resolve through once an answer with a route is recorded. The move to `resolved` is the lifecycle engine's part and is not asserted there -->
 
 - **GIVEN** a reported flag on which a coordinator recorded the MAS route "casusoverleg"
 - **WHEN** the coordinator resolves the flag
@@ -798,15 +794,11 @@ The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard`
 
 #### Scenario: The exchange has succeeded
 
-<!-- @e2e exclude a server-side lifecycle guard with no page of its own; covered by AttendanceFlagReportGuardTest::testASucceededJobAllowsTheReport (phpunit), which lets Mark as reported through when the linked job succeeded. The move to `reported` is the lifecycle engine's part and is not asserted there -->
-
 - **GIVEN** a flag in `in-handling` whose linked integriq job has `exchangeStatus` `succeeded`
 - **WHEN** the user chooses "Mark as reported"
 - **THEN** the flag's lifecycle is `reported`
 
 #### Scenario: The exchange is still running
-
-<!-- @e2e exclude a server-side lifecycle guard with no page of its own; covered by AttendanceFlagReportGuardTest::testTheReportIsNotSentYet (phpunit), which refuses Mark as reported for a linked job that has not succeeded (the test uses a queued job, not a running one) and for a job that cannot be found. The flag staying `in-handling` is the lifecycle engine's part and is not asserted there -->
 
 - **GIVEN** a flag in `in-handling` whose linked job has `exchangeStatus` `running`
 - **WHEN** the user chooses "Mark as reported"
