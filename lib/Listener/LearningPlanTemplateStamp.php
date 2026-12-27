@@ -85,14 +85,8 @@ class LearningPlanTemplateStamp implements IEventListener {
 			return;
 		}
 
-		$plan       = array_merge(($entity->getObject() ?? []), $event->getModifiedData());
-		$templateId = $plan['templateId'] ?? null;
-		if (is_string($templateId) === false || $templateId === '' || empty($plan['sections']) === false) {
-			return;
-		}
-
-		$template = $this->templateOf(templateId: $templateId);
-		if ($template === null || ($template['lifecycle'] ?? null) !== self::ACTIVE) {
+		$template = $this->activeTemplateFor(plan: array_merge(($entity->getObject() ?? []), $event->getModifiedData()));
+		if ($template === null) {
 			return;
 		}
 
@@ -103,6 +97,27 @@ class LearningPlanTemplateStamp implements IEventListener {
 
 		$event->setModifiedData(array_merge($event->getModifiedData(), $stamp));
 	}//end handle()
+
+	/**
+	 * The active template a new plan names, when the plan has no sections yet.
+	 *
+	 * @param array<string, mixed> $plan The plan as written
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function activeTemplateFor(array $plan): ?array {
+		$templateId = $plan['templateId'] ?? null;
+		if (is_string($templateId) === false || $templateId === '' || empty($plan['sections']) === false) {
+			return null;
+		}
+
+		$template = $this->templateOf(templateId: $templateId);
+		if ($template === null || ($template['lifecycle'] ?? null) !== self::ACTIVE) {
+			return null;
+		}
+
+		return $template;
+	}//end activeTemplateFor()
 
 	/**
 	 * Whether the written object is a learning plan.
