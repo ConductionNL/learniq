@@ -157,10 +157,34 @@ class LessonReleaseController extends Controller {
 			);
 		}
 
+		return new JSONResponse(
+			data: $this->statusData(
+				item: $item,
+				itemSchema: $itemSchema,
+				itemId: $itemId,
+				learnerId: $user->getUID(),
+				enrolment: $enrolment
+			)
+		);
+
+	}//end resolveStatus()
+
+	/**
+	 * The release decision for the caller, with an assessment's access facts added.
+	 *
+	 * @param array<string, mixed> $item       The Lesson or Assessment.
+	 * @param string               $itemSchema 'lesson' or 'exam'.
+	 * @param string               $itemId     UUID of the item.
+	 * @param string               $learnerId  The caller's user id.
+	 * @param array<string, mixed> $enrolment  The caller's own Enrolment, or `[]`.
+	 *
+	 * @return array<string, mixed> The status body: available, reason, availableAt and, for an assessment, its access facts.
+	 */
+	private function statusData(array $item, string $itemSchema, string $itemId, string $learnerId, array $enrolment): array {
 		$result = $this->releaseEvaluator->evaluate(
 			item: $item,
 			itemSchema: $itemSchema,
-			learnerId: $user->getUID(),
+			learnerId: $learnerId,
 			enrolment: $enrolment
 		);
 
@@ -173,9 +197,8 @@ class LessonReleaseController extends Controller {
 			$data = array_merge($data, $this->accessFacts->assessmentAccess(assessmentId: $itemId, item: $item));
 		}
 
-		return new JSONResponse(data: $data);
-
-	}//end resolveStatus()
+		return $data;
+	}//end statusData()
 
 
 	/**
