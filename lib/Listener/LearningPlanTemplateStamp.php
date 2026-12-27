@@ -3,10 +3,8 @@
 /**
  * Learniq LearningPlanTemplateStamp
  *
- * A new learning plan that names a template starts from it: the plan takes
- * the template's kind and opens with the template's sections. Only on create,
- * and only when the plan has no sections of its own yet, so an edit never
- * overwrites what a coordinator has filled in.
+ * A new learning plan that names a template starts from it. Only on create,
+ * so an edit never overwrites what a coordinator has filled in.
  *
  * @category Listener
  * @package  OCA\Learniq\Listener
@@ -27,13 +25,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener;
 
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Learniq\Service\LearningPlanTemplateCopy;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -43,25 +38,15 @@ use Throwable;
  */
 class LearningPlanTemplateStamp implements IEventListener {
 
-	private const REGISTER = 'learniq';
-
-	private const PLAN_SCHEMA = 'learning-plan';
-
-	private const TEMPLATE_SCHEMA = 'learning-plan-template';
-
-	private const ACTIVE = 'active';
-
 	/**
 	 * Constructor.
 	 *
+	 * @param LearningPlanTemplateCopy        $copy           What a plan takes from its template
 	 * @param ListenerSchemaResolverInterface $schemaResolver Names the schema of the written object
-	 * @param ObjectService                   $objectService  Reads the template
-	 * @param LoggerInterface                 $logger         Logger
 	 */
 	public function __construct(
+		private readonly LearningPlanTemplateCopy $copy,
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
-		private readonly ObjectService $objectService,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -81,87 +66,24 @@ class LearningPlanTemplateStamp implements IEventListener {
 		}
 
 		$entity = (new WrittenObject())->entityOf(event: $event);
-		if ($this->isPlan(entity: $entity) === false) {
-			return;
+		if ($this->isPlan(entity: $entity) === true) {
+			$plan = array_merge(($entity->getObject() ?? []), $event->getModifiedData());
+			$event->setModifiedData(array_merge($event->getModifiedData(), $this->copy->fieldsFor(plan: $plan)));
 		}
-
-		$template = $this->activeTemplateFor(plan: array_merge(($entity->getObject() ?? []), $event->getModifiedData()));
-		if ($template === null) {
-			return;
-		}
-
-		$stamp = ['sections' => array_values((array)($template['sections'] ?? []))];
-		if (is_string($template['kind'] ?? null) === true && $template['kind'] !== '') {
-			$stamp['kind'] = $template['kind'];
-		}
-
-		$event->setModifiedData(array_merge($event->getModifiedData(), $stamp));
 	}//end handle()
 
 	/**
-	 * The active template a new plan names, when the plan has no sections yet.
+	 * Whether the written object is a learning plan; not knowing the schema is not knowing it is ours.
 	 *
-	 * @param array<string, mixed> $plan The plan as written
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function activeTemplateFor(array $plan): ?array {
-		$templateId = $plan['templateId'] ?? null;
-		if (is_string($templateId) === false || $templateId === '' || empty($plan['sections']) === false) {
-			return null;
-		}
-
-		$template = $this->templateOf(templateId: $templateId);
-		if ($template === null || ($template['lifecycle'] ?? null) !== self::ACTIVE) {
-			return null;
-		}
-
-		return $template;
-	}//end activeTemplateFor()
-
-	/**
-	 * Whether the written object is a learning plan.
-	 *
-	 * @param ObjectEntity $entity The written object
+	 * @param object $entity The written object
 	 *
 	 * @return bool
 	 */
-	private function isPlan(ObjectEntity $entity): bool {
+	private function isPlan(object $entity): bool {
 		try {
-			return $this->schemaResolver->guardSchemaSlug(entity: $entity) === self::PLAN_SCHEMA;
+			return $this->schemaResolver->guardSchemaSlug(entity: $entity) === 'learning-plan';
 		} catch (Throwable) {
-			// Not knowing the schema is not knowing it is ours: never break another app's writes.
 			return false;
 		}
 	}//end isPlan()
-
-	/**
-	 * The template as an array, or null when it cannot be read.
-	 *
-	 * @param string $templateId The template UUID
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function templateOf(string $templateId): ?array {
-		try {
-			$found = $this->objectService->find(
-				id: $templateId,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::TEMPLATE_SCHEMA),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[LearningPlanTemplateStamp] The template {id} could not be read, the plan starts empty: {msg}',
-				['id' => $templateId, 'msg' => $exception->getMessage()]
-			);
-			return null;
-		}
-
-		if ($found === null) {
-			return null;
-		}
-
-		return (array)($found->getObject() ?? []);
-	}//end templateOf()
 }//end class

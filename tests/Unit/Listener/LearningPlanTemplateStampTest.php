@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\Learniq\Listener\LearningPlanTemplateStamp;
+use OCA\Learniq\Service\LearningPlanTemplateCopy;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -39,7 +40,7 @@ class LearningPlanTemplateStampTest extends TestCase {
 			$objects->method('find')->willReturn(($template === null) ? null : OrEntityFactory::make(data: $template, schema: 'learning-plan-template'));
 		}
 
-		return new LearningPlanTemplateStamp($resolver, $objects, new NullLogger());
+		return new LearningPlanTemplateStamp(new LearningPlanTemplateCopy($objects, new NullLogger()), $resolver);
 	}//end stamp()
 
 	private function plan(array $extra=[]): ObjectCreatingEvent {
