@@ -9,6 +9,7 @@ Defines the authorization data model scholiq's `lib/Settings/scholiq_register.js
 The `scholiq` register's `configuration.roles` array SHALL declare a single `read-write` role (`actions: ["read","create","update"]`). The register's own `authorization` block SHALL assign `read-write` to `["instructors","hr","compliance-officers","team-leads"]` and SHALL NOT assign any role, nor any bare action, to `learners`. This cascade SHALL be the effective authorization for every schema that does not declare its own `authorization` block — Tier 2, the **learner-attributed records** population (what a specific person did: e.g. `GradeEntry`, `FinalGrade`, `AssessmentResult`, `ReportCard`, `GradeNotification`, `Enrolment`, `LessonCompletion`, `CompetencyAttainment`, `EngagementScore`, `LearnerEngagement`, `PointAward`, `PortfolioEntry` — 76 schemas after REQ-003's catalogue schemas are carved out into their own tier below). `learners` receiving no blanket grant on THIS population is deliberate, not an oversight — see design.md's "Residual Exposure" section for why a group-level grant is the wrong instrument for learner-attributed data and what closes the resulting gap. This is distinct from, and MUST NOT be confused with, REQ-003's catalogue/definitional population, where `learners` DOES get a wide read grant — see REQ-003.
 
 #### Scenario: A Tier-2 (learner-attributed) schema with no block inherits the register cascade
+@e2e exclude partly covered by tests/Unit/Settings/LearnerRecordAccessIsOwnRecordOnlyTest.php::testTheRegisterCascadeGrantsTheFourStaffGroupsOnly (phpunit: the register cascade grants read-write to the four staff groups and Enrolment and GradeEntry let instructors create and update). Enrolment now declares its own block, so it no longer inherits the cascade; the live create is enforced by OpenRegister and is not driven here.
 - **GIVEN** schema `Enrolment` (Tier 2 — learner-attributed) has no `authorization` block of its own
 - **AND** the register declares the cascade above
 - **WHEN** a user in group `instructors` creates an `Enrolment` object
@@ -16,6 +17,7 @@ The `scholiq` register's `configuration.roles` array SHALL declare a single `rea
 - **AND** `Course` is NOT an example of this — `Course` is Tier 3 (catalogue) after REQ-003, not Tier 2; see REQ-003 for why it needs a schema-level block instead of relying on this cascade
 
 #### Scenario: A learner is refused BOTH read and write on a Tier-2 schema under the register cascade
+@e2e exclude partly covered by tests/Unit/Settings/LearnerRecordAccessIsOwnRecordOnlyTest.php::testALearnerHasNoGroupGrantOnLearnerAttributedRecords (phpunit: no learners group on Enrolment or GradeEntry, no conditional create, and every non-staff read matches the record's own user). GradeEntry now declares its own block, which opens a read to the learner the record names once it is published; the live 404 and 403 are enforced by OpenRegister and are not driven here.
 - **GIVEN** schema `GradeEntry` (Tier 2) has no `authorization` block of its own
 - **AND** a user is a member of `learners` only and no other declared group
 - **WHEN** that user attempts to `read` or `create` a `GradeEntry` object that a different learner owns
@@ -120,18 +122,21 @@ Profile 3b exists because the object-owner bypass does not make Tier-2's staff-o
 Once the register declares the blocks in REQ-001 through REQ-004, the next configuration import SHALL cause OpenRegister's `GroupProvisioner` to create every declared group id that does not already exist, as a real Nextcloud group, visible via `OCP\IGroupManager` and the `/cloud/groups` OCS endpoint. Provisioning is create-only: the created groups start with zero members and therefore deny every caller until an administrator populates them — that is OpenRegister's documented contract, not a defect of this change. This holds equally for the four groups this change's authorization blocks reference (`instructors`, `hr`, `compliance-officers`, `team-leads`) and the four declared only via the scope map (`learners`, `coordinators`, `guardians`, `administration-managers`).
 
 #### Scenario: An import that previously created nothing now creates all eight groups
+@e2e exclude partly covered by tests/Unit/Settings/RbacGroupsRegisterTest.php::testScopeMapListsTheEightCanonicalGroupsAndNoReservedPrincipal (phpunit: the scope map lists the eight ids). Creating the groups on import is OpenRegister's GroupProvisioner and is not driven in this app.
 - **GIVEN** none of the eight canonical group ids exists as a Nextcloud group before import (the measured pre-change state: `GET /cloud/groups` matched zero `/scholiq/i`-adjacent or role-named groups for this app)
 - **WHEN** the updated `scholiq_register.json` is imported
 - **THEN** a subsequent `GET /cloud/groups` lists all eight group ids
 - **AND** each of the eight has zero members immediately after import
 
 #### Scenario: A group deleted by an administrator is restored on the next import, even if content is otherwise unchanged
+@e2e exclude partly covered by tests/Unit/Settings/RbacGroupsRegisterTest.php::testLearnersIsProvisionedFromTheScopeMapOnly (phpunit: learners is declared in the scope map, so it is provisioned). Restoring a deleted group before the import skip check is OpenRegister behaviour and is not driven in this app.
 - **GIVEN** the register's stored content hash already matches the file (a re-import would otherwise be a no-op)
 - **AND** an administrator has since deleted the `learners` Nextcloud group by hand
 - **WHEN** the register is imported again
 - **THEN** `learners` exists again as a Nextcloud group (OpenRegister provisions declared groups before the import skip check, per `openregister/openspec/specs/rbac-scopes/spec.md`'s "Declared groups MUST be provisioned before the import skip check" requirement)
 
 #### Scenario: A ninth group, `authenticated`, is NOT provisioned: it is a reserved pseudo-principal
+@e2e exclude partly covered by tests/Unit/Settings/LearnerRecordAccessIsOwnRecordOnlyTest.php::testTheScopeMapNamesNoPseudoPrincipalAsAGroup (phpunit: the scope map names none of authenticated, public or admin as a group, while the Tier-3 catalogue read still uses authenticated) and RbacGroupsRegisterTest::testScopeMapListsTheEightCanonicalGroupsAndNoReservedPrincipal (the eight ids). That the import creates no such group is OpenRegister's RbacGroupCollector and is not driven in this app.
 - **GIVEN** REQ-003's 21 Tier-3 schemas each declare `authorization.read: ["authenticated"]` as a literal string
 - **AND** `RbacGroupCollector::RESERVED_PRINCIPALS` is `['admin', 'public', 'authenticated']`, because `PermissionHandler` and `MagicRbacHandler` treat `authenticated` as a pseudo-group (any logged-in user qualifies), never as a real, membership-tested group
 - **WHEN** the register is imported
