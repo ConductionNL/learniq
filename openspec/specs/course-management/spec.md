@@ -681,16 +681,22 @@ all parsing/generation to `CoursePackageImportService`/`CoursePackageExportServi
 The system MUST offer a share export, separate from the regular export, that refuses with the full list of reasons unless all of these hold: the course has a `license` that is an open Creative Commons licence or CC0; the course has an `author`; no lesson has its own non-open `license`; no material has a non-empty `license` outside the open set; the exporting user confirmed `noPupilData`; the exporting user confirmed `rightsCleared`. A lesson without its own licence MUST be judged by the course licence.
 
 #### Scenario: A course with no licence is refused
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testMissingLicenceAndAuthorAreNamed (phpunit: no licence names `licence-missing` with the course id and name) and CourseSharingControllerTest::testARefusalCarriesTheBlockers (phpunit: a blocked share answers 422 and carries the blockers) -->
 - **GIVEN** a course with an author and no `license`
 - **WHEN** a teacher requests a share export with both confirmations
 - **THEN** the response is 422 and `blockers` holds `licence-missing`
 
 #### Scenario: All rights reserved is refused
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testAllRightsReservedIsRefused (phpunit: `all-rights-reserved` gives exactly `licence-not-open`) -->
 - **GIVEN** a course with `license: "all-rights-reserved"`
 - **WHEN** a share export is requested
 - **THEN** `blockers` holds `licence-not-open`
 
 #### Scenario: A publisher-licensed material blocks the course
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testClosedLessonAndMaterialLicencesAreNamed (phpunit: a material licensed `© Uitgeverij Voorbeeld` gives `material-licence-not-open` with that material's id) -->
 - **GIVEN** an openly licensed course with one material whose `license` is `© Uitgeverij Voorbeeld`
 - **WHEN** a share export is requested
 - **THEN** `blockers` holds `material-licence-not-open` naming that material
@@ -1514,6 +1520,8 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 
 #### Scenario: A zip that is not a SCORM package
 
+<!-- @e2e exclude covered in part by ScormCourseImporterTest::testAZipWithoutAScormManifestIsNotScorm and CoursePackageImportServiceTest::testATooShortFileIsUnrecognised (phpunit: a zip without a SCORM manifest is not taken as SCORM, and an unrecognised file fails with a message); the message naming all three accepted formats is not asserted -->
+
 - **GIVEN** a zip without `imsmanifest.xml` and without a Common Cartridge or Moodle signature
 - **WHEN** it is uploaded
 - **THEN** the import is refused with a message that names the accepted formats
@@ -1523,6 +1531,8 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 A lesson imported from a SCORM 1.2 package MUST play through the SCORM 1.2 runtime, and its completion MUST reach the learner's enrolment through the existing statement ingest.
 
 #### Scenario: The learner finishes the SCO
+
+<!-- @e2e exclude covered in part by tests/unit-js/scorm12Runtime.test.mjs 'createScorm12Api: onCompletion fires exactly once, on the earliest terminal-status signal' (node: the runtime reports `completed` once) and XapiCompletionHandlerTest::testTheJobCompletesTheEnrolmentOnTheFinalMandatoryLesson (phpunit: the statement completes the enrolment on the final mandatory lesson); no test plays a real SCORM package end to end -->
 
 - **GIVEN** a learner enrolled in a course with an imported SCORM 1.2 lesson
 - **WHEN** the package sets `cmi.core.lesson_status` to `completed`
