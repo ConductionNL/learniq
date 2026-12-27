@@ -725,6 +725,8 @@ A `Course` MUST be able to carry a `certificateTemplateSlug` that names a filinq
 
 #### Scenario: A teacher sets the template
 
+<!-- @e2e exclude the course form is rendered from the register schema; covered by CourseCertificateTemplateRegisterTest::testATeacherSetsTheTemplate (phpunit) -->
+
 - **GIVEN** a course without a certificate template
 - **WHEN** a teacher sets "Certificaatsjabloon" to `vca-basis` and saves
 - **THEN** the course stores `certificateTemplateSlug: vca-basis`
@@ -773,6 +775,8 @@ When a `Credential` is issued for a course with a `certificateTemplateSlug`, the
 The system MUST offer "PDF downloaden" on the certificate when `pdfRenderStatus` is `rendered`. The download MUST be allowed for the holder, hr and compliance-officers, and MUST be refused for anyone else.
 
 #### Scenario: The holder downloads
+
+<!-- @e2e exclude covered by CredentialControllerTest::testTheHolderDownloads (phpunit) -->
 
 - **GIVEN** a rendered certificate held by Tom
 - **WHEN** Tom chooses "PDF downloaden"
