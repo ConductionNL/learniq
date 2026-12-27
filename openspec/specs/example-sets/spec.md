@@ -919,6 +919,7 @@ The vo example set MUST hold, for class 3HV-B, the pupils Daan Visser, Julia Pet
 The vo example set MUST hold a published course Biologie leerjaar 3 havo/vwo with ten lessons, its own group and an active enrolment in that group for every pupil of 3HV-B, whose third lesson carries a reading block, a video block, a quiz block and an assignment block that point at rows of the set. On Wednesday 7 October 2026, 3HV-B MUST have a cancelled Frans lesson in the 6th hour and a mentor hour in another room in the 7th, and its Biologie lesson that day MUST point at the third lesson. The set MUST hold three shared course packages, each with a course and lessons to install. The records MUST be added after every other object without a random draw, so no existing uuid moves.
 
 #### Scenario: A fresh load carries the lesson, the Wednesday and the store
+<!-- @e2e exclude not driven: this needs a fresh instance loading the vo set, then three reads (lesson 3 content, the week's timetable, the store page with registry_url local); no test performs the load and the three reads together -->
 - **GIVEN** a fresh instance
 - **WHEN** the operator loads the vo set
 - **THEN** Fenna de Jong opens lesson 3 of Biologie leerjaar 3 havo/vwo and sees its reading text, video, quiz and assignment
@@ -996,6 +997,7 @@ The load MUST remember the offset each set carries. A load in another week MUST 
 The vo example set MUST give H4b lessons on every school day of the story week, Monday to Friday, so a pupil's "Je rooster vandaag" is never empty on a school day after the load moves the week.
 
 #### Scenario: Noor on a Thursday
+<!-- @e2e exclude not driven: tests/e2e/vo-pupil-flows.spec.ts 'a. her overview shows her homework, today first, and today's lessons' checks the "Je rooster vandaag" heading and lesson titles for the pupil Noa, on the day the test runs; no test opens the overview as Noor on a Thursday -->
 - **GIVEN** the vo set is loaded this week
 - **WHEN** Noor opens her overview on Thursday
 - **THEN** "Je rooster vandaag" lists that day's lessons
@@ -1025,6 +1027,7 @@ A declared account with a `portal` entry MUST get, on load, an active portal acc
 The mbo set MUST declare a demo account for the trainer Petra Bakker of Bakker Techniek BV, with a `praktijkopleider` portal entry whose `practicalTrainerId` claim is her trainer record in the set. The load MUST give her the Nextcloud account and the portal account the same way it gives the learners theirs. A real trainer MUST keep the invitation, which completes on her first eHerkenning sign-in.
 
 #### Scenario: Petra approves Milan's hours on a fresh install
+<!-- @e2e exclude not driven: this needs a fresh instance with the mbo set loaded twice and the portal linked; tests/e2e/trainer-flows.spec.ts covers a trainer approving hours on a prepared instance, not Petra's account created by the load -->
 - **GIVEN** a fresh instance where the mbo set was loaded, the portal linked to its organisation, and the set loaded again
 - **WHEN** Petra signs in to Esdoornveen with her Nextcloud account
 - **THEN** she sees Milan's placement and can approve his week, without any account made by hand
@@ -1249,6 +1252,7 @@ The po example set MUST hold a gym lesson for groep 7 on the story's day at 13.1
 The guardian's child page MUST open, under its two buttons, with a line from the child card's own status and the first lesson of the child's groups that starts later today: "Vera is vandaag op school. Om 13:15 uur heeft Vera Gym." A lesson MUST carry the pupils of its group (`learnerRefs`, stamped by the server as on an assignment, never projected), so the guardian reads only her own children's lessons.
 
 #### Scenario: Thursday morning
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ParentRecordPageTest.php::testMyChildrenIsTheRecordPageOfEachChild (phpunit): the page block's template {givenName} {today}. At {nextTime} {givenName} has {nextTitle}. is pinned; the loaded set's Thursday data and the rendered sentence at 10:00 are not driven -->
 - **GIVEN** the po set is loaded and no absence report covers Vera today
 - **WHEN** Fatima opens Vera's page at 10:00 on the story's day
 - **THEN** it reads "Vera is vandaag op school. Om 13:15 uur heeft Vera Gym."
