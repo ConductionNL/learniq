@@ -323,6 +323,7 @@ const relocated = relocatedIds()
 const ungated = []
 const badLiterals = []
 const badSegmentGates = []
+const missingAdmin = []
 let segmentGated = 0
 let chosenGated = 0
 
@@ -340,6 +341,12 @@ for (const node of nodes) {
 		if (!roles.has(role)) {
 			badLiterals.push({ ...node, role })
 		}
+	}
+	// Rule 8 (dashboard spec, "Administrators MUST retain access to every
+	// role-gated menu item"): an `in` list that leaves out `admin` hides the
+	// entry from the one role every installation has. No exception.
+	if (named.length > 0 && !named.includes('admin')) {
+		missingAdmin.push(node)
 	}
 
 	if (Object.hasOwn(node.visibleIf, 'workspace.segment')) segmentGated++
@@ -414,6 +421,19 @@ if (badLiterals.length > 0) {
 	console.error('')
 }
 
+if (missingAdmin.length > 0) {
+	console.error(
+		`FAIL: ${missingAdmin.length} role-gated menu node(s) leave "admin" out of user.primaryRole.in.`,
+	)
+	console.error(
+		'      The dashboard spec allows no exception: an administrator must reach every role-gated item.\n',
+	)
+	for (const n of missingAdmin) {
+		console.error(`        ${n.file}  ${n.id}`)
+	}
+	console.error('')
+}
+
 if (badSegmentGates.length > 0) {
 	console.error(
 		`FAIL: ${badSegmentGates.length} workspace.segment gate(s) break the segment rules.`,
@@ -446,6 +466,7 @@ if (
 	|| badLiterals.length > 0
 	|| badSegmentGates.length > 0
 	|| cardGateDrift.length > 0
+	|| missingAdmin.length > 0
 ) {
 	process.exit(1)
 }
