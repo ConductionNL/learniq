@@ -103,17 +103,20 @@ export function rubricScoresOf(selectedLevels) {
 
 /**
  * The sum of the points of the selected levels, each times its criterion's
- * weight. A level stored without a weight (scores saved before weights
- * counted) counts once.
+ * weight. The weight comes from the rubric when it is given (a saved score
+ * holds none), else from the level; a criterion without a positive weight
+ * counts once.
  *
  * @param {Record<string, {points: number, weight?: number}>} selectedLevels Criterion id to level.
+ * @param {object|null} rubric The assignment's Rubric with `criteria`, when there is one.
  * @return {number} The total.
  * @spec openspec/specs/assignments/spec.md#scenario-a-reviewer-completes-an-assigned-peerreview
  * @spec openspec/specs/assignments/spec.md#scenario-a-criterion-with-twice-the-weight-counts-twice
  */
-export function rubricPoints(selectedLevels) {
-	return Object.values(selectedLevels).reduce(
-		(sum, sel) => sum + (sel.points || 0) * criterionWeight(sel),
+export function rubricPoints(selectedLevels, rubric = null) {
+	const weights = new Map((rubric?.criteria ?? []).map((one) => [one.criterionId, criterionWeight(one)]))
+	return Object.entries(selectedLevels).reduce(
+		(sum, [criterionId, sel]) => sum + (sel.points || 0) * (weights.get(criterionId) ?? criterionWeight(sel)),
 		0,
 	)
 }
@@ -198,24 +201,18 @@ export function rubricComplete(rubric, selectedLevels) {
 }
 
 /**
- * Put saved rubric scores back into the selected levels, in place, each with
- * its criterion's weight from the rubric (a saved score holds no weight).
+ * Put saved rubric scores back into the selected levels, in place.
  *
- * @param {Record<string, {levelId: string, points: number, weight?: number}>} selectedLevels Criterion id to level.
+ * @param {Record<string, {levelId: string, points: number}>} selectedLevels Criterion id to level.
  * @param {Array<{criterionId: string, levelId: string, points: number}>} scores The saved scores.
- * @param {object|null} rubric The assignment's Rubric with `criteria`, when there is one.
  * @return {void}
  * @spec openspec/specs/assignments/spec.md#scenario-a-reviewer-completes-an-assigned-peerreview
- * @spec openspec/specs/assignments/spec.md#scenario-a-criterion-with-twice-the-weight-counts-twice
  */
-export function restoreLevels(selectedLevels, scores, rubric = null) {
-	const criteria = rubric?.criteria ?? []
+export function restoreLevels(selectedLevels, scores) {
 	for (const score of scores) {
-		const criterion = criteria.find((one) => one.criterionId === score.criterionId)
 		selectedLevels[score.criterionId] = {
 			levelId: score.levelId,
 			points: score.points,
-			weight: criterionWeight(criterion),
 		}
 	}
 }

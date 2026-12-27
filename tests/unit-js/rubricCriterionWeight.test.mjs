@@ -28,12 +28,12 @@ test('a criterion with twice the weight counts twice', () => {
 	assert.equal(rubricPoints(levels), 12)
 })
 
-test('a reopened marking keeps the weights, so saving it again gives the same mark', () => {
+test('a reopened marking reads the weights from the rubric, so saving it again gives the same mark', () => {
 	const saved = rubricScoresOf(levelsFromPicks(RUBRIC, { structuur: 'low', argumentatie: 'top' }))
 	const restored = {}
-	restoreLevels(restored, saved, RUBRIC)
+	restoreLevels(restored, saved)
 
-	assert.equal(rubricPoints(restored), 9)
+	assert.equal(rubricPoints(restored, RUBRIC), 9)
 })
 
 test('without a rubric a restored score counts once, as before weights counted', () => {

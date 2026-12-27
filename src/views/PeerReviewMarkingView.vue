@@ -249,7 +249,7 @@ export default {
 		 * @spec openspec/specs/assignments/spec.md#scenario-a-reviewer-completes-an-assigned-peerreview
 		 */
 		computedScore() {
-			return rubricPoints(this.selectedLevels)
+			return rubricPoints(this.selectedLevels, this.rubric)
 		},
 
 		/**
@@ -330,7 +330,10 @@ export default {
 
 				await this.loadWork(peerReviewId)
 
-				restoreLevels(this.selectedLevels, this.peerReview.rubricScores ?? [], this.rubric)
+				restoreLevels(
+					this.selectedLevels,
+					this.peerReview.rubricScores ?? [],
+				)
 				this.comments = this.peerReview.comments ?? ''
 			} catch (err) {
 				this.error = this.t(

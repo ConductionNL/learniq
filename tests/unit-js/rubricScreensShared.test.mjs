@@ -44,8 +44,7 @@ afterEach(() => {
 
 const RUBRIC = { criteria: [{ criterionId: 'c1' }, { criterionId: 'c2' }] }
 const SCORES = [{ criterionId: 'c1', levelId: 'l1', points: 3, extra: 'x' }, { criterionId: 'c2', levelId: 'l2', points: 0 }]
-// A restored level carries its criterion's weight; these screens load no rubric, so each counts once (learniq#3730).
-const LEVELS = { c1: { levelId: 'l1', points: 3, weight: 1 }, c2: { levelId: 'l2', points: 0, weight: 1 } }
+const LEVELS = { c1: { levelId: 'l1', points: 3 }, c2: { levelId: 'l2', points: 0 } }
 
 for (const file of ['src/views/SelfAssessmentView.vue', 'src/views/PeerReviewMarkingView.vue']) {
 	test(`${file}: a rubric is complete once every criterion has a level`, async () => {

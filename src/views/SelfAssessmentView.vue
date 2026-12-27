@@ -198,7 +198,7 @@ export default {
 		 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-completes-a-self-assessment-before-submitting
 		 */
 		computedScore() {
-			return rubricPoints(this.selectedLevels)
+			return rubricPoints(this.selectedLevels, this.rubric)
 		},
 
 		/**
@@ -270,7 +270,10 @@ export default {
 				await this.loadExistingSelfAssessment(submissionId)
 
 				if (this.selfAssessment) {
-					restoreLevels(this.selectedLevels, this.selfAssessment.rubricScores ?? [], this.rubric)
+					restoreLevels(
+						this.selectedLevels,
+						this.selfAssessment.rubricScores ?? [],
+					)
 					this.comments = this.selfAssessment.comments ?? ''
 				}
 			} catch (err) {
