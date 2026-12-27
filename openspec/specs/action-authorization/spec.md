@@ -31,11 +31,15 @@ Admin settings, Learniq SHALL show the matrix with one row per action, one colum
 
 #### Scenario: An administrator lets team leads run an action
 
+<!-- @e2e exclude covered by ActionMatrixControllerTest::testASavedMatrixTakesEffectOnTheNextGuardedCall (before the save the guard refuses, after it the granted action opens and an ungranted one stays closed) (phpunit) -->
+
 - **GIVEN** `regulation.assign` allows `compliance-officers` and `hr`, as seeded
 - **WHEN** an administrator ticks `team-leads` for it and saves
 - **THEN** a team lead can assign the rule's courses on the next request
 
 #### Scenario: A malformed save keeps the old matrix
+
+<!-- @e2e exclude covered by ActionMatrixControllerTest::testAMalformedWriteIsRejectedAndChangesNothing (each malformed matrix answers 400 and the store is never written) (phpunit) -->
 
 - **GIVEN** a stored matrix
 - **WHEN** a save arrives without one of the seeded actions
