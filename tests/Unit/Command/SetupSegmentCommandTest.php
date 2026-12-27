@@ -105,6 +105,8 @@ class SetupSegmentCommandTest extends TestCase {
 	 * An unknown code writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-unknown-code-is-refused
 	 */
 	public function testRefusesAnUnknownSegment(): void {
 		$segments = $this->createMock(SegmentServiceInterface::class);
