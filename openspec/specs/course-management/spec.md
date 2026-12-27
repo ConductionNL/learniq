@@ -814,7 +814,7 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 
 #### Scenario: An existing course without metadata stays valid
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by CourseSharingMetadataRegisterTest::testACourseAndALessonWithoutTheFourFieldsStayValid (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a `Course` stored before this change
 - **WHEN** it is read and saved again
