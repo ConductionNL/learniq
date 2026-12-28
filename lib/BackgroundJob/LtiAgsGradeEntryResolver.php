@@ -51,23 +51,17 @@ class LtiAgsGradeEntryResolver {
 	private const GRADE_SCALE_SCHEMA = 'grade-scale';
 
 	/**
-	 * Normalises ObjectService rows to plain arrays.
-	 *
-	 * @var ObjectRow
-	 */
-	private readonly ObjectRow $objectRow;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService   $objectService Reads placements, grade entries and grade scales.
 	 * @param LoggerInterface $logger        Logs why a message is skipped.
+	 * @param ObjectRow       $objectRow     Normalises ObjectService rows to plain arrays.
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly ObjectRow $objectRow = new ObjectRow(),
 	) {
-		$this->objectRow = new ObjectRow();
 	}//end __construct()
 
 	/**
@@ -142,13 +136,9 @@ class LtiAgsGradeEntryResolver {
 			return null;
 		}
 
-		return $this->gradeEntryFor(
-			score: $found['score'],
-			target: $found['target'],
-			placement: $resolved['placement'],
-			placementId: $resolved['placementId'],
-			resultId: $result['resultId']
-		);
+		[$placement, $placeId, $resultId] = [$resolved['placement'], $resolved['placementId'], $result['resultId']];
+
+		return $this->gradeEntryFor(score: $found['score'], target: $found['target'], placement: $placement, placementId: $placeId, resultId: $resultId);
 	}//end gradeEntryForPlacement()
 
 	/**
@@ -379,7 +369,7 @@ class LtiAgsGradeEntryResolver {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (Throwable $e) {
+		} catch (Throwable) {
 			return null;
 		}
 

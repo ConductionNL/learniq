@@ -372,11 +372,6 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 * @return array<string, mixed>
 	 */
 	private function targetFields(array $target, PortalLearner $learner): array {
-		$lifecycle = 'pending';
-		if ($target['mode'] === 'open') {
-			$lifecycle = 'active';
-		}
-
 		$tenantId = $target['tenantId'];
 		if ($tenantId === '') {
 			$tenantId = $learner->tenantId;
@@ -386,7 +381,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 			'courseId' => $target['courseId'],
 			'programmeId' => $target['programmeId'],
 			'mandatory' => $target['mandatory'],
-			'lifecycle' => $lifecycle,
+			'lifecycle' => match ($target['mode']) { 'open' => 'active', default => 'pending' },
 			'tenant_id' => $tenantId,
 		];
 	}//end targetFields()
