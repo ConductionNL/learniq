@@ -179,7 +179,7 @@ class PeerFeedbackAggregator implements IEventListener {
 	 *
 	 * @return array{feedbackItems: list<array{comments: mixed, rubricScores: mixed}>, averageScore: float|null}
 	 *
-	 * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+	 * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
 	 */
 	private static function reviewFigures(array $released): array {
 		$feedbackItems = [];
