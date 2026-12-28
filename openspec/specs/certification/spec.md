@@ -427,12 +427,14 @@ A `Credential` with an `expiresAt` MUST compute `daysUntilExpiry` and `expirySta
 The `revoke` transition of a `Credential` (`issued` to `revoked`) MUST require a non-empty `revocationReason` and MUST store it on the credential.
 
 #### Scenario: An HR officer revokes with a reason
+<!-- @e2e exclude covered by CredentialRevokeReasonTest::testAnHrOfficerRevokesWithAReason, which reads the revoke transition and its reason field from the shipped schema (phpunit) -->
 
 - **GIVEN** an issued certificate
 - **WHEN** an HR officer revokes it with the reason "Issued for the wrong course"
 - **THEN** the certificate is `revoked` and carries that reason
 
 #### Scenario: A revoke without a reason is refused
+<!-- @e2e exclude covered by CredentialRevokeReasonTest::testARevokeWithoutAReasonIsRefused, which asserts the reason is a required input of the revoke transition from `issued` (phpunit) -->
 
 - **GIVEN** an issued certificate
 - **WHEN** an HR officer revokes it without a reason
