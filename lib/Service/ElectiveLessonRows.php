@@ -299,7 +299,7 @@ class ElectiveLessonRows {
 		$offerName = (string)($offer['name'] ?? '');
 		$teacher = trim((string)($offer['teacherName'] ?? ''));
 
-		$lifecycle = $this->lifecycleOf(left: $left, window: $window, now: $now);
+		$lifecycle = $this->lifecycleOf(left: $left, open: $this->electives->isOpen(window: $window, now: $now));
 		$note = null;
 		if ($lifecycle === self::FULL) {
 			$note = $this->fullNote(teacher: $teacher);
@@ -326,18 +326,17 @@ class ElectiveLessonRows {
 	 * A lesson's place state: full without places left, else open while its
 	 * sign-up window is open, else closed.
 	 *
-	 * @param int                                                                 $left   The places left.
-	 * @param array{opensAt: ?DateTimeImmutable, closesAt: ?DateTimeImmutable} $window The lesson's sign-up window.
-	 * @param DateTimeImmutable                                                   $now    Now.
+	 * @param int  $left The places left.
+	 * @param bool $open Whether the lesson's sign-up window is open now.
 	 *
 	 * @return string
 	 */
-	private function lifecycleOf(int $left, array $window, DateTimeImmutable $now): string {
+	private function lifecycleOf(int $left, bool $open): string {
 		if ($left === 0) {
 			return self::FULL;
 		}
 
-		if ($this->electives->isOpen(window: $window, now: $now) === true) {
+		if ($open === true) {
 			return self::OPEN;
 		}
 
