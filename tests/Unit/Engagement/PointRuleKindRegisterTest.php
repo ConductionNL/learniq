@@ -54,9 +54,9 @@ class PointRuleKindRegisterTest extends TestCase {
 		$kinds = $this->kinds();
 
 		self::assertSame(
-			['enrolment-completed', 'submission-on-time', 'finalgrade-passed', 'streak-milestone'],
-			$kinds
+			expected: ['enrolment-completed', 'submission-on-time', 'finalgrade-passed', 'streak-milestone'],
+			actual: $kinds
 		);
-		self::assertNotContains('peer-review', $kinds);
+		self::assertNotContains(needle: 'peer-review', haystack: $kinds);
 	}//end testNoPointRuleKindExistsForPeerReview()
 }//end class
