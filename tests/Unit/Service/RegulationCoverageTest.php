@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
 #[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
 #[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingService::class)]
 class RegulationCoverageTest extends TestCase {
 
 	/**

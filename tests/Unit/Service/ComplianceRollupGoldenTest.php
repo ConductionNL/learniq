@@ -46,6 +46,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
 #[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
 #[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingService::class)]
 class ComplianceRollupGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/ComplianceRollup.json';

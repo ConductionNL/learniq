@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Learniq\Listener\Registrar\RegistersEventListeners::class)]
 #[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\CaseListenerRegistrar::class)]
 class ListenerRegistrarGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/ListenerRegistrars.json';
