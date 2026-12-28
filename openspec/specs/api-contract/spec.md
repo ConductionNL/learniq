@@ -15,6 +15,7 @@ How Learniq's JSON API meets the NL API Design Rules that apply to every endpoin
 Every response of an endpoint under `/api/` MUST carry an `API-Version` header with the installed app version, which is also the `info.version` of the OpenAPI document (/core/version-header). Responses outside `/api/` MUST NOT carry it.
 
 #### Scenario: A successful API call names its version
+<!-- @e2e tests/e2e/spec-coverage/api-contract.spec.ts -->
 
 
 - GIVEN Learniq is installed at version 1.2.3
@@ -26,6 +27,7 @@ Every response of an endpoint under `/api/` MUST carry an `API-Version` header w
 A JSON error response (status 400 or higher) of an endpoint under `/api/v1/` MUST be served as `application/problem+json` with the members `type`, `title` and `status`, plus `detail` when the body already carries a `detail`, `message` or `error` text (/core/error-handling/problem-details). Every member the body already had MUST be kept. An error of an unversioned `/api/` path MUST keep its body and content type exactly as before, so existing callers see no change. A body that already uses `type`, `title` or `status` for something else, or that is a JSON list, MUST be left as it is.
 
 #### Scenario: A not-found error becomes problem details
+<!-- @e2e tests/e2e/spec-coverage/api-contract.spec.ts -->
 
 
 - GIVEN an endpoint under `/api/v1/` answers `404` with `{"error": "Thing not found"}`
@@ -38,6 +40,7 @@ A JSON error response (status 400 or higher) of an endpoint under `/api/v1/` MUS
 `GET /index.php/apps/learniq/api/v1/openapi.json` MUST return the OpenAPI document without authentication, with `Access-Control-Allow-Origin: *` and with `info.version` set to the installed app version (/core/publish-openapi). When the document is not installed it MUST answer 404.
 
 #### Scenario: Anyone can read the API description
+<!-- @e2e tests/e2e/spec-coverage/api-contract.spec.ts -->
 
 
 - GIVEN a client that is not logged in
@@ -50,6 +53,7 @@ A JSON error response (status 400 or higher) of an endpoint under `/api/v1/` MUS
 Every route under `/api/` MUST also be served under `/api/v1/`, with the same controller, requirements and defaults (/core/uri-version). A route the app already declares under `/api/v1/` keeps its path; an unversioned path whose versioned form such a route answers keeps no successor and is listed in `ApiPathAliases::WITHOUT_SUCCESSOR`. The unversioned path MUST keep answering exactly as before, and its responses MUST carry a `Deprecation` header and a `Link` header naming the `/api/v1/` successor with `rel="successor-version"` (/core/deprecation-schedule). The OpenAPI document MUST name `/index.php/apps/learniq/api/v1` as its server and MUST describe every versioned path the app routes, and no other path.
 
 #### Scenario: An unversioned path names its successor
+<!-- @e2e tests/e2e/spec-coverage/api-contract.spec.ts -->
 
 
 - GIVEN a client calls `GET /index.php/apps/learniq/api/settings`
@@ -58,6 +62,7 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 - AND the response MUST carry `Link: </index.php/apps/learniq/api/v1/settings>; rel="successor-version"`
 
 #### Scenario: The versioned path answers the same request
+<!-- @e2e tests/e2e/spec-coverage/api-contract.spec.ts -->
 
 
 - GIVEN a route `/api/settings`
@@ -69,6 +74,7 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 Paths that implement a protocol defined elsewhere (xAPI Learning Record Store, cmi5 fetch URL, Health check, Prometheus metrics, iCalendar feeds) MUST NOT get a `/api/v1/` alias, a `Deprecation` header, an `API-Version` header or a problem details rewrite: their formats belong to their standard. They are listed in `lib/Middleware/Support/StandardProtocolPaths.php` and are not described in the OpenAPI document.
 
 #### Scenario: A protocol path is left alone
+<!-- @e2e tests/e2e/spec-coverage/api-contract.spec.ts -->
 
 
 - GIVEN a client calls `/index.php/apps/learniq/api/lrs/statements` and it answers `400` with `{"error": "x"}`
