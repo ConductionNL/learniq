@@ -1418,12 +1418,14 @@ A course MAY list what a participant brings; a participant's next course day and
 A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the catalogue. The `publish` transition (`draft` to `published`) MUST pass `CoursePublishGuard`. A published course MAY be archived, and an archived course MAY return to `draft`.
 
 #### Scenario: A new course stays out of sight until it is published
+<!-- @e2e exclude covered by tests/unit-js/courseLifecycleRegister.test.mjs 'a new course starts in draft' and 'a signed-in user reads a course only once it is published' (node unit test, npm run test:js-unit); the catalogue list and the read rule are the register's, which the node test pins -->
 
 - **GIVEN** a teacher creates the course "Excel basis"
 - **WHEN** a learner opens the catalogue
 - **THEN** "Excel basis" is not listed and the course is in `draft`
 
 #### Scenario: Publishing makes the course available
+<!-- @e2e exclude covered by tests/unit-js/courseLifecycleRegister.test.mjs 'publishing moves draft to published through CoursePublishGuard' (node unit test, npm run test:js-unit); the guard's own logic is covered by its PHPUnit test -->
 
 - **GIVEN** the course "Excel basis" in `draft` that passes `CoursePublishGuard`
 - **WHEN** the teacher publishes it
@@ -1434,6 +1436,7 @@ A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the ca
 A `Course` MUST be able to carry `name_nl` next to `name`, and a `language`. The course settings form MUST offer both names, and both MUST be stored on the course.
 
 #### Scenario: A teacher gives a course its Dutch name
+<!-- @e2e exclude covered by tests/unit-js/courseLifecycleRegister.test.mjs 'a course keeps a Dutch name next to its name' (node unit test, npm run test:js-unit); the settings form is generated from the schema's properties, so the stored properties are what the test pins -->
 
 - **GIVEN** a course with `name` "Working at height"
 - **WHEN** the teacher enters "Werken op hoogte" as the Dutch name and saves
