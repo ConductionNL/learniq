@@ -338,6 +338,7 @@ Per learner of a cohort, the report MUST show the hours attended (the `lesuren` 
 A user in `instructors` or `compliance-officers` MUST be able to open a self check-in window for a session from the register screen, choosing `rotating-qr` for a lesson in a room or `link` for an online lesson. A window MUST close at its `closesAt`, which MUST NOT be later than the session's end, or earlier when the teacher closes it. A learner MUST NOT be able to read a `CheckInWindow` through any route.
 
 #### Scenario: A teacher shows the check-in code on the board
+<!-- @e2e tests/e2e/self-check-in.spec.ts (the code that changes every thirty seconds is pinned by CheckInCodeServiceTest::testOnlyTheRotatingCodeChangesWithTheClock) -->
 
 - **GIVEN** a teacher on the register screen of "Wiskunde B, 4 havo" on Tuesday at 08:30
 - **WHEN** the teacher chooses "Open self check-in" in the room mode
@@ -361,6 +362,7 @@ In `rotating-qr` mode the code MUST be derived from the window id and the curren
 A signed-in learner who is in the `learnerIds` of the session's cohort MUST be able to check in with a valid code while the window is open. The server MUST write one `AttendanceRecord` with `status` `present`, or `late` when the check-in comes after the session start plus `lateAfterMinutes`, with `markedVia: self-check-in`. A caller outside the cohort, after the window closed, or with an invalid code MUST be refused with a plain reason and nothing written.
 
 #### Scenario: A learner scans the code at the start of the lesson
+<!-- @e2e tests/e2e/self-check-in.spec.ts (CheckInServiceTest::testALearnerChecksInPresent pins the present record) -->
 
 - **GIVEN** learner m.yilmaz in the cohort of "Wiskunde B, 4 havo" and an open window
 - **WHEN** m.yilmaz scans the QR code on the board and taps "Check in"
@@ -515,6 +517,7 @@ A course day's session MAY be split into parts (morning, afternoon); attendance 
 An `AttendanceRecord` MUST carry a `status` of `present`, `absent-unexcused`, `absent-excused`, `late` or `left-early`. A `late` mark MAY carry `lateMinutes`. Only `absent-unexcused` MUST count as an unexcused absence.
 
 #### Scenario: A teacher marks a learner late
+<!-- @e2e tests/e2e/attendance-roll-call-register.spec.ts -->
 
 - **GIVEN** a lesson in progress
 - **WHEN** the teacher marks a learner `late` with 10 minutes
