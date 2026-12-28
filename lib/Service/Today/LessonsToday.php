@@ -184,14 +184,14 @@ final class LessonsToday {
 		$test     = (string)($tests[$id] ?? '');
 		$parts    = array_merge(
 			[self::roomOf(session: $session), $this->summaryOf(state: $state, tally: $tally, pupils: $pupils)],
-			$this->extraParts(state: $state, test: $test, isNext: $isNext)
+			$this->extraParts(test: self::testShown(state: $state, test: $test), isNext: $isNext)
 		);
 		$fields   = new LessonRowFields();
 		$state    = $fields->withTest(state: $state, test: $test);
 		$date     = $fields->dateOf(starts: $starts, now: $now);
 		$cohortId = self::idOf(row: $cohort);
 
-		return ['id' => $id, 'kind' => 'lesson'] + self::labelsOf(session: $session, cohort: $cohort, zone: $now->getTimezone()) + [
+		return ['id' => $id, 'kind' => 'lesson'] + self::labelsOf(lesson: ['session' => $session, 'cohort' => $cohort], zone: $now->getTimezone()) + [
 			'line'       => implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== ''))),
 			'state'      => $state,
 			'stateLabel' => $this->stateLabel(state: $state),
@@ -207,15 +207,14 @@ final class LessonsToday {
 	 * a test it holds (unless cancelled; board vaartveld/LqToday 'SO
 	 * spelling', pill Toets), and a note when it is her next lesson.
 	 *
-	 * @param string $state  The lesson's state before a test relabels it.
-	 * @param string $test   The title of the lesson's test, or ''.
+	 * @param string $test   The title of the lesson's test, or '' when it has none or is cancelled.
 	 * @param bool   $isNext Whether this is her next lesson.
 	 *
 	 * @return array<int, string>
 	 */
-	private function extraParts(string $state, string $test, bool $isNext): array {
+	private function extraParts(string $test, bool $isNext): array {
 		$parts = [];
-		if ($test !== '' && $state !== 'cancelled') {
+		if ($test !== '') {
 			$parts[] = $test;
 		}
 
@@ -227,15 +226,31 @@ final class LessonsToday {
 	}//end extraParts()
 
 	/**
+	 * The test title a lesson's line shows: none for a cancelled lesson.
+	 *
+	 * @param string $state The lesson's state before a test relabels it.
+	 * @param string $test  The title of the lesson's test, or ''.
+	 *
+	 * @return string
+	 */
+	private static function testShown(string $state, string $test): string {
+		if ($state === 'cancelled') {
+			return '';
+		}
+
+		return $test;
+	}//end testShown()
+
+	/**
 	 * A lesson's hour, time and title, as its row shows them.
 	 *
-	 * @param array<string, mixed> $session The lesson.
-	 * @param array<string, mixed> $cohort  Its group's cohort.
-	 * @param DateTimeZone         $zone    Her time zone.
+	 * @param array<string, array<string, mixed>> $lesson `session`, the lesson, and `cohort`, its group's cohort.
+	 * @param DateTimeZone                        $zone   Her time zone.
 	 *
 	 * @return array{hour: string, time: string, title: string}
 	 */
-	private static function labelsOf(array $session, array $cohort, DateTimeZone $zone): array {
+	private static function labelsOf(array $lesson, DateTimeZone $zone): array {
+		['session' => $session, 'cohort' => $cohort] = $lesson;
 		$labels = new LessonLabels();
 		return [
 			'hour'  => $labels->hourText(hour: (new LessonFacts())->hourOf(session: $session)),

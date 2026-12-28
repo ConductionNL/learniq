@@ -124,11 +124,8 @@ class EmployerBookingFacts {
 				'lifecycle' => $lifecycle,
 			]
 		);
-		$day = $this->bookedDay(
-			course: $course,
-			sessions: $sessions,
-			facts: ['days' => $days, 'context' => $context, 'upcoming' => $this->upcoming(lifecycle: $lifecycle, days: $days, today: $today)]
-		);
+		$upcoming = $this->upcoming(lifecycle: $lifecycle, days: $days, today: $today);
+		$day      = $this->bookedDay(course: $course, facts: ['sessions' => $sessions, 'days' => $days, 'context' => $context, 'upcoming' => $upcoming]);
 
 		return [
 			'booking' => $this->bookingFields(
@@ -147,16 +144,15 @@ class EmployerBookingFacts {
 	 * bring. The participant reads what to bring on his enrolment; the
 	 * booking does not copy it.
 	 *
-	 * @param array<string, mixed>             $course   The course of the edition (name, tags), or [].
-	 * @param array<int, array<string, mixed>> $sessions The edition's sessions.
-	 * @param array<string, mixed>             $facts    `days`, `context` and `upcoming`, as courseDay() takes them.
+	 * @param array<string, mixed> $course The course of the edition (name, tags), or [].
+	 * @param array<string, mixed> $facts  `sessions`, `days`, `context` and `upcoming`; courseDay() takes the sessions from it.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 */
-	private function bookedDay(array $course, array $sessions, array $facts): array {
-		$day = $this->courseDay(sessions: $sessions, facts: $facts);
+	private function bookedDay(array $course, array $facts): array {
+		$day = $this->courseDay(sessions: $facts['sessions'], facts: $facts);
 		$day['bringList'] = self::bringList(course: $course);
 		return $day;
 	}//end bookedDay()
