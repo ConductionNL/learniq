@@ -78,29 +78,13 @@ final class LessonHours {
 	 * @spec openspec/changes/archive/2026-11-24-absence-reports-seen-and-ended/tasks.md#T3
 	 */
 	public function hourOf(string $sessionId, array $sessions): ?int {
-		$session = null;
 		$sessions = array_values(array_filter($sessions, 'is_array'));
-		foreach ($sessions as $candidate) {
-			if ($this->idOf(session: $candidate) === $sessionId) {
-				$session = $candidate;
-				break;
-			}
-		}
-
-		$start = $this->start(session: ($session ?? []));
+		$start    = $this->start(session: ($this->sessionById(sessionId: $sessionId, sessions: $sessions) ?? []));
 		if ($start === null) {
 			return null;
 		}
 
-		$day = $start->format('Y-m-d');
-		$starts = [];
-		foreach ($sessions as $candidate) {
-			$other = $this->start(session: $candidate);
-			if ($other !== null && $other->format('Y-m-d') === $day) {
-				$starts[$this->idOf(session: $candidate)] = $other->getTimestamp();
-			}
-		}
-
+		$starts = $this->startsOnDay(day: $start->format('Y-m-d'), sessions: $sessions);
 		asort($starts);
 		$position = array_search($sessionId, array_keys($starts), true);
 		if ($position === false) {
@@ -109,6 +93,44 @@ final class LessonHours {
 
 		return ($position + 1);
 	}//end hourOf()
+
+	/**
+	 * The session with this id, or null.
+	 *
+	 * @param string                           $sessionId The session.
+	 * @param array<int, array<string, mixed>> $sessions  The sessions to search.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function sessionById(string $sessionId, array $sessions): ?array {
+		foreach ($sessions as $candidate) {
+			if ($this->idOf(session: $candidate) === $sessionId) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end sessionById()
+
+	/**
+	 * Start timestamps of the sessions on one day, keyed by session id.
+	 *
+	 * @param string                           $day      The day as Y-m-d.
+	 * @param array<int, array<string, mixed>> $sessions The sessions.
+	 *
+	 * @return array<string, int>
+	 */
+	private function startsOnDay(string $day, array $sessions): array {
+		$starts = [];
+		foreach ($sessions as $candidate) {
+			$other = $this->start(session: $candidate);
+			if ($other !== null && $other->format('Y-m-d') === $day) {
+				$starts[$this->idOf(session: $candidate)] = $other->getTimestamp();
+			}
+		}
+
+		return $starts;
+	}//end startsOnDay()
 
 	/**
 	 * Whether an hour lies in a report's range.

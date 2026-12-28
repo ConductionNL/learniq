@@ -27,15 +27,15 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The command stores the segment the way the wizard's segment step does.
- *
- * @covers \OCA\Learniq\Command\SetupSegmentCommand
  */
+#[CoversClass(\OCA\Learniq\Command\SetupSegmentCommand::class)]
 class SetupSegmentCommandTest extends TestCase {
 
 	/**
@@ -105,6 +105,8 @@ class SetupSegmentCommandTest extends TestCase {
 	 * An unknown code writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-unknown-code-is-refused
 	 */
 	public function testRefusesAnUnknownSegment(): void {
 		$segments = $this->createMock(SegmentServiceInterface::class);

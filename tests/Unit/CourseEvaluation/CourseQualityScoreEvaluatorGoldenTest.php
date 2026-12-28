@@ -13,14 +13,14 @@ use OCA\Learniq\Service\CourseQualityScoreEvaluator;
 use OCA\Learniq\Tests\Support\GoldenFile;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins what a quality score reads and answers against
  * golden/CourseQualityScoreEvaluator.json.
- *
- * @covers \OCA\Learniq\Service\CourseQualityScoreEvaluator
  */
+#[CoversClass(\OCA\Learniq\Service\CourseQualityScoreEvaluator::class)]
 class CourseQualityScoreEvaluatorGoldenTest extends TestCase {
 	use GoldenFile;
 

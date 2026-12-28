@@ -23,13 +23,13 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ImportCaller.
- *
- * @covers \OCA\Learniq\Controller\ImportCaller
  */
+#[CoversClass(\OCA\Learniq\Controller\ImportCaller::class)]
 class ImportCallerTest extends TestCase {
 
 	/**

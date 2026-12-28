@@ -38,6 +38,7 @@ use OCA\Learniq\Tests\Support\ContractImplementations;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -274,9 +275,8 @@ class BackfillWalkGoldenTest extends TestCase {
 	 * @param list<string> $expected Its messages, in order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider steps
 	 */
+	#[DataProvider('steps')]
 	public function testTheWalkReadsPagesAndStopsOnAFailedPage(string $class, array $schemas, array $expected): void {
 		$this->step(class: $class)->run($this->repairOutput());
 

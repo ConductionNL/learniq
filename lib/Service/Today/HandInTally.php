@@ -120,14 +120,29 @@ final class HandInTally {
 			return $entry;
 		}
 
-		$submittedAt = self::moment(value: ($submission['submittedAt'] ?? null));
-		$now         = $context['now'];
-		if ($submittedAt !== null && $submittedAt->setTimezone($now->getTimezone())->format('Y-m-d') === $now->format('Y-m-d')) {
+		if ($this->submittedToday(submission: $submission, now: $context['now']) === true) {
 			$entry['today']++;
 		}
 
 		return $entry;
 	}//end tally()
+
+	/**
+	 * Whether the hand-in arrived on the same calendar day as now.
+	 *
+	 * @param array<string, mixed> $submission The hand-in.
+	 * @param DateTimeImmutable   $now        The current moment.
+	 *
+	 * @return bool True when submitted today.
+	 */
+	private function submittedToday(array $submission, DateTimeImmutable $now): bool {
+		$submittedAt = self::moment(value: ($submission['submittedAt'] ?? null));
+		if ($submittedAt === null) {
+			return false;
+		}
+
+		return $submittedAt->setTimezone($now->getTimezone())->format('Y-m-d') === $now->format('Y-m-d');
+	}//end submittedToday()
 
 	/**
 	 * Whether a hand-in has a grade, or has been marked by the teacher as a second marker.

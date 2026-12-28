@@ -27,15 +27,15 @@ use OCA\Learniq\Lifecycle\MarkRubricCompletionGuard;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for MarkRubricCompletionGuard (Submission.return).
- *
- * @covers \OCA\Learniq\Lifecycle\MarkRubricCompletionGuard
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\MarkRubricCompletionGuard::class)]
 class MarkRubricCompletionGuardTest extends TestCase {
 
 	private const ASSIGNMENT_ID = 'assignment-1';

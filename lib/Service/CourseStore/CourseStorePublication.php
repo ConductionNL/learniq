@@ -106,17 +106,8 @@ class CourseStorePublication implements CourseStorePublicationInterface {
 				rightsCleared: $rightsCleared,
 				purpose: CourseShareExportServiceInterface::PURPOSE_STORE
 			);
-		} catch (SharingBlockedException $e) {
-			return self::result(
-				status: Http::STATUS_UNPROCESSABLE_ENTITY,
-				body: ['error' => $e->getMessage(), 'blockers' => $e->getBlockers()]
-			);
 		} catch (Throwable $e) {
-			$this->logger->error(message: 'Learniq course store: publish failed for ' . $courseId . ': ' . $e->getMessage());
-			return self::result(
-				status: Http::STATUS_INTERNAL_SERVER_ERROR,
-				body: ['error' => 'The course could not be prepared for the store.']
-			);
+			return $this->packageFailure(error: $e, courseId: $courseId);
 		}
 
 		$outcome = $this->publisher->publish(package: $package);
@@ -124,6 +115,29 @@ class CourseStorePublication implements CourseStorePublicationInterface {
 		return self::result(status: (self::PUBLISH_STATUS[$outcome['outcome']] ?? Http::STATUS_BAD_GATEWAY), body: $outcome);
 
 	}//end publish()
+
+	/**
+	 * The answer for a package that could not be built: refused by the sharing gate, or an unexpected failure.
+	 *
+	 * @param Throwable $error    What stopped the build.
+	 * @param string    $courseId The course being published.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private function packageFailure(Throwable $error, string $courseId): array {
+		if ($error instanceof SharingBlockedException) {
+			return self::result(
+				status: Http::STATUS_UNPROCESSABLE_ENTITY,
+				body: ['error' => $error->getMessage(), 'blockers' => $error->getBlockers()]
+			);
+		}
+
+		$this->logger->error(message: 'Learniq course store: publish failed for ' . $courseId . ': ' . $error->getMessage());
+		return self::result(
+			status: Http::STATUS_INTERNAL_SERVER_ERROR,
+			body: ['error' => 'The course could not be prepared for the store.']
+		);
+	}//end packageFailure()
 
 	/**
 	 * Why nothing is published for this caller before a package is built: no

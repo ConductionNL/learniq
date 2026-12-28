@@ -100,7 +100,7 @@ silent limitation.
 
 #### Scenario: Threshold crossing fires via declared calculation trigger
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by AttendanceThresholdRegisterTest::testThresholdCrossedNotificationNotifiesTheCoordinators (phpunit: the rule is a declared calculatedChange on unexcusedLesuren that notifies the coordinators; OpenRegister fires it) -->
 
 - **GIVEN** an `AttendanceThreshold` rule expressed as a declared calculation
 - **WHEN** a cohort's aggregated unexcused-lesuren count crosses the limit
@@ -216,7 +216,7 @@ of the finding.
 
 #### Scenario: An existing AttendanceFlag without a declared flagKind defaults to signal-verzuim
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by AttendanceFlagKindTest::testALangdurigRelatiefVerzuimFlagIsItsOwnKind (phpunit: the schema declares signal-verzuim as the default and validates each declared kind) -->
 
 - **GIVEN** an `AttendanceFlag` row created before this change, with no `flagKind` value stored
 - **WHEN** the row is read
@@ -338,6 +338,7 @@ Per learner of a cohort, the report MUST show the hours attended (the `lesuren` 
 A user in `instructors` or `compliance-officers` MUST be able to open a self check-in window for a session from the register screen, choosing `rotating-qr` for a lesson in a room or `link` for an online lesson. A window MUST close at its `closesAt`, which MUST NOT be later than the session's end, or earlier when the teacher closes it. A learner MUST NOT be able to read a `CheckInWindow` through any route.
 
 #### Scenario: A teacher shows the check-in code on the board
+<!-- @e2e tests/e2e/self-check-in.spec.ts (the code that changes every thirty seconds is pinned by CheckInCodeServiceTest::testOnlyTheRotatingCodeChangesWithTheClock) -->
 
 - **GIVEN** a teacher on the register screen of "Wiskunde B, 4 havo" on Tuesday at 08:30
 - **WHEN** the teacher chooses "Open self check-in" in the room mode
@@ -361,6 +362,7 @@ In `rotating-qr` mode the code MUST be derived from the window id and the curren
 A signed-in learner who is in the `learnerIds` of the session's cohort MUST be able to check in with a valid code while the window is open. The server MUST write one `AttendanceRecord` with `status` `present`, or `late` when the check-in comes after the session start plus `lateAfterMinutes`, with `markedVia: self-check-in`. A caller outside the cohort, after the window closed, or with an invalid code MUST be refused with a plain reason and nothing written.
 
 #### Scenario: A learner scans the code at the start of the lesson
+<!-- @e2e tests/e2e/self-check-in.spec.ts (CheckInServiceTest::testALearnerChecksInPresent pins the present record) -->
 
 - **GIVEN** learner m.yilmaz in the cohort of "Wiskunde B, 4 havo" and an open window
 - **WHEN** m.yilmaz scans the QR code on the board and taps "Check in"
@@ -400,6 +402,7 @@ The check-in endpoint MUST NOT create a second record or change an existing `Att
 When an `ExcuseRequest` moves to `approved` or `rejected`, the transition MUST stamp `decidedBy` with the signed-in user who made the decision and `decidedAt` with the time of the decision.
 
 #### Scenario: The guardian sees who approved the report and when
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'b. an absence report goes from the guardian to the teacher and back': the report ends approved with a decidedAt; the teacher's id in decidedBy, the "Goedgekeurd" line with name and time and the inbox sentence are not asserted -->
 - **GIVEN** a guardian's absence report in `submitted`
 - **WHEN** the group teacher approves it
 - **THEN** the report carries `decidedBy` = the teacher's user id and a `decidedAt`
@@ -463,6 +466,7 @@ A repair step MUST stamp `teacherIds` on every existing `ExcuseRequest` the same
 - @e2e exclude schema contract; covered by tests/Unit/Settings/RequiredLearnerRefRegisterTest.php (testTheFragmentsAcceptThePupilAndRefuseItsAbsence)
 
 #### Scenario: The guardian picks her child from cards, never a free field
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'b0. the guardian reports the absence through the form on the site': it picks the child on the card group and sends the report; it does not assert the group and teacher on each card, the absence of "niet verplicht", the day cards or that a report without a child is refused -->
 - GIVEN the guardian's absence form on the Wilgenboom site, Fatima with Vera and Sami
 - WHEN she opens it
 - THEN "Wie is er afwezig?" offers one card per child of hers, with group and teacher, and no "niet verplicht"; a report without a child is not sent
@@ -492,6 +496,7 @@ For each pupil with an attendance threshold, `attendance-summary` MUST carry the
 - **THEN** Sem is listed with "14 van 16 uur" and no flag exists for him
 
 #### Scenario: The count drops
+<!-- @e2e exclude covered by tests/Unit/Service/Attendance/UnauthorisedHoursWindowTest.php::testAPupilNearingAndDroppingBelow (phpunit): Finn at 14 of 16 is nearing, a lesson excused back to 10 is not any more -->
 - **GIVEN** Finn is at 12 of 16
 - **WHEN** two of his hours are excused afterwards
 - **THEN** his count reads 10 of 16 and he is no longer listed
@@ -512,6 +517,7 @@ A course day's session MAY be split into parts (morning, afternoon); attendance 
 An `AttendanceRecord` MUST carry a `status` of `present`, `absent-unexcused`, `absent-excused`, `late` or `left-early`. A `late` mark MAY carry `lateMinutes`. Only `absent-unexcused` MUST count as an unexcused absence.
 
 #### Scenario: A teacher marks a learner late
+<!-- @e2e tests/e2e/attendance-roll-call-register.spec.ts -->
 
 - **GIVEN** a lesson in progress
 - **WHEN** the teacher marks a learner `late` with 10 minutes
@@ -646,6 +652,7 @@ An `excuse-request` MAY name `fromLessonHour` and `toLessonHour` on a single day
 The roll-call page MUST list every pupil of one group for one day, each starting as present. A teacher MUST be able to mark a pupil late with a number of minutes (quick choices 5, 10 and 15, or any whole number from 1 to 600), absent with permission with a reason (`illness`, `appointment` or `other`), or absent without permission, with one tap or key per pupil. One save MUST write one `AttendanceRecord` per changed pupil, carrying `lateMinutes` for a late mark and `absenceReasonKind` for an absence, and MUST leave unchanged pupils alone. A late mark MUST name its minutes and an absence with permission MUST name its reason, or the save is refused. The page MUST work at phone width, with the keyboard alone, and with a screen reader.
 
 #### Scenario: The teacher marks one pupil late and one absent without permission
+
 - **GIVEN** the teacher of Groep 7 opens today's register
 - **WHEN** they mark Vera late by 10 minutes and Daan absent without permission, and save
 - **THEN** Vera's record has status `late` and `lateMinutes` 10
@@ -662,11 +669,13 @@ The roll-call page MUST list every pupil of one group for one day, each starting
 A member of `instructors` MUST open only the registers of groups whose `teacherIds` or `teacherAssignments` list them. Members of `coordinators`, `administration-managers`, `team-leads` (the teamleider, who reads the head's Today) and `admin` MUST open the register of any group. Anyone else MUST be refused. The server MUST check this on every read and save, and MUST write the records itself.
 
 #### Scenario: A teacher cannot open another group
+
 - **GIVEN** the teacher of Groep 7
 - **WHEN** they ask for the register of Groep 3
 - **THEN** the answer is refused and nothing is shown
 
 #### Scenario: A coordinator opens any group
+
 - **GIVEN** a member of `coordinators`
 - **WHEN** they open the roll-call
 - **THEN** they can choose every group of the school
@@ -704,6 +713,7 @@ When the group has no lesson that day, saving the register MUST create one `Sess
 The menu MUST offer "Today's register" to `instructors`, `coordinators` and `administration-managers`. On the teacher dashboard, "Lessen om in te vullen" MUST list lessons that started today or earlier, newest first, and a click MUST open the roll-call for that lesson's group and day.
 
 #### Scenario: The newest lesson comes first
+<!-- @e2e exclude partly covered by RollCallLessons, which sorts the group's lessons newest first (lib/Service/Attendance/RollCallLessons.php) and is exercised by tests/Unit/Service/Attendance/RollCallLessonsTest.php; no test asserts the order of the dashboard list or the roll-call a click opens -->
 - **GIVEN** a group teacher with lessons on Monday and Tuesday
 - **WHEN** they open the teacher dashboard on Tuesday
 - **THEN** Tuesday's lesson is first in "Lessen om in te vullen"
@@ -783,6 +793,7 @@ A repair step MUST count the summary of every learner with attendance records, w
 - **THEN** the header shows no transition
 
 #### Scenario: The fields stay read only
+<!-- @e2e exclude covered by tests/unit-js/attendanceFlagPages.test.mjs 'Scenario "The fields stay read only"' (node unit test, npm run test:js-unit): both the list and the detail page are declared read only, with lifecycle transitions as the only actions -->
 
 - **GIVEN** an attendance flag in any state
 - **WHEN** a user in `compliance-officers` opens it
@@ -817,6 +828,7 @@ The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard`
 On a `reported` flag the page MUST offer "Record the municipality's answer", which asks for the MAS route and a note and runs `recordMunicipalityFeedback`. The dialog MUST NOT ask for `receivedAt` or `recordedBy`.
 
 #### Scenario: A coordinator records the MAS route (municipality's answer is recorded from the page)
+<!-- @e2e exclude partly covered by tests/Unit/Listener/MunicipalityFeedbackStampListenerTest.php::testRecorderAndReceivedAtAreSavedOntoTheJob and tests/e2e/attendance-flag-closing.spec.ts 'after the MAS route is recorded the flag can be closed': the recorder is stamped and a recorded route lets the flag close, but no test chooses "Record the municipality's answer" on the page and types the route -->
 
 - **GIVEN** a flag in `reported`
 - **WHEN** a user in `compliance-officers` chooses "Record the municipality's answer", types a MAS route and saves

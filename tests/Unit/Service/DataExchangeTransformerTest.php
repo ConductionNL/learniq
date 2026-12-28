@@ -24,12 +24,11 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\DataExchangeTransformer;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\DataExchangeTransformer
- */
+#[CoversClass(\OCA\Learniq\Service\DataExchangeTransformer::class)]
 class DataExchangeTransformerTest extends TestCase {
 
 	/**

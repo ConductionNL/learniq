@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\CourseStore;
 
 use OCA\Learniq\Service\CourseStore\CourseStoreRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CourseStoreRequest.
- *
- * @covers \OCA\Learniq\Service\CourseStore\CourseStoreRequest
  */
+#[CoversClass(\OCA\Learniq\Service\CourseStore\CourseStoreRequest::class)]
 class CourseStoreRequestTest extends TestCase {
 
 	/**

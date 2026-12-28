@@ -39,6 +39,7 @@ rotation is blocked within the 24-hour throttle window; and a `tenantId` that do
 server-resolved bound tenant is rejected (403) before any key-management call is made.
 
 #### Scenario: Credential issued with verifiable URL
+
 - **GIVEN** a learner who completes a course or exam with a defined certificate template
 - **WHEN** the credential is issued
 - **THEN** an EDCI / Europass credential and an Open Badges 3.0 badge are produced, each with a verifiable URL
@@ -302,6 +303,8 @@ A reissue MUST NOT change a credential's `id`, `learnerId`, `courseId`, `issuedA
 
 #### Scenario: The certificate's history shows the reissue
 
+<!-- @e2e exclude covered by CredentialReissueServiceTest::testAReissueKeepsWhoAndWhenAndRecordsWhy (phpunit: the reissue writes who and why and never the issue date) and CredentialReissueServiceTest::testTheCredentialPagesReadAsRecorded -->
+
 - **GIVEN** a certificate issued on 12 June 2026 and reissued on 20 September 2026 by Sanne Jansen with the reason "tekst van de cursus aangepast"
 - **WHEN** an HR officer opens the certificate
 - **THEN** it still shows 12 June 2026 as the issue date
@@ -338,6 +341,8 @@ The learner a credential belongs to, and staff who may read the credential, MUST
 
 #### Scenario: A learner saves a certificate to their Europass profile
 
+<!-- @e2e exclude covered by CredentialEuropassControllerTest::testTheLearnerAndStaffDownload (phpunit: a JSON-LD file named after the course and date, holding the signed form) and ::testALearnerDownloadsTheirOwnCredential -->
+
 - **GIVEN** learner f.elamrani with an issued certificate for "Minor duurzame bedrijfsvoering"
 - **WHEN** f.elamrani opens the certificate and chooses "Download for Europass"
 - **THEN** a file named after the course and the issue date downloads
@@ -356,6 +361,8 @@ The learner a credential belongs to, and staff who may read the credential, MUST
 Users in `hr` or `compliance-officers` MUST be able to create the Europass form for a credential issued before this change, once, from the credential page. A revoked credential MUST be refused.
 
 #### Scenario: An HR officer backfills an old certificate
+
+<!-- @e2e exclude covered by CredentialEuropassControllerTest::testStaffBackfillOnceAndNeverForARevokedCredential (phpunit: HR creates the form once, after which the download is served) -->
 
 - **GIVEN** a certificate issued last year with an empty `edciPayload`
 - **WHEN** an HR officer opens it and chooses "Create Europass version"
@@ -420,12 +427,18 @@ A `Credential` with an `expiresAt` MUST compute `daysUntilExpiry` and `expirySta
 The `revoke` transition of a `Credential` (`issued` to `revoked`) MUST require a non-empty `revocationReason` and MUST store it on the credential.
 
 #### Scenario: An HR officer revokes with a reason
+<!-- @e2e exclude covered by CredentialRevokeReasonTest::testAnHrOfficerRevokesWithAReason, which reads the revoke transition and its reason field from the shipped schema (phpunit) -->
+
+<!-- @e2e exclude covered by credentialRevokeTransition.test.mjs (node test runner) -->
 
 - **GIVEN** an issued certificate
 - **WHEN** an HR officer revokes it with the reason "Issued for the wrong course"
 - **THEN** the certificate is `revoked` and carries that reason
 
 #### Scenario: A revoke without a reason is refused
+<!-- @e2e exclude covered by CredentialRevokeReasonTest::testARevokeWithoutAReasonIsRefused, which asserts the reason is a required input of the revoke transition from `issued` (phpunit) -->
+
+<!-- @e2e exclude covered by credentialRevokeTransition.test.mjs (node test runner) -->
 
 - **GIVEN** an issued certificate
 - **WHEN** an HR officer revokes it without a reason
@@ -513,13 +526,15 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: Someone opens a link they were given
 
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
+
 - **GIVEN** a valid certificate "Certificaat rekenen 2F" for Fenna de Jong
 - **WHEN** someone opens its verification link in a browser, signed out
 - **THEN** the page says "Echt en geldig" with the title, the name and the four checks
 
 #### Scenario: A revoked certificate in the browser
 
-<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testVerifyReturnsRevocationDataForRevokedCredential and ::testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName (phpunit: the answer the page draws from carries the revocation date and no title or name) -->
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
 
 - **GIVEN** a revoked certificate
 - **WHEN** someone opens its link in a browser
@@ -527,13 +542,15 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: An expired certificate in the browser
 
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
+
 - **GIVEN** a certificate "Certificaat rekenen 2F" for Fenna de Jong that expired on 1 September 2026
 - **WHEN** someone opens its link in a browser
 - **THEN** the page says it is no longer valid, with the expiry date, the title and the name
 
 #### Scenario: An unknown id in the browser
 
-<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName (phpunit, the unknown case: not valid, no title and no name) -->
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
 
 - **GIVEN** an id that matches no certificate
 - **WHEN** someone opens a verification link with that id in a browser
@@ -590,8 +607,6 @@ The system MUST let hr and compliance-officers upload a CSV of existing certific
 
 #### Scenario: A clean file
 
-<!-- @e2e exclude covered by tests/Unit/Service/CredentialMigrationRunTest.php::testACleanFileOfThreeRowsPreviewsReadyThenIsTakenOver (phpunit) -->
-
 - **GIVEN** a CSV with 3 rows whose learners and courses exist
 - **WHEN** a compliance officer uploads it
 - **THEN** the preview shows 3 rows as ready and nothing is stored
@@ -607,8 +622,6 @@ The system MUST let hr and compliance-officers upload a CSV of existing certific
 - **AND** the other rows are still written on confirm
 
 #### Scenario: The same file twice
-
-<!-- @e2e exclude covered by tests/Unit/Service/CredentialMigrationRunTest.php::testEarlierMigrationsAndRepeatedRowsAreDuplicates (phpunit) -->
 
 - **GIVEN** a file that was already taken over
 - **WHEN** it is uploaded again
@@ -725,6 +738,8 @@ A `Course` MUST be able to carry a `certificateTemplateSlug` that names a filinq
 
 #### Scenario: A teacher sets the template
 
+<!-- @e2e exclude the course form is rendered from the register schema; covered by CourseCertificateTemplateRegisterTest::testATeacherSetsTheTemplate (phpunit) -->
+
 - **GIVEN** a course without a certificate template
 - **WHEN** a teacher sets "Certificaatsjabloon" to `vca-basis` and saves
 - **THEN** the course stores `certificateTemplateSlug: vca-basis`
@@ -773,6 +788,8 @@ When a `Credential` is issued for a course with a `certificateTemplateSlug`, the
 The system MUST offer "PDF downloaden" on the certificate when `pdfRenderStatus` is `rendered`. The download MUST be allowed for the holder, hr and compliance-officers, and MUST be refused for anyone else.
 
 #### Scenario: The holder downloads
+
+<!-- @e2e exclude covered by CredentialControllerTest::testTheHolderDownloads (phpunit) -->
 
 - **GIVEN** a rendered certificate held by Tom
 - **WHEN** Tom chooses "PDF downloaden"

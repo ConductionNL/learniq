@@ -28,13 +28,13 @@ use OCA\Learniq\Listener\PortalClaimScopeListener;
 use OCA\Learniq\Portal\EmployerCompanyTenancy;
 use OCA\Portaliq\Event\PortalClaimScopeEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only learniq's `organisationRef` claim is checked, against the account's portal organisation.
- *
- * @covers \OCA\Learniq\Listener\PortalClaimScopeListener
  */
+#[CoversClass(\OCA\Learniq\Listener\PortalClaimScopeListener::class)]
 class PortalClaimScopeListenerTest extends TestCase {
 
 	/**

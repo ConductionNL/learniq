@@ -38,17 +38,19 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * One document is rendered by filinq and kept on its learniq record.
- *
- * @covers \OCA\Learniq\Service\Portal\RecordPdf
- * @uses   \OCA\Learniq\Service\Portal\PdfTarget
- * @uses   \OCA\Learniq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\RecordPdf::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PdfTarget::class)]
+#[UsesClass(\OCA\Learniq\Support\FleetAppId::class)]
 class RecordPdfTest extends TestCase {
 
 	/**
@@ -329,9 +331,8 @@ class RecordPdfTest extends TestCase {
 	 * @param string $body The answer's body.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider bodiesWithoutAPdf
 	 */
+	#[DataProvider('bodiesWithoutAPdf')]
 	public function testPdfFromFindsNoPdf(string $body): void {
 		self::assertNull(actual: RecordPdf::pdfFrom(body: $body));
 	}//end testPdfFromFindsNoPdf()

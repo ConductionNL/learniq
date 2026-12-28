@@ -27,15 +27,15 @@ use OCA\Learniq\Service\Portal\EmployerBookingProjection;
 use OCA\Learniq\Service\Portal\EmployerBookingSteps;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The steps a booking shows, read and labelled.
- *
- * @covers \OCA\Learniq\Service\Portal\EmployerBookingSteps
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\EmployerBookingSteps::class)]
 class EmployerBookingStepsTest extends TestCase {
 
 	/**

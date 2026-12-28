@@ -25,15 +25,16 @@ use OCA\Learniq\Service\Calendar\SchoolYear;
 use OCA\Learniq\Service\ContactHoursReader;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Filters, id reads, row normalisation and the swallowed read failure.
- *
- * @covers \OCA\Learniq\Service\ContactHoursReader
- * @uses   \OCA\Learniq\Service\Calendar\SchoolYear
  */
+#[CoversClass(\OCA\Learniq\Service\ContactHoursReader::class)]
+#[UsesClass(\OCA\Learniq\Service\Calendar\SchoolYear::class)]
 class ContactHoursReaderTest extends TestCase {
 
 	/**

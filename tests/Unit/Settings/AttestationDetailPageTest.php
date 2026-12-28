@@ -23,13 +23,13 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The attestation detail page follows the freeze the server enforces.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class AttestationDetailPageTest extends TestCase {
 
 	/**

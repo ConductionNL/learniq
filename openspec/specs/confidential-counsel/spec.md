@@ -117,6 +117,7 @@ The register MUST declare `ConcernReport` (slug `concern-report`) with `topic`, 
 - **THEN** `ConcernReport` references only LearnerProfile, through `learnerId`, without `inversedBy`, and no schema references `ConcernReport`
 
 #### Scenario: A pupil's own report asks no pupil
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the pupil field on a concern report is optional and opens nothing to anyone else' and 'pupils and guardians get Report a concern as a button on their start page, nobody else does' (node unit test, npm run test:js-unit): the pupil field is optional in the schema, and the Report a concern page and the start-page button both leave it out; the form opening in a browser is not run here -->
 - **GIVEN** learner `lrn-12` on the "Report a concern" page or on the start page
 - **WHEN** the report form opens
 - **THEN** the form has no pupil field, and the stored report has no `learnerId`

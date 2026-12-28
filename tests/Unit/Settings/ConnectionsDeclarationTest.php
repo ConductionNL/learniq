@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Settings;
 
 use OCA\Learniq\Service\ConnectionReportService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,9 +40,8 @@ use PHPUnit\Framework\TestCase;
  * `adapter.simulatedValues`, `reportedOnly`). That schema is not a dependency
  * of this repo, so the rules are restated here. The file was also validated
  * against the schema itself with Ajv when it was written.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**

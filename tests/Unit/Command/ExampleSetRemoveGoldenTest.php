@@ -23,6 +23,7 @@ namespace OCA\Learniq\Tests\Unit\Command;
 
 use OCA\Learniq\Command\ExampleSetRemoveCommand;
 use OCA\Learniq\Service\SeedProfileService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Application;
@@ -37,9 +38,8 @@ use Symfony\Component\Console\Tester\CommandTester;
  * Pins the exit code, the output and what the purge command received per
  * scenario against tests/Unit/Command/golden/ExampleSetRemove.json. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Command\ExampleSetRemoveCommand
  */
+#[CoversClass(\OCA\Learniq\Command\ExampleSetRemoveCommand::class)]
 class ExampleSetRemoveGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/ExampleSetRemove.json';

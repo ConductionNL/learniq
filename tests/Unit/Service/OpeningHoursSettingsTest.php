@@ -25,11 +25,10 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\OpeningHoursSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\OpeningHoursSettings
- */
+#[CoversClass(\OCA\Learniq\Service\OpeningHoursSettings::class)]
 class OpeningHoursSettingsTest extends TestCase {
 
 	/**

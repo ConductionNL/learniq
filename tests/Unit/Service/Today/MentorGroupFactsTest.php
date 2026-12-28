@@ -14,13 +14,14 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Today;
 
 use OCA\Learniq\Service\Today\MentorGroupFacts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Learniq\Service\Today\MentorGroupFacts
  *
  * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-counts-her-mentor-group-in-four-tiles
  */
+#[CoversClass(\OCA\Learniq\Service\Today\MentorGroupFacts::class)]
 class MentorGroupFactsTest extends TestCase {
 
 	/**

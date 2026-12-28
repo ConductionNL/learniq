@@ -208,24 +208,38 @@ final class MentorTalks {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentor-reminds-the-pupils-who-chose-no-time-yet
 	 */
 	public function openUntil(array $rounds, DateTimeImmutable $now): ?DateTimeImmutable {
-		$until = null;
-		foreach ($rounds as $round) {
-			if (($round['lifecycle'] ?? '') !== 'booking-open') {
-				continue;
-			}
-
-			$closes = self::moment(value: (string)($round['bookingClosesAt'] ?? ''), now: $now);
-			if ($closes === null || $closes <= $now) {
-				continue;
-			}
-
-			if ($until === null || $closes < $until) {
-				$until = $closes;
-			}
+		$closing = array_values(
+			array_filter(
+				array_map(fn (array $round): ?DateTimeImmutable => $this->closesLater(round: $round, now: $now), $rounds)
+			)
+		);
+		if ($closing === []) {
+			return null;
 		}
 
-		return $until;
+		return min($closing);
 	}//end openUntil()
+
+	/**
+	 * When an open booking round closes, if that moment is still ahead.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 * @param DateTimeImmutable    $now   Now.
+	 *
+	 * @return DateTimeImmutable|null The closing moment, or null for a round that is not open or already closed.
+	 */
+	private function closesLater(array $round, DateTimeImmutable $now): ?DateTimeImmutable {
+		if (($round['lifecycle'] ?? '') !== 'booking-open') {
+			return null;
+		}
+
+		$closes = self::moment(value: (string)($round['bookingClosesAt'] ?? ''), now: $now);
+		if ($closes === null || $closes <= $now) {
+			return null;
+		}
+
+		return $closes;
+	}//end closesLater()
 
 	/**
 	 * Her talk slots in the week after this one, earliest first.

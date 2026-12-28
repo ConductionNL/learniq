@@ -39,6 +39,8 @@ use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -46,10 +48,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The repair step over an in-memory register and app data folder.
- *
- * @covers \OCA\Learniq\Repair\MigrateDataExchangeToIntegriq
- * @uses   \OCA\Learniq\Repair\LegacyExchangeTranslator
  */
+#[CoversClass(\OCA\Learniq\Repair\MigrateDataExchangeToIntegriq::class)]
+#[UsesClass(\OCA\Learniq\Repair\LegacyExchangeTranslator::class)]
 class MigrateDataExchangeToIntegriqTest extends TestCase {
 
 	/**

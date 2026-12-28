@@ -25,16 +25,17 @@ use OCA\Learniq\Service\CourseDay\CourseDayStatusService;
 use OCA\Learniq\Service\CourseDay\PlannerTodayService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the planner's Today reads on Monday 5 October.
- *
- * @covers \OCA\Learniq\Service\CourseDay\PlannerTodayService
- * @uses   \OCA\Learniq\Service\CourseDay\PlannerToday
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayStatusService
- * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[CoversClass(\OCA\Learniq\Service\CourseDay\PlannerTodayService::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\PlannerToday::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayStatusService::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayFacts::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayPlaces::class)]
 class PlannerTodayServiceTest extends TestCase {

@@ -28,16 +28,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @covers \OCA\Learniq\Listener\LearningPlanEvaluationHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\ListenerSlugContract
- */
+#[CoversClass(\OCA\Learniq\Listener\LearningPlanEvaluationHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSlugContract::class)]
 class LearningPlanEvaluationHandlerTest extends TestCase {
 
 	/** @var ObjectService&MockObject */

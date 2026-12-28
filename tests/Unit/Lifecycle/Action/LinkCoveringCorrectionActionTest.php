@@ -27,6 +27,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,10 +37,10 @@ use RuntimeException;
  * named in correctionRequestId in the same save; without one, without a
  * session user or when the lookup fails, the entry is saved as it is.
  *
- * @covers \OCA\Learniq\Lifecycle\Action\LinkCoveringCorrectionAction
  *
  * @spec openspec/specs/governance-four-eyes/spec.md#requirement-audit-of-corrections
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\Action\LinkCoveringCorrectionAction::class)]
 class LinkCoveringCorrectionActionTest extends TestCase {
 
 	private const ENTRY = ['id' => 'entry-1', 'lifecycle' => 'published', 'value' => '7.5'];

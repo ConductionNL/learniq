@@ -77,6 +77,7 @@ migration operates on the register row's `slug` column only; it MUST NOT move, c
 table, because shard tables are keyed by the register's numeric id, not its slug.
 
 #### Scenario: A pre-existing Course object resolves under the new slug
+<!-- @e2e exclude covered in part by tests/Unit/Repair/RenameRegisterSlugTest.php::testRenamesWhenAPendingRenameHasNoCollision (phpunit): the repair step renames the register row once and refuses a collision; that an object found by its id keeps its values, owner and relations is OpenRegister's behaviour and is not run here -->
 
 - **GIVEN** a Course object created via OpenRegister while the register slug was `scholiq`
 - **WHEN** the register-slug repair step has run and the register slug is now `learniq`

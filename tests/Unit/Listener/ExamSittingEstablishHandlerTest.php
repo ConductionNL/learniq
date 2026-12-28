@@ -23,13 +23,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\Listener\ExamSittingEstablishHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- */
+#[CoversClass(\OCA\Learniq\Listener\ExamSittingEstablishHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class ExamSittingEstablishHandlerTest extends TestCase {
 
 	/**

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,9 +64,8 @@ class LeaveRequestExampleSetsTest extends TestCase {
 	 * @param array<int, string> $classes The class of each request, in order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider sets
 	 */
+	#[DataProvider('sets')]
 	public function testTheOpenRequestsBelongToTheirPupilsAndWaitForTheSchool(string $set, array $classes): void {
 		$objects  = self::objects(set: $set);
 		$profiles = array_column($objects['learner-profile'], null, 'uuid');

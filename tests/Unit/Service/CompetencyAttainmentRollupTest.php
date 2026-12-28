@@ -30,14 +30,14 @@ use OCA\Learniq\Service\GradeEvidenceRollup;
 use OCA\Learniq\Service\ObjectRowReader;
 use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Werkproces resolution and confirmation edge cases.
- *
- * @covers \OCA\Learniq\Service\CompetencyAttainmentRollup
  */
+#[CoversClass(\OCA\Learniq\Service\CompetencyAttainmentRollup::class)]
 class CompetencyAttainmentRollupTest extends TestCase {
 
 	/**

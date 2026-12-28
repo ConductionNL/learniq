@@ -46,6 +46,8 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -56,39 +58,38 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * the report it returns, per package, against
  * tests/Unit/Service/golden/CoursePackageImport.json. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\CoursePackageImportService
- * @covers \OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter
- * @covers \OCA\Learniq\Service\CoursePackage\LearniqJsonCourseImporter
- * @covers \OCA\Learniq\Service\CoursePackage\ImportOrigin
- * @covers \OCA\Learniq\Service\CoursePackage\ImportReportOutcome
- * @covers \OCA\Learniq\Service\CoursePackage\ArchivePackage
- * @uses   \OCA\Learniq\Service\CommonCartridgeParser
- * @uses   \OCA\Learniq\Service\CoursePackage\CommonCartridgeItemTree
- * @uses   \OCA\Learniq\Service\CoursePackage\CommonCartridgeCourseImporter
- * @uses   \OCA\Learniq\Service\CoursePackage\CommonCartridgeResourceRouter
- * @uses   \OCA\Learniq\Service\CoursePackage\CourseMetadataFilter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageOutput
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageImporters
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter
- * @uses   \OCA\Learniq\Service\CoursePackage\MoodleActivityRouter
- * @uses   \OCA\Learniq\Service\CoursePackage\OrganizationWalk
- * @uses   \OCA\Learniq\Service\CoursePackage\PackageContext
- * @uses   \OCA\Learniq\Service\CoursePackage\ResourceSlot
- * @uses   \OCA\Learniq\Service\CoursePackage\MoodleCourseImporter
- * @uses   \OCA\Learniq\Service\CoursePackage\PackageXmlValueReader
- * @uses   \OCA\Learniq\Service\MbzExtractor
- * @uses   \OCA\Learniq\Service\MoodleBackupParser
- * @uses   \OCA\Learniq\Service\MoodleQuizQuestionMapper
- * @uses   \OCA\Learniq\Service\QtiImportService
- * @uses   \OCA\Learniq\Service\QtiManifestScanner
- * @uses   \OCA\Learniq\Service\QtiPackageExtractor
- * @uses \OCA\Learniq\Service\ExtractionTarget
- * @uses \OCA\Learniq\Service\QtiItemTarget
- * @uses \OCA\Learniq\Service\FolderFileWriter
- * @uses \OCA\Learniq\Service\XmlChildText
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackageImportService::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\LearniqJsonCourseImporter::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\ImportOrigin::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\ImportReportOutcome::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\ArchivePackage::class)]
+#[UsesClass(\OCA\Learniq\Service\CommonCartridgeParser::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeItemTree::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeCourseImporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeResourceRouter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CourseMetadataFilter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageOutput::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImporters::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\MoodleActivityRouter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\OrganizationWalk::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\PackageContext::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ResourceSlot::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\MoodleCourseImporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\PackageXmlValueReader::class)]
+#[UsesClass(\OCA\Learniq\Service\MbzExtractor::class)]
+#[UsesClass(\OCA\Learniq\Service\MoodleBackupParser::class)]
+#[UsesClass(\OCA\Learniq\Service\MoodleQuizQuestionMapper::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiImportService::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiManifestScanner::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiPackageExtractor::class)]
+#[UsesClass(\OCA\Learniq\Service\ExtractionTarget::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiItemTarget::class)]
+#[UsesClass(\OCA\Learniq\Service\FolderFileWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\XmlChildText::class)]
 class CoursePackageImportGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/CoursePackageImport.json';

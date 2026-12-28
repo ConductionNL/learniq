@@ -24,13 +24,13 @@ use DateTimeZone;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Timetabling\SessionSeries;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
-/**
- * @covers \OCA\Learniq\Timetabling\SessionSeries
- * @uses   \OCA\Learniq\Support\ObjectRow
- */
+#[CoversClass(\OCA\Learniq\Timetabling\SessionSeries::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class SessionSeriesFallbacksTest extends TestCase {
 
 	/**

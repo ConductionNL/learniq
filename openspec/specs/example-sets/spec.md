@@ -27,6 +27,8 @@ Each example set MUST be one file `lib/Settings/profiles/<id>.json`, where `<id>
 `SeedProfileService::listChoices()` MUST return `none` first, then every readable descriptor in `order`, then the generated set (`demo`) when `learniq_mock_register.json` ships. The setup status document MUST carry that list as `profiles`, and the `example-set` choice step MUST read it through `optionsSource: profiles`. A malformed descriptor MUST be skipped with a log line, never make the other sets unreachable.
 
 #### Scenario: Two sets on disk
+
+<!-- @e2e exclude covered by SeedProfileServiceTest::testChoicesListNoneThenTheSetsByOrderThenTheGeneratedSet (phpunit) -->
 - **GIVEN** `po.json` (order 1) and `vo.json` (order 2) under `lib/Settings/profiles/`
 - **WHEN** the setup status is requested
 - **THEN** `profiles` lists `none`, `po`, `vo`, `demo` in that order
@@ -43,12 +45,16 @@ Each example set MUST be one file `lib/Settings/profiles/<id>.json`, where `<id>
 The `load-example-set` action MUST import the set stored in `example_profile` through OpenRegister's `ConfigurationService::importFromApp()` with the config id `learniq.profile.<id>`, report the object count it asked for, and answer `none` as a finished decision. An unknown or missing answer MUST be refused, never replaced by a default. The id MUST be resolved by reading the files, never by building a path from the request.
 
 #### Scenario: Loading the primary school set
+
+<!-- @e2e exclude covered by SetupControllerTest::testLoadingImportsThePickedSetAndNamesTheCount and SeedProfileServiceTest::testInstallImportsTheDescriptorUnderItsOwnConfigId (phpunit) -->
 - **GIVEN** `example_profile` is `po`
 - **WHEN** `load-example-set` runs
 - **THEN** `importFromApp` receives the `po` descriptor under config id `learniq.profile.po`
 - **AND** the answer names the object count
 
 #### Scenario: A path in the answer is refused
+
+<!-- @e2e exclude covered by SetupControllerTest::testAnUnknownSetIsRefusedRatherThanStored (phpunit) -->
 - **GIVEN** a request posting `example_profile: "../../config/config"`
 - **WHEN** the answer is saved
 - **THEN** it is refused with HTTP 400
@@ -101,6 +107,8 @@ Every row a shipped example set writes MUST carry the instance's default organis
 The setup wizard MUST offer a `segment` choice step titled "What kind of organisation is this?" with six single-select cards from the status document's `segments` list: primary school, secondary school, MBO, HBO/WO, company, training institute. Saving it MUST write `LearniqSettings.segment` (creating the record when none exists, otherwise updating the current one, stamping `setBy` and `setAt`). The step MUST report done once a valid segment is stored, and MUST pre-select the segment of the example set picked earlier. `welcome` MUST stay step 1 and `example-set` step 2.
 
 #### Scenario: A school picks primary school
+
+<!-- @e2e exclude covered by SetupControllerTest::testTheSegmentAnswerIsWrittenWithTheAdminAsSetter and SetupControllerTest::testAStoredSegmentClosesTheSegmentStep (phpunit) -->
 - **GIVEN** no `LearniqSettings` record exists
 - **WHEN** the admin picks "Primary school" and continues
 - **THEN** a `LearniqSettings` record with `segment: po`, `setBy` the admin's user id and `setAt` now is created
@@ -112,6 +120,8 @@ The setup wizard MUST offer a `segment` choice step titled "What kind of organis
 - **THEN** "Primary school" is pre-selected
 
 #### Scenario: An unknown segment is refused
+
+<!-- @e2e exclude covered by SetupControllerTest::testAnUnknownSegmentIsRefused (phpunit) -->
 - **GIVEN** a request posting `segment: "kindergarten"`
 - **WHEN** the answer is saved
 - **THEN** it is refused with HTTP 400 and nothing is written
@@ -120,6 +130,7 @@ The setup wizard MUST offer a `segment` choice step titled "What kind of organis
 `occ learniq:setup --segment <code> [--by <uid>]` MUST store the segment exactly as the wizard's `segment` step does, through the same SegmentService call, so a script without a web server (an image seed) can choose it. An unknown code MUST be refused with nothing written. `setBy` MUST be the `--by` user, which MUST exist, or else the alphabetically first member of the `admin` group.
 
 #### Scenario: An image seed chooses secondary school
+@e2e exclude partly covered by tests/Unit/Command/SetupSegmentCommandTest.php::testStoresTheSegmentAsTheFirstAdmin (phpunit: `learniq:setup --segment vo` stores the segment vo for the first admin and reports "Segment: vo, chosen by admin"). That the wizard's segment step then reports done is not asserted there.
 - **GIVEN** a fresh install with user `admin` in group `admin`
 - **WHEN** `occ learniq:setup --segment vo` runs
 - **THEN** the current `LearniqSettings` record carries `segment: vo` and `setBy: admin`
@@ -191,6 +202,8 @@ The skills gap computed the way `SkillsGapDashboard.vue` computes it (programme 
 The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedProfileService` as "Company" with an `objectCount` equal to the objects it ships, and its removal list (`uuidsFor('corporate')`) MUST name every object exactly once, the last-loaded first and the company last. The file MUST equal what `scripts/example-sets/corporate.py` generates.
 
 #### Scenario: The set is offered with its true size
+
+<!-- @e2e exclude covered by SeedProfileServiceTest::testTheShippedCompanySetIsOfferedWithItsTrueSize (phpunit) -->
 - **GIVEN** the shipped `corporate.json`
 - **WHEN** the wizard lists the example sets
 - **THEN** "Company" appears with an object count equal to the objects in the file
@@ -723,11 +736,15 @@ The setup status MUST report the `remove-example-set` step as done at all times,
 The wizard's segment answer MUST be written to `LearniqSettings.segment` only when the current user is in the `admin` or the `administration-managers` group, the groups the lane brief assigns to the segment. Any other caller MUST get a 403 with a reason, and nothing MUST be written.
 
 #### Scenario: A delegated admin outside both groups
+
+<!-- @e2e exclude covered by SetupControllerTest::testTheSegmentIsRefusedOutsideTheTwoGroups (phpunit) -->
 - **GIVEN** a user who may open the setup wizard but is in neither group
 - **WHEN** they post `segment: corporate`
 - **THEN** the answer is 403 and `setSegment` is not called
 
 #### Scenario: An administration manager
+
+<!-- @e2e exclude covered by SetupControllerTest::testAnAdministrationManagerChoosesTheSegment (phpunit) -->
 - **GIVEN** a user in `administration-managers`
 - **WHEN** they post `segment: po`
 - **THEN** the segment is written with them as the one who set it
@@ -851,6 +868,7 @@ When portaliq is installed, loading an example set MUST leave its school with a 
 - @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnUnthemedPortalGetsTheThemeAndKeepsItsFields`; the themed page itself is portaliq's to test
 
 #### Scenario: A theme an administrator chose is kept
+@e2e exclude partly covered by tests/Unit/Portal/ExamplePortalProvisionerTest.php::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty (phpunit: a portal with the theme rijkshuisstijl keeps it when the po set is loaded again, and is updated in place, not duplicated) and ::testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing (a second load of a complete portal writes nothing). A portal with an empty setting still gets that setting filled in, so "nothing is written" holds only when nothing is empty.
 - **GIVEN** portal `wilgenboom` with theme `rijkshuisstijl`
 - **WHEN** the operator loads the po set again
 - **THEN** the theme stays `rijkshuisstijl` and nothing is written
@@ -917,6 +935,7 @@ The vo example set MUST hold, for class 3HV-B, the pupils Daan Visser, Julia Pet
 The vo example set MUST hold a published course Biologie leerjaar 3 havo/vwo with ten lessons, its own group and an active enrolment in that group for every pupil of 3HV-B, whose third lesson carries a reading block, a video block, a quiz block and an assignment block that point at rows of the set. On Wednesday 7 October 2026, 3HV-B MUST have a cancelled Frans lesson in the 6th hour and a mentor hour in another room in the 7th, and its Biologie lesson that day MUST point at the third lesson. The set MUST hold three shared course packages, each with a course and lessons to install. The records MUST be added after every other object without a random draw, so no existing uuid moves.
 
 #### Scenario: A fresh load carries the lesson, the Wednesday and the store
+<!-- @e2e exclude not driven: this needs a fresh instance loading the vo set, then three reads (lesson 3 content, the week's timetable, the store page with registry_url local); no test performs the load and the three reads together -->
 - **GIVEN** a fresh instance
 - **WHEN** the operator loads the vo set
 - **THEN** Fenna de Jong opens lesson 3 of Biologie leerjaar 3 havo/vwo and sees its reading text, video, quiz and assignment
@@ -994,6 +1013,7 @@ The load MUST remember the offset each set carries. A load in another week MUST 
 The vo example set MUST give H4b lessons on every school day of the story week, Monday to Friday, so a pupil's "Je rooster vandaag" is never empty on a school day after the load moves the week.
 
 #### Scenario: Noor on a Thursday
+<!-- @e2e exclude not driven: tests/e2e/vo-pupil-flows.spec.ts 'a. her overview shows her homework, today first, and today's lessons' checks the "Je rooster vandaag" heading and lesson titles for the pupil Noa, on the day the test runs; no test opens the overview as Noor on a Thursday -->
 - **GIVEN** the vo set is loaded this week
 - **WHEN** Noor opens her overview on Thursday
 - **THEN** "Je rooster vandaag" lists that day's lessons
@@ -1023,6 +1043,7 @@ A declared account with a `portal` entry MUST get, on load, an active portal acc
 The mbo set MUST declare a demo account for the trainer Petra Bakker of Bakker Techniek BV, with a `praktijkopleider` portal entry whose `practicalTrainerId` claim is her trainer record in the set. The load MUST give her the Nextcloud account and the portal account the same way it gives the learners theirs. A real trainer MUST keep the invitation, which completes on her first eHerkenning sign-in.
 
 #### Scenario: Petra approves Milan's hours on a fresh install
+<!-- @e2e exclude not driven: this needs a fresh instance with the mbo set loaded twice and the portal linked; tests/e2e/trainer-flows.spec.ts covers a trainer approving hours on a prepared instance, not Petra's account created by the load -->
 - **GIVEN** a fresh instance where the mbo set was loaded, the portal linked to its organisation, and the set loaded again
 - **WHEN** Petra signs in to Esdoornveen with her Nextcloud account
 - **THEN** she sees Milan's placement and can approve his week, without any account made by hand
@@ -1247,6 +1268,7 @@ The po example set MUST hold a gym lesson for groep 7 on the story's day at 13.1
 The guardian's child page MUST open, under its two buttons, with a line from the child card's own status and the first lesson of the child's groups that starts later today: "Vera is vandaag op school. Om 13:15 uur heeft Vera Gym." A lesson MUST carry the pupils of its group (`learnerRefs`, stamped by the server as on an assignment, never projected), so the guardian reads only her own children's lessons.
 
 #### Scenario: Thursday morning
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ParentRecordPageTest.php::testMyChildrenIsTheRecordPageOfEachChild (phpunit): the page block's template {givenName} {today}. At {nextTime} {givenName} has {nextTitle}. is pinned; the loaded set's Thursday data and the rendered sentence at 10:00 are not driven -->
 - **GIVEN** the po set is loaded and no absence report covers Vera today
 - **WHEN** Fatima opens Vera's page at 10:00 on the story's day
 - **THEN** it reads "Vera is vandaag op school. Om 13:15 uur heeft Vera Gym."

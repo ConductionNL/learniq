@@ -24,11 +24,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\RegulationAudienceResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\RegulationAudienceResolver
- */
+#[CoversClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
 class RegulationAudienceResolverTest extends TestCase {
 
 	/**
