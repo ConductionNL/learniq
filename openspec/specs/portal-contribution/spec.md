@@ -193,6 +193,7 @@ scope — the guard `portal-parent`'s own deferral comment named as this action'
 - **THEN** the write succeeds, with `submittedByRef` server-stamped to the guardian's own UUID
 
 #### Scenario: A guardian cannot report an absence for a child that is not theirs
+<!-- @e2e tests/e2e/po-parent-flows.spec.ts -->
 - **GIVEN** a guardian who is not a `guardianRef` on some other child's `LearnerProfile`
 - **WHEN** they call `createExcuseRequest` with that other child's `learnerRef`
 - **THEN** the write is refused, because the supplied `learnerRef` does not resolve inside the guardian's own
@@ -1111,6 +1112,7 @@ The student audience's absence action MUST accept lesson hours and an open last 
 The student audience MUST declare pages. The first MUST be `studentOverview`, "Overzicht", with `home: true`, showing in this order: work to hand in as a `tasks` block with `dueField: dueAt` that leaves out handed-in work (`excludeWhen` on her own submission), today's timetable (`range: day`), four quick actions (hand in, grades, tests, report absent), the three newest grades and the two newest inbox messages. Every block MUST read a collection scoped to the pupil's own `learnerRef`. Design of record: `LearniqPupil.dc.html`.
 
 #### Scenario: Noa opens the portal between classes
+<!-- @e2e tests/e2e/vo-pupil-flows.spec.ts -->
 - GIVEN pupil Noa with one assignment due today at 23.59 and one due in 7 days
 - WHEN she signs in on her phone
 - THEN "Huiswerk en toetsen" on `/mijn` shows both, today's first, each with its date and time
@@ -1197,11 +1199,13 @@ The student audience MUST declare `studentSessions`, the `session` rows of the c
 The student audience MUST declare `studentHomework`, the published assignments whose `learnerRefs` holds the pupil, with `title`, `dueAt` and a status from her own submission: "Open", "Ingeleverd", "Te laat ingeleverd" or "Nagekeken". `learnerRefs` MUST NOT be projected. Open work MUST link to the hand-in. This is new work: the pupil reads only her own submissions today.
 
 #### Scenario: An open assignment links to the hand-in
+<!-- @e2e tests/e2e/vo-pupil-flows.spec.ts -->
 - GIVEN a published assignment "Verslag biologie: de cel" for Noa's group, not handed in
 - WHEN she taps it on "Overzicht"
 - THEN the hand-in form opens for that assignment
 
 #### Scenario: Handed-in work drops from the task list
+<!-- @e2e tests/e2e/vo-pupil-flows.spec.ts -->
 - GIVEN Noa handed in "Verslag biologie"
 - WHEN she opens `/mijn`
 - THEN it no longer shows under "Inleveren" on the overview
@@ -1804,6 +1808,7 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 The `praktijkopleider` audience MUST declare pages under `group: Mijn omgeving`. The first MUST be `poOverview`, "Overzicht", with `home: true`, showing her students with an active or upcoming placement as cards (`display: cards` over `poLearners`), each with its placement period through lookups on `poBpvPlacements`, and no progress figure, because no hours fields exist. Learniq MUST raise a portal task for her when a step opens (a POK to sign, an assessment to write) and complete it when the step is done, so portaliq lists it first on `/mijn`. The default collection pages MUST declare `menu: false`. Every block MUST read only her own placements, assessments and shares. Design of record: `LearniqTrainer.dc.html`.
 
 #### Scenario: Karin sees her two students
+<!-- @e2e tests/e2e/mbo-trainer-flows.spec.ts -->
 - GIVEN trainer Karin Smit with active placements for Milan and Aylin
 - WHEN she signs in on the stageportaal
 - THEN "Overzicht" shows a card for Milan and one for Aylin with their placement periods
@@ -1836,6 +1841,7 @@ The `praktijkopleider` audience MUST declare `poLearners` over `learner-profile`
 The `praktijkopleider` audience MUST declare `poWerkprocesAssessments`, direct scope on `assessorId`, projecting the placement, the werkproces label, the judgement, the notes, `assessedAt` and `lifecycle`. She MUST see her submitted and confirmed assessments. She MUST NOT see another assessor's assessments.
 
 #### Scenario: Karin finds what she sent
+<!-- @e2e tests/e2e/mbo-trainer-flows.spec.ts -->
 - GIVEN Karin sent an assessment for Aylin
 - WHEN she opens "Beoordelingen"
 - THEN the assessment shows with its werkproces, her judgement and "Verstuurd"
@@ -1845,6 +1851,7 @@ The `praktijkopleider` audience MUST declare `poWerkprocesAssessments`, direct s
 The assessment form MUST let the trainer pick the student by name from her own placements and the werkproces by its label from that placement's kwalificatiedossier. The codes MUST be filled by the server from that choice. The action MUST declare `steps` with a `description` per step, a last step with `review: true`, and `draft: { retentionDays: 30 }`, so portaliq keeps her answers and she can finish later. Learniq MUST NOT create a `draft` assessment from the portal; sending creates it as `submitted`. `assessorId` MUST stay stamped from her own claim. The school's confirmation MUST stay staff-only. `minTrust` MUST stay `substantial`.
 
 #### Scenario: Saving halfway
+<!-- @e2e tests/e2e/mbo-trainer-flows.spec.ts -->
 - GIVEN Karin halfway through the assessment for Aylin
 - WHEN she taps "Bewaren voor later" and leaves
 - THEN no assessment exists yet in learniq
