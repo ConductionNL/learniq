@@ -126,6 +126,8 @@ class SettingsControllerWriteTest extends TestCase {
 	 * Both of Learniq's own frontend writers still POST here, so the alias
 	 * staying a real write — not an empty success — is load-bearing.
 	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-persisting-a-changed-setting
+	 *
 	 * @return void
 	 */
 	public function testCreateDelegatesToUpdateAndStillWrites(): void {
