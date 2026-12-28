@@ -184,6 +184,7 @@ Learniq MUST offer a Timetables page where a user picks a group, teacher or room
 A user in `team-leads` or `compliance-officers` MUST be able to create a display screen for a location, limited to chosen rooms or groups, choose whether it shows today, today and tomorrow, or changes only, and get its secret address once. They MUST be able to renew or revoke the address; a revoked address MUST stop working at once. The stored secret MUST be a hash that no route returns.
 
 #### Scenario: A team lead puts the hall screen live
+<!-- @e2e tests/e2e/spec-coverage/timetabling-display-screens.spec.ts (the address shown once is also pinned by DisplayScreenServiceTest::testHashStoredTokenReturnedOnce) -->
 
 - **GIVEN** a team lead on the display screens page
 - **WHEN** they create "Aula gebouw A" for the main location showing today, and choose "Create address"
@@ -194,6 +195,7 @@ A user in `team-leads` or `compliance-officers` MUST be able to create a display
 The screen's address MUST show, without a signed-in user, the day's lessons in its scope with time, group, subject, room and, when set, the teacher code, with cancelled lessons and lessons with another teacher or room marked. The page MUST refresh itself every minute and MUST keep showing the last data with the time it was updated when a refresh fails.
 
 #### Scenario: The hall screen shows a cancelled lesson
+<!-- @e2e tests/e2e/spec-coverage/timetabling-display-screens.spec.ts -->
 
 - **GIVEN** the screen "Aula gebouw A" and the lesson "Wiskunde B, 4 havo" at 10:15 cancelled this morning
 - **WHEN** the screen's browser opens its address
