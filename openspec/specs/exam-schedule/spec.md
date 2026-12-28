@@ -11,6 +11,8 @@ The system MUST let a planner create an exam period and place an assessment in i
 
 #### Scenario: A planner places an exam in a test week
 
+<!-- @e2e exclude covered by ExamSittingPlacementCheckTest::testACleanPlacementPassesWithNoClashes (phpunit) -->
+
 - **GIVEN** a planner on the exam schedule page for the period Toetsweek 2
 - **WHEN** the planner places Maths B in room A1 on Tuesday 09:00 to 10:30
 - **THEN** the sitting is stored and shown in the period overview
@@ -56,6 +58,8 @@ The system MUST show, on a sitting, each learner with an approved exam accommoda
 The system MUST let an invigilator state availability for an exam period, MUST let a planner assign available invigilators to sittings, and MUST require the invigilator to confirm or decline. An unconfirmed assignment MUST be shown as pending, and a declined one MUST reopen the slot.
 
 #### Scenario: An invigilator is assigned and confirms
+
+<!-- @e2e exclude covered by InvigilatorAssignmentCheckTest::testAnAvailableInvigilatorIsAssignedPending, InvigilatorResponseGuardTest::testTheInvigilatorMayAnswer and ExamSittingOverviewTest::testADeclineLeavesAnOpenPlace (phpunit) -->
 
 - **GIVEN** an invigilator available on Tuesday morning and a sitting at 09:00
 - **WHEN** the planner assigns the invigilator and the invigilator confirms
