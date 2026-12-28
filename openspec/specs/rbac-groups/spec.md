@@ -128,6 +128,7 @@ Once the register declares the blocks in REQ-001 through REQ-004, the next confi
 - **AND** each of the eight has zero members immediately after import
 
 #### Scenario: A group deleted by an administrator is restored on the next import, even if content is otherwise unchanged
+<!-- @e2e exclude OpenRegister's import behaviour (provisioning before the skip check), specified and tested in openregister rbac-scopes; Learniq's part, that every group it uses is in the scope map the importer reads, is asserted by tests/Unit/Settings/RbacGroupsRegisterTest.php::testEveryDeclaredGroupIsProvisionedAndNoPseudoPrincipalIs -->
 - **GIVEN** the register's stored content hash already matches the file (a re-import would otherwise be a no-op)
 - **AND** an administrator has since deleted the `learners` Nextcloud group by hand
 - **WHEN** the register is imported again
