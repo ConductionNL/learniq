@@ -56,7 +56,16 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 ### Requirement: Detect expiries on a daily schedule
 The system MUST detect expiries on a daily schedule and dispatch tiered notifications.
 
+The tiers are declared as `x-openregister-notifications` on `Credential`, not written as a service: `expiringIn90Days`,
+`expiringIn60Days` and `expiringSoon` (30 days) are `calculatedChange` notices on `daysUntilExpiry`, each firing when the
+days left cross its boundary. Each reaches the learner (`learnerUserId`), the learner's manager (`learnerManagerUserId`)
+and the `compliance-officers` group. `learnerManagerUserId` is a materialised calculation that reads
+`LearnerProfile.managerId` through the `learner` reference, because a notification recipient reads a field of the
+credential itself.
+
 #### Scenario: Daily expiry detection dispatches tiered notifications
+
+<!-- @e2e exclude Scheduled detection and delivery run inside OpenRegister, with no page to drive; the declared tiers and recipients are covered by tests/Unit/Register/CredentialExpiryTiersTest.php (PHPUnit). -->
 
 
 - **GIVEN** certifications carrying expiry dates
