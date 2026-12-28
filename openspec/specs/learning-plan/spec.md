@@ -48,7 +48,7 @@ The system MUST persist `LearningPlan`, `LearningPlanEvaluation`, `Signature` as
 
 #### Scenario: LearningPlan objects persisted in OpenRegister
 
-@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own; covered by LearningPlanSchemasRegisterTest::testThePlanEvaluationAndSignatureArePersistedObjects (phpunit)
 
 - **GIVEN** the learning-plan domain schemas are registered
 - **WHEN** a coordinator saves a `LearningPlan` with its evaluations and signatures
@@ -125,7 +125,7 @@ for this learner — nullable and independent of `learningPlanId`, since a reque
 
 #### Scenario: Support-chain objects persisted in OpenRegister
 
-@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own; covered by LearningPlanSchemasRegisterTest::testTheSupportChainIsPersistedAndADeliberationRecordStaysEditable (phpunit)
 
 - **GIVEN** the learning-plan domain schemas are registered
 - **WHEN** a coordinator creates a `SupportRequest`, a `TlvApplication`, and records a `DeliberationRecord`
