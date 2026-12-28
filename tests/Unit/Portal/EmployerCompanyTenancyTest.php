@@ -30,6 +30,7 @@ use OCA\Learniq\Portal\PortalTenants;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -41,7 +42,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Learniq\Portal\EmployerCompanyTenancy::class)]
 #[CoversClass(\OCA\Learniq\Portal\PortalTenants::class)]
 #[CoversClass(\OCA\Learniq\Portal\PortalTenant::class)]
-#[CoversClass(\OCA\Learniq\Portal\ReadsOrganisationTenant::class)]
+#[CoversTrait(\OCA\Learniq\Portal\ReadsOrganisationTenant::class)]
 class EmployerCompanyTenancyTest extends TestCase {
 
 	/**

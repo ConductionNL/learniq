@@ -25,14 +25,14 @@ namespace OCA\Learniq\Tests\Unit\Service\Portal\Support;
 use OCA\Learniq\Service\Portal\Support\AssessmentRowValues;
 use OCA\Learniq\Support\ObjectRow;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * AssessmentRowValues.
  */
-#[CoversClass(\OCA\Learniq\Service\Portal\Support\AssessmentRowValues::class)]
+#[CoversTrait(AssessmentRowValues::class)]
 #[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class AssessmentRowValuesTest extends TestCase {
 

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -57,7 +58,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Learniq\Listener\Registrar\OnboardingListenerRegistrar::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\PortalTaskListenerRegistrar::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\QueryListenerRegistrar::class)]
-#[UsesClass(\OCA\Learniq\Listener\Registrar\RegistersEventListeners::class)]
+#[UsesTrait(\OCA\Learniq\Listener\Registrar\RegistersEventListeners::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\TransitionBridgeListenerRegistrar::class)]

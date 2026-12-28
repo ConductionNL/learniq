@@ -55,6 +55,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -70,7 +71,7 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * against tests/Unit/Support/golden/FindOrNull.json. With RECORD_GOLDEN=1
  * the file is written instead of compared.
  */
-#[CoversClass(\OCA\Learniq\Support\FindOrNull::class)]
+#[CoversTrait(\OCA\Learniq\Support\FindOrNull::class)]
 #[CoversClass(\OCA\Learniq\Controller\CheckInCodeController::class)]
 #[CoversClass(\OCA\Learniq\Controller\ComplianceRollupController::class)]
 #[CoversClass(\OCA\Learniq\Controller\CredentialEuropassController::class)]
@@ -99,8 +100,8 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 #[UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
 #[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 #[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class FindOrNullGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/FindOrNull.json';

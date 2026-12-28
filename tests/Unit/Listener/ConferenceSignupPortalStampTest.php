@@ -50,8 +50,8 @@ use RuntimeException;
 #[UsesClass(\OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar::class)]
 #[UsesClass(\OCA\Learniq\Service\ConferenceBookingMode::class)]
 #[UsesClass(\OCA\Learniq\Support\TextValue::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class ConferenceSignupPortalStampTest extends TestCase {
 
 	private const TENANT = '00000000-0000-4000-8000-000000000000';
