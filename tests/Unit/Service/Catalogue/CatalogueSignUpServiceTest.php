@@ -354,6 +354,8 @@ class CatalogueSignUpServiceTest extends TestCase {
 	 * A learner withdraws their own self sign-up without progress; not one
 	 * made by staff, one with progress, or someone else's.
 	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-changes-their-mind
+	 *
 	 * @return void
 	 */
 	public function testALearnerWithdrawsOnlyTheirOwnUntouchedSignUp(): void {
@@ -378,6 +380,9 @@ class CatalogueSignUpServiceTest extends TestCase {
 	/**
 	 * The catalogue shows only published open courses, with the provider and
 	 * the learner's own enrolment, and filters on provider and search.
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-training-coordinator-opens-a-course-for-sign-up
+	 * @spec openspec/specs/enrolment/spec.md#scenario-an-administrator-publishes-a-provider-course
 	 *
 	 * @return void
 	 */

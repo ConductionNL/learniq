@@ -543,6 +543,8 @@ An account in the group `elective-integrations` MUST be able to create and withd
 
 #### Scenario: A training coordinator opens a course for sign-up
 
+<!-- @e2e exclude covered in part by tests/Unit/Service/Catalogue/CatalogueSignUpServiceTest.php::testTheCatalogueListsOpenPublishedEntriesWithTheProvider (phpunit: a published course with sign-up open or on request is listed, a closed or draft one is not; the course form is rendered from the register schema) -->
+
 - **GIVEN** the published course "Excel voor gevorderden"
 - **WHEN** a training coordinator sets sign-up to open on the course form and saves
 - **THEN** the course appears in the learner catalogue
@@ -592,6 +594,8 @@ A learner MUST be able to withdraw an enrolment they signed up for themselves wh
 
 #### Scenario: A learner changes their mind
 
+<!-- @e2e exclude covered by tests/Unit/Service/Catalogue/CatalogueSignUpServiceTest.php::testALearnerWithdrawsOnlyTheirOwnUntouchedSignUp (phpunit: the own untouched self sign-up is withdrawn, a staff one, one with progress and someone else's are not) -->
+
 - **GIVEN** p.ganpat's active self sign-up for "Excel voor gevorderden" with no progress
 - **WHEN** p.ganpat chooses "Withdraw" on the course in the catalogue
 - **THEN** the enrolment is withdrawn and the course shows "Sign up" again
@@ -601,6 +605,8 @@ A learner MUST be able to withdraw an enrolment they signed up for themselves wh
 A course written by an outside provider's catalogue connector MUST show the provider's name on its catalogue card and MUST be filterable by provider. Staff MUST be able to list imported courses that are not yet published, to choose which ones the school offers.
 
 #### Scenario: An administrator publishes a provider course
+
+<!-- @e2e exclude covered in part by tests/Unit/Service/Catalogue/CatalogueSignUpServiceTest.php::testTheCatalogueListsOpenPublishedEntriesWithTheProvider (phpunit: the published Go1 course is listed with "Go1" as provider and can be filtered on it, the draft one is not listed; the "Imported, not yet published" filter of the course list is not driven) -->
 
 - **GIVEN** twenty draft courses written by the Go1 connector with `author` "Go1"
 - **WHEN** an administrator opens the course list with the filter "Imported, not yet published", opens one and publishes it with sign-up open
@@ -656,6 +662,8 @@ A learner of the cohort MUST be able to see the cohort's open work groups with t
 A learner MUST be a member of at most one work group per set of a cohort. Joining another group of the same set while sign-up is open MUST move the learner in one step.
 
 #### Scenario: A learner switches groups
+
+<!-- @e2e exclude covered by tests/Unit/Service/WorkGroup/WorkGroupMembershipServiceTest.php::testALearnerSwitchesGroupsInOneStep (phpunit) -->
 
 - **GIVEN** s.dekker is in "Groep 4" and "Groep 5" has a free place
 - **WHEN** s.dekker chooses "Move here" on "Groep 5"

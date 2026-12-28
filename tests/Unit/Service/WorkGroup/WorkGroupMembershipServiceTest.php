@@ -192,6 +192,8 @@ class WorkGroupMembershipServiceTest extends TestCase {
 	 * Joining another group of the same set moves the learner; a group of
 	 * another set is left alone.
 	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-switches-groups
+	 *
 	 * @return void
 	 */
 	public function testALearnerSwitchesGroupsInOneStep(): void {
