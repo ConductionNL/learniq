@@ -13,7 +13,7 @@ MUST be declared `x-openregister: {readOnly: true}` (mirroring `FinalGrade`) so 
 directly by the frontend. `EngagementLevel` MUST be tenant-scoped config rows with no lifecycle, mirroring
 how `GradeScale.bands[]` values are interpreted but promoted to independently editable rows.
 
-<!-- @e2e exclude Pure OpenRegister schema/lifecycle/appendOnly/readOnly registration; verified by PHPUnit schema-validation tests and by reasoning over the register JSON, mirroring study-progress's identical registration requirement (no scholiq DOM surface to drive registration itself). -->
+<!-- @e2e exclude Pure OpenRegister schema/lifecycle/appendOnly/readOnly registration; covered by EngagementRegisterTest (phpunit) and by reasoning over the register JSON, mirroring study-progress's identical registration requirement (no scholiq DOM surface to drive registration itself). -->
 
 #### Scenario: Engagement objects persist in OpenRegister with the correct lifecycle and immutability
 
