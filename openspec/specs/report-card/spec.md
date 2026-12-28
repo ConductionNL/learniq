@@ -505,12 +505,14 @@ After a successful render learniq MUST attach the PDF to the report card as an O
 The guardian's `parentReportCards` collection MUST declare `filesDownload: true`, so a guardian MUST be able to download the PDF of a published report card of their own child and of no other child. A card that is not `published-to-parents` MUST NOT be downloadable.
 
 #### Scenario: A guardian downloads her child's report card
+<!-- @e2e tests/e2e/report-card-pdf.spec.ts (flow 2; the collection that opts in is pinned by PortalContributionProviderTest, parentReportCards filesDownload) -->
 
 - **GIVEN** a guardian signed in to the portal and a published report card with a PDF for her child
 - **WHEN** she opens her child's report cards and chooses "Download as PDF"
 - **THEN** she receives the PDF
 
 #### Scenario: Another child's report card
+<!-- @e2e tests/e2e/report-card-pdf.spec.ts (flow 3; the scope join and the published-to-parents filter that make it a 404 are pinned by PortalContributionProviderTest) -->
 
 - **GIVEN** the same guardian and a published report card of a child who is not hers
 - **WHEN** a download of that card's file is requested in her session
