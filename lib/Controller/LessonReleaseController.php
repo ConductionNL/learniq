@@ -159,11 +159,8 @@ class LessonReleaseController extends Controller {
 
 		return new JSONResponse(
 			data: $this->statusData(
-				item: $item,
-				itemSchema: $itemSchema,
-				itemId: $itemId,
-				learnerId: $user->getUID(),
-				enrolment: $enrolment
+				subject: ['item' => $item, 'schema' => $itemSchema, 'id' => $itemId],
+				caller: ['learnerId' => $user->getUID(), 'enrolment' => $enrolment]
 			)
 		);
 
@@ -172,29 +169,21 @@ class LessonReleaseController extends Controller {
 	/**
 	 * The release decision for the caller, with an assessment's access facts added.
 	 *
-	 * @param array<string, mixed> $item       The Lesson or Assessment.
-	 * @param string               $itemSchema 'lesson' or 'exam'.
-	 * @param string               $itemId     UUID of the item.
-	 * @param string               $learnerId  The caller's user id.
-	 * @param array<string, mixed> $enrolment  The caller's own Enrolment, or `[]`.
+	 * @param array<string, mixed> $subject `item` (the Lesson or Assessment), `schema` ('lesson' or 'exam') and `id` (its UUID).
+	 * @param array<string, mixed> $caller  `learnerId` (the caller's user id) and `enrolment` (their own Enrolment, or `[]`).
 	 *
 	 * @return array<string, mixed> The status body: available, reason, availableAt and, for an assessment, its access facts.
 	 */
-	private function statusData(array $item, string $itemSchema, string $itemId, string $learnerId, array $enrolment): array {
+	private function statusData(array $subject, array $caller): array {
 		$result = $this->releaseEvaluator->evaluate(
-			item: $item,
-			itemSchema: $itemSchema,
-			learnerId: $learnerId,
-			enrolment: $enrolment
+			item: $subject['item'],
+			itemSchema: $subject['schema'],
+			learnerId: $caller['learnerId'],
+			enrolment: $caller['enrolment']
 		);
-
-		$data = [
-			'available' => $result['available'],
-			'reason' => $result['reason'],
-			'availableAt' => $result['availableAt'],
-		];
-		if ($itemSchema === self::ASSESSMENT_SCHEMA) {
-			$data = array_merge($data, $this->accessFacts->assessmentAccess(assessmentId: $itemId, item: $item));
+		$data = ['available' => $result['available'], 'reason' => $result['reason'], 'availableAt' => $result['availableAt']];
+		if ($subject['schema'] === self::ASSESSMENT_SCHEMA) {
+			$data = array_merge($data, $this->accessFacts->assessmentAccess(assessmentId: $subject['id'], item: $subject['item']));
 		}
 
 		return $data;
