@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Attendance;
 
 use OCA\Learniq\Service\Attendance\RollCallMarks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for RollCallMarks.
- *
- * @covers \OCA\Learniq\Service\Attendance\RollCallMarks
  */
+#[CoversClass(\OCA\Learniq\Service\Attendance\RollCallMarks::class)]
 class RollCallMarksTest extends TestCase {
 
 	/**

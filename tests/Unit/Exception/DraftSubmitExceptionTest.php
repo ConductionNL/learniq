@@ -20,12 +20,11 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Exception;
 
 use OCA\Learniq\Exception\DraftSubmitException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Exception\DraftSubmitException
- */
+#[CoversClass(\OCA\Learniq\Exception\DraftSubmitException::class)]
 class DraftSubmitExceptionTest extends TestCase {
 
 	/**

@@ -48,10 +48,11 @@ class RollCallLessonsTest extends TestCase {
 	 *
 	 * @param string            $date The day.
 	 * @param array<int, mixed> $rows What the session query returns.
+	 * @param array<string, mixed> $cohort The group.
 	 *
 	 * @return array<string, mixed> The created lesson.
 	 */
-	private function create(string $date, array $rows): array {
+	private function create(string $date, array $rows, array $cohort = ['id' => 'g7', 'name' => 'Groep 7']): array {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($rows): array {
@@ -67,7 +68,7 @@ class RollCallLessonsTest extends TestCase {
 
 		$lessons = new RollCallLessons($objectService, $l10n, new NullLogger());
 
-		return $lessons->create(cohort: ['id' => 'g7', 'name' => 'Groep 7'], date: $date, zone: new DateTimeZone('Europe/Amsterdam'));
+		return $lessons->create(cohort: $cohort, date: $date, zone: new DateTimeZone('Europe/Amsterdam'));
 	}//end create()
 
 	/**
@@ -117,6 +118,27 @@ class RollCallLessonsTest extends TestCase {
 			$this->queries
 		);
 	}//end testANewLessonIsTimedLikeTheLastSameWeekday()
+
+	/**
+	 * The new lesson carries the group's tenant and, when set, its course.
+	 *
+	 * @return void
+	 */
+	public function testANewLessonCarriesTheTenantAndTheCourse(): void {
+		$lesson = $this->create(
+			date: '2026-10-02',
+			rows: [],
+			cohort: ['id' => 'g7', 'name' => 'Groep 7', 'tenant_id' => 't-1', 'courseId' => 'c-9']
+		);
+
+		self::assertSame(expected: 't-1', actual: $lesson['tenant_id']);
+		self::assertSame(expected: 'c-9', actual: $lesson['courseId']);
+		self::assertSame(expected: 'Groep 7, dag', actual: $lesson['title']);
+
+		$plain = $this->create(date: '2026-10-02', rows: []);
+		self::assertSame(expected: '', actual: $plain['tenant_id']);
+		self::assertArrayNotHasKey(key: 'courseId', array: $plain);
+	}//end testANewLessonCarriesTheTenantAndTheCourse()
 
 	/**
 	 * Without an earlier lesson on the same weekday the newest earlier lesson

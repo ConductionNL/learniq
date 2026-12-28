@@ -96,6 +96,23 @@ class FirstTodayReader {
 	}//end contextFor()
 
 	/**
+	 * The cohort's sessions, with the cancelled ones when asked for.
+	 *
+	 * @param array<string, mixed> $scope The `cohort`, the `context` and `withCancelled`.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
+	 */
+	private function sessionsOf(array $scope): array {
+		if ($scope['withCancelled'] === true) {
+			return $this->lessonsWithCancelledOfCohort(cohort: $scope['cohort'], context: $scope['context']);
+		}
+
+		return $this->lessonsOfCohort(cohort: $scope['cohort'], context: $scope['context']);
+	}//end sessionsOf()
+
+	/**
 	 * Today's groups with their lessons, saved marks per lesson and absence reports.
 	 *
 	 * With `$own` only the groups the caller teaches; otherwise every group
@@ -113,46 +130,19 @@ class FirstTodayReader {
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
 	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled): array {
-		try {
-			$cohorts = $this->access->cohortsFor(user: $context->user);
-		} catch (RollCallException) {
-			return [];
-		}
-
-		$uid = $context->uid();
-		$today = $context->today();
+		$today  = $context->today();
 		$groups = [];
-		foreach ($cohorts as $cohort) {
-			if ($own === true && in_array($uid, $this->reader->teachersOf(cohort: $cohort), true) === false) {
-				continue;
-			}
+		foreach ($this->cohortsOf(context: $context, own: $own) as $cohort) {
+			$sessions = $this->sessionsOf(scope: compact('cohort', 'context', 'withCancelled'));
 
-			$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
-			$sessions = match ($withCancelled) {
-				true => $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $today, zone: $context->zone()),
-				false => $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone()),
-			};
-			$records = [];
-			$tallies = [];
-			$marksBySession = [];
-			foreach ($sessions as $session) {
-				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-				$marks = $this->reader->recordsOf(sessionId: $sessionId);
-				$records[$sessionId] = count($marks);
-				$tallies[$sessionId] = (new LessonFacts())->tally(marks: $marks);
-				$marksBySession[$sessionId] = $marks;
-			}
-
-			$learnerIds = array_values(
-				array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
-			);
-			$reports = $this->reader->reportsOn(learnerIds: $learnerIds, date: $today);
-			$groups[] = [
+			$facts      = $this->sessionFacts(sessions: $sessions);
+			$reports    = $this->reportsOfCohort(cohort: $cohort, date: $today);
+			$groups[]   = [
 				'cohort' => $cohort,
 				'sessions' => $sessions,
-				'records' => $records,
-				'tallies' => $tallies,
-				'marks' => $marksBySession,
+				'records' => $facts['records'],
+				'tallies' => $facts['tallies'],
+				'marks' => $facts['marks'],
 				'reports' => count($reports),
 				'reportRows' => $reports,
 			];
@@ -160,6 +150,96 @@ class FirstTodayReader {
 
 		return $groups;
 	}//end groupsToday()
+
+	/**
+	 * The reports that cover the date, for the pupils of a cohort, keyed by pupil.
+	 *
+	 * @param array<string, mixed> $cohort The cohort.
+	 * @param string               $date   The date, Y-m-d.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function reportsOfCohort(array $cohort, string $date): array {
+		$learnerIds = array_values(
+			array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
+		);
+
+		return $this->reader->reportsOn(learnerIds: $learnerIds, date: $date);
+	}//end reportsOfCohort()
+
+	/**
+	 * The cohorts the caller may open, only those she teaches with `$own`; none when she may open no register.
+	 *
+	 * @param TodayContext $context The caller and now.
+	 * @param bool         $own     Only the groups she teaches.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function cohortsOf(TodayContext $context, bool $own): array {
+		try {
+			$cohorts = $this->access->cohortsFor(user: $context->user);
+		} catch (RollCallException) {
+			return [];
+		}
+
+		if ($own === false) {
+			return $cohorts;
+		}
+
+		$uid = $context->uid();
+		return array_values(array_filter($cohorts, fn (array $cohort): bool => in_array($uid, $this->reader->teachersOf(cohort: $cohort), true) === true));
+	}//end cohortsOf()
+
+	/**
+	 * A cohort's lessons today, with the cancelled ones on request.
+	 *
+	 * @param array<string, mixed> $cohort  The cohort.
+	 * @param TodayContext         $context The caller and now.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function lessonsOfCohort(array $cohort, TodayContext $context): array {
+		$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
+
+		return $this->reader->sessionsOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone());
+	}//end lessonsOfCohort()
+
+	/**
+	 * A cohort's lessons today including the cancelled ones.
+	 *
+	 * @param array<string, mixed> $cohort  The cohort.
+	 * @param TodayContext         $context The caller and now.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function lessonsWithCancelledOfCohort(array $cohort, TodayContext $context): array {
+		$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
+
+		return $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone());
+	}//end lessonsWithCancelledOfCohort()
+
+	/**
+	 * Per lesson the number of saved marks, their tally and the marks themselves.
+	 *
+	 * @param list<array<string, mixed>> $sessions The cohort's lessons today.
+	 *
+	 * @return array{records: array<string, int>, tallies: array<string, mixed>, marks: array<string, mixed>}
+	 */
+	private function sessionFacts(array $sessions): array {
+		$records        = [];
+		$tallies        = [];
+		$marksBySession = [];
+		foreach ($sessions as $session) {
+			$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
+			$marks     = $this->reader->recordsOf(sessionId: $sessionId);
+
+			$records[$sessionId]        = count($marks);
+			$tallies[$sessionId]        = (new LessonFacts())->tally(marks: $marks);
+			$marksBySession[$sessionId] = $marks;
+		}
+
+		return ['records' => $records, 'tallies' => $tallies, 'marks' => $marksBySession];
+	}//end sessionFacts()
 
 	/**
 	 * Today's groups the caller may open that have a cancelled lesson today, each with its subject teachers.

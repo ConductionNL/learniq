@@ -27,13 +27,13 @@ use OCA\Learniq\Service\CheckIn\CheckInCodeService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The code service over an in-memory app config and a settable clock.
- *
- * @covers \OCA\Learniq\Service\CheckIn\CheckInCodeService
  */
+#[CoversClass(\OCA\Learniq\Service\CheckIn\CheckInCodeService::class)]
 class CheckInCodeServiceTest extends TestCase {
 
 	/**

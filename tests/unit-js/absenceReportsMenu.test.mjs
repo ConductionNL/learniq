@@ -73,10 +73,14 @@ test('every role that reads absence reports finds them in the menu, once', () =>
 		'instructor',
 		'coordinator',
 		'administration-manager',
-		'admin',
 	]) {
 		assert.deepEqual(absenceEntries(role), ['AbsenceReportsMenu'], role)
 	}
+	// admin is in every role gate (dashboard spec), so it also gets the Compliance copy.
+	assert.deepEqual(absenceEntries('admin'), [
+		'AbsenceReportsComplianceMenu',
+		'AbsenceReportsMenu',
+	])
 	assert.deepEqual(absenceEntries('compliance-officer'), [
 		'AbsenceReportsComplianceMenu',
 	])

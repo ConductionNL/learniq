@@ -59,7 +59,7 @@ The review-reminder MUST be a declared notification off the plan's period — no
 
 #### Scenario: Review reminder fires from a declared notification
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive; the declaration is asserted by tests/Unit/Settings/CareAndSupportIndexRegisterTest.php::testQuarterlyReviewReminderNotificationShape (phpunit)
 
 - **GIVEN** an active LearningPlan with a quarterly review cadence
 - **WHEN** the next-review date arrives

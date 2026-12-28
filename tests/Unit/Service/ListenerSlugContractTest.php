@@ -21,13 +21,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\ListenerSlugContract;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The corrected slug comparison is on only when the instance switched it on.
- *
- * @covers \OCA\Learniq\Service\ListenerSlugContract
  */
+#[CoversClass(\OCA\Learniq\Service\ListenerSlugContract::class)]
 class ListenerSlugContractTest extends TestCase {
 
 	/**

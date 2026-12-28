@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Register;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -132,9 +133,8 @@ class GradeEntryLearnerReadTest extends TestCase {
 	 * @param bool                 $readable Whether alice reads it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider entries
 	 */
+	#[DataProvider('entries')]
 	public function testALearnerReadsTheirOwnEntryOnlyOnceReleased(array $entry, bool $readable): void {
 		$this->assertSame(expected: $readable, actual: $this->grants(entry: ['learnerId' => 'alice'] + $entry));
 	}//end testALearnerReadsTheirOwnEntryOnlyOnceReleased()

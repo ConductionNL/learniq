@@ -16,13 +16,13 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The ExamObjection schema as the register ships it.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ExamObjectionRegisterTest extends TestCase {
 
 	/**

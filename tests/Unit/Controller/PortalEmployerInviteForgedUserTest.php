@@ -29,16 +29,17 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
 /**
  * A forged `userId` request parameter naming a manager does not let a trainer invite.
- *
- * @covers \OCA\Learniq\Controller\PortalEmployerInviteController
- * @uses   \OCA\Learniq\Service\CallerGroups
  */
+#[CoversClass(\OCA\Learniq\Controller\PortalEmployerInviteController::class)]
+#[UsesClass(\OCA\Learniq\Service\CallerGroups::class)]
 class PortalEmployerInviteForgedUserTest extends TestCase {
 
 	/**

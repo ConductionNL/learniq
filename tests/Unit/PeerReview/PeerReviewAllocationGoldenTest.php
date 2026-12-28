@@ -27,6 +27,8 @@ use OCA\Learniq\Service\PeerReviewAllocationService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -37,12 +39,11 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * and its result, per scenario, against
  * tests/Unit/PeerReview/golden/PeerReviewAllocation.json. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\PeerReviewAllocationService
- * @covers \OCA\Learniq\Service\PeerReviewNeed
- * @covers \OCA\Learniq\Service\PeerReviewRotation
- * @uses \OCA\Learniq\Support\SerialisedRow
  */
+#[CoversClass(\OCA\Learniq\Service\PeerReviewAllocationService::class)]
+#[CoversClass(\OCA\Learniq\Service\PeerReviewNeed::class)]
+#[CoversClass(\OCA\Learniq\Service\PeerReviewRotation::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 class PeerReviewAllocationGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/PeerReviewAllocation.json';

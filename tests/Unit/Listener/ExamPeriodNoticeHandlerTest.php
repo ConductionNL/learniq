@@ -28,17 +28,18 @@ use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Tests for ExamPeriodNoticeHandler: publishing a test week writes its pupils' message.
- *
- * @covers \OCA\Learniq\Listener\ExamPeriodNoticeHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\TestWeekNotice
  */
+#[CoversClass(\OCA\Learniq\Listener\ExamPeriodNoticeHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\TestWeekNotice::class)]
 class ExamPeriodNoticeHandlerTest extends TestCase {
 
 	/**

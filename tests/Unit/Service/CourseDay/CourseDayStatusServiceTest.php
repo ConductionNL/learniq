@@ -25,16 +25,17 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Re-deriving a stored course day.
- *
- * @covers \OCA\Learniq\Service\CourseDay\CourseDayStatusService
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayStatus
- * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[CoversClass(\OCA\Learniq\Service\CourseDay\CourseDayStatusService::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayStatus::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayFacts::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayPlaces::class)]
 class CourseDayStatusServiceTest extends TestCase {

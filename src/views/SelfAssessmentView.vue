@@ -66,6 +66,9 @@
 					})
 				}}
 			</p>
+			<p v-if="saveError" class="self-assessment-view__error" role="alert">
+				{{ saveError }}
+			</p>
 		</div>
 
 		<!-- Marking form -->
@@ -129,7 +132,10 @@ import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
 import RubricPicker from '../components/RubricPicker.vue'
-import { transitionUrl as objectTransitionUrl } from '../utils/customPages.js'
+import {
+	handInAction,
+	transitionUrl as objectTransitionUrl,
+} from '../utils/customPages.js'
 import {
 	readFirstRow,
 	readObject,
@@ -198,7 +204,7 @@ export default {
 		 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-completes-a-self-assessment-before-submitting
 		 */
 		computedScore() {
-			return rubricPoints(this.selectedLevels)
+			return rubricPoints(this.selectedLevels, this.rubric)
 		},
 
 		/**
@@ -393,7 +399,7 @@ export default {
 					generateUrl(objectTransitionUrl(selfAssessmentId)),
 					SUBMIT_TRANSITION,
 				)
-				this.submitted = true
+				await this.markSubmitted()
 			} catch (err) {
 				this.saveError = this.t(
 					'learniq',
@@ -404,6 +410,25 @@ export default {
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Show the confirmation and, when the learner came here before the hand-in
+		 * (`?handIn=1`, set by SubmitWorkView), hand the work in.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assignments/spec.md#scenario-an-assignment-enables-self-assessment-without-peer-review
+		 */
+		async markSubmitted() {
+			this.submitted = true
+			if (this.$route?.query?.handIn !== '1') {
+				return
+			}
+			const body = { action: handInAction(this.assignment) }
+			const url = generateUrl(objectTransitionUrl(this.id))
+			await sendJsonOrThrow(url, { method: 'POST', body, failure: 'Submit transition failed' }).catch(() => {
+				this.saveError = this.t('learniq', 'Your self-assessment is saved, but your work could not be handed in.')
+			})
 		},
 
 		/**

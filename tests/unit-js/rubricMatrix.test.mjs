@@ -50,8 +50,8 @@ test('the selected levels show as picks', () => {
 
 test('picks come back as levels with their points', () => {
 	assert.deepEqual(levelsFromPicks(RUBRIC, { structure: 'good', sources: 'some' }), {
-		structure: { levelId: 'good', points: 3 },
-		sources: { levelId: 'some', points: 2 },
+		structure: { levelId: 'good', points: 3, weight: 1 },
+		sources: { levelId: 'some', points: 2, weight: 2 },
 	})
 })
 

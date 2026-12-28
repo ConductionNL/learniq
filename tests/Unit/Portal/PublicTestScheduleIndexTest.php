@@ -25,14 +25,15 @@ namespace OCA\Learniq\Tests\Unit\Portal;
 
 use OCA\Learniq\Portal\PublicIndexReads;
 use OCA\Learniq\Portal\PublicTestScheduleIndex;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The test schedule items at their edges: no day, no class programme, no single weight.
- *
- * @covers \OCA\Learniq\Portal\PublicTestScheduleIndex
- * @uses   \OCA\Learniq\Portal\ScheduleDateText
  */
+#[CoversClass(\OCA\Learniq\Portal\PublicTestScheduleIndex::class)]
+#[UsesClass(\OCA\Learniq\Portal\ScheduleDateText::class)]
 class PublicTestScheduleIndexTest extends TestCase {
 
 	/**

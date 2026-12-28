@@ -18,6 +18,8 @@ use OCA\Learniq\Timetabling\Source\TimetableSource;
 use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,15 +28,14 @@ use PHPUnit\Framework\TestCase;
  * notes they read, where they may add one, and every user the group
  * manager and the source were asked about. The group manager says yes only
  * for the user it is asked about.
- *
- * @covers \OCA\Learniq\Service\PersonalTimetableService
- * @covers \OCA\Learniq\Service\TimetableProjector
- * @uses   \OCA\Learniq\Service\LessonNoteReader
- * @uses   \OCA\Learniq\Service\StaffGroupCheck
- * @uses   \OCA\Learniq\Support\ObjectRow
- * @uses   \OCA\Learniq\Service\Attendance\RollCallReader
- * @uses   \OCA\Learniq\Service\WeekLessonStates
  */
+#[CoversClass(\OCA\Learniq\Service\PersonalTimetableService::class)]
+#[CoversClass(\OCA\Learniq\Service\TimetableProjector::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonNoteReader::class)]
+#[UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallReader::class)]
+#[UsesClass(\OCA\Learniq\Service\WeekLessonStates::class)]
 class PersonalTimetableGoldenTest extends TestCase {
 	use GoldenFile;
 

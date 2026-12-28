@@ -17,17 +17,18 @@ use OCA\Learniq\Timetabling\Source\TimetableSource;
 use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins forPeriod() (and with it RoomUseTally) against
  * golden/RoomUtilisation.json: windows, filters, closed days, lessons on and
  * over the edges of the opening hours, rooms by id and by code, fill.
- *
- * @covers \OCA\Learniq\Service\RoomUtilisationService
- * @covers \OCA\Learniq\Service\RoomUseTally
- * @uses   \OCA\Learniq\Service\OpeningHoursSettings
  */
+#[CoversClass(\OCA\Learniq\Service\RoomUtilisationService::class)]
+#[CoversClass(\OCA\Learniq\Service\RoomUseTally::class)]
+#[UsesClass(\OCA\Learniq\Service\OpeningHoursSettings::class)]
 class RoomUtilisationGoldenTest extends TestCase {
 	use GoldenFile;
 

@@ -26,6 +26,7 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\StandbyCalendar;
 use OCA\Learniq\Tests\Support\GoldenFile;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -34,9 +35,8 @@ require_once __DIR__ . '/../../Support/GoldenFile.php';
 
 /**
  * Pins blocksFor() against golden/StandbyCalendar.json: the blocks and the query per window.
- *
- * @covers \OCA\Learniq\Service\StandbyCalendar
  */
+#[CoversClass(\OCA\Learniq\Service\StandbyCalendar::class)]
 class StandbyCalendarTest extends TestCase {
 	use GoldenFile;
 

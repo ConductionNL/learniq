@@ -29,15 +29,16 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The passthrough CSV, the session forwarding, and each warning path.
- *
- * @covers \OCA\Learniq\Service\VerwerkingsregisterCsvBuilder
- * @uses   \OCA\Learniq\Service\CsvCellSanitizer
  */
+#[CoversClass(\OCA\Learniq\Service\VerwerkingsregisterCsvBuilder::class)]
+#[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
 class VerwerkingsregisterCsvBuilderTest extends TestCase {
 
 	/**

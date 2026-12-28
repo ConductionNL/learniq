@@ -15,15 +15,14 @@ namespace OCA\Learniq\Tests\Unit\Service\Pupil;
 
 use OCA\Learniq\Service\Pupil\PortaliqStaffMessages;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\PortaliqStaffMessages
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PortaliqStaffMessages::class)]
 class PortaliqStaffMessagesTest extends TestCase {
 
 	/**

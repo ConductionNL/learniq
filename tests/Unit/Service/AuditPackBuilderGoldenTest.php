@@ -33,6 +33,8 @@ use OCA\Learniq\Service\FrozenAttestationLines;
 use OCA\Learniq\Service\VerwerkingsregisterCsvBuilder;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -40,13 +42,12 @@ use ZipArchive;
  * Pins every file of the audit-pack ZIP and every collaborator call, per
  * scenario, against tests/Unit/Service/golden/AuditPackBuilder.json. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\AuditPackBuilder
- * @uses   \OCA\Learniq\Service\CsvCellSanitizer
- * @uses   \OCA\Learniq\Service\AuditPackScope
- * @uses   \OCA\Learniq\Service\AuditPackContent
- * @uses   \OCA\Learniq\Service\InMemoryZip
  */
+#[CoversClass(\OCA\Learniq\Service\AuditPackBuilder::class)]
+#[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
+#[UsesClass(\OCA\Learniq\Service\AuditPackScope::class)]
+#[UsesClass(\OCA\Learniq\Service\AuditPackContent::class)]
+#[UsesClass(\OCA\Learniq\Service\InMemoryZip::class)]
 class AuditPackBuilderGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/AuditPackBuilder.json';

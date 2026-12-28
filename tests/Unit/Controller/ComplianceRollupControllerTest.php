@@ -39,20 +39,20 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Controller\ComplianceRollupController
- * @uses \OCA\Learniq\Service\ComplianceRollupService
- * @uses \OCA\Learniq\Service\ComplianceSnapshot
- * @uses \OCA\Learniq\Service\RegulationCoverageService
- * @uses \OCA\Learniq\Service\RegulationAudienceResolver
- * @uses \OCA\Learniq\Service\RunningExemptions
- * @uses \OCA\Learniq\Controller\AssignableRegulation
- * @uses \OCA\Learniq\Support\FindOrNull
- * @uses \OCA\Learniq\Service\SchemaRows
- * @uses \OCA\Learniq\Service\RegulationAssignmentService
- */
+#[CoversClass(\OCA\Learniq\Controller\ComplianceRollupController::class)]
+#[UsesClass(\OCA\Learniq\Service\ComplianceRollupService::class)]
+#[UsesClass(\OCA\Learniq\Service\ComplianceSnapshot::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationCoverageService::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
+#[UsesClass(\OCA\Learniq\Controller\AssignableRegulation::class)]
+#[UsesClass(\OCA\Learniq\Support\FindOrNull::class)]
+#[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationAssignmentService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]
 class ComplianceRollupControllerTest extends TestCase {
 

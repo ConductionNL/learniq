@@ -30,13 +30,12 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Controller\ExcuseRequestSeenController
- */
+#[CoversClass(\OCA\Learniq\Controller\ExcuseRequestSeenController::class)]
 class ExcuseRequestSeenControllerTest extends TestCase {
 
 	/**

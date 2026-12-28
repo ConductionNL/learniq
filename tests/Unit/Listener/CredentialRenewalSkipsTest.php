@@ -29,17 +29,17 @@ use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @covers \OCA\Learniq\Listener\CredentialRenewalListener
- * @uses   \OCA\Learniq\Service\CredentialLearner
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\ListenerSlugContract
- */
+#[CoversClass(\OCA\Learniq\Listener\CredentialRenewalListener::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialLearner::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSlugContract::class)]
 class CredentialRenewalSkipsTest extends TestCase {
 
 	private const PROFILE = '5a1d3c2b-7e6f-4a8b-9c0d-1e2f3a4b5c6d';

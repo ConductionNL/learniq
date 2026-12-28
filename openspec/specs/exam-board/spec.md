@@ -143,19 +143,19 @@ invalidated `GradeEntry`s are never published.
 - **AND** the `GradeEntry` never becomes `published`
 
 ### Requirement: ExemptionCase and FraudCase notifications reach exam-board members and the affected parties
-`ExemptionCase` creation MUST notify `groups: [examboard]`; `grant`/`reject` MUST notify the requesting
-learner (`field: learnerId`). `FraudCase` creation MUST notify `groups: [examboard]`; `decide` MUST notify
-both the accused learner and the reporter (`field: learnerId`, `field: reporterId`) — the verified notification
-dialect only (ADR-031), no imperative dispatch.
+`ExemptionCase` creation MUST notify `groups: [compliance-officers]`, the NC group that is the exam board in this
+app (`DashboardRoleService::EXAM_BOARD_GROUP`); `grant`/`reject` MUST notify the requesting learner
+(`field: learnerUserId`). `FraudCase` creation MUST notify `groups: [compliance-officers]`; `decide` MUST notify
+both the accused learner and the reporter (`field: accusedLearnerUserId`, `field: reporterId`) — the verified
+notification dialect only (ADR-031), no imperative dispatch.
 
 #### Scenario: Exam-board members are notified of a new case
+<!-- @e2e exclude covered by ExamBoardCaseRegisterTest::testExamBoardIsNotifiedOfANewCase (phpunit) -->
 
-<!-- @e2e exclude not built as specified: the register notifies the group compliance-officers on a new ExemptionCase or FraudCase, not examboard; tracked in learniq#3704 -->
-
-- **GIVEN** the `examboard` NC group has one or more members
+- **GIVEN** the `compliance-officers` NC group (the exam board) has one or more members
 - **WHEN** a learner creates an `ExemptionCase` or a teacher creates a `FraudCase`
-- **THEN** every member of `examboard` receives a notification via the declared `x-openregister-notifications`
-  rule
+- **THEN** every member of `compliance-officers` receives a notification via the declared
+  `x-openregister-notifications` rule
 
 #### Scenario: Affected parties are notified of a decision
 <!-- @e2e exclude covered by ExamBoardCaseRegisterTest::testAffectedPartiesAreNotifiedOfADecision (phpunit) -->

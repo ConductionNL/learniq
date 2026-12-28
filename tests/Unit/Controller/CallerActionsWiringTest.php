@@ -31,7 +31,9 @@ use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerActions;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -40,17 +42,16 @@ use ReflectionProperty;
 /**
  * Builds each controller from its constructor signature and reads back the
  * session and the action matrix its guards use.
- *
- * @covers \OCA\Learniq\Controller\CoursePackageImportController
- * @covers \OCA\Learniq\Controller\DisplayScreenController
- * @covers \OCA\Learniq\Controller\EnrolmentForecastController
- * @covers \OCA\Learniq\Controller\ExchangeGateController
- * @covers \OCA\Learniq\Controller\ExchangeRequestController
- * @covers \OCA\Learniq\Controller\QtiImportController
- * @covers \OCA\Learniq\Controller\SessionChangeBatchController
- * @covers \OCA\Learniq\Controller\TimetableImportController
- * @uses   \OCA\Learniq\Service\CallerActions
  */
+#[CoversClass(\OCA\Learniq\Controller\CoursePackageImportController::class)]
+#[CoversClass(\OCA\Learniq\Controller\DisplayScreenController::class)]
+#[CoversClass(\OCA\Learniq\Controller\EnrolmentForecastController::class)]
+#[CoversClass(\OCA\Learniq\Controller\ExchangeGateController::class)]
+#[CoversClass(\OCA\Learniq\Controller\ExchangeRequestController::class)]
+#[CoversClass(\OCA\Learniq\Controller\QtiImportController::class)]
+#[CoversClass(\OCA\Learniq\Controller\SessionChangeBatchController::class)]
+#[CoversClass(\OCA\Learniq\Controller\TimetableImportController::class)]
+#[UsesClass(\OCA\Learniq\Service\CallerActions::class)]
 class CallerActionsWiringTest extends TestCase {
 
 	/**

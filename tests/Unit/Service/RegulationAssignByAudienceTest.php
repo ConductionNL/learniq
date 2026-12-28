@@ -29,16 +29,16 @@ use OCA\Learniq\Service\RegulationAudienceResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Learniq\Service\RegulationAssignmentService
- * @covers \OCA\Learniq\Service\RegulationAssignPreview
- * @covers \OCA\Learniq\Service\RegulationAudienceResolver
- * @uses \OCA\Learniq\Service\SchemaRows
- */
+#[CoversClass(\OCA\Learniq\Service\RegulationAssignmentService::class)]
+#[CoversClass(\OCA\Learniq\Service\RegulationAssignPreview::class)]
+#[CoversClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
 class RegulationAssignByAudienceTest extends TestCase {
 
 	/**

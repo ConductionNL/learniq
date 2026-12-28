@@ -26,13 +26,13 @@ namespace OCA\Learniq\Tests\Unit\Portal;
 use OCA\Learniq\Portal\PublicIndexReads;
 use OCA\Learniq\Portal\PublicItemDetail;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Learniq\Portal\PublicItemDetail
- * @uses \OCA\Learniq\Portal\PublicIndexReads
- */
+#[CoversClass(\OCA\Learniq\Portal\PublicItemDetail::class)]
+#[UsesClass(\OCA\Learniq\Portal\PublicIndexReads::class)]
 class PublicItemDetailTest extends TestCase {
 
 	/**

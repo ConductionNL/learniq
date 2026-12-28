@@ -31,16 +31,17 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Ending an open illness: "Better on Wednesday".
- *
- * @covers \OCA\Learniq\Listener\ExcuseRecoveryGuard
- * @uses   \OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar
  */
+#[CoversClass(\OCA\Learniq\Listener\ExcuseRecoveryGuard::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar::class)]
 class ExcuseRecoveryGuardTest extends TestCase {
 
 	/**

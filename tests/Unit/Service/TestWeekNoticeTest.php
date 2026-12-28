@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\TestWeekNotice;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The words of a published test week's pupil message.
- *
- * @covers \OCA\Learniq\Service\TestWeekNotice
  */
+#[CoversClass(\OCA\Learniq\Service\TestWeekNotice::class)]
 class TestWeekNoticeTest extends TestCase {
 
 	/**

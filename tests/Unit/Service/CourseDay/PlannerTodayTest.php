@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\CourseDay;
 
 use OCA\Learniq\Service\CourseDay\PlannerToday;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * When a course day asks the planner for a decision, and how far the occupancy runs.
- *
- * @covers \OCA\Learniq\Service\CourseDay\PlannerToday
  */
+#[CoversClass(\OCA\Learniq\Service\CourseDay\PlannerToday::class)]
 class PlannerTodayTest extends TestCase {
 
 	/**

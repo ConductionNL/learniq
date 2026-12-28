@@ -20,6 +20,8 @@ use OCA\Learniq\Service\MbzExtractor;
 use OCA\Learniq\Service\MoodleBackupParser;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -32,18 +34,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The extractor, parser, object writer and reporter are real (over a mocked
  * ObjectService); the activity router is mocked so every call it receives
  * can be asserted.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\MoodleCourseImporter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageOutput
- * @uses \OCA\Learniq\Service\CoursePackage\CourseMetadataFilter
- * @uses \OCA\Learniq\Service\CoursePackage\PackageContext
- * @uses \OCA\Learniq\Service\MbzExtractor
- * @uses \OCA\Learniq\Service\ExtractionTarget
- * @uses \OCA\Learniq\Service\MoodleBackupParser
- * @uses \OCA\Learniq\Service\XmlChildText
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\MoodleCourseImporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageOutput::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CourseMetadataFilter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\PackageContext::class)]
+#[UsesClass(\OCA\Learniq\Service\MbzExtractor::class)]
+#[UsesClass(\OCA\Learniq\Service\ExtractionTarget::class)]
+#[UsesClass(\OCA\Learniq\Service\MoodleBackupParser::class)]
+#[UsesClass(\OCA\Learniq\Service\XmlChildText::class)]
 class MoodleCourseImporterTest extends TestCase {
 
 	private const FIXTURES = __DIR__ . '/../../../fixtures/course-packages';

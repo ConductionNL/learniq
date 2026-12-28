@@ -32,7 +32,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 
@@ -40,11 +42,10 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * Pins every evaluate, read and write of handle() per scenario against
  * tests/Unit/Listener/golden/CourseQualityScoreRollup.json. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Listener\CourseQualityScoreRollupHandler
- * @covers \OCA\Learniq\Listener\PicksFields
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
  */
+#[CoversClass(\OCA\Learniq\Listener\CourseQualityScoreRollupHandler::class)]
+#[CoversClass(\OCA\Learniq\Listener\PicksFields::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class CourseQualityScoreRollupGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/CourseQualityScoreRollup.json';

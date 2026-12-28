@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\OpenMaterial;
 
 use OCA\Learniq\Service\OpenMaterial\MaterialFromRecord;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MaterialFromRecord::kindOf().
- *
- * @covers \OCA\Learniq\Service\OpenMaterial\MaterialFromRecord
  */
+#[CoversClass(\OCA\Learniq\Service\OpenMaterial\MaterialFromRecord::class)]
 class MaterialFromRecordTest extends TestCase {
 
 	/**

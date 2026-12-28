@@ -429,12 +429,16 @@ The `revoke` transition of a `Credential` (`issued` to `revoked`) MUST require a
 #### Scenario: An HR officer revokes with a reason
 <!-- @e2e exclude covered by CredentialRevokeReasonTest::testAnHrOfficerRevokesWithAReason, which reads the revoke transition and its reason field from the shipped schema (phpunit) -->
 
+<!-- @e2e exclude covered by credentialRevokeTransition.test.mjs (node test runner) -->
+
 - **GIVEN** an issued certificate
 - **WHEN** an HR officer revokes it with the reason "Issued for the wrong course"
 - **THEN** the certificate is `revoked` and carries that reason
 
 #### Scenario: A revoke without a reason is refused
 <!-- @e2e exclude covered by CredentialRevokeReasonTest::testARevokeWithoutAReasonIsRefused, which asserts the reason is a required input of the revoke transition from `issued` (phpunit) -->
+
+<!-- @e2e exclude covered by credentialRevokeTransition.test.mjs (node test runner) -->
 
 - **GIVEN** an issued certificate
 - **WHEN** an HR officer revokes it without a reason
@@ -522,7 +526,7 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: Someone opens a link they were given
 
-<!-- @e2e exclude covered by credentialVerdict.test.mjs 'a valid certificate is real and valid, with every check passed' (node test: the page's verdict, title, name and four checks) and CredentialVerifyControllerTest::testAValidOrExpiredCertificateCarriesTitleAndHolderName (phpunit: the answer it draws from) -->
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
 
 - **GIVEN** a valid certificate "Certificaat rekenen 2F" for Fenna de Jong
 - **WHEN** someone opens its verification link in a browser, signed out
@@ -530,7 +534,7 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: A revoked certificate in the browser
 
-<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testVerifyReturnsRevocationDataForRevokedCredential and ::testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName (phpunit: the answer the page draws from carries the revocation date and no title or name) -->
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
 
 - **GIVEN** a revoked certificate
 - **WHEN** someone opens its link in a browser
@@ -538,7 +542,7 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: An expired certificate in the browser
 
-<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testAnExpiredCertificateCarriesItsExpiryDateTitleAndName (phpunit: the answer the page draws from says not valid and carries the expiry date, the title and the name) and credentialVerdict.test.mjs 'an expired certificate keeps its title and name and fails only the expiry check' (node test: the page's verdict) -->
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
 
 - **GIVEN** a certificate "Certificaat rekenen 2F" for Fenna de Jong that expired on 1 September 2026
 - **WHEN** someone opens its link in a browser
@@ -546,7 +550,7 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: An unknown id in the browser
 
-<!-- @e2e exclude covered by tests/Unit/Controller/CredentialVerifyControllerTest.php::testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName (phpunit, the unknown case: not valid, no title and no name) -->
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
 
 - **GIVEN** an id that matches no certificate
 - **WHEN** someone opens a verification link with that id in a browser

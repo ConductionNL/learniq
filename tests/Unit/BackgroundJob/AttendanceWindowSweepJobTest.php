@@ -29,18 +29,19 @@ use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
 
 /**
  * Unit tests for AttendanceWindowSweepJob.
- *
- * @covers \OCA\Learniq\BackgroundJob\AttendanceWindowSweepJob
- * @uses   \OCA\Learniq\Support\SchoolYear
- * @uses   \OCA\Learniq\Support\ObjectRow
- * @uses   \OCA\Learniq\Service\Calendar\SchoolYear
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\AttendanceWindowSweepJob::class)]
+#[UsesClass(\OCA\Learniq\Support\SchoolYear::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
+#[UsesClass(\OCA\Learniq\Service\Calendar\SchoolYear::class)]
 class AttendanceWindowSweepJobTest extends TestCase {
 
 	private const NOW = '2026-11-14T06:00:00+00:00';

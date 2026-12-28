@@ -30,5 +30,5 @@ test('no rubric, no picks or a criterion without levels select nothing', () => {
 	const rubric = { criteria: [{ criterionId: 'c' }, { criterionId: 'd', levels: [{ levelId: 'l', points: 3 }] }] }
 	assert.deepEqual(levelsFromPicks(null, { c: 'l' }), {})
 	assert.deepEqual(levelsFromPicks(rubric, null), {})
-	assert.deepEqual(levelsFromPicks(rubric, { c: 'l', d: 'l' }), { d: { levelId: 'l', points: 3 } })
+	assert.deepEqual(levelsFromPicks(rubric, { c: 'l', d: 'l' }), { d: { levelId: 'l', points: 3, weight: 1 } })
 })

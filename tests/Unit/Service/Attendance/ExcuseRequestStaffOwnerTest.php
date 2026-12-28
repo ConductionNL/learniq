@@ -27,15 +27,16 @@ use OCA\Learniq\Service\Attendance\ExcuseRequestStaffOwner;
 use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The school stamp when the profile gives none.
- *
- * @covers \OCA\Learniq\Service\Attendance\ExcuseRequestStaffOwner
- * @uses \OCA\Learniq\Support\TextValue
  */
+#[CoversClass(\OCA\Learniq\Service\Attendance\ExcuseRequestStaffOwner::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class ExcuseRequestStaffOwnerTest extends TestCase {
 
 	/**

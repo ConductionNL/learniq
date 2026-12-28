@@ -25,13 +25,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CredentialLearner;
 use OCA\Learniq\Service\LearnerRefResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for resolving a credential's learner to a Nextcloud user id.
- *
- * @covers \OCA\Learniq\Service\CredentialLearner
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialLearner::class)]
 class CredentialLearnerTest extends TestCase {
 
 	private const PROFILE = 'bbbbbbbb-0000-4000-8000-000000000002';

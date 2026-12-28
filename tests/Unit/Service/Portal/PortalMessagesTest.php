@@ -27,11 +27,10 @@ use OCA\Learniq\Service\Portal\PortalMessages;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Portal\PortalMessages
- */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalMessages::class)]
 class PortalMessagesTest extends TestCase {
 
 	/**

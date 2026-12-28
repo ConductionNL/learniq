@@ -26,15 +26,15 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\LearnerMergeService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Moving the records of a merged profile when its survivor cannot be used.
- *
- * @covers \OCA\Learniq\Service\LearnerMergeService
  */
+#[CoversClass(\OCA\Learniq\Service\LearnerMergeService::class)]
 class LearnerMergeServiceTest extends TestCase {
 
 	/**

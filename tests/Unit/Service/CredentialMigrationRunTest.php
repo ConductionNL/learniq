@@ -28,19 +28,20 @@ use OCA\Learniq\Service\ExternalTrainingLearnerMatch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * One run: the check of every row, the write on commit, the summary and the run id.
- *
- * @covers \OCA\Learniq\Service\CredentialMigrationRun
- * @uses   \OCA\Learniq\Service\CredentialMigrationRow
- * @uses   \OCA\Learniq\Service\CredentialMigrationLookup
- * @uses   \OCA\Learniq\Support\ResultArrays
- * @uses   \OCA\Learniq\Support\RowId
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialMigrationRun::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialMigrationRow::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialMigrationLookup::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
+#[UsesClass(\OCA\Learniq\Support\RowId::class)]
 final class CredentialMigrationRunTest extends TestCase {
 
 	private const TENANT = 'tenant-1';

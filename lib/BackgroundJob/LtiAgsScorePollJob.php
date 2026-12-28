@@ -179,6 +179,24 @@ class LtiAgsScorePollJob extends TimedJob {
 		}
 
 		$messages = $pulled['messages'];
+		$tally = $this->processMessages(messages: $messages);
+		$this->storeCursor(newCursor: ($pulled['cursor'] ?? null));
+
+		$this->logger->info(
+			'[LtiAgsScorePollJob] Sweep complete. pulled={pulled}, created={created}, skipped={skipped}.',
+			['pulled' => count($messages), 'created' => $tally['created'], 'skipped' => $tally['skipped']]
+		);
+
+	}//end run()
+
+	/**
+	 * Process each pulled message; a message that throws is logged and does not stop the sweep.
+	 *
+	 * @param iterable<mixed> $messages The pulled event_message rows.
+	 *
+	 * @return array{created:int,skipped:int} How many GradeEntries were created and how many messages skipped.
+	 */
+	private function processMessages(iterable $messages): array {
 		$created = 0;
 		$skipped = 0;
 		foreach ($messages as $message) {
@@ -200,17 +218,21 @@ class LtiAgsScorePollJob extends TimedJob {
 			}
 		}//end foreach
 
-		$newCursor = $pulled['cursor'] ?? null;
+		return ['created' => $created, 'skipped' => $skipped];
+	}//end processMessages()
+
+	/**
+	 * Remember the pull cursor the sweep ended on, when it gave a non-empty one.
+	 *
+	 * @param mixed $newCursor The cursor the pull returned.
+	 *
+	 * @return void
+	 */
+	private function storeCursor(mixed $newCursor): void {
 		if (is_string($newCursor) === true && $newCursor !== '') {
 			$this->appConfig->setValueString(app: AppIdentity::APP_ID, key: self::PULL_CURSOR_KEY, value: $newCursor);
 		}
-
-		$this->logger->info(
-			'[LtiAgsScorePollJob] Sweep complete. pulled={pulled}, created={created}, skipped={skipped}.',
-			['pulled' => count($messages), 'created' => $created, 'skipped' => $skipped]
-		);
-
-	}//end run()
+	}//end storeCursor()
 
 	/**
 	 * Process one pulled `event_message` row.
