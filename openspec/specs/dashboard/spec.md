@@ -173,6 +173,7 @@ A `visibleIf.user.primaryRole.in[]` gate that omits `admin` is unreachable by th
 guarantees exists, on every installation, from first boot. The system MUST include `admin` in the `in[]` list
 of every menu item gated on `user.primaryRole`, with no exception, so that an administrator can always reach
 every feature the app ships regardless of which delegated roles are or are not yet populated with users.
+`tests/validate-menu-role-gates.js` (`npm run check:menu-role-gates`, rule 8) fails when a menu gate leaves `admin` out.
 
 #### Scenario: Admin sees the Compliance item
 - **GIVEN** a signed-in user in the Nextcloud admin group
