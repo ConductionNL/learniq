@@ -14,11 +14,11 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
 	coverageMatrix,
+	coverageWord,
 	gapList,
 	goalLabel,
 	goalTree,
 	rowInSelection,
-	coverageWord,
 	subjectIds,
 	subjectOptions,
 	subjectSelection,
