@@ -244,7 +244,10 @@ class FirstTodayHeadReads {
 	 * The logger a failed read is written to.
 	 *
 	 * @return LoggerInterface
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) GuardedRead calls it.
 	 */
+	#[\Override]
 	private function failureLogger(): LoggerInterface {
 		return $this->logger;
 	}//end failureLogger()
