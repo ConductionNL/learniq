@@ -10,12 +10,14 @@ A learner answers the course evaluations they are invited to, once, and staff re
 The system MUST list the caller's open evaluation invitations and MUST let the caller answer each once through a form built from the campaign questions. Submitting MUST create a `CourseEvaluationResponse` through the guarded `submit` transition and mark the invitation `hasResponded`. When the campaign anonymity policy is anonymous, the stored response MUST NOT contain the learner's identity and staff MUST NOT be able to link a response to a learner.
 
 #### Scenario: A learner answers an invitation
+<!-- @e2e exclude backend service logic; covered by CourseEvaluationAnswerServiceTest::testALearnerAnswersAnInvitation (phpunit) -->
 
 - **GIVEN** a learner with one open invitation on My evaluations
 - **WHEN** the learner answers every question and submits
 - **THEN** a response is stored, the invitation shows as responded and the page no longer lists it
 
 #### Scenario: A learner cannot answer twice
+<!-- @e2e exclude backend service logic; covered by CourseEvaluationAnswerServiceTest::testALearnerCannotAnswerTwice (phpunit) -->
 
 - **GIVEN** a learner who already responded
 - **WHEN** the learner posts a second response
