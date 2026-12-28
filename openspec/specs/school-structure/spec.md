@@ -929,6 +929,7 @@ When a Cohort becomes active and has no Talk conversation linked, Learniq MUST c
 A `Session` MUST carry its group, course, start and end time and a room. The group's teachers teach it, and a substitute teacher MAY be set through the `substitute-teacher` transition. A scheduled lesson MUST appear in the timetables of its group, its teachers and its room.
 
 #### Scenario: A planner schedules a lesson
+<!-- @e2e exclude covered by ScheduledLessonProjectionTest::testALessonShowsWithItsGroupRoomAndScheduledState (phpunit) and tests/unit-js/sessionStartsScheduled.test.mjs 'a new lesson starts scheduled' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** the group 3HV-B with teacher j.devries and the room A1.12
 - **WHEN** a planner schedules a lesson for 3HV-B on Tuesday 10:15 to 11:05 in A1.12
