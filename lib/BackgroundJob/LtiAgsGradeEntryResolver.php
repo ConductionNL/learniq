@@ -85,9 +85,8 @@ class LtiAgsGradeEntryResolver {
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-returned-grade-lands-on-the-placement-that-launched-it
 	 */
 	public function gradeEntryForMessage(array $message): ?array {
-		$resultId = (string)($message['id'] ?? ($message['uuid'] ?? ''));
+		$resultId = $this->resultIdOf(message: $message);
 		if ($resultId === '') {
-			$this->logger->warning('[LtiAgsScorePollJob] Pulled message has no id/uuid — cannot dedupe, skipping.');
 			return null;
 		}
 
@@ -101,49 +100,79 @@ class LtiAgsGradeEntryResolver {
 			return null;
 		}
 
-		return $this->gradeEntryForPlacement(data: $data, resolved: $resolved, resultId: $resultId);
+		return $this->gradeEntryForPlacement(result: ['data' => $data, 'resultId' => $resultId], resolved: $resolved);
 	}//end gradeEntryForMessage()
+
+	/**
+	 * The AGS result id of a pulled message, or '' (logged) when it has none.
+	 *
+	 * @param array<string,mixed> $message The pulled event_message row.
+	 *
+	 * @return string
+	 */
+	private function resultIdOf(array $message): string {
+		$resultId = (string)($message['id'] ?? ($message['uuid'] ?? ''));
+		if ($resultId === '') {
+			$this->logger->warning('[LtiAgsScorePollJob] Pulled message has no id/uuid — cannot dedupe, skipping.');
+		}
+
+		return $resultId;
+	}//end resultIdOf()
 
 	/**
 	 * The GradeEntry for a message whose placement is known, or null when it
 	 * was already recorded (task 4.3), has no passback target or no score.
 	 *
-	 * @param array<string,mixed>                                       $data     The message's CloudEvent data.
+	 * @param array{data: array<string,mixed>, resultId: string}         $result   The message's CloudEvent data and the AGS result id.
 	 * @param array{placement: array<string,mixed>, placementId: string} $resolved The placement and its id.
-	 * @param string                                                    $resultId The AGS result id.
 	 *
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.3
 	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.4
 	 */
-	private function gradeEntryForPlacement(array $data, array $resolved, string $resultId): ?array {
-		$placement   = $resolved['placement'];
-		$placementId = $resolved['placementId'];
-
-		if ($this->gradeEntryAlreadyExists(placementId: $placementId, resultId: $resultId) === true) {
+	private function gradeEntryForPlacement(array $result, array $resolved): ?array {
+		if ($this->gradeEntryAlreadyExists(placementId: $resolved['placementId'], resultId: $result['resultId']) === true) {
 			// Task 4.3 / design.md D4: redelivery — do not create a duplicate.
 			return null;
 		}
 
-		$target = $this->passbackTarget(placement: $placement, placementId: $placementId, resultId: $resultId);
-		if ($target === null) {
-			return null;
-		}
-
-		$score = $this->extractScore(data: $data, resultId: $resultId);
-		if ($score === null) {
+		$found = $this->targetAndScore(result: $result, resolved: $resolved);
+		if ($found === null) {
 			return null;
 		}
 
 		return $this->gradeEntryFor(
-			score: $score,
-			target: $target,
-			placement: $placement,
-			placementId: $placementId,
-			resultId: $resultId
+			score: $found['score'],
+			target: $found['target'],
+			placement: $resolved['placement'],
+			placementId: $resolved['placementId'],
+			resultId: $result['resultId']
 		);
 	}//end gradeEntryForPlacement()
+
+	/**
+	 * The passback target and the score of a message, or null when it has no
+	 * target or no score.
+	 *
+	 * @param array{data: array<string,mixed>, resultId: string}         $result   The message's CloudEvent data and the AGS result id.
+	 * @param array{placement: array<string,mixed>, placementId: string} $resolved The placement and its id.
+	 *
+	 * @return array{target: mixed, score: mixed}|null
+	 */
+	private function targetAndScore(array $result, array $resolved): ?array {
+		$target = $this->passbackTarget(placement: $resolved['placement'], placementId: $resolved['placementId'], resultId: $result['resultId']);
+		if ($target === null) {
+			return null;
+		}
+
+		$score = $this->extractScore(data: $result['data'], resultId: $result['resultId']);
+		if ($score === null) {
+			return null;
+		}
+
+		return ['target' => $target, 'score' => $score];
+	}//end targetAndScore()
 
 	/**
 	 * The CloudEvent `data` of a pulled message, or null (logged) when it carries none.
