@@ -62,10 +62,13 @@ import { getFilePickerBuilder } from '@nextcloud/dialogs'
 import { generateRemoteUrl, generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import {
+	asksSelfAssessmentAfterHandIn,
+	asksSelfAssessmentBeforeHandIn,
 	handInAction,
 	objectId,
 	objectsUrl,
 	oneObject,
+	selfAssessmentLocation,
 	transitionUrl,
 } from '../utils/customPages.js'
 import { filesFromMyFiles } from '../utils/myFiles.js'
@@ -82,7 +85,13 @@ export default {
 	},
 
 	data() {
-		return { loading: true, loadError: '', assignment: {}, pickError: '' }
+		return {
+			loading: true,
+			loadError: '',
+			assignment: {},
+			pickError: '',
+			nextLocation: null,
+		}
 	},
 
 	computed: {
@@ -205,9 +214,15 @@ export default {
 					...created,
 					attachmentRefs: refs,
 				})
-				await axios.post(generateUrl(transitionUrl(id)), {
-					action: handInAction(this.assignment),
-				})
+				const askFirst = asksSelfAssessmentBeforeHandIn(this.assignment)
+				if (!askFirst) {
+					await axios.post(generateUrl(transitionUrl(id)), {
+						action: handInAction(this.assignment),
+					})
+				}
+				this.nextLocation = askFirst || asksSelfAssessmentAfterHandIn(this.assignment)
+					? selfAssessmentLocation(this.assignmentId, id, askFirst)
+					: null
 				this.$refs.dialog.setResult({ success: true })
 			} catch (e) {
 				this.$refs.dialog.setResult({
@@ -272,17 +287,20 @@ export default {
 		},
 
 		/**
-		 * Back to the assignment.
+		 * On to the learner's self-assessment when the assignment asks for one, else back
+		 * to the assignment.
 		 *
 		 * @return {void}
 		 * @spec openspec/specs/nextcloud-app/spec.md#requirement-every-custom-page-renders-a-registered-component
 		 */
 		leave() {
 			this.$router
-				.push({
-					name: 'AssignmentDetail',
-					params: { id: this.assignmentId },
-				})
+				.push(
+					this.nextLocation ?? {
+						name: 'AssignmentDetail',
+						params: { id: this.assignmentId },
+					},
+				)
 				.catch(() => {})
 		},
 	},

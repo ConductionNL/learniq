@@ -66,6 +66,9 @@
 					})
 				}}
 			</p>
+			<p v-if="saveError" class="self-assessment-view__error" role="alert">
+				{{ saveError }}
+			</p>
 		</div>
 
 		<!-- Marking form -->
@@ -129,7 +132,10 @@ import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
 import RubricPicker from '../components/RubricPicker.vue'
-import { transitionUrl as objectTransitionUrl } from '../utils/customPages.js'
+import {
+	handInAction,
+	transitionUrl as objectTransitionUrl,
+} from '../utils/customPages.js'
 import {
 	readFirstRow,
 	readObject,
@@ -394,6 +400,7 @@ export default {
 					SUBMIT_TRANSITION,
 				)
 				this.submitted = true
+				await this.handInAfterwards()
 			} catch (err) {
 				this.saveError = this.t(
 					'learniq',
@@ -403,6 +410,33 @@ export default {
 				console.error('[SelfAssessmentView] saveAndSubmit error', err)
 			} finally {
 				this.saving = false
+			}
+		},
+
+		/**
+		 * Hand the work in once the self-assessment is submitted, when the learner came
+		 * here before the hand-in (`?handIn=1`, set by SubmitWorkView).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assignments/spec.md#scenario-an-assignment-enables-self-assessment-without-peer-review
+		 */
+		async handInAfterwards() {
+			if (this.$route?.query?.handIn !== '1') {
+				return
+			}
+			try {
+				await sendJsonOrThrow(generateUrl(objectTransitionUrl(this.id)), {
+					method: 'POST',
+					body: { action: handInAction(this.assignment) },
+					failure: 'Submit transition failed',
+				})
+			} catch (err) {
+				this.saveError = this.t(
+					'learniq',
+					'Your self-assessment is saved, but your work could not be handed in.',
+				)
+				// eslint-disable-next-line no-console
+				console.error('[SelfAssessmentView] hand-in error', err)
 			}
 		},
 
