@@ -132,7 +132,7 @@ mentorComment shape with no concept of a template or section kind. -->
 
 #### Scenario: A templated cohort composes only the sections its template declares
 
-<!-- @e2e tests/e2e/spec-coverage/report-card.spec.ts -->
+<!-- @e2e exclude covered by ReportCardComposerTest::testAGradesAndNarrativeTemplateWritesOnlyThoseSections, ReportCardComposerTest::testComposeWithTemplateLimitsPopulatedSections and ReportCardComposerTest::testRecomposeWithTemplateLimitsPopulatedSections (phpunit): composition is backend logic in ReportCardComposer; report-card.spec.ts does not compose a templated cohort -->
 
 - **GIVEN** a `Cohort` with `reportCardTemplateId` set to a template declaring only `grades` and
   `narrative` sections
