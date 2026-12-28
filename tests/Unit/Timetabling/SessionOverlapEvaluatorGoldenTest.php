@@ -11,14 +11,14 @@ namespace OCA\Learniq\Tests\Unit\Timetabling;
 
 use OCA\Learniq\Tests\Support\GoldenFile;
 use OCA\Learniq\Timetabling\SessionOverlapEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins which overlaps two lessons have and what evidences each kind, against
  * golden/SessionOverlapEvaluator.json.
- *
- * @covers \OCA\Learniq\Timetabling\SessionOverlapEvaluator
  */
+#[CoversClass(\OCA\Learniq\Timetabling\SessionOverlapEvaluator::class)]
 class SessionOverlapEvaluatorGoldenTest extends TestCase {
 	use GoldenFile;
 

@@ -22,12 +22,11 @@ namespace OCA\Learniq\Tests\Unit\Service\LessonOnboarding;
 
 use OCA\Learniq\Service\LessonOnboarding\DocumentImageLoader;
 use OCA\Learniq\Service\LessonOnboarding\DocxLessonReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-/**
- * @covers \OCA\Learniq\Service\LessonOnboarding\DocumentImageLoader
- */
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\DocumentImageLoader::class)]
 class DocumentImageLoaderTest extends TestCase {
 
 	/**

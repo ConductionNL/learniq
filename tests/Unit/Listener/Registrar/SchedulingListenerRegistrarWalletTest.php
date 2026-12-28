@@ -26,6 +26,9 @@ namespace OCA\Learniq\Tests\Unit\Listener\Registrar;
 use OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar;
 use OCA\Learniq\Listener\WalletOfferConcludedListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,19 +36,18 @@ use PHPUnit\Framework\TestCase;
  *
  * Runs in its own process: declaring the event class here would otherwise
  * leak into the golden registrar test, which pins the binding as absent.
- *
- * @covers \OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar
  */
+#[CoversClass(\OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar::class)]
 class SchedulingListenerRegistrarWalletTest extends TestCase {
 
 	/**
 	 * With the upstream event class present, the listener is registered on it.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testThePresentEventClassIsBound(): void {
 		eval('namespace OCA\OpenConnector\Event; class WalletOfferConcludedEvent extends \OCP\EventDispatcher\Event {}');
 		$pairs   = [];

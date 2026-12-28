@@ -18,11 +18,10 @@ namespace OCA\Learniq\Tests\Unit\Service\Exam;
 
 use DateTimeImmutable;
 use OCA\Learniq\Service\Exam\WorkingDays;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Exam\WorkingDays
- */
+#[CoversClass(\OCA\Learniq\Service\Exam\WorkingDays::class)]
 class WorkingDaysTest extends TestCase {
 
 	/**

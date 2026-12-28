@@ -32,33 +32,34 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A guardian asks leave for her own child only; the pupil's teachers are stamped.
- *
- * @covers \OCA\Learniq\Listener\LeaveRequestPortalStamp
- * @uses   \OCA\Learniq\Listener\Registrar\CaseListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\ConferenceListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\ElectiveListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\EventListenerWiring
- * @uses   \OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\ExamScheduleListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\GradingListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\LifecycleWriteListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\OnboardingListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\PortalTaskListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\QueryListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\RegistersEventListeners
- * @uses   \OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\TransitionBridgeListenerRegistrar
  */
+#[CoversClass(\OCA\Learniq\Listener\LeaveRequestPortalStamp::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\CaseListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\ConferenceListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\ElectiveListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\EventListenerWiring::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\ExamScheduleListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\GradingListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\LifecycleWriteListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\OnboardingListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\PortalTaskListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\QueryListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\RegistersEventListeners::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\TransitionBridgeListenerRegistrar::class)]
 class LeaveRequestPortalStampTest extends TestCase {
 
 	private const FATIMA = 'g0000000-0000-4000-8000-000000000001';

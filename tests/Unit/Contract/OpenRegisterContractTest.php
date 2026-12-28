@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -52,9 +53,8 @@ use ReflectionUnionType;
  * PHPUnit job was gated behind a failing static-analysis job and never ran at
  * all. This test asserts the contract against WHICHEVER class actually
  * resolved, so either half of that drift is a single named failure.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class OpenRegisterContractTest extends TestCase {
 
 	/**

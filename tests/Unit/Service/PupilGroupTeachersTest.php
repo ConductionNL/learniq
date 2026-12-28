@@ -25,13 +25,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\PupilGroupTeachers;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PupilGroupTeachers::forLearner().
- *
- * @covers \OCA\Learniq\Service\PupilGroupTeachers
  */
+#[CoversClass(\OCA\Learniq\Service\PupilGroupTeachers::class)]
 class PupilGroupTeachersTest extends TestCase {
 
 	/**

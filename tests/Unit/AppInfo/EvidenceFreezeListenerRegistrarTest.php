@@ -14,15 +14,15 @@ namespace OCA\Learniq\Tests\Unit\AppInfo;
 use OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar;
 use OCA\Learniq\Listener\AssessmentResultIntegrityListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * OpenRegister dispatches ObjectLeavingEvent, not ObjectDeletingEvent, before a
  * move takes an object out of its register, so a guard on the delete event alone
  * is skipped by a move.
- *
- * @covers \OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar
  */
+#[CoversClass(\OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar::class)]
 final class EvidenceFreezeListenerRegistrarTest extends TestCase {
 	/**
 	 * Every listener on the delete event is on the move event too.

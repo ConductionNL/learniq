@@ -14,12 +14,11 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Attendance;
 
 use OCA\Learniq\Service\Attendance\TodayState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Attendance\TodayState
- */
+#[CoversClass(\OCA\Learniq\Service\Attendance\TodayState::class)]
 class TodayStateTest extends TestCase {
 
 	/**

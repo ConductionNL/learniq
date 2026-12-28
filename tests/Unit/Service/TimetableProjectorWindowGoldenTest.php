@@ -15,6 +15,7 @@ use DateTimeZone;
 use OCA\Learniq\Service\LessonNoteReader;
 use OCA\Learniq\Service\TimetableProjector;
 use OCA\Learniq\Tests\Support\CapturingLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,9 +23,8 @@ use PHPUnit\Framework\TestCase;
  * golden/TimetableProjectorWindow.json, case by case. With RECORD_GOLDEN=1
  * the file is written instead of compared. The default window depends on the
  * clock, so it is checked against the current week instead.
- *
- * @covers \OCA\Learniq\Service\TimetableProjector
  */
+#[CoversClass(\OCA\Learniq\Service\TimetableProjector::class)]
 class TimetableProjectorWindowGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/TimetableProjectorWindow.json';

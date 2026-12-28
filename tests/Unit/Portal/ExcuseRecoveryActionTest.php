@@ -25,34 +25,35 @@ namespace OCA\Learniq\Tests\Unit\Portal;
 use OCA\Learniq\Portal\ExcuseRecoveryAction;
 use OCA\Learniq\Portal\ParentSitePages;
 use OCA\Learniq\Portal\PortalContributionProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The guardian reads that the school saw her report and ends an open
  * illness; a pupil who reports for herself does the same.
- *
- * @covers \OCA\Learniq\Portal\ExcuseRecoveryAction
- * @covers \OCA\Learniq\Portal\ParentSitePages
- * @covers \OCA\Learniq\Portal\PortalContributionProvider
- * @uses   \OCA\Learniq\Portal\ExcuseAttachmentField
- * @uses   \OCA\Learniq\Portal\ParentApplication
- * @uses   \OCA\Learniq\Portal\ParentDocumentsPage
- * @uses   \OCA\Learniq\Portal\ParentInboxCollections
- * @uses   \OCA\Learniq\Portal\ParentLeaveRequests
- * @uses   \OCA\Learniq\Portal\ParentPermissionSlips
- * @uses   \OCA\Learniq\Portal\ParentPortalCollections
- * @uses   \OCA\Learniq\Portal\ParentRecordPage
- * @uses   \OCA\Learniq\Portal\PortalFieldWords
- * @uses   \OCA\Learniq\Portal\PortalLabelTranslator
- * @uses   \OCA\Learniq\Portal\CatalogueFlowActions
- * @uses   \OCA\Learniq\Portal\StudentFlowActions
- * @uses   \OCA\Learniq\Portal\StudentPortalCollections
- * @uses   \OCA\Learniq\Portal\StudentPortalPages
- * @uses   \OCA\Learniq\Portal\StudentSelfAssessment
- * @uses   \OCA\Learniq\Portal\StudentSelfBooking
- * @uses   \OCA\Learniq\Portal\StudentSubjectPage
- * @uses   \OCA\Learniq\Portal\WorkGroupFlowActions
  */
+#[CoversClass(\OCA\Learniq\Portal\ExcuseRecoveryAction::class)]
+#[CoversClass(\OCA\Learniq\Portal\ParentSitePages::class)]
+#[CoversClass(\OCA\Learniq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Learniq\Portal\ExcuseAttachmentField::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentApplication::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentDocumentsPage::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentInboxCollections::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentLeaveRequests::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentPermissionSlips::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentPortalCollections::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentRecordPage::class)]
+#[UsesClass(\OCA\Learniq\Portal\PortalFieldWords::class)]
+#[UsesClass(\OCA\Learniq\Portal\PortalLabelTranslator::class)]
+#[UsesClass(\OCA\Learniq\Portal\CatalogueFlowActions::class)]
+#[UsesClass(\OCA\Learniq\Portal\StudentFlowActions::class)]
+#[UsesClass(\OCA\Learniq\Portal\StudentPortalCollections::class)]
+#[UsesClass(\OCA\Learniq\Portal\StudentPortalPages::class)]
+#[UsesClass(\OCA\Learniq\Portal\StudentSelfAssessment::class)]
+#[UsesClass(\OCA\Learniq\Portal\StudentSelfBooking::class)]
+#[UsesClass(\OCA\Learniq\Portal\StudentSubjectPage::class)]
+#[UsesClass(\OCA\Learniq\Portal\WorkGroupFlowActions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Portal\StudentBpvPages::class)]
 class ExcuseRecoveryActionTest extends TestCase {
 

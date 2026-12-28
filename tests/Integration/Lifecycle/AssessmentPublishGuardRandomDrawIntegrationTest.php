@@ -18,10 +18,8 @@
  *
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @group integration
- *
  * NOTE: This test needs a live OpenRegister installation AND an authenticated
- * principal. `@group integration` does NOT keep it out of a default CI run:
+ * principal. The `integration` group does NOT keep it out of a default CI run:
  * phpunit.xml declares both testsuites and the Code Quality workflow invokes
  * `vendor/bin/phpunit` with no suite or group filter. The class therefore
  * guards its own preconditions in setUp(). Mirrors
@@ -36,6 +34,7 @@ namespace OCA\Learniq\Tests\Integration\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -52,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @category Tests
  * @package  OCA\Learniq\Tests\Integration\Lifecycle
  */
+#[Group('integration')]
 class AssessmentPublishGuardRandomDrawIntegrationTest extends TestCase {
 
 	/** @var ObjectService|null */

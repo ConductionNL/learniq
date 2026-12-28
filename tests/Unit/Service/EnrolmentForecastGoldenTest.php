@@ -21,6 +21,7 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\EnrolmentForecastReader;
 use OCA\Learniq\Service\EnrolmentForecastService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
@@ -29,9 +30,8 @@ use Random\Randomizer;
 /**
  * Each case builds one school from a seed and compares the whole forecast,
  * without `computedAt`, with the recorded one. Set GOLDEN_RECORD=1 to record.
- *
- * @covers \OCA\Learniq\Service\EnrolmentForecastService
  */
+#[CoversClass(\OCA\Learniq\Service\EnrolmentForecastService::class)]
 class EnrolmentForecastGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/enrolment-forecast-golden.json';

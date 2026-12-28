@@ -24,11 +24,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Grading;
 
 use OCA\Learniq\Grading\NextMarkEffect;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Grading\NextMarkEffect
- */
+#[CoversClass(\OCA\Learniq\Grading\NextMarkEffect::class)]
 class NextMarkEffectTest extends TestCase {
 
 	/**

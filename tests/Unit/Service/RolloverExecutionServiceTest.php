@@ -32,6 +32,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroup;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +41,11 @@ use RuntimeException;
 
 /**
  * Edges of one promotion run.
- *
- * @covers \OCA\Learniq\Service\RolloverExecutionService
- * @uses   \OCA\Learniq\Service\RolloverService
- * @uses   \OCA\Learniq\Service\NextProgrammeYear
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\RolloverExecutionService::class)]
+#[UsesClass(\OCA\Learniq\Service\RolloverService::class)]
+#[UsesClass(\OCA\Learniq\Service\NextProgrammeYear::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class RolloverExecutionServiceTest extends TestCase {
 
 	/**

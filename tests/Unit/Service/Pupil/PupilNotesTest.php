@@ -16,11 +16,10 @@ namespace OCA\Learniq\Tests\Unit\Service\Pupil;
 use DateTimeZone;
 use OCA\Learniq\Service\Pupil\PupilNotes;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\PupilNotes
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilNotes::class)]
 class PupilNotesTest extends TestCase {
 
 	/**

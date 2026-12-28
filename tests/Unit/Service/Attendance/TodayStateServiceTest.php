@@ -17,12 +17,12 @@ use DateTimeZone;
 use OCA\Learniq\Service\Attendance\RollCallReader;
 use OCA\Learniq\Service\Attendance\TodayState;
 use OCA\Learniq\Service\Attendance\TodayStateService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Attendance\TodayStateService
- * @uses   \OCA\Learniq\Service\Attendance\TodayState
- */
+#[CoversClass(\OCA\Learniq\Service\Attendance\TodayStateService::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\TodayState::class)]
 class TodayStateServiceTest extends TestCase {
 
 	/**

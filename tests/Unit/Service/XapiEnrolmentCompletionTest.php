@@ -25,15 +25,15 @@ use OCA\Learniq\Service\XapiEnrolmentCompletion;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The edges of the final-lesson and enrolment lookups.
- *
- * @covers \OCA\Learniq\Service\XapiEnrolmentCompletion
  */
+#[CoversClass(\OCA\Learniq\Service\XapiEnrolmentCompletion::class)]
 class XapiEnrolmentCompletionTest extends TestCase {
 
 	/**

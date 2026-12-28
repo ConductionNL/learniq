@@ -24,12 +24,12 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Listener\ExamProgressCascade
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- */
+#[CoversClass(\OCA\Learniq\Listener\ExamProgressCascade::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class ExamProgressCascadeTest extends TestCase {
 
 	/**

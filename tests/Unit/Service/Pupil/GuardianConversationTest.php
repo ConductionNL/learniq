@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Pupil;
 
 use OCA\Learniq\Service\Pupil\GuardianConversation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\GuardianConversation
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\GuardianConversation::class)]
 class GuardianConversationTest extends TestCase {
 
 	/**

@@ -25,12 +25,11 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\EnrolmentForecastReader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\EnrolmentForecastReader
- */
+#[CoversClass(\OCA\Learniq\Service\EnrolmentForecastReader::class)]
 class EnrolmentForecastReaderTest extends TestCase {
 
 	/**

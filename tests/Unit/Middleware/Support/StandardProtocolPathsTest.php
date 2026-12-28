@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Middleware\Support;
 
 use OCA\Learniq\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for StandardProtocolPaths::appRelative().
- *
- * @covers \OCA\Learniq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Learniq\Middleware\Support\StandardProtocolPaths::class)]
 class StandardProtocolPathsTest extends TestCase {
 
 	/**

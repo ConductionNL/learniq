@@ -33,21 +33,22 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * What the service reads, what it answers and what it writes.
- *
- * @covers \OCA\Learniq\Service\Today\MentorTalksService
- * @uses   \OCA\Learniq\Service\Today\MentorTalks
- * @uses   \OCA\Learniq\Service\Today\MentorTalkPeople
- * @uses   \OCA\Learniq\Service\Today\MentorTalkReminders
- * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
- * @uses   \OCA\Learniq\Service\Today\SchoolTalks
- * @uses   \OCA\Learniq\Service\Today\TodayContext
  */
+#[CoversClass(\OCA\Learniq\Service\Today\MentorTalksService::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorTalks::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorTalkPeople::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorTalkReminders::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorGroupFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\SchoolTalks::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
 final class MentorTalksServiceTest extends TestCase {
 
 	/**

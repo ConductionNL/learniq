@@ -14,6 +14,7 @@ use OCA\Learniq\Lifecycle\AccessibilityStatementPublishGuard;
 use OCA\Learniq\Service\Accessibility\ConformanceEvidence;
 use OCA\Learniq\Service\ExternalTrainingImport;
 use OCA\Learniq\Service\ExternalTrainingLearnerMatch;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use stdClass;
@@ -58,9 +59,8 @@ class ResultArraysGoldenTest extends TestCase {
 	 * @param class-string $class The class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider rowReaders
 	 */
+	#[DataProvider('rowReaders')]
 	public function testTheResultsBecomeArrays(string $class): void {
 		$serialisable = new class implements JsonSerializable {
 			/**
@@ -94,9 +94,8 @@ class ResultArraysGoldenTest extends TestCase {
 	 * @param class-string $class The class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider idReaders
 	 */
+	#[DataProvider('idReaders')]
 	public function testTheIdIsReadInOrder(string $class): void {
 		$idOf = static fn (array $row): string => (new ReflectionMethod($class, 'idOf'))->invoke(null, $row);
 

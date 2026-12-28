@@ -11,15 +11,16 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CompetencyAlignmentNormaliser;
 use OCA\Learniq\Tests\Support\GoldenFile;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how goal alignments are normalised, refused and read, against
  * golden/CompetencyAlignmentNormaliser.json.
- *
- * @covers \OCA\Learniq\Service\CompetencyAlignmentNormaliser
- * @uses \OCA\Learniq\Support\TextValue
  */
+#[CoversClass(\OCA\Learniq\Service\CompetencyAlignmentNormaliser::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class CompetencyAlignmentNormaliserGoldenTest extends TestCase {
 	use GoldenFile;
 

@@ -27,13 +27,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Service\Today\TodayContext;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The user and the moment Today is asked for.
- *
- * @covers \OCA\Learniq\Service\Today\TodayContext
  */
+#[CoversClass(\OCA\Learniq\Service\Today\TodayContext::class)]
 class TodayContextTest extends TestCase {
 
 	/**

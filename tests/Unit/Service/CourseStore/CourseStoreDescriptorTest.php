@@ -26,13 +26,13 @@ namespace OCA\Learniq\Tests\Unit\Service\CourseStore;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CourseStore\CourseStoreDescriptor;
 use OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\CourseStore\CourseStoreDescriptor
- * @uses   \OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject
- * @uses   \OCA\Learniq\Support\TextValue
- */
+#[CoversClass(\OCA\Learniq\Service\CourseStore\CourseStoreDescriptor::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class CourseStoreDescriptorTest extends TestCase {
 
 	/**

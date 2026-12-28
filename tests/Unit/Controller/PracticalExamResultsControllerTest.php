@@ -28,14 +28,13 @@ use OCA\Learniq\Kernel\Contracts\PracticalExamBoardResultsInterface;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Controller\PracticalExamResultsController
- */
+#[CoversClass(\OCA\Learniq\Controller\PracticalExamResultsController::class)]
 class PracticalExamResultsControllerTest extends TestCase {
 
 	private PracticalExamBoardResultsInterface&MockObject $results;

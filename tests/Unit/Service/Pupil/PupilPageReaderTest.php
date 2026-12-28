@@ -19,14 +19,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries and the filtering, over a store that ignores the filters.
- *
- * @covers \OCA\Learniq\Service\Pupil\PupilPageReader
- * @uses   \OCA\Learniq\Service\Pupil\SupportLessonFollowed
  */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilPageReader::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\SupportLessonFollowed::class)]
 class PupilPageReaderTest extends TestCase {
 
 	/**

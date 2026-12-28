@@ -32,6 +32,7 @@ use OCA\Learniq\Service\QtiExportService;
 use OCA\Learniq\Service\RolloverService;
 use OCA\Learniq\Service\XapiDocumentStore;
 use OCA\Learniq\Timetabling\SessionSeries;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -117,9 +118,8 @@ class ReaderRowConversionGoldenTest extends TestCase {
 	 * @param string $method The converting method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider converters
 	 */
+	#[DataProvider('converters')]
 	public function testARowIsReadTheSameWay(string $class, string $method): void {
 		$instance = $this->instance(class: $class);
 		$convert = new ReflectionMethod($class, $method);
