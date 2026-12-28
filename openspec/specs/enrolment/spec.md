@@ -552,6 +552,7 @@ An account in the group `elective-integrations` MUST be able to create and withd
 A signed-in learner MUST be able to browse and search the catalogue and sign up for a course that is open or on request. Signing up MUST create one `Enrolment` for the caller only, with `source: self`: active at once for an open course, pending for a course on request. A prerequisite that is not met MUST refuse the sign-up with the message of the prerequisite check. A closed or unpublished course MUST be refused.
 
 #### Scenario: A learner signs up for an open course
+<!-- @e2e exclude covered by CatalogueSignUpServiceTest::testAnOpenCourseEnrolsTheCallerActive (phpunit) -->
 
 - **GIVEN** learner p.ganpat and the open course "Excel voor gevorderden"
 - **WHEN** p.ganpat opens the catalogue, searches "Excel", opens the course and chooses "Sign up"
@@ -571,6 +572,7 @@ A signed-in learner MUST be able to browse and search the catalogue and sign up 
 Signing up for an open or on-request programme MUST create one enrolment per course of the programme that the learner is not already enrolled in, each with `programmeId` set, without bypassing the prerequisite check.
 
 #### Scenario: A learner signs up for a track
+<!-- @e2e exclude covered by CatalogueSignUpServiceTest::testAProgrammeEnrolsEveryCourseNamingTheProgramme and testAProgrammeEnrolsEachPendingCourseOnceInOrder (phpunit) -->
 
 - **GIVEN** the open programme "Basis projectmanagement" with three courses
 - **WHEN** a learner chooses "Sign up" on the programme in the catalogue
@@ -591,6 +593,7 @@ A sign-up for a course on request MUST stay pending until a user in `instructors
 A learner MUST be able to withdraw an enrolment they signed up for themselves while it is pending or active with no progress. An enrolment made by staff, or one with progress, MUST NOT be withdrawn by the learner.
 
 #### Scenario: A learner changes their mind
+<!-- @e2e exclude covered by CatalogueSignUpServiceTest::testALearnerWithdrawsOnlyTheirOwnUntouchedSignUp (phpunit) -->
 
 - **GIVEN** p.ganpat's active self sign-up for "Excel voor gevorderden" with no progress
 - **WHEN** p.ganpat chooses "Withdraw" on the course in the catalogue
@@ -656,6 +659,7 @@ A learner of the cohort MUST be able to see the cohort's open work groups with t
 A learner MUST be a member of at most one work group per set of a cohort. Joining another group of the same set while sign-up is open MUST move the learner in one step.
 
 #### Scenario: A learner switches groups
+<!-- @e2e exclude covered by WorkGroupMembershipServiceTest::testALearnerSwitchesGroupsInOneStep (phpunit) -->
 
 - **GIVEN** s.dekker is in "Groep 4" and "Groep 5" has a free place
 - **WHEN** s.dekker chooses "Move here" on "Groep 5"
