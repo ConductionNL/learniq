@@ -553,6 +553,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `CohortDetail`'s header MUST show the cohort's own `name`, not the static page-type label. This is satisfied by the current `@conduction/nextcloud-vue` `CnDetailPage` component's `objectDisplayName`/`displayTitle` resolution (which prefers `obj.name` over the `title` prop) consuming `Cohort.name` (already a required property); no manifest change is needed.
 
 #### Scenario: A coordinator opens a cohort and sees its name in the header
+<!-- @e2e tests/e2e/school-structure-pages.spec.ts -->
 - **GIVEN** `CohortDetail` for a cohort named "3HV-B"
 - **WHEN** the page renders and the object has loaded
 - **THEN** the header reads "3HV-B", not the literal string "Cohort"
@@ -622,6 +623,7 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 `Staff.roles.items` MUST declare an `x-enum-labels` map with an English label for every enum value, and every label MUST have a key in `l10n/en.json` and a Dutch value in `l10n/nl.json`.
 
 #### Scenario: The roles picker shows labels, not codes
+<!-- @e2e tests/e2e/school-structure-staff-roles.spec.ts -->
 - **GIVEN** a Dutch-language user opens the `Staff` form
 - **WHEN** the roles field renders its options
 - **THEN** it shows "Examensecretaris" for `exam-secretary` and "Vertrouwenspersoon" for `confidential-counsellor`
@@ -702,12 +704,14 @@ provisioning or the sync.
 Learniq MUST let a user in `instructors`, `team-leads` or `compliance-officers` keep, per programme and intake year, an hour plan that states for every course, year of the programme and period the contact hours and other hours a group must receive, and a norm per year. The plan MUST show its totals per year and MUST mark every year whose contact hours fall below that year's norm. A programme MUST have at most one active plan per intake year.
 
 #### Scenario: A coordinator plans three years of a programme
+<!-- @e2e tests/e2e/hour-plan.spec.ts -->
 
 - **GIVEN** the programme "Medewerker marketing en communicatie" of three years with six courses
 - **WHEN** a coordinator opens the programme, creates an hour plan for intake 2026-2027 and fills the hours per course, year and period
 - **THEN** the plan shows the contact hours of year one, two and three next to each year's norm of 700 hours
 
 #### Scenario: A year below its norm is marked
+<!-- @e2e tests/e2e/hour-plan.spec.ts -->
 
 
 - **GIVEN** an hour plan whose year two holds 640 contact hours and a norm of 700

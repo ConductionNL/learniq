@@ -56,11 +56,13 @@ Federated authentication (DigiD / SURFconext / eduID) is OUT of this spec — it
 The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the app, for administrators only. The `DataExchange` leaf id MUST stay in `src/menu-layout.json#settingsSection` with an admin gate and MUST open `#/data-exchange/jobs`. The Admin Settings page (mounted by `lib/Settings/AdminSettings.php` + `src/settings.js` → `src/views/settings/AdminRoot.vue`) MUST also render a "Gegevensuitwisseling" settings section that links to the **exchange jobs** (`#/data-exchange/jobs`) and the **parent reviews** (`#/data-exchange/parent-reviews`) SPA pages. Because the Admin Settings mount has no in-app vue-router, those links MUST navigate out via full navigation (hash-form SPA URL), not by embedding router pages. The exchange jobs and the mapping profiles belong to integriq (learniq#1157): learniq's `ExchangeJobs` page is a read-only list of integriq's `job` schema filtered on `ownerApp: learniq`, and declares integriq as the app it needs. Learniq has no mapping-profile page; the profiles are edited in integriq. The learniq data-exchange pages (`ExchangeJobs`, `DossierReviews`, `DossierReviewDetail`, `RequestExportModal`) MUST remain registered in `src/manifest.d/data-exchange.json` and routable. No backend, register schema, lifecycle guard or OSO gate is changed.
 
 #### Scenario: Admin Settings shows a Gegevensuitwisseling section
+<!-- @e2e tests/e2e/spec-coverage/data-exchange-admin-entry.spec.ts -->
 - **GIVEN** an admin on the Learniq Admin Settings page (`AdminRoot.vue`)
 - **WHEN** the page renders
 - **THEN** a "Gegevensuitwisseling" settings section is shown with a link to the exchange jobs (`#/data-exchange/jobs`) and a link to the parent reviews (`#/data-exchange/parent-reviews`)
 
 #### Scenario: An administrator reaches Uitwisselingen from Geavanceerd
+<!-- @e2e tests/e2e/spec-coverage/data-exchange-admin-entry.spec.ts -->
 - **GIVEN** an administrator in the app
 - **WHEN** they open the settings foldout "Geavanceerd"
 - **THEN** it lists "Uitwisselingen", which opens `#/data-exchange/jobs`
@@ -464,6 +466,7 @@ For an `oso` or `swv` export, learniq's gate MUST refuse unless a `DossierReview
 - THEN the gate refuses with `parent-review-pending`
 
 #### Scenario: a parent approves
+<!-- @e2e tests/e2e/spec-coverage/data-exchange.spec.ts -->
 - GIVEN a `DossierReview` for learner L and a user listed in L's `parentIds`
 - WHEN that user approves it
 - THEN it is `approved` with `reviewedBy` and `reviewedAt` stamped, and the gate allows the job

@@ -213,6 +213,7 @@ The `createWerkprocesAssessment` and `signPraktijkovereenkomst` portal actions M
 The frontend MUST be declarative: `src/manifest.json` index/detail pages for `BpvPlacement`, `Praktijkopleider`, `Praktijkovereenkomst`, `WerkprocesAssessment`, `BpvVisitReport`. The only custom page is `SignPokModal` (`type: "custom"`, mounting the shared `CnSignatureCapture` component — mirroring the existing `SignPlanModal` pattern) for the student/school signing legs inside Scholiq's own UI. No PHP CRUD controllers.
 
 #### Scenario: Pages are manifest-declared with one signing exception
+<!-- @e2e tests/e2e/spec-coverage/manifest-declarative-surfaces.spec.ts -->
 - **GIVEN** the BPV frontend is configured
 - **WHEN** the app renders BpvPlacement, Praktijkopleider, Praktijkovereenkomst, WerkprocesAssessment, and BpvVisitReport screens
 - **THEN** index/detail pages come from `src/manifest.json` and the only custom page is `SignPokModal` mounting `CnSignatureCapture`, with no PHP CRUD controllers
@@ -349,6 +350,7 @@ A placement MUST carry `hoursWaitingTotal` (the hours submitted on its weeks tha
 A `Praktijkopleider` MUST record the supervisor's given and family name, email, phone, training company name and Chamber of Commerce (KvK) number, and whether they are active. A placement MUST name its supervisor. The BPV staff groups MUST be able to read supervisors, and the other groups MUST NOT.
 
 #### Scenario: A coordinator records a supervisor
+<!-- @e2e tests/e2e/bpv-coordinator-placement.spec.ts -->
 
 - **GIVEN** a work placement at "Bakkerij De Korenschoof"
 - **WHEN** a coordinator adds the supervisor Anja Visser with her email and the company's KvK number, and links her to the placement

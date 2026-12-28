@@ -13,17 +13,20 @@ Consolidates Scholiq's AI surfaces into a single interactive "Assistant" navigat
 The system SHALL NOT present the inherited generic "Assistant" AI-chat surface. Specifically: `src/manifest.json.menu[]` SHALL contain no entry with `id: "AssistantMenu"`; `src/manifest.json.pages[]` SHALL contain no page with `id: "Assistant"` (`route: "/assistant"`, `type: "chat"`); `src/menu-layout.json#settingsSection` SHALL NOT list `AssistantMenu`; and consequently the nc-vue `CnAppRoot` floating "Open AI chat" FAB — which renders only while a `type: "chat"` page is declared — SHALL NOT be rendered. This removal does not touch the EU AI Act `AiFeature` governance register.
 
 #### Scenario: Assistant menu entry is absent
+<!-- @e2e tests/e2e/ai-surface-no-assistant.spec.ts -->
 - **GIVEN** the parsed `src/manifest.json`
 - **WHEN** its `menu[]` array is inspected
 - **THEN** no entry with `id: "AssistantMenu"` is present
 
 #### Scenario: Assistant chat page is absent
+<!-- @e2e tests/e2e/ai-surface-no-assistant.spec.ts -->
 - **GIVEN** the parsed `src/manifest.json`
 - **WHEN** its `pages[]` array is inspected
 - **THEN** no page with `id: "Assistant"` (`route: "/assistant"`, `type: "chat"`) is present
 - **AND** `src/menu-layout.json#settingsSection` does not list `AssistantMenu`
 
 #### Scenario: No "Open AI chat" FAB is rendered
+<!-- @e2e tests/e2e/ai-surface-no-assistant.spec.ts -->
 - **GIVEN** the Scholiq app shell has no `type: "chat"` page declared
 - **WHEN** any Scholiq page is rendered
 - **THEN** nc-vue's `CnAppRoot` renders no floating "Open AI chat" action button

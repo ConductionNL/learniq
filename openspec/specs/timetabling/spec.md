@@ -258,6 +258,7 @@ controllers; the only PHP is `SessionChangeGuard`, `SessionChangeNoticeHandler`,
 exceptions (lifecycle guard, cross-object write bridge, external-system bridge).
 
 #### Scenario: Render the timetabling surface declaratively with named views
+<!-- @e2e tests/e2e/spec-coverage/manifest-declarative-surfaces.spec.ts -->
 
 - **GIVEN** the `timetabling` frontend
 - **WHEN** it renders `Room`/`TimetableConflict`/`ExamAccommodation` index and detail surfaces
@@ -347,6 +348,7 @@ A timetable import request without its own `groupMap` MUST send the kept map of 
 From a lesson's change dialog, a user who may change that lesson MUST be able to list the lessons of the same weekly slot (same group, course, weekday and start time) up to a chosen date, tick the ones to change, and apply one change (cancel, substitute teacher or other room) with one reason to all of them. The dialog MUST then show per lesson whether it was changed or refused, with the reason.
 
 #### Scenario: A coordinator cancels three weeks of a lesson
+<!-- @e2e tests/e2e/spec-coverage/timetabling-bulk-change-weeks.spec.ts -->
 
 - **GIVEN** "Wiskunde B, 4 havo" every Tuesday at 10:15, and its teacher away for three weeks
 - **WHEN** the coordinator opens next Tuesday's lesson, chooses "Cancel", then "Apply to more weeks", ticks the next three Tuesdays, gives the reason teacher absence and applies

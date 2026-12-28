@@ -334,6 +334,7 @@ narrow the matrix, and `?framework=<id>` MUST preselect a framework. The page MU
 what learners have mastered.
 
 #### Scenario: A coordinator sees which goals of groep 5 are taught and tested
+<!-- @e2e tests/e2e/competency-coverage-groep-5.spec.ts -->
 
 - **GIVEN** a framework whose domain "Getallen" holds K1 (planned and assessed, deepest depth "master") and K2
   (planned only), both for groep 5, and a root goal K3 that applies to every year and nothing covers

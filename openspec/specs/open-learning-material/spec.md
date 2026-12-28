@@ -132,18 +132,21 @@ state whether adding makes a link or a copy before the teacher confirms.
 @e2e tests/e2e/spec-coverage/open-learning-material.spec.ts
 
 #### Scenario: A teacher searches from the lesson editor
+<!-- @e2e tests/e2e/spec-coverage/open-learning-material.spec.ts -->
 - **GIVEN** a teacher editing a lesson with a media block
 - **WHEN** she clicks Zoek open lesmateriaal and searches "betoog"
 - **THEN** the panel lists results from Edurep with the school's level preselected and KlasCement off
 - **AND** choosing Toevoegen als koppeling on a CC BY 4.0 record puts the new Material in the media block
 
 #### Scenario: Options stay visible while a filter is on
+<!-- @e2e tests/e2e/spec-coverage/open-learning-material.spec.ts -->
 - **GIVEN** a teacher at a VO school whose search for "betoog" shows level VO ticked and KlasCement unticked
 - **WHEN** she looks at the filters
 - **THEN** the other levels and KlasCement show with their counts and can be ticked
 - **AND** unticking CC BY-NC-ND 3.0 takes 210 results to 201, and its row stays so she can tick it again
 
 #### Scenario: Edurep does not answer
+<!-- @e2e tests/e2e/spec-coverage/open-learning-material.spec.ts -->
 - **GIVEN** the integriq source returns a timeout
 - **WHEN** the teacher searches
 - **THEN** the panel shows "Edurep antwoordt niet" with Opnieuw proberen and Zoek in eigen bestanden

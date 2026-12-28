@@ -27,6 +27,7 @@ lifecycle. No seed entry copies personal-data values, and scholiq ships no notif
 definition, or validation code for this capability.
 
 #### Scenario: Fresh install seeds the register as drafts
+<!-- @e2e tests/e2e/spec-coverage/avg-verwerkingsregister.spec.ts -->
 
 
 - **GIVEN** a fresh scholiq install completing its register import

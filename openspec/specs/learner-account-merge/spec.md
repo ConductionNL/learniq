@@ -75,6 +75,7 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 `LearnerProfileDetail` MUST offer "Merge into another account" to users in `hr` and `compliance-officers` on a profile in state `active`, and to nobody else. The action MUST ask for the surviving profile through a picker limited to other active profiles, MUST ask for confirmation naming both profiles, and MUST then run the `merge` transition with `mergedInto` set to the chosen profile. The page MUST NOT offer `delete`.
 
 #### Scenario: Merge two accounts of one pupil
+<!-- @e2e tests/e2e/learner-merge.spec.ts -->
 
 - **GIVEN** two active profiles of one pupil with no open enrolment in the same course, and a user in `hr`
 - **WHEN** the user opens the duplicate, chooses "Merge into another account", picks the other profile and confirms
@@ -82,6 +83,7 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 - **AND** the duplicate's enrolments belong to the chosen profile
 
 #### Scenario: A teacher does not see the action
+<!-- @e2e tests/e2e/learner-merge.spec.ts -->
 
 - **GIVEN** a user in `instructors` only
 - **WHEN** the user opens an active profile
@@ -100,6 +102,7 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 When `LearnerMergeGuard` refuses, the page MUST show the guard's reason and both profiles MUST stay as they were.
 
 #### Scenario: Two open seats in one course
+<!-- @e2e tests/e2e/learner-merge.spec.ts -->
 
 - **GIVEN** two active profiles that both hold an open enrolment in one course
 - **WHEN** a user in `hr` merges one into the other

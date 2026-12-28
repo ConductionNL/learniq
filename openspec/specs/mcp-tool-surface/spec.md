@@ -125,6 +125,7 @@ Each write tool MUST call `ActionAuthService::requireAction()` with its own acti
 <!-- @e2e exclude Backend gate parity, no UI; pinned by tests/Unit/Service/LearniqAgentToolsTest.php. -->
 
 #### Scenario: The ADR-023 matrix gates the tool before any domain logic
+<!-- @e2e tests/e2e/spec-coverage/hermiq-ai-tooling.spec.ts -->
 - GIVEN a caller whose groups are not granted the tool's action in the matrix
 - WHEN any write tool is invoked
 - THEN the tool answers with a refusal
@@ -134,6 +135,7 @@ Each write tool MUST call `ActionAuthService::requireAction()` with its own acti
 `learniq.gradeSubmission` MUST write the grade as a `GradeEntry` in lifecycle `concept`, with `sourceKind: assignment-submission`, exactly as the marking screen does; it MUST NOT publish, revise or invalidate a grade. Only a teacher publishing the concept in the gradebook (the `publish` transition, guarded by `ReportPeriodLockGuard`) makes the grade visible or counts it. Human approval of the tool call itself is hermiq's confirm gate (hermiq agent-guardrails: a confirm-classified tool call waits for an approved, unconsumed Approval); learniq does not stage proposals or verify approval tokens of its own. `enrolLearner` writes a `pending` enrolment and `recordAttendance` writes or corrects one record; both are reversible and not certifying.
 
 #### Scenario: An agent-proposed grade stays invisible until a teacher publishes it
+<!-- @e2e tests/e2e/spec-coverage/hermiq-ai-tooling.spec.ts -->
 - GIVEN an agent proposes a grade for a handed-in submission
 - WHEN the tool completes
 - THEN a `GradeEntry` in lifecycle `concept` exists for the learner
@@ -152,6 +154,7 @@ Every write through a curated tool MUST carry, on the record itself, the calling
 `learniq.listExpiringCredentials` MUST be the only credential-reading tool, scope `read`, and MUST return per row exactly: `credentialId`, `learnerId`, `learnerDisplayName`, `courseId`, `courseTitle`, `expiresAt` and `renewalCourseSlug`. It MUST NOT return `edciPayload`, `openbadges3Payload`, `signature`, `walletAttestationRef`, `verificationUrl`, any wallet field, or any `LearnerProfile` field. The list is closed: adding a field needs a spec change argued against `scholiq-mcp-adoption` REQ-003. Results MUST be read with the caller's own rights, so an agent sees only credentials its human principal may see.
 
 #### Scenario: The renewal sweep works on minimised data alone
+<!-- @e2e tests/e2e/spec-coverage/hermiq-ai-tooling.spec.ts -->
 - GIVEN credentials expiring before a date exist
 - WHEN an agent runs `learniq.listExpiringCredentials(before)` and then `learniq.enrolLearner` per row into the renewal course
 - THEN each row carries exactly the seven fields and nothing more

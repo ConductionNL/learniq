@@ -38,6 +38,7 @@ Admin settings, Learniq SHALL show the matrix with one row per action, one colum
 - **THEN** a team lead can assign the rule's courses on the next request
 
 #### Scenario: A malformed save keeps the old matrix
+<!-- @e2e tests/e2e/spec-coverage/action-authorization.spec.ts -->
 
 - **GIVEN** a stored matrix
 - **WHEN** a save arrives without one of the seeded actions
