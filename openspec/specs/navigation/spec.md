@@ -79,6 +79,7 @@ individual `menu[]` entries for these leaves MAY be removed in favour of the
 `settingsSection` list; the foldout content MUST be equivalent.
 
 #### Scenario: Settings foldout contains the declared leaves
+<!-- @e2e tests/e2e/navigation-settings-foldout-sections.spec.ts -->
 
 - GIVEN `menu-layout.json#settingsSection` lists `DataExchange`, `XapiStatementsMenu`, `AssistantMenu`, `FeaturesRoadmapMenu`
 - WHEN the app renders the settings foldout
@@ -86,6 +87,7 @@ individual `menu[]` entries for these leaves MAY be removed in favour of the
 - AND no other primary-nav entry appears in the foldout unless also declared in `settingsSection`
 
 #### Scenario: Admin-gated leaf respects existing visibleIf in foldout
+<!-- @e2e tests/e2e/navigation-settings-foldout-sections.spec.ts -->
 
 - GIVEN `AdminHealthMenu` carries `visibleIf: { "user.primaryRole": { "eq": "admin" } }`
 - WHEN a non-admin user opens the settings foldout
@@ -102,6 +104,7 @@ by `buildManifest`, so that existing deep links, bookmarks, and e2e test routes 
 to resolve.
 
 #### Scenario: All pre-existing routes resolve after refactor
+<!-- @e2e tests/e2e/navigation-route-resolution.spec.ts -->
 
 - GIVEN the effective manifest produced by `buildManifest` after the refactor
 - WHEN the vue-router is initialised from `routesFromManifest(effectiveManifest)`
@@ -109,6 +112,7 @@ to resolve.
 - AND navigating to `/courses`, `/enrolments`, `/attendance/records`, `/grades/entries`, `/learning-plans`, `/assessments`, `/credentials`, `/learner-profiles`, `/data-exchange/jobs`, `/xapi-statements`, `/structure/rollover`, and `/` all resolve to their respective page components
 
 #### Scenario: Deep link to a page survives the pipeline refactor
+<!-- @e2e tests/e2e/navigation-route-resolution.spec.ts -->
 
 - GIVEN the refactor is deployed
 - WHEN a user opens `/apps/scholiq/#/courses/some-uuid` directly by URL
@@ -126,6 +130,7 @@ Each MUST be reachable both by clicking its card on the landing page and by navi
 directly to its route (deep link).
 
 #### Scenario: All former Learning leaf routes remain routable after collapse
+<!-- @e2e tests/e2e/navigation-former-leaf-deep-links.spec.ts -->
 
 - GIVEN the cards-collapse refactor is deployed
 - WHEN a user navigates directly to `/courses`, `/curriculum/programmes`, `/learning-plans`, `/assignments`, `/assessments`, or `/grades/entries`
@@ -133,6 +138,7 @@ directly to its route (deep link).
 - AND no redirect to a landing page or dashboard occurs for a direct deep-link navigation
 
 #### Scenario: All former People leaf routes remain routable after collapse
+<!-- @e2e tests/e2e/navigation-former-leaf-deep-links.spec.ts -->
 
 - GIVEN the cards-collapse refactor is deployed
 - WHEN a user navigates directly to `/learner-profiles`, `/enrolments`, `/attendance/records`, or `/credentials`
@@ -150,6 +156,7 @@ directly to its route (deep link).
 The system MUST NOT expose an `App health` page or menu entry inside the Scholiq app. The `AdminHealthMenu` menu entry and the `AdminHealth` page (route `/admin/health`) MUST be removed from `src/manifest.json`, and the `ScholiqAdminHealth` component and its registry entry MUST be removed. Schema/data-health MUST be governed from OpenRegister's admin Data-health settings form instead; Scholiq MUST NOT duplicate it.
 
 #### Scenario: No App-health menu entry renders
+<!-- @e2e tests/e2e/nav-settings-foldout-entries.spec.ts -->
 - **GIVEN** an authenticated admin user opens the Scholiq app
 - **WHEN** the left navigation renders
 - **THEN** no `App health` menu entry is present in the navigation, in the settings foldout, or in the footer
@@ -164,6 +171,7 @@ The system MUST NOT expose an `App health` page or menu entry inside the Scholiq
 The system MUST land each user on the role-aware dashboard (route `/`, component `ScholiqDashboards`) at app root. The sidebar MUST show it as its first item, "Vandaag", in an unlabelled top block with "Mijn leren" (and "Groepen" for the roles that teach groups). The remaining items MUST sit in labelled groups named after what the role works on: "Onderwijs", then "Leerlingen" for the roles that work with pupils. No `Insight` group, and no `Dashboard`, `Learning` or `People` parent, MUST appear in the sidebar. The labels above are the Dutch ones the board `learniq/LqDashboard` draws.
 
 #### Scenario: A teacher sees the top block and two groups
+<!-- @e2e tests/e2e/navigation-sidebar-groups-per-role.spec.ts -->
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** its unlabelled top block reads "Vandaag", "Mijn leren", "Groepen"
@@ -171,6 +179,7 @@ The system MUST land each user on the role-aware dashboard (route `/`, component
 - **AND** no `Insight` group and no `Dashboard`, `Learning` or `People` parent is shown
 
 #### Scenario: App root lands on Vandaag
+<!-- @e2e tests/e2e/navigation-sidebar-groups-per-role.spec.ts -->
 - **GIVEN** an authenticated user
 - **WHEN** they open the app root
 - **THEN** the role-aware `ScholiqDashboards` page renders and the active sidebar item is "Vandaag"
@@ -185,6 +194,7 @@ The "Onderwijs" group MUST list its items one level deep: no item in it MUST be 
 - **AND** none of them shows a disclosure control
 
 #### Scenario: A former Learning leaf still opens
+<!-- @e2e tests/e2e/navigation-former-leaf-deep-links.spec.ts -->
 - **GIVEN** the sidebar shows no item for `Courses`
 - **WHEN** a user opens `/courses` directly
 - **THEN** the courses page renders without error
@@ -199,6 +209,7 @@ The "Leerlingen" group MUST list its items one level deep, with no navigable par
 - **AND** none of them shows a disclosure control
 
 #### Scenario: A learner has no Leerlingen group
+<!-- @e2e tests/e2e/navigation-sidebar-groups-per-role.spec.ts -->
 - **GIVEN** an authenticated learner opens the app
 - **WHEN** the sidebar renders
 - **THEN** it shows the top block and the group "Onderwijs" only
@@ -207,6 +218,7 @@ The "Leerlingen" group MUST list its items one level deep, with no navigable par
 The `FeaturesRoadmapMenu` entry MUST stay in `src/menu-layout.json#settingsSection`. The foldout MUST show it as "Functies en roadmap" under "Over de app", next to "Marktplaats". The footer of the sidebar MUST hold only "Hulp en uitleg".
 
 #### Scenario: Features & roadmap renders in the foldout
+<!-- @e2e tests/e2e/navigation-settings-foldout-sections.spec.ts -->
 - **GIVEN** an authenticated user opens the Learniq app
 - **WHEN** they open the settings foldout
 - **THEN** "Functies en roadmap" appears under "Over de app", next to "Marktplaats"
@@ -216,6 +228,7 @@ The `FeaturesRoadmapMenu` entry MUST stay in `src/menu-layout.json#settingsSecti
 The `Rollover` entry (route `RolloverWizard`, admin-gated) MUST be added to `src/menu-layout.json#settingsSection` so it renders inside the settings foldout rather than as a top-level item. The foldout MUST show it as "Jaarovergang" under "De app inrichten".
 
 #### Scenario: Rollover renders in the settings foldout for an admin
+<!-- @e2e tests/e2e/navigation-settings-foldout-sections.spec.ts -->
 - **GIVEN** an authenticated admin user opens the Learniq app
 - **WHEN** they open the settings foldout
 - **THEN** "Jaarovergang" appears under "De app inrichten"
@@ -225,6 +238,7 @@ The `Rollover` entry (route `RolloverWizard`, admin-gated) MUST be added to `src
 The restructure MUST NOT remove or rename any retained `pages[]` route, and MUST NOT leave any manifest `deepLinks` entry pointing at a removed route. All ten former Learning/People leaf pages MUST remain declared and directly deep-linkable, and the four `deepLinks` entries (`course`, `enrolment`, `learner-profile`, `credential`) MUST resolve. Only the `AdminHealth` route is removed by this change; no other route may 404 as a result.
 
 #### Scenario: Former leaf routes remain directly deep-linkable
+<!-- @e2e tests/e2e/navigation-former-leaf-deep-links.spec.ts -->
 - **GIVEN** the restructure is deployed
 - **WHEN** a user navigates directly to `/courses`, `/enrolments`, `/credentials`, or any other retained leaf route
 - **THEN** the corresponding page renders without error and without redirect to a landing page or dashboard
@@ -270,12 +284,14 @@ The main sidebar SHALL show, for each primary role, exactly the items its board 
 The top-level nav SHALL present exactly one dashboard entry, "Vandaag", routed to the existing role-aware `Dashboard` page (route `/`, component `ScholiqDashboards`). The three previously-separate role-gated rows (`DashboardAdmin`/"Administration", `DashboardTeacher`/"Teaching", `DashboardStudent`/"My learning") SHALL NOT appear in the nav; their pages SHALL remain routable at their existing routes (`/dashboards/admin`, `/dashboards/teaching`, `/dashboards/my-learning`) for deep links and e2e targets.
 
 #### Scenario: One Dashboard entry replaces three role rows
+<!-- @e2e tests/e2e/navigation-sidebar-groups-per-role.spec.ts -->
 
 - GIVEN an admin, a teacher, and a learner, each viewing the top-level nav
 - WHEN they look for a dashboard entry
 - THEN each sees exactly one "Vandaag" item (not three, not zero), landing on the shared role-aware `ScholiqDashboards` component
 
 #### Scenario: Retired dashboard leaves stay deep-linkable
+<!-- @e2e tests/e2e/menu-personas.spec.ts -->
 
 - GIVEN a bookmark to `/dashboards/admin`
 - WHEN it is opened directly (not via nav click-through)
@@ -286,12 +302,14 @@ The top-level nav SHALL present exactly one dashboard entry, "Vandaag", routed t
 The sidebar SHALL group items one level deep: a group label ("Onderwijs", "Leerlingen") with flat items under it. A former group that has its own `children[]` (for example `GroupEngagement`, `GroupAdmissions`) SHALL NOT render as a nested sub-group or as a list of its former children in the sidebar. Its pages SHALL stay routable and SHALL be reached from the page of the drawn item that covers them, for example "Voortgang" for the engagement and study-progress pages, or "Aanmeldverzoeken" for admissions.
 
 #### Scenario: No sidebar item has children of its own
+<!-- @e2e tests/e2e/navigation-sidebar-groups-per-role.spec.ts -->
 
 - GIVEN the effective manifest after this change
 - WHEN the items under "Onderwijs" and "Leerlingen" are inspected
 - THEN none of them has a `children[]` array
 
 #### Scenario: A former engagement page still opens
+<!-- @e2e tests/e2e/navigation-former-leaf-deep-links.spec.ts -->
 
 - GIVEN the sidebar shows no item for `Leaderboard`
 - WHEN a user opens its route directly
@@ -310,6 +328,7 @@ Per ADR-044 §5, this change SHALL NOT remove any `pages[]` entry or make any pr
 - @e2e exclude Build-time verification script — see test-plan.md
 
 #### Scenario: Every pre-change deep link still resolves
+<!-- @e2e tests/e2e/pages.spec.ts -->
 
 - GIVEN the existing Gate-19 e2e route table (`tests/e2e/pages.spec.ts`)
 - WHEN it is run unmodified against the post-change build
@@ -359,18 +378,21 @@ The effective manifest produced by `buildManifest(base, fragments, menuLayout)` 
 The menu MUST offer the absence reports list (`ExcuseRequests`) exactly once to every primary role whose group `ExcuseRequest` grants read (`instructor`, `coordinator`, `administration-manager`, `compliance-officer`) and to `admin`, and to no other role. The entry MUST stay visible on every install that did not choose the `corporate` segment.
 
 #### Scenario: A group teacher opens the absence reports from the menu
+<!-- @e2e tests/e2e/navigation-absence-reports-entry.spec.ts -->
 
 - **GIVEN** `po-leerkracht-09` is a group teacher in a primary school
 - **WHEN** they open "Aanwezigheid" in the group "Leerlingen"
 - **THEN** it lists "Afwezigheidsmeldingen", which opens `/attendance/excuses`
 
 #### Scenario: A compliance officer finds the reports under Compliance
+<!-- @e2e tests/e2e/navigation-absence-reports-entry.spec.ts -->
 
 - **GIVEN** a compliance officer, whose group "Leerlingen" holds only "Compliance"
 - **WHEN** they open "Compliance"
 - **THEN** it lists "Afwezigheidsmeldingen"
 
 #### Scenario: Roles without read access get no entry
+<!-- @e2e tests/e2e/navigation-absence-reports-entry.spec.ts -->
 
 - **GIVEN** a user whose primary role is `hr`, `team-lead`, `learner` or `guardian`, or a school that chose `corporate`
 - **WHEN** they open the menu
@@ -402,6 +424,7 @@ learniq MUST build a simple structure and a full structure from the same manifes
 In the simple structure the main menu MUST be flat and MUST sit under the captions Home, Teaching and Learners. Each primary role MUST see at most ten main entries. A Nextcloud administrator MUST see at most twelve. A user who is also the confidential counsellor or a line manager MAY see two more. A gate written in the simple profile MUST NOT show a role a page the full menu does not show that role.
 
 #### Scenario: An administrator opens learniq on the simple structure
+<!-- @e2e tests/e2e/simple-structure-menu.spec.ts -->
 - **GIVEN** `menu_structure` is unset or `simple`
 - **WHEN** a Nextcloud administrator opens learniq
 - **THEN** the main menu MUST show, in this order: the caption Home with Dashboard, My learning and Groups; the caption Teaching with My timetable, Timetables, Lessons and assignments and Grades; the caption Learners with Learners, Attendance, Progress, Care and dossier and Compliance
@@ -414,6 +437,7 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 - **THEN** it MUST show Dashboard, My learning, Groups, My timetable, Lessons and assignments, Grades, Learners, Attendance, Progress and Care and dossier, and nothing else in the main list
 
 #### Scenario: A learner keeps their own entries
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts -->
 
 - **GIVEN** a user whose primary role is `learner`
 - **WHEN** the simple menu is built
@@ -440,12 +464,14 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 Every entry the full menu offers a role MUST, in the simple structure, be in the menu, in settings or in the footer for that role, or be linked from a page the simple menu opens for that role, or be named for that role in the list of unlinked entries the test holds. That list MUST be exact: it fails when an entry is unlinked and not named, and when an entry is named and linked.
 
 #### Scenario: A list that left the menu is one link away
+<!-- @e2e tests/e2e/simple-structure-menu.spec.ts -->
 - **GIVEN** the simple structure
 - **WHEN** somebody opens Attendance
 - **THEN** the page MUST offer a link to Today's register
 - **AND** a page that left the menu MUST still open by its own address
 
 #### Scenario: The set-up lists are in settings
+<!-- @e2e tests/e2e/navigation-settings-foldout-sections.spec.ts -->
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built
 - **THEN** the settings section MUST hold what it holds in the full structure
@@ -472,24 +498,28 @@ Every entry the full menu offers a role MUST, in the simple structure, be in the
 learniq MUST show the simple structure unless the app setting `menu_structure` holds the word `full`. The admin settings page MUST offer the choice between Simple and Full. The page controller MUST provide the setting as initial state, so the menu is right on the first render. Only an administrator may change it.
 
 #### Scenario: An administrator brings the full menu back
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts -->
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`
 - **AND** the next time somebody opens learniq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts -->
 
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens learniq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts -->
 
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
 
 #### Scenario: The start page survives a setting it cannot read
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts -->
 - **GIVEN** the setting cannot be resolved
 - **WHEN** somebody opens learniq
 - **THEN** the page MUST render with the simple structure
@@ -511,12 +541,14 @@ A structure profile MAY overlay a page by id. An overlay that names a page the m
 In the simple structure the navigation MUST open with a brand block (the instance's logo, the app name and the instance's name as caption) and, for the roles the Today dashboard is for, a primary button that opens the register of today. The instance's name MUST come from the theming capabilities at boot, and the logo MUST be the active set's emblem (thematiq's `nldesign.logos.emblem`) or, without one, the theming logo; the app MUST NOT name a school. A value the instance does not answer MUST stay empty. A reader the button's gate does not pass for, or whose gate nothing can judge, MUST NOT get the button. The full structure MUST keep the navigation without them.
 
 #### Scenario: The brand block names the instance
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts -->
 
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 
 #### Scenario: The button follows the role
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts -->
 
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built for a teacher
@@ -525,12 +557,14 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 - **THEN** there MUST be no `nav.primaryAction`
 
 #### Scenario: The instance has no theming answer
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts -->
 
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts -->
 
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
@@ -543,6 +577,7 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 Learniq's admin page (`/settings/admin/learniq`) MUST be one `CnAdminSettingsShell` with the board look and an underline tab strip whose first tab is General (`general`), holding the version card and the app settings. Menu (`menu`) MUST hold the menu structure, and Action authorization (`action-rights`) MUST be the strip's last tab. The open tab MUST be kept in the address fragment (`#<id>`), and only the open tab's panel MUST be mounted. An address in the old form (`?tab=<id>`, or `#section-<id>` without a tab) MUST be rewritten to `#<id>` without a new history entry, so the link still opens its tab.
 
 #### Scenario: The page opens on General
+<!-- @e2e tests/e2e/admin-settings-tabs.spec.ts -->
 
 - **GIVEN** an administrator
 - **WHEN** they open the admin page without a fragment
@@ -550,6 +585,7 @@ Learniq's admin page (`/settings/admin/learniq`) MUST be one `CnAdminSettingsShe
 - **AND** the strip's last tab MUST read Action authorization
 
 #### Scenario: A link opens its tab and a reload keeps it
+<!-- @e2e tests/e2e/admin-settings-tabs.spec.ts -->
 
 - **GIVEN** an administrator
 - **WHEN** they open `/settings/admin/learniq#menu`
@@ -558,6 +594,7 @@ Learniq's admin page (`/settings/admin/learniq`) MUST be one `CnAdminSettingsShe
 - **AND** opening General MUST put `#general` in the address and unmount the Menu panel
 
 #### Scenario: An old link still opens its tab
+<!-- @e2e tests/e2e/admin-settings-tabs.spec.ts -->
 
 - **GIVEN** an administrator with a link `/settings/admin/learniq?tab=lti#section-lti`
 - **WHEN** they open it
