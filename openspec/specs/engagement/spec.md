@@ -62,6 +62,8 @@ implemented in the `assignments` capability and is out of scope for this capabil
 
 #### Scenario: No PointRule.kind exists for peer review
 
+<!-- @e2e exclude register declaration; covered by PointRuleKindRegisterTest::testNoPointRuleKindExistsForPeerReview (phpunit) -->
+
 - **GIVEN** the `PointRule.kind` enum
 - **WHEN** it is inspected
 - **THEN** it contains only `enrolment-completed`, `submission-on-time`, `finalgrade-passed`, and
