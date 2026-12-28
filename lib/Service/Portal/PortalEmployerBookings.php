@@ -39,8 +39,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Portal;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\PortalEmployerBookingsInterface;
 use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Service\ObjectService;
@@ -58,6 +56,13 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	use SavesInSchema;
 
 	private const REGISTER = 'learniq';
+
+	/**
+	 * The clock requests are stamped and the substitution deadline is checked against.
+	 *
+	 * @var EmployerBookingClock
+	 */
+	private readonly EmployerBookingClock $clock;
 
 	/**
 	 * The most places one booking may hold; more is an incompany day.
@@ -86,9 +91,10 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		private readonly ObjectService $objectService,
 		private readonly EmployerBookingProjection $projection,
 		private readonly LoggerInterface $logger,
-		private readonly ?ITimeFactory $time = null,
+		?ITimeFactory $time = null,
 		private ?EmployerBookingRefusals $refusals = null,
 	) {
+		$this->clock = new EmployerBookingClock(time: $time);
 		$this->refusals = ($refusals ?? new EmployerBookingRefusals(projection: $projection));
 	}//end __construct()
 
@@ -132,7 +138,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 						'participantCount' => $places,
 						'participantRefs' => [],
 						'missingDetailsCount' => 0,
-						'requestedAt' => (new DateTimeImmutable('now', new DateTimeZone(EmployerBookingFacts::ZONE)))->format(DATE_ATOM),
+						'requestedAt' => $this->clock->stamp(),
 						'requestedByName' => ($company['contactName'] ?? null),
 						'lifecycle' => 'received',
 						'tenant_id' => ($company['tenant_id'] ?? null),
@@ -243,7 +249,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 			'organisationRef' => $refs->organisationRef,
 			'source' => 'hr',
 			'mandatory' => false,
-			'requestedAt' => $this->now()->format(DATE_ATOM),
+			'requestedAt' => $this->clock->stamp(),
 			'tenant_id' => ($booking['tenant_id'] ?? null),
 		];
 	}//end participantEnrolment()
@@ -357,7 +363,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 				$replaced = $this->refusals->substitutionRefusal(
 					booking: $booking,
 					refs: ['learner' => $learnerRef, 'substitute' => $substituteRef],
-					now: $this->now()
+					now: $this->clock->now()
 				);
 				if ($replaced instanceof PortalOutcome) {
 					return $replaced;
@@ -395,7 +401,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 					'learnerId' => (string)($substitute['ncUserId'] ?? ''),
 					'learnerRef' => (string)($substitute['id'] ?? ''),
 					'lifecycle' => ($replaced['lifecycle'] ?? 'pending'),
-					'requestedAt' => $this->now()->format(DATE_ATOM),
+					'requestedAt' => $this->clock->stamp(),
 				]
 			)
 		);
@@ -406,20 +412,6 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		$withdrawn['withdrawReason'] = self::SUBSTITUTED;
 		$this->save(schema: 'enrolment', row: $withdrawn);
 	}//end swap()
-
-	/**
-	 * The moment of the request.
-	 *
-	 * @return DateTimeImmutable
-	 */
-	private function now(): DateTimeImmutable {
-		$zone = new DateTimeZone(EmployerBookingFacts::ZONE);
-		if ($this->time === null) {
-			return new DateTimeImmutable('now', $zone);
-		}
-
-		return (new DateTimeImmutable('@'.$this->time->getTime()))->setTimezone($zone);
-	}//end now()
 
 	/**
 	 * The active company this claim names, or null.
