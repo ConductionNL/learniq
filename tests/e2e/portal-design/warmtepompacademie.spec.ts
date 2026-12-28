@@ -191,6 +191,7 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 		browser,
 	}, info) => {
 		// @e2e portal-contribution::linda-sees-the-f-gassen-certificates-first
+		// @e2e portal-contribution::the-overview-asks-for-youssefs-birth-date
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
 		const page = await signInAs(
 			browser,
