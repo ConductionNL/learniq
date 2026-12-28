@@ -621,6 +621,7 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 `Staff.roles.items` MUST declare an `x-enum-labels` map with an English label for every enum value, and every label MUST have a key in `l10n/en.json` and a Dutch value in `l10n/nl.json`.
 
 #### Scenario: The roles picker shows labels, not codes
+<!-- @e2e exclude covered by SchoolStructureStaffScenariosTest::testEveryStaffRoleHasALabelInBothCatalogues and ::testTheDutchCatalogueLabelsTheCounsellorAndExamRoles (phpunit, reads the shipped register schema and the l10n catalogues) -->
 - **GIVEN** a Dutch-language user opens the `Staff` form
 - **WHEN** the roles field renders its options
 - **THEN** it shows "Examensecretaris" for `exam-secretary` and "Vertrouwenspersoon" for `confidential-counsellor`
