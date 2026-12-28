@@ -471,6 +471,8 @@ A user allowed to create grade scales SHALL be able to add, change and archive a
 
 #### Scenario: A school sets up the Dutch 1 to 10
 
+<!-- @e2e exclude covered by tests/unit-js/gradeScaleNumeric.test.mjs 'a numeric scale takes a range and a pass limit that fit 1 to 10 with 5.5' and 'a curriculum plan and a grade entry both name a scale by id' (node unit test, npm run test:js-unit); the scale form is generated from the register's properties -->
+
 - **GIVEN** an examinations officer
 - **WHEN** they add the scale "Cijfer 1 tot 10" as numeric from 1 to 10 with a pass at 5.5 and publish it
 - **THEN** a curriculum plan can name it, and its marks are read from 1 to 10
