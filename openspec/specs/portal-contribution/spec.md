@@ -554,6 +554,7 @@ The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board
 - THEN the absence form opens with Vera already chosen
 
 #### Scenario: Grades for the chosen child
+<!-- @e2e exclude partly covered by tests/Unit/Service/LearnerGroupLabelTest.php::testTheTeacherIsNamedWithTheUserTheMessageGoesTo (phpunit): the teacher is named with the user the message goes to; tapping "Bericht aan meester Daan" and the opened form are not driven. The scenario title says grades but its steps describe the message button -->
 - GIVEN the guardian on Sami's page
 - WHEN she taps "Bericht aan meester Daan"
 - THEN the message form opens with the teacher already chosen
@@ -563,6 +564,7 @@ The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board
 `Enrolment` MUST carry `cohortName`, a readable copy of its cohort's name, written by the server on create and update and when the cohort is renamed, never by a client. `parentGroupMemberships` MUST project it. The overview's `records` MUST declare `subtitleLookup: { collection: parentGroupMemberships, matchField: learnerRef, valueField: cohortName }`. This is new work: the group name is two hops from the child today.
 
 #### Scenario: Vera, Groep 6
+<!-- @e2e exclude partly covered by tests/Unit/Service/LearnerGroupLabelTest.php::testTheLineNamesTheActiveGroupAndItsTeacher and ::testTheEnrolmentsCopyOfTheNameIsTheFallback (phpunit): the group line under a child comes from the enrolment's cohortName; the rendered switcher is not driven -->
 - GIVEN Vera enrolled in the cohort "Groep 6"
 - WHEN the guardian opens "Overzicht"
 - THEN the switcher reads "Vera" with "Groep 6" under it
@@ -613,6 +615,7 @@ The parent audience MUST declare a record page on `parentChildren` with `perReco
 `GradeEntry` MUST carry `courseName`, a readable copy of its course's name, written by the server on every create and update and never by a client. The parent grade collection MUST project `courseName`, `methodName`, `methodBlock` and `weight`. A grade line on the portal MUST read the subject, then the test, then the date and the value. A weight above one MUST show as "telt N keer mee". This is new work: no readable subject exists on a grade today.
 
 #### Scenario: A grade reads as a subject and a test
+<!-- @e2e exclude not driven: no test publishes a grade for Vera and reads "Breuken" under "Rekenen" with 8,0 and its date on the guardian's overview; the grade columns are pinned only as manifest shape -->
 - GIVEN a published grade 8,0 for Vera, course "Rekenen", method "toets breuken", weight 1
 - WHEN the guardian opens "Overzicht" for Vera
 - THEN the newest grades list reads "Breuken" under "Rekenen" with 8,0 and its date
