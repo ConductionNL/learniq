@@ -22,11 +22,10 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\DashboardRoleService;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\DashboardRoleService
- */
+#[CoversClass(\OCA\Learniq\Service\DashboardRoleService::class)]
 class DashboardRoleServiceTest extends TestCase {
 	/**
 	 * Build a service whose group manager answers a fixed membership map.

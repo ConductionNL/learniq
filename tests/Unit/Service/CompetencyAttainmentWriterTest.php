@@ -31,15 +31,16 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The upsert of one learner's attainment row.
- *
- * @covers \OCA\Learniq\Service\CompetencyAttainmentWriter
- * @uses   \OCA\Learniq\Service\AttainmentEvidence
  */
+#[CoversClass(\OCA\Learniq\Service\CompetencyAttainmentWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\AttainmentEvidence::class)]
 class CompetencyAttainmentWriterTest extends TestCase {
 
 	/**

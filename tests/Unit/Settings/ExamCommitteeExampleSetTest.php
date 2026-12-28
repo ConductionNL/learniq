@@ -26,16 +26,17 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Service\Exam\ExamProgress;
 use OCA\Learniq\Service\Exam\WorkingDays;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads lib/Settings/profiles/mbo.json as the wizard loads it, on the story's
  * Monday 5 October 2026.
- *
- * @covers \OCA\Learniq\Service\Exam\ExamProgress
- * @uses   \OCA\Learniq\Service\Exam\WorkingDays
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
  */
+#[CoversClass(\OCA\Learniq\Service\Exam\ExamProgress::class)]
+#[UsesClass(\OCA\Learniq\Service\Exam\WorkingDays::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
 class ExamCommitteeExampleSetTest extends TestCase {
 
 	private const MILAN = 'mbo-student-251';

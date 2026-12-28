@@ -10,14 +10,14 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\CoursePackage;
 
 use OCA\Learniq\Service\CoursePackage\PackageXmlValueReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * PackageXmlValueReader reads one attribute or text value from a side-car XML
  * file, answering null for anything it cannot resolve.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\PackageXmlValueReader
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\PackageXmlValueReader::class)]
 class PackageXmlValueReaderTest extends TestCase {
 
 	/**

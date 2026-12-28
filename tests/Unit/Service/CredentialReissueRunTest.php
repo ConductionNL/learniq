@@ -22,14 +22,15 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\CredentialReissueRun;
 use OCA\Learniq\Service\ReissueDecision;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CredentialReissueRun.
- *
- * @covers \OCA\Learniq\Service\CredentialReissueRun
- * @uses   \OCA\Learniq\Service\ReissueDecision
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialReissueRun::class)]
+#[UsesClass(\OCA\Learniq\Service\ReissueDecision::class)]
 class CredentialReissueRunTest extends TestCase {
 
 	/**

@@ -26,16 +26,17 @@ namespace OCA\Learniq\Tests\Unit\Service\Portal;
 use OCA\Learniq\Service\Portal\PortalExamSittingDocuments;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Ruud is assigned to the 9.00 sitting; the 11.00 sitting is another assessor's.
- *
- * @covers \OCA\Learniq\Service\Portal\PortalExamSittingDocuments
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalExamSittingDocuments::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class PortalExamSittingDocumentsTest extends TestCase {
 
 	private const RUUD = 'ee010008-0000-4000-8000-000000000701';

@@ -24,13 +24,13 @@ namespace OCA\Learniq\Tests\Unit\Lifecycle;
 use OCA\Learniq\Lifecycle\CohortMembershipGuard;
 use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\GuardVerdicts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The at-least-one-learner rule of the cohort activate guard.
- *
- * @covers \OCA\Learniq\Lifecycle\CohortMembershipGuard
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\CohortMembershipGuard::class)]
 class CohortMembershipGuardTest extends TestCase {
 
 	use GuardVerdicts;

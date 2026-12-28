@@ -21,6 +21,8 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -31,16 +33,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * The object writer, file writer and reporter are real, built over a mocked
  * ObjectService and a mocked IRootFolder.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\LearniqJsonCourseImporter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter
- * @uses \OCA\Learniq\Service\CoursePackage\CourseMetadataFilter
- * @uses \OCA\Learniq\Service\CoursePackage\ImportOrigin
- * @uses \OCA\Learniq\Service\CoursePackage\ImportReportOutcome
- * @uses \OCA\Learniq\Service\FolderFileWriter
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\LearniqJsonCourseImporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CourseMetadataFilter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ImportOrigin::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ImportReportOutcome::class)]
+#[UsesClass(\OCA\Learniq\Service\FolderFileWriter::class)]
 class LearniqJsonCourseImporterTest extends TestCase {
 
 	private const REPORT_SCHEMA = 'course-package-import-report';

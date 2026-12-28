@@ -16,13 +16,13 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The register declares the sitting's establish and the result's establishment.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ExamSittingEstablishRegisterTest extends TestCase {
 
 	/**

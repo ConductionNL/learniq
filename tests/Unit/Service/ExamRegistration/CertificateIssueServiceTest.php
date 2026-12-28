@@ -29,18 +29,19 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * "Certificaten uitgeven" for Thursday 8 October's F-gassen day.
- *
- * @covers \OCA\Learniq\Service\ExamRegistration\CertificateIssueService
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
- * @uses   \OCA\Learniq\Support\SerialisedRow
- * @uses   \OCA\Learniq\Service\ExamRegistration\CertificateIssueOutcome
- * @uses   \OCA\Learniq\Service\ExamRegistration\CertificateSigners
  */
+#[CoversClass(\OCA\Learniq\Service\ExamRegistration\CertificateIssueService::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayException::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[UsesClass(\OCA\Learniq\Service\ExamRegistration\CertificateIssueOutcome::class)]
+#[UsesClass(\OCA\Learniq\Service\ExamRegistration\CertificateSigners::class)]
 class CertificateIssueServiceTest extends TestCase {
 
 	/**

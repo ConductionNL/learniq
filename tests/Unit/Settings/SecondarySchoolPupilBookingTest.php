@@ -25,13 +25,13 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Steunles wiskunde with six places left, and a mentor-talk round Noor books herself.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SecondarySchoolPupilBookingTest extends TestCase {
 
 	/**

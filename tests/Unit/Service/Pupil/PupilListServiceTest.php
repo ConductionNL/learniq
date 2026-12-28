@@ -25,17 +25,17 @@ use OCA\Learniq\Service\Pupil\SchoolYearSoFar;
 use OCA\Learniq\Service\Pupil\PupilPageReader;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\PupilListService
- * @uses   \OCA\Learniq\Service\Pupil\PupilList
- * @uses   \OCA\Learniq\Service\Pupil\PupilPage
- * @uses   \OCA\Learniq\Service\Attendance\RollCallException
- * @uses   \OCA\Learniq\Support\SchoolYear
- * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilListService::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilList::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilPage::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallException::class)]
+#[UsesClass(\OCA\Learniq\Support\SchoolYear::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilFigures::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilGrades::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilSignals::class)]
 class PupilListServiceTest extends TestCase {

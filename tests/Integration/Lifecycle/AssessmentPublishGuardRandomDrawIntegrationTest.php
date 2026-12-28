@@ -18,9 +18,8 @@
  *
  * SPDX-License-Identifier: EUPL-1.2
  *
- *
  * NOTE: This test needs a live OpenRegister installation AND an authenticated
- * principal. `@group integration` does NOT keep it out of a default CI run:
+ * principal. The `integration` group does NOT keep it out of a default CI run:
  * phpunit.xml declares both testsuites and the Code Quality workflow invokes
  * `vendor/bin/phpunit` with no suite or group filter. The class therefore
  * guards its own preconditions in setUp(). Mirrors

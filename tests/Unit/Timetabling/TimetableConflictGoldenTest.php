@@ -29,6 +29,8 @@ use OCA\Learniq\Timetabling\SessionOverlapEvaluator;
 use OCA\Learniq\Timetabling\SessionWindowLoader;
 use OCA\Learniq\Timetabling\TimetableConflictDetector;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -39,15 +41,14 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * Pins every ObjectService call and log line TimetableConflictDetector makes,
  * per scenario, against tests/Unit/Timetabling/golden/TimetableConflict.json.
  * With RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Timetabling\TimetableConflictDetector
- * @covers \OCA\Learniq\Timetabling\ConflictScan
- * @covers \OCA\Learniq\Timetabling\ConflictFinding
- * @covers \OCA\Learniq\Timetabling\SessionPair
- * @uses   \OCA\Learniq\Timetabling\SessionWindowLoader
- * @uses   \OCA\Learniq\Timetabling\SessionOverlapEvaluator
- * @uses   \OCA\Learniq\Support\EntityRow
  */
+#[CoversClass(\OCA\Learniq\Timetabling\TimetableConflictDetector::class)]
+#[CoversClass(\OCA\Learniq\Timetabling\ConflictScan::class)]
+#[CoversClass(\OCA\Learniq\Timetabling\ConflictFinding::class)]
+#[CoversClass(\OCA\Learniq\Timetabling\SessionPair::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\SessionWindowLoader::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\SessionOverlapEvaluator::class)]
+#[UsesClass(\OCA\Learniq\Support\EntityRow::class)]
 class TimetableConflictGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/TimetableConflict.json';

@@ -26,14 +26,15 @@ namespace OCA\Learniq\Tests\Unit\Service\Exam;
 use OCA\Learniq\Service\Exam\PracticalExamBoardResults;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Daan's assessment carries both signatures, Eva's only the first; Piet's signature is no assessor's.
- *
- * @covers \OCA\Learniq\Service\Exam\PracticalExamBoardResults
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\Exam\PracticalExamBoardResults::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class PracticalExamBoardResultsTest extends TestCase {
 
 	private const RUUD = 'ee010008-0000-4000-8000-000000000701';

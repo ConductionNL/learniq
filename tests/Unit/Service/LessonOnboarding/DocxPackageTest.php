@@ -22,12 +22,11 @@ namespace OCA\Learniq\Tests\Unit\Service\LessonOnboarding;
 
 use OCA\Learniq\Service\LessonOnboarding\DocxLessonReader;
 use OCA\Learniq\Service\LessonOnboarding\DocxPackage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-/**
- * @covers \OCA\Learniq\Service\LessonOnboarding\DocxPackage
- */
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\DocxPackage::class)]
 class DocxPackageTest extends TestCase {
 
 	private const NS_W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

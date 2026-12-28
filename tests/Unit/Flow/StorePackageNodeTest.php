@@ -33,15 +33,16 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The node over a publication double.
- *
- * @covers \OCA\Learniq\Flow\StorePackageNode
- * @uses \OCA\Learniq\Flow\FlowSubject
  */
+#[CoversClass(\OCA\Learniq\Flow\StorePackageNode::class)]
+#[UsesClass(\OCA\Learniq\Flow\FlowSubject::class)]
 class StorePackageNodeTest extends TestCase {
 
 	/**

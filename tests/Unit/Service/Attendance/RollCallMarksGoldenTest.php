@@ -22,15 +22,15 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Attendance;
 
 use OCA\Learniq\Service\Attendance\RollCallMarks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins RollCallMarks::pupilRow() over profiles, saved records and reports
  * against golden/RollCallPupilRows.json. With RECORD_GOLDEN=1 the file is
  * written instead of compared.
- *
- * @covers \OCA\Learniq\Service\Attendance\RollCallMarks
  */
+#[CoversClass(\OCA\Learniq\Service\Attendance\RollCallMarks::class)]
 class RollCallMarksGoldenTest extends TestCase {
 
 	/**

@@ -25,14 +25,14 @@ namespace OCA\Learniq\Tests\Unit\Listener;
 use OCA\Integriq\Event\ExchangeRecordsReceivedEvent;
 use OCA\Learniq\Listener\ExchangeImportLandingListener;
 use OCA\Learniq\Service\ExchangeImportLanding;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Listener\ExchangeImportLandingListener
- * @uses   \OCA\Learniq\Support\EventGetter
- */
+#[CoversClass(\OCA\Learniq\Listener\ExchangeImportLandingListener::class)]
+#[UsesClass(\OCA\Learniq\Support\EventGetter::class)]
 class ExchangeImportLandingFailureTest extends TestCase {
 
 	/**

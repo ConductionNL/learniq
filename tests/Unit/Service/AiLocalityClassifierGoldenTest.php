@@ -27,6 +27,7 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
@@ -36,9 +37,8 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * the credential's catalogue provider against
  * tests/Unit/Service/golden/AiLocalityClassify.json. With RECORD_GOLDEN=1 the
  * file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\AiLocalityClassifier
  */
+#[CoversClass(\OCA\Learniq\Service\AiLocalityClassifier::class)]
 class AiLocalityClassifierGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/AiLocalityClassify.json';

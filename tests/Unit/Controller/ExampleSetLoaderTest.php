@@ -26,14 +26,14 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 use OCA\Learniq\Controller\ExampleSetLoader;
 use OCA\Learniq\Kernel\Contracts\SeedProfileServiceInterface;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Learniq\Controller\ExampleSetLoader
- * @uses \OCA\Learniq\Controller\ExampleSetAnswer
- */
+#[CoversClass(\OCA\Learniq\Controller\ExampleSetLoader::class)]
+#[UsesClass(\OCA\Learniq\Controller\ExampleSetAnswer::class)]
 class ExampleSetLoaderTest extends TestCase {
 
 	/**

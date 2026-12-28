@@ -27,12 +27,12 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CourseSharePackageBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\CourseSharePackageBuilder
- * @uses \OCA\Learniq\Support\TextValue
- */
+#[CoversClass(\OCA\Learniq\Service\CourseSharePackageBuilder::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class CourseSharePackageBuilderTest extends TestCase {
 
 	/**

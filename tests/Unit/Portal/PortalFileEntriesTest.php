@@ -16,14 +16,14 @@ namespace OCA\Learniq\Tests\Unit\Portal;
 use OCA\Learniq\Portal\PortalFileEntries;
 use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\OpenRegister\Service\FileService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A record without an id lists no files; a listing that fails lists none and is logged.
- *
- * @covers \OCA\Learniq\Portal\PortalFileEntries
  */
+#[CoversClass(\OCA\Learniq\Portal\PortalFileEntries::class)]
 class PortalFileEntriesTest extends TestCase {
 
 	/**

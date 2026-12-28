@@ -23,19 +23,20 @@ use OCA\Learniq\Service\QtiImportService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ZipArchive;
 
 /**
  * Imports a zipped QTI 2.1 package of three choice items into one item bank.
- *
- * @covers \OCA\Learniq\Service\QtiImportService
- * @uses   \OCA\Learniq\Service\ExtractionTarget
- * @uses   \OCA\Learniq\Service\QtiItemTarget
- * @uses   \OCA\Learniq\Service\QtiManifestScanner
- * @uses   \OCA\Learniq\Service\QtiPackageExtractor
  */
+#[CoversClass(\OCA\Learniq\Service\QtiImportService::class)]
+#[UsesClass(\OCA\Learniq\Service\ExtractionTarget::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiItemTarget::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiManifestScanner::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiPackageExtractor::class)]
 class QtiThreeItemPackageTest extends TestCase {
 
 	/**

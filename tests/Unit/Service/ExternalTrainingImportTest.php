@@ -34,18 +34,18 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Learniq\Service\ExternalTrainingImport
- * @covers \OCA\Learniq\Service\ExternalTrainingLearnerMatch
- * @covers \OCA\Learniq\Service\ExternalTrainingRowCheck
- * @uses \OCA\Learniq\Support\ResultArrays
- * @uses \OCA\Learniq\Support\RowId
- */
+#[CoversClass(\OCA\Learniq\Service\ExternalTrainingImport::class)]
+#[CoversClass(\OCA\Learniq\Service\ExternalTrainingLearnerMatch::class)]
+#[CoversClass(\OCA\Learniq\Service\ExternalTrainingRowCheck::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
+#[UsesClass(\OCA\Learniq\Support\RowId::class)]
 class ExternalTrainingImportTest extends TestCase {
 	use RegisterSchemaPayloads;
 

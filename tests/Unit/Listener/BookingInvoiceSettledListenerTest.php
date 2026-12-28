@@ -19,11 +19,10 @@ use OCA\Learniq\Service\Portal\BookingInvoiceRequest;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Listener\BookingInvoiceSettledListener
- */
+#[CoversClass(\OCA\Learniq\Listener\BookingInvoiceSettledListener::class)]
 class BookingInvoiceSettledListenerTest extends TestCase {
 
 	/**

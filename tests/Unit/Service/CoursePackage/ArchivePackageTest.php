@@ -10,14 +10,14 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\CoursePackage;
 
 use OCA\Learniq\Service\CoursePackage\ArchivePackage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ArchivePackage::withoutPaths() strips the package's server paths out of a
  * failure message before it lands in the stored report.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\ArchivePackage
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\ArchivePackage::class)]
 class ArchivePackageTest extends TestCase {
 
 	/**

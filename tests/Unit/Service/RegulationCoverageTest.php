@@ -33,16 +33,16 @@ use OCA\Learniq\Service\RegulationAudienceResolver;
 use OCA\Learniq\Service\RegulationCoverageService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\RegulationCoverageService
- * @covers \OCA\Learniq\Service\ComplianceRollupService
- * @covers \OCA\Learniq\Service\ComplianceSnapshot
- * @uses \OCA\Learniq\Service\RegulationAudienceResolver
- * @uses \OCA\Learniq\Service\RunningExemptions
- * @uses \OCA\Learniq\Service\SchemaRows
- */
+#[CoversClass(\OCA\Learniq\Service\RegulationCoverageService::class)]
+#[CoversClass(\OCA\Learniq\Service\ComplianceRollupService::class)]
+#[CoversClass(\OCA\Learniq\Service\ComplianceSnapshot::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
+#[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
 class RegulationCoverageTest extends TestCase {
 
 	/**

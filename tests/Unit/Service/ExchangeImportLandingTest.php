@@ -26,16 +26,17 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\ExchangeImportLanding;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A record whose write fails is rejected as a write failure; the job goes on.
- *
- * @covers \OCA\Learniq\Service\ExchangeImportLanding
- * @uses   \OCA\Learniq\Service\ClassRosterSync
- * @uses   \OCA\Learniq\Service\SyncRows
  */
+#[CoversClass(\OCA\Learniq\Service\ExchangeImportLanding::class)]
+#[UsesClass(\OCA\Learniq\Service\ClassRosterSync::class)]
+#[UsesClass(\OCA\Learniq\Service\SyncRows::class)]
 class ExchangeImportLandingTest extends TestCase {
 
 	/**

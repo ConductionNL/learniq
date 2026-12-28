@@ -31,6 +31,8 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,11 +41,10 @@ use Psr\Log\NullLogger;
 
 /**
  * Tests for TimetableDayNoticeHandler: one message per group per day, on the first changed lesson.
- *
- * @covers \OCA\Learniq\Listener\TimetableDayNoticeHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\TimetableDayNotice
  */
+#[CoversClass(\OCA\Learniq\Listener\TimetableDayNoticeHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\TimetableDayNotice::class)]
 class TimetableDayNoticeHandlerTest extends TestCase {
 
 	/**

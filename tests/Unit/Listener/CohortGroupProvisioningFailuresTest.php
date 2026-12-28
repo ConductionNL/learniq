@@ -31,17 +31,17 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @covers \OCA\Learniq\Listener\CohortGroupProvisioningHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\ListenerSlugContract
- */
+#[CoversClass(\OCA\Learniq\Listener\CohortGroupProvisioningHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSlugContract::class)]
 class CohortGroupProvisioningFailuresTest extends TestCase {
 
 	/** @var ObjectService&MockObject */

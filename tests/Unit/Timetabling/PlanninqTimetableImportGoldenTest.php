@@ -46,7 +46,9 @@ use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -54,16 +56,15 @@ use RuntimeException;
  * Pins what deliver() and scanConflicts() return, throw, send and log per
  * scenario against tests/Unit/Timetabling/golden/PlanninqTimetableImport.json.
  * With RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Timetabling\PlanninqTimetableImport
- * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Learniq\Service\TimetableExchangeSettings
- * @uses   \OCA\Learniq\Timetabling\TimetableImportCollaborators
- * @uses   \OCA\Learniq\Timetabling\Source\LocalSessionTimetableSource
- * @uses   \OCA\Learniq\Timetabling\Source\PlanninqTimetableSource
- * @uses   \OCA\Learniq\Timetabling\Source\TimetableSourceResolver
- * @uses \OCA\Learniq\Timetabling\Source\TimetableWindow
  */
+#[CoversClass(\OCA\Learniq\Timetabling\PlanninqTimetableImport::class)]
+#[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Learniq\Service\TimetableExchangeSettings::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\TimetableImportCollaborators::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\Source\LocalSessionTimetableSource::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\Source\PlanninqTimetableSource::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\Source\TimetableSourceResolver::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\Source\TimetableWindow::class)]
 class PlanninqTimetableImportGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/PlanninqTimetableImport.json';

@@ -30,6 +30,8 @@ use OCA\Learniq\Timetabling\Source\PlanninqTimetableSource;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -41,13 +43,12 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * session and the session series for a range of inputs against
  * tests/Unit/Timetabling/golden/TimetableProjection.json. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\TimetableIcsWriter
- * @covers \OCA\Learniq\Service\TimetableProjector
- * @covers \OCA\Learniq\Timetabling\SessionSeries
- * @covers \OCA\Learniq\Timetabling\Source\PlanninqTimetableSource
- * @uses \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\TimetableIcsWriter::class)]
+#[CoversClass(\OCA\Learniq\Service\TimetableProjector::class)]
+#[CoversClass(\OCA\Learniq\Timetabling\SessionSeries::class)]
+#[CoversClass(\OCA\Learniq\Timetabling\Source\PlanninqTimetableSource::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class TimetableProjectionGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/TimetableProjection.json';

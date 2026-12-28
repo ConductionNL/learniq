@@ -33,12 +33,11 @@ use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Controller\LessonPackageController
- */
+#[CoversClass(\OCA\Learniq\Controller\LessonPackageController::class)]
 class LessonPackageControllerTest extends TestCase {
 
 	/**
