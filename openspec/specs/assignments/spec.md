@@ -318,6 +318,7 @@ The Submission authorization MUST let every signed-in user create a submission, 
 - **THEN** the draft is created, the file attached and the submission lands in `submitted`
 
 #### Scenario: A learner hands in late work after the deadline
+<!-- @e2e exclude covered by tests/unit-js/customPages.test.mjs ('handInAction picks submit inside the window and submitLate after it') and tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testAfterTheWindowOnlySubmitLatePasses (phpunit) -->
 - **GIVEN** an assignment whose deadline has passed and that accepts late work
 - **WHEN** the learner hands in on the hand-in screen
 - **THEN** the screen fires `submitLate`, the submission lands in `late`, and `submit` on the same draft is refused with a reason
@@ -928,6 +929,7 @@ On the hand-in screen, a learner MUST be able to pick the file for their submiss
 
 #### Scenario: A learner tries to hand in after the deadline
 
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php::testALateHandInIsRefusedWithTheReason (phpunit) and tests/unit-js/customPages.test.mjs ('handInAction keeps submit when late work is not accepted, so the guard refuses it with its reason') -->
 - **GIVEN** an assignment whose deadline has passed and that does not accept late work
 - **WHEN** the learner tries to hand in their draft
 - **THEN** the hand-in is refused with "The deadline has passed and this assignment does not accept late work."
