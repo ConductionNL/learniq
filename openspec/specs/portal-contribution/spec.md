@@ -1240,12 +1240,14 @@ The pupil's overview MUST open, in this order, with: a `greeting` block (today's
 The `external-assessor` audience MUST declare pages under `group: Mijn omgeving`, with `menu: false` on the default collection pages. The first MUST be `eaOverview`, "Gedeeld met u", with `home: true`, showing one row per share with the candidate's name, the portfolio title, the end date or "Gedeeld zonder einddatum", and how many parts are shared. An expired share MUST stay listed as "Verlopen", with nothing to open. The audience MUST stay read-only: no action is added. Design of record: esdoornveen/Beoordelaar.
 
 #### Scenario: Henk sees what is shared and until when
+<!-- @e2e exclude partly covered by tests/Unit/Portal/AssessorSitePagesTest.php::testASharesPageSaysUntilWhenAndListsItsEntries (phpunit): the share page declares the sentence 'Your access runs until {expiresAt}.' over a projected expiresAt; the scenario's wording "Gedeeld tot 31 januari 2027" and the signed-in row per share are not driven -->
 - GIVEN assessor Henk Vos with a share ending 31 January 2027
 - WHEN he signs in on the site for assessors
 - THEN "Gedeeld met u" shows one row per share with the candidate's name
 - AND that row reads "Gedeeld tot 31 januari 2027"
 
 #### Scenario: A share without an end date
+<!-- @e2e exclude partly covered by tests/Unit/Portal/AssessorSitePagesTest.php::testASharesPageSaysUntilWhenAndListsItsEntries (phpunit): the page has words for a share without an end date ('Your access has no end date.'); the scenario names "Gedeeld zonder einddatum" and "Blijft open", which no test asserts -->
 - GIVEN a share to Henk with no `expiresAt`
 - WHEN he opens "Gedeeld met u"
 - THEN the row reads "Gedeeld zonder einddatum" and "Blijft open"
@@ -1261,6 +1263,7 @@ The `external-assessor` audience MUST declare pages under `group: Mijn omgeving`
 `portfolio-share` MUST carry `portfolioTitle` and `learnerName`, readable copies stamped by the server when the share is created and never written by a client. `eaSharedPortfolios` MUST project both. This is new work: a share holds only pointers today.
 
 #### Scenario: The candidate's name on the share
+<!-- @e2e exclude not driven: the share page titles its record by learnerName (AssessorSitePagesTest::testASharesPageSaysUntilWhenAndListsItsEntries) but no test reads the row "Milan de Groot, portfolio Mechatronica" -->
 - GIVEN a share of Milan de Groot's portfolio "Mechatronica" to Henk
 - WHEN Henk opens "Gedeeld met u"
 - THEN the row reads "Milan de Groot, portfolio Mechatronica"
@@ -1276,6 +1279,7 @@ The `external-assessor` audience MUST declare pages under `group: Mijn omgeving`
 The `external-assessor` audience MUST declare `eaSharedPortfolioEntries`, the `portfolio-entry` rows granted by his active, unexpired shares, projecting `portfolioId`, `title`, `evidenceKind`, `attachmentRef` and `reflectionText`. An entry outside a share's selection MUST NOT show. A revoked or expired share MUST grant no entry. The join MUST declare `via.when: { field: lifecycle, in: [active] }` and `via.validUntilField: expiresAt`. The collection MUST NOT ship before portaliq honours both (REQ-SMO-023). This is new work: the shared content is a flagged follow-up today.
 
 #### Scenario: Only the selected entries
+<!-- @e2e exclude partly covered by tests/Unit/Portal/AssessorSitePagesTest.php::testTheJoinsOpenExactlyWhatEachShareGrants and ::testTheEntriesComeThroughHisLiveSharesSelections (phpunit): the entries Henk reads are exactly those the share selects; the sentence "Milan deelde 2 van zijn 5 onderdelen met u" is not asserted -->
 - GIVEN a share of two of Milan's five portfolio entries to Henk
 - WHEN Henk opens the share
 - THEN he sees those two and not the other three
