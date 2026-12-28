@@ -734,6 +734,7 @@ The course package export page MUST offer a "Share outside the school" switch th
 Sharing is the ADR-023 action `course-package.share` (seed `["admin", "team-leads"]`); a teacher shares only after an administrator adds their group to that row in Action authorization. Without the right, the request is refused before the sharing gate runs.
 
 #### Scenario: A teacher sees why sharing is refused
+<!-- @e2e tests/e2e/course-package-share-refusal.spec.ts -->
 - **GIVEN** a teacher whose group the action matrix admits for `course-package.share`
 - **AND** the switch is on and the course has no author
 - **WHEN** the teacher submits
@@ -743,6 +744,7 @@ Sharing is the ADR-023 action `course-package.share` (seed `["admin", "team-lead
 Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (default register `learniq`) and MUST search and resolve shared courses only through OpenRegister's `GenericStoreService`. `GET /api/store/items` MUST answer `{outcome, cards, kinds, builtIn}`; each card MUST carry `slug`, `title`, `description`, `subject`, `level`, `goals`, `language`, `license`, `author`, `version`, `typeName` and `kind`, and nothing else. With no registry configured it MUST answer `not_configured` without a network call.
 
 #### Scenario: No registry configured
+<!-- @e2e tests/e2e/course-store-page-states.spec.ts -->
 - **GIVEN** `registry_url` is empty for learniq
 - **WHEN** a signed-in user opens the Marketplace page
 - **THEN** the response outcome is `not_configured`, the card list is empty, and no request left the server
@@ -817,6 +819,7 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 `Course` and `Lesson` MUST declare four optional properties: `license` (one of `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `all-rights-reserved`), `author` (the name to credit), `subject` (the subject name as the Onderwijsbegrippenkader (OBK) gives it) and `educationalLevels` (an array of `po`, `so`, `vmbo`, `havo`, `vwo`, `mbo-1`, `mbo-2`, `mbo-3`, `mbo-4`, `hbo`, `wo`, `adult-education`, `professional-training`). None of them MAY be required, and `license` MUST have no default.
 
 #### Scenario: A teacher marks a course as openly licensed
+<!-- @e2e tests/e2e/course-licence-metadata.spec.ts -->
 - **GIVEN** a `Course` in draft
 - **WHEN** the teacher sets `license: "CC-BY-SA-4.0"`, `author: "Sectie wiskunde, OSG De Vaart"`, `subject: "Rekenen/wiskunde"` and `educationalLevels: ["havo", "vwo"]`
 - **THEN** the course validates and all four values persist
@@ -840,6 +843,7 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 `license` and `educationalLevels.items` MUST declare `x-enum-labels` for every value, and every label MUST have an English key and a Dutch value in the catalogue.
 
 #### Scenario: A Dutch teacher picks a licence
+<!-- @e2e tests/e2e/course-licence-metadata.spec.ts -->
 - **GIVEN** a Dutch-language user opens the course form
 - **WHEN** the licence field renders
 - **THEN** `all-rights-reserved` shows as "Alle rechten voorbehouden"
@@ -1012,11 +1016,13 @@ An upgrade MUST apply the store defaults to an existing matrix exactly once: it 
 The app MUST provide initial state `storeAccess` as `{install, publish}` for the signed-in user: `install` is whether the matrix admits `course-store.install`; `publish` is whether the matrix admits `course-package.share`, the installed OpenRegister can publish, and the store plane admits the user. The app MUST pass `canInstall` and `canPublish` from that state to every `type: "store"` page, and the Marketplace page MUST name `publishRoute: "CoursePackageExport"`. The export screen MUST show its publish button only when `storeAccess.publish` is true, and the export menu entry MUST admit `team-lead`. With a `CnStorePage` that predates these props, the page MUST keep showing Install to administrators only.
 
 #### Scenario: A teacher opens the Store
+<!-- @e2e tests/e2e/course-store-page-states.spec.ts -->
 - **GIVEN** a user in `instructors` only
 - **WHEN** the user opens the Marketplace page
 - **THEN** `storeAccess` is `{install: true, publish: false}` and the page config carries `canInstall: true` and `canPublish: false`
 
 #### Scenario: A team lead opens the export screen
+<!-- @e2e tests/e2e/course-store-roles-and-registry.spec.ts -->
 - **GIVEN** a user in `team-leads` whose primary role is `team-lead`
 - **WHEN** the user opens the menu (in the default simple structure: the settings foldout, where the course-package tools live)
 - **THEN** "Export course package" is listed, and the export screen shows "Publish to the course marketplace"
@@ -1025,11 +1031,13 @@ The app MUST provide initial state `storeAccess` as `{install, publish}` for the
 The Learniq admin settings page MUST offer a "Marketplace" section with the registry address, the register and the token. `GET /api/admin/store-registry` and `PUT /api/admin/store-registry` MUST be admin-only. The GET MUST return the address, the register and whether a token is set, and MUST NOT return the token. The PUT MUST accept an empty address (which disconnects the store) or an absolute `http` or `https` URL without user credentials, a register that is empty or a lowercase slug, and a token that is kept when omitted, replaced when given, and removed when `clearToken` is true. The token MUST be stored as a sensitive app config value under `registry_token`; the address and register under `registry_url` and `registry_register`, the keys the store plane reads.
 
 #### Scenario: An administrator connects a registry
+<!-- @e2e tests/e2e/course-store-roles-and-registry.spec.ts -->
 - **GIVEN** an administrator on the Learniq admin settings page
 - **WHEN** they enter `https://store.example.nl`, register `learniq` and token `YOUR_TOKEN_HERE`, and save
 - **THEN** the three keys are stored, the token as sensitive, and the section shows "A token is set" without the value
 
 #### Scenario: A malformed address is refused
+<!-- @e2e tests/e2e/course-store-roles-and-registry.spec.ts -->
 - **GIVEN** an administrator
 - **WHEN** they save the address `ftp://store.example.nl` or `https://user:CHANGE_ME@store.example.nl`
 - **THEN** the response is 400 and nothing is stored
@@ -1119,6 +1127,7 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 - **THEN** no read rule admits the guardian
 
 #### Scenario: A teacher reads the notes of a lesson
+<!-- @e2e tests/e2e/lesson-teacher-notes.spec.ts -->
 - **GIVEN** a teacher in `instructors`
 - **WHEN** the composer lists the lesson's notes
 - **THEN** the notes are returned
@@ -1138,11 +1147,13 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 `LessonComposer` MUST load the lesson's `LessonTeacherNote` objects and show each at its place among the blocks: after the block named by `afterBlockId`, or first when that is empty or no longer exists, ordered by `position`. On save it MUST write the lesson's blocks without any note, then create each new note, update each changed note, and delete each note the teacher removed, matched by `blockId`. A failed note write MUST report that the lesson was saved but a note was not.
 
 #### Scenario: A teacher adds a note after the second block
+<!-- @e2e tests/e2e/lesson-teacher-notes.spec.ts -->
 - **GIVEN** a lesson with blocks A and B
 - **WHEN** the teacher adds a note after B and saves
 - **THEN** the lesson's `blocks` are A and B only, and one `LessonTeacherNote` exists with `afterBlockId` B
 
 #### Scenario: A teacher deletes a note
+<!-- @e2e tests/e2e/lesson-teacher-notes.spec.ts -->
 - **GIVEN** a lesson with one stored note
 - **WHEN** the teacher removes it in the composer and saves
 - **THEN** that `LessonTeacherNote` is deleted
@@ -1418,12 +1429,14 @@ A course MAY list what a participant brings; a participant's next course day and
 A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the catalogue. The `publish` transition (`draft` to `published`) MUST pass `CoursePublishGuard`. A published course MAY be archived, and an archived course MAY return to `draft`.
 
 #### Scenario: A new course stays out of sight until it is published
+<!-- @e2e tests/e2e/course-draft-publish-and-dutch-name.spec.ts -->
 
 - **GIVEN** a teacher creates the course "Excel basis"
 - **WHEN** a learner opens the catalogue
 - **THEN** "Excel basis" is not listed and the course is in `draft`
 
 #### Scenario: Publishing makes the course available
+<!-- @e2e tests/e2e/course-draft-publish-and-dutch-name.spec.ts -->
 
 - **GIVEN** the course "Excel basis" in `draft` that passes `CoursePublishGuard`
 - **WHEN** the teacher publishes it
@@ -1434,6 +1447,7 @@ A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the ca
 A `Course` MUST be able to carry `name_nl` next to `name`, and a `language`. The course settings form MUST offer both names, and both MUST be stored on the course.
 
 #### Scenario: A teacher gives a course its Dutch name
+<!-- @e2e tests/e2e/course-draft-publish-and-dutch-name.spec.ts -->
 
 - **GIVEN** a course with `name` "Working at height"
 - **WHEN** the teacher enters "Werken op hoogte" as the Dutch name and saves
@@ -1465,6 +1479,7 @@ to Nieuw bestand uploaden, opening the search panel of `open-learning-material`.
 In a media block of the lesson composer, an instructional designer MUST be able to pick a file from their Nextcloud files. The system MUST then create a `Material` linked to the lesson, with the file's name as title, a kind that fits the file type and the file path as `fileRef`, and MUST select that Material in the block.
 
 #### Scenario: A designer adds a video to a lesson
+<!-- @e2e tests/e2e/lesson-media-file-picker.spec.ts -->
 
 - **GIVEN** an instructional designer editing a lesson with a media block
 - **WHEN** they choose "Upload a new file…" and pick `intro.mp4` from their files
@@ -1472,6 +1487,7 @@ In a media block of the lesson composer, an instructional designer MUST be able 
 - **AND** the media block now points at that Material
 
 #### Scenario: The designer closes the picker
+<!-- @e2e tests/e2e/lesson-media-file-picker.spec.ts -->
 
 - **GIVEN** the file picker is open from a media block
 - **WHEN** the designer closes it without choosing a file
