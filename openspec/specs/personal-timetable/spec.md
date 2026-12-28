@@ -259,6 +259,7 @@ learniq MUST offer a week page with the working days as columns and the school's
 For a training provider, Today MUST show this week's five days with each course day's course, trainer, room and occupancy "{booked} van {capacity}" with a bar, and a day without a course day MUST read so in words.
 
 #### Scenario: A free day
+<!-- @e2e exclude covered by tests/unit-js/plannerWeekStrip.test.mjs 'a Monday without a course day is an empty day that is not past, and the page words it in Dutch' (node unit test) -->
 - **GIVEN** no course day on Monday 5 October
 - **WHEN** Sophie opens Today
 - **THEN** Monday reads "Geen cursusdag. De hal is vrij."
