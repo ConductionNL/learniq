@@ -101,6 +101,8 @@ Every row a shipped example set writes MUST carry the instance's default organis
 The setup wizard MUST offer a `segment` choice step titled "What kind of organisation is this?" with six single-select cards from the status document's `segments` list: primary school, secondary school, MBO, HBO/WO, company, training institute. Saving it MUST write `LearniqSettings.segment` (creating the record when none exists, otherwise updating the current one, stamping `setBy` and `setAt`). The step MUST report done once a valid segment is stored, and MUST pre-select the segment of the example set picked earlier. `welcome` MUST stay step 1 and `example-set` step 2.
 
 #### Scenario: A school picks primary school
+
+<!-- @e2e exclude covered by SetupControllerTest::testTheSegmentAnswerIsWrittenWithTheAdminAsSetter and SetupControllerTest::testAStoredSegmentClosesTheSegmentStep (phpunit) -->
 - **GIVEN** no `LearniqSettings` record exists
 - **WHEN** the admin picks "Primary school" and continues
 - **THEN** a `LearniqSettings` record with `segment: po`, `setBy` the admin's user id and `setAt` now is created
@@ -112,6 +114,8 @@ The setup wizard MUST offer a `segment` choice step titled "What kind of organis
 - **THEN** "Primary school" is pre-selected
 
 #### Scenario: An unknown segment is refused
+
+<!-- @e2e exclude covered by SetupControllerTest::testAnUnknownSegmentIsRefused (phpunit) -->
 - **GIVEN** a request posting `segment: "kindergarten"`
 - **WHEN** the answer is saved
 - **THEN** it is refused with HTTP 400 and nothing is written
@@ -724,11 +728,15 @@ The setup status MUST report the `remove-example-set` step as done at all times,
 The wizard's segment answer MUST be written to `LearniqSettings.segment` only when the current user is in the `admin` or the `administration-managers` group, the groups the lane brief assigns to the segment. Any other caller MUST get a 403 with a reason, and nothing MUST be written.
 
 #### Scenario: A delegated admin outside both groups
+
+<!-- @e2e exclude covered by SetupControllerTest::testTheSegmentIsRefusedOutsideTheTwoGroups (phpunit) -->
 - **GIVEN** a user who may open the setup wizard but is in neither group
 - **WHEN** they post `segment: corporate`
 - **THEN** the answer is 403 and `setSegment` is not called
 
 #### Scenario: An administration manager
+
+<!-- @e2e exclude covered by SetupControllerTest::testAnAdministrationManagerChoosesTheSegment (phpunit) -->
 - **GIVEN** a user in `administration-managers`
 - **WHEN** they post `segment: po`
 - **THEN** the segment is written with them as the one who set it
