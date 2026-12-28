@@ -817,6 +817,7 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 `Course` and `Lesson` MUST declare four optional properties: `license` (one of `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `all-rights-reserved`), `author` (the name to credit), `subject` (the subject name as the Onderwijsbegrippenkader (OBK) gives it) and `educationalLevels` (an array of `po`, `so`, `vmbo`, `havo`, `vwo`, `mbo-1`, `mbo-2`, `mbo-3`, `mbo-4`, `hbo`, `wo`, `adult-education`, `professional-training`). None of them MAY be required, and `license` MUST have no default.
 
 #### Scenario: A teacher marks a course as openly licensed
+<!-- @e2e exclude covered by tests/unit-js/courseLicenceMetadata.test.mjs 'a course takes a licence, author, subject and levels' (node unit test, npm run test:js-unit); the four properties and their values are the register's, which the node test pins; the form is generated from them -->
 - **GIVEN** a `Course` in draft
 - **WHEN** the teacher sets `license: "CC-BY-SA-4.0"`, `author: "Sectie wiskunde, OSG De Vaart"`, `subject: "Rekenen/wiskunde"` and `educationalLevels: ["havo", "vwo"]`
 - **THEN** the course validates and all four values persist
@@ -840,6 +841,7 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 `license` and `educationalLevels.items` MUST declare `x-enum-labels` for every value, and every label MUST have an English key and a Dutch value in the catalogue.
 
 #### Scenario: A Dutch teacher picks a licence
+<!-- @e2e exclude covered by tests/unit-js/courseLicenceMetadata.test.mjs 'every licence value has a label, and the Dutch one reads for all-rights-reserved' (node unit test, npm run test:js-unit); the label and its Dutch catalogue value are what the test pins; the form shows the translated label -->
 - **GIVEN** a Dutch-language user opens the course form
 - **WHEN** the licence field renders
 - **THEN** `all-rights-reserved` shows as "Alle rechten voorbehouden"
