@@ -1119,6 +1119,7 @@ The student audience MUST declare pages. The first MUST be `studentOverview`, "O
 The pupil's grades page MUST offer "Cijfers per vak", which opens her subject page (`studentSubject`, out of the menu): her subjects, one current final grade each (collection `studentSubjects` over `final-grade`, scoped on her `learnerRef`, only `current` rows), and for the open subject, under its name as the heading: her average and, when she is below the pass mark, the mark the next test needs ("Je gemiddelde is 5,2. Met een 6,0 voor de volgende toets sta je weer voldoende."); the next test, how often it counts and its date, and the average three marks would give ("Haal je een 5,0, dan sta je een 5,1."); her marks of that subject, each with the test's name and date; how the average is worked out ("... zijn samen 26,0. Gedeeld door 5 is dat 5,2."); her homework and tests of that subject; and the coming lessons of the open support lessons of that subject for her groups, one row per date (her `studentElectiveLessons` whose `courseId` is the subject's, see "A pupil signs up for one lesson of a support lesson"); and, under "Een vraag over een cijfer of over de stof?", a button "Stuur {teacherName} een bericht" that opens the messages page with the teacher of that subject chosen (portaliq cta `messageTo: teacherRef`). The final grade carries that teacher as readable copies `teacherName` and `teacherRef`, which the server writes from the subject teacher assignment of one of her active groups for the course (the first whose teacher has a display name); without one the button reads "Bericht sturen" and chooses no one. An optional-lesson offer names the subject it supports in `courseId`; an offer that names none shows on no subject page. Every figure comes from the final grade (grading: "A final grade says what the next test does"); marks are written with one decimal in the page's language. Design of record: board vaartveld/Detail.
 
 #### Scenario: Fenna opens Wiskunde A
+<!-- @e2e exclude not driven: no test signs in as Fenna on a loaded vo set and reads the average sentence, the three what-if lines, the marks and the Steunlessen rows; tests/Unit/Service/GradeNoticeTest.php covers the grade notice message, not this page -->
 
 - **GIVEN** the vo set loaded and Fenna signed in to Mijn Zuiddrecht
 - **WHEN** she opens Cijfers, then Cijfers per vak, then Wiskunde A
@@ -1526,6 +1527,7 @@ A student MUST be able to fill in her own estimate (`selfAssessment`) on her own
 The "Volgende stap" card on the student's placement page MUST carry a button "Zelfbeoordeling afmaken" that opens her self-assessment of that placement: her work processes with the hours and her estimate, each with "Nu invullen".
 
 #### Scenario: Milan finishes his self-assessment
+<!-- @e2e exclude covered by tests/Unit/Portal/GuardianTasksAndSelfAssessmentTest.php::testTheNextStepOpensHerSelfAssessment (phpunit): "Volgende stap" carries "Zelfbeoordeling afmaken", which opens the work processes of the placement; the click in a browser is not driven -->
 - **GIVEN** Milan's placement page shows "Volgende stap"
 - **WHEN** he chooses "Zelfbeoordeling afmaken"
 - **THEN** his work processes of that placement open, with the hours and his estimate
@@ -1960,10 +1962,12 @@ Handing in SHALL stay the `handIn` endpoint's decision (SubmissionWindowGuard: `
 `submitLate`).
 
 #### Scenario: Fenna hands in her leesverslag with a note
+<!-- @e2e exclude partly covered by tests/Unit/Portal/HandInFormKeepsADraftTest.php::testTheFormHandsInOrKeepsADraft and ::testSheMayWriteAnExplanation (phpunit): the form hands in on "Inleveren" and the Submission schema carries the learner's note (string, 2000 characters); the submission created with her text and listed as Ingeleverd is not driven -->
 - **WHEN** Fenna chooses Leesverslag inleveren, adds her file, writes "Hoofdstuk 4 heb ik samen met Eva besproken, de rest is van mij." and presses "Inleveren"
 - **THEN** the submission is created with her note and handed in, and "Je inleveringen" shows it as Ingeleverd
 
 #### Scenario: Fenna keeps a concept
+<!-- @e2e exclude partly covered by tests/Unit/Portal/HandInFormKeepsADraftTest.php::testTheFormHandsInOrKeepsADraft (phpunit): "Bewaren als concept" is the form's way to keep the draft; the list showing Concept with "Inleveren" is not driven -->
 - **WHEN** she presses "Bewaren als concept" instead
 - **THEN** the submission stays a draft and "Je inleveringen" shows it as Concept with "Inleveren"
 
