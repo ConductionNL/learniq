@@ -245,11 +245,13 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 `Praktijkopleider` MUST declare an `authorization` block. Read MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads`, `coordinators` and `administration-managers`; create and update to `instructors`, `hr`, `compliance-officers`, `team-leads` and `coordinators`. It MUST NOT carry a self-match entry, because a praktijkopleider has no Nextcloud account.
 
 #### Scenario: A coordinator registers a workplace supervisor
+<!-- @e2e exclude covered by tests/Unit/Settings/BpvCoachAuthorizationRegisterTest.php::testWritesGoToTheWriterGroupsAndNobodyDeletes and ::testPraktijkopleiderReadIsGroupOnly (phpunit: `coordinators` is in the create, update and read lists of Praktijkopleider; the register enforces them) -->
 - **GIVEN** a user in the `coordinators` group
 - **WHEN** they create a `Praktijkopleider` for a leerbedrijf
 - **THEN** the object is created and they can read it back
 
 #### Scenario: A learner cannot read supervisor contact details
+<!-- @e2e exclude covered by tests/Unit/Settings/BpvCoachAuthorizationRegisterTest.php::testPraktijkopleiderReadIsGroupOnly (phpunit: the read list is the six staff groups, with no learner group and no self-match; the register enforces it) -->
 - **GIVEN** a user in no staff group
 - **WHEN** they list `Praktijkopleider` objects
 - **THEN** no object is returned
@@ -600,6 +602,7 @@ When a praktijkopleider returns a week, she MUST name one of its days and write 
 A week of BPV hours waiting for the workplace trainer MUST show the student's name and the week's working days in words, next to the hours. The server MUST write both from the week, and from its placement when the week names no student, and replace any value a client sends.
 
 #### Scenario: Petra's weeks to approve
+<!-- @e2e exclude covered by tests/Unit/Listener/ReadableCopyStampTest.php::testAWeekOfHoursNamesItsStudentAndDays (phpunit) and tests/e2e/portal-design/esdoornveen.spec.ts "Petra's overview names the student and the days of the waiting week" (browser) -->
 - **GIVEN** Milan sent his hours for ISO week 2026-W40
 - **WHEN** Petra opens her overview
 - **THEN** the waiting week reads "Milan de Groot" and "28 september tot en met 2 oktober"
