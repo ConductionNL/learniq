@@ -131,7 +131,7 @@ class ElectiveBoardTest extends TestCase {
 	 * @return void
 	 */
 	public function testRosterNamesTheLearners(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(
 			callback: static fn (string $uid): ?string => ['j.bakker' => 'Jan Bakker', 't.smit' => 'Tess Smit'][$uid] ?? null
 		);
@@ -152,7 +152,7 @@ class ElectiveBoardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownOfferHasNoRoster(): void {
-		$electives = $this->createMock(originalClassName: ElectiveService::class);
+		$electives = $this->createMock(type: ElectiveService::class);
 		$electives->expects($this->once())->method('offer')->with('offer-gone')->willReturn(null);
 		$electives->expects($this->never())->method('eligibleLearners');
 
@@ -172,7 +172,7 @@ class ElectiveBoardTest extends TestCase {
 			'sessionIds' => ['lesson-thu'], 'eligibleCohortIds' => ['cohort-h4'], 'windowMode' => 'relative',
 			'opensDaysBefore' => 7, 'closesHoursBefore' => 12,
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturn(OrEntityFactory::make(data: $offer, schema: 'elective-offer'));
 		$objects->method('findAll')->willReturnCallback(
 			static fn (array $config): array => match ($config['filters']['schema'] ?? '') {

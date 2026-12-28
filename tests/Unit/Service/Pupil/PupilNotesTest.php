@@ -28,7 +28,7 @@ class PupilNotesTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function words(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, array $parameters=[]): string {
 				if ($text === 'You') {

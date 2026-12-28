@@ -103,7 +103,7 @@ class SettingsServiceTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function service(bool $orInstalled=true, ?string $uid=null, bool $admin=false, mixed $importAnswer=null): SettingsService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				if ($app !== 'learniq') {
@@ -121,19 +121,19 @@ class SettingsServiceTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'openregister' && $orInstalled);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $who): bool => $admin && $who === $uid);
 
 		$importer = new class($this->imports, $importAnswer) {
@@ -166,7 +166,7 @@ class SettingsServiceTest extends TestCase {
 			}//end importFromApp()
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ConfigurationService')->willReturn($importer);
 
 		$this->logger = new CapturingLogger();

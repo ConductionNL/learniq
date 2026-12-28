@@ -246,7 +246,7 @@ class ConferenceSignupPortalStampTest extends TestCase {
 	 */
 	public function testAFailingLookupRefusesTheBookingAndLogs(): void {
 		$this->profileFailure = new RuntimeException('register offline');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'Could not check a portal signup'),
 			['msg' => 'register offline']

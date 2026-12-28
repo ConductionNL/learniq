@@ -131,7 +131,7 @@ class AdministrationTodayServiceTest extends TestCase {
 	 * @return AdministrationTodayService
 	 */
 	private function service(): AdministrationTodayService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$filters = $config['filters'];
@@ -147,9 +147,9 @@ class AdministrationTodayServiceTest extends TestCase {
 				);
 			}
 		);
-		$lists = $this->createMock(originalClassName: ExamRegistrationServiceInterface::class);
+		$lists = $this->createMock(type: ExamRegistrationServiceInterface::class);
 		$lists->method('openLists')->willReturnCallback(fn (): array => $this->open);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime('2026-10-04T23:30:00Z'));
 
 		return new AdministrationTodayService(objectService: $objects, time: $time, lists: $lists);

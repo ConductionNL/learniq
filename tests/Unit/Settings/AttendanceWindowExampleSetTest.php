@@ -26,7 +26,6 @@ namespace OCA\Learniq\Tests\Unit\Settings;
 use OCA\Learniq\Service\Attendance\AttendanceSummaryCalculator;
 use OCA\Learniq\Service\Attendance\UnauthorisedHoursWindow;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,8 +33,6 @@ use PHPUnit\Framework\TestCase;
  * carry the window count the server computes from their own records.
  */
 #[CoversNothing]
-#[UsesClass(UnauthorisedHoursWindow::class)]
-#[UsesClass(AttendanceSummaryCalculator::class)]
 class AttendanceWindowExampleSetTest extends TestCase {
 
 	/**

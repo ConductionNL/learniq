@@ -71,9 +71,9 @@ class ExternalTrainingCredentialIssuerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->training = $this->createMock(originalClassName: ExternalTrainingService::class);
-		$this->signing  = $this->createMock(originalClassName: CredentialSigningService::class);
-		$this->objects  = $this->createMock(originalClassName: ObjectService::class);
+		$this->training = $this->createMock(type: ExternalTrainingService::class);
+		$this->signing  = $this->createMock(type: CredentialSigningService::class);
+		$this->objects  = $this->createMock(type: ObjectService::class);
 		$this->saves    = [];
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {

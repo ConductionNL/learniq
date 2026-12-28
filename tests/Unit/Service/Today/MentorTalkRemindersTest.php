@@ -60,7 +60,7 @@ final class MentorTalkRemindersTest extends TestCase {
 	 * @return MentorTalkReminders
 	 */
 	private function reminders(): MentorTalkReminders {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
 				$this->writes[] = [$object, $options->target->register, $options->target->schema, $options->uuid, $_rbac, $_multitenancy];

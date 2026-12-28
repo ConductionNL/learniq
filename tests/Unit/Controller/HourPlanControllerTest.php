@@ -57,18 +57,18 @@ class HourPlanControllerTest extends TestCase {
 		string $start = '08-01',
 		?string $asked = null
 	): HourPlanController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $u): bool => in_array('admin', $groups, true));
 		$groupManager->method('isInGroup')->willReturnCallback(static fn (string $u, string $g): bool => in_array($g, $groups, true));
-		$service = $this->createMock(originalClassName: HourPlanActivityService::class);
+		$service = $this->createMock(type: HourPlanActivityService::class);
 		$service->method('intakeYearOf')->willReturnCallback(
 			static function (string $y): ?string {
 				if (preg_match('/^\d{4}-\d{4}$/', $y) === 1) {
@@ -85,7 +85,7 @@ class HourPlanControllerTest extends TestCase {
 
 		$forYear->willReturn(['academicYear' => '2026-2027', 'activities' => [['cohortId' => 'c-mv2a']], 'cohortsWithoutPlan' => []]);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default) use ($start): string {
 				if ($key === SchoolYear::KEY) {
@@ -95,11 +95,11 @@ class HourPlanControllerTest extends TestCase {
 				return $default;
 			}
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime($today));
 
 		return new HourPlanController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
 			groupManager: $groupManager,
 			activities: $service,

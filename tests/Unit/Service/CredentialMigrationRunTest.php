@@ -265,7 +265,7 @@ final class CredentialMigrationRunTest extends TestCase {
 	 */
 	public function testAFailedSaveIsAFailedRowAndLogged(): void {
 		$this->saveFails = true;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Learniq: a migrated certificate could not be saved',
 			['tenant' => self::TENANT, 'row' => 1, 'exception' => 'down']
@@ -288,7 +288,7 @@ final class CredentialMigrationRunTest extends TestCase {
 	 * @return CredentialMigrationRun
 	 */
 	private function migration(?LoggerInterface $logger=null): CredentialMigrationRun {
-		$match = $this->createMock(originalClassName: ExternalTrainingLearnerMatch::class);
+		$match = $this->createMock(type: ExternalTrainingLearnerMatch::class);
 		$match->method('match')->willReturnCallback(
 			static function (string $reference, string $tenantId): array {
 				if ($reference === 'p-100' && $tenantId === self::TENANT) {
@@ -299,7 +299,7 @@ final class CredentialMigrationRunTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$filters = $config['filters'];
@@ -334,7 +334,7 @@ final class CredentialMigrationRunTest extends TestCase {
 		return new CredentialMigrationRun(
 			objectService: $objects,
 			learnerMatch: $match,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end migration()
 }//end class

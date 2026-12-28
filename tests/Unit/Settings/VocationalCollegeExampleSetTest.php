@@ -532,8 +532,8 @@ class VocationalCollegeExampleSetTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $appManager,
 				demoData: $demo,
-				loadedSets: $this->createMock(originalClassName: \OCA\Learniq\Service\LoadedExampleSets::class),
-				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
+				loadedSets: $this->createMock(type: \OCA\Learniq\Service\LoadedExampleSets::class),
+				files: $this->createMock(type: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class),

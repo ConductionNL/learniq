@@ -89,7 +89,7 @@ class RolloverExecutionServiceTest extends TestCase {
 	 * @return RolloverExecutionService
 	 */
 	private function service(): RolloverExecutionService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 				foreach (($this->rows[(string)$options?->schema] ?? []) as $row) {
@@ -126,9 +126,9 @@ class RolloverExecutionServiceTest extends TestCase {
 				return OrEntityFactory::make(array_merge(['id' => 'saved-' . count($this->saves)], $object), (string)$options->target->schema);
 			}
 		);
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->integriq = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$this->groups = $this->createMock(type: IGroupManager::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->integriq = $this->createMock(type: IntegriqExchangeClient::class);
 
 		return new RolloverExecutionService(
 			objectService: $objects,
@@ -186,7 +186,7 @@ class RolloverExecutionServiceTest extends TestCase {
 			],
 		];
 		$service = $this->service();
-		$this->groups->method('get')->willReturn(value: $this->createMock(originalClassName: IGroup::class));
+		$this->groups->method('get')->willReturn(value: $this->createMock(type: IGroup::class));
 		$this->groups->expects($this->never())->method('createGroup');
 		$this->logger->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'Synced cohort group'),

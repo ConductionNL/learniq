@@ -44,7 +44,7 @@ class OccupyingSubjectChoicesTest extends TestCase {
 	 * @return OccupyingSubjectChoices The reader.
 	 */
 	private function reader(array $rowsByLifecycle, array &$queries): OccupyingSubjectChoices {
-		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service = $this->createMock(type: ObjectService::class);
 		$service->method('findAll')->willReturnCallback(
 			function (array $query) use ($rowsByLifecycle, &$queries): array {
 				$queries[] = $query;

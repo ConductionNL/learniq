@@ -60,7 +60,7 @@ class KeuzedeelStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveChoiceWritesWithoutRbac(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())
 			->method('saveObject')
 			->willReturnCallback(
@@ -98,7 +98,7 @@ class KeuzedeelStoreTest extends TestCase {
 			],
 			'keuzedeel-choice' => [['id' => 'kc-1', 'learnerId' => 'milan'], ['id' => 'kc-2', 'learnerId' => 'sara']],
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config = []) use ($rows): array {
 				$schema = (string) $config['filters']['schema'];

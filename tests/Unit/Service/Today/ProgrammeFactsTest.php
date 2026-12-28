@@ -44,7 +44,7 @@ class ProgrammeFactsTest extends TestCase {
 	 * @return TodayContext
 	 */
 	private function karin(): TodayContext {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('karin');
 
 		return new TodayContext(user: $user, now: self::monday());

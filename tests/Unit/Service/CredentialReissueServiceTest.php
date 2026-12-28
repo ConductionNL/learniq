@@ -246,7 +246,7 @@ class CredentialReissueServiceTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => $this->held[$app . '/' . $key] ?? $default
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->warnings[] = [$message, $context];
 		});

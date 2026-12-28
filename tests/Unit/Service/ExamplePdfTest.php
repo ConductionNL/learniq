@@ -86,9 +86,9 @@ final class ExamplePdfTest extends TestCase {
 		$pdf = (new ExamplePdf())->fromLines(title: 'T', lines: [str_repeat('woord ', 40)]);
 
 		preg_match_all('/T\* \(([^)]*)\) Tj/', $pdf, $lines);
-		self::assertGreaterThan(expected: 1, actual: count($lines[1]));
+		self::assertGreaterThan(minimum: 1, actual: count($lines[1]));
 		foreach ($lines[1] as $line) {
-			self::assertLessThanOrEqual(expected: 90, actual: strlen($line));
+			self::assertLessThanOrEqual(maximum: 90, actual: strlen($line));
 		}
 	}//end testALongParagraphWraps()
 }//end class
