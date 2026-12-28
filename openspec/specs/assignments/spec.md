@@ -267,6 +267,8 @@ allocated one. The `submit` transition (`assigned → submitted`) MUST be guarde
 the linked Assignment's `Rubric`.
 
 #### Scenario: A reviewer completes an assigned PeerReview
+<!-- @e2e tests/e2e/assignment-peer-review-complete.spec.ts -->
+<!-- @e2e tests/e2e/spec-coverage/peer-and-self-assessment.spec.ts -->
 - **GIVEN** a `PeerReview` in `assigned` state for a reviewer
 - **WHEN** the reviewer scores every criterion of the linked Rubric and submits
 - **THEN** the `PeerReview` transitions to `submitted`
@@ -313,11 +315,13 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 The Submission authorization MUST let every signed-in user create a submission, MUST let a learner named in `learnerIds` update it while its lifecycle is `draft` (file upload, saving the references, the `submit` transition), and MUST let `instructors`, `compliance-officers` and `team-leads` read and update it for marking. Because create cannot be narrowed by a match, the `submit` guard MUST refuse a caller who is not in `learnerIds`, except administrators and system calls. Late hand-in MUST be its own transition, `submitLate` (draft to `late`), because a guard cannot change a transition's target state: `SubmissionWindowGuard` MUST allow `submit` only inside the window and `submitLate` only after the deadline of an assignment with `allowLateSubmission`, and the hand-in screen MUST pick the transition that fits the deadline.
 
 #### Scenario: A learner hands in work
+<!-- @e2e tests/e2e/assignment-hand-in-screen.spec.ts -->
 - **GIVEN** a learner in no staff group and an open assignment
 - **WHEN** the learner hands in a file on the hand-in screen
 - **THEN** the draft is created, the file attached and the submission lands in `submitted`
 
 #### Scenario: A learner hands in late work after the deadline
+<!-- @e2e tests/e2e/assignment-hand-in-screen.spec.ts -->
 - **GIVEN** an assignment whose deadline has passed and that accepts late work
 - **WHEN** the learner hands in on the hand-in screen
 - **THEN** the screen fires `submitLate`, the submission lands in `late`, and `submit` on the same draft is refused with a reason
@@ -340,6 +344,7 @@ learner who has not handed in, and MUST mark them overdue once `Assignment.dueAt
 section MUST render nothing for a user without the `teacher` or `admin` dashboard view.
 
 #### Scenario: Six of twenty-four have not handed in
+<!-- @e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts -->
 
 
 - **GIVEN** an assignment for a cohort of 24 learners, with 18 submissions in `submitted`, `late`
@@ -364,6 +369,7 @@ section MUST render nothing for a user without the `teacher` or `admin` dashboar
 - **THEN** that learner is marked overdue
 
 #### Scenario: A pupil does not see the roster
+<!-- @e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts -->
 
 
 - **GIVEN** a user whose dashboard views are only `student`
@@ -382,6 +388,7 @@ work handed in since. The section MUST render nothing for users without the `tea
 dashboard view, and nothing when peer review is off.
 
 #### Scenario: A teacher allocates reviewers
+<!-- @e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts -->
 
 
 - **GIVEN** an assignment with `peerReviewEnabled: true` and `peerReviewAllocationStrategy: round-robin`
@@ -390,6 +397,7 @@ dashboard view, and nothing when peer review is off.
   processed
 
 #### Scenario: Manual allocation offers no button
+<!-- @e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts -->
 
 
 - **GIVEN** an assignment with `peerReviewAllocationStrategy: manual`
@@ -397,6 +405,7 @@ dashboard view, and nothing when peer review is off.
 - **THEN** the section says reviewers are added by hand and shows no allocate button
 
 #### Scenario: Pupils and assignments without peer review show nothing
+<!-- @e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts -->
 
 
 - **GIVEN** a user with only the `student` view, or an assignment with `peerReviewEnabled: false`
@@ -418,6 +427,7 @@ submissions in `submitted`, `late` or `returned` as work to review and as the re
   under `filters`
 
 #### Scenario: Drafts are neither reviewed nor reviewers
+<!-- @e2e tests/e2e/assignment-peer-review-drafts.spec.ts -->
 
 - **GIVEN** four handed-in submissions and one draft
 - **WHEN** allocation runs
@@ -468,6 +478,7 @@ the `instructors`, `compliance-officers` and `team-leads` groups only. When `reo
 Submission's learners MUST receive a `resubmissionRequested` notification.
 
 #### Scenario: A teacher reopens returned work with a new date
+<!-- @e2e tests/e2e/assignment-reopen-returned-work.spec.ts -->
 
 
 - **GIVEN** a Submission in `returned`
@@ -804,6 +815,7 @@ so the guard runs again on the write; a refusal there MUST be answered the same 
 A user in `instructors`, `compliance-officers` or `team-leads` MUST be able to allocate markers to the handed-in submissions of an assignment with `markersPerSubmission` above 1, from the assignment's submissions list, for all submissions at once or for one. Allocation MUST create one `draft` `SubmissionMark` per marker and submission, MUST NOT create a second row for a (marker, submission) pair that already has one, MUST refuse more markers than `markersPerSubmission`, and MUST refuse a marker who is one of the submission's learners.
 
 #### Scenario: A coordinator allocates two markers to every hand-in
+<!-- @e2e tests/e2e/double-marking.spec.ts -->
 
 - **GIVEN** the assignment "Afstudeerverslag bedrijfskunde" with two markers per submission and twelve handed-in submissions
 - **WHEN** the coordinator opens the submissions list, chooses "Allocate markers", picks j.devries and a.bakker and confirms
@@ -823,6 +835,7 @@ A user in `instructors`, `compliance-officers` or `team-leads` MUST be able to a
 When a submission has allocated markers, the marking screen MUST save a marker's rubric scores, grade and notes into that marker's own `SubmissionMark` and MUST fire `submit` on it. It MUST NOT change or return the `Submission`. A marker's notes in `SubmissionMark.feedbackText` MUST NOT be shown to the learner.
 
 #### Scenario: The first marker hands in a mark
+<!-- @e2e tests/e2e/double-marking.spec.ts -->
 
 - **GIVEN** j.devries is allocated to a submission of "Afstudeerverslag bedrijfskunde"
 - **WHEN** j.devries opens the submission's marking screen, scores the rubric to 7,4 and saves
@@ -856,6 +869,7 @@ When every allocated mark on a submission is `submitted`, the marking screen MUS
 - **AND** the submission records the coordinator as the person who set the final grade
 
 #### Scenario: The average rule proposes a grade and waits for a person
+<!-- @e2e tests/e2e/double-marking.spec.ts -->
 
 - **GIVEN** the same two marks and the rule average
 - **WHEN** the coordinator opens the marking screen
@@ -882,6 +896,7 @@ The learner who handed in a Submission MUST be able to read its `PeerFeedbackSum
 - **THEN** no summary is returned
 
 #### Scenario: Nothing released yet
+<!-- @e2e tests/e2e/assignment-peer-feedback-summary.spec.ts -->
 - **GIVEN** Fenna's Submission whose PeerReviews are all `assigned` or `submitted`
 - **WHEN** Fenna opens her submission
 - **THEN** no summary is shown
@@ -891,12 +906,14 @@ The learner who handed in a Submission MUST be able to read its `PeerFeedbackSum
 An `Assignment` MUST carry a title, instructions, the course or group it belongs to and a `dueAt`. It MAY carry briefing materials, a rubric and whether late hand-in is allowed. It MUST start in `draft`, and learners MUST see it only once it is `published` through `AssignmentPublishGuard`.
 
 #### Scenario: A learner sees a published assignment with its date
+<!-- @e2e tests/e2e/assignment-hand-in-screen.spec.ts -->
 
 - **GIVEN** a teacher creates the assignment "Betoog schrijven" with instructions and a hand-in date of 14 March
 - **WHEN** the teacher publishes it and a learner of the group opens it
 - **THEN** the learner reads the instructions and the hand-in date
 
 #### Scenario: A draft assignment stays with the teacher
+<!-- @e2e tests/e2e/assignment-hand-in-screen.spec.ts -->
 
 - **GIVEN** the assignment "Betoog schrijven" in `draft`
 - **WHEN** a learner lists assignments
@@ -917,6 +934,7 @@ A `Rubric` MUST hold an ordered list of criteria, each with a label, a weight an
 On the hand-in screen, a learner MUST be able to pick the file for their submission from their own Nextcloud files. The picked file MUST be attached to the submission as an OpenRegister file attachment.
 
 #### Scenario: A learner picks a report from their drive
+<!-- @e2e tests/e2e/assignment-hand-in-screen.spec.ts -->
 
 - **GIVEN** a learner with `verslag.docx` in their Nextcloud files and an open assignment
 - **WHEN** the learner opens the hand-in screen, picks `verslag.docx` from their files and hands in
@@ -927,6 +945,7 @@ On the hand-in screen, a learner MUST be able to pick the file for their submiss
 `SubmissionWindowGuard` MUST refuse both `submit` and `submitLate` after the deadline of an assignment that does not allow late submission. The refusal MUST say that the deadline has passed and late work is not accepted.
 
 #### Scenario: A learner tries to hand in after the deadline
+<!-- @e2e tests/e2e/assignment-hand-in-screen.spec.ts -->
 
 - **GIVEN** an assignment whose deadline has passed and that does not accept late work
 - **WHEN** the learner tries to hand in their draft
