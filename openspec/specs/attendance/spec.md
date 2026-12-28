@@ -265,6 +265,7 @@ The `thresholdCrossed` notification of `AttendanceThreshold` MUST name the mento
 A coordinator or administrator MUST record the municipality's case route (MAS route) on the reported `AttendanceFlag` through a `recordMunicipalityFeedback` transition that keeps the flag `reported`. The actor and the time MUST be stamped server-side. The report itself is sent by integriq; the flag moves to `reported` only once integriq concluded its job `succeeded`.
 
 #### Scenario: a coordinator records the MAS route
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/MunicipalityFeedbackGuardTest.php::testCoordinatorOnLeerplichtJobIsAllowed (phpunit) and tests/Unit/Register/LifecycleWriteActionsTest.php::testRecordMunicipalityFeedbackAcceptsTheFeedback (phpunit): a coordinator is allowed, the transition keeps the flag `reported` and accepts the MAS route and note; the stamped `recordedBy` value is not asserted -->
 - GIVEN an attendance flag in `reported`
 - WHEN a coordinator records the municipality's feedback with MAS route "casusoverleg"
 - THEN the flag stays `reported` and `municipalityFeedback.recordedBy` is that coordinator
