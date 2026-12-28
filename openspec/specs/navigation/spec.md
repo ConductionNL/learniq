@@ -80,12 +80,16 @@ individual `menu[]` entries for these leaves MAY be removed in favour of the
 
 #### Scenario: Settings foldout contains the declared leaves
 
+<!-- @e2e exclude covered by tests/unit-js/navigationSettingsFoldout.test.mjs 'every id in settingsSection is a settings-foldout item of the effective manifest' and 'an administrator is shown the lifted leaves in the foldout' (node unit test, npm run test:js-unit) -->
+
 - GIVEN `menu-layout.json#settingsSection` lists `DataExchange`, `XapiStatementsMenu`, `AssistantMenu`, `FeaturesRoadmapMenu`
 - WHEN the app renders the settings foldout
 - THEN all four leaves appear in the foldout
 - AND no other primary-nav entry appears in the foldout unless also declared in `settingsSection`
 
 #### Scenario: Admin-gated leaf respects existing visibleIf in foldout
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSettingsFoldout.test.mjs 'a teacher and a learner are shown none of the lifted leaves' and 'the retired AdminHealth entry is in no menu and has no page' (node unit test, npm run test:js-unit) -->
 
 - GIVEN `AdminHealthMenu` carries `visibleIf: { "user.primaryRole": { "eq": "admin" } }`
 - WHEN a non-admin user opens the settings foldout
@@ -102,6 +106,8 @@ by `buildManifest`, so that existing deep links, bookmarks, and e2e test routes 
 to resolve.
 
 #### Scenario: All pre-existing routes resolve after refactor
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSettingsFoldout.test.mjs 'the routes the restructure names resolve to one page each' (node unit test, npm run test:js-unit) -->
 
 - GIVEN the effective manifest produced by `buildManifest` after the refactor
 - WHEN the vue-router is initialised from `routesFromManifest(effectiveManifest)`
@@ -219,6 +225,8 @@ The `FeaturesRoadmapMenu` entry MUST stay in `src/menu-layout.json#settingsSecti
 The `Rollover` entry (route `RolloverWizard`, admin-gated) MUST be added to `src/menu-layout.json#settingsSection` so it renders inside the settings foldout rather than as a top-level item. The foldout MUST show it as "Jaarovergang" under "De app inrichten".
 
 #### Scenario: Rollover renders in the settings foldout for an admin
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSettingsFoldout.test.mjs 'the rollover entry is a foldout item the administrator is shown' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an authenticated admin user opens the Learniq app
 - **WHEN** they open the settings foldout
 - **THEN** "Jaarovergang" appears under "De app inrichten"
