@@ -183,9 +183,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	private function nameParticipant(NamedParticipantRefs $refs): PortalOutcome {
 		$booking = $this->projection->one(schema: 'course-booking', id: $refs->bookingId);
 		$profile = $this->projection->one(schema: 'learner-profile', id: $refs->learnerRef);
-		if ($this->ownedBy(row: $booking, organisationRef: $refs->organisationRef) === false
-			|| $this->ownedBy(row: $profile, organisationRef: $refs->organisationRef) === false
-		) {
+		if ($this->ownsBoth(rows: [$booking, $profile], organisationRef: $refs->organisationRef) === false) {
 			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
 		}
 
@@ -215,6 +213,19 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	}//end ownedBy()
 
 	/**
+	 * Whether both rows were found and belong to the company.
+	 *
+	 * @param array{0: array<string, mixed>|null, 1: array<string, mixed>|null} $rows            The two rows read.
+	 * @param string                                                          $organisationRef The company, from the claim.
+	 *
+	 * @return bool
+	 */
+	private function ownsBoth(array $rows, string $organisationRef): bool {
+		return $this->ownedBy(row: $rows[0], organisationRef: $organisationRef)
+			&& $this->ownedBy(row: $rows[1], organisationRef: $organisationRef);
+	}//end ownsBoth()
+
+	/**
 	 * The HR enrolment of a named participant on a booking's cohort.
 	 *
 	 * @param array<int, array<string, mixed>> $rows The booking, then the participant's learner profile.
@@ -224,13 +235,10 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 */
 	private function participantEnrolment(array $rows, NamedParticipantRefs $refs): array {
 		[$booking, $profile] = $rows;
-		$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
 		return [
 			'learnerId' => (string)($profile['ncUserId'] ?? ''),
 			'learnerRef' => $refs->learnerRef,
-			'courseId' => ($booking['courseId'] ?? ($cohort['courseId'] ?? null)),
-			'cohortId' => ($booking['cohortId'] ?? null),
-			'locationId' => ($cohort['locationId'] ?? null),
+			...$this->cohortFields(booking: $booking),
 			'bookingRef' => $refs->bookingId,
 			'organisationRef' => $refs->organisationRef,
 			'source' => 'hr',
@@ -239,6 +247,23 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 			'tenant_id' => ($booking['tenant_id'] ?? null),
 		];
 	}//end participantEnrolment()
+
+	/**
+	 * The course, cohort and location of a booking, read from its cohort where the booking has none.
+	 *
+	 * @param array<string, mixed> $booking The booking.
+	 *
+	 * @return array{courseId: mixed, cohortId: mixed, locationId: mixed}
+	 */
+	private function cohortFields(array $booking): array {
+		$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
+
+		return [
+			'courseId' => ($booking['courseId'] ?? ($cohort['courseId'] ?? null)),
+			'cohortId' => ($booking['cohortId'] ?? null),
+			'locationId' => ($cohort['locationId'] ?? null),
+		];
+	}//end cohortFields()
 
 	/**
 	 * Store a birth date for one of the company's participants.
