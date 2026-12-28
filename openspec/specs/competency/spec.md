@@ -328,7 +328,7 @@ administration manager, admin). It MUST NOT also be a card on the Reports page. 
 `CnDataMatrix` built from the selected framework's `CurriculumCoverage` rows and `Competency` rows: the active goals as
 rows in tree order with each domain as a heading row, the framework's year labels as columns in natural order (a
 single "All years" column when there are none), and in each leaf goal's cell, only for the years the goal applies to,
-one of "Planned and assessed", "Planned", "Assessed" or "Not covered" plus the deepest depth's level label. Status MUST
+one of "Planned and assessed", "Planned", "Assessed" or "Not covered", without a depth. Status MUST
 be carried by words, not colour alone. A framework and a subject filter (all subjects, each subject, no subject) MUST
 narrow the matrix, and `?framework=<id>` MUST preselect a framework. The page MUST say that it shows the plan, not
 what learners have mastered.

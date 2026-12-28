@@ -18,7 +18,7 @@ import {
 	goalLabel,
 	goalTree,
 	rowInSelection,
-	statusLabel,
+	coverageWord,
 	subjectIds,
 	subjectOptions,
 	subjectSelection,
@@ -143,17 +143,11 @@ test('the goal tree is depth first, sibling ordered, without archived goals', ()
 	assert.equal(goalLabel(tree[1]), '    K1 · Tellen')
 })
 
-test('a cell says planned, assessed, both or neither in words, with the depth label', () => {
-	assert.equal(
-		statusLabel(K1, { labels: LABELS, levelLabels: { master: 'Beheerst' } }),
-		'Planned and assessed (Beheerst)',
-	)
-	assert.equal(statusLabel(K2, { labels: LABELS }), 'Planned')
-	assert.equal(
-		statusLabel({ assessed: true, assessedDepth: 'practise' }, { labels: LABELS }),
-		'Assessed (practise)',
-	)
-	assert.equal(statusLabel(K3, { labels: LABELS }), 'Not covered')
+test('a cell says planned, assessed, both or neither in words, without a depth', () => {
+	assert.equal(coverageWord(K1, LABELS), 'Planned and assessed')
+	assert.equal(coverageWord(K2, LABELS), 'Planned')
+	assert.equal(coverageWord({ assessed: true, assessedDepth: 'practise' }, LABELS), 'Assessed')
+	assert.equal(coverageWord(K3, LABELS), 'Not covered')
 })
 
 test("the matrix shows goals under their domain, years as columns, cells only in a goal's years", () => {
@@ -177,7 +171,7 @@ test("the matrix shows goals under their domain, years as columns, cells only in
 	)
 	assert.equal(rows[0].isHeading, true)
 	assert.equal(rows[0]['y:groep 5'], '')
-	assert.equal(rows[1]['y:groep 5'], 'Planned and assessed (master)')
+	assert.equal(rows[1]['y:groep 5'], 'Planned and assessed')
 	assert.equal(rows[1]['y:groep 10'], '', 'K1 does not apply to groep 10')
 	assert.equal(rows[3]['y:groep 10'], 'Not covered')
 	assert.equal(total, ROWS[0])
@@ -323,14 +317,6 @@ test('the goal tree reads uuids, treats a self, missing or inactive parent as a 
 	)
 })
 
-test('a cell names its depth only when it is planned or assessed', () => {
-	assert.equal(statusLabel(null, { labels: LABELS, levelLabels: { m: 'M' } }), 'Not covered')
-	assert.equal(statusLabel({ plannedDepth: 'm' }, { labels: LABELS, levelLabels: { m: 'M' } }), 'Not covered')
-	assert.equal(statusLabel({ planned: true, plannedDepth: null, assessedDepth: 'x' }, { labels: LABELS }), 'Planned (x)')
-	assert.equal(statusLabel({ assessed: true }, { labels: LABELS }), 'Assessed')
-	assert.equal(statusLabel({ planned: true, assessed: true, assessedDepth: 'm' }, { labels: LABELS, levelLabels: { m: 'M' } }), 'Planned and assessed (M)')
-})
-
 test('the matrix shows a covered goal with its whole ancestry and leaves uncovered branches out', () => {
 	const goals = [
 		{ id: 'root', code: 'R' },
@@ -358,7 +344,7 @@ test('the matrix shows a covered goal with its whole ancestry and leaves uncover
 	assert.equal(noTotal.total, null)
 	const flat = coverageMatrix({ goals, coverageRows: [{ subjectScope: 'all', goals: [{ competencyId: 'lone', assessed: true, assessedDepth: 'd' }] }], selection: { subjectScope: 'all', subjectId: null }, labels: LABELS, levelLabels: { d: 'Deep' } })
 	assert.deepEqual(flat.columns, [{ key: 'all', label: 'All years', type: 'string', readOnly: true }])
-	assert.deepEqual(flat.rows, [{ id: 'lone', label: 'Q', isHeading: false, all: 'Assessed (Deep)' }])
+	assert.deepEqual(flat.rows, [{ id: 'lone', label: 'Q', isHeading: false, all: 'Assessed' }])
 })
 
 test('gap sections name the subject, fall back to its id or no subject, and sort by subject then year', () => {

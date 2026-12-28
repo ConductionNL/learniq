@@ -244,44 +244,11 @@ export function goalLabel(node) {
  * @return {string} The word.
  * @spec openspec/specs/competency/spec.md#requirement-a-coverage-matrix-shows-goals-by-year-with-planned-and-assessed-marked
  */
-function coverageWord(detail, labels) {
+export function coverageWord(detail, labels) {
 	if (detail?.planned && detail?.assessed) return labels.plannedAssessed
 	if (detail?.planned) return labels.planned
 	if (detail?.assessed) return labels.assessed
 	return labels.notCovered
-}
-
-/**
- * The depth a covered goal shows: the planned depth, else the assessed one;
- * null when the goal is not covered or no depth is known.
- *
- * @param {object} detail The goal's entry from a coverage row's `goals`.
- * @return {string|null} The level id.
- * @spec openspec/specs/competency/spec.md#requirement-a-coverage-matrix-shows-goals-by-year-with-planned-and-assessed-marked
- */
-function shownDepth(detail) {
-	if (!detail?.planned && !detail?.assessed) return null
-	return detail.plannedDepth ?? detail.assessedDepth ?? null
-}
-
-/**
- * The words a cell shows for one goal: planned, assessed, both or neither,
- * with the deepest depth's label when one is known. Words, not colour, so the
- * status reads the same for everyone.
- *
- * @param {object} detail The goal's entry from a coverage row's `goals`.
- * @param {{labels: object, levelLabels: (object|undefined)}} wording Translated labels
- *   (plannedAssessed, planned, assessed, notCovered) and, optionally, levelId to
- *   label from the framework.
- * @return {string} The cell text.
- * @spec openspec/specs/competency/spec.md#requirement-a-coverage-matrix-shows-goals-by-year-with-planned-and-assessed-marked
- */
-export function statusLabel(detail, wording) {
-	const text = coverageWord(detail, wording.labels)
-	const depth = shownDepth(detail)
-	if (depth === null) return text
-	const levelLabels = wording.levelLabels ?? {}
-	return `${text} (${levelLabels[depth] ?? depth})`
 }
 
 /**
@@ -383,7 +350,7 @@ function cellText(run, cell) {
 	const key = cell.column.key
 	const year = key.startsWith('y:') ? key.slice(2) : null
 	const applies = year === null || run.inYear.get(year)?.has(cell.node.id)
-	return applies ? statusLabel(run.detail.get(cell.node.id), run.wording) : ''
+	return applies ? coverageWord(run.detail.get(cell.node.id), run.wording.labels) : ''
 }
 
 /**
@@ -431,7 +398,7 @@ function matrixRun(input, selected) {
 		columns: matrixColumns(yearLabels(selected), input.labels),
 		detail: goalDetails(total),
 		inYear: yearGoals(selected),
-		wording: { labels: input.labels, levelLabels: input.levelLabels },
+		wording: { labels: input.labels },
 	}
 }
 
@@ -444,8 +411,7 @@ function matrixRun(input, selected) {
  * @param {object[]} input.goals Competency rows of the framework.
  * @param {object[]} input.coverageRows CurriculumCoverage rows of the framework.
  * @param {{subjectScope: string, subjectId: string|null}} input.selection Subject selection.
- * @param {object} input.labels Translated labels (see statusLabel, plus allYears).
- * @param {object} [input.levelLabels] levelId to label.
+ * @param {object} input.labels Translated labels (plannedAssessed, planned, assessed, notCovered, plus allYears).
  * @return {{columns: object[], rows: object[], total: object|null}} Matrix input plus the selection's total row.
  * @spec openspec/specs/competency/spec.md#requirement-a-coverage-matrix-shows-goals-by-year-with-planned-and-assessed-marked
  */
