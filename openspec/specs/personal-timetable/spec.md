@@ -79,6 +79,8 @@ pre-existing read-only lookup) through `ObjectService`; `TimetableController` ga
 @e2e exclude read-only invariant asserted by the controller unit test (no write calls).
 
 #### Scenario: Viewing the extended timetable, including the same-day changes list, still creates no persisted state
+<!-- @e2e exclude covered by TimetableControllerTest::testReadOnlyNeverWrites (phpunit): the timetable read never calls saveObject; its three routes are all GET and the controller holds no save call -->
+
 
 - **WHEN** any user opens their timetable, including the same-day `changes` list and Room/substitution
   projection

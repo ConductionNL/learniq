@@ -597,6 +597,8 @@ class TimetableControllerTest extends TestCase {
 	 * The timetable never writes — saveObject is never called.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#scenario-viewing-the-extended-timetable-including-the-same-day-changes-list-still-creates-no-persisted-state
 	 */
 	public function testReadOnlyNeverWrites(): void {
 		$this->signInAs('alice');
