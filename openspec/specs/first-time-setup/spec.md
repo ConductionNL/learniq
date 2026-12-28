@@ -68,5 +68,3 @@ For a signed-in user, learniq's page SHALL carry every preference that user stor
 - **WHEN** the learniq page renders
 - **THEN** `user_preferences.values` holds both under their stored keys
 - **AND** nextcloud-vue answers those reads without `GET /api/preferences/{key}`
-
-<!-- @e2e exclude covered by PageBootReadsTest::testUserPreferencesCarryEveryStoredPreference (the stored values under their keys) and PageControllerTest::testIndexCarriesTheBootReads (the page provides them as user_preferences) (phpunit); that nextcloud-vue reads them without GET /api/preferences/{key} is the library behaviour, tested in nextcloud-vue -->

@@ -115,7 +115,6 @@ batching/timing of an already-eligible notification, not whether the visibility 
   to fire only once `visibleFrom` (the next school day, 10:00) has passed
 
 #### Scenario: Teacher overrides the default visibility window
-<!-- @e2e exclude covered by GradeVisibilityResolverTest::testExplicitOverrideWins (phpunit) -->
 
 - **GIVEN** a teacher batch-publishes a cohort's `GradeEntry`s and explicitly sets `visibleFrom` to
   "right now" as part of the publish action
@@ -441,7 +440,6 @@ A learner MUST read their own `GradeEntry` only when its `lifecycle` is `publish
 
 #### Scenario: A grade held back until tomorrow
 
-<!-- @e2e exclude covered by tests/Unit/Register/GradeEntryLearnerReadTest.php::testALearnerReadsTheirOwnEntryOnlyOnceReleased (the "visible from tomorrow" and "visible later today" cases) (phpunit); the rule is the schema's read authorization, evaluated as OpenRegister does -->
 - **GIVEN** a published GradeEntry of learner Fenna with `visibleFrom` tomorrow at 08:00
 - **WHEN** Fenna lists her grade entries through the objects API or opens /my-grades
 - **THEN** the entry is not in the answer
@@ -449,21 +447,18 @@ A learner MUST read their own `GradeEntry` only when its `lifecycle` is `publish
 
 #### Scenario: A grade whose moment has passed
 
-<!-- @e2e exclude covered by tests/Unit/Register/GradeEntryLearnerReadTest.php::testALearnerReadsTheirOwnEntryOnlyOnceReleased (the "visible since yesterday" case) (phpunit); the rule is the schema's read authorization, evaluated as OpenRegister does -->
 - **GIVEN** a published GradeEntry of learner Fenna with `visibleFrom` yesterday
 - **WHEN** Fenna lists her grade entries
 - **THEN** the entry is in the answer
 
 #### Scenario: A concept grade
 
-<!-- @e2e exclude covered by tests/Unit/Register/GradeEntryLearnerReadTest.php::testALearnerReadsTheirOwnEntryOnlyOnceReleased (the "concept" case) (phpunit); the rule is the schema's read authorization, evaluated as OpenRegister does -->
 - **GIVEN** a concept GradeEntry of learner Fenna
 - **WHEN** Fenna lists her grade entries
 - **THEN** the entry is not in the answer
 
 #### Scenario: A teacher reads before the moment
 
-<!-- @e2e exclude covered by tests/Unit/Register/GradeEntryLearnerReadTest.php::testInstructorsReadAnEntryBeforeItsMoment (phpunit); the rule is the schema's read authorization, evaluated as OpenRegister does -->
 - **GIVEN** a published GradeEntry with `visibleFrom` tomorrow
 - **WHEN** a member of `instructors` reads it
 - **THEN** the entry is returned

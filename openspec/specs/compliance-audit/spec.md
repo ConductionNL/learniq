@@ -147,7 +147,6 @@ round-trips; and a malformed write is rejected without corrupting the stored mat
 The system MUST refuse any update that changes an evidence field of an `Attestation` in state `signed` or `revoked`. The refusal MUST apply to every user, administrators included. The evidence fields are `learnerId`, `lessonId`, `courseId`, `regulationSlug`, `actorIp`, `employeeId`, `score`, `xapiStatementId`, `signature`, `signingKeyId`, `signedAt` and `tenant_id`. An attestation in state `drafted` MUST stay editable for hr and compliance-officers.
 
 #### Scenario: A compliance officer edits a signed attestation
-<!-- @e2e exclude backend freeze on the update event with no DOM surface; covered by AttestationFreezeListenerTest::testAnEditOfASignedScoreIsRefused (refused with 'cannot be changed' and propagation stopped, so nothing is stored) (phpunit) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer saves it with a different `score`
@@ -155,14 +154,12 @@ The system MUST refuse any update that changes an evidence field of an `Attestat
 - **AND** the stored attestation keeps its original `score` and `signature`
 
 #### Scenario: An administrator edits a signed attestation
-<!-- @e2e exclude backend freeze on the update event with no DOM surface; covered by AttestationFreezeListenerTest::testEveryEvidenceFieldIsFrozen (every evidence field, learnerId included, whoever writes: the listener asks for no user) (phpunit) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a Nextcloud administrator saves it with a different `learnerId`
 - **THEN** the save is refused
 
 #### Scenario: A drafted attestation is corrected
-<!-- @e2e exclude backend freeze on the update event with no DOM surface; covered by AttestationFreezeListenerTest::testADraftedAttestationStaysEditable (phpunit) -->
 
 - **GIVEN** an attestation in state `drafted`
 - **WHEN** an hr user changes its `courseId`
@@ -173,7 +170,6 @@ The system MUST refuse any update that changes an evidence field of an `Attestat
 The `revoke` transition MUST require a non-empty `revocationReason` and MUST stay available to hr and compliance-officers. It MUST write only `lifecycle` and `revocationReason`. The signing transition MUST stamp `signedAt`.
 
 #### Scenario: Revoke with a reason
-<!-- @e2e exclude backend guard logic with no DOM surface; covered by AttestationRevocationGuardTest::testRevokeWithAReasonIsAllowed and AttestationFreezeListenerTest::testRevokingCannotChangeEvidence (phpunit) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer runs `revoke` with the reason "Signed for the wrong course"
@@ -181,7 +177,6 @@ The `revoke` transition MUST require a non-empty `revocationReason` and MUST sta
 - **AND** its evidence fields and signature are unchanged
 
 #### Scenario: Revoke without a reason
-<!-- @e2e exclude backend guard logic with no DOM surface; covered by AttestationRevocationGuardTest::testRevokeWithoutAReasonIsRefused (phpunit) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer runs `revoke` without a reason

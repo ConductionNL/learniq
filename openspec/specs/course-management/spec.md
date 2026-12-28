@@ -1540,8 +1540,6 @@ A lesson imported from a SCORM 1.2 package MUST play through the SCORM 1.2 runti
 
 #### Scenario: The learner finishes the SCO
 
-<!-- @e2e exclude covered in part by tests/unit-js/scorm12Runtime.test.mjs 'createScorm12Api: onCompletion fires exactly once, on the earliest terminal-status signal' (node: the runtime reports `completed` once) and XapiCompletionHandlerTest::testTheJobCompletesTheEnrolmentOnTheFinalMandatoryLesson (phpunit: the statement completes the enrolment on the final mandatory lesson); no test plays a real SCORM package end to end -->
-
 - **GIVEN** a learner enrolled in a course with an imported SCORM 1.2 lesson
 - **WHEN** the package sets `cmi.core.lesson_status` to `completed`
 - **THEN** the lesson counts as completed for that enrolment
