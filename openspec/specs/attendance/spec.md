@@ -535,6 +535,7 @@ An `AttendanceRecord` MUST carry a `status` of `present`, `absent-unexcused`, `a
 An `AttendanceFlag` in `reported` MUST NOT move to `resolved` until `municipalityFeedback` holds the municipality's case route. The refusal MUST say that the municipality's answer is still missing.
 
 #### Scenario: Closing a flag without the municipality's answer
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/AttendanceFlagResolveGuardTest.php::testClosingAReportedFlagWithoutTheAnswerIsRefused (phpunit): the guard refuses with the missing-answer reason; the flag staying `reported` is OpenRegister's lifecycle engine, not asserted here -->
 
 - **GIVEN** an attendance flag in `reported` with no `municipalityFeedback`
 - **WHEN** a coordinator resolves the flag
@@ -542,6 +543,7 @@ An `AttendanceFlag` in `reported` MUST NOT move to `resolved` until `municipalit
 - **AND** the flag stays `reported`
 
 #### Scenario: Closing a flag after the municipality answered
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/AttendanceFlagResolveGuardTest.php::testClosingAfterTheMunicipalityAnsweredIsAllowed (phpunit): the guard allows the transition once the MAS route is recorded; the move to `resolved` is OpenRegister's lifecycle engine, not asserted here -->
 
 - **GIVEN** a reported flag on which a coordinator recorded the MAS route "casusoverleg"
 - **WHEN** the coordinator resolves the flag
@@ -786,6 +788,7 @@ A repair step MUST count the summary of every learner with attendance records, w
 `AttendanceFlagDetail` MUST show the transitions OpenRegister allows the caller on the flag's current state, in the page header. The flag's fields MUST stay read only. A user in `instructors` or `compliance-officers` MUST be able to take up an open flag, mark an in-handling flag as reported and close a flag, without using the API.
 
 #### Scenario: A mentor takes up an open flag
+<!-- @e2e exclude covered in part by tests/Unit/Register/AttendanceFlagLifecycleShapeTest.php::testTakeUpMovesAnOpenFlagToInHandling (phpunit): the Take up transition moves open to in-handling; the exchange gate releasing the linked job is not asserted -->
 
 - **GIVEN** an attendance flag in state `open` and a user in `instructors`
 - **WHEN** the user opens the flag and chooses "Take up"
@@ -793,6 +796,7 @@ A repair step MUST count the summary of every learner with attendance records, w
 - **AND** the exchange job linked to the flag is no longer held by the exchange gate
 
 #### Scenario: A closed flag offers nothing
+<!-- @e2e exclude covered in part by tests/Unit/Register/AttendanceFlagLifecycleShapeTest.php::testNoTransitionLeavesAResolvedFlag (phpunit): no transition leaves resolved, so the header has nothing to offer; the rendered header is not asserted -->
 
 - **GIVEN** an attendance flag in state `resolved`
 - **WHEN** a user in `instructors` opens it
