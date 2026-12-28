@@ -237,6 +237,8 @@ a refused entry, and then report how many were published and which were not, wit
 
 #### Scenario: The preview shows the spread before anything is published
 
+<!-- @e2e exclude covered by tests/unit-js/gradebookPublish.test.mjs 'the preview shows the spread of one component' (node unit test, npm run test:js-unit) -->
+
 
 - **GIVEN** a component with concept marks 4.5, 6.0, 7.5 and 8.0 on a scale with `passThreshold` 5.5
 - **WHEN** the teacher picks that component
@@ -546,6 +548,8 @@ For a curriculum plan with `formula: weighted-average`, the final grade MUST be 
 On their own grades, a learner MUST be able to enter a possible next mark with its weight and see what their average and final grade would become. The system MUST show this as a forecast and MUST NOT save it as a grade.
 
 #### Scenario: A learner tries a possible next mark
+
+<!-- @e2e exclude covered by NextMarkEffectTest::testAPossibleNextMarkShowsTheAverageItWouldBecome (phpunit) -->
 
 - **GIVEN** learner Fenna with an average of 5.4 in a subject
 - **WHEN** she enters a possible next mark of 7.0 with weight 2
