@@ -441,6 +441,8 @@ const KNOWN_UNLINKED = {
 		'MyEvaluationsMenu',
 		'MyWorkGroupsMenu',
 		'PermissionRequestsMenu',
+		// The compliance copy of the proctoring page: admin is in every role gate (dashboard spec).
+		'ProctoringReviewComplianceMenu',
 		'ProctoringReviewMenu',
 		'RegulationExemptionsMenu',
 		'SchoolActivitiesMenu',
@@ -647,6 +649,7 @@ const SIMPLE_MAIN_BY_ROLE = {
 		'AttendanceSimple',
 		'GroupPeople',
 		'GroupCompliance',
+		'TeamLeadSignUpRequestsMenu',
 	],
 }
 

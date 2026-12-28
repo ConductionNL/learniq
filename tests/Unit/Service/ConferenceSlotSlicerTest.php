@@ -59,6 +59,30 @@ class ConferenceSlotSlicerTest extends TestCase {
 	}//end testBlocksAreCutIntoSlotsWithTheBuffer()
 
 	/**
+	 * A 10-minute slot with a 2-minute buffer leaves exactly 2 minutes between slots.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-coordinator-configures-a-round-with-a-10-minute-slot-and-a-2-minute-buffer
+	 */
+	public function testATenMinuteSlotWithATwoMinuteBufferLeavesTwoMinutes(): void {
+		$slots = (new ConferenceSlotSlicer())->slice(
+			[['startsAt' => '2026-11-12T16:00:00+00:00', 'endsAt' => '2026-11-12T16:34:00+00:00']],
+			10,
+			2
+		);
+
+		self::assertSame(
+			[
+				['startsAt' => '2026-11-12T16:00:00+00:00', 'endsAt' => '2026-11-12T16:10:00+00:00'],
+				['startsAt' => '2026-11-12T16:12:00+00:00', 'endsAt' => '2026-11-12T16:22:00+00:00'],
+				['startsAt' => '2026-11-12T16:24:00+00:00', 'endsAt' => '2026-11-12T16:34:00+00:00'],
+			],
+			$slots
+		);
+	}//end testATenMinuteSlotWithATwoMinuteBufferLeavesTwoMinutes()
+
+	/**
 	 * A block that exactly fits ends on a slot; without a buffer slots touch.
 	 *
 	 * @return void

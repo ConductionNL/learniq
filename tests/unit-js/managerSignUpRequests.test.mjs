@@ -94,9 +94,11 @@ test('staff who also manage someone see one entry, not two', () => {
 	}
 })
 
-test('an admin sees only the People entry, manager or not', () => {
+test('an admin sees the People entry and the team lead entry, manager or not', () => {
+	// admin is in every role gate (dashboard spec), the team lead entry included.
 	for (const managesLearners of [true, false]) {
 		assert.deepEqual(signUpEntries({ primaryRole: 'admin', managesLearners }), [
+			'TeamLeadSignUpRequestsMenu',
 			'SignUpRequestsMenu',
 		])
 	}
