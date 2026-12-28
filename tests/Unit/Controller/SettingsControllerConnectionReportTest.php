@@ -33,16 +33,17 @@ use OCA\Learniq\Service\SettingsService;
 use OCA\Learniq\Tests\Support\ContractImplementations;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionProperty;
 
 /**
  * Unit tests for the connection report a settings save sends.
- *
- * @covers \OCA\Learniq\Controller\SettingsController
- * @uses   \OCA\Learniq\AppInfo\Registrar\ServiceOverrideRegistrar
  */
+#[CoversClass(\OCA\Learniq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Learniq\AppInfo\Registrar\ServiceOverrideRegistrar::class)]
 class SettingsControllerConnectionReportTest extends TestCase {
 
 	/**

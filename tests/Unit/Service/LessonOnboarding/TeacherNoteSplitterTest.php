@@ -24,12 +24,12 @@ namespace OCA\Learniq\Tests\Unit\Service\LessonOnboarding;
 
 use OCA\Learniq\Service\LessonOnboarding\LessonDraftBuilder;
 use OCA\Learniq\Service\LessonOnboarding\TeacherNoteSplitter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\LessonOnboarding\TeacherNoteSplitter
- * @uses   \OCA\Learniq\Service\LessonOnboarding\LessonDraftBuilder
- */
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\TeacherNoteSplitter::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonOnboarding\LessonDraftBuilder::class)]
 class TeacherNoteSplitterTest extends TestCase {
 
 	/**

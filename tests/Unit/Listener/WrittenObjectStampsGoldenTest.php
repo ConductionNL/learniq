@@ -18,6 +18,7 @@ use OCA\Learniq\Listener\WerkprocesAssessmentLearnerStamp;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -51,9 +52,8 @@ class WrittenObjectStampsGoldenTest extends TestCase {
 	 * @param string $method The picking method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider listeners
 	 */
+	#[DataProvider('listeners')]
 	public function testTheWrittenObjectIsPicked(string $class, string $method): void {
 		$pick = new ReflectionMethod($class, $method);
 		$instance = null;

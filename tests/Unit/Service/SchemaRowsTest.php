@@ -22,13 +22,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\SchemaRows;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The rows of one schema as arrays, whatever shape the store answers in.
- *
- * @covers \OCA\Learniq\Service\SchemaRows
  */
+#[CoversClass(\OCA\Learniq\Service\SchemaRows::class)]
 class SchemaRowsTest extends TestCase {
 
 	/**

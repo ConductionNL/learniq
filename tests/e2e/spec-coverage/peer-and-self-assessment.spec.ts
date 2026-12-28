@@ -6,7 +6,7 @@
  * Covers (UI-observable surface):
  *   @e2e assignments::a-reviewer-completes-an-assigned-peerreview
  *   @e2e assignments::a-learner-completes-a-self-assessment-after-submitting
- *   @e2e assignments::blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+ *   @e2e assignments::the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
  *
  * NOTE — LIVE RUN DEFERRED, same posture as personal-timetable.spec.ts. The
  * allocator invariants (round-robin/random exclude self, manual is a no-op,
@@ -106,8 +106,8 @@ test.describe('peer-and-self-assessment — reviewer/learner/author flows (live 
 		).toBeVisible()
 	})
 
-	// @e2e assignments::blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
-	test('the submission author sees the PeerFeedbackSummary panel without a reviewer identity (blind mode)', async ({
+	// @e2e assignments::the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
+	test('the submission author sees the PeerFeedbackSummary panel without a reviewer identity', async ({
 		loggedInPage: page,
 	}) => {
 		await page.goto(

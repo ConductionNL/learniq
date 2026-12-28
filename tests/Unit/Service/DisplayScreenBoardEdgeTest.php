@@ -17,15 +17,17 @@ use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The edges of a public display screen: a room that cannot be named, teacher
  * code flags that are not `false`, and rooms or references that are blank.
- *
- * @covers \OCA\Learniq\Service\DisplayScreenBoard
- * @uses   \OCA\Learniq\Service\DisplayScreenLesson
  */
+#[CoversClass(\OCA\Learniq\Service\DisplayScreenBoard::class)]
+#[UsesClass(\OCA\Learniq\Service\DisplayScreenLesson::class)]
 class DisplayScreenBoardEdgeTest extends TestCase {
 
 	private const ROOMS = [
@@ -51,9 +53,8 @@ class DisplayScreenBoardEdgeTest extends TestCase {
 	 * @param mixed $flag The screen's `showTeacherCodes`.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider showTeacherCodesThatAreNotFalse
 	 */
+	#[DataProvider('showTeacherCodesThatAreNotFalse')]
 	public function testOnlyFalseHidesTeacherCodes(mixed $flag): void {
 		$board = $this->board(rows: [$this->lesson(fields: ['teacherReference' => 'JAN'])]);
 		$screen = ['id' => 'd', 'cohortIds' => ['c-1'], 'showTeacherCodes' => $flag];

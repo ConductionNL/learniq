@@ -25,17 +25,16 @@ use OCA\Learniq\Exception\IntegriqUnavailableException;
 use OCA\Learniq\Exception\MaterialImportRefusedException;
 use OCA\Learniq\Exception\SigningRefusedException;
 use OCA\Learniq\Exception\XapiRequestException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Exception\CourseTemplateRefusedException
- * @covers \OCA\Learniq\Exception\ExchangeRequestRefusedException
- * @covers \OCA\Learniq\Exception\IntegriqUnavailableException
- * @covers \OCA\Learniq\Exception\MaterialImportRefusedException
- * @covers \OCA\Learniq\Exception\SigningRefusedException
- * @covers \OCA\Learniq\Exception\XapiRequestException
- */
+#[CoversClass(\OCA\Learniq\Exception\CourseTemplateRefusedException::class)]
+#[CoversClass(\OCA\Learniq\Exception\ExchangeRequestRefusedException::class)]
+#[CoversClass(\OCA\Learniq\Exception\IntegriqUnavailableException::class)]
+#[CoversClass(\OCA\Learniq\Exception\MaterialImportRefusedException::class)]
+#[CoversClass(\OCA\Learniq\Exception\SigningRefusedException::class)]
+#[CoversClass(\OCA\Learniq\Exception\XapiRequestException::class)]
 class RefusalExceptionsTest extends TestCase {
 
 	/**

@@ -25,15 +25,16 @@ use OCA\Learniq\Service\CourseDay\CourseDayException;
 use OCA\Learniq\Service\ExamRegistration\AdministrationTodayService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the administration's Today reads on Monday 5 October.
- *
- * @covers \OCA\Learniq\Service\ExamRegistration\AdministrationTodayService
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
- * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[CoversClass(\OCA\Learniq\Service\ExamRegistration\AdministrationTodayService::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayException::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 class AdministrationTodayServiceTest extends TestCase {
 
 	/**

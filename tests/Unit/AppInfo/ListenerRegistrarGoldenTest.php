@@ -30,6 +30,8 @@ use OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,18 +39,14 @@ use PHPUnit\Framework\TestCase;
  * registrars make, in order, against
  * tests/Unit/AppInfo/golden/ListenerRegistrars.json. With RECORD_GOLDEN=1 the
  * file is written instead of compared.
- *
- * @covers \OCA\Learniq\Listener\Registrar\BootListenerRegistrar
- * @covers \OCA\Learniq\Listener\Registrar\GradingListenerRegistrar
- * @covers \OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar
- * @covers \OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar
- * @covers \OCA\Learniq\Listener\Registrar\RegistersEventListeners
- * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\CaseListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\ConferenceListenerRegistrar
  */
+#[CoversClass(\OCA\Learniq\Listener\Registrar\BootListenerRegistrar::class)]
+#[CoversClass(\OCA\Learniq\Listener\Registrar\GradingListenerRegistrar::class)]
+#[CoversClass(\OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar::class)]
+#[CoversClass(\OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar::class)]
+#[CoversClass(\OCA\Learniq\Listener\Registrar\RegistersEventListeners::class)]
+#[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar::class)]
 class ListenerRegistrarGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/ListenerRegistrars.json';

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\AppInfo;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
@@ -49,10 +50,10 @@ class InfoXmlPhpRangeTest extends TestCase
      *
      * @param string $php A PHP version.
      *
-     * @dataProvider supportedPhpProvider
      *
      * @return void
      */
+    #[DataProvider('supportedPhpProvider')]
     public function testTheDeclaredRangeAdmitsASupportedPhp(string $php): void
     {
         $info = new SimpleXMLElement((string) file_get_contents(__DIR__.'/../../../appinfo/info.xml'));

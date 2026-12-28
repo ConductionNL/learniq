@@ -22,13 +22,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\AgentToolAnswer;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AgentToolAnswer.
- *
- * @covers \OCA\Learniq\Service\AgentToolAnswer
  */
+#[CoversClass(\OCA\Learniq\Service\AgentToolAnswer::class)]
 class AgentToolAnswerTest extends TestCase {
 
 	/**

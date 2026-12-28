@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Portal;
 
 use OCA\Learniq\Portal\ScheduleDateText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Period labels and sitting lines of the public test schedule.
- *
- * @covers \OCA\Learniq\Portal\ScheduleDateText
  */
+#[CoversClass(\OCA\Learniq\Portal\ScheduleDateText::class)]
 class ScheduleDateTextTest extends TestCase {
 
 	/**

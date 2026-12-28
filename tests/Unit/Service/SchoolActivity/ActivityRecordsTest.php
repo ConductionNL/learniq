@@ -25,14 +25,14 @@ namespace OCA\Learniq\Tests\Unit\Service\SchoolActivity;
 
 use OCA\Learniq\Service\SchoolActivity\ActivityRecords;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Edge cases of the portaliq row access: empty ids, odd `@self` blocks and non-row answers.
- *
- * @covers \OCA\Learniq\Service\SchoolActivity\ActivityRecords
  */
+#[CoversClass(\OCA\Learniq\Service\SchoolActivity\ActivityRecords::class)]
 class ActivityRecordsTest extends TestCase {
 
 	/**

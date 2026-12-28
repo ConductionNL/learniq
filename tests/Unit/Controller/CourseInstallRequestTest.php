@@ -24,11 +24,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\CourseInstallRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Controller\CourseInstallRequest
- */
+#[CoversClass(\OCA\Learniq\Controller\CourseInstallRequest::class)]
 class CourseInstallRequestTest extends TestCase {
 
 	/**

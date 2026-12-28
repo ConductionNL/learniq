@@ -26,11 +26,10 @@ namespace OCA\Learniq\Tests\Unit\Service\OpenMaterial;
 use OCA\Learniq\Service\OpenMaterial\CommercialCourseCheck;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\OpenMaterial\CommercialCourseCheck
- */
+#[CoversClass(\OCA\Learniq\Service\OpenMaterial\CommercialCourseCheck::class)]
 class CommercialCourseCheckTest extends TestCase {
 
 	/**

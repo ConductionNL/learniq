@@ -18,12 +18,12 @@ namespace OCA\Learniq\Tests\Unit\Service\Keuzedeel;
 
 use DateTimeImmutable;
 use OCA\Learniq\Service\Keuzedeel\KeuzedeelRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Keuzedeel\KeuzedeelRules
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- */
+#[CoversClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelRules::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
 class KeuzedeelRulesTest extends TestCase {
 
 	/**

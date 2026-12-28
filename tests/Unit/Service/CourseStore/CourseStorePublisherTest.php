@@ -37,6 +37,8 @@ use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,13 +46,11 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\Learniq\Service\CourseStore\CourseStorePublisher
- * @uses   \OCA\Learniq\Service\CourseStore\CourseStoreDefinition
- * @uses   \OCA\Learniq\Service\CourseStore\CourseStoreDescriptor
- * @uses   \OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject
- * @uses   \OCA\Learniq\Support\TextValue
- */
+#[CoversClass(\OCA\Learniq\Service\CourseStore\CourseStorePublisher::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseStore\CourseStoreDefinition::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseStore\CourseStoreDescriptor::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class CourseStorePublisherTest extends TestCase {
 
 	private GenericStoreService&MockObject $storeService;

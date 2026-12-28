@@ -30,6 +30,8 @@ use OCA\Learniq\Service\ExternalTrainingService;
 use OCA\Learniq\Service\RegulationAudienceResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -38,14 +40,12 @@ use ReflectionMethod;
  * makes, and its roll-up, per evaluation day, against
  * tests/Unit/Service/golden/ComplianceRollup.json. With RECORD_GOLDEN=1 the
  * file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\ComplianceRollupService
- * @covers \OCA\Learniq\Service\ComplianceSnapshot
- * @uses   \OCA\Learniq\Service\RegulationAudienceResolver
- * @uses   \OCA\Learniq\Service\RunningExemptions
- * @uses   \OCA\Learniq\Service\SchemaRows
- * @uses   \OCA\Learniq\Service\ExternalTrainingService
  */
+#[CoversClass(\OCA\Learniq\Service\ComplianceRollupService::class)]
+#[CoversClass(\OCA\Learniq\Service\ComplianceSnapshot::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
+#[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
 class ComplianceRollupGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/ComplianceRollup.json';

@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -37,11 +39,10 @@ require_once __DIR__ . '/../../Support/CapturingLogger.php';
 
 /**
  * Each buffered course day is re-derived once; one failure does not stop the rest.
- *
- * @covers \OCA\Learniq\BackgroundJob\CourseDayRestampJob
- * @uses   \OCA\Learniq\BackgroundJob\ForwardedJob
- * @uses   \OCA\Learniq\BackgroundJob\ActorForwarding
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\CourseDayRestampJob::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ForwardedJob::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ActorForwarding::class)]
 class CourseDayRestampJobTest extends TestCase {
 
 	/**

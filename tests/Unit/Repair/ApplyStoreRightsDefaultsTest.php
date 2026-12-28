@@ -26,11 +26,10 @@ use OCA\Learniq\Repair\ApplyStoreRightsDefaults;
 use OCA\Learniq\Service\ActionAuthService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Repair\ApplyStoreRightsDefaults
- */
+#[CoversClass(\OCA\Learniq\Repair\ApplyStoreRightsDefaults::class)]
 class ApplyStoreRightsDefaultsTest extends TestCase {
 
 	/**

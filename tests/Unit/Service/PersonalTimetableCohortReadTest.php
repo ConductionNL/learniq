@@ -17,6 +17,8 @@ use OCA\Learniq\Timetabling\Source\TimetableSource;
 use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,17 +30,14 @@ use PHPUnit\Framework\TestCase;
  * the cohort's ncGroupId, which no example set or import sets.
  *
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
- *
- * @covers \OCA\Learniq\Service\PersonalTimetableService
- * @uses   \OCA\Learniq\Service\TimetableProjector
- * @uses   \OCA\Learniq\Service\LessonNoteReader
- * @uses   \OCA\Learniq\Support\ObjectRow
- * @uses   \OCA\Learniq\Service\StaffGroupCheck
- * @uses   \OCA\Learniq\Service\Attendance\RollCallReader
- * @uses   \OCA\Learniq\Service\WeekLessonStates
- * @uses   \OCA\Learniq\Service\Attendance\RollCallPagedRows
- * @uses   \OCA\Learniq\Service\TimetableRoomReads
  */
+#[CoversClass(\OCA\Learniq\Service\PersonalTimetableService::class)]
+#[UsesClass(\OCA\Learniq\Service\TimetableProjector::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonNoteReader::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
+#[UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallReader::class)]
+#[UsesClass(\OCA\Learniq\Service\WeekLessonStates::class)]
 class PersonalTimetableCohortReadTest extends TestCase {
 
 	/**

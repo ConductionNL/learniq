@@ -34,35 +34,35 @@ use OCA\Learniq\Service\Today\YearOverview;
 use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\Today\FirstTodayService
- * @uses   \OCA\Learniq\Service\Today\FirstTodayRules
- * @uses   \OCA\Learniq\Service\Today\FirstTodayProbe
- * @uses   \OCA\Learniq\Service\Today\RegisterFacts
- * @uses   \OCA\Learniq\Service\Today\AttendanceFacts
- * @uses   \OCA\Learniq\Service\Today\FollowUpFacts
- * @uses   \OCA\Learniq\Service\Today\TodayContext
- * @uses   \OCA\Learniq\Service\Today\PlacementFacts
- * @uses   \OCA\Learniq\Service\Today\ExamFacts
- * @uses   \OCA\Learniq\Service\Today\TodayTiles
- * @uses   \OCA\Learniq\Service\Today\TodayCountFacts
- * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
- * @uses   \OCA\Learniq\Service\Today\LessonsToday
- * @uses   \OCA\Learniq\Service\Today\ReviewToday
- * @uses   \OCA\Learniq\Service\Today\AbsentToday
- * @uses   \OCA\Learniq\Service\Today\LeaveToDecide
- * @uses   \OCA\Learniq\Service\Today\LessonsDroppedToday
- * @uses   \OCA\Learniq\Service\Today\AbsenceToReport
- * @uses   \OCA\Learniq\Service\Today\YearOverview
- * @uses   \OCA\Learniq\Service\Today\GroupDayToday
- * @uses   \OCA\Learniq\Service\Today\LessonFacts
- */
+#[CoversClass(\OCA\Learniq\Service\Today\FirstTodayService::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FirstTodayRules::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FirstTodayProbe::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\RegisterFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\AttendanceFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FollowUpFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\PlacementFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\ExamFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayTiles::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayCountFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorGroupFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\LessonsToday::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\ReviewToday::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\AbsentToday::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\LeaveToDecide::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\LessonsDroppedToday::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\AbsenceToReport::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\YearOverview::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\GroupDayToday::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\LessonFacts::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceFinder::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceReportRule::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayHeadReads::class)]

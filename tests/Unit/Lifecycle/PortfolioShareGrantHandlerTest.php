@@ -35,6 +35,8 @@ use OCP\Files\NotFoundException;
 use OCP\Share\IManager;
 use OCP\EventDispatcher\Event;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -44,11 +46,10 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
  * @spec openspec/specs/eportfolio/spec.md#requirement-bpv-praktijkopleider-and-external-assessor-sharing-reuse-the-adr-046-portal-audience-mechanism
- *
- * @covers \OCA\Learniq\Lifecycle\PortfolioShareGrantHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\ObjectRowReader
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\PortfolioShareGrantHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ObjectRowReader::class)]
 class PortfolioShareGrantHandlerTest extends TestCase {
 
 	use GuardVerdicts;

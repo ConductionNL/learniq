@@ -21,13 +21,13 @@ namespace OCA\Learniq\Tests\Unit\Settings;
 
 use DateInterval;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the `x-openregister-archival` block of the LearnerProfile schema.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class LearnerProfileRetentionTest extends TestCase {
 
 	/**

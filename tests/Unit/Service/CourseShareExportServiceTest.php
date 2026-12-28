@@ -28,17 +28,17 @@ use OCA\Learniq\Service\CourseSharePackageBuilder;
 use OCA\Learniq\Service\CourseSharingGate;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Learniq\Service\CourseShareExportService
- * @uses   \OCA\Learniq\Exception\SharingBlockedException
- * @uses   \OCA\Learniq\Service\CourseSharingGate
- * @uses   \OCA\Learniq\Service\CourseSharePackageBuilder
- * @uses   \OCA\Learniq\Support\TextValue
- */
+#[CoversClass(\OCA\Learniq\Service\CourseShareExportService::class)]
+#[UsesClass(\OCA\Learniq\Exception\SharingBlockedException::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseSharingGate::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseSharePackageBuilder::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class CourseShareExportServiceTest extends TestCase {
 
 	/**

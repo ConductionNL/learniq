@@ -15,6 +15,8 @@ use OCA\Learniq\Tests\Support\GoldenFile;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,11 +25,9 @@ use PHPUnit\Framework\TestCase;
  * group manager answers yes only for the user it is asked about, and every
  * question it gets is recorded, so a check run for anyone but the caller
  * (or for a user id a lesson carries) changes the golden.
- *
- * @covers \OCA\Learniq\Service\LessonNoteReader
- * @uses \OCA\Learniq\Service\StaffGroupCheck
- * @uses \OCA\Learniq\Service\Attendance\RollCallPagedRows
  */
+#[CoversClass(\OCA\Learniq\Service\LessonNoteReader::class)]
+#[UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
 class LessonNoteReaderGoldenTest extends TestCase {
 	use GoldenFile;
 

@@ -15,14 +15,14 @@ namespace OCA\Learniq\Tests\Unit\Service\Catalogue;
 
 use OCA\Learniq\Service\Catalogue\CatalogueReader;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A learner's enrolments keyed by course: a live one wins, an unreadable row
  * reads as an empty one, and no learner reads nothing.
- *
- * @covers \OCA\Learniq\Service\Catalogue\CatalogueReader
  */
+#[CoversClass(\OCA\Learniq\Service\Catalogue\CatalogueReader::class)]
 class CatalogueReaderTest extends TestCase {
 
 	/**

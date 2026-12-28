@@ -26,15 +26,15 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Today\FirstTodayReader
- * @uses   \OCA\Learniq\Service\Attendance\RollCallException
- * @uses   \OCA\Learniq\Service\Today\TodayContext
- * @uses   \OCA\Learniq\Service\Today\LessonsToday
- * @uses   \OCA\Learniq\Service\Today\LessonFacts
- */
+#[CoversClass(\OCA\Learniq\Service\Today\FirstTodayReader::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallException::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\LessonsToday::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\LessonFacts::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayPupilNames::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 class FirstTodayReaderTest extends TestCase {

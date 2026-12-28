@@ -24,13 +24,14 @@ namespace OCA\Learniq\Tests\Unit\Service\CoursePackage;
 
 use InvalidArgumentException;
 use OCA\Learniq\Service\CoursePackage\ScormManifestParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The version, the SCOs in organization order and the file list of a SCORM manifest.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\ScormManifestParser
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\ScormManifestParser::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CoursePackage\ManifestElements::class)]
 class ScormManifestParserTest extends TestCase {
 
@@ -147,10 +148,10 @@ class ScormManifestParserTest extends TestCase {
 	/**
 	 * @param string $xml The manifest text.
 	 *
-	 * @dataProvider refused
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refused')]
 	public function testARefusedManifestThrows(string $xml): void {
 		$this->expectException(InvalidArgumentException::class);
 		(new ScormManifestParser())->parse(xml: $xml);

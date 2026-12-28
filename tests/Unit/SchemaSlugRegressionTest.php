@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -92,9 +93,8 @@ class SchemaSlugRegressionTest extends TestCase {
 	 * @param string $correct The correct kebab/lowercase slug to use instead.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider forbiddenSchemaSlugProvider
 	 */
+	#[DataProvider('forbiddenSchemaSlugProvider')]
 	public function testNoPascalCaseSchemaSlugInLib(string $forbidden, string $correct): void {
 		$libDir = __DIR__ . '/../../lib';
 		$files = $this->collectPhpFiles(dir: $libDir);

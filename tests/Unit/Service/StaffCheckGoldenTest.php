@@ -32,6 +32,7 @@ use OCA\Learniq\Controller\CredentialEuropassController;
 use OCA\Learniq\Listener\LessonNoteAuthorGuard;
 use OCA\Learniq\Service\LessonNoteReader;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -116,9 +117,8 @@ class StaffCheckGoldenTest extends TestCase {
 	 * @param list<string> $staff Its staff groups.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider classes
 	 */
+	#[DataProvider('classes')]
 	public function testAnAdminIsStaff(string $class, array $staff): void {
 		self::assertTrue($this->isStaff(class: $class, world: ['admins' => ['u-1'], 'members' => [$staff[0] => ['u-1']]]));
 		self::assertSame(['isAdmin:u-1'], $this->calls);
@@ -131,9 +131,8 @@ class StaffCheckGoldenTest extends TestCase {
 	 * @param list<string> $staff Its staff groups.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider classes
 	 */
+	#[DataProvider('classes')]
 	public function testAMemberOfAStaffGroupIsStaff(string $class, array $staff): void {
 		self::assertTrue($this->isStaff(class: $class, world: ['admins' => [], 'members' => [$staff[1] => ['u-1']]]));
 		self::assertSame(['isAdmin:u-1', 'isInGroup:u-1:' . $staff[0], 'isInGroup:u-1:' . $staff[1]], $this->calls);
@@ -146,9 +145,8 @@ class StaffCheckGoldenTest extends TestCase {
 	 * @param list<string> $staff Its staff groups.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider classes
 	 */
+	#[DataProvider('classes')]
 	public function testTheFirstMatchingGroupEndsTheLookup(string $class, array $staff): void {
 		self::assertTrue($this->isStaff(class: $class, world: ['admins' => [], 'members' => [$staff[0] => ['u-1'], $staff[1] => ['u-1']]]));
 		self::assertSame(['isAdmin:u-1', 'isInGroup:u-1:' . $staff[0]], $this->calls);
@@ -161,9 +159,8 @@ class StaffCheckGoldenTest extends TestCase {
 	 * @param list<string> $staff Its staff groups.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider classes
 	 */
+	#[DataProvider('classes')]
 	public function testAnyoneElseIsNotStaff(string $class, array $staff): void {
 		self::assertFalse($this->isStaff(class: $class, world: ['admins' => ['u-2'], 'members' => ['students' => ['u-1'], $staff[0] => ['u-2']]]));
 		self::assertSame(['isAdmin:u-1', 'isInGroup:u-1:' . $staff[0], 'isInGroup:u-1:' . $staff[1]], $this->calls);

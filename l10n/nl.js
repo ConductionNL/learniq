@@ -5866,6 +5866,7 @@ OC.L10N.register(
         "Your signature could not be saved.": "Je handtekening kon niet worden opgeslagen.",
         "Your signature is saved.": "Je handtekening is opgeslagen.",
         "Your work": "Je werk",
+        "Your self-assessment is saved, but your work could not be handed in.": "Je zelfbeoordeling is opgeslagen, maar je werk kon niet worden ingeleverd.",
         "Your work could not be handed in.": "Je werk kon niet worden ingeleverd.",
         "Your work is handed in.": "Je werk is ingeleverd.",
         "_%n already has an open enrolment and is skipped._::_%n already have an open enrolment and are skipped._": ["%n heeft al een open inschrijving en wordt overgeslagen.","%n hebben al een open inschrijving en worden overgeslagen."],

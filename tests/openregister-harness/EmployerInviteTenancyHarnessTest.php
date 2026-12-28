@@ -76,6 +76,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -91,9 +92,8 @@ foreach (ClassLoader::getRegisteredLoaders() as $loader) {
 
 /**
  * Another organisation's company answers like an unknown one, whatever OpenRegister's read rule returns.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class EmployerInviteTenancyHarnessTest extends TestCase {
 
 	/**

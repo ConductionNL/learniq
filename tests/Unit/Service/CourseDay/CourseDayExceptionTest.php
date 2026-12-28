@@ -24,12 +24,11 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\CourseDay;
 
 use OCA\Learniq\Service\CourseDay\CourseDayException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\CourseDay\CourseDayException
- */
+#[CoversClass(\OCA\Learniq\Service\CourseDay\CourseDayException::class)]
 class CourseDayExceptionTest extends TestCase {
 
 	/**

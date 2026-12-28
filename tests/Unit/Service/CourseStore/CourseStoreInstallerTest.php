@@ -27,13 +27,13 @@ use OCA\Learniq\Service\CoursePackageImportService;
 use OCA\Learniq\Service\CourseStore\CourseStoreInstaller;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\CourseStore\CourseStoreInstaller
- * @uses   \OCA\Learniq\Service\CallerTenantResolver
- * @uses   \OCA\Learniq\Service\CourseStore\CourseStoreRequest
- */
+#[CoversClass(\OCA\Learniq\Service\CourseStore\CourseStoreInstaller::class)]
+#[UsesClass(\OCA\Learniq\Service\CallerTenantResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseStore\CourseStoreRequest::class)]
 class CourseStoreInstallerTest extends TestCase {
 
 	/**

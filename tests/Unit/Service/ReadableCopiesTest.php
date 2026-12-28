@@ -28,19 +28,20 @@ use OCA\Learniq\Service\ReadableCopies;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Copies that read a cohort's sessions or a Nextcloud user.
- *
- * @covers \OCA\Learniq\Service\ReadableCopies
- * @uses   \OCA\Learniq\Service\CertificateCopies
- * @uses   \OCA\Learniq\Service\HourWeekCopies
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- * @uses   \OCA\Learniq\Service\RoomNameList
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\ReadableCopies::class)]
+#[UsesClass(\OCA\Learniq\Service\CertificateCopies::class)]
+#[UsesClass(\OCA\Learniq\Service\HourWeekCopies::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
+#[UsesClass(\OCA\Learniq\Service\RoomNameList::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class ReadableCopiesTest extends TestCase {
 
 	/**
