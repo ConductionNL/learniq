@@ -192,6 +192,8 @@ The skills gap computed the way `SkillsGapDashboard.vue` computes it (programme 
 The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedProfileService` as "Company" with an `objectCount` equal to the objects it ships, and its removal list (`uuidsFor('corporate')`) MUST name every object exactly once, the last-loaded first and the company last. The file MUST equal what `scripts/example-sets/corporate.py` generates.
 
 #### Scenario: The set is offered with its true size
+
+<!-- @e2e exclude covered by SeedProfileServiceTest::testTheShippedCompanySetIsOfferedWithItsTrueSize (phpunit) -->
 - **GIVEN** the shipped `corporate.json`
 - **WHEN** the wizard lists the example sets
 - **THEN** "Company" appears with an object count equal to the objects in the file
