@@ -413,6 +413,7 @@ Every parent column that holds a staff Nextcloud user id MUST declare `render: u
 The parent contribution MUST carry the label "Van school" (the menu group the board draws for messages, documents and news), not the app's name.
 
 #### Scenario: The site heads the parent sections with School
+<!-- @e2e exclude covered by tests/Unit/Portal/GuardianWilgenboomBoardsTest.php::testTheWilgenboomMenuFollowsItsBoard and tests/Unit/Portal/ParentDocumentsPageTest.php (phpunit): the Wilgenboom menu has the group "Van school" and its Dutch label is pinned; opening the overview as Fatima is not driven -->
 - GIVEN the Wilgenboom site
 - WHEN Fatima opens her overview
 - THEN the group heading reads "Van school"
@@ -456,6 +457,7 @@ The `parentExcuseRequests` collection MUST declare `defaultSort: { field: dateFr
 Each example portal declaration MUST declare `accountLabel`, `footer.contact`, `authentication.signInPage`, and `public` as the first sign-in mode. The academy's MUST declare `residentMenu.cardLabel`. Every "Direct regelen" tile MUST use one of portaliq's line-icon names, and every public news item of the po portal MUST name its audience in `audienceLabel`. An existing portal MUST get these keys only where its own value is empty.
 
 #### Scenario: Mijn Wilgenboom has its header button and contact column
+<!-- @e2e exclude partly covered by tests/e2e/portal-design/wilgenboom.spec.ts 'Contentpagina': the footer contact column starting with "Wilgenlaan 12, Zuiddrecht" is asserted; the portal's accountLabel "Mijn Wilgenboom" and the fresh load of the po set are not -->
 - **GIVEN** a fresh instance
 - **WHEN** the operator loads the po set
 - **THEN** portal `wilgenboom` holds `accountLabel` "Mijn Wilgenboom" and a footer contact column starting with "Wilgenlaan 12, Zuiddrecht"
@@ -570,6 +572,7 @@ The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board
 The parent menu MUST have the three groups the board wilgenboom/MijnMenu draws: "Mijn Wilgenboom" (overview, agenda and the pages per child), "Regelen" (absence, conference times) and "Van school" (messages, documents, news). The child is chosen with the child switcher on the page, not with a menu group per child. "Overzicht" and "Agenda" MUST declare `group: Mijn Wilgenboom`. "Afwezigheid", "Cijfers en rapporten" and "Oudergesprekken" MUST each be a record page on `parentChildren` with `perRecord: parentChildren`, so the menu lists them once per child under that child's name. The pages `ParentPortalCollections::pages()` builds today MUST keep their ids and routes and MUST declare `menu: false`. Design of record: the side navigation of `Main.dc.html`.
 
 #### Scenario: The menu names each child
+<!-- @e2e exclude partly covered by tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianMenuIsGroupedPerChild and tests/Unit/Portal/GuardianWilgenboomBoardsTest.php::testTheWilgenboomMenuFollowsItsBoard (phpunit): the menu groups and the child's own page are pinned, no group per child; the child switcher between Vera and Sami is not driven -->
 - GIVEN a guardian with Vera and Sami
 - WHEN she opens any page under "Mijn Wilgenboom"
 - THEN the menu shows the groups "Mijn Wilgenboom", "Regelen" and "Van school", and no group per child
@@ -1151,6 +1154,7 @@ Learniq MUST keep one readable row per coming lesson of an open optional-lesson 
 The student pages MUST appear in the menu as the board groups them: Overzicht under Mijn Zuiddrecht; Rooster, Huiswerk en toetsen, Cijfers and Afwezigheid under School; Mentorgesprek, Vakken en profiel and Documenten under Regelen; Mijn gegevens under Account. Berichten is portaliq's own inbox entry. The default page of each student collection MUST keep its route and MUST declare `menu: false`.
 
 #### Scenario: No collection names in the menu
+<!-- @e2e exclude not driven: no test signs in as Noa and counts the menu entries; tests/Unit/Portal/PortalLabelTranslatorTest.php pins the pupil manifest's labels but not the absence of "My submissions" and "My enrolments" in her menu -->
 - GIVEN Noa signed in
 - WHEN she opens the menu
 - THEN she sees the nine entries and Berichten, and no "My submissions" or "My enrolments"
