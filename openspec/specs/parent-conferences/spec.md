@@ -142,6 +142,7 @@ do (per the OSO dossier composer's existing field list, `openspec/specs/data-exc
 adding `ConferenceReport` to that composer is an explicit future follow-up, not this change).
 
 #### Scenario: A teacher records a conversation report after a completed slot
+<!-- @e2e tests/e2e/po-parent-flows.spec.ts -->
 
 - **GIVEN** a `ConferenceSlot` in `completed` status
 - **WHEN** the teacher records a `ConferenceReport` with a narrative and attendees
@@ -158,6 +159,7 @@ cannot render) and `ConferenceScheduleBoard` (the coordinator's manual-override 
 `waitlisted` signups and triggering `regenerate`). No PHP CRUD controller MUST be introduced.
 
 #### Scenario: Booking and coordinator resolution use the two named custom views only
+<!-- @e2e tests/e2e/spec-coverage/manifest-declarative-surfaces.spec.ts -->
 
 - **GIVEN** the parent-conferences frontend is configured
 - **WHEN** a guardian books slots and a coordinator resolves a waitlisted signup
@@ -342,6 +344,7 @@ The parent portal contribution MUST declare a change rule on the bookings collec
 The conference rounds, conference slots and school calendar lists MUST declare their columns, and no column MUST show the tenant, a uuid reference or a Nextcloud user id. The school calendar MUST render its start and end as dates. The slot page MUST show its readable fields first (time, teacher, status) and MUST NOT show the tenant, the signup, the eligible pupils, the teacher's user id or the guardian reference. Every status these screens show MUST have a label, and every label and schema title they show MUST have a Dutch entry.
 
 #### Scenario: A teacher reads the list of conference slots
+<!-- @e2e tests/e2e/conference-screens-read-words.spec.ts -->
 - **GIVEN** Meester Daan opens Conference slots
 - **WHEN** the list renders
 - **THEN** it shows time, teacher, status, start and location
@@ -353,6 +356,7 @@ The conference rounds, conference slots and school calendar lists MUST declare t
 - **THEN** the status reads "Boeken gesloten"
 
 #### Scenario: The school calendar reads dates
+<!-- @e2e tests/e2e/conference-screens-read-words.spec.ts -->
 - **GIVEN** a school event that starts at "2025-12-18T17:30:00+01:00"
 - **WHEN** a coordinator opens the school calendar
 - **THEN** the start reads as a date, not as the stored timestamp
@@ -361,6 +365,7 @@ The conference rounds, conference slots and school calendar lists MUST declare t
 The teacher availability list MUST show the round by name, the teacher by display name, the free time blocks as days and times in the reader's language and time zone, and the status as a label. It MUST NOT show the round's uuid, the teacher's user id or the stored JSON of the blocks. The server MUST write the teacher's display name on the availability on every create and update, replacing a value a client sends, and an upgrade MUST write it on stored availabilities.
 
 #### Scenario: A coordinator reads the teacher availability list
+<!-- @e2e tests/e2e/conference-teacher-availability-reads-words.spec.ts -->
 - **GIVEN** Meester Daan submitted his availability for the autumn round, Thursday 15 October from 18:00 to 20:00
 - **WHEN** a coordinator opens Teacher availability in Dutch
 - **THEN** the row reads the round's name, "Meester Daan" and "di 10 nov 18:30 tot 20:00"
@@ -457,6 +462,7 @@ For every conference round in `booking-open`, the system MUST keep one invitatio
 A teacher MUST be able to create a `TeacherAvailability` for a conference round with their user id as `teacherId` and one or more time blocks, and submit it. Submitting MUST move it from `draft` to `submitted`. Only a submitted or locked availability MUST be used when free slots are made or a schedule is planned.
 
 #### Scenario: A teacher submits her free evening
+<!-- @e2e tests/e2e/conference-teacher-submits-availability.spec.ts -->
 
 - **GIVEN** a conference round "Oudergesprekken november" in `draft` or `invitations-sent`
 - **WHEN** a teacher adds an availability for that round from 18:00 to 20:00 on Thursday and chooses "Submit"
