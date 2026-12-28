@@ -424,6 +424,8 @@ The `target` property of `DataExchangeJob` and of `DataMappingProfile` MUST name
 - **WHEN** the `target` field of a new data exchange job is shown
 - **THEN** its help text names lvs-results, the inbound oso direction, uwlr, edu-v, basispoort, entree-content and migration-import
 
+<!-- @e2e exclude `DataExchangeJob` and `DataMappingProfile` left the learniq register when the exchanges moved to integriq (learniq#1157), so there is no `target` field of a data exchange job here to read; the `target` fields left are the enum of `ExchangePartnerApproval` and `TeldatumCheck`. No learniq test covers this scenario now. No DOM surface. -->
+
 ### Requirement: Register tests find seed rows by identity and assert floors
 
 A test that reads a schema's seed rows MUST find a row by its name or id and MUST assert a minimum count, never an exact count or a position, because other changes append seed rows to the same list.
