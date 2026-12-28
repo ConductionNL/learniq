@@ -267,6 +267,8 @@ allocated one. The `submit` transition (`assigned → submitted`) MUST be guarde
 the linked Assignment's `Rubric`.
 
 #### Scenario: A reviewer completes an assigned PeerReview
+
+<!-- @e2e exclude covered by RubricScoresCompletionGuardTest::testCompleteCoverageAllowsSubmitForPeerReview (phpunit): a PeerReview that scores every criterion of the rubric passes the completion guard, so it may transition to submitted -->
 - **GIVEN** a `PeerReview` in `assigned` state for a reviewer
 - **WHEN** the reviewer scores every criterion of the linked Rubric and submits
 - **THEN** the `PeerReview` transitions to `submitted`
@@ -898,11 +900,15 @@ An `Assignment` MUST carry a title, instructions, the course or group it belongs
 
 #### Scenario: A learner sees a published assignment with its date
 
+<!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'an assignment carries its instructions and hand-in date' and 'a draft is read by the teacher groups only' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a teacher creates the assignment "Betoog schrijven" with instructions and a hand-in date of 14 March
 - **WHEN** the teacher publishes it and a learner of the group opens it
 - **THEN** the learner reads the instructions and the hand-in date
 
 #### Scenario: A draft assignment stays with the teacher
+
+<!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'a draft is read by the teacher groups only' (node unit test, npm run test:js-unit): the register's read rule lists draft for the teacher groups only -->
 
 - **GIVEN** the assignment "Betoog schrijven" in `draft`
 - **WHEN** a learner lists assignments
