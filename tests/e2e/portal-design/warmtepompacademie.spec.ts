@@ -308,6 +308,7 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 })
 
 test.describe('warmtepompacademie: Mijn academie (Tom Verbeek, participant)', () => {
+	// @e2e portal-contribution::tom-on-monday-5-october-2026
 	test('MobileHome: his next course day and his certificate', async ({
 		browser,
 	}, info) => {
