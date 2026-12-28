@@ -81,6 +81,8 @@ class SchoolStructureStaffScenariosTest extends TestCase {
 	/**
 	 * Scenario: The roles picker shows labels, not codes.
 	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-the-roles-picker-shows-labels-not-codes
+	 *
 	 * @return void
 	 */
 	public function testTheDutchCatalogueLabelsTheCounsellorAndExamRoles(): void {
@@ -92,4 +94,29 @@ class SchoolStructureStaffScenariosTest extends TestCase {
 		$this->assertSame('Examensecretaris', $translations['Exam secretary']);
 		$this->assertSame('Vertrouwenspersoon', $translations['Confidential counsellor']);
 	}//end testTheDutchCatalogueLabelsTheCounsellorAndExamRoles()
+
+	/**
+	 * Scenario: The roles picker shows labels, not codes. Every role has an
+	 * English label, and every label has an English and a Dutch entry.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-the-roles-picker-shows-labels-not-codes
+	 *
+	 * @return void
+	 */
+	public function testEveryStaffRoleHasALabelInBothCatalogues(): void {
+		$items  = $this->schemas['Staff']['properties']['roles']['items'];
+		$labels = $items['x-enum-labels'];
+		$this->assertSame(expected: $items['enum'], actual: array_keys(array: $labels), message: 'every role, and only a role, has a label');
+
+		foreach (['en', 'nl'] as $locale) {
+			$raw = file_get_contents(filename: __DIR__ . '/../../../l10n/source/' . $locale . '.json');
+			$this->assertNotFalse(condition: $raw);
+			$translations = json_decode(json: $raw, associative: true)['translations'];
+			foreach ($labels as $role => $label) {
+				$this->assertNotSame(expected: '', actual: $label, message: $role . ' has a label');
+				$this->assertArrayHasKey(key: $label, array: $translations, message: $locale . ' translates the label of ' . $role);
+				$this->assertNotSame(expected: '', actual: $translations[$label], message: $locale . ' gives ' . $role . ' a value');
+			}
+		}
+	}//end testEveryStaffRoleHasALabelInBothCatalogues()
 }//end class
