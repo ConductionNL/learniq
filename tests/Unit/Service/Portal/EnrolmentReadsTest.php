@@ -25,14 +25,14 @@ use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for EnrolmentReads.
- *
- * @covers \OCA\Learniq\Service\Portal\EnrolmentReads
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\EnrolmentReads::class)]
 class EnrolmentReadsTest extends TestCase {
 
 	/**

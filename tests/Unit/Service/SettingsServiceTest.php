@@ -34,16 +34,17 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * Settings reads and writes, and every import outcome.
- *
- * @covers \OCA\Learniq\Service\SettingsService
- * @uses   \OCA\Learniq\Service\OpenRegisterAppImport
  */
+#[CoversClass(\OCA\Learniq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Learniq\Service\OpenRegisterAppImport::class)]
 class SettingsServiceTest extends TestCase {
 
 	/**

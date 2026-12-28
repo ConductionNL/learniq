@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\Learniq\Listener\CohortTalkMembershipChange;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CohortTalkMembershipChange.
- *
- * @covers \OCA\Learniq\Listener\CohortTalkMembershipChange
  */
+#[CoversClass(\OCA\Learniq\Listener\CohortTalkMembershipChange::class)]
 class CohortTalkMembershipChangeTest extends TestCase {
 
 	/**

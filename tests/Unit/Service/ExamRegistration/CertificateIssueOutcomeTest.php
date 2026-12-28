@@ -25,14 +25,15 @@ namespace OCA\Learniq\Tests\Unit\Service\ExamRegistration;
 
 use OCA\Learniq\Service\ExamRegistration\CertificateIssueOutcome;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The refusals and the summary of a certificate issue.
- *
- * @covers \OCA\Learniq\Service\ExamRegistration\CertificateIssueOutcome
- * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[CoversClass(\OCA\Learniq\Service\ExamRegistration\CertificateIssueOutcome::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 class CertificateIssueOutcomeTest extends TestCase {
 
 	/**

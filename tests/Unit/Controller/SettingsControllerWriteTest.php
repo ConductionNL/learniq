@@ -25,6 +25,7 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 use OCA\Learniq\Controller\SettingsController;
 use OCA\Learniq\Service\SettingsService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,9 +40,8 @@ use PHPUnit\Framework\TestCase;
  * and that the response envelope carries the service's result. A test that
  * only checked for a JSONResponse, or only for `success === true`, would pass
  * against a controller that silently wrote nothing.
- *
- * @covers \OCA\Learniq\Controller\SettingsController
  */
+#[CoversClass(\OCA\Learniq\Controller\SettingsController::class)]
 class SettingsControllerWriteTest extends TestCase {
 
 	/**

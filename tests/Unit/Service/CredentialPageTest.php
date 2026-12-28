@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CredentialPage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CredentialPage.
- *
- * @covers \OCA\Learniq\Service\CredentialPage
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialPage::class)]
 class CredentialPageTest extends TestCase {
 
 	/**

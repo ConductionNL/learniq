@@ -32,6 +32,7 @@ use OCA\Learniq\Service\PupilGroupTeachers;
 use OCA\Learniq\Service\ReadableCopies;
 use OCA\Learniq\Service\ReportCardGradeLines;
 use OCA\Learniq\Timetabling\Source\LocalSessionTimetableSource;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -117,9 +118,8 @@ class ServiceRowConversionGoldenTest extends TestCase {
 	 * @param string $method The converting method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider converters
 	 */
+	#[DataProvider('converters')]
 	public function testARowIsReadTheSameWay(string $class, string $method): void {
 		$instance = $this->instance(class: $class);
 		$convert = new ReflectionMethod($class, $method);

@@ -34,12 +34,14 @@ use OCA\Learniq\Service\ConnectionReportService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Bpv\IntegriqLeerbedrijfVerification
- * @uses   \OCA\Learniq\Support\EventGetter
- */
+#[CoversClass(\OCA\Learniq\Bpv\IntegriqLeerbedrijfVerification::class)]
+#[UsesClass(\OCA\Learniq\Support\EventGetter::class)]
 class IntegriqLeerbedrijfVerificationTest extends TestCase {
 
 	/**
@@ -205,13 +207,13 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	 *
 	 * Runs in its own process: the foreign class takes the place of the contract copy there only.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnIntegriqLookupClassThatIsNoEventIsPending(): void {
 		eval('namespace OCA\Integriq\Event; class TrainingCompanyLookupRequestedEvent { public function __construct(mixed ...$arguments) {} }');
 		$dispatched = false;

@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Sections;
 
 use OCA\Learniq\Sections\SettingsSection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SettingsSection.
- *
- * @covers \OCA\Learniq\Sections\SettingsSection
  */
+#[CoversClass(\OCA\Learniq\Sections\SettingsSection::class)]
 class SettingsSectionTest extends TestCase {
 
 	/**

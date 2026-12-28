@@ -17,6 +17,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -24,10 +26,9 @@ use RuntimeException;
  * Pins resolveFileRef(), writeBase64ToFiles(), writeBytesToFiles() and
  * removeDirectory() against golden/CoursePackageFileWriter.json: the returned
  * reference, every call on the user folder in order, and what was logged.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter
- * @uses \OCA\Learniq\Service\FolderFileWriter
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\FolderFileWriter::class)]
 class CoursePackageFileWriterGoldenTest extends TestCase {
 	use GoldenFile;
 

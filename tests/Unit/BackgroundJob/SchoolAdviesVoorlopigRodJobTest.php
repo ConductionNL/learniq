@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -44,12 +46,11 @@ require_once __DIR__ . '/../../Support/CapturingLogger.php';
 
 /**
  * The job requests one ROD export per due voorlopig advice and stores the job id on it.
- *
- * @covers \OCA\Learniq\BackgroundJob\SchoolAdviesVoorlopigRodJob
- * @uses   \OCA\Learniq\BackgroundJob\ForwardedJob
- * @uses   \OCA\Learniq\BackgroundJob\ActorForwarding
- * @uses   \OCA\Learniq\Service\SchoolAdviesRodTiming
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\SchoolAdviesVoorlopigRodJob::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ForwardedJob::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ActorForwarding::class)]
+#[UsesClass(\OCA\Learniq\Service\SchoolAdviesRodTiming::class)]
 class SchoolAdviesVoorlopigRodJobTest extends TestCase {
 
 	/**

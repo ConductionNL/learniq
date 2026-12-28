@@ -20,12 +20,11 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\LessonOnboarding;
 
 use OCA\Learniq\Service\LessonOnboarding\OnboardingImportException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\LessonOnboarding\OnboardingImportException
- */
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\OnboardingImportException::class)]
 class OnboardingImportExceptionTest extends TestCase {
 
 	/**

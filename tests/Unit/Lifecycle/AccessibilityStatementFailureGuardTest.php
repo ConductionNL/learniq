@@ -34,16 +34,17 @@ use OCA\Learniq\Lifecycle\AccessibilityStatementPublishGuard;
 use OCA\Learniq\Tests\Support\GuardVerdicts;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The fail-needs-a-limitation rule of the publish guard.
- *
- * @covers \OCA\Learniq\Lifecycle\AccessibilityStatementPublishGuard
- * @uses \OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue
- * @uses \OCA\Learniq\Support\ResultArrays
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\AccessibilityStatementPublishGuard::class)]
+#[UsesClass(\OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class AccessibilityStatementFailureGuardTest extends TestCase {
 
 	use GuardVerdicts;

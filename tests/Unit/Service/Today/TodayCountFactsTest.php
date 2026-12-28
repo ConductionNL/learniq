@@ -15,11 +15,10 @@ namespace OCA\Learniq\Tests\Unit\Service\Today;
 
 use DateTimeImmutable;
 use OCA\Learniq\Service\Today\TodayCountFacts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Today\TodayCountFacts
- */
+#[CoversClass(\OCA\Learniq\Service\Today\TodayCountFacts::class)]
 class TodayCountFactsTest extends TestCase {
 
 	/**

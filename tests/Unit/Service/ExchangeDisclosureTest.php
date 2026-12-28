@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\ExchangeDisclosure;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for which targets are statutory and which fields they require.
- *
- * @covers \OCA\Learniq\Service\ExchangeDisclosure
  */
+#[CoversClass(\OCA\Learniq\Service\ExchangeDisclosure::class)]
 class ExchangeDisclosureTest extends TestCase {
 
 	/**

@@ -26,20 +26,21 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\CompetencyAlignmentNormaliser;
 use OCA\Learniq\Service\CompetencyTree;
 use OCA\Learniq\Service\CurriculumCoverageCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins compute() for seeded random frameworks against
  * tests/Unit/Service/golden/CurriculumCoverage.json. With RECORD_GOLDEN=1 the
  * file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\CurriculumCoverageCalculator
- * @covers \OCA\Learniq\Service\CoverageBuckets
- * @uses   \OCA\Learniq\Service\CompetencyAlignmentNormaliser
- * @uses   \OCA\Learniq\Service\CompetencyTree
- * @uses   \OCA\Learniq\Support\TextValue
  */
+#[CoversClass(\OCA\Learniq\Service\CurriculumCoverageCalculator::class)]
+#[CoversClass(\OCA\Learniq\Service\CoverageBuckets::class)]
+#[UsesClass(\OCA\Learniq\Service\CompetencyAlignmentNormaliser::class)]
+#[UsesClass(\OCA\Learniq\Service\CompetencyTree::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class CurriculumCoverageGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/CurriculumCoverage.json';

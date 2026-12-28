@@ -31,15 +31,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * "Noor leaves after the fourth hour": only hours 5, 6 and 7 are excused.
- *
- * @covers \OCA\Learniq\Lifecycle\ExcuseApprovalHandler
- * @covers \OCA\Learniq\Service\Attendance\LessonHours
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\ExcuseApprovalHandler::class)]
+#[CoversClass(\OCA\Learniq\Service\Attendance\LessonHours::class)]
 class ExcuseApprovalLessonHoursTest extends TestCase {
 
 	/**

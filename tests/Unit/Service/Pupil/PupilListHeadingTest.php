@@ -17,11 +17,10 @@ use OCA\Learniq\Service\Pupil\PupilList;
 use OCA\Learniq\Service\Pupil\PupilListHeading;
 use OCA\Learniq\Service\Pupil\PupilListService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\PupilListHeading
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilListHeading::class)]
 class PupilListHeadingTest extends TestCase {
 
 	/**

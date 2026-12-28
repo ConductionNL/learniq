@@ -28,18 +28,18 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @covers \OCA\Learniq\Service\AssessmentScoringService
- * @uses   \OCA\Learniq\Lifecycle\AssessmentScoringHandler
- * @uses   \OCA\Learniq\Lifecycle\TenantScopedQuery
- * @uses   \OCA\Learniq\Support\ResultArrays
- */
+#[CoversClass(\OCA\Learniq\Service\AssessmentScoringService::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\AssessmentScoringHandler::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\TenantScopedQuery::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class AssessmentScoringServiceTest extends TestCase {
 
 	/** @var ObjectService&MockObject */

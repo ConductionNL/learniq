@@ -21,14 +21,14 @@ use OCA\Learniq\Service\Pupil\PupilPageReader;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\GuardianConversationService
- * @uses   \OCA\Learniq\Service\Pupil\GuardianConversation
- * @uses   \OCA\Learniq\Service\Attendance\RollCallException
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\GuardianConversationService::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\GuardianConversation::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallException::class)]
 class GuardianConversationServiceTest extends TestCase {
 
 	/**

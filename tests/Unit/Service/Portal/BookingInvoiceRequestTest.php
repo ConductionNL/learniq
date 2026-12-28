@@ -25,15 +25,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 // The unit bootstrap does not load every support helper.
 require_once __DIR__ . '/../../../Support/CapturingLogger.php';
 
-/**
- * @covers \OCA\Learniq\Service\Portal\BookingInvoiceRequest
- */
+#[CoversClass(\OCA\Learniq\Service\Portal\BookingInvoiceRequest::class)]
 class BookingInvoiceRequestTest extends TestCase {
 
 	/**

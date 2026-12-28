@@ -31,6 +31,7 @@ use OCA\Learniq\Listener\WerkprocesGradeEmitHandler;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -91,9 +92,8 @@ class GradeEmitLoadObjectTest extends TestCase {
 	 * @param class-string $class The handler.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider handlers
 	 */
+	#[DataProvider('handlers')]
 	public function testABlankIdReadsNothing(string $class): void {
 		self::assertNull($this->load(class: $class, answer: [['id' => 'x']], id: ''));
 		self::assertSame([], $this->reads);
@@ -105,9 +105,8 @@ class GradeEmitLoadObjectTest extends TestCase {
 	 * @param class-string $class The handler.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider handlers
 	 */
+	#[DataProvider('handlers')]
 	public function testNothingFoundIsNull(string $class): void {
 		self::assertNull($this->load(class: $class, answer: [], id: 'cp-1'));
 		self::assertSame(
@@ -122,9 +121,8 @@ class GradeEmitLoadObjectTest extends TestCase {
 	 * @param class-string $class The handler.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider handlers
 	 */
+	#[DataProvider('handlers')]
 	public function testTheRowComesBackAsAnArray(string $class): void {
 		self::assertSame(['id' => 'cp-1'], $this->load(class: $class, answer: [['id' => 'cp-1'], ['id' => 'cp-2']], id: 'cp-1'));
 

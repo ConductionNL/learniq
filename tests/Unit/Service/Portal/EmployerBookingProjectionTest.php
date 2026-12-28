@@ -31,17 +31,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The projection over an in-memory row set: what it reads, what it names
  * and what it stores.
- *
- * @covers \OCA\Learniq\Service\Portal\EmployerBookingProjection
- * @uses   \OCA\Learniq\Service\Portal\EmployerBookingFacts
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\EmployerBookingProjection::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingStatusNote::class)]
 class EmployerBookingProjectionTest extends TestCase {
 

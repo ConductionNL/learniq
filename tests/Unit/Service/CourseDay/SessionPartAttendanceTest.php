@@ -21,13 +21,13 @@ namespace OCA\Learniq\Tests\Unit\Service\CourseDay;
 
 use DateTimeImmutable;
 use OCA\Learniq\Service\CourseDay\SessionPartAttendance;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Attendance per part of the day.
- *
- * @covers \OCA\Learniq\Service\CourseDay\SessionPartAttendance
  */
+#[CoversClass(\OCA\Learniq\Service\CourseDay\SessionPartAttendance::class)]
 class SessionPartAttendanceTest extends TestCase {
 
 	/**

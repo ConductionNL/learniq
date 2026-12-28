@@ -24,13 +24,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\ContributionBeneficiaryResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which beneficiaries name a learniq learner, and which do not.
- *
- * @covers \OCA\Learniq\Service\ContributionBeneficiaryResolver
  */
+#[CoversClass(\OCA\Learniq\Service\ContributionBeneficiaryResolver::class)]
 class ContributionBeneficiaryResolverTest extends TestCase {
 
 	/**

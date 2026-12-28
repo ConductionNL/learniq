@@ -28,22 +28,23 @@ use OCA\Learniq\Service\Today\MentorSignalsService;
 use OCA\Learniq\Service\Today\TodayContext;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Her mentor groups' signals as worded rows, the group names, and a failed read.
- *
- * @covers \OCA\Learniq\Service\Today\MentorSignalsService
- * @uses   \OCA\Learniq\Service\Today\TodayTiles
- * @uses   \OCA\Learniq\Service\Today\TodayCountFacts
- * @uses   \OCA\Learniq\Service\Today\FirstTodayProbe
- * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
- * @uses   \OCA\Learniq\Service\Today\MentorSignals
- * @uses   \OCA\Learniq\Service\Today\MentorSignalRows
- * @uses   \OCA\Learniq\Service\Today\TodayContext
  */
+#[CoversClass(\OCA\Learniq\Service\Today\MentorSignalsService::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayTiles::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayCountFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FirstTodayProbe::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorGroupFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorSignals::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorSignalRows::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 final class MentorSignalsServiceTest extends TestCase {
 

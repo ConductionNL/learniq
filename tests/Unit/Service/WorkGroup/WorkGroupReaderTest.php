@@ -28,16 +28,17 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The reader's queries to OpenRegister and the learner's overview it builds from them.
- *
- * @covers \OCA\Learniq\Service\WorkGroup\WorkGroupReader
- * @uses   \OCA\Learniq\Support\FindOrNull
  */
+#[CoversClass(\OCA\Learniq\Service\WorkGroup\WorkGroupReader::class)]
+#[UsesClass(\OCA\Learniq\Support\FindOrNull::class)]
 class WorkGroupReaderTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

@@ -22,18 +22,18 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\Exam\ExamProgressRestamp
- * @uses   \OCA\Learniq\Service\Exam\ExamProgress
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelRules
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelStore
- */
+#[CoversClass(\OCA\Learniq\Service\Exam\ExamProgressRestamp::class)]
+#[UsesClass(\OCA\Learniq\Service\Exam\ExamProgress::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelRules::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelStore::class)]
 class ExamProgressRestampTest extends TestCase {
 
 	/**
