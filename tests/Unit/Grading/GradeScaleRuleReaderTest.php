@@ -23,12 +23,17 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Grading;
 
+use OCA\Learniq\Grading\GradeScaleRule;
 use OCA\Learniq\Grading\GradeScaleRuleReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests how a stored GradeScale object becomes a rule.
  */
+#[CoversClass(GradeScaleRuleReader::class)]
+#[UsesClass(GradeScaleRule::class)]
 class GradeScaleRuleReaderTest extends TestCase {
 
 	/**
