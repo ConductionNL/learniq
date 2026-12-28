@@ -6,7 +6,7 @@
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Controller
  *
- * @author    Conduction Development Team <dev@conductio.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -33,39 +33,39 @@ use PHPUnit\Framework\TestCase;
  */
 class PortalStringParamTest extends TestCase
 {
-    /**
-     * @return array<string, array{0: mixed, 1: string}>
-     */
-    public static function params(): array
-    {
-        return [
-            'trimmed string' => ['  abc  ', 'abc'],
-            'plain string'   => ['abc', 'abc'],
-            'null'           => [null, ''],
-            'array'          => [['a'], ''],
-            'integer'        => [5, ''],
-        ];
-    }//end params()
+	/**
+	 * @return array<string, array{0: mixed, 1: string}>
+	 */
+	public static function params(): array
+	{
+		return [
+			'trimmed string' => ['  abc  ', 'abc'],
+			'plain string'   => ['abc', 'abc'],
+			'null'           => [null, ''],
+			'array'          => [['a'], ''],
+			'integer'        => [5, ''],
+		];
+	}//end params()
 
-    #[DataProvider('params')]
-    public function testStringParam(mixed $raw, string $expected): void
-    {
-        $request = $this->createMock(IRequest::class);
-        $request->method('getParam')->with('name')->willReturn($raw);
+	#[DataProvider('params')]
+	public function testStringParam(mixed $raw, string $expected): void
+	{
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->with('name')->willReturn($raw);
 
-        $reader = new class ($request) {
-            use PortalStringParam;
+		$reader = new class ($request) {
+			use PortalStringParam;
 
-            public function __construct(private IRequest $request)
-            {
-            }
+			public function __construct(private IRequest $request)
+			{
+			}
 
-            public function read(string $name): string
-            {
-                return $this->stringParam($name);
-            }
-        };
+			public function read(string $name): string
+			{
+				return $this->stringParam($name);
+			}
+		};
 
-        $this->assertSame($expected, $reader->read('name'));
-    }//end testStringParam()
+		$this->assertSame($expected, $reader->read('name'));
+	}//end testStringParam()
 }//end class

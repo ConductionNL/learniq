@@ -6,7 +6,7 @@
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Controller
  *
- * @author    Conduction Development Team <dev@conductio.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -33,27 +33,27 @@ use PHPUnit\Framework\TestCase;
  */
 class AcceptHeaderTest extends TestCase
 {
-    /**
-     * @return array<string, array{0: string, 1: bool}>
-     */
-    public static function headers(): array
-    {
-        return [
-            'browser'            => ['text/html,application/xhtml+xml;q=0.9', true],
-            'upper case html'    => ['TEXT/HTML', true],
-            'json only'          => ['application/json', false],
-            'html and json'      => ['text/html, application/json', false],
-            'wildcard'           => ['*/*', false],
-            'empty'              => ['', false],
-        ];
-    }//end headers()
+	/**
+	 * @return array<string, array{0: string, 1: bool}>
+	 */
+	public static function headers(): array
+	{
+		return [
+			'browser'            => ['text/html,application/xhtml+xml;q=0.9', true],
+			'upper case html'    => ['TEXT/HTML', true],
+			'json only'          => ['application/json', false],
+			'html and json'      => ['text/html, application/json', false],
+			'wildcard'           => ['*/*', false],
+			'empty'              => ['', false],
+		];
+	}//end headers()
 
-    #[DataProvider('headers')]
-    public function testWantsPage(string $accept, bool $expected): void
-    {
-        $request = $this->createMock(IRequest::class);
-        $request->method('getHeader')->with('Accept')->willReturn($accept);
+	#[DataProvider('headers')]
+	public function testWantsPage(string $accept, bool $expected): void
+	{
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->with('Accept')->willReturn($accept);
 
-        $this->assertSame($expected, (new AcceptHeader())->wantsPage($request));
-    }//end testWantsPage()
+		$this->assertSame($expected, (new AcceptHeader())->wantsPage($request));
+	}//end testWantsPage()
 }//end class
