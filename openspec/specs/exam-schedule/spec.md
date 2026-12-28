@@ -10,6 +10,7 @@ Let a planner place exams in a test week with room, clash, accommodation and inv
 The system MUST let a planner create an exam period and place an assessment in it as a sitting with a start, an end and one or more rooms. Placement MUST be refused or warned when the rooms' capacity is below the headcount or when the room or the cohort is already booked in that slot, against the lessons and other exams in those rooms and classes.
 
 #### Scenario: A planner places an exam in a test week
+<!-- @e2e tests/e2e/exam-schedule.spec.ts -->
 
 - **GIVEN** a planner on the exam schedule page for the period Toetsweek 2
 - **WHEN** the planner places Maths B in room A1 on Tuesday 09:00 to 10:30
@@ -56,6 +57,7 @@ The system MUST show, on a sitting, each learner with an approved exam accommoda
 The system MUST let an invigilator state availability for an exam period, MUST let a planner assign available invigilators to sittings, and MUST require the invigilator to confirm or decline. An unconfirmed assignment MUST be shown as pending, and a declined one MUST reopen the slot.
 
 #### Scenario: An invigilator is assigned and confirms
+<!-- @e2e tests/e2e/exam-schedule.spec.ts -->
 
 - **GIVEN** an invigilator available on Tuesday morning and a sitting at 09:00
 - **WHEN** the planner assigns the invigilator and the invigilator confirms
@@ -82,6 +84,7 @@ The system MUST let an invigilator state availability for an exam period, MUST l
 `ExamSittingDetail` MUST show a section that reads `GET /api/exam-sittings/{id}/overview` and lists every learner in the sitting's classes with an applying exam accommodation: the learner's name, the extra time in percent, the end time with that extra time, and whether the learner sits in a separate room. When no learner has an accommodation the section MUST say so.
 
 #### Scenario: A learner with 25 percent extra time
+<!-- @e2e tests/e2e/exam-sitting-overview.spec.ts -->
 
 - **GIVEN** a sitting from 09:00 to 11:00 for class 4H and a learner in 4H with an approved accommodation of 25 percent extra time
 - **WHEN** a planner opens the sitting
@@ -107,6 +110,7 @@ The system MUST let an invigilator state availability for an exam period, MUST l
 The section MUST show the sitting's invigilator places (needed, confirmed, asked, open) from the overview route, and the colleagues from `GET /api/exam-sittings/{id}/available-invigilators`, each with an "Ask" action. "Ask" MUST create a pending `invigilator-assignment` for the sitting through the OpenRegister objects API, after which the section MUST reload so the colleague moves from free to asked.
 
 #### Scenario: Ask a free colleague
+<!-- @e2e tests/e2e/exam-sitting-overview.spec.ts -->
 
 - **GIVEN** a sitting that needs 3 invigilators, 1 confirmed and 0 asked, and a colleague free for the whole sitting
 - **WHEN** the planner chooses "Ask" next to that colleague
