@@ -73,6 +73,8 @@ The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboa
 
 #### Scenario: Widgets declared on the manifest page
 
+<!-- @e2e exclude covered by tests/unit-js/dashboardWidgetsDeclared.test.mjs 'every dashboard page lists its widgets, each with its own id and type' and 'no widget wraps a whole dashboard' (node unit test, npm run test:js-unit); a static manifest assertion with no screen of its own -->
+
 - **GIVEN** a manifest page of `type: "dashboard"`
 - **WHEN** its `config` is read
 - **THEN** each KPI / manage tile is a distinct entry in `config.widgets` with its own widget `type`, and there is no single wrapper widget that re-renders the whole dashboard
