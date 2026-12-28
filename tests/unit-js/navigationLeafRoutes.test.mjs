@@ -69,3 +69,15 @@ test('no page, menu entry or registry entry is left for App health', () => {
 	const registry = readFileSync(new URL('../../src/registry.js', import.meta.url), 'utf8')
 	assert.equal(/ScholiqAdminHealth/.test(registry), false)
 })
+
+test('the courses, enrolments and credentials leaves stay deep-linkable', () => {
+	assert.deepEqual(routeOf('Courses'), ['/courses'])
+	assert.deepEqual(routeOf('Enrolments'), ['/enrolments'])
+	assert.deepEqual(routeOf('Credentials'), ['/credentials'])
+})
+
+test('Rollover is listed in the settings foldout and its page is declared', () => {
+	const layout = readJson(new URL('../../src/menu-layout.json', import.meta.url))
+	assert.ok(layout.settingsSection.includes('Rollover'))
+	assert.ok(PAGES.some((p) => p.id === 'RolloverWizard'), 'its page is declared')
+})

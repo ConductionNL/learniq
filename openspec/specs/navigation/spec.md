@@ -187,6 +187,7 @@ The "Onderwijs" group MUST list its items one level deep: no item in it MUST be 
 - **AND** none of them shows a disclosure control
 
 #### Scenario: A former Learning leaf still opens
+<!-- @e2e exclude covered by tests/unit-js/navigationLeafRoutes.test.mjs 'the courses, enrolments and credentials leaves stay deep-linkable' (node unit test, npm run test:js-unit); a leaf opens while its page stays declared at its route, and the page is drawn by the library's CnPageRenderer -->
 - **GIVEN** the sidebar shows no item for `Courses`
 - **WHEN** a user opens `/courses` directly
 - **THEN** the courses page renders without error
@@ -227,6 +228,7 @@ The `Rollover` entry (route `RolloverWizard`, admin-gated) MUST be added to `src
 The restructure MUST NOT remove or rename any retained `pages[]` route, and MUST NOT leave any manifest `deepLinks` entry pointing at a removed route. All ten former Learning/People leaf pages MUST remain declared and directly deep-linkable, and the four `deepLinks` entries (`course`, `enrolment`, `learner-profile`, `credential`) MUST resolve. Only the `AdminHealth` route is removed by this change; no other route may 404 as a result.
 
 #### Scenario: Former leaf routes remain directly deep-linkable
+<!-- @e2e exclude covered by tests/unit-js/navigationLeafRoutes.test.mjs 'the courses, enrolments and credentials leaves stay deep-linkable' (node unit test, npm run test:js-unit); a leaf opens while its page stays declared at its route, and the page is drawn by the library's CnPageRenderer -->
 - **GIVEN** the restructure is deployed
 - **WHEN** a user navigates directly to `/courses`, `/enrolments`, `/credentials`, or any other retained leaf route
 - **THEN** the corresponding page renders without error and without redirect to a landing page or dashboard
