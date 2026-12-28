@@ -231,6 +231,7 @@ open question across every submitted attempt of an assessment, save the scores a
 open questions are all scored.
 
 #### Scenario: A teacher scores an essay and grades the attempt
+<!-- @e2e tests/e2e/assessment-scoring.spec.ts -->
 - **GIVEN** a submitted attempt with an unscored essay answer
 - **WHEN** a teacher opens Score open answers from the results list, enters a score and saves
 - **THEN** the attempt's `manualScore` for that item is stored and the attempt can be graded
@@ -899,12 +900,14 @@ An attempt a learner starts or saves through the app, not the portal, MUST be he
 Learniq MUST offer a page at `/assessments/proctoring/review` that lists every `ProctoringSession` with at least one flag whose `reviewDecision` is `pending`. The page MUST be reachable from the Assessments menu and from the Proctoring sessions list for users in `instructors` or `compliance-officers`, and the menu entry MUST NOT show for anyone else.
 
 #### Scenario: A teacher opens the queue
+<!-- @e2e tests/e2e/proctoring-review.spec.ts -->
 
 - **GIVEN** a native test-mode session with two pending flags and a user in `instructors`
 - **WHEN** the user opens Assessments and chooses "Proctoring review"
 - **THEN** the page lists that session with "2 open flags"
 
 #### Scenario: A learner does not see the entry
+<!-- @e2e tests/e2e/proctoring-review.spec.ts -->
 
 - **GIVEN** a user in no staff group
 - **WHEN** the user opens the navigation
@@ -915,12 +918,15 @@ Learniq MUST offer a page at `/assessments/proctoring/review` that lists every `
 A session card MUST show the assessment title, the learner's display name, the provider and the number of open flags. Each flag MUST show its kind in words, the date and time it happened and, when the attempt has a start time, the whole minutes since the start. A decided flag MUST show the decision, the reviewer's name and the date instead of the buttons.
 
 #### Scenario: A flag reads as a sentence
+<!-- @e2e tests/e2e/proctoring-flag-decisions.spec.ts -->
+<!-- @e2e tests/e2e/proctoring-flag-detail.spec.ts -->
 
 - **GIVEN** a `tab-hidden` flag at 10.14 on an attempt that started at 10.02
 - **WHEN** the reviewer opens the queue
 - **THEN** the flag reads "Switched tab or minimised the window" with "12 minutes in"
 
 #### Scenario: A decided flag shows who decided
+<!-- @e2e tests/e2e/proctoring-review.spec.ts -->
 
 - **GIVEN** a flag Pieter Jansen allowed on 6 October at 15.20
 - **WHEN** another reviewer opens the session
@@ -931,18 +937,22 @@ A session card MUST show the assessment title, the learner's display name, the p
 A write to `proctoring-session` by a user outside `instructors` and `compliance-officers` MUST be refused when it changes or removes a stored flag, or adds a flag whose `reviewDecision` is not `pending`. A staff write MAY move a flag's `reviewDecision` from `pending` to `allowed` or `annulled` once; the server MUST set `reviewedBy` to the caller and `reviewedAt` to the server time, ignoring any value in the body. A write with no user or by an administrator MUST NOT be checked.
 
 #### Scenario: A learner tries to allow their own flag
+<!-- @e2e tests/e2e/proctoring-review.spec.ts -->
 
 - **GIVEN** a learner with an active session holding a pending `fullscreen-exit` flag
 - **WHEN** the learner PATCHes the session with that flag's `reviewDecision` set to `allowed`
 - **THEN** the write is refused and the flag stays `pending`
 
 #### Scenario: Native test mode still appends a flag
+<!-- @e2e tests/e2e/proctoring-review.spec.ts -->
 
 - **GIVEN** a learner with an active session
 - **WHEN** the browser appends a new `window-blur` flag with `reviewDecision: "pending"`
 - **THEN** the write is accepted
 
 #### Scenario: A reviewer annuls a flag
+<!-- @e2e tests/e2e/proctoring-flag-decisions.spec.ts -->
+<!-- @e2e tests/e2e/proctoring-flag-detail.spec.ts -->
 
 - **GIVEN** a user in `compliance-officers` and a pending flag
 - **WHEN** the user chooses Annul
@@ -950,6 +960,8 @@ A write to `proctoring-session` by a user outside `instructors` and `compliance-
 - **AND** the linked `AssessmentResult` is unchanged
 
 #### Scenario: A decision is not changed afterwards
+<!-- @e2e tests/e2e/proctoring-flag-decisions.spec.ts -->
+<!-- @e2e tests/e2e/proctoring-flag-detail.spec.ts -->
 
 - **GIVEN** a flag already `allowed`
 - **WHEN** a staff user writes `annulled` on it
@@ -995,6 +1007,7 @@ An `Assessment` MUST take its items as a fixed list or a random draw from a bank
 The scoring page MUST show one open question at a time, with every submitted attempt's answer to it in one list, each with a score field up to the question's maximum. A teacher MUST be able to save the scores for that question and move to the next or previous open question. A score above the maximum, or below zero, MUST be refused before it is saved.
 
 #### Scenario: A teacher marks question 3 for the whole class
+<!-- @e2e tests/e2e/assessment-scoring.spec.ts -->
 
 - **GIVEN** a test with two open questions and 25 submitted attempts
 - **WHEN** a teacher opens "Score open answers", which shows "Question 1 of 2", scores all 25 answers and saves
@@ -1002,6 +1015,7 @@ The scoring page MUST show one open question at a time, with every submitted att
 - **AND** after "Next question" the page shows question 2 with the 25 answers to it
 
 #### Scenario: A score above the maximum is refused
+<!-- @e2e tests/e2e/assessment-scoring.spec.ts -->
 
 - **GIVEN** an open question with a maximum score of 4
 - **WHEN** the teacher enters 5 for one learner
