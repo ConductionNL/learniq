@@ -349,6 +349,29 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-course-or-programme-says-whether-learners-may-sign-up
 	 */
 	private function enrolmentRow(PortalLearner $learner, array $target): array {
+		$profile = $this->read(schema: 'learner-profile', id: $learner->profileRef);
+		$row = $this->targetFields(target: $target, learner: $learner) + [
+			'learnerId' => $learner->ncUserId,
+			'learnerRef' => $profile['id'] ?? null,
+			'source' => 'self',
+			'managerId' => $profile['managerId'] ?? null,
+			'requestedAt' => date(DATE_ATOM),
+		];
+
+		return array_filter($row, static fn (mixed $value): bool => $value !== null);
+	}//end enrolmentRow()
+
+	/**
+	 * The enrolment fields that come from what is enrolled in: the course and
+	 * programme, whether it is mandatory, the lifecycle its sign-up mode gives
+	 * and the tenant (the target's, else the learner's own).
+	 *
+	 * @param array{courseId: string, mode: string, programmeId: ?string, mandatory: bool, tenantId: string} $target  What to enrol in.
+	 * @param PortalLearner                                                                                    $learner The learner.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function targetFields(array $target, PortalLearner $learner): array {
 		$lifecycle = 'pending';
 		if ($target['mode'] === 'open') {
 			$lifecycle = 'active';
@@ -359,24 +382,14 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 			$tenantId = $learner->tenantId;
 		}
 
-		$profile = $this->read(schema: 'learner-profile', id: $learner->profileRef);
-
-		return array_filter(
-			[
-				'learnerId' => $learner->ncUserId,
-				'learnerRef' => $profile['id'] ?? null,
-				'courseId' => $target['courseId'],
-				'programmeId' => $target['programmeId'],
-				'source' => 'self',
-				'mandatory' => $target['mandatory'],
-				'managerId' => $profile['managerId'] ?? null,
-				'requestedAt' => date(DATE_ATOM),
-				'lifecycle' => $lifecycle,
-				'tenant_id' => $tenantId,
-			],
-			static fn (mixed $value): bool => $value !== null
-		);
-	}//end enrolmentRow()
+		return [
+			'courseId' => $target['courseId'],
+			'programmeId' => $target['programmeId'],
+			'mandatory' => $target['mandatory'],
+			'lifecycle' => $lifecycle,
+			'tenant_id' => $tenantId,
+		];
+	}//end targetFields()
 
 	/**
 	 * The uuid of the saved enrolment, or '' when the save returned no entity.
