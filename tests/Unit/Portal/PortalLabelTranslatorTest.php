@@ -323,7 +323,7 @@ class PortalLabelTranslatorTest extends TestCase {
 		self::assertSame('Beoordelingen die u schreef', $trainer['poWerkprocesAssessments']);
 
 		$assessor = $provider->getContribution(['audience' => 'external-assessor'])['collections'][0];
-		self::assertSame('Met u gedeeld', $assessor['label']);
+		self::assertSame('Gedeeld met u', $assessor['label']);
 		self::assertSame(['Kandidaat', 'Portfolio', 'Toegang tot en met'], array_column($assessor['columns'], 'label'));
 	}//end testTheTrainerAndAssessorReadDutch()
 

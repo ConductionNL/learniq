@@ -3995,7 +3995,6 @@ OC.L10N.register(
         "Sign the praktijkovereenkomst": "Praktijkovereenkomst ondertekenen",
         "Fill in an assessment": "Beoordeling invullen",
         "Sign the placement agreement": "Praktijkovereenkomst ondertekenen",
-        "Shared with me": "Met u gedeeld",
         "Candidate": "Kandidaat",
         "Access until": "Toegang tot en met",
         "Assessor": "Beoordelaar",
