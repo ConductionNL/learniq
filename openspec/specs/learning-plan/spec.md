@@ -549,7 +549,6 @@ schema is a role lens, not a page") and its enforcing ratchet, gate-68 `duplicat
 The teacher-facing titles and property descriptions of `GroupPlan`, `GroupPlanSubgroup`, `SupportRequest` and `ExamAccommodation` MUST describe differentiation by level, goal, time or material and the recording of support needs, in plain sentences without engineering rationale. Engineering rationale MUST live in the property's `x-notes`, which the form does not show. Every rewritten title and description MUST have an English catalogue key and a Dutch value.
 
 #### Scenario: A teacher fills in a subgroup
-@e2e exclude partly covered by tests/Unit/Settings/SupportNeedsVocabularyTest.php::testTheDifferentiationFormsReadPlainly (phpunit: the subgroup's `approach` field is described in plain words about instruction time and material, and every title, description and label on the group plan and subgroup schemas that carries a note has an English key and a Dutch value). The form's Dutch heading "Subgroep" and the Dutch text of "Aanpak" are not asserted by name, and the form is not rendered.
 
 <!-- @e2e exclude covered by SupportNeedsVocabularyTest::testTheDifferentiationFormsReadPlainly (phpunit: the subgroup's title and its approach description, each with a Dutch value) -->
 - **GIVEN** a Dutch-language teacher chooses "Subgroep toevoegen" on a group plan
