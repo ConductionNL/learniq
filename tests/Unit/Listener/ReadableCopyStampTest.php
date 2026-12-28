@@ -204,7 +204,7 @@ class ReadableCopyStampTest extends TestCase {
 	 * @return ObjectService
 	 */
 	private function objectServiceOverStore(): ObjectService {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);

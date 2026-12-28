@@ -72,7 +72,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->saved = [];
-		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+		$this->objectService = $this->createMock(type: ObjectService::class);
 		$this->objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 				$schema = $options?->schema;
@@ -103,7 +103,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 * @return SessionMoveNoticeHandler
 	 */
 	private function handler(?LoggerInterface $logger=null): SessionMoveNoticeHandler {
-		$notices = $this->createMock(originalClassName: SessionChangeNoticeHandlerInterface::class);
+		$notices = $this->createMock(type: SessionChangeNoticeHandlerInterface::class);
 		$notices->method('affectedPeople')->willReturn(['learnerIds' => ['fenna', 'daan'], 'parentIds' => ['parent-fenna']]);
 
 		return new SessionMoveNoticeHandler(
@@ -351,9 +351,9 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingSaveIsLoggedAndSwallowed(): void {
-		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+		$this->objectService = $this->createMock(type: ObjectService::class);
 		$this->objectService->method('saveObject')->willThrowException(new RuntimeException('db down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'Could not write the move notice'),
 			['id' => 'session-1', 'msg' => 'db down']

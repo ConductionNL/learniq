@@ -53,7 +53,7 @@ class AssessmentScoringHandlerTest extends TestCase {
 	 * @return AssessmentScoringHandler
 	 */
 	public static function makeHandler(TestCase $test, ?array $assessment, array $items = []): AssessmentScoringHandler {
-		$objectService = $test->getMockBuilder(ObjectService::class)->disableOriginalConstructor()->getMock();
+		$objectService = \OCA\Learniq\Tests\Support\MockAccess::builder($test, ObjectService::class)->disableOriginalConstructor()->getMock();
 		$objectService->method('findAll')->willReturnCallback(
 			static function (array $config) use ($assessment, $items): array {
 				$uuid = ($config['ids'][0] ?? '');
@@ -73,7 +73,7 @@ class AssessmentScoringHandlerTest extends TestCase {
 			}
 		);
 
-		$logger = $test->getMockBuilder(LoggerInterface::class)->getMock();
+		$logger = \OCA\Learniq\Tests\Support\MockAccess::builder($test, LoggerInterface::class)->getMock();
 
 		return new AssessmentScoringHandler($objectService, $logger);
 	}//end makeHandler()
@@ -314,7 +314,7 @@ class AssessmentScoringHandlerTest extends TestCase {
 	public function testScoreFailsClosedOnAnUnreachableAssessment(): void {
 		$objectService = $this->getMockBuilder(className: ObjectService::class)->disableOriginalConstructor()->getMock();
 		$objectService->expects($this->once())->method('findAll')->willReturn([]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'[AssessmentScoringHandler] Assessment {id} not found or out-of-tenant; blocking submit transition (fail-closed).',
 			['id' => 'exam-1']

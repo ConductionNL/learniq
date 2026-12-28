@@ -142,7 +142,7 @@ class AttendanceWindowAggregatorSummaryTest extends TestCase {
 	 * @return AttendanceWindowAggregator
 	 */
 	private function sessionAggregator(array $sessionsByCohort): AttendanceWindowAggregator {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config) use ($sessionsByCohort): array {
 				$this->queries[] = $config;

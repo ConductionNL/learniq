@@ -58,10 +58,10 @@ class VerwerkingsregisterCsvBuilderTest extends TestCase {
 	 * @return VerwerkingsregisterCsvBuilder
 	 */
 	private function builder(?string $body, ?\Throwable $clientFail=null, bool $routeKnown=true): VerwerkingsregisterCsvBuilder {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturnMap([['Cookie', 'nc_session=abc'], ['requesttoken', 'tok-1']]);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		if ($routeKnown === true) {
 			$urls->method('linkToRoute')->with('openregister.processingLog.index')->willReturn('/apps/openregister/api/avg/verwerkingen');
 		} else {
@@ -70,7 +70,7 @@ class VerwerkingsregisterCsvBuilderTest extends TestCase {
 
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://nc.test' . $url);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $uri, array $options = []) use ($body, $clientFail): IResponse {
 				$this->gets[] = [$uri, $options];
@@ -78,13 +78,13 @@ class VerwerkingsregisterCsvBuilderTest extends TestCase {
 					throw $clientFail;
 				}
 
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(type: IResponse::class);
 				$response->method('getBody')->willReturn((string)$body);
 				return $response;
 			}
 		);
 
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(type: IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
 		return new VerwerkingsregisterCsvBuilder(

@@ -63,7 +63,7 @@ class RegulationAssignPreviewControllerTest extends TestCase {
 	 * @return RegulationAssignPreviewController
 	 */
 	private function controller(RegulationAssignPreview $preview, bool $signedIn=true, bool $allowed=true): RegulationAssignPreviewController {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			function (string $id) {
 				$this->calls[] = 'read ' . $id;
@@ -76,13 +76,13 @@ class RegulationAssignPreviewControllerTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
 		if ($signedIn === true) {
 			$session->method('getUser')->willReturn($user);
 		}
 
-		$actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
+		$actionAuth = $this->createMock(type: ActionAuthService::class);
 		$actionAuth->method('requireAction')->willReturnCallback(
 			function (IUser $user, string $action) use ($allowed): void {
 				$this->calls[] = $action;
@@ -93,10 +93,10 @@ class RegulationAssignPreviewControllerTest extends TestCase {
 		);
 
 		return new RegulationAssignPreviewController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
 			actionAuth: $actionAuth,
-			assignment: $this->createPartialMock(originalClassName: RegulationAssignmentService::class, methods: ['assign']),
+			assignment: $this->createPartialMock(type: RegulationAssignmentService::class, methods: ['assign']),
 			preview: $preview,
 			objectService: $objectService
 		);
@@ -108,7 +108,7 @@ class RegulationAssignPreviewControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePreviewFollowsTheChosenAudience(): void {
-		$preview = $this->createMock(originalClassName: RegulationAssignPreview::class);
+		$preview = $this->createMock(type: RegulationAssignPreview::class);
 		$preview->expects(self::once())->method('preview')
 			->with(
 				self::callback(callback: static fn (array $r): bool => $r['id'] === 'reg-mc'),
@@ -128,7 +128,7 @@ class RegulationAssignPreviewControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePreviewRefusesWhatTheAssignmentRefuses(): void {
-		$preview = $this->createMock(originalClassName: RegulationAssignPreview::class);
+		$preview = $this->createMock(type: RegulationAssignPreview::class);
 		$preview->expects(self::never())->method('preview');
 
 		$signedOut = $this->controller(preview: $preview, signedIn: false);
@@ -146,7 +146,7 @@ class RegulationAssignPreviewControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerWithoutTheActionIsRefusedBeforeTheRead(): void {
-		$preview = $this->createMock(originalClassName: RegulationAssignPreview::class);
+		$preview = $this->createMock(type: RegulationAssignPreview::class);
 		$preview->expects(self::never())->method('preview');
 
 		try {

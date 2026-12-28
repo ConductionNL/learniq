@@ -65,9 +65,9 @@ class CourseStorePublicationTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->publisher    = $this->createMock(originalClassName: CourseStorePublisher::class);
-		$this->shareService = $this->createMock(originalClassName: CourseShareExportService::class);
-		$this->user         = $this->createMock(originalClassName: IUser::class);
+		$this->publisher    = $this->createMock(type: CourseStorePublisher::class);
+		$this->shareService = $this->createMock(type: CourseShareExportService::class);
+		$this->user         = $this->createMock(type: IUser::class);
 		$this->user->method('getUID')->willReturn('docent-07');
 	}//end setUp()
 

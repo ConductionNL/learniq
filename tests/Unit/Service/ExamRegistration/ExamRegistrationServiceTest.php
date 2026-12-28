@@ -123,7 +123,7 @@ class ExamRegistrationServiceTest extends TestCase {
 	}//end setUp()
 
 	private function service(): ExamRegistrationService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$filters = $config['filters'];
@@ -161,13 +161,13 @@ class ExamRegistrationServiceTest extends TestCase {
 					$this->rows[$schema][] = $object;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($object);
 
 				return $entity;
 			}
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(fn (): DateTime => new DateTime($this->now));
 
 		return new ExamRegistrationService(objectService: $objects, time: $time);

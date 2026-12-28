@@ -85,7 +85,7 @@ class NextStepResolverTest extends TestCase {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function attempt(string $learner, float $score): array {
+	private static function makeAttempt(string $learner, float $score): array {
 		return [
 			'id' => 'r-' . $learner . '-' . $score,
 			'assessmentId' => 'a-quiz',
@@ -105,7 +105,7 @@ class NextStepResolverTest extends TestCase {
 	 */
 	public function testALearnerWhoFailsIsSentToTheRefresher(): void {
 		$resolver = $this->resolver();
-		$this->store->rows['assessment-result'] = [self::attempt('jan', 45)];
+		$this->store->rows['assessment-result'] = [self::makeAttempt('jan', 45)];
 
 		self::assertSame(['nextLessonId' => 'l-refresher', 'rule' => 0], $resolver->resolve(lesson: self::quizLesson(), learnerId: 'jan'));
 	}//end testALearnerWhoFailsIsSentToTheRefresher()
@@ -120,7 +120,7 @@ class NextStepResolverTest extends TestCase {
 	 */
 	public function testALearnerWhoPassesContinues(): void {
 		$resolver = $this->resolver();
-		$this->store->rows['assessment-result'] = [self::attempt('jan', 45), self::attempt('jan', 80)];
+		$this->store->rows['assessment-result'] = [self::makeAttempt('jan', 45), self::makeAttempt('jan', 80)];
 
 		self::assertSame(['nextLessonId' => 'l-module-2', 'rule' => null], $resolver->resolve(lesson: self::quizLesson(), learnerId: 'jan'));
 	}//end testALearnerWhoPassesContinues()
@@ -135,7 +135,7 @@ class NextStepResolverTest extends TestCase {
 	 */
 	public function testOnlyTheRequestingLearnersResultsCount(): void {
 		$resolver = $this->resolver();
-		$this->store->rows['assessment-result'] = [self::attempt('piet', 80), self::attempt('jan', 45)];
+		$this->store->rows['assessment-result'] = [self::makeAttempt('piet', 80), self::makeAttempt('jan', 45)];
 
 		self::assertSame('l-refresher', $resolver->resolve(lesson: self::quizLesson(), learnerId: 'jan')['nextLessonId']);
 		self::assertSame('l-module-2', $resolver->resolve(lesson: self::quizLesson(), learnerId: 'piet')['nextLessonId']);
@@ -161,7 +161,7 @@ class NextStepResolverTest extends TestCase {
 			['when' => ['kind' => 'assessment-min-score', 'assessmentId' => 'a-quiz', 'minScore' => 90], 'goToLessonId' => 'l-honours'],
 			['when' => ['kind' => 'lesson-completed', 'lessonId' => 'l-intro'], 'goToLessonId' => 'l-practice'],
 		];
-		$this->store->rows['assessment-result'] = [self::attempt('jan', 80), self::attempt('eva', 95)];
+		$this->store->rows['assessment-result'] = [self::makeAttempt('jan', 80), self::makeAttempt('eva', 95)];
 		$this->store->rows['xapi-statement'] = [
 			['id' => 's-1', 'lessonId' => 'l-intro', 'verified_actor_id' => 'jan', 'tenant_id' => 't1', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed']],
 		];
@@ -202,7 +202,7 @@ class NextStepResolverTest extends TestCase {
 	 */
 	public function testHalfWrittenRulesAreSkipped(): void {
 		$resolver = $this->resolver();
-		$this->store->rows['assessment-result'] = [self::attempt('jan', 45)];
+		$this->store->rows['assessment-result'] = [self::makeAttempt('jan', 45)];
 		$lesson = [
 			'id' => 'l-quiz',
 			'tenant_id' => 't1',

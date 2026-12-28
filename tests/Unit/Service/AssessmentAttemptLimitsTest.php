@@ -110,7 +110,7 @@ class AssessmentAttemptLimitsTest extends TestCase {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function attempt(array $override = []): array {
+	private static function makeAttempt(array $override = []): array {
 		return array_merge(
 			[
 				'assessmentId' => 'a1',
@@ -121,7 +121,7 @@ class AssessmentAttemptLimitsTest extends TestCase {
 			],
 			$override
 		);
-	}//end attempt()
+	}//end makeAttempt()
 
 	/**
 	 * A start with attempts left is let through with the server's stamp; the
@@ -133,13 +133,13 @@ class AssessmentAttemptLimitsTest extends TestCase {
 	 */
 	public function testStartCountsAttemptsAndStampsTheServerClock(): void {
 		$limits = $this->makeLimits();
-		$this->attempts = [self::attempt(['lifecycle' => 'graded'])];
+		$this->attempts = [self::makeAttempt(['lifecycle' => 'graded'])];
 
 		$second = $limits->start(assessment: $this->exams['a1'], payload: ['assessmentId' => 'a1', 'learnerId' => 'learner1', 'accessCode' => 'x']);
 		self::assertNull($second['block']);
 		self::assertSame(['startedAt' => '2026-09-27T09:10:00+00:00', 'attemptNumber' => 2, 'deadlineAt' => '2026-09-27T09:40:00+00:00', 'accessCode' => null], $second['stamp']);
 
-		$this->attempts[] = self::attempt(['lifecycle' => 'submitted']);
+		$this->attempts[] = self::makeAttempt(['lifecycle' => 'submitted']);
 		$third = $limits->start(assessment: $this->exams['a1'], payload: ['assessmentId' => 'a1', 'learnerId' => 'learner1']);
 		self::assertSame(AssessmentAccessPolicy::REASON_ATTEMPTS_USED, $third['block']['reason']);
 		self::assertSame([], $third['stamp']);
@@ -191,9 +191,9 @@ class AssessmentAttemptLimitsTest extends TestCase {
 	 */
 	public function testAnswersLate(): void {
 		$limits = $this->makeLimits();
-		$old = self::attempt();
-		$changed = self::attempt(['responses' => [['itemId' => 'mc', 'response' => ['value' => 'C'], 'autoScore' => null]]]);
-		$scored = self::attempt(['responses' => [['itemId' => 'mc', 'response' => ['value' => 'A'], 'autoScore' => 1]]]);
+		$old = self::makeAttempt();
+		$changed = self::makeAttempt(['responses' => [['itemId' => 'mc', 'response' => ['value' => 'C'], 'autoScore' => null]]]);
+		$scored = self::makeAttempt(['responses' => [['itemId' => 'mc', 'response' => ['value' => 'A'], 'autoScore' => 1]]]);
 
 		self::assertFalse($limits->answersLate(old: $old, new: $changed, uid: 'learner1'), 'inside the time');
 
@@ -201,7 +201,7 @@ class AssessmentAttemptLimitsTest extends TestCase {
 		self::assertTrue($limits->answersLate(old: $old, new: $changed, uid: 'learner1'));
 		self::assertFalse($limits->answersLate(old: $old, new: $scored, uid: 'learner1'), 'scores on unchanged answers');
 		self::assertFalse($limits->answersLate(old: $old, new: $changed, uid: 'learner2'), 'not their attempt');
-		self::assertFalse($limits->answersLate(old: self::attempt(['lifecycle' => 'submitted']), new: $changed, uid: 'learner1'), 'not in progress');
+		self::assertFalse($limits->answersLate(old: self::makeAttempt(['lifecycle' => 'submitted']), new: $changed, uid: 'learner1'), 'not in progress');
 
 		unset($this->exams['a1']);
 		$this->now = '2026-09-27T09:05:00+00:00';

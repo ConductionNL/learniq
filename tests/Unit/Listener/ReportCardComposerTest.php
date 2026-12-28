@@ -872,11 +872,11 @@ class ReportCardComposerTest extends TestCase {
 	 */
 	public function testAnotherRegistersPeriodComposesNothing(): void {
 		$composer = $this->makeComposer(cohorts: ['cohort-a' => ['id' => 'cohort-a', 'learnerIds' => ['learner-1']]]);
-		$objectEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$objectEntity = $this->createMock(type: ObjectEntity::class);
 		$objectEntity->method('jsonSerialize')->willReturn(
 			['id' => 'period-1', 'periodCode' => '1', 'cohortIds' => ['cohort-a'], 'attendanceIncluded' => false]
 		);
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($objectEntity);
 		$event->method('getRegister')->willReturn(\OCA\Learniq\Tests\Support\TransitionScope::OTHER_REGISTER_ID);
 		$event->method('getSchema')->willReturn('report-period');

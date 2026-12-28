@@ -299,7 +299,7 @@ class ExchangeControllersTest extends TestCase {
 	 */
 	public function testACohortIsSentToRod(): void {
 		$this->params = ['target' => 'bron-rod', 'cohortId' => 'cohort-4'];
-		$integriq     = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$integriq     = $this->createMock(type: IntegriqExchangeClient::class);
 		$integriq->expects($this->once())->method('requestJob')->with(
 			'bron-rod',
 			'export',
@@ -308,7 +308,7 @@ class ExchangeControllersTest extends TestCase {
 			'learniq-bron-rod-export-learner',
 			'coordinator-1'
 		)->willReturn('job-21');
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('saveObject');
 
 		$response = $this->requestController(integriq: $integriq, objects: $objects)->create();
@@ -327,7 +327,7 @@ class ExchangeControllersTest extends TestCase {
 	 */
 	public function testAUserWithoutTheRightIsRefused(): void {
 		$this->params = ['target' => 'bron-rod'];
-		$integriq     = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$integriq     = $this->createMock(type: IntegriqExchangeClient::class);
 		$integriq->expects($this->never())->method('requestJob');
 
 		$response = $this->requestController(integriq: $integriq, allowed: false)->create();
@@ -368,7 +368,7 @@ class ExchangeControllersTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSessionAndALeerplichtReportForOnePupil(): void {
-		$integriq = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$integriq = $this->createMock(type: IntegriqExchangeClient::class);
 		$anonymous = new ExchangeRequestController(
 			request: $this->request(),
 			caller: new CallerActions(userSession: $this->session(loggedIn: false), actionAuth: $this->createMock(ActionAuthService::class)),
@@ -386,7 +386,7 @@ class ExchangeControllersTest extends TestCase {
 			'learniq-leerplicht-export-melding',
 			'coordinator-1'
 		)->willReturn('job-3');
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('saveObject');
 
 		$this->assertSame(['jobId' => 'job-3'], $this->requestController(integriq: $integriq, objects: $objects)->create()->getData());

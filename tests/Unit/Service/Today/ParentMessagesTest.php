@@ -139,7 +139,7 @@ class ParentMessagesTest extends TestCase {
 
 		self::assertStringStartsWith(prefix: 'Goedemorgen meester, Vera heeft', string: $line);
 		self::assertStringEndsWith(suffix: '…', string: $line);
-		self::assertLessThanOrEqual(expected: ParentMessages::LINE_LENGTH + 1, actual: mb_strlen($line));
+		self::assertLessThanOrEqual(maximum: ParentMessages::LINE_LENGTH + 1, actual: mb_strlen($line));
 		self::assertStringNotContainsString(needle: "\n", haystack: $line);
 	}//end testALongMessageIsCutAtAWord()
 

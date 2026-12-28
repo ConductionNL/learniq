@@ -67,24 +67,24 @@ class CertificatePdfFieldsSchemaTest extends TestCase {
 	 * @return CertificatePdfDelegationService
 	 */
 	private function service(): CertificatePdfDelegationService {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getBody')->willReturn((string)$this->answer);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		if ($this->answer === null) {
 			$client->method('post')->willThrowException(new RuntimeException('connection refused'));
 		} else {
 			$client->method('post')->willReturn($response);
 		}
 
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(type: IClientService::class);
 		$clients->method('newClient')->willReturn($client);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://nc.example' . $path);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('tok');
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(fn (string $id): bool => $this->filinq && $id === 'filinq');
-		$copies = $this->createMock(originalClassName: ReadableCopiesInterface::class);
+		$copies = $this->createMock(type: ReadableCopiesInterface::class);
 		$copies->method('derive')->willReturn([]);
 
 		return new CertificatePdfDelegationService(
