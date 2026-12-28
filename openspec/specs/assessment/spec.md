@@ -150,6 +150,7 @@ invigilator's decision, recorded through the existing review queue, changes a fl
 Act Art. 14, same discipline as the external-provider path).
 
 #### Scenario: A fullscreen exit is logged as a reviewable flag
+<!-- @e2e exclude covered by tests/unit-js/takeAssessmentFlags.test.mjs 'leaving fullscreen appends a pending-review fullscreen-exit flag', 'no fullscreen listener is attached without lockdownBrowser' and 'the flag path never writes to the assessment result' (node unit test, npm run test:js-unit); the browser's fullscreenchange event itself is not drivable in a headless run -->
 - **GIVEN** a learner taking an Assessment with `proctoring.nativeTestMode: true` and `lockdownBrowser: true`
 - **WHEN** the learner exits fullscreen during the attempt
 - **THEN** a `fullscreen-exit` flag with `reviewDecision: "pending"` is appended to the associated
