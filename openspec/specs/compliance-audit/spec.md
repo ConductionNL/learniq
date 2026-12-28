@@ -170,6 +170,7 @@ The system MUST refuse any update that changes an evidence field of an `Attestat
 The `revoke` transition MUST require a non-empty `revocationReason` and MUST stay available to hr and compliance-officers. It MUST write only `lifecycle` and `revocationReason`. The signing transition MUST stamp `signedAt`.
 
 #### Scenario: Revoke with a reason
+<!-- @e2e exclude backend guard logic with no DOM surface; covered by AttestationRevocationGuardTest::testRevokeWithAReasonIsAllowed and AttestationFreezeListenerTest::testRevokingCannotChangeEvidence (phpunit) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer runs `revoke` with the reason "Signed for the wrong course"
@@ -177,6 +178,7 @@ The `revoke` transition MUST require a non-empty `revocationReason` and MUST sta
 - **AND** its evidence fields and signature are unchanged
 
 #### Scenario: Revoke without a reason
+<!-- @e2e exclude backend guard logic with no DOM surface; covered by AttestationRevocationGuardTest::testRevokeWithoutAReasonIsRefused (phpunit) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer runs `revoke` without a reason

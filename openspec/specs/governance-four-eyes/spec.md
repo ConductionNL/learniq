@@ -16,12 +16,14 @@ The system MUST refuse a publish or republish of a grade entry in a locked repor
 - **THEN** the transition is denied and the message says a second approver is required
 
 #### Scenario: A second person approves a correction
+<!-- @e2e exclude backend guard logic with no DOM surface; covered by DataCorrectionDecisionGuardTest::testASecondPersonApproves and CorrectionApprovalsTest::testASecondApproverCoversThePublish and LinkCoveringCorrectionActionTest::testTheCoveringCorrectionIsNamedOnTheEntry (phpunit) -->
 
 - **GIVEN** a correction request from teacher A for a grade entry
 - **WHEN** principal B approves it and teacher A republishes
 - **THEN** the republish succeeds and the entry records both users
 
 #### Scenario: The requester cannot approve
+<!-- @e2e exclude backend guard logic with no DOM surface; covered by DataCorrectionDecisionGuardTest::testTheRequesterCannotApprove (phpunit) -->
 
 - **GIVEN** a correction request by teacher A
 - **WHEN** teacher A approves it
