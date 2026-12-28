@@ -513,11 +513,15 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: Someone opens a link they were given
 
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
+
 - **GIVEN** a valid certificate "Certificaat rekenen 2F" for Fenna de Jong
 - **WHEN** someone opens its verification link in a browser, signed out
 - **THEN** the page says "Echt en geldig" with the title, the name and the four checks
 
 #### Scenario: A revoked certificate in the browser
+
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
 
 - **GIVEN** a revoked certificate
 - **WHEN** someone opens its link in a browser
@@ -525,11 +529,15 @@ Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify dra
 
 #### Scenario: An expired certificate in the browser
 
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
+
 - **GIVEN** a certificate "Certificaat rekenen 2F" for Fenna de Jong that expired on 1 September 2026
 - **WHEN** someone opens its link in a browser
 - **THEN** the page says it is no longer valid, with the expiry date, the title and the name
 
 #### Scenario: An unknown id in the browser
+
+<!-- @e2e exclude covered by credentialVerifyPage.test.mjs (node test runner) -->
 
 - **GIVEN** an id that matches no certificate
 - **WHEN** someone opens a verification link with that id in a browser
