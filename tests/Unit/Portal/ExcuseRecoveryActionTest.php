@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * The guardian reads that the school saw her report and ends an open
  * illness; a pupil who reports for herself does the same.
  */
+#[UsesClass(\OCA\Learniq\Portal\StudentAbsenceAction::class)]
 #[CoversClass(\OCA\Learniq\Portal\ExcuseRecoveryAction::class)]
 #[CoversClass(\OCA\Learniq\Portal\ParentSitePages::class)]
 #[CoversClass(\OCA\Learniq\Portal\PortalContributionProvider::class)]

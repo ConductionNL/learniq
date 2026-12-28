@@ -41,6 +41,7 @@ use RuntimeException;
 /**
  * A guardian asks leave for her own child only; the pupil's teachers are stamped.
  */
+#[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
 #[CoversClass(\OCA\Learniq\Listener\LeaveRequestPortalStamp::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\CaseListenerRegistrar::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar::class)]

@@ -26,8 +26,10 @@ namespace OCA\Learniq\Tests\Unit\Listener\Registrar;
 use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
 #[CoversClass(\OCA\Learniq\Listener\Registrar\BootListenerRegistrar::class)]
 class BootListenerRegistrarFallbackTest extends TestCase {
 
