@@ -656,6 +656,7 @@ A detail page that declares `config.board` MUST render one tab strip holding the
 The BSA decision and the attendance flag MUST show a "Wat nu?" card for the stages that need an action, listing the steps with the ones already done marked, and a line about what follows.
 
 #### Scenario: A concept BSA decision
+<!-- @e2e exclude covered by tests/unit-js/bsaDecisionWhatNow.test.mjs 'a concept BSA decision lists its three steps, each done by a field of the decision' and 'the What now card reads in Dutch as the scenario says' (node unit test, npm run test:js-unit); the card is drawn by the shared detail page renderer from config.nextStep, which tests/unit-js/boardDetail.test.mjs covers -->
 - **GIVEN** a BSA decision in concept whose student has been warned and heard
 - **WHEN** the examination board secretary opens it
 - **THEN** "Wat nu?" lists Waarschuwing gegeven and Student gehoord as done and Motivering geschreven as open, with the line that the decision goes to the examination board
