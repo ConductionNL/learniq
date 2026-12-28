@@ -303,6 +303,13 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 - **WHEN** the learner scores their own Submission against the Rubric and submits the `SelfAssessment`
 - **THEN** it transitions to `submitted`, and the Submission's own lifecycle is unaffected
 
+#### Scenario: An Assignment enables self-assessment without peer review
+
+<!-- @e2e exclude Node test tests/unit-js/selfAssessmentPrompt.test.mjs. -->
+- **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `peerReviewEnabled: false`
+- **WHEN** a learner submits their work
+- **THEN** they are prompted for a `SelfAssessment` per `selfAssessmentTiming`, and no `PeerReview` allocation occurs for this Assignment
+
 ### Requirement: A learner hands in their own work and the teacher marks it
 The Submission authorization MUST let every signed-in user create a submission, MUST let a learner named in `learnerIds` update it while its lifecycle is `draft` (file upload, saving the references, the `submit` transition), and MUST let `instructors`, `compliance-officers` and `team-leads` read and update it for marking. Because create cannot be narrowed by a match, the `submit` guard MUST refuse a caller who is not in `learnerIds`, except administrators and system calls. Late hand-in MUST be its own transition, `submitLate` (draft to `late`), because a guard cannot change a transition's target state: `SubmissionWindowGuard` MUST allow `submit` only inside the window and `submitLate` only after the deadline of an assignment with `allowLateSubmission`, and the hand-in screen MUST pick the transition that fits the deadline.
 

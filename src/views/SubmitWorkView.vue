@@ -62,10 +62,13 @@ import { getFilePickerBuilder } from '@nextcloud/dialogs'
 import { generateRemoteUrl, generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import {
+	asksSelfAssessmentAfterHandIn,
+	asksSelfAssessmentBeforeHandIn,
 	handInAction,
 	objectId,
 	objectsUrl,
 	oneObject,
+	selfAssessmentLocation,
 	transitionUrl,
 } from '../utils/customPages.js'
 import { filesFromMyFiles } from '../utils/myFiles.js'
@@ -82,7 +85,13 @@ export default {
 	},
 
 	data() {
-		return { loading: true, loadError: '', assignment: {}, pickError: '' }
+		return {
+			loading: true,
+			loadError: '',
+			assignment: {},
+			pickError: '',
+			nextLocation: null,
+		}
 	},
 
 	computed: {
@@ -205,9 +214,7 @@ export default {
 					...created,
 					attachmentRefs: refs,
 				})
-				await axios.post(generateUrl(transitionUrl(id)), {
-					action: handInAction(this.assignment),
-				})
+				await this.handInOrAsk(id)
 				this.$refs.dialog.setResult({ success: true })
 			} catch (e) {
 				this.$refs.dialog.setResult({
@@ -216,6 +223,25 @@ export default {
 						|| this.t('learniq', 'Your work could not be handed in.'),
 				})
 			}
+		},
+
+		/**
+		 * Hand the saved submission in, or, when the assignment asks for a self-assessment
+		 * first, leave it a draft; remember where the learner goes next.
+		 *
+		 * @param {string} id The submission UUID.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assignments/spec.md#scenario-an-assignment-enables-self-assessment-without-peer-review
+		 */
+		async handInOrAsk(id) {
+			const beforeHandIn = asksSelfAssessmentBeforeHandIn(this.assignment)
+			if (!beforeHandIn) {
+				const action = handInAction(this.assignment)
+				await axios.post(generateUrl(transitionUrl(id)), { action })
+			}
+			const asked = beforeHandIn || asksSelfAssessmentAfterHandIn(this.assignment)
+			const target = { assignmentId: this.assignmentId, submissionId: id, beforeHandIn }
+			this.nextLocation = asked ? selfAssessmentLocation(target) : null
 		},
 
 		/**
@@ -272,17 +298,20 @@ export default {
 		},
 
 		/**
-		 * Back to the assignment.
+		 * On to the learner's self-assessment when the assignment asks for one, else back
+		 * to the assignment.
 		 *
 		 * @return {void}
 		 * @spec openspec/specs/nextcloud-app/spec.md#requirement-every-custom-page-renders-a-registered-component
 		 */
 		leave() {
 			this.$router
-				.push({
-					name: 'AssignmentDetail',
-					params: { id: this.assignmentId },
-				})
+				.push(
+					this.nextLocation ?? {
+						name: 'AssignmentDetail',
+						params: { id: this.assignmentId },
+					},
+				)
 				.catch(() => {})
 		},
 	},
