@@ -553,6 +553,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `CohortDetail`'s header MUST show the cohort's own `name`, not the static page-type label. This is satisfied by the current `@conduction/nextcloud-vue` `CnDetailPage` component's `objectDisplayName`/`displayTitle` resolution (which prefers `obj.name` over the `title` prop) consuming `Cohort.name` (already a required property); no manifest change is needed.
 
 #### Scenario: A coordinator opens a cohort and sees its name in the header
+<!-- @e2e exclude covered by tests/unit-js/cohortDetailHeader.test.mjs 'CohortDetail leaves the header to the cohort name' and 'every cohort has a name for the header to show' (node unit test, npm run test:js-unit); the name itself is drawn by @conduction/nextcloud-vue CnDetailPage, which prefers obj.name when the page sets no titleTemplate, titleField or header -->
 - **GIVEN** `CohortDetail` for a cohort named "3HV-B"
 - **WHEN** the page renders and the object has loaded
 - **THEN** the header reads "3HV-B", not the literal string "Cohort"
