@@ -114,7 +114,7 @@ lifecycle.
 
 #### Scenario: A programme declares its required competencies
 
-<!-- @e2e exclude Pure OpenRegister schema field; consumed by the competency capability's SkillsGapDashboard.vue, whose own scenario and @e2e reference live in specs/competency/spec.md. -->
+<!-- @e2e exclude Pure OpenRegister schema field; consumed by the competency capability's SkillsGapDashboard.vue, whose own scenario and @e2e reference live in specs/competency/spec.md. Covered by ProgrammeRequiredCompetenciesRegisterTest::testAProgrammeDeclaresItsRequiredCompetencies (phpunit). -->
 
 - **GIVEN** a `Programme` being authored
 - **WHEN** the coordinator sets `requiredCompetencyIds` to the set of competencies the programme's
@@ -123,7 +123,7 @@ lifecycle.
 
 #### Scenario: An existing programme without declared required competencies is unaffected
 
-<!-- @e2e exclude Additive-field default-value handling; no DOM surface. -->
+<!-- @e2e exclude Additive-field default-value handling; no DOM surface. Covered by ProgrammeRequiredCompetenciesRegisterTest::testAProgrammeWithoutRequiredCompetenciesIsUnaffected (phpunit). -->
 
 - **GIVEN** a pre-existing `Programme` row with no `requiredCompetencyIds` set
 - **WHEN** it is read
