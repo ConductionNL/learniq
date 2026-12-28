@@ -126,6 +126,7 @@ Each MUST be reachable both by clicking its card on the landing page and by navi
 directly to its route (deep link).
 
 #### Scenario: All former Learning leaf routes remain routable after collapse
+<!-- @e2e exclude covered by tests/unit-js/navigationLeafRoutes.test.mjs 'every former Learning leaf keeps its route' (node unit test, npm run test:js-unit); a leaf is routable while its page stays declared at its route, which the node test pins; the page itself is drawn by the library's CnPageRenderer -->
 
 - GIVEN the cards-collapse refactor is deployed
 - WHEN a user navigates directly to `/courses`, `/curriculum/programmes`, `/learning-plans`, `/assignments`, `/assessments`, or `/grades/entries`
@@ -133,6 +134,7 @@ directly to its route (deep link).
 - AND no redirect to a landing page or dashboard occurs for a direct deep-link navigation
 
 #### Scenario: All former People leaf routes remain routable after collapse
+<!-- @e2e exclude covered by tests/unit-js/navigationLeafRoutes.test.mjs 'every former People leaf keeps its route' (node unit test, npm run test:js-unit); a leaf is routable while its page stays declared at its route, which the node test pins; the page itself is drawn by the library's CnPageRenderer -->
 
 - GIVEN the cards-collapse refactor is deployed
 - WHEN a user navigates directly to `/learner-profiles`, `/enrolments`, `/attendance/records`, or `/credentials`
@@ -155,7 +157,7 @@ The system MUST NOT expose an `App health` page or menu entry inside the Scholiq
 - **THEN** no `App health` menu entry is present in the navigation, in the settings foldout, or in the footer
 
 #### Scenario: The App-health route no longer resolves in-app
-<!-- @e2e exclude Negative-route/absence assertion — verified by the manifest unit test (no `AdminHealth` page id, no `/admin/health` route) and the registry unit test (no `ScholiqAdminHealth` entry), not a positive DOM behaviour. -->
+<!-- @e2e exclude Negative-route/absence assertion — verified by tests/unit-js/navigationLeafRoutes.test.mjs 'no page, menu entry or registry entry is left for App health' (node unit test), the manifest unit test (no `AdminHealth` page id, no `/admin/health` route) and the registry unit test (no `ScholiqAdminHealth` entry), not a positive DOM behaviour. -->
 - **GIVEN** the App-health removal is deployed
 - **WHEN** the manifest `pages[]` and `menu[]` and `src/registry.js` are inspected
 - **THEN** there is no `AdminHealth` page, no `AdminHealthMenu` menu entry, and no `ScholiqAdminHealth` registry entry or import
