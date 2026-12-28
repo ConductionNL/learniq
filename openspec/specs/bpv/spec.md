@@ -221,21 +221,18 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 `BpvPlacement` MUST declare an `authorization` block. Read MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads`, `coordinators` and `administration-managers`, to the user whose id is in `schoolCoachId`, and to the user whose id is in `learnerId`. Create and update MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads` and `coordinators`. The block MUST NOT grant delete.
 
 #### Scenario: A coordinator-only stagecoördinator sees the placements
-<!-- @e2e exclude covered in part by BpvCoachAuthorizationRegisterTest::testBpvPlacementReadIsScopedToGroupsCoachAndLearner (phpunit): the BpvPlacement read grant lists the `coordinators` group; that OpenRegister applies that rule to a read is the platform's and is not driven here -->
 
 - **GIVEN** a user in the `coordinators` group and in no other learniq group
 - **WHEN** they open the BPV placements index
 - **THEN** the placements of their tenant are listed
 
 #### Scenario: The named coach reads their own placement
-<!-- @e2e exclude covered in part by BpvCoachAuthorizationRegisterTest::testBpvPlacementReadIsScopedToGroupsCoachAndLearner (phpunit): the grant matches `schoolCoachId` to the signed-in user, for any member of `authenticated`, so the coach needs no group; that OpenRegister applies that rule to a read is the platform's and is not driven here -->
 
 - **GIVEN** a `BpvPlacement` whose `schoolCoachId` is user `coach-01`, who is in none of the listed groups
 - **WHEN** `coach-01` reads that placement
 - **THEN** the read succeeds, and a placement naming another coach stays hidden from them
 
 #### Scenario: A learner reads their own placement only
-<!-- @e2e exclude covered in part by BpvCoachAuthorizationRegisterTest::testBpvPlacementReadIsScopedToGroupsCoachAndLearner (phpunit): the grant matches `learnerId` to the signed-in user and nothing wider; that OpenRegister applies that rule to a read is the platform's and is not driven here -->
 
 - **GIVEN** two placements, one with `learnerId` `leerling-01` and one for another learner
 - **WHEN** `leerling-01` lists placements
@@ -245,13 +242,11 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 `Praktijkopleider` MUST declare an `authorization` block. Read MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads`, `coordinators` and `administration-managers`; create and update to `instructors`, `hr`, `compliance-officers`, `team-leads` and `coordinators`. It MUST NOT carry a self-match entry, because a praktijkopleider has no Nextcloud account.
 
 #### Scenario: A coordinator registers a workplace supervisor
-<!-- @e2e exclude covered by tests/Unit/Settings/BpvCoachAuthorizationRegisterTest.php::testWritesGoToTheWriterGroupsAndNobodyDeletes and ::testPraktijkopleiderReadIsGroupOnly (phpunit: `coordinators` is in the create, update and read lists of Praktijkopleider; the register enforces them) -->
 - **GIVEN** a user in the `coordinators` group
 - **WHEN** they create a `Praktijkopleider` for a leerbedrijf
 - **THEN** the object is created and they can read it back
 
 #### Scenario: A learner cannot read supervisor contact details
-<!-- @e2e exclude covered by tests/Unit/Settings/BpvCoachAuthorizationRegisterTest.php::testPraktijkopleiderReadIsGroupOnly (phpunit: the read list is the six staff groups, with no learner group and no self-match; the register enforces it) -->
 - **GIVEN** a user in no staff group
 - **WHEN** they list `Praktijkopleider` objects
 - **THEN** no object is returned
@@ -602,7 +597,6 @@ When a praktijkopleider returns a week, she MUST name one of its days and write 
 A week of BPV hours waiting for the workplace trainer MUST show the student's name and the week's working days in words, next to the hours. The server MUST write both from the week, and from its placement when the week names no student, and replace any value a client sends.
 
 #### Scenario: Petra's weeks to approve
-<!-- @e2e exclude covered by tests/Unit/Listener/ReadableCopyStampTest.php::testAWeekOfHoursNamesItsStudentAndDays (phpunit) and tests/e2e/portal-design/esdoornveen.spec.ts "Petra's overview names the student and the days of the waiting week" (browser) -->
 - **GIVEN** Milan sent his hours for ISO week 2026-W40
 - **WHEN** Petra opens her overview
 - **THEN** the waiting week reads "Milan de Groot" and "28 september tot en met 2 oktober"

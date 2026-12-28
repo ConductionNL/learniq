@@ -98,12 +98,10 @@ The system MUST use the NL Design System double-fallback CSS pattern (`var(--cn-
 The system MUST expose the app's persisted settings (the keys managed by `SettingsService`, currently `register`) plus the derived metadata fields `openregisters` (whether OpenRegister is installed) and `isAdmin` (whether the current user is in the admin group) through a JSON Settings API. A GET request MUST return the merged settings + metadata; a POST request MUST persist only the known config keys present in the payload and return the updated merged settings. The frontend settings store and the personal/admin Settings views MUST read and write exclusively through this API.
 
 #### Scenario: Reading current settings
-<!-- @e2e exclude covered by SettingsServiceTest::testGetSettingsReadsEveryKeyAndTheMetadata and SettingsServiceTest::testNonAdminsAndAnonymousAreNotAdmin (phpunit); the controller's index() returns the service's answer unchanged -->
 - **WHEN** the frontend requests `GET /apps/scholiq/api/settings`
 - **THEN** the response contains every managed config key, an `openregisters` boolean, and an `isAdmin` boolean
 
 #### Scenario: Persisting a changed setting
-<!-- @e2e exclude covered by SettingsServiceTest::testUpdateWritesOnlyTheManagedKeysSent and SettingsControllerWriteTest::testCreateDelegatesToUpdateAndStillWrites (phpunit) -->
 - **WHEN** the frontend POSTs `{ register: "scholiq" }` to the Settings API
 - **THEN** only the `register` config key is written and the response echoes the updated merged settings
 
@@ -254,7 +252,6 @@ The system MUST persist `LearniqSettings` (`segment`: `po`/`vo`/`mbo`/`he`/`corp
 `LearniqSettings` MUST render as a manifest-declared index+detail page pair, visible only to `admin`, with no custom Vue component and no bespoke PHP controller.
 
 #### Scenario: An administrator opens the segment setting
-<!-- @e2e exclude covered by tests/unit-js/learniqSettingsPage.test.mjs 'the segment setting is a declarative index and detail page pair' and 'only admins see the menu entry for the segment setting' (node unit test, npm run test:js-unit); the pages render through the same index and detail renderer as every other schema -->
 - **GIVEN** the `LearniqSettings` page is configured
 - **WHEN** an administrator navigates to it
 - **THEN** the page renders via the standard declarative data/related widgets, matching every other schema's detail page in this app

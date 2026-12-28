@@ -23,14 +23,10 @@ The system SHALL return a stored per-user preference value for a given key (scop
 - **WHEN** get-preference is called
 - **THEN** the response MUST be 401 Unauthorized
 
-<!-- @e2e exclude The preferences endpoint is OpenRegister's AppHost GenericPreferencesController; learniq only routes to it. Covered there by GenericPreferencesControllerTest::testAnonymousCallerGets401. -->
-
 #### Scenario: Key is sanitized
 - **GIVEN** a key containing unsafe characters
 - **WHEN** the value is read
 - **THEN** only the sanitized key within the `pref_` namespace MUST be consulted
-
-<!-- @e2e exclude The preferences endpoint is OpenRegister's AppHost GenericPreferencesController; learniq only routes to it. Covered there by GenericPreferencesControllerTest::testKeySanitisationBlocksNamespaceEscape and testMixedKeyIsSanitisedIntoSafeCharset. -->
 
 ### Requirement: Set user preference (REQ-PREF-002)
 The system SHALL persist a per-user preference value for a given key scoped to the authenticated user. The set-preference endpoint MUST require an authenticated user, MUST sanitize the key, MUST store a non-empty value, and MUST clear the value when an empty string is supplied; an unauthenticated request MUST be rejected and an invalid key MUST yield a bad-request response.
@@ -39,8 +35,6 @@ The system SHALL persist a per-user preference value for a given key scoped to t
 - **GIVEN** an existing stored preference
 - **WHEN** set-preference is called with an empty value
 - **THEN** the preference MUST be deleted and null returned
-
-<!-- @e2e exclude The preferences endpoint is OpenRegister's AppHost GenericPreferencesController; learniq only routes to it. Covered there by GenericPreferencesControllerTest::testSetPreferenceEmptyValueDeletes. -->
 
 ## OpenSpec changes
 

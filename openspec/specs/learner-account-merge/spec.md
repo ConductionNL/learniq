@@ -89,8 +89,6 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 
 #### Scenario: The picker leaves out the profile itself and inactive ones
 
-<!-- @e2e exclude covered by tests/Unit/Manifest/LearnerMergePageActionTest.php::testThePickerOffersOtherActiveProfilesOnly (phpunit: the page declares a picker filtered to active profiles that excludes the profile itself; the picker's rendering is the library's) -->
-
 - **GIVEN** an active profile A, an active profile B and a merged profile C
 - **WHEN** a user in `hr` starts the merge on A
 - **THEN** the picker offers B and offers neither A nor C
@@ -111,8 +109,6 @@ When `LearnerMergeGuard` refuses, the page MUST show the guard's reason and both
 A profile in state `merged` MUST show "Merged into" with a link to the surviving profile, and MUST offer no lifecycle action.
 
 #### Scenario: Open an old account
-
-<!-- @e2e exclude covered by tests/Unit/Manifest/LearnerMergePageActionTest.php::testAMergedProfileLinksToTheSurvivor (phpunit: the page declares a "Merged into" row shown for a merged profile that resolves the survivor's name and links to its page) -->
 
 - **GIVEN** a profile merged into another
 - **WHEN** a user in `hr` opens it

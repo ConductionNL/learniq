@@ -653,8 +653,6 @@ The roll-call page MUST list every pupil of one group for one day, each starting
 
 #### Scenario: The teacher marks one pupil late and one absent without permission
 
-<!-- @e2e exclude covered by tests/Unit/Service/Attendance/RollCallServiceTest.php::testSaveWritesLateMinutesAndAnUnauthorisedAbsence (phpunit) -->
-
 - **GIVEN** the teacher of Groep 7 opens today's register
 - **WHEN** they mark Vera late by 10 minutes and Daan absent without permission, and save
 - **THEN** Vera's record has status `late` and `lateMinutes` 10
@@ -672,15 +670,11 @@ A member of `instructors` MUST open only the registers of groups whose `teacherI
 
 #### Scenario: A teacher cannot open another group
 
-<!-- @e2e exclude covered by tests/Unit/Service/Attendance/RollCallServiceTest.php::testATeacherCannotOpenAnotherGroup (phpunit; open and save both refused with 403) -->
-
 - **GIVEN** the teacher of Groep 7
 - **WHEN** they ask for the register of Groep 3
 - **THEN** the answer is refused and nothing is shown
 
 #### Scenario: A coordinator opens any group
-
-<!-- @e2e exclude covered by tests/Unit/Service/Attendance/RollCallServiceTest.php::testACoordinatorOpensAnyGroup (phpunit) -->
 
 - **GIVEN** a member of `coordinators`
 - **WHEN** they open the roll-call
@@ -846,7 +840,6 @@ On a `reported` flag the page MUST offer "Record the municipality's answer", whi
 The `AttendanceFlags` list MUST show the lifecycle as a column and MUST let the user filter on it.
 
 #### Scenario: Filter on open flags
-<!-- @e2e exclude covered by tests/unit-js/attendanceFlagPages.test.mjs 'Scenario "Filter on open flags"' (node unit test, npm run test:js-unit): the Open quick filter selects the open lifecycle only; the listing itself is OpenRegister's -->
 
 - **GIVEN** flags in `open`, `in-handling` and `resolved`
 - **WHEN** the user filters the list on `open`

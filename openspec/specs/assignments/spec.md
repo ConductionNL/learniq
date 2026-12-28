@@ -892,15 +892,11 @@ An `Assignment` MUST carry a title, instructions, the course or group it belongs
 
 #### Scenario: A learner sees a published assignment with its date
 
-<!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'an assignment carries its instructions and hand-in date' (node unit test, npm run test:js-unit); the properties and the read rule are the register's, which the node test pins; the learner view renders them -->
-
 - **GIVEN** a teacher creates the assignment "Betoog schrijven" with instructions and a hand-in date of 14 March
 - **WHEN** the teacher publishes it and a learner of the group opens it
 - **THEN** the learner reads the instructions and the hand-in date
 
 #### Scenario: A draft assignment stays with the teacher
-
-<!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'a draft is read by the teacher groups only' (node unit test, npm run test:js-unit); the list is filtered by the register's read rule, which the node test pins -->
 
 - **GIVEN** the assignment "Betoog schrijven" in `draft`
 - **WHEN** a learner lists assignments
