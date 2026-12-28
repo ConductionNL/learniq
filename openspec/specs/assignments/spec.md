@@ -340,8 +340,7 @@ learner who has not handed in, and MUST mark them overdue once `Assignment.dueAt
 section MUST render nothing for a user without the `teacher` or `admin` dashboard view.
 
 #### Scenario: Six of twenty-four have not handed in
-
-
+<!-- @e2e exclude covered by tests/unit-js/handInStatus.test.mjs ('six of twenty-four have not handed in: 18 handed in, 2 started, 4 not started') -->
 - **GIVEN** an assignment for a cohort of 24 learners, with 18 submissions in `submitted`, `late`
   or `returned`, 2 in `draft`, and 4 learners without a submission
 - **WHEN** a teacher opens the assignment
@@ -364,8 +363,7 @@ section MUST render nothing for a user without the `teacher` or `admin` dashboar
 - **THEN** that learner is marked overdue
 
 #### Scenario: A pupil does not see the roster
-
-
+<!-- @e2e exclude covered by tests/unit-js/handInStatus.test.mjs ('only the teacher and admin views see the roster') -->
 - **GIVEN** a user whose dashboard views are only `student`
 - **WHEN** they open the assignment
 - **THEN** the hand-in status section renders nothing
@@ -390,15 +388,13 @@ dashboard view, and nothing when peer review is off.
   processed
 
 #### Scenario: Manual allocation offers no button
-
-
+<!-- @e2e exclude covered by tests/unit-js/peerReviewAllocation.test.mjs ('manual allocation shows the section without a button') -->
 - **GIVEN** an assignment with `peerReviewAllocationStrategy: manual`
 - **WHEN** a teacher opens it
 - **THEN** the section says reviewers are added by hand and shows no allocate button
 
 #### Scenario: Pupils and assignments without peer review show nothing
-
-
+<!-- @e2e exclude covered by tests/unit-js/peerReviewAllocation.test.mjs ('pupils and assignments without peer review show nothing') -->
 - **GIVEN** a user with only the `student` view, or an assignment with `peerReviewEnabled: false`
 - **WHEN** the assignment page renders
 - **THEN** the peer review section renders nothing
