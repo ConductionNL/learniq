@@ -117,8 +117,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 		$cohortIds = $this->resolveCallerCohortIds(uid: $uid, taught: $taughtCohortIds, electives: $electiveCourseIds);
 
 		$read = $this->rawSessions(
-			uid: $uid,
-			groups: ['cohortIds' => $cohortIds, 'electiveCourseIds' => $electiveCourseIds],
+			caller: ['uid' => $uid, 'cohortIds' => $cohortIds, 'electiveCourseIds' => $electiveCourseIds],
 			window: [$windowFrom, $windowTo]
 		);
 		$rawSessions = $read['sessions'];
@@ -171,16 +170,17 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 	 * timetable source: those of their cohorts and elective courses, then
 	 * those they teach or cover.
 	 *
-	 * @param string                                                               $uid    The caller.
-	 * @param array{cohortIds: array<int,string>, electiveCourseIds: array<int,string>} $groups The caller's cohorts and elective courses.
-	 * @param array{0: string, 1: string}                                          $window The window start (inclusive) and end (exclusive).
+	 * @param array<string, mixed>        $caller `uid`, `cohortIds` and `electiveCourseIds` of the caller.
+	 * @param array{0: string, 1: string} $window The window start (inclusive) and end (exclusive).
 	 *
 	 * @return array{source: string, sessions: array<int,array<string,mixed>>} The source's name and the lessons.
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
 	 */
-	private function rawSessions(string $uid, array $groups, array $window): array {
+	private function rawSessions(array $caller, array $window): array {
 		[$from, $to] = $window;
+		$uid         = (string)$caller['uid'];
+		$groups      = $caller;
 		$source      = $this->sources->current();
 
 		// With planninq a teacher can have lessons of their own, and with
