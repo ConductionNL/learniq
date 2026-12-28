@@ -83,7 +83,6 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 - **AND** the duplicate's enrolments belong to the chosen profile
 
 #### Scenario: A teacher does not see the action
-<!-- @e2e tests/e2e/learner-merge.spec.ts "an instructor is not offered the merge" -->
 
 - **GIVEN** a user in `instructors` only
 - **WHEN** the user opens an active profile
