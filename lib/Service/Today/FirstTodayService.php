@@ -427,4 +427,12 @@ class FirstTodayService {
 		);
 	}//end roleOf()
 
+	/**
+	 * The logger a failed read is written to.
+	 *
+	 * @return LoggerInterface
+	 */
+	private function failureLogger(): LoggerInterface {
+		return $this->logger;
+	}//end failureLogger()
 }//end class
