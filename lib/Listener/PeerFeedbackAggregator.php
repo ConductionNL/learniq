@@ -183,26 +183,38 @@ class PeerFeedbackAggregator implements IEventListener {
 	 */
 	private static function reviewFigures(array $released): array {
 		$feedbackItems = [];
-		$scores = [];
 		foreach ($released as $review) {
-			$totalScore = $review['totalScore'] ?? null;
-			if (is_numeric($totalScore) === true) {
-				$scores[] = (float)$totalScore;
-			}
-
 			$feedbackItems[] = [
 				'comments' => $review['comments'] ?? null,
 				'rubricScores' => $review['rubricScores'] ?? [],
 			];
 		}
 
-		$averageScore = null;
-		if (empty($scores) === false) {
-			$averageScore = (float)array_sum($scores) / (float)count($scores);
+		return ['feedbackItems' => $feedbackItems, 'averageScore' => self::averageScore(released: $released)];
+	}//end reviewFigures()
+
+	/**
+	 * The mean of the numeric total scores of the released PeerReviews.
+	 *
+	 * @param array<int,array<string,mixed>> $released The released PeerReviews.
+	 *
+	 * @return float|null Null when no review carries a numeric total score.
+	 */
+	private static function averageScore(array $released): ?float {
+		$scores = [];
+		foreach ($released as $review) {
+			$totalScore = $review['totalScore'] ?? null;
+			if (is_numeric($totalScore) === true) {
+				$scores[] = (float)$totalScore;
+			}
 		}
 
-		return ['feedbackItems' => $feedbackItems, 'averageScore' => $averageScore];
-	}//end reviewFigures()
+		if ($scores === []) {
+			return null;
+		}
+
+		return (float)array_sum($scores) / (float)count($scores);
+	}//end averageScore()
 
 	/**
 	 * The Submission's learner user ids, the people the summary's read rule

@@ -287,15 +287,24 @@ class SetupController extends Controller {
 		}
 
 		if ($this->maySetSegment() === false) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'Only an administrator or an administration manager can choose the kind of organisation.'],
-				statusCode: Http::STATUS_FORBIDDEN,
-			);
+			return $this->segmentForbidden();
 		}
 
 		$this->segments->setSegment(segment: $code, actor: $this->userSession->getUser()?->getUID());
 		return $code;
 	}//end saveSegmentAnswer()
+
+	/**
+	 * The refusal for a caller who may not choose the kind of organisation.
+	 *
+	 * @return JSONResponse A 403 with the reason.
+	 */
+	private function segmentForbidden(): JSONResponse {
+		return new JSONResponse(
+			data: ['success' => false, 'message' => 'Only an administrator or an administration manager can choose the kind of organisation.'],
+			statusCode: Http::STATUS_FORBIDDEN,
+		);
+	}//end segmentForbidden()
 
 	/**
 	 * Run a privileged server-side setup action.
