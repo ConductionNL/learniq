@@ -506,11 +506,15 @@ The guardian's `parentReportCards` collection MUST declare `filesDownload: true`
 
 #### Scenario: A guardian downloads her child's report card
 
+<!-- @e2e exclude covered in part by ParentReportCardDownloadTest::testTheReportCardsCollectionDeclaresFilesDownload and ::testOnlyAPublishedCardIsDownloadable (phpunit: the collection opts in to the file download, behind the published filter). Not asserted: the served PDF bytes, which need a running portal. -->
+
 - **GIVEN** a guardian signed in to the portal and a published report card with a PDF for her child
 - **WHEN** she opens her child's report cards and chooses "Download as PDF"
 - **THEN** she receives the PDF
 
 #### Scenario: Another child's report card
+
+<!-- @e2e exclude covered in part by ParentReportCardDownloadTest::testTheDownloadIsScopedToTheGuardiansOwnChildren (phpunit: the download is scoped by the guardian's claim over the child join). Not asserted: the 404 answer itself, which portaliq serves. -->
 
 - **GIVEN** the same guardian and a published report card of a child who is not hers
 - **WHEN** a download of that card's file is requested in her session
