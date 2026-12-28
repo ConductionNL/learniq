@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Learniq\Service\LessonNoteReader::class)]
 #[UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallPagedRows::class)]
 class LessonNoteReaderGoldenTest extends TestCase {
 	use GoldenFile;
 
