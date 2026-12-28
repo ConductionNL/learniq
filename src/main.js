@@ -122,7 +122,7 @@ try {
  */
 function tryLoadTranslations() {
 	try {
-		const result = loadTranslations('learniq', () => {})
+		const result = loadTranslations('learniq')
 		if (result && typeof result.then === 'function') {
 			result.then(
 				() => {},
