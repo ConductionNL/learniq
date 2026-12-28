@@ -36,6 +36,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,12 +45,11 @@ use ReflectionProperty;
 
 /**
  * Unit tests for the bespoke service overrides.
- *
- * @covers \OCA\Learniq\AppInfo\Registrar\ServiceOverrideRegistrar
- * @uses   \OCA\Learniq\Controller\SettingsController
- * @uses   \OCA\Learniq\Repair\InitializeSettings
- * @uses   \OCA\Learniq\Service\SettingsService
  */
+#[CoversClass(\OCA\Learniq\AppInfo\Registrar\ServiceOverrideRegistrar::class)]
+#[UsesClass(\OCA\Learniq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Learniq\Repair\InitializeSettings::class)]
+#[UsesClass(\OCA\Learniq\Service\SettingsService::class)]
 final class ServiceOverrideRegistrarTest extends TestCase {
 
 	/**

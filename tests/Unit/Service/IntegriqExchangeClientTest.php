@@ -31,6 +31,8 @@ use OCA\Learniq\Exception\IntegriqUnavailableException;
 use OCA\Learniq\Service\IntegriqExchangeClient;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -179,11 +181,11 @@ class IntegriqExchangeClientTest extends TestCase {
 	 *
 	 * Runs in its own process: the foreign class takes the place of the contract copy there only.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnIntegriqClassThatIsNoEventFailsClosed(): void {
 		eval('namespace OCA\Integriq\Event; class ExchangeMappingRequestedEvent { public function __construct(mixed ...$arguments) {} }');
 		$client = $this->client(

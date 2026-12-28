@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\XapiRequestBody;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The raw request body.
- *
- * @covers \OCA\Learniq\Service\XapiRequestBody
  */
+#[CoversClass(\OCA\Learniq\Service\XapiRequestBody::class)]
 class XapiRequestBodyTest extends TestCase {
 
 	/**

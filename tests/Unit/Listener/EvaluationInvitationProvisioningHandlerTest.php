@@ -28,6 +28,8 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Listener\EvaluationInvitationProvisioningHandler;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCP\EventDispatcher\Event;
 use Psr\Log\LoggerInterface;
@@ -36,10 +38,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for EvaluationInvitationProvisioningHandler::handle() on EvaluationCampaign → open.
- *
- * @covers \OCA\Learniq\Listener\EvaluationInvitationProvisioningHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
  */
+#[CoversClass(\OCA\Learniq\Listener\EvaluationInvitationProvisioningHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class EvaluationInvitationProvisioningHandlerTest extends TestCase {
 
 	/**

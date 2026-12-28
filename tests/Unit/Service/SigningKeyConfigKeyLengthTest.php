@@ -45,6 +45,7 @@ use OCA\Learniq\Service\LearningRecordExportSigningService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -138,9 +139,8 @@ class SigningKeyConfigKeyLengthTest extends TestCase {
 	 * @param string $tenantId A UUID tenant id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider tenantIds
 	 */
+	#[DataProvider('tenantIds')]
 	public function testSigningKeyLifecycleFitsNextcloudKeyLimit(string $tenantId): void {
 		$appConfig = $this->appConfig();
 		$crypto = $this->crypto();

@@ -10,15 +10,15 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\CoursePackage;
 
 use OCA\Learniq\Service\CoursePackage\PackageXmlValueReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the first attribute or text value of a tag from a package XML file,
  * and answers null for a missing file, unparsable XML, a missing tag or an
  * empty value.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\PackageXmlValueReader
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\PackageXmlValueReader::class)]
 class PackageXmlValueReaderFirstElementTest extends TestCase {
 
 	/**

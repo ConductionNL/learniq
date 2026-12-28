@@ -29,15 +29,16 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\MbzExtractor;
 use PharData;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for MbzExtractor.
- *
- * @covers \OCA\Learniq\Service\MbzExtractor
- * @uses   \OCA\Learniq\Service\ExtractionTarget
  */
+#[CoversClass(\OCA\Learniq\Service\MbzExtractor::class)]
+#[UsesClass(\OCA\Learniq\Service\ExtractionTarget::class)]
 class MbzExtractorTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../../fixtures/course-packages/minimal-moodle.mbz';

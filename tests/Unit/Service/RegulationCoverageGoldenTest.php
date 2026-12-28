@@ -15,16 +15,17 @@ use OCA\Learniq\Service\RegulationAudienceResolver;
 use OCA\Learniq\Service\RegulationCoverageService;
 use OCA\Learniq\Service\RunningExemptions;
 use OCA\Learniq\Tests\Support\GoldenFile;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins byRegulation() against golden/RegulationCoverage.json: the counts,
  * percentages and RAG states per regulation, and every question asked of
  * the rollup and the audience, in order.
- *
- * @covers \OCA\Learniq\Service\RegulationCoverageService
- * @uses   \OCA\Learniq\Service\RunningExemptions
  */
+#[CoversClass(\OCA\Learniq\Service\RegulationCoverageService::class)]
+#[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
 class RegulationCoverageGoldenTest extends TestCase {
 	use GoldenFile;
 

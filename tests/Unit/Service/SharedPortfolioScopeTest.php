@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\SharedPortfolioScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SharedPortfolioScope.
- *
- * @covers \OCA\Learniq\Service\SharedPortfolioScope
  */
+#[CoversClass(\OCA\Learniq\Service\SharedPortfolioScope::class)]
 class SharedPortfolioScopeTest extends TestCase {
 
 	/**

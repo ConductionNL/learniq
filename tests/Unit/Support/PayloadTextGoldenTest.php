@@ -29,6 +29,7 @@ use OCA\Learniq\Listener\ConferenceSignupPortalStamp;
 use OCA\Learniq\Listener\ConferenceSlotBookingStamp;
 use OCA\Learniq\Listener\ExcuseRequestOwnerStamp;
 use OCA\Learniq\Service\Attendance\ExcuseRequestStaffOwner;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -62,9 +63,8 @@ class PayloadTextGoldenTest extends TestCase {
 	 * @param string $method The reading method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readers')]
 	public function testAValueIsReadTheSameWay(string $class, string $method): void {
 		$reader = new ReflectionMethod($class, $method);
 		$instance = null;

@@ -26,6 +26,7 @@ namespace OCA\Learniq\Tests\Unit\Contract;
 use DOMDocument;
 use OCA\Learniq\Service\CommonCartridgeParser;
 use OCA\Learniq\Service\MoodleBackupParser;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,9 +49,8 @@ use PHPUnit\Framework\TestCase;
  * These tests install the same loader and assert the parsers still work, so a
  * regression to `load($path)` is one named red test rather than a silent
  * production outage.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class NextcloudXmlLoaderContractTest extends TestCase {
 
 	/**

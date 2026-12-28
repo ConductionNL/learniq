@@ -27,14 +27,15 @@ use OCA\Learniq\Service\AttainmentEvidence;
 use OCA\Learniq\Service\CompetencyAttainmentWriter;
 use OCA\Learniq\Service\GradeEvidenceRollup;
 use OCA\Learniq\Service\ObjectRowReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Missing rows, undeclared competencies and uncomputable percentages.
- *
- * @covers \OCA\Learniq\Service\GradeEvidenceRollup
- * @uses \OCA\Learniq\Service\AttainmentEvidence
  */
+#[CoversClass(\OCA\Learniq\Service\GradeEvidenceRollup::class)]
+#[UsesClass(\OCA\Learniq\Service\AttainmentEvidence::class)]
 class GradeEvidenceRollupTest extends TestCase {
 
 	/**

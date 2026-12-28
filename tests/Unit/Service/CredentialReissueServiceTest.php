@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,15 +44,14 @@ use RuntimeException;
 /**
  * A run over a register-faithful store; signing and the Europass form are
  * doubles, the transition is recorded with the data it writes.
- *
- * @covers \OCA\Learniq\Service\CredentialReissueService
- * @covers \OCA\Learniq\Service\CredentialRebuild
- * @uses   \OCA\Learniq\Service\CredentialReissueRun
- * @uses   \OCA\Learniq\Service\ReissueDecision
- * @uses   \OCA\Learniq\Service\CredentialPage
- * @uses   \OCA\Learniq\Service\CredentialSigningService
- * @uses   \OCA\Learniq\Service\CredentialOrigin
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialReissueService::class)]
+#[CoversClass(\OCA\Learniq\Service\CredentialRebuild::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialReissueRun::class)]
+#[UsesClass(\OCA\Learniq\Service\ReissueDecision::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialPage::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialSigningService::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialOrigin::class)]
 class CredentialReissueServiceTest extends TestCase {
 
 	/**

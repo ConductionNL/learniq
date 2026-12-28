@@ -25,26 +25,26 @@ use OCA\Learniq\Service\Today\FirstTodayProbe;
 use OCA\Learniq\Service\Today\FirstTodayService;
 use OCA\Learniq\Service\Today\TodayTiles;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\Today\TodayTiles
- * @covers \OCA\Learniq\Service\Today\FirstTodayService
- * @uses   \OCA\Learniq\Service\Today\FirstTodayProbe
- * @uses   \OCA\Learniq\Service\Today\RegisterFacts
- * @uses   \OCA\Learniq\Service\Today\AttendanceFacts
- * @uses   \OCA\Learniq\Service\Today\PlacementFacts
- * @uses   \OCA\Learniq\Service\Today\ExamFacts
- * @uses   \OCA\Learniq\Service\Today\TodayCountFacts
- * @uses   \OCA\Learniq\Service\Today\FirstTodayRules
- * @uses   \OCA\Learniq\Service\Today\FollowUpFacts
- * @uses   \OCA\Learniq\Service\Today\TodayContext
- * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
- * @uses   \OCA\Learniq\Service\Today\MentorSignals
- */
+#[CoversClass(\OCA\Learniq\Service\Today\TodayTiles::class)]
+#[CoversClass(\OCA\Learniq\Service\Today\FirstTodayService::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FirstTodayProbe::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\RegisterFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\AttendanceFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\PlacementFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\ExamFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayCountFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FirstTodayRules::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FollowUpFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorGroupFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorSignals::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayHeadReads::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 class TodayTilesTest extends TestCase {

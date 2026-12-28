@@ -38,21 +38,29 @@ configurable per-round), and a booking window (`bookingOpensAt`/`bookingClosesAt
 
 - **GIVEN** a coordinator creates a `ConferenceRound` for a report period
 - **WHEN** they set `slotDurationMinutes: 10` and `bufferMinutes: 2` for three cohorts
-- **THEN** the round persists that scope and timing, and every generated `ConferenceSlot` for the
-  round is exactly 10 minutes long with at least 5 minutes before the next slot for the same
-  teacher
+- **THEN** the round persists that scope and timing, and every free slot generated
+  for the round is exactly 10 minutes long, and the next slot of the same availability block
+  starts 2 minutes later (the round's `bufferMinutes`, which defaults to 0)
+- @e2e exclude covered by ConferenceSlotSlicerTest::testATenMinuteSlotWithATwoMinuteBufferLeavesTwoMinutes (phpunit)
 
-### Requirement: Booking window auto-closes on schedule, not by a PHP TimedJob
+### Requirement: A booking window closes at its time, and a coordinator closes the round
 
-The transition from `booking-open` to `booking-closed` MUST fire via a declared `scheduled`-type
-`x-openregister-notifications` trigger keyed to `ConferenceRound.bookingClosesAt` — not a PHP
-TimedJob — matching the `attendance` spec's "declared calculation trigger, not a TimedJob" posture.
+A new booking MUST be refused once `ConferenceRound.bookingClosesAt` has passed, through the
+`isBookingClosed` calculation and the booking check in `ConferenceSlotBookingStamp`, with no PHP
+TimedJob involved. The round's state does not move by itself: a declared `scheduled`-type
+`x-openregister-notifications` rule, `bookingAutoClosed`, tells the `coordinators` group that the window
+has passed, and the round moves from `booking-open` to `booking-closed` when a coordinator runs the
+`close-booking` transition (the `generate` step that follows is the coordinator's anyway). This matches
+the `attendance` spec's "declared calculation trigger, not a TimedJob" posture.
 
-#### Scenario: Booking closes automatically at the declared close time
+#### Scenario: Booking closes at the declared close time
 
-- **GIVEN** a `ConferenceRound` in `booking-open` with `bookingClosesAt` in the past
-- **WHEN** the declared `scheduled` trigger evaluates
-- **THEN** the round transitions to `booking-closed` without any PHP TimedJob polling it
+- **GIVEN** a `ConferenceRound` in `booking-open` whose `bookingClosesAt` has passed
+- **WHEN** a guardian tries to book a free time of that round
+- **THEN** the booking is refused with `slot-round-closed`
+- **AND** the declared `bookingAutoClosed` scheduled trigger notifies the `coordinators` group to close the window
+- **AND** the round stays in `booking-open` until a coordinator runs `close-booking`
+- @e2e exclude covered by ConferenceSlotBookingStampTest::testATimeOutsideTheChildsOfferOrAClosedOrPlannedRoundIsRefused (phpunit)
 
 ### Requirement: Digital invitations are a declared transition notification to the round's invited learners
 

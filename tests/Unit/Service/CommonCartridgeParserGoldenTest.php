@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CommonCartridgeParser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -32,10 +33,9 @@ use RuntimeException;
  * Pins CommonCartridgeParser::parseManifest() per manifest against
  * tests/Unit/Service/golden/CommonCartridgeParser.json. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\CommonCartridgeParser
- * @covers \OCA\Learniq\Service\CoursePackage\CommonCartridgeItemTree
  */
+#[CoversClass(\OCA\Learniq\Service\CommonCartridgeParser::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeItemTree::class)]
 class CommonCartridgeParserGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/CommonCartridgeParser.json';

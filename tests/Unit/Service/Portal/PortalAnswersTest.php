@@ -24,12 +24,12 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
 use OCA\Learniq\Service\Portal\PortalAnswers;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Portal\PortalAnswers
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
- */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalAnswers::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
 class PortalAnswersTest extends TestCase {
 
 	/**

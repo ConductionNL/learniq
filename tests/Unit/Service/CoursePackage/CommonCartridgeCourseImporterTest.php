@@ -21,6 +21,8 @@ use OCA\Learniq\Service\CoursePackage\ResourceSlot;
 use OCA\Learniq\Service\QtiImportService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -35,18 +37,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The object writer, reporter and manifest parser are real, built over a
  * mocked ObjectService; the QTI import service and the resource router are
  * mocked so every call they receive can be asserted.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CommonCartridgeCourseImporter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageOutput
- * @uses \OCA\Learniq\Service\CoursePackage\CourseMetadataFilter
- * @uses \OCA\Learniq\Service\CoursePackage\OrganizationWalk
- * @uses \OCA\Learniq\Service\CoursePackage\PackageContext
- * @uses \OCA\Learniq\Service\CoursePackage\ResourceSlot
- * @uses \OCA\Learniq\Service\CoursePackage\CommonCartridgeItemTree
- * @uses \OCA\Learniq\Service\CommonCartridgeParser
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeCourseImporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageOutput::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CourseMetadataFilter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\OrganizationWalk::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\PackageContext::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ResourceSlot::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeItemTree::class)]
+#[UsesClass(\OCA\Learniq\Service\CommonCartridgeParser::class)]
 class CommonCartridgeCourseImporterTest extends TestCase {
 
 	private const TENANT = 'tenant-1';

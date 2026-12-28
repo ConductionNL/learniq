@@ -19,12 +19,12 @@ namespace OCA\Learniq\Tests\Unit\Service\Exam;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Service\Exam\ExamProgress;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Exam\ExamProgress
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- */
+#[CoversClass(\OCA\Learniq\Service\Exam\ExamProgress::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
 class ExamProgressTest extends TestCase {
 
 	/**

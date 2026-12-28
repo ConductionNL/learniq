@@ -22,15 +22,15 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Authentication, the `credential.migrate` gate, the row limits, the dry run
  * and the server-side organisation.
- *
- * @covers \OCA\Learniq\Controller\CredentialMigrationController
  */
+#[CoversClass(\OCA\Learniq\Controller\CredentialMigrationController::class)]
 final class CredentialMigrationControllerTest extends TestCase {
 
 	private const ROW = ['learner' => 'p-100', 'course' => 'VCA', 'legacyNumber' => 'OLD-1', 'issuedAt' => '2024-03-01', 'tenant_id' => 'other-tenant'];

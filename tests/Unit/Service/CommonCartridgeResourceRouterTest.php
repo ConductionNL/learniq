@@ -32,19 +32,20 @@ use OCA\Learniq\Service\CoursePackage\PackageContext;
 use OCA\Learniq\Service\CoursePackage\PackageXmlValueReader;
 use OCA\Learniq\Service\CoursePackage\ResourceSlot;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A webcontent resource whose Lesson cannot be saved leaves no Material behind.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CommonCartridgeResourceRouter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageOutput
- * @uses   \OCA\Learniq\Service\CoursePackage\PackageContext
- * @uses   \OCA\Learniq\Service\CoursePackage\ResourceSlot
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeResourceRouter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageOutput::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\PackageContext::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ResourceSlot::class)]
 class CommonCartridgeResourceRouterTest extends TestCase {
 
 	/**

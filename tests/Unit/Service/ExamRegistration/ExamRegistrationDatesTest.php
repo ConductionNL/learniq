@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\ExamRegistration;
 
 use OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The days and moments of an exam registration list, in Dutch words.
- *
- * @covers \OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates
  */
+#[CoversClass(\OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates::class)]
 class ExamRegistrationDatesTest extends TestCase {
 
 	/**

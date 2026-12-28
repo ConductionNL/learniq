@@ -24,11 +24,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\SeedProfileCards;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\SeedProfileCards
- */
+#[CoversClass(\OCA\Learniq\Service\SeedProfileCards::class)]
 final class SeedProfileCardsTest extends TestCase {
 
 	/**

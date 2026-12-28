@@ -25,15 +25,16 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\LearnerManagerLookup;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for LearnerManagerLookup.
- *
- * @covers \OCA\Learniq\Service\LearnerManagerLookup
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\LearnerManagerLookup::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class LearnerManagerLookupTest extends TestCase {
 
 	/**

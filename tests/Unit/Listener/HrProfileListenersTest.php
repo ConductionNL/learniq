@@ -39,14 +39,13 @@ use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Listener\HrFieldOwnershipGuard
- * @covers \OCA\Learniq\Listener\ProfileScopeChangeHandler
- */
+#[CoversClass(\OCA\Learniq\Listener\HrFieldOwnershipGuard::class)]
+#[CoversClass(\OCA\Learniq\Listener\ProfileScopeChangeHandler::class)]
 class HrProfileListenersTest extends TestCase {
 
 	/**

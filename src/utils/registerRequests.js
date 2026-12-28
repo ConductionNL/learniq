@@ -11,6 +11,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
+import { criterionWeight } from './rubricMatrix.js'
+
 /**
  * The headers of a JSON read.
  *
@@ -100,15 +102,21 @@ export function rubricScoresOf(selectedLevels) {
 }
 
 /**
- * The sum of the points of the selected levels.
+ * The sum of the points of the selected levels, each times its criterion's
+ * weight. The weight comes from the rubric when it is given (a saved score
+ * holds none), else from the level; a criterion without a positive weight
+ * counts once.
  *
- * @param {Record<string, {points: number}>} selectedLevels Criterion id to level.
+ * @param {Record<string, {points: number, weight?: number}>} selectedLevels Criterion id to level.
+ * @param {object|null} rubric The assignment's Rubric with `criteria`, when there is one.
  * @return {number} The total.
  * @spec openspec/specs/assignments/spec.md#scenario-a-reviewer-completes-an-assigned-peerreview
+ * @spec openspec/specs/assignments/spec.md#scenario-a-criterion-with-twice-the-weight-counts-twice
  */
-export function rubricPoints(selectedLevels) {
-	return Object.values(selectedLevels).reduce(
-		(sum, sel) => sum + (sel.points || 0),
+export function rubricPoints(selectedLevels, rubric = null) {
+	const weights = new Map((rubric?.criteria ?? []).map((one) => [one.criterionId, criterionWeight(one)]))
+	return Object.entries(selectedLevels).reduce(
+		(sum, [criterionId, sel]) => sum + (sel.points || 0) * (weights.get(criterionId) ?? criterionWeight(sel)),
 		0,
 	)
 }

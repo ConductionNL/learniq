@@ -21,12 +21,12 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Keuzedeel\KeuzedeelStore
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelRules
- */
+#[CoversClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelStore::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelRules::class)]
 class KeuzedeelStoreTest extends TestCase {
 
 	/**

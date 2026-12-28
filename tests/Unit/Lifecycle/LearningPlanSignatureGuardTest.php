@@ -35,15 +35,15 @@ use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\GuardVerdicts;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Tests for LearningPlanSignatureGuard::check().
- *
- * @covers \OCA\Learniq\Lifecycle\LearningPlanSignatureGuard
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\LearningPlanSignatureGuard::class)]
 class LearningPlanSignatureGuardTest extends TestCase {
 	use GuardVerdicts;
 

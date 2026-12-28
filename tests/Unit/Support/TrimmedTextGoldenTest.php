@@ -28,6 +28,7 @@ use OCA\Learniq\Service\CompetencyAlignmentNormaliser;
 use OCA\Learniq\Service\CourseSharePackageBuilder;
 use OCA\Learniq\Service\CourseSharingGate;
 use OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -60,9 +61,8 @@ class TrimmedTextGoldenTest extends TestCase {
 	 * @param string $method The reading method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readers')]
 	public function testAValueIsReadTheSameWay(string $class, string $method): void {
 		$reader = new ReflectionMethod($class, $method);
 		$instance = null;

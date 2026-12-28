@@ -14,6 +14,8 @@ use OCA\Learniq\Service\CoursePackage\CourseMetadataFilter;
 use OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
@@ -23,10 +25,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Tests CoursePackageObjectWriter: the payload of every object a package
  * import creates in the `learniq` register, the UUID it reads back, and the
  * delete it forwards.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter
- * @uses \OCA\Learniq\Service\CoursePackage\CourseMetadataFilter
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CourseMetadataFilter::class)]
 class CoursePackageObjectWriterTest extends TestCase {
 
 	/**

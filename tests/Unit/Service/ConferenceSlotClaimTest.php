@@ -22,13 +22,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\ConferenceSlotClaim;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ConferenceSlotClaim.
- *
- * @covers \OCA\Learniq\Service\ConferenceSlotClaim
  */
+#[CoversClass(\OCA\Learniq\Service\ConferenceSlotClaim::class)]
 class ConferenceSlotClaimTest extends TestCase {
 
 	/**

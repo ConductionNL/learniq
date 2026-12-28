@@ -303,6 +303,13 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 - **WHEN** the learner scores their own Submission against the Rubric and submits the `SelfAssessment`
 - **THEN** it transitions to `submitted`, and the Submission's own lifecycle is unaffected
 
+#### Scenario: An Assignment enables self-assessment without peer review
+
+<!-- @e2e exclude Node test tests/unit-js/selfAssessmentPrompt.test.mjs. -->
+- **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `peerReviewEnabled: false`
+- **WHEN** a learner submits their work
+- **THEN** they are prompted for a `SelfAssessment` per `selfAssessmentTiming`, and no `PeerReview` allocation occurs for this Assignment
+
 ### Requirement: A learner hands in their own work and the teacher marks it
 The Submission authorization MUST let every signed-in user create a submission, MUST let a learner named in `learnerIds` update it while its lifecycle is `draft` (file upload, saving the references, the `submit` transition), and MUST let `instructors`, `compliance-officers` and `team-leads` read and update it for marking. Because create cannot be narrowed by a match, the `submit` guard MUST refuse a caller who is not in `learnerIds`, except administrators and system calls. Late hand-in MUST be its own transition, `submitLate` (draft to `late`), because a guard cannot change a transition's target state: `SubmissionWindowGuard` MUST allow `submit` only inside the window and `submitLate` only after the deadline of an assignment with `allowLateSubmission`, and the hand-in screen MUST pick the transition that fits the deadline.
 
@@ -658,9 +665,10 @@ read the work from this projection and MUST NOT fetch the Submission.
 operator: eq, value: $userId}}]` — independent of `Assignment.peerReviewAnonymity`, so a submission's author
 can never read a raw `PeerReview` row. The author MUST instead read peer feedback through
 `PeerFeedbackSummary`, computed by `PeerFeedbackAggregator` from `released` `PeerReview`s for that Submission:
-when `peerReviewAnonymity` is `blind` or `double-blind`, `feedbackItems[].reviewerId` MUST be computed as
-`null`; when `open`, it MUST be populated with the reviewer's identity. This is a server-enforced guarantee on
-the reviewer-identity axis via object-shape projection, not a UI convention. The reviewee-identity axis for
+whatever `peerReviewAnonymity` is (`open`, `blind` or `double-blind`), the summary MUST NOT name the reviewer:
+its `feedbackItems` carry the comments and rubric scores only, with no `reviewerId` and no PeerReview id. `open`
+means only that reviewers see whose work they review (the reviewee axis below); it never reveals a reviewer
+to the pupil. This is a server-enforced guarantee on the reviewer-identity axis via object-shape projection, not a UI convention. The reviewee-identity axis for
 `double-blind` (hiding whose work a reviewer is grading) MUST be enforced by the server on the reviewer's
 path: the reviewer reads the work only through the projection in "A reviewer reads the work through a
 server-side projection", which withholds the authors, and never needs read access to the Submission. Staff
@@ -675,19 +683,14 @@ outside this guarantee and documented as such.
 - **WHEN** that author requests the `PeerReview` object directly
 - **THEN** the request is denied by `x-property-rbac.read` (fail-closed)
 
-#### Scenario: Blind and double-blind hide reviewer identity in the feedback summary
+#### Scenario: The feedback summary never names a reviewer, whatever the anonymity
 
-<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit) -->
-- **GIVEN** an Assignment with `peerReviewAnonymity: blind` (or `double-blind`) and a `released` `PeerReview`
-  for one of its Submissions
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit, run for blind, double-blind and open) -->
+- **GIVEN** an Assignment with `peerReviewAnonymity` `blind`, `double-blind` or `open`, and a `released`
+  `PeerReview` for one of its Submissions
 - **WHEN** `PeerFeedbackAggregator` computes the Submission's `PeerFeedbackSummary`
-- **THEN** the corresponding `feedbackItems[].reviewerId` is `null`
-
-#### Scenario: Open anonymity reveals reviewer identity in the feedback summary
-- **GIVEN** an Assignment with `peerReviewAnonymity: open` and a `released` `PeerReview` for one of its
-  Submissions
-- **WHEN** `PeerFeedbackAggregator` computes the Submission's `PeerFeedbackSummary`
-- **THEN** the corresponding `feedbackItems[].reviewerId` is populated with the reviewer's identity
+- **THEN** the summary's `feedbackItems` carry the comments and rubric scores, with no reviewer id and no
+  PeerReview id
 
 #### Scenario: Double-blind reviewee-identity hiding is server-enforced on the reviewer's path
 
@@ -897,6 +900,7 @@ A `Rubric` MUST hold an ordered list of criteria, each with a label, a weight an
 
 #### Scenario: A criterion with twice the weight counts twice
 
+<!-- @e2e exclude Node test tests/unit-js/rubricCriterionWeight.test.mjs. -->
 - **GIVEN** a rubric with "Structuur" weight 1 and "Argumentatie" weight 2
 - **WHEN** a teacher marks a submission and picks the top level on both
 - **THEN** "Argumentatie" contributes twice the points of "Structuur" to the mark

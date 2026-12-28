@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\QtiChoiceOrderResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Non-choice, empty, unparseable and choiceless items; fixed choices keep their place.
- *
- * @covers \OCA\Learniq\Service\QtiChoiceOrderResolver
  */
+#[CoversClass(\OCA\Learniq\Service\QtiChoiceOrderResolver::class)]
 class QtiChoiceOrderResolverTest extends TestCase {
 
 	/**

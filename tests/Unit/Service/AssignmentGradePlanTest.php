@@ -24,14 +24,14 @@ use OCA\Learniq\Service\AssignmentGradePlan;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for AssignmentGradePlan.
- *
- * @covers \OCA\Learniq\Service\AssignmentGradePlan
  */
+#[CoversClass(\OCA\Learniq\Service\AssignmentGradePlan::class)]
 class AssignmentGradePlanTest extends TestCase {
 
 	/**

@@ -27,14 +27,14 @@ use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\Learniq\Service\CourseStore\CourseStorePublisher;
 use OCP\AppFramework\Http;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\Service\CourseStore\CourseStorePublication
- * @uses   \OCA\Learniq\Exception\SharingBlockedException
- */
+#[CoversClass(\OCA\Learniq\Service\CourseStore\CourseStorePublication::class)]
+#[UsesClass(\OCA\Learniq\Exception\SharingBlockedException::class)]
 class CourseStorePublicationTest extends TestCase {
 
 	/**

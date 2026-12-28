@@ -16,6 +16,7 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Timetabling\Source\TimetableSource;
 use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -23,9 +24,8 @@ use RuntimeException;
  * Pins lessonsOf() for cohorts, teachers and rooms, roomsOfCohorts() and
  * labels() against golden/TimetableDirectory.json, with every source call
  * in the order it was made.
- *
- * @covers \OCA\Learniq\Service\TimetableDirectory
  */
+#[CoversClass(\OCA\Learniq\Service\TimetableDirectory::class)]
 class TimetableDirectoryGoldenTest extends TestCase {
 	use GoldenFile;
 
@@ -163,7 +163,7 @@ class TimetableDirectoryGoldenTest extends TestCase {
 	 * @return array<int|string,mixed>
 	 */
 	private function windowOf(?string $from, ?string $to): array {
-		if (str_starts_with((string)$from, '2026-11-02') === true) {
+		if ($from === '2026-11-02T00:00:00+00:00') {
 			return [$from, $to];
 		}
 

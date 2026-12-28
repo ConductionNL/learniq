@@ -26,15 +26,16 @@ namespace OCA\Learniq\Tests\Unit\Timetabling;
 use OCA\Learniq\Timetabling\ConflictScan;
 use OCA\Learniq\Timetabling\SessionWindowLoader;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lookups of SessionWindowLoader that the conflict scan cannot reach.
- *
- * @covers \OCA\Learniq\Timetabling\SessionWindowLoader
- * @uses   \OCA\Learniq\Timetabling\ConflictScan
- * @uses   \OCA\Learniq\Support\EntityRow
  */
+#[CoversClass(\OCA\Learniq\Timetabling\SessionWindowLoader::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\ConflictScan::class)]
+#[UsesClass(\OCA\Learniq\Support\EntityRow::class)]
 class SessionWindowLoaderTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ use OCA\Learniq\Portal\PortalTenant;
 use OCA\Learniq\Portal\PortalTenants;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -36,12 +37,11 @@ use RuntimeException;
 
 /**
  * The company lies in the portal's organisation, or the check refuses.
- *
- * @covers \OCA\Learniq\Portal\EmployerCompanyTenancy
- * @covers \OCA\Learniq\Portal\PortalTenants
- * @covers \OCA\Learniq\Portal\PortalTenant
- * @covers \OCA\Learniq\Portal\ReadsOrganisationTenant
  */
+#[CoversClass(\OCA\Learniq\Portal\EmployerCompanyTenancy::class)]
+#[CoversClass(\OCA\Learniq\Portal\PortalTenants::class)]
+#[CoversClass(\OCA\Learniq\Portal\PortalTenant::class)]
+#[CoversClass(\OCA\Learniq\Portal\ReadsOrganisationTenant::class)]
 class EmployerCompanyTenancyTest extends TestCase {
 
 	/**

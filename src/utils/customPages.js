@@ -57,6 +57,51 @@ export function handInAction(assignment, now = new Date()) {
 }
 
 /**
+ * Whether the learner is asked for a self-assessment before the hand-in. An assignment
+ * asks only when `selfAssessmentEnabled` is true; the timing then says when
+ * (`before-submission`, `after-submission` or `both`, default `after-submission`).
+ * `both` asks once, before the hand-in: the learner has one self-assessment per submission.
+ *
+ * @param {object} assignment The assignment (selfAssessmentEnabled, selfAssessmentTiming).
+ * @return {boolean}
+ * @spec openspec/specs/assignments/spec.md#scenario-an-assignment-enables-self-assessment-without-peer-review
+ */
+export function asksSelfAssessmentBeforeHandIn(assignment) {
+	if (assignment?.selfAssessmentEnabled !== true) return false
+	const timing = assignment.selfAssessmentTiming ?? 'after-submission'
+	return timing === 'before-submission' || timing === 'both'
+}
+
+/**
+ * Whether the learner is asked for a self-assessment once the work is handed in.
+ *
+ * @param {object} assignment The assignment (selfAssessmentEnabled, selfAssessmentTiming).
+ * @return {boolean}
+ * @spec openspec/specs/assignments/spec.md#scenario-an-assignment-enables-self-assessment-without-peer-review
+ */
+export function asksSelfAssessmentAfterHandIn(assignment) {
+	if (assignment?.selfAssessmentEnabled !== true) return false
+	return (assignment.selfAssessmentTiming ?? 'after-submission') === 'after-submission'
+}
+
+/**
+ * The route of the learner's self-assessment of one submission. Asked before the
+ * hand-in, it carries `handIn=1` so the page hands the work in once the
+ * self-assessment is submitted.
+ *
+ * @param {{assignmentId: string, submissionId: string, beforeHandIn: boolean}} target The assignment, the submission, and whether the work still has to be handed in.
+ * @return {{name: string, params: object, query: object}} The vue-router location.
+ * @spec openspec/specs/assignments/spec.md#scenario-an-assignment-enables-self-assessment-without-peer-review
+ */
+export function selfAssessmentLocation({ assignmentId, submissionId, beforeHandIn }) {
+	return {
+		name: 'SelfAssessmentView',
+		params: { assignmentId, id: submissionId },
+		query: beforeHandIn ? { handIn: '1' } : {},
+	}
+}
+
+/**
  * Whether an assignment has a readable deadline that lies before `now`.
  *
  * @param {object} assignment The assignment (dueAt).

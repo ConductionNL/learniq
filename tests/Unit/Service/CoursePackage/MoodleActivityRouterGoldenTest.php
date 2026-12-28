@@ -19,6 +19,8 @@ use OCA\Learniq\Service\CoursePackage\PackageXmlValueReader;
 use OCA\Learniq\Service\MoodleQuizQuestionMapper;
 use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\GoldenFile;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -29,11 +31,10 @@ require_once __DIR__ . '/../../../Support/GoldenFile.php';
  * Pins MoodleActivityRouter::routeActivity() against
  * golden/MoodleActivityRouter.json: per activity, the report entries it
  * appends, every call on its collaborators in order, and what was logged.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\MoodleActivityRouter
- * @uses \OCA\Learniq\Service\CoursePackage\CoursePackageOutput
- * @uses \OCA\Learniq\Service\CoursePackage\PackageContext
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\MoodleActivityRouter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageOutput::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\PackageContext::class)]
 class MoodleActivityRouterGoldenTest extends TestCase {
 	use GoldenFile;
 

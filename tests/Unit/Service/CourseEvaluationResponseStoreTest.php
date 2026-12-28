@@ -24,13 +24,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CourseEvaluationResponseStore.
- *
- * @covers \OCA\Learniq\Service\CourseEvaluationResponseStore
  */
+#[CoversClass(\OCA\Learniq\Service\CourseEvaluationResponseStore::class)]
 class CourseEvaluationResponseStoreTest extends TestCase {
 
 	/**

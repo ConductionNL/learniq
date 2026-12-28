@@ -27,7 +27,9 @@ use OCA\Learniq\Controller\RoomUtilisationController;
 use OCA\Learniq\Service\CallerGroups;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -36,14 +38,13 @@ use ReflectionProperty;
 /**
  * Builds each controller from its constructor signature and reads back the
  * session and the group manager its guards use.
- *
- * @covers \OCA\Learniq\Controller\LeaderboardController
- * @covers \OCA\Learniq\Controller\PeerReviewController
- * @covers \OCA\Learniq\Controller\PortalEmployerInviteController
- * @covers \OCA\Learniq\Controller\PortalGuardianController
- * @covers \OCA\Learniq\Controller\RoomUtilisationController
- * @uses   \OCA\Learniq\Service\CallerGroups
  */
+#[CoversClass(\OCA\Learniq\Controller\LeaderboardController::class)]
+#[CoversClass(\OCA\Learniq\Controller\PeerReviewController::class)]
+#[CoversClass(\OCA\Learniq\Controller\PortalEmployerInviteController::class)]
+#[CoversClass(\OCA\Learniq\Controller\PortalGuardianController::class)]
+#[CoversClass(\OCA\Learniq\Controller\RoomUtilisationController::class)]
+#[UsesClass(\OCA\Learniq\Service\CallerGroups::class)]
 class CallerGroupsWiringTest extends TestCase {
 
 	/**

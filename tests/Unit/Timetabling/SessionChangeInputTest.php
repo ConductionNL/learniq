@@ -19,13 +19,14 @@ namespace OCA\Learniq\Tests\Unit\Timetabling;
 
 use InvalidArgumentException;
 use OCA\Learniq\Timetabling\SessionChangeInput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SessionChangeInput.
- *
- * @covers \OCA\Learniq\Timetabling\SessionChangeInput
  */
+#[CoversClass(\OCA\Learniq\Timetabling\SessionChangeInput::class)]
 class SessionChangeInputTest extends TestCase {
 
 	/**
@@ -47,9 +48,8 @@ class SessionChangeInputTest extends TestCase {
 	 * @param mixed $sessionIds The posted lesson ids.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badLessonLists
 	 */
+	#[DataProvider('badLessonLists')]
 	public function testAChangeTicksBetweenOneAndTheMaximumLessons(mixed $sessionIds): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Tick between 1 and '.SessionChangeInput::MAX_LESSONS.' lessons.');

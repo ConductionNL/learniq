@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CredentialMigrationRow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading a row's fields, the first reason it cannot be used, and the record it writes.
- *
- * @covers \OCA\Learniq\Service\CredentialMigrationRow
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialMigrationRow::class)]
 final class CredentialMigrationRowTest extends TestCase {
 
 	/**

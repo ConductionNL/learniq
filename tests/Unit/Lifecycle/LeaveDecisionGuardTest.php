@@ -16,11 +16,10 @@ namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
 use OCA\Learniq\Lifecycle\LeaveDecisionGuard;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Lifecycle\LeaveDecisionGuard
- */
+#[CoversClass(\OCA\Learniq\Lifecycle\LeaveDecisionGuard::class)]
 class LeaveDecisionGuardTest extends TestCase {
 
 	/**

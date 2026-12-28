@@ -132,35 +132,40 @@ product-neutral set (`learner`, `instructor`, `team-lead`, `coordinator`, `hr`, 
 `guardian`, `administration-manager`) shared with the `rbac-declare-groups` change — school-specific words
 (`teacher`, `principal`, `mentor`, `parent`) MUST NOT appear as `visibleIf` literals or resolver return values.
 
-#### Scenario: An instructor-group member sees the Learning-analytics trend heatmap
+#### Scenario: An instructor-group member sees the teaching entries and no administration entry
 - **GIVEN** a signed-in user who is a member of the `instructors` Nextcloud group and no other privileged group
 - **WHEN** they open the Scholiq navigation
-- **THEN** the Group Trend Heatmap menu item is visible
-- **AND** opening it renders the heatmap for their own cohorts
+- **THEN** Courses, Assignments, Assessments, Grades, Roll call and Conference rounds are visible
+- **AND** App settings, Compliance, Data exchange, the Timetable conflicts queue and Book a conversation are not
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleMenus.test.mjs 'an instructor sees the teaching entries and none of the administration ones' (node unit test, npm run test:js-unit) -->
 
-#### Scenario: A coordinator-group member sees the Engagement configuration items
+#### Scenario: A coordinator-group member also sees the timetable conflict queue and the admissions entries
 - **GIVEN** a signed-in user who is a member of the `coordinators` Nextcloud group and no other privileged group
 - **WHEN** they open the Scholiq navigation
-- **THEN** Point Rules, Engagement Levels, Leaderboards, Point Awards, Engagement Risk Thresholds, and Timetable
-  Conflict Queue are all visible
+- **THEN** everything an instructor sees is visible, and so are the Timetable conflicts queue, Report card
+  templates, Applications and Schools
+- **AND** App settings, Compliance and Data exchange are not
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleMenus.test.mjs 'a coordinator also sees the timetable conflict queue and the admissions entries' (node unit test, npm run test:js-unit) -->
 
-#### Scenario: A guardian-group member sees Book Conference Slots but no staff-only item
+#### Scenario: A guardian-group member sees none of the role-gated entries
 - **GIVEN** a signed-in user who is a member of the `guardians` Nextcloud group and no other privileged group
 - **WHEN** they open the Scholiq navigation
-- **THEN** the Book Conference Slots menu item is visible under Conferences
-- **AND** none of the staff-only items (Payments group, Data-exchange group, Engagement group, Compliance,
-  Group Trend Heatmap, Engagement Risk Thresholds, Course Evaluation Responses, Conference Schedule Board,
-  Timetable Conflict Queue) are visible
+- **THEN** not one of the menu items gated on `visibleIf.user.primaryRole` is visible, so neither Conference
+  rounds nor any staff-only item appears
+- **AND** My timetable, which is not role-gated, remains visible
+- **AND** conference booking is not a menu entry for a guardian: the guardian portal offers it
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleMenus.test.mjs 'a guardian sees none of the role-gated entries' (node unit test, npm run test:js-unit) -->
 
-#### Scenario: A learner with no privileged group membership sees exactly the baseline set
+#### Scenario: A learner with no privileged group membership sees exactly the learner entries
 - **GIVEN** a signed-in user with the `learner` role and no membership in `instructors`, `coordinators`,
   `team-leads`, `guardians`, `hr`, `compliance-officers`, or `administration-managers`, and not in the
   Nextcloud admin group
 - **WHEN** they open the Scholiq navigation
-- **THEN** of the 24 `visibleIf.user.primaryRole`-gated menu items, exactly one is visible — Book Conference
-  Slots, via its `learner` literal — and the other 23 are individually confirmed absent
-- **AND** My learning remains visible (governed by the separate group-gated dashboard requirement below, not by
-  `primaryRole`)
+- **THEN** of the menu items gated on `visibleIf.user.primaryRole`, exactly six are visible (My evaluations,
+  Course catalogue, My work groups, Check in, Optional lessons and Timetables) and every other one is individually
+  confirmed absent
+- **AND** My timetable remains visible (it is not gated on `primaryRole`)
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleMenus.test.mjs 'a learner sees exactly the six learner entries of the role-gated menu' (node unit test, npm run test:js-unit) -->
 
 ### Requirement: Administrators MUST retain access to every role-gated menu item
 
@@ -168,6 +173,7 @@ A `visibleIf.user.primaryRole.in[]` gate that omits `admin` is unreachable by th
 guarantees exists, on every installation, from first boot. The system MUST include `admin` in the `in[]` list
 of every menu item gated on `user.primaryRole`, with no exception, so that an administrator can always reach
 every feature the app ships regardless of which delegated roles are or are not yet populated with users.
+`tests/validate-menu-role-gates.js` (`npm run check:menu-role-gates`, rule 8) fails when a menu gate leaves `admin` out.
 
 #### Scenario: Admin sees the Compliance item
 - **GIVEN** a signed-in user in the Nextcloud admin group

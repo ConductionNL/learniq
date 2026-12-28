@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\CoursePackage;
 
 use OCA\Learniq\Service\CoursePackage\CourseMetadataFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * CourseMetadataFilter keeps only the source course metadata the Course schema accepts.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CourseMetadataFilter
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CourseMetadataFilter::class)]
 class CourseMetadataFilterTest extends TestCase {
 
 	/**
