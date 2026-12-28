@@ -814,12 +814,14 @@ A repair step MUST count the summary of every learner with attendance records, w
 The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard` allows it. When the guard refuses, the page MUST show the refusal reason and leave the flag in `in-handling`. The page MUST show the linked exchange job and its status.
 
 #### Scenario: The exchange has succeeded
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/AttendanceFlagReportGuardTest.php::testASucceededJobAllowsTheReport (phpunit): the guard allows the report for a succeeded job; the flag moving to `reported` is OpenRegister's lifecycle engine, not asserted here -->
 
 - **GIVEN** a flag in `in-handling` whose linked integriq job has `exchangeStatus` `succeeded`
 - **WHEN** the user chooses "Mark as reported"
 - **THEN** the flag's lifecycle is `reported`
 
 #### Scenario: The exchange is still running
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/AttendanceFlagReportGuardTest.php::testTheReportIsNotSentYet (phpunit): the guard refuses the report with its reason for a job that is not succeeded (a queued job is the fixture, a running one is not); the page showing the reason is not asserted -->
 
 - **GIVEN** a flag in `in-handling` whose linked job has `exchangeStatus` `running`
 - **WHEN** the user chooses "Mark as reported"
