@@ -70,7 +70,7 @@ LearningPlan MUST be effectively append-on-version: a material change creates a 
 
 #### Scenario: New version supersedes immutable prior version
 
-@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own; the stored fields are covered by LearningPlanVersioningRegisterTest::testAPlanVersionPointsAtItsPredecessorAndASignatureAtItsVersion (phpunit)
 
 - **GIVEN** an active LearningPlan version with recorded signatures
 - **WHEN** a material change is made and the new version is co-signed
@@ -81,7 +81,7 @@ Signing assurance-level capture MUST be declarative config; the actual DigiD/eID
 
 #### Scenario: Assurance level captured as declarative config
 
-@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own; the stored fields are covered by LearningPlanVersioningRegisterTest::testASignatureRecordsOneOfTheDeclaredAssuranceLevels (phpunit)
 
 - **GIVEN** a LearningPlan version requiring a DigiD-strength signature
 - **WHEN** a parent co-signs through the external auth flow
