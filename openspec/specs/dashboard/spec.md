@@ -40,12 +40,14 @@ Per-role landing dashboards composed via `@conduction/nextcloud-vue` primitives 
 The system MUST present one dashboard menu item, "Vandaag", for every role (the boards learniq/LqDashboard and the Vandaag boards per role). A user with more than one role chooses the view on the page with the role choice the board draws (Docent, Mentor); a user with one role gets that view without a choice. Per ADR-009 §6 the view is still resolved per role. Each item MUST be visible only to users whose resolved dashboard-view set includes that role, derived server-side from `scholiq-{role}` Nextcloud group membership (with the NC admin group short-circuiting to all three); an admin therefore sees all three items, and the view set always includes `student` so every Scholiq user reaches their own My-learning view. In the simple structure the role choice is the Today page's view switch: "Docent" holds the Today grid and "Mentor" the open attendance flags of the pupils the reader mentors (`AttendanceFlag.mentorId`), with their count. Each menu item routes to the shared dashboard component rendering that role's view (exactly one `CnDashboardPage` per route). The application root route MUST land each user on the dashboard view matching their resolved `primaryRole`; when the role cannot be resolved the system MUST fall back to the least-privileged (student) view.
 
 #### Scenario: Learner sees only the My learning item and lands on it
+<!-- @e2e tests/e2e/dashboard-role-menu-items.spec.ts -->
 - **GIVEN** a signed-in user in the `scholiq-student` group only
 - **WHEN** they open the Scholiq app
 - **THEN** the navigation shows "Vandaag" and no role choice
 - **AND** the app root lands on the student dashboard (my enrolments, my grades, due assignments, mandatory training)
 
 #### Scenario: Instructor sees Teaching + My learning
+<!-- @e2e tests/e2e/dashboard-role-menu-items.spec.ts -->
 - **GIVEN** a signed-in user in the `scholiq-teacher` group
 - **WHEN** they open the navigation
 - **THEN** "Vandaag" opens the teacher view, with the role choice offering the views this user has (Docent, and Mentor when they mentor a group)
@@ -58,6 +60,7 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 - **THEN** the page shows the open attendance flags of the pupils whose mentor they are, with their count, and the choice is kept for their next visit
 
 #### Scenario: Admin sees all three dashboard items
+<!-- @e2e tests/e2e/dashboard-role-menu-items.spec.ts -->
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the navigation
 - **THEN** "Vandaag" opens the administrator view
@@ -67,11 +70,14 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboardPage` et al.) — no custom equivalents. A `type: "dashboard"` manifest page MUST declare its tiles directly in `config.widgets` / `config.layout` / `slots`, each slot resolving to a plain widget component (KPI card, list, chart). A dashboard page or any widget component it hosts MUST NOT render a nested `CnDashboardPage` (the dashboard-in-dashboard antipattern); exactly one `CnDashboardPage` MUST render per dashboard route.
 
 #### Scenario: Single CnDashboardPage per route
+<!-- @e2e tests/e2e/dashboard-single-page-per-route.spec.ts -->
+<!-- @e2e tests/e2e/spec-coverage/dashboard.spec.ts -->
 - **GIVEN** the Scholiq dashboard route is rendered
 - **WHEN** the component tree is inspected
 - **THEN** exactly one `CnDashboardPage` is present and the page heading appears once
 
 #### Scenario: Widgets declared on the manifest page
+<!-- @e2e tests/e2e/spec-coverage/dashboard.spec.ts -->
 
 - **GIVEN** a manifest page of `type: "dashboard"`
 - **WHEN** its `config` is read
@@ -81,6 +87,7 @@ The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboa
 The system MUST delegate cross-tenant or heavy-aggregation analytics to launchpad via deep links rather than reimplementing.
 
 #### Scenario: Heavy analytics deep-link to launchpad
+<!-- @e2e tests/e2e/dashboard-role-entry-points.spec.ts -->
 - **GIVEN** a user viewing a Scholiq dashboard that surfaces a cross-tenant or heavy-aggregation analytics affordance
 - **WHEN** the user requests that analytics view
 - **THEN** the dashboard deep-links into launchpad (shared single-sign-on session) rather than rendering a Scholiq-local cross-tenant aggregation
@@ -89,12 +96,14 @@ The system MUST delegate cross-tenant or heavy-aggregation analytics to launchpa
 The system MUST provide a `LearningDashboard` page (component `LearningDashboard`, route `/learning`) rendered as exactly one `CnDashboardPage`. It MUST surface the learning domain's KPIs (courses, curriculum/programmes, assignments, assessments, grades) as KPI tiles and MUST offer manage-list entry points into the learning leaves (e.g. courses, assignments). It MUST reuse existing `src/views/widgets/*` components (KPI cards, `ManageListWidget`) rather than custom equivalents, and MUST NOT be rendered as a widget inside another dashboard.
 
 #### Scenario: Learning dashboard renders one CnDashboardPage with learning KPIs
+<!-- @e2e tests/e2e/domain-dashboards.spec.ts -->
 - **GIVEN** an authenticated user navigates to `/learning`
 - **WHEN** the `LearningDashboard` renders
 - **THEN** exactly one `CnDashboardPage` is present and its heading appears once
 - **AND** learning-domain KPI tiles (e.g. courses, assignments, assessments, grades) are shown as distinct widgets
 
 #### Scenario: Learning dashboard manage-lists link into the learning leaves
+<!-- @e2e tests/e2e/domain-dashboards.spec.ts -->
 - **GIVEN** the user is on the `LearningDashboard`
 - **WHEN** they use a manage-list entry point (e.g. the courses list)
 - **THEN** the browser navigates to the corresponding learning leaf route (e.g. `/courses`)
@@ -109,12 +118,14 @@ The system MUST provide a `LearningDashboard` page (component `LearningDashboard
 The system MUST provide a `PeopleDashboard` page (component `PeopleDashboard`, route `/people`) rendered as exactly one `CnDashboardPage`. It MUST surface the people domain's KPIs (learners, enrolments, attendance, credentials) as KPI tiles and MUST offer manage-list entry points into the people leaves (e.g. learners, enrolments). It MUST reuse existing `src/views/widgets/*` components rather than custom equivalents, and MUST NOT be rendered as a widget inside another dashboard.
 
 #### Scenario: People dashboard renders one CnDashboardPage with people KPIs
+<!-- @e2e tests/e2e/domain-dashboards.spec.ts -->
 - **GIVEN** an authenticated user navigates to `/people`
 - **WHEN** the `PeopleDashboard` renders
 - **THEN** exactly one `CnDashboardPage` is present and its heading appears once
 - **AND** people-domain KPI tiles (e.g. learners, enrolments, attendance, credentials) are shown as distinct widgets
 
 #### Scenario: People dashboard manage-lists link into the people leaves
+<!-- @e2e tests/e2e/domain-dashboards.spec.ts -->
 - **GIVEN** the user is on the `PeopleDashboard`
 - **WHEN** they use a manage-list entry point (e.g. the learners list)
 - **THEN** the browser navigates to the corresponding people leaf route (e.g. `/learner-profiles`)
@@ -179,6 +190,7 @@ of every menu item gated on `user.primaryRole`, with no exception, so that an ad
 every feature the app ships regardless of which delegated roles are or are not yet populated with users.
 
 #### Scenario: Admin sees the Compliance item
+<!-- @e2e tests/e2e/dashboard-role-menu-items.spec.ts -->
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Compliance menu item is visible under Insight
@@ -186,6 +198,7 @@ every feature the app ships regardless of which delegated roles are or are not y
   external-training coverage data
 
 #### Scenario: Admin sees Book Conference Slots
+<!-- @e2e tests/e2e/dashboard-admin-book-conversation.spec.ts -->
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Book Conference Slots menu item is visible under Conferences
@@ -240,6 +253,7 @@ same manifest file. These entries render the SAME operational dashboard content
 explicitly out of scope for this requirement — see the change's proposal.md).
 
 #### Scenario: An instructor sees the Mentor entry point
+<!-- @e2e tests/e2e/dashboard-role-entry-points.spec.ts -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `instructor`
 - **WHEN** they open the navigation
@@ -247,6 +261,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
   entry routes to
 
 #### Scenario: A coordinator sees the IB-er entry point, and an administration-manager sees the Director entry point
+<!-- @e2e tests/e2e/dashboard-role-entry-points.spec.ts -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `coordinator`
 - **WHEN** they open the navigation
@@ -256,6 +271,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
 - **THEN** a **Director** nav entry is shown
 
 #### Scenario: An admin sees all three new entries
+<!-- @e2e tests/e2e/dashboard-admin-entry-points.spec.ts -->
 
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the navigation
@@ -317,6 +333,7 @@ grouped by kind and each result keyboard-reachable (a real router-link, not a mo
 new top-level menu entry is added.
 
 #### Scenario: A search finds a learner, a staff member, and a cohort in one box
+<!-- @e2e tests/e2e/people-global-search.spec.ts -->
 
 - **GIVEN** the People dashboard is open
 - **WHEN** a user types a name matching a learner, a staff member, and a cohort
@@ -345,11 +362,13 @@ When the user's primary role is `instructor`, the teacher dashboard's "Avg. enga
 - **AND** "Open engagement flags" counts the open flags of Groep 7's pupils only
 
 #### Scenario: A coordinator keeps the school-wide tiles
+<!-- @e2e tests/e2e/dashboard-teacher-engagement-scope.spec.ts -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles aggregate every engagement row in the school
 
 #### Scenario: A teacher without pupils gets no school-wide number
+<!-- @e2e tests/e2e/dashboard-teacher-engagement-scope.spec.ts -->
 - **GIVEN** a teacher whose cohorts list no pupils, or who teaches no cohort
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles show no number
@@ -378,6 +397,7 @@ The Today page MUST end an HR employee's subtitle with the name of the school wh
 The People dashboard MUST show counts and short lists of learners, enrolments, attendance and certificates for the whole school, and a search across them. The menu entry MUST be visible to `hr` among the staff groups.
 
 #### Scenario: An HR officer searches the People dashboard
+<!-- @e2e tests/e2e/people-dashboard-global-search.spec.ts -->
 
 - **GIVEN** an HR officer
 - **WHEN** they open the People dashboard and type a learner's name
@@ -399,6 +419,7 @@ See `docs/ARCHITECTURE.md`. Uses: `RoleAssignment`, `DashboardPreference`. Reads
 In the simple structure the page at `/` MUST be a typed dashboard titled Today for a user whose primary role is `instructor`, `coordinator`, `administration-manager` or `admin`. For every other role, and in the full structure, the page MUST be the role dashboard the manifest declares. The page MUST keep its id and its address, and MUST hold library widgets only.
 
 #### Scenario: An administrator opens learniq on the simple structure and lands on Today
+<!-- @e2e tests/e2e/simple-structure-menu.spec.ts -->
 - **GIVEN** `menu_structure` is unset or `simple`
 - **WHEN** a Nextcloud administrator opens learniq
 - **THEN** the page MUST be titled Today
@@ -499,6 +520,7 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 - **AND** the course list shows only the courses Groep 7 runs
 
 #### Scenario: A coordinator keeps the school-wide view
+<!-- @e2e tests/e2e/dashboard-teacher-lists-school-wide.spec.ts -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** the lists show every group in the school
