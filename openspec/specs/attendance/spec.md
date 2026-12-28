@@ -265,6 +265,7 @@ The `thresholdCrossed` notification of `AttendanceThreshold` MUST name the mento
 A coordinator or administrator MUST record the municipality's case route (MAS route) on the reported `AttendanceFlag` through a `recordMunicipalityFeedback` transition that keeps the flag `reported`. The actor and the time MUST be stamped server-side. The report itself is sent by integriq; the flag moves to `reported` only once integriq concluded its job `succeeded`.
 
 #### Scenario: a coordinator records the MAS route
+<!-- @e2e tests/e2e/attendance-flag-handling.spec.ts -->
 - GIVEN an attendance flag in `reported`
 - WHEN a coordinator records the municipality's feedback with MAS route "casusoverleg"
 - THEN the flag stays `reported` and `municipalityFeedback.recordedBy` is that coordinator
@@ -532,6 +533,7 @@ An `AttendanceRecord` MUST carry a `status` of `present`, `absent-unexcused`, `a
 An `AttendanceFlag` in `reported` MUST NOT move to `resolved` until `municipalityFeedback` holds the municipality's case route. The refusal MUST say that the municipality's answer is still missing.
 
 #### Scenario: Closing a flag without the municipality's answer
+<!-- @e2e tests/e2e/attendance-flag-closing.spec.ts -->
 
 - **GIVEN** an attendance flag in `reported` with no `municipalityFeedback`
 - **WHEN** a coordinator resolves the flag
@@ -539,6 +541,7 @@ An `AttendanceFlag` in `reported` MUST NOT move to `resolved` until `municipalit
 - **AND** the flag stays `reported`
 
 #### Scenario: Closing a flag after the municipality answered
+<!-- @e2e tests/e2e/attendance-flag-closing.spec.ts -->
 
 - **GIVEN** a reported flag on which a coordinator recorded the MAS route "casusoverleg"
 - **WHEN** the coordinator resolves the flag
@@ -783,6 +786,7 @@ A repair step MUST count the summary of every learner with attendance records, w
 `AttendanceFlagDetail` MUST show the transitions OpenRegister allows the caller on the flag's current state, in the page header. The flag's fields MUST stay read only. A user in `instructors` or `compliance-officers` MUST be able to take up an open flag, mark an in-handling flag as reported and close a flag, without using the API.
 
 #### Scenario: A mentor takes up an open flag
+<!-- @e2e tests/e2e/attendance-flag-handling.spec.ts -->
 
 - **GIVEN** an attendance flag in state `open` and a user in `instructors`
 - **WHEN** the user opens the flag and chooses "Take up"
@@ -807,12 +811,14 @@ A repair step MUST count the summary of every learner with attendance records, w
 The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard` allows it. When the guard refuses, the page MUST show the refusal reason and leave the flag in `in-handling`. The page MUST show the linked exchange job and its status.
 
 #### Scenario: The exchange has succeeded
+<!-- @e2e tests/e2e/attendance-flag-handling.spec.ts -->
 
 - **GIVEN** a flag in `in-handling` whose linked integriq job has `exchangeStatus` `succeeded`
 - **WHEN** the user chooses "Mark as reported"
 - **THEN** the flag's lifecycle is `reported`
 
 #### Scenario: The exchange is still running
+<!-- @e2e tests/e2e/attendance-flag-handling.spec.ts -->
 
 - **GIVEN** a flag in `in-handling` whose linked job has `exchangeStatus` `running`
 - **WHEN** the user chooses "Mark as reported"
