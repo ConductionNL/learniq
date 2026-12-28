@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Portal;
 
 use OCA\Learniq\Portal\PaperQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PaperQuery.
- *
- * @covers \OCA\Learniq\Portal\PaperQuery
  */
+#[CoversClass(\OCA\Learniq\Portal\PaperQuery::class)]
 class PaperQueryTest extends TestCase {
 
 	/**

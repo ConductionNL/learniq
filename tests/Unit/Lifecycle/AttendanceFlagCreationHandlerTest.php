@@ -39,6 +39,7 @@ use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -290,10 +291,10 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider thresholdKinds
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-an-attendance-flag-outside-the-leerplicht-carries-a-neutral-kind
 	 */
+	#[DataProvider('thresholdKinds')]
 	public function testTheFlagKindFollowsTheThresholdKind(?string $thresholdKind, ?string $expected): void {
 		$handler = $this->makeHandler();
 		$threshold = [

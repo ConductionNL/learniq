@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\ItemDistractorAnalysis;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ItemDistractorAnalysis.
- *
- * @covers \OCA\Learniq\Service\ItemDistractorAnalysis
  */
+#[CoversClass(\OCA\Learniq\Service\ItemDistractorAnalysis::class)]
 class ItemDistractorAnalysisTest extends TestCase {
 
 	/**

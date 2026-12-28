@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -674,10 +675,10 @@ class EngagementSignalJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider recencyProvider
 	 *
 	 * @spec openspec/specs/student-analytics/spec.md#scenario-falling-below-the-engagement-threshold-raises-a-flag-generalised-beyond-bsa
 	 */
+	#[DataProvider('recencyProvider')]
 	public function testRecencyDaysAboveCrossing(?string $lastActivityAt, float $limit, bool $expected): void {
 		$job = $this->makeHandler(
 			evaluated: ['score' => 99],
@@ -723,10 +724,10 @@ class EngagementSignalJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider scoreBelowProvider
 	 *
 	 * @spec openspec/specs/student-analytics/spec.md#scenario-falling-below-the-engagement-threshold-raises-a-flag-generalised-beyond-bsa
 	 */
+	#[DataProvider('scoreBelowProvider')]
 	public function testEngagementScoreBelowCrossing(mixed $score, float $limit, bool $expected): void {
 		$job = $this->makeHandler(
 			evaluated: ['score' => 99],

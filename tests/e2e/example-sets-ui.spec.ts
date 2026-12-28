@@ -277,6 +277,7 @@ test.describe('the Example data section on the admin page', () => {
 		expect(posted).toEqual([])
 	})
 
+	// @e2e example-sets::removing-the-company-set-administrator-removes-a-loaded-example-set-on-the-admin
 	test('removing the company set asks with its count, posts its action and leaves training listed', async ({
 		loggedInPage: page,
 	}) => {

@@ -31,6 +31,7 @@ use OCP\App\IAppManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -39,9 +40,8 @@ use RuntimeException;
  * Pins index()'s status and body, the reads and the log per scenario against
  * tests/Unit/Controller/golden/AiProcessingDisclosure.json. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Controller\AiProcessingDisclosureController
  */
+#[CoversClass(\OCA\Learniq\Controller\AiProcessingDisclosureController::class)]
 class AiProcessingDisclosureGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/AiProcessingDisclosure.json';

@@ -19,6 +19,8 @@ use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,10 +30,9 @@ use PHPUnit\Framework\TestCase;
  * location, by room, with teacher codes off and for changes only. Lessons
  * are built relative to today in Amsterdam and recorded as D0/D1 plus the
  * wall-clock time, so the golden does not depend on the day it runs.
- *
- * @covers \OCA\Learniq\Service\DisplayScreenBoard
- * @uses   \OCA\Learniq\Service\DisplayScreenLesson
  */
+#[CoversClass(\OCA\Learniq\Service\DisplayScreenBoard::class)]
+#[UsesClass(\OCA\Learniq\Service\DisplayScreenLesson::class)]
 class DisplayScreenBoardGoldenTest extends TestCase {
 	use GoldenFile;
 

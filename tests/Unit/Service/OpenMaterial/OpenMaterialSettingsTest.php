@@ -25,13 +25,13 @@ namespace OCA\Learniq\Tests\Unit\Service\OpenMaterial;
 
 use OCA\Learniq\Service\OpenMaterial\OpenMaterialSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the stored open-material settings.
- *
- * @covers \OCA\Learniq\Service\OpenMaterial\OpenMaterialSettings
  */
+#[CoversClass(\OCA\Learniq\Service\OpenMaterial\OpenMaterialSettings::class)]
 class OpenMaterialSettingsTest extends TestCase {
 
 	/**

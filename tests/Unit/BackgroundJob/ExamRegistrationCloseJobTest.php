@@ -22,6 +22,7 @@ namespace OCA\Learniq\Tests\Unit\BackgroundJob;
 use OCA\Learniq\BackgroundJob\ExamRegistrationCloseJob;
 use OCA\Learniq\Kernel\Contracts\ExamRegistrationServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -29,9 +30,8 @@ use RuntimeException;
 
 /**
  * The job closes the lists that are due and survives a failing store.
- *
- * @covers \OCA\Learniq\BackgroundJob\ExamRegistrationCloseJob
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\ExamRegistrationCloseJob::class)]
 class ExamRegistrationCloseJobTest extends TestCase {
 
 	/**

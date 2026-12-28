@@ -172,6 +172,7 @@ teachers/coordinators and, per each object's existing RBAC, enrolled learners.
 - **THEN** the join-call action for the linked conversation is visible and usable to them
 
 #### Scenario: Talk not installed or not enabled degrades gracefully
+<!-- @e2e tests/e2e/spec-coverage/talk-classroom-spaces.spec.ts -->
 
 
 - **GIVEN** Nextcloud Talk (`spreed`) is not installed or not enabled for the current user
@@ -372,6 +373,7 @@ The system MUST persist `Room` as an OpenRegister object: `name`/`code`, `capaci
 toggle — it is a resource-metadata object, the same shape as `Material`, not a Session-like state machine.
 
 #### Scenario: A coordinator creates a Room with capacity and facilities
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testARoomCarriesCapacityKindAndFacilities (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a coordinator creating a bookable resource
 - **WHEN** they set `name`, `capacity`, `kind`, and `facilities`
@@ -392,6 +394,7 @@ same state) alongside the existing `cancel` transition; both `cancel` and `subst
 `requires: SessionChangeGuard`.
 
 #### Scenario: A Session references a real Room instead of only a free-text location
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testASessionReferencesARoomAndKeepsItsLocationField (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a `Room` object with a declared `capacity`
 - **WHEN** a coordinator sets a Session's `roomId` to that Room
@@ -410,7 +413,7 @@ same state) alongside the existing `cancel` transition; both `cancel` and `subst
 
 #### Scenario: An existing Session without any new field set continues to validate
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testASessionWithoutTheLaterFieldsStillValidates (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a pre-existing `Session` row with `roomId`, `externalRef`, `substituteTeacherId`,
   `changeReasonKind`, `changeReason`, `affectedLearnerIds`, and `affectedParentIds` all unset
@@ -440,7 +443,7 @@ existing `Cohort` consumer (enrolment, attendance, rollover) is required to bran
 
 #### Scenario: An existing Cohort without a declared kind defaults to teaching
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testACohortWithoutAKindDefaultsToTeaching (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a `Cohort` row created before this change, with no `kind` value stored
 - **WHEN** the row is read
@@ -450,6 +453,7 @@ existing `Cohort` consumer (enrolment, attendance, rollover) is required to bran
 The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location` (vestigingscode, onderwijslocatiecode, address, `schoolId` reference) as OpenRegister objects, each a plain resource-metadata schema with no lifecycle. The `Location` schema's internal key/slug is `Vestiging` (`location` is already claimed by `shillinq` on the shared OpenRegister; see design.md Decision 4); this requirement uses "Location" throughout for the user-facing concept, matching the page title and menu label. — the same shape as `Room` (see "Room is persisted as a bookable resource"). No bestuur/board entity is introduced this round (decision D2); `School` is the top-level record.
 
 #### Scenario: A school and its locations are recorded
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testALocationResolvesBackToItsSchool (phpunit, reads the shipped register schema) -->
 - **GIVEN** the `School` and `Location` schemas are registered
 - **WHEN** an administrator creates a `School` with a BRIN and a `Location` referencing it via `schoolId`
 - **THEN** both persist as OpenRegister objects and the `Location` resolves back to its `School`
@@ -458,6 +462,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `School.brin` MUST be a pattern-validated DUO BRIN-nummer (4 characters: two digits followed by two alphanumeric characters). `School.pedagogicalConcept` MUST be one of `regular`, `montessori`, `dalton`, `jenaplan`, `freinet`, `vrijeschool`, `other`, defaulting to `regular`.
 
 #### Scenario: A montessori school records its pedagogical concept
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testAMontessoriSchoolRecordsItsPedagogicalConcept (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `School` being created for a montessori primary school
 - **WHEN** `pedagogicalConcept` is set to `montessori`
 - **THEN** the value persists and later school-year/reporting changes can read it to select the montessori-shaped reporting profile
@@ -473,6 +478,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `Location.vestigingscode` MUST be a required string identifying the DUO/RIO vestiging. `Location.onderwijslocatiecode` MUST be an independent, nullable string — a vestiging MAY have more than one onderwijslocatie (`legal-po-2026-09-25.md`: "BRIN, vestigingscode, onderwijslocatie" are three distinct codes, not one).
 
 #### Scenario: A vestiging with a separate onderwijslocatie is recorded
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testALocationKeepsBothCodesIndependently (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `Location` with `vestigingscode` "02VG00"
 - **WHEN** `onderwijslocatiecode` is set to a different RIO onderwijslocatie code for a satellite building
 - **THEN** both codes persist independently on the same `Location` object
@@ -489,13 +495,14 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `Cohort.locationId` MUST be an additive, nullable `$ref Location` field. This is the enforcement point for the DUO rule that a groep belongs to exactly one location (`legal-po-2026-09-25.md`: "one groep per location"): a `Cohort` object has at most one `locationId`, never an array.
 
 #### Scenario: A groep is assigned to its location
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testACohortNamesExactlyOneLocation (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `Cohort` representing a PO groep
 - **WHEN** `locationId` is set to a `Location` object's UUID
 - **THEN** the cohort resolves to exactly that one location, never more than one
 
 #### Scenario: A pre-existing Cohort without a location is unaffected
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testACohortWithoutALocationOrNotesResolvesThemToNull (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a pre-existing `Cohort` row with no `locationId` set
 - **WHEN** it is read
@@ -505,6 +512,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `School` and `Location` MUST render as manifest-declared index+detail page pairs under "Leerlingen, Scholen" in the menu (declared in `src/manifest.d/people.json`), matching the Enrolment/Credential convention: a data widget, a related widget, and an audit-history sidebar tab. No custom Vue view and no PHP CRUD controller.
 
 #### Scenario: A coordinator opens a School's detail page
+<!-- @e2e exclude covered by tests/unit-js/schoolAndGroupPages.test.mjs 'A coordinator opens a School's detail page' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the School/Location pages are configured
 - **WHEN** a coordinator goes to "Leerlingen, Scholen" and opens a School
 - **THEN** the detail page renders from the manifest (data + related widgets, audit tab), with no bespoke Vue component
@@ -513,13 +521,14 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `Cohort` MUST declare `notes` (nullable string) additively.
 
 #### Scenario: A coordinator adds a note to a group
+<!-- @e2e exclude covered by SchoolStructureRegisterScenariosTest::testACohortCarriesAFreeTextNote (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `Cohort`
 - **WHEN** `notes` is set to a free-text observation
 - **THEN** the value persists on the `Cohort` object
 
 #### Scenario: A pre-existing Cohort without notes is unaffected
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testACohortWithoutALocationOrNotesResolvesThemToNull (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a pre-existing `Cohort` row with no `notes` set
 - **WHEN** it is read
@@ -529,11 +538,13 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `CohortDetail` MUST render a widget showing `Cohort.notes`, and a widget listing this cohort's `Session`s filtered to the current day using the manifest's `@today` filter-token grammar.
 
 #### Scenario: A coordinator reads and edits the group's notes from the group page
+<!-- @e2e exclude covered by tests/unit-js/schoolAndGroupPages.test.mjs 'A coordinator reads the group's notes on the group page' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `CohortDetail` for a cohort with `notes` set
 - **WHEN** the page renders
 - **THEN** the notes widget shows the current value
 
 #### Scenario: A coordinator sees only today's sessions for this cohort
+<!-- @e2e exclude covered by tests/unit-js/schoolAndGroupPages.test.mjs 'A coordinator sees only today's sessions for this cohort' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `CohortDetail` for a cohort with sessions on multiple days
 - **WHEN** the page renders
 - **THEN** the today's-sessions widget lists only sessions whose `startsAt` falls within the current day
@@ -542,6 +553,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `CohortDetail`'s header MUST show the cohort's own `name`, not the static page-type label. This is satisfied by the current `@conduction/nextcloud-vue` `CnDetailPage` component's `objectDisplayName`/`displayTitle` resolution (which prefers `obj.name` over the `title` prop) consuming `Cohort.name` (already a required property); no manifest change is needed.
 
 #### Scenario: A coordinator opens a cohort and sees its name in the header
+<!-- @e2e exclude covered by tests/unit-js/cohortDetailHeader.test.mjs 'CohortDetail leaves the header to the cohort name' and 'every cohort has a name for the header to show' (node unit test, npm run test:js-unit); the name itself is drawn by @conduction/nextcloud-vue CnDetailPage, which prefers obj.name when the page sets no titleTemplate, titleField or header -->
 - **GIVEN** `CohortDetail` for a cohort named "3HV-B"
 - **WHEN** the page renders and the object has loaded
 - **THEN** the header reads "3HV-B", not the literal string "Cohort"
@@ -550,6 +562,7 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `teacherId`) as an OpenRegister object, distinct from `Cohort.teacherIds`. `Cohort.teacherIds` names who teaches the cohort generally; `SubjectTeacherAssignment` names who teaches a specific subject (`Course`) within that cohort.
 
 #### Scenario: A VO class has a different teacher per subject
+<!-- @e2e exclude covered by SchoolStructureStaffScenariosTest::testAnAssignmentNamesACohortACourseAndATeacher (phpunit, reads the shipped register schema) -->
 - **GIVEN** a `Cohort` (a VO class) with two `Course`s, wiskunde and Engels
 - **WHEN** two `SubjectTeacherAssignment` objects are created, each naming the same `cohortId` but a different `courseId` and `teacherId`
 - **THEN** both persist independently, and neither depends on or duplicates `Cohort.teacherIds`
@@ -565,7 +578,7 @@ The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `tea
 
 #### Scenario: A pre-existing Cohort without teacherAssignments is unaffected
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testACohortWithoutTeacherAssignmentsResolvesToAnEmptyList (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a pre-existing `Cohort` row with no `teacherAssignments` set
 - **WHEN** it is read
@@ -575,6 +588,7 @@ The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `tea
 The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `workingDays`) as an OpenRegister object, a plain resource-metadata schema with no lifecycle (same shape as `Room`).
 
 #### Scenario: A staff member's roles, qualifications and working days are recorded
+<!-- @e2e exclude covered by StaffRecordRegisterTest::testAStaffMembersRolesQualificationsAndWorkingDaysAreRecorded and SubjectAndTeacherAssignmentRegisterTest::testStaffIsAPlainResourceMetadataSchema (phpunit) -->
 - **GIVEN** the `Staff` schema is registered
 - **WHEN** a `Staff` object is created with `roles: ["teacher", "mentor"]`, one or more `qualifications`, and `workingDays`
 - **THEN** all three persist on the `Staff` object
@@ -583,6 +597,7 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 `Staff` and `SubjectTeacherAssignment` MUST render as manifest-declared index+detail page pairs (`Staff` under People in `src/manifest.d/people.json`; `SubjectTeacherAssignment` alongside Cohort in `src/manifest.d/learning.json`), and `CohortDetail` MUST surface an object-list widget of its `SubjectTeacherAssignment`s filtered by `cohortId`. No custom Vue view and no PHP CRUD controller.
 
 #### Scenario: A coordinator sees which teacher covers which subject from the group page
+<!-- @e2e exclude covered by tests/unit-js/subjectTeacherRoster.test.mjs 'Staff and SubjectTeacherAssignment are declarative index and detail pairs' and 'the group page lists its subject teachers, each linking to its own detail page' (node unit test, npm run test:js-unit); the object-list widget that draws the rows is the shared library widget -->
 - **GIVEN** `CohortDetail` for a VO class with two `SubjectTeacherAssignment`s
 - **WHEN** the page renders
 - **THEN** the subject-teacher roster widget lists both assignments, each linking to its own detail page
@@ -591,13 +606,14 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 `Staff.roles` MUST accept, in addition to `teacher`, `mentor`, `coordinator`, `teaching-assistant`, `support-staff`, `administrator` and `other`, the values `career-counsellor` (decaan, loopbaanbegeleider), `study-adviser` (studieadviseur), `remedial-teacher`, `care-coordinator` (intern begeleider, zorgcoördinator), `exam-secretary` (examensecretaris), `placement-coordinator` (stagecoördinator) and `confidential-counsellor` (vertrouwenspersoon). The seven original values MUST keep their position at the start of the enum, so no stored value changes meaning.
 
 #### Scenario: A school records its exam secretary and its decaan
+<!-- @e2e exclude covered by SchoolStructureStaffScenariosTest::testAStaffMemberCanHoldSeveralCounsellorAndExamRoles (phpunit, reads the shipped register schema) -->
 - **GIVEN** the `Staff` schema is registered
 - **WHEN** a `Staff` object is created with `roles: ["teacher", "career-counsellor", "exam-secretary"]`
 - **THEN** the object validates and all three tags persist
 
 #### Scenario: An existing Staff row stays valid
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SchoolStructureAdditiveFieldsRegisterTest::testAStaffRowWithTheOriginalRolesStaysValid (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a `Staff` row stored before this change with `roles: ["teacher", "mentor"]`
 - **WHEN** it is read and saved again
@@ -607,6 +623,7 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 `Staff.roles.items` MUST declare an `x-enum-labels` map with an English label for every enum value, and every label MUST have a key in `l10n/en.json` and a Dutch value in `l10n/nl.json`.
 
 #### Scenario: The roles picker shows labels, not codes
+<!-- @e2e exclude covered by SchoolStructureStaffScenariosTest::testEveryStaffRoleHasALabelInBothCatalogues and ::testTheDutchCatalogueLabelsTheCounsellorAndExamRoles (phpunit, reads the shipped register schema and the l10n catalogues) -->
 - **GIVEN** a Dutch-language user opens the `Staff` form
 - **WHEN** the roles field renders its options
 - **THEN** it shows "Examensecretaris" for `exam-secretary` and "Vertrouwenspersoon" for `confidential-counsellor`
@@ -724,6 +741,7 @@ Learniq MUST let a user in `instructors`, `team-leads` or `compliance-officers` 
 For a school year, learniq MUST list per cohort the hour plan lines that apply to it: the plan of the cohort's programme for the intake year the cohort started in, filtered on the cohort's programme year, with the teachers assigned to that cohort and course. The list MUST be derived on every read and MUST be available as a page with a CSV export, at `GET /api/hour-plans/activities` for staff, and through an in-process query event for another fleet app. Learniq MUST NOT place any activity in a week, a day or a room.
 
 #### Scenario: A timetabler exports next year's activities
+<!-- @e2e exclude covered by HourPlanActivityServiceTest::testActivitiesOfASchoolYear (phpunit) and tests/unit-js/hourPlan.test.mjs 'the activities CSV quotes what needs quoting' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** cohort "MV2A" in its second year and an active hour plan for its intake
 - **WHEN** a timetabler opens "Teaching activities", picks 2026-2027 and exports
@@ -790,6 +808,7 @@ The learner profile schema MUST declare `configuration.objectNameField` as `{{ g
 - **AND** a second run saves nothing
 
 #### Scenario: A teacher reads the absence reports
+<!-- @e2e exclude covered by tests/unit-js/pupilsReadByName.test.mjs 'ExcuseRequests shows the pupil by name, not by user id' and 'every code a teacher list shows reads as a word, in Dutch too' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a guardian reported Vera ill
 - **WHEN** her teacher opens the absence reports in Dutch
 - **THEN** the row shows "Vera Hulstkamp", the dates, "Ziekte" and "Ingediend"
@@ -798,6 +817,7 @@ The learner profile schema MUST declare `configuration.objectNameField` as `{{ g
 A staff list that shows the pupil of a row MUST show the pupil's learner profile by name. It MUST resolve the profile through the row's `learnerRef` when the row carries one, and otherwise by the row's Nextcloud user id (`ncUserId` on the learner profile). It MUST NOT show the Nextcloud user id of a pupil that has a profile, and MUST NOT show an empty cell for a pupil that has none: that pupil keeps the user id. Each profile MUST be fetched at most once per page load.
 
 #### Scenario: A teacher reads a group's enrolments
+<!-- @e2e exclude covered by tests/unit-js/listsReadPupilNames.test.mjs 'no staff list shows a bare learner id' and 'the resolver names a pupil through learnerRef' (node unit test, npm run test:js-unit) -->
 - **GIVEN** Vera Hulstkamp (po-leerling-147) is enrolled in Groep 7
 - **WHEN** her teacher opens Groep 7 and reads the enrolments
 - **THEN** the row names the pupil "Vera Hulstkamp"
@@ -909,6 +929,7 @@ When a Cohort becomes active and has no Talk conversation linked, Learniq MUST c
 A `Session` MUST carry its group, course, start and end time and a room. The group's teachers teach it, and a substitute teacher MAY be set through the `substitute-teacher` transition. A scheduled lesson MUST appear in the timetables of its group, its teachers and its room.
 
 #### Scenario: A planner schedules a lesson
+<!-- @e2e exclude covered by ScheduledLessonProjectionTest::testALessonShowsWithItsGroupRoomAndScheduledState (phpunit) and tests/unit-js/sessionStartsScheduled.test.mjs 'a new lesson starts scheduled' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** the group 3HV-B with teacher j.devries and the room A1.12
 - **WHEN** a planner schedules a lesson for 3HV-B on Tuesday 10:15 to 11:05 in A1.12
@@ -919,6 +940,7 @@ A `Session` MUST carry its group, course, start and end time and a room. The gro
 In the subject choice picker, a learner MUST be able to pick a curriculum plan, an academic year and their electives, and submit them. Submitting MUST save the `SubjectChoice` and run its `submit` transition in the learner's own name, after which the choice is checked against the plan's elective rules.
 
 #### Scenario: A learner submits a valid choice
+<!-- @e2e exclude covered by tests/unit-js/subjectChoicePickerSubmit.test.mjs 'Scenario "A learner submits a valid choice"' (node unit test, npm run test:js-unit) and SubjectChoiceValidatorTest::testValidChoiceMovesToValidated (phpunit) -->
 
 - **GIVEN** learner Sem and a curriculum plan that asks for exactly two electives
 - **WHEN** Sem picks the plan, the year and two electives and chooses "Submit subject choice"

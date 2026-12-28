@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Repair\Support;
 
 use OCA\Learniq\Repair\Support\RepairTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Repair\Support\RepairTally
- */
+#[CoversClass(\OCA\Learniq\Repair\Support\RepairTally::class)]
 class RepairTallyTest extends TestCase {
 
 	/**

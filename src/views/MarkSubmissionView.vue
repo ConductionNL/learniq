@@ -559,7 +559,7 @@ export default {
 		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-28
 		 */
 		computedScore() {
-			return rubricPoints(this.selectedLevels)
+			return rubricPoints(this.selectedLevels, this.rubric)
 		},
 
 		/**

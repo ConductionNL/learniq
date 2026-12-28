@@ -156,3 +156,11 @@ test('the schemas a Related panel names read as words, in Dutch too', () => {
 		assert.ok(NL[title], `${schema} title "${title}" has no Dutch entry`)
 	}
 })
+
+test('a round\'s status reads as a word: booking-closed reads "Boeken gesloten" in the round list', () => {
+	const columns = page('ConferenceRounds').config.columns
+	assert.ok(columns.some((c) => (typeof c === 'string' ? c : c.key) === 'lifecycle'), 'the round list shows its status')
+	const labels = SCHEMAS['conference-round'].properties.lifecycle['x-enum-labels']
+	assert.equal(labels['booking-closed'], 'Booking closed')
+	assert.equal(NL[labels['booking-closed']], 'Boeken gesloten')
+})

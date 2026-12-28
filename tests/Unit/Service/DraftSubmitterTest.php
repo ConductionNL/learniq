@@ -29,15 +29,16 @@ use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The two failure paths of create-and-submit.
- *
- * @covers \OCA\Learniq\Service\DraftSubmitter
- * @uses \OCA\Learniq\Exception\DraftSubmitException
  */
+#[CoversClass(\OCA\Learniq\Service\DraftSubmitter::class)]
+#[UsesClass(\OCA\Learniq\Exception\DraftSubmitException::class)]
 class DraftSubmitterTest extends TestCase {
 
 	/**

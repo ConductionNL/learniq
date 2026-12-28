@@ -70,13 +70,7 @@ class ContactHoursCalendar implements ContactHoursCalendarInterface {
 	public function share(?string $periodCode, array $periods, string $academicYear, array $window): float {
 		[$from, $to] = $window;
 		if ($periodCode !== null && $periodCode !== '') {
-			foreach ($periods as $period) {
-				if ((string)($period['periodCode'] ?? '') === $periodCode) {
-					return (float)((string)($period['startDate'] ?? '') >= $from && (string)($period['endDate'] ?? '9999') <= $to);
-				}
-			}
-
-			return 0.0;
+			return self::periodInside(period: self::periodNamed(periodCode: $periodCode, periods: $periods), window: $window);
 		}
 
 		[$yearStart, $yearEnd] = $this->yearBounds(periods: $periods, academicYear: $academicYear);
@@ -90,6 +84,41 @@ class ContactHoursCalendar implements ContactHoursCalendarInterface {
 
 		return $inside / $all;
 	}//end share()
+
+	/**
+	 * The first calendar period with the code, or null when there is none.
+	 *
+	 * @param string                          $periodCode The period code.
+	 * @param array<int, array<string,mixed>> $periods    The calendar periods.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function periodNamed(string $periodCode, array $periods): ?array {
+		foreach ($periods as $period) {
+			if ((string)($period['periodCode'] ?? '') === $periodCode) {
+				return $period;
+			}
+		}
+
+		return null;
+	}//end periodNamed()
+
+	/**
+	 * Whether a period lies wholly inside the window: 1.0 when it does, else 0.0 (also for no period).
+	 *
+	 * @param array<string, mixed>|null $period The period.
+	 * @param array<int, string>        $window The window start and end.
+	 *
+	 * @return float
+	 */
+	private static function periodInside(?array $period, array $window): float {
+		if ($period === null) {
+			return 0.0;
+		}
+
+		[$from, $to] = $window;
+		return (float)((string)($period['startDate'] ?? '') >= $from && (string)($period['endDate'] ?? '9999') <= $to);
+	}//end periodInside()
 
 	/**
 	 * A lesson's length in hours.

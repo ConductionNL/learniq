@@ -172,6 +172,7 @@ On upgrade, before the register import, learniq MUST write every `order`, `order
 Learniq MUST keep the `FeeItem` and `Entitlement` index and detail pages, as "Kostenposten" under "De app inrichten" with the breadcrumb "Betalingen / Schoolkosten" (learniq/LqSchoolCosts). It MUST NOT ship an order, order line or payment transaction schema, page or route, nor a pay screen: the pay action is portaliq's, contributed by shillinq.
 
 #### Scenario: An administrator looks for fee items
+<!-- @e2e exclude covered in part by tests/unit-js/panelHeaderNotes.test.mjs 'the fee item lists carry the breadcrumb Betalingen / Schoolkosten' (node unit test, npm run test:js-unit): both pages carry the breadcrumb and the Dutch label Kostenposten; that no pay screen exists is not asserted -->
 
 - **GIVEN** an administrator opens "De app inrichten"
 - **WHEN** they look for fee items and entitlements

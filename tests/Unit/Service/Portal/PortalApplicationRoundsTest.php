@@ -26,15 +26,16 @@ use OCA\Learniq\Service\Portal\PortalApplicationRounds;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for PortalApplicationRounds.
- *
- * @covers \OCA\Learniq\Service\Portal\PortalApplicationRounds
- * @uses   \OCA\Learniq\Portal\PortalTenant
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalApplicationRounds::class)]
+#[UsesClass(\OCA\Learniq\Portal\PortalTenant::class)]
 class PortalApplicationRoundsTest extends TestCase {
 
 	private const ORG = 'uuid-roc';

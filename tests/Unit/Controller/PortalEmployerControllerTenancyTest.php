@@ -30,14 +30,15 @@ use OCA\Learniq\Portal\PortalAssertionVerifier;
 use OCA\Learniq\Service\Portal\PortalEmployerBookings;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The company named by the claim must lie in the organisation the assertion was signed for.
- *
- * @covers \OCA\Learniq\Controller\PortalEmployerController
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
  */
+#[CoversClass(\OCA\Learniq\Controller\PortalEmployerController::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
 class PortalEmployerControllerTenancyTest extends TestCase {
 
 	/**

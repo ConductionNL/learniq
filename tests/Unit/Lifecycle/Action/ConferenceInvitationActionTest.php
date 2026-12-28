@@ -28,6 +28,7 @@ use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -36,9 +37,8 @@ use RuntimeException;
 /**
  * The send-invitations transition fills the invited learners from the
  * round's cohorts, by user id and by profile reference.
- *
- * @covers \OCA\Learniq\Lifecycle\Action\ConferenceInvitationAction
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\Action\ConferenceInvitationAction::class)]
 class ConferenceInvitationActionTest extends TestCase {
 
 	/**

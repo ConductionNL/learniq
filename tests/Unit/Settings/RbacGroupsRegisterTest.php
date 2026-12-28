@@ -149,6 +149,43 @@ class RbacGroupsRegisterTest extends TestCase {
 	}//end testScopeMapListsTheEightCanonicalGroupsAndNoReservedPrincipal()
 
 	/**
+	 * Every real group an authorization block names is in the scope map, and no reserved pseudo-principal is.
+	 *
+	 * `authenticated`, `admin` and `public` are read by the permission handlers as principals, never as
+	 * groups with members, so the scope map the importer provisions from must not list them.
+	 *
+	 * @return void
+	 * @spec   openspec/specs/rbac-groups/spec.md#scenario-a-ninth-group-authenticated-is-not-provisioned-it-is-a-reserved-pseudo-principal
+	 * @spec   openspec/specs/rbac-groups/spec.md#scenario-an-import-that-previously-created-nothing-now-creates-all-eight-groups
+	 */
+	public function testEveryDeclaredGroupIsProvisionedAndNoPseudoPrincipalIs(): void {
+		$scopes = array_keys($this->config['components']['securitySchemes']['oauth2']['flows']['authorizationCode']['scopes']);
+		$reserved = ['admin', 'public', 'authenticated'];
+
+		$named = [];
+		$readsAsAuthenticated = false;
+		foreach ($this->config['components']['schemas'] as $schema) {
+			foreach (($schema['authorization'] ?? []) as $entries) {
+				foreach ((array)$entries as $entry) {
+					$group = is_array($entry) === true ? ($entry['group'] ?? '') : $entry;
+					if ($group === 'authenticated') {
+						$readsAsAuthenticated = true;
+					}
+
+					if (is_string($group) === true && $group !== '' && in_array($group, $reserved, true) === false) {
+						$named[$group] = true;
+					}
+				}
+			}
+		}
+
+		$this->assertTrue($readsAsAuthenticated, 'the catalogue schemas still read as the literal authenticated principal');
+		$this->assertSame([], array_values(array_intersect($scopes, $reserved)), 'the scope map lists no reserved principal');
+		$this->assertSame([], array_values(array_diff(array_keys($named), $scopes)), 'every group an authorization block names is in the scope map');
+
+	}//end testEveryDeclaredGroupIsProvisionedAndNoPseudoPrincipalIs()
+
+	/**
 	 * `learners` is in the scope map although no schema grants it a literal entry on Tier-1 care records.
 	 *
 	 * @return void

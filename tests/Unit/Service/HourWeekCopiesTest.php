@@ -24,11 +24,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\HourWeekCopies;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\HourWeekCopies
- */
+#[CoversClass(\OCA\Learniq\Service\HourWeekCopies::class)]
 class HourWeekCopiesTest extends TestCase {
 
 	/**

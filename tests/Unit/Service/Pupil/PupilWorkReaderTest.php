@@ -19,13 +19,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the work, late-mark and visit queries, over a store that ignores the filters.
- *
- * @covers \OCA\Learniq\Service\Pupil\PupilWorkReader
  */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilWorkReader::class)]
 class PupilWorkReaderTest extends TestCase {
 
 	/**

@@ -80,12 +80,16 @@ individual `menu[]` entries for these leaves MAY be removed in favour of the
 
 #### Scenario: Settings foldout contains the declared leaves
 
+<!-- @e2e exclude covered by tests/unit-js/navigationSettingsFoldout.test.mjs 'every id in settingsSection is a settings-foldout item of the effective manifest' and 'an administrator is shown the lifted leaves in the foldout' (node unit test, npm run test:js-unit) -->
+
 - GIVEN `menu-layout.json#settingsSection` lists `DataExchange`, `XapiStatementsMenu`, `AssistantMenu`, `FeaturesRoadmapMenu`
 - WHEN the app renders the settings foldout
 - THEN all four leaves appear in the foldout
 - AND no other primary-nav entry appears in the foldout unless also declared in `settingsSection`
 
 #### Scenario: Admin-gated leaf respects existing visibleIf in foldout
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSettingsFoldout.test.mjs 'a teacher and a learner are shown none of the lifted leaves' and 'the retired AdminHealth entry is in no menu and has no page' (node unit test, npm run test:js-unit) -->
 
 - GIVEN `AdminHealthMenu` carries `visibleIf: { "user.primaryRole": { "eq": "admin" } }`
 - WHEN a non-admin user opens the settings foldout
@@ -102,6 +106,8 @@ by `buildManifest`, so that existing deep links, bookmarks, and e2e test routes 
 to resolve.
 
 #### Scenario: All pre-existing routes resolve after refactor
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSettingsFoldout.test.mjs 'the routes the restructure names resolve to one page each' (node unit test, npm run test:js-unit) -->
 
 - GIVEN the effective manifest produced by `buildManifest` after the refactor
 - WHEN the vue-router is initialised from `routesFromManifest(effectiveManifest)`
@@ -126,6 +132,7 @@ Each MUST be reachable both by clicking its card on the landing page and by navi
 directly to its route (deep link).
 
 #### Scenario: All former Learning leaf routes remain routable after collapse
+<!-- @e2e exclude covered by tests/unit-js/navigationLeafRoutes.test.mjs 'every former Learning leaf keeps its route' (node unit test, npm run test:js-unit); a leaf is routable while its page stays declared at its route, which the node test pins; the page itself is drawn by the library's CnPageRenderer -->
 
 - GIVEN the cards-collapse refactor is deployed
 - WHEN a user navigates directly to `/courses`, `/curriculum/programmes`, `/learning-plans`, `/assignments`, `/assessments`, or `/grades/entries`
@@ -133,6 +140,7 @@ directly to its route (deep link).
 - AND no redirect to a landing page or dashboard occurs for a direct deep-link navigation
 
 #### Scenario: All former People leaf routes remain routable after collapse
+<!-- @e2e exclude covered by tests/unit-js/navigationLeafRoutes.test.mjs 'every former People leaf keeps its route' (node unit test, npm run test:js-unit); a leaf is routable while its page stays declared at its route, which the node test pins; the page itself is drawn by the library's CnPageRenderer -->
 
 - GIVEN the cards-collapse refactor is deployed
 - WHEN a user navigates directly to `/learner-profiles`, `/enrolments`, `/attendance/records`, or `/credentials`
@@ -155,7 +163,7 @@ The system MUST NOT expose an `App health` page or menu entry inside the Scholiq
 - **THEN** no `App health` menu entry is present in the navigation, in the settings foldout, or in the footer
 
 #### Scenario: The App-health route no longer resolves in-app
-<!-- @e2e exclude Negative-route/absence assertion — verified by the manifest unit test (no `AdminHealth` page id, no `/admin/health` route) and the registry unit test (no `ScholiqAdminHealth` entry), not a positive DOM behaviour. -->
+<!-- @e2e exclude Negative-route/absence assertion — verified by tests/unit-js/navigationLeafRoutes.test.mjs 'no page, menu entry or registry entry is left for App health' (node unit test), the manifest unit test (no `AdminHealth` page id, no `/admin/health` route) and the registry unit test (no `ScholiqAdminHealth` entry), not a positive DOM behaviour. -->
 - **GIVEN** the App-health removal is deployed
 - **WHEN** the manifest `pages[]` and `menu[]` and `src/registry.js` are inspected
 - **THEN** there is no `AdminHealth` page, no `AdminHealthMenu` menu entry, and no `ScholiqAdminHealth` registry entry or import
@@ -185,6 +193,7 @@ The "Onderwijs" group MUST list its items one level deep: no item in it MUST be 
 - **AND** none of them shows a disclosure control
 
 #### Scenario: A former Learning leaf still opens
+<!-- @e2e exclude covered by tests/unit-js/navigationLeafRoutes.test.mjs 'the courses, enrolments and credentials leaves stay deep-linkable' (node unit test, npm run test:js-unit); a leaf opens while its page stays declared at its route, and the page is drawn by the library's CnPageRenderer -->
 - **GIVEN** the sidebar shows no item for `Courses`
 - **WHEN** a user opens `/courses` directly
 - **THEN** the courses page renders without error
@@ -216,6 +225,8 @@ The `FeaturesRoadmapMenu` entry MUST stay in `src/menu-layout.json#settingsSecti
 The `Rollover` entry (route `RolloverWizard`, admin-gated) MUST be added to `src/menu-layout.json#settingsSection` so it renders inside the settings foldout rather than as a top-level item. The foldout MUST show it as "Jaarovergang" under "De app inrichten".
 
 #### Scenario: Rollover renders in the settings foldout for an admin
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSettingsFoldout.test.mjs 'the rollover entry is a foldout item the administrator is shown' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an authenticated admin user opens the Learniq app
 - **WHEN** they open the settings foldout
 - **THEN** "Jaarovergang" appears under "De app inrichten"
@@ -225,6 +236,7 @@ The `Rollover` entry (route `RolloverWizard`, admin-gated) MUST be added to `src
 The restructure MUST NOT remove or rename any retained `pages[]` route, and MUST NOT leave any manifest `deepLinks` entry pointing at a removed route. All ten former Learning/People leaf pages MUST remain declared and directly deep-linkable, and the four `deepLinks` entries (`course`, `enrolment`, `learner-profile`, `credential`) MUST resolve. Only the `AdminHealth` route is removed by this change; no other route may 404 as a result.
 
 #### Scenario: Former leaf routes remain directly deep-linkable
+<!-- @e2e exclude covered by tests/unit-js/navigationLeafRoutes.test.mjs 'the courses, enrolments and credentials leaves stay deep-linkable' (node unit test, npm run test:js-unit); a leaf opens while its page stays declared at its route, and the page is drawn by the library's CnPageRenderer -->
 - **GIVEN** the restructure is deployed
 - **WHEN** a user navigates directly to `/courses`, `/enrolments`, `/credentials`, or any other retained leaf route
 - **THEN** the corresponding page renders without error and without redirect to a landing page or dashboard
@@ -353,27 +365,25 @@ The effective manifest produced by `buildManifest(base, fragments, menuLayout)` 
 - AND the same admin user viewing the Scholiq nav after this change ships
 - WHEN comparing the rendered top-level groups, their order, and each group's children
 - THEN the two views MUST be identical — no group, leaf, or route appears, disappears, or moves
+- @e2e exclude One-off before/after comparison made when the menu was split into fragments: the pre-split tree it compares against no longer exists and the menu has been restructured since (role-grouped sidebar, simple structure), so no test can show it identical to that state. The split itself is pinned by the "Pre/post split diff is empty" check, and what the menu shows today per role is asserted by menu-personas.spec.ts and navigation-sidebar-groups-per-role.spec.ts
 
 ### Requirement: Every role that reads absence reports reaches them from the menu
 The menu MUST offer the absence reports list (`ExcuseRequests`) exactly once to every primary role whose group `ExcuseRequest` grants read (`instructor`, `coordinator`, `administration-manager`, `compliance-officer`) and to `admin`, and to no other role. The entry MUST stay visible on every install that did not choose the `corporate` segment.
 
 #### Scenario: A group teacher opens the absence reports from the menu
 
-<!-- @e2e exclude covered by tests/unit-js/absenceReportsMenu.test.mjs 'every role that reads absence reports finds them in the menu, once' and 'every school segment shows the entry; an install that chose corporate does not' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-leerkracht-09` is a group teacher in a primary school
 - **WHEN** they open "Aanwezigheid" in the group "Leerlingen"
 - **THEN** it lists "Afwezigheidsmeldingen", which opens `/attendance/excuses`
 
 #### Scenario: A compliance officer finds the reports under Compliance
 
-<!-- @e2e exclude covered by tests/unit-js/absenceReportsMenu.test.mjs 'every role that reads absence reports finds them in the menu, once' (the compliance-officer case; node unit test, npm run test:js-unit) -->
 - **GIVEN** a compliance officer, whose group "Leerlingen" holds only "Compliance"
 - **WHEN** they open "Compliance"
 - **THEN** it lists "Afwezigheidsmeldingen"
 
 #### Scenario: Roles without read access get no entry
 
-<!-- @e2e exclude covered by tests/unit-js/absenceReportsMenu.test.mjs 'roles the register does not let read a report get no entry' and 'every school segment shows the entry; an install that chose corporate does not' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user whose primary role is `hr`, `team-lead`, `learner` or `guardian`, or a school that chose `corporate`
 - **WHEN** they open the menu
 - **THEN** no entry opens the absence reports
@@ -411,14 +421,12 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 
 #### Scenario: A teacher sees the teacher's ten
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user whose primary role is `instructor`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, Groups, My timetable, Lessons and assignments, Grades, Learners, Attendance, Progress and Care and dossier, and nothing else in the main list
 
 #### Scenario: A learner keeps their own entries
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user whose primary role is `learner`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, My timetable, Course catalogue, My learning record, Check in, My work groups, My evaluations, Optional lessons and Pick electives
@@ -483,14 +491,12 @@ learniq MUST show the simple structure unless the app setting `menu_structure` h
 
 #### Scenario: A stored value that is not a structure
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'only the word full selects the full structure' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens learniq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the admin section reads the stored structure and refuses a save that stored nothing' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
@@ -518,14 +524,12 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 
 #### Scenario: The brand block names the instance
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the simple navigation opens with the brand block, named after the instance' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 
 #### Scenario: The button follows the role
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the primary button opens the register of today, for the Today roles only' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built for a teacher
 - **THEN** `nav.primaryAction` MUST open the Today's register page
@@ -534,14 +538,12 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 
 #### Scenario: The instance has no theming answer
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a theming value the instance does not answer stays empty, never a guess' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the brand block shows the emblem, not the whole wordmark, when the set ships one' and 'the brand block falls back to the theming logo without an emblem, and is empty without either' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
 - **THEN** `nav.brand.logo` MUST be that emblem

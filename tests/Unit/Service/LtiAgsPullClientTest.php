@@ -30,16 +30,17 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The pull request it sends and what it makes of the answer.
- *
- * @covers \OCA\Learniq\Service\LtiAgsPullClient
- * @uses   \OCA\Learniq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Learniq\Service\LtiAgsPullClient::class)]
+#[UsesClass(\OCA\Learniq\Support\FleetAppId::class)]
 class LtiAgsPullClientTest extends TestCase {
 
 	/**

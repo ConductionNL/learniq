@@ -41,6 +41,8 @@ use OCA\Talk\Manager as TalkManager;
 use OCA\Talk\Room as TalkRoom;
 use OCA\Talk\Service\ParticipantService as TalkParticipantService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -50,12 +52,10 @@ use RuntimeException;
 require_once __DIR__ . '/../../Support/SlugMapper.php';
 require_once __DIR__ . '/../../Support/TransitionScope.php';
 
-/**
- * @covers \OCA\Learniq\Listener\CohortTalkRoomProvisioner
- * @uses   \OCA\Learniq\Support\SerialisedRow
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\ListenerSlugContract
- */
+#[CoversClass(\OCA\Learniq\Listener\CohortTalkRoomProvisioner::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSlugContract::class)]
 class CohortTalkRoomProvisionerTest extends TestCase {
 
 	private TalkLinkService&MockObject $talkLinks;

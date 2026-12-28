@@ -30,15 +30,15 @@ use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * Unit tests for CourseEvaluationDraftCleanupJob.
- *
- * @covers \OCA\Learniq\BackgroundJob\CourseEvaluationDraftCleanupJob
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\CourseEvaluationDraftCleanupJob::class)]
 class CourseEvaluationDraftCleanupJobTest extends TestCase {
 
 	private const NOW = '2026-10-05T12:00:00+00:00';

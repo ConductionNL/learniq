@@ -106,6 +106,7 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
 `GradeEntry`.
 
 #### Scenario: Marking a Submission emits a GradeEntry
+<!-- @e2e exclude covered by tests/unit-js/markingViewsRequests.test.mjs 'returning a marked submission saves it, files a concept grade, links it and returns it' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a teacher marking a Submission against its Rubric
 - **WHEN** the marking is saved
 - **THEN** a `GradeEntry` is emitted or updated for the `grading` spec, and this spec does not compute the
@@ -122,6 +123,7 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
   unchanged until the teacher marks the Submission themselves
 
 #### Scenario: A configured peer-review weight only suggests, never writes, a blended score
+<!-- @e2e exclude covered by tests/unit-js/markSubmissionBlendedSuggestion.test.mjs (node unit test, npm run test:js-unit) -->
 - **GIVEN** an Assignment with `peerReviewWeightPercent: 20` and a `PeerFeedbackSummary.averageScore` for a
   Submission the teacher is marking
 - **WHEN** the teacher opens `MarkSubmissionView`
@@ -160,6 +162,9 @@ endpoint; the late-window enforcement is an `x-openregister-lifecycle` guard. Tw
   `x-openregister-lifecycle` guard
 
 #### Scenario: MarkSubmissionView shows peer and self-assessment as read-only context
+
+<!-- @e2e exclude covered by tests/unit-js/markSubmissionContextReadOnly.test.mjs (the context panel holds no input; the grade field stays outside it) and tests/unit-js/rubricScreensShared.test.mjs (loadPeerFeedbackSummary and loadSelfAssessment read the first row, null when none, untouched when refused) (node --test) -->
+
 - **GIVEN** a teacher opening `MarkSubmissionView` for a Submission that has a `PeerFeedbackSummary` and a
   `submitted` `SelfAssessment`
 - **WHEN** the view renders
@@ -262,6 +267,8 @@ allocated one. The `submit` transition (`assigned → submitted`) MUST be guarde
 the linked Assignment's `Rubric`.
 
 #### Scenario: A reviewer completes an assigned PeerReview
+
+<!-- @e2e exclude covered by RubricScoresCompletionGuardTest::testCompleteCoverageAllowsSubmitForPeerReview (phpunit): a PeerReview that scores every criterion of the rubric passes the completion guard, so it may transition to submitted -->
 - **GIVEN** a `PeerReview` in `assigned` state for a reviewer
 - **WHEN** the reviewer scores every criterion of the linked Rubric and submits
 - **THEN** the `PeerReview` transitions to `submitted`
@@ -291,6 +298,7 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 `submit` transition MUST be guarded by the same `RubricScoresCompletionGuard` used by `PeerReview.submit`.
 
 #### Scenario: A learner completes a self-assessment before submitting
+<!-- @e2e exclude covered by tests/unit-js/markingViewsRequests.test.mjs 'a self-assessment is created, or updated, and then submitted' (node unit test, npm run test:js-unit) and RubricScoresCompletionGuardTest::testCompleteCoverageAndValidLearnerAllowsSubmitForSelfAssessment (phpunit) -->
 - **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `selfAssessmentTiming: before-submission`
 - **WHEN** the learner scores their own draft Submission against the Rubric and submits the `SelfAssessment`
 - **THEN** it transitions to `submitted`, independently of the Submission's own `draft → submitted` transition
@@ -302,6 +310,17 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
   `submitted` state
 - **WHEN** the learner scores their own Submission against the Rubric and submits the `SelfAssessment`
 - **THEN** it transitions to `submitted`, and the Submission's own lifecycle is unaffected
+
+### Requirement: A learner is prompted for the self-assessment an assignment enables
+
+When an Assignment has `selfAssessmentEnabled: true`, the hand-in MUST lead the learner to their SelfAssessment per `selfAssessmentTiming`, before the hand-in or after it, whether or not the Assignment has a peer review.
+
+#### Scenario: An Assignment enables self-assessment without peer review
+
+<!-- @e2e exclude Node test tests/unit-js/selfAssessmentPrompt.test.mjs. -->
+- **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `peerReviewEnabled: false`
+- **WHEN** a learner submits their work
+- **THEN** they are prompted for a `SelfAssessment` per `selfAssessmentTiming`, and no `PeerReview` allocation occurs for this Assignment
 
 ### Requirement: A learner hands in their own work and the teacher marks it
 The Submission authorization MUST let every signed-in user create a submission, MUST let a learner named in `learnerIds` update it while its lifecycle is `draft` (file upload, saving the references, the `submit` transition), and MUST let `instructors`, `compliance-officers` and `team-leads` read and update it for marking. Because create cannot be narrowed by a match, the `submit` guard MUST refuse a caller who is not in `learnerIds`, except administrators and system calls. Late hand-in MUST be its own transition, `submitLate` (draft to `late`), because a guard cannot change a transition's target state: `SubmissionWindowGuard` MUST allow `submit` only inside the window and `submitLate` only after the deadline of an assignment with `allowLateSubmission`, and the hand-in screen MUST pick the transition that fits the deadline.
@@ -660,9 +679,10 @@ read the work from this projection and MUST NOT fetch the Submission.
 operator: eq, value: $userId}}]` — independent of `Assignment.peerReviewAnonymity`, so a submission's author
 can never read a raw `PeerReview` row. The author MUST instead read peer feedback through
 `PeerFeedbackSummary`, computed by `PeerFeedbackAggregator` from `released` `PeerReview`s for that Submission:
-when `peerReviewAnonymity` is `blind` or `double-blind`, `feedbackItems[].reviewerId` MUST be computed as
-`null`; when `open`, it MUST be populated with the reviewer's identity. This is a server-enforced guarantee on
-the reviewer-identity axis via object-shape projection, not a UI convention. The reviewee-identity axis for
+whatever `peerReviewAnonymity` is (`open`, `blind` or `double-blind`), the summary MUST NOT name the reviewer:
+its `feedbackItems` carry the comments and rubric scores only, with no `reviewerId` and no PeerReview id. `open`
+means only that reviewers see whose work they review (the reviewee axis below); it never reveals a reviewer
+to the pupil. This is a server-enforced guarantee on the reviewer-identity axis via object-shape projection, not a UI convention. The reviewee-identity axis for
 `double-blind` (hiding whose work a reviewer is grading) MUST be enforced by the server on the reviewer's
 path: the reviewer reads the work only through the projection in "A reviewer reads the work through a
 server-side projection", which withholds the authors, and never needs read access to the Submission. Staff
@@ -677,20 +697,14 @@ outside this guarantee and documented as such.
 - **WHEN** that author requests the `PeerReview` object directly
 - **THEN** the request is denied by `x-property-rbac.read` (fail-closed)
 
-#### Scenario: Blind and double-blind hide reviewer identity in the feedback summary
+#### Scenario: The feedback summary never names a reviewer, whatever the anonymity
 
-<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit) -->
-- **GIVEN** an Assignment with `peerReviewAnonymity: blind` (or `double-blind`) and a `released` `PeerReview`
-  for one of its Submissions
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit, run for blind, double-blind and open) -->
+- **GIVEN** an Assignment with `peerReviewAnonymity` `blind`, `double-blind` or `open`, and a `released`
+  `PeerReview` for one of its Submissions
 - **WHEN** `PeerFeedbackAggregator` computes the Submission's `PeerFeedbackSummary`
-- **THEN** the corresponding `feedbackItems[].reviewerId` is `null`
-
-#### Scenario: Open anonymity reveals reviewer identity in the feedback summary
-@e2e exclude the code no longer does this: tests/Unit/Listener/PeerFeedbackAggregatorTest.php::testTheSummaryCarriesNoReviewerIdentity (phpunit, run for blind, double-blind and open) asserts the summary a learner reads carries no reviewer id, no PeerReview id and no `reviewerId` key in any mode, open included. The scenario needs a decision: change the spec to match the code, or build the reveal.
-- **GIVEN** an Assignment with `peerReviewAnonymity: open` and a `released` `PeerReview` for one of its
-  Submissions
-- **WHEN** `PeerFeedbackAggregator` computes the Submission's `PeerFeedbackSummary`
-- **THEN** the corresponding `feedbackItems[].reviewerId` is populated with the reviewer's identity
+- **THEN** the summary's `feedbackItems` carry the comments and rubric scores, with no reviewer id and no
+  PeerReview id
 
 #### Scenario: Double-blind reviewee-identity hiding is server-enforced on the reviewer's path
 
@@ -841,6 +855,8 @@ When every allocated mark on a submission is `submitted`, the marking screen MUS
 
 #### Scenario: Two markers agree a grade
 
+<!-- @e2e exclude covered by tests/unit-js/markingViewsRequests.test.mjs ("a final grade is saved without rubric scores and with who set it and by which rule", and "returning a marked submission saves it, files a concept grade, links it and returns it") (node --test) and SubmissionMarkReaderTest::testTheMarksOfASubmission (phpunit) for the marks read side by side -->
+
 - **GIVEN** a submission with marks of 7,4 from j.devries and 7,0 from a.bakker, both submitted, and the rule agreed by hand
 - **WHEN** the coordinator opens the marking screen, reads both marks side by side, enters 7,2 and saves
 - **THEN** the submission is returned to the learner with grade 7,2
@@ -884,11 +900,15 @@ An `Assignment` MUST carry a title, instructions, the course or group it belongs
 
 #### Scenario: A learner sees a published assignment with its date
 
+<!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'an assignment carries its instructions and hand-in date' and 'a draft is read by the teacher groups only' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a teacher creates the assignment "Betoog schrijven" with instructions and a hand-in date of 14 March
 - **WHEN** the teacher publishes it and a learner of the group opens it
 - **THEN** the learner reads the instructions and the hand-in date
 
 #### Scenario: A draft assignment stays with the teacher
+
+<!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'a draft is read by the teacher groups only' (node unit test, npm run test:js-unit): the register's read rule lists draft for the teacher groups only -->
 
 - **GIVEN** the assignment "Betoog schrijven" in `draft`
 - **WHEN** a learner lists assignments
@@ -900,6 +920,7 @@ A `Rubric` MUST hold an ordered list of criteria, each with a label, a weight an
 
 #### Scenario: A criterion with twice the weight counts twice
 
+<!-- @e2e exclude Node test tests/unit-js/rubricCriterionWeight.test.mjs. -->
 - **GIVEN** a rubric with "Structuur" weight 1 and "Argumentatie" weight 2
 - **WHEN** a teacher marks a submission and picks the top level on both
 - **THEN** "Argumentatie" contributes twice the points of "Structuur" to the mark

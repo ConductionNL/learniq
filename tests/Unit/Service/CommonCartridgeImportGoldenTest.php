@@ -39,6 +39,8 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -50,23 +52,22 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * returned Course id and its report entries, per manifest, against
  * tests/Unit/Service/golden/CommonCartridgeImport.json. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CommonCartridgeCourseImporter
- * @covers \OCA\Learniq\Service\CoursePackage\CommonCartridgeResourceRouter
- * @covers \OCA\Learniq\Service\CoursePackage\OrganizationWalk
- * @covers \OCA\Learniq\Service\CoursePackage\PackageContext
- * @covers \OCA\Learniq\Service\CoursePackage\ResourceSlot
- * @uses   \OCA\Learniq\Service\CoursePackage\CourseMetadataFilter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageOutput
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter
- * @uses   \OCA\Learniq\Service\CoursePackage\PackageXmlValueReader
- * @uses   \OCA\Learniq\Service\QtiImportService
- * @uses   \OCA\Learniq\Service\QtiManifestScanner
- * @uses \OCA\Learniq\Service\QtiItemTarget
- * @uses \OCA\Learniq\Service\FolderFileWriter
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeCourseImporter::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeResourceRouter::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\OrganizationWalk::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\PackageContext::class)]
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\ResourceSlot::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CourseMetadataFilter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageOutput::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\PackageXmlValueReader::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiImportService::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiManifestScanner::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiItemTarget::class)]
+#[UsesClass(\OCA\Learniq\Service\FolderFileWriter::class)]
 class CommonCartridgeImportGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/CommonCartridgeImport.json';

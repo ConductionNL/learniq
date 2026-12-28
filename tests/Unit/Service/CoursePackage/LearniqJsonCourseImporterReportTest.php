@@ -20,6 +20,8 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -30,17 +32,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * reported with its own outcome; a file without a top-level course is a
  * failed report and writes nothing else.
  *
- * @covers \OCA\Learniq\Service\CoursePackage\LearniqJsonCourseImporter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter
- * @uses   \OCA\Learniq\Service\CoursePackage\CourseMetadataFilter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter
- * @uses   \OCA\Learniq\Service\FolderFileWriter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter
- * @uses   \OCA\Learniq\Service\CoursePackage\ImportOrigin
- * @uses   \OCA\Learniq\Service\CoursePackage\ImportReportOutcome
  *
  * @spec openspec/specs/course-management/spec.md#scenario-exporting-a-course-produces-a-lossless-scholiq-native-json-tree
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\LearniqJsonCourseImporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CourseMetadataFilter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\FolderFileWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ImportOrigin::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ImportReportOutcome::class)]
 class LearniqJsonCourseImporterReportTest extends TestCase {
 
 	/**

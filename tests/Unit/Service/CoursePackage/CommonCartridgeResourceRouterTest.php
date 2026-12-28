@@ -23,6 +23,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -33,17 +35,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * CommonCartridgeResourceRouter routes every Common Cartridge resource to its
  * Learniq target and answers exactly one report entry for it. The object and
  * file writers are real; only OpenRegister and the Nextcloud files tree are doubles.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CommonCartridgeResourceRouter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter
- * @uses   \OCA\Learniq\Service\CoursePackage\CoursePackageOutput
- * @uses   \OCA\Learniq\Service\CoursePackage\PackageContext
- * @uses   \OCA\Learniq\Service\CoursePackage\PackageXmlValueReader
- * @uses   \OCA\Learniq\Service\CoursePackage\ResourceSlot
- * @uses   \OCA\Learniq\Service\FolderFileWriter
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeResourceRouter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CoursePackageOutput::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\PackageContext::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\PackageXmlValueReader::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ResourceSlot::class)]
+#[UsesClass(\OCA\Learniq\Service\FolderFileWriter::class)]
 class CommonCartridgeResourceRouterTest extends TestCase {
 
 	/**

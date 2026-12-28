@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Register;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -125,9 +126,8 @@ class PeerFeedbackSummaryLearnerReadTest extends TestCase {
 	 * @param bool                 $readable Whether fenna reads it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider summaries
 	 */
+	#[DataProvider('summaries')]
 	public function testALearnerReadsOnlyTheirOwnReleasedSummary(array $summary, bool $readable): void {
 		$this->assertSame(expected: $readable, actual: $this->grants(summary: $summary));
 	}//end testALearnerReadsOnlyTheirOwnReleasedSummary()

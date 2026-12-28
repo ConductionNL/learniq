@@ -29,12 +29,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\ExternalTrainingCredentialIssuer
- */
+#[CoversClass(\OCA\Learniq\Service\ExternalTrainingCredentialIssuer::class)]
 class ExternalTrainingCredentialIssuerTest extends TestCase {
 
 	/**

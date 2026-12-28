@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\LessonOnboarding;
 
 use OCA\Learniq\Service\LessonOnboarding\DocxLessonReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -17,10 +18,9 @@ use ZipArchive;
  * Pins read() and refusedParts() for Word packages that reach every branch of
  * the reader against golden/DocxLessonRead.json, case by case. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\LessonOnboarding\DocxLessonReader
- * @covers \OCA\Learniq\Service\LessonOnboarding\DocxPackage
  */
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\DocxLessonReader::class)]
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\DocxPackage::class)]
 class DocxLessonReaderGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/DocxLessonRead.json';

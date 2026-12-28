@@ -12,13 +12,13 @@ namespace OCA\Learniq\Tests\Unit\Service\CoursePackage;
 use DOMDocument;
 use DOMElement;
 use OCA\Learniq\Service\CoursePackage\CommonCartridgeItemTree;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * CommonCartridgeItemTree flattens manifest `<item>` elements into ordered rows.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CommonCartridgeItemTree
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CommonCartridgeItemTree::class)]
 class CommonCartridgeItemTreeTest extends TestCase {
 
 	/**

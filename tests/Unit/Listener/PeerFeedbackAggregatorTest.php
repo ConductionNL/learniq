@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+ * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\Learniq\Listener\PeerFeedbackAggregator;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -171,11 +172,11 @@ class PeerFeedbackAggregatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider anonymityModes
 	 *
-	 * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+	 * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
 	 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-opens-the-feedback-on-their-work
 	 */
+	#[DataProvider('anonymityModes')]
 	public function testTheSummaryCarriesNoReviewerIdentity(string $anonymity): void {
 		$assignment = ['id' => 'assignment-1', 'peerReviewAnonymity' => $anonymity];
 		$reviews = [

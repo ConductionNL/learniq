@@ -26,6 +26,8 @@ use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -34,12 +36,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * saved Item, the returned uuids and the log) against
  * tests/Unit/Service/golden/QtiItemImport.json. With RECORD_GOLDEN=1 the file
  * is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\QtiImportService
- * @uses   \OCA\Learniq\Service\QtiManifestScanner
- * @uses   \OCA\Learniq\Service\QtiPackageExtractor
- * @uses \OCA\Learniq\Service\QtiItemTarget
  */
+#[CoversClass(\OCA\Learniq\Service\QtiImportService::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiManifestScanner::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiPackageExtractor::class)]
+#[UsesClass(\OCA\Learniq\Service\QtiItemTarget::class)]
 class QtiItemImportGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/QtiItemImport.json';

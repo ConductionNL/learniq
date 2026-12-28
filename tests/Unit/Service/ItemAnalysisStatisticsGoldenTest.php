@@ -12,17 +12,18 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\ItemAnalysisService;
 use OCA\Learniq\Tests\Support\GoldenFile;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the statistics of an item against golden/ItemAnalysisStatistics.json:
  * which attempts count, the points of each, and the correlation, over attempts
  * built by a fixed formula.
- *
- * @covers \OCA\Learniq\Service\ItemAnalysisService
- * @uses   \OCA\Learniq\Service\ItemDistractorAnalysis
- * @uses   \OCA\Learniq\Service\AssessmentObjectReads
  */
+#[CoversClass(\OCA\Learniq\Service\ItemAnalysisService::class)]
+#[UsesClass(\OCA\Learniq\Service\ItemDistractorAnalysis::class)]
+#[UsesClass(\OCA\Learniq\Service\AssessmentObjectReads::class)]
 class ItemAnalysisStatisticsGoldenTest extends TestCase {
 	use GoldenFile;
 

@@ -29,16 +29,16 @@ use OCP\EventDispatcher\Event;
 use OCP\ISession;
 use OCP\IUser;
 use OCP\User\Events\UserLoggedInEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Learniq\Listener\SsoProfileFillListener
- * @uses   \OCA\Learniq\Service\SsoAttributeMappingApplier
- */
+#[CoversClass(\OCA\Learniq\Listener\SsoProfileFillListener::class)]
+#[UsesClass(\OCA\Learniq\Service\SsoAttributeMappingApplier::class)]
 final class SsoProfileFillListenerTest extends TestCase {
 
 	/**

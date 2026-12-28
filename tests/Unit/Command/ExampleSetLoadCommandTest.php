@@ -25,6 +25,8 @@ use OCA\Learniq\Command\ExampleSetLoadCommand;
 use OCA\Learniq\Portal\ExamplePortalAccountGrants;
 use OCA\Learniq\Portal\ExamplePortalProvisioner;
 use OCA\Learniq\Service\SeedProfileService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
@@ -32,10 +34,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The command loads a set, reports its portal, provisions accounts and portal grants.
- *
- * @covers \OCA\Learniq\Command\ExampleSetLoadCommand
- * @uses   \OCA\Learniq\Command\ExampleSetPortalCommand
  */
+#[CoversClass(\OCA\Learniq\Command\ExampleSetLoadCommand::class)]
+#[UsesClass(\OCA\Learniq\Command\ExampleSetPortalCommand::class)]
 class ExampleSetLoadCommandTest extends TestCase {
 
 	/**

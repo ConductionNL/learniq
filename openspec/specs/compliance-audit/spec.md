@@ -39,6 +39,8 @@ The system MUST capture attestations with timestamp, IP, employee ID, regulation
 
 #### Scenario: Attestation captured with provenance
 
+<!-- @e2e exclude partly built: once signed the evidence fields, actorIp among them, are frozen (AttestationFreezeListenerTest::testEveryEvidenceFieldIsFrozen, phpunit), but nothing in lib/ writes actorIp at signing yet, tracked in learniq#3705 -->
+
 - **GIVEN** a learner completing a mandatory compliance lesson
 - **WHEN** the attestation is signed
 - **THEN** the signed record carries timestamp, actor IP, employee/learner ID, regulation code, and score
@@ -63,6 +65,9 @@ An entry that cannot be attributed to a tenant (its object no longer exists, lie
 `AuditPackExportController::export()` MUST have a controller-level automated test asserting the pack holds only the caller's tenant's entries, with an audit-trail double that drops unknown filters as the real mapper does, and that a date range with no matching entries produces a header-only ZIP rather than an error.
 
 #### Scenario: Audit pack exported for a regulation
+<!-- @e2e exclude covered by AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (audit trail as ndjson and csv, manifest, signature-verification report, verwerkingsregister and external training in each pack) and AuditPackContentTest::testABrokenChainHidesTheKeyFingerprint (phpunit) -->
+
+<!-- @e2e exclude a streamed ZIP; covered by AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (phpunit: the recorded files of the pack) and AuditPackExportControllerTest::testExternalTrainingEvidenceReachesThePack -->
 
 - **GIVEN** a regulation slug and a date range
 - **WHEN** an authorized officer requests the audit pack
@@ -96,6 +101,9 @@ An entry that cannot be attributed to a tenant (its object no longer exists, lie
 A learner MUST count as covered for a Regulation when they have a signed Attestation, OR a valid Credential, OR a `verified` ExternalTrainingRecord with a matching `regulationSlug` whose `validUntil` (when set) has not passed. The coverage view MUST show which evidence class covers each learner. `submitted` and `rejected` records MUST NOT affect coverage.
 
 #### Scenario: Verified classroom training turns coverage green
+<!-- @e2e exclude covered by ExternalTrainingServiceTest::testVerifiedExternalRecordCovers and ::testVerifiedExternalRecordWithoutExpiryCovers (phpunit) -->
+
+<!-- @e2e exclude coverage is computed server-side; covered by ExternalTrainingServiceTest::testVerifiedExternalRecordWithoutExpiryCovers (phpunit). The evidence-class label in the coverage view has no test yet. -->
 
 - **GIVEN** a Regulation `NIS2` whose coverage shows a board member as uncovered
 - **AND** a `verified` ExternalTrainingRecord for that learner with `regulationSlug: NIS2` and no `validUntil`

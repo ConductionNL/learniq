@@ -36,16 +36,17 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Tests for the connection observation in WalletOfferDelegationService::offer().
- *
- * @covers \OCA\Learniq\Service\WalletOfferDelegationService
- * @uses   \OCA\Learniq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Learniq\Service\WalletOfferDelegationService::class)]
+#[UsesClass(\OCA\Learniq\Support\FleetAppId::class)]
 class WalletOfferConnectionObservationTest extends TestCase {
 
 	/**

@@ -25,6 +25,7 @@ use OCA\Learniq\Repair\MigrateAppConfigKeys;
 use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -32,9 +33,8 @@ use RuntimeException;
  * Pins every config read and write, the output and the log of run() per
  * scenario against tests/Unit/Repair/golden/MigrateAppConfigKeys.json. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Repair\MigrateAppConfigKeys
  */
+#[CoversClass(\OCA\Learniq\Repair\MigrateAppConfigKeys::class)]
 class MigrateAppConfigKeysGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/MigrateAppConfigKeys.json';
