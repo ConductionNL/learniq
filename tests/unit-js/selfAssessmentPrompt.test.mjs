@@ -57,10 +57,10 @@ test('an assignment without self-assessment asks nothing, whatever its timing sa
 })
 
 test('the self-assessment route names the submission and carries the hand-in only before it', () => {
-	assert.deepEqual(selfAssessmentLocation('a1', 's1', true), {
+	assert.deepEqual(selfAssessmentLocation({ assignmentId: 'a1', submissionId: 's1', beforeHandIn: true }), {
 		name: 'SelfAssessmentView',
 		params: { assignmentId: 'a1', id: 's1' },
 		query: { handIn: '1' },
 	})
-	assert.deepEqual(selfAssessmentLocation('a1', 's1', false).query, {})
+	assert.deepEqual(selfAssessmentLocation({ assignmentId: 'a1', submissionId: 's1', beforeHandIn: false }).query, {})
 })

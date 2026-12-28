@@ -214,15 +214,7 @@ export default {
 					...created,
 					attachmentRefs: refs,
 				})
-				const askFirst = asksSelfAssessmentBeforeHandIn(this.assignment)
-				if (!askFirst) {
-					await axios.post(generateUrl(transitionUrl(id)), {
-						action: handInAction(this.assignment),
-					})
-				}
-				this.nextLocation = askFirst || asksSelfAssessmentAfterHandIn(this.assignment)
-					? selfAssessmentLocation(this.assignmentId, id, askFirst)
-					: null
+				await this.handInOrAsk(id)
 				this.$refs.dialog.setResult({ success: true })
 			} catch (e) {
 				this.$refs.dialog.setResult({
@@ -231,6 +223,25 @@ export default {
 						|| this.t('learniq', 'Your work could not be handed in.'),
 				})
 			}
+		},
+
+		/**
+		 * Hand the saved submission in, or, when the assignment asks for a self-assessment
+		 * first, leave it a draft; remember where the learner goes next.
+		 *
+		 * @param {string} id The submission UUID.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assignments/spec.md#scenario-an-assignment-enables-self-assessment-without-peer-review
+		 */
+		async handInOrAsk(id) {
+			const beforeHandIn = asksSelfAssessmentBeforeHandIn(this.assignment)
+			if (!beforeHandIn) {
+				const action = handInAction(this.assignment)
+				await axios.post(generateUrl(transitionUrl(id)), { action })
+			}
+			const asked = beforeHandIn || asksSelfAssessmentAfterHandIn(this.assignment)
+			const target = { assignmentId: this.assignmentId, submissionId: id, beforeHandIn }
+			this.nextLocation = asked ? selfAssessmentLocation(target) : null
 		},
 
 		/**

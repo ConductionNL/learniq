@@ -89,13 +89,11 @@ export function asksSelfAssessmentAfterHandIn(assignment) {
  * hand-in, it carries `handIn=1` so the page hands the work in once the
  * self-assessment is submitted.
  *
- * @param {string} assignmentId Assignment UUID.
- * @param {string} submissionId Submission UUID.
- * @param {boolean} beforeHandIn Whether the work still has to be handed in.
+ * @param {{assignmentId: string, submissionId: string, beforeHandIn: boolean}} target The assignment, the submission, and whether the work still has to be handed in.
  * @return {{name: string, params: object, query: object}} The vue-router location.
  * @spec openspec/specs/assignments/spec.md#scenario-an-assignment-enables-self-assessment-without-peer-review
  */
-export function selfAssessmentLocation(assignmentId, submissionId, beforeHandIn) {
+export function selfAssessmentLocation({ assignmentId, submissionId, beforeHandIn }) {
 	return {
 		name: 'SelfAssessmentView',
 		params: { assignmentId, id: submissionId },
