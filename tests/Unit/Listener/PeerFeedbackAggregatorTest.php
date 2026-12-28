@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+ * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
  */
 
 declare(strict_types=1);
@@ -173,7 +173,7 @@ class PeerFeedbackAggregatorTest extends TestCase {
 	 * @return void
 	 *
 	 *
-	 * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+	 * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
 	 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-opens-the-feedback-on-their-work
 	 */
 	#[DataProvider('anonymityModes')]
