@@ -162,6 +162,9 @@ endpoint; the late-window enforcement is an `x-openregister-lifecycle` guard. Tw
   `x-openregister-lifecycle` guard
 
 #### Scenario: MarkSubmissionView shows peer and self-assessment as read-only context
+
+<!-- @e2e exclude covered by tests/unit-js/markSubmissionContextReadOnly.test.mjs (the context panel holds no input; the grade field stays outside it) and tests/unit-js/rubricScreensShared.test.mjs (loadPeerFeedbackSummary and loadSelfAssessment read the first row, null when none, untouched when refused) (node --test) -->
+
 - **GIVEN** a teacher opening `MarkSubmissionView` for a Submission that has a `PeerFeedbackSummary` and a
   `submitted` `SelfAssessment`
 - **WHEN** the view renders
@@ -843,6 +846,8 @@ A marker MUST NOT be able to read another marker's `SubmissionMark` for the same
 When every allocated mark on a submission is `submitted`, the marking screen MUST show every mark side by side and a final grade field to an allocated marker and to users in `compliance-officers` or `team-leads`. The field MUST start at the average of the submitted grades when `finalGradeRule` is `average`, at the highest when it is `highest`, and empty when it is `manual`. Saving MUST run the existing save and return path, so the `Submission` gets the final grade, one `concept` `GradeEntry` is created and the submission is returned, and MUST record `finalGradeSetBy` and `finalGradeRuleApplied`. No code path MUST write the final grade without that save.
 
 #### Scenario: Two markers agree a grade
+
+<!-- @e2e exclude covered by tests/unit-js/markingViewsRequests.test.mjs ("a final grade is saved without rubric scores and with who set it and by which rule", and "returning a marked submission saves it, files a concept grade, links it and returns it") (node --test) and SubmissionMarkReaderTest::testTheMarksOfASubmission (phpunit) for the marks read side by side -->
 
 - **GIVEN** a submission with marks of 7,4 from j.devries and 7,0 from a.bakker, both submitted, and the rule agreed by hand
 - **WHEN** the coordinator opens the marking screen, reads both marks side by side, enters 7,2 and saves
