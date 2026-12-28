@@ -115,6 +115,7 @@ batching/timing of an already-eligible notification, not whether the visibility 
   to fire only once `visibleFrom` (the next school day, 10:00) has passed
 
 #### Scenario: Teacher overrides the default visibility window
+<!-- @e2e exclude covered by GradeVisibilityResolverTest::testExplicitOverrideWins (phpunit) -->
 
 - **GIVEN** a teacher batch-publishes a cohort's `GradeEntry`s and explicitly sets `visibleFrom` to
   "right now" as part of the publish action
@@ -143,6 +144,7 @@ this way, so the roll-up UI can show why the component counts.
 - **THEN** the `FinalGrade` recomputes via the `calculatedChange` trigger with no PHP TimedJob involved
 
 #### Scenario: An exemption entry does not corrupt the weighted average
+<!-- @e2e exclude covered by GradeFormulaEvaluatorTest::testExemptionEntryDoesNotCorruptWeightedAverage (phpunit) -->
 - **GIVEN** a `CurriculumPlan` with `formula: weighted-average` and two components, one satisfied by a
   numeric `GradeEntry` (value 7.0, weight 2) and one satisfied by a `sourceKind: exemption` entry (value
   null, weight 3)
@@ -153,6 +155,7 @@ this way, so the roll-up UI can show why the component counts.
 - **AND** `breakdown.components[componentId]` for the exempted component carries `exempt: true`
 
 #### Scenario: An exemption satisfies an all-must-pass component without a numeric check
+<!-- @e2e exclude covered by GradeFormulaEvaluatorTest::testExemptionSatisfiesAllMustPassWithoutNumericCheck (phpunit) -->
 - **GIVEN** a `CurriculumPlan` with `formula: all-must-pass` and a `passRules` threshold for a component that
   is satisfied only by a `sourceKind: exemption` `GradeEntry`
 - **WHEN** `GradeFormulaEvaluator.evaluatePassed()` runs
