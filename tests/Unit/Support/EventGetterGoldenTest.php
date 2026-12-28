@@ -15,6 +15,7 @@ use OCA\Learniq\Listener\ExchangeJobConcludedListener;
 use OCA\Learniq\Service\IntegriqExchangeClient;
 use OCA\Learniq\Service\OpenMaterial\OpenMaterialSourceClient;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -46,9 +47,8 @@ class EventGetterGoldenTest extends TestCase {
 	 * @param class-string $class The class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readers')]
 	public function testAGetterIsReadWhenTheEventHasIt(string $class): void {
 		$event = new class extends Event {
 			/**

@@ -13,6 +13,7 @@ use DOMDocument;
 use DOMElement;
 use OCA\Learniq\Service\MoodleBackupParser;
 use OCA\Learniq\Service\MoodleQuizQuestionMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -61,9 +62,8 @@ class MoodleChildTextTest extends TestCase {
 	 * @param class-string $class The class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readers')]
 	public function testTheFirstChildGivesItsTrimmedText(string $class): void {
 		self::assertSame('Week 1', $this->childText(class: $class, xml: '<a>text<!-- c --><name>  Week 1 </name><name>Week 2</name></a>', tag: 'name'));
 	}//end testTheFirstChildGivesItsTrimmedText()
@@ -74,9 +74,8 @@ class MoodleChildTextTest extends TestCase {
 	 * @param class-string $class The class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readers')]
 	public function testABlankFirstChildIsNull(string $class): void {
 		self::assertNull($this->childText(class: $class, xml: '<a><name>   </name><name>Week 2</name></a>', tag: 'name'));
 	}//end testABlankFirstChildIsNull()
@@ -87,9 +86,8 @@ class MoodleChildTextTest extends TestCase {
 	 * @param class-string $class The class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readers')]
 	public function testOnlyDirectChildrenCount(string $class): void {
 		self::assertNull($this->childText(class: $class, xml: '<a><b><name>Deep</name></b></a>', tag: 'name'));
 		self::assertNull($this->childText(class: $class, xml: '<a/>', tag: 'name'));

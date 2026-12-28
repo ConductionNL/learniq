@@ -27,13 +27,14 @@ use OCA\Learniq\Service\WorkGroup\WorkGroupMessages;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A refused join or leave is explained in the learner's own language.
- *
- * @covers \OCA\Learniq\Service\WorkGroup\WorkGroupMessages
  */
+#[CoversClass(\OCA\Learniq\Service\WorkGroup\WorkGroupMessages::class)]
 class WorkGroupMessagesTest extends TestCase {
 
 	/**
@@ -69,9 +70,7 @@ class WorkGroupMessagesTest extends TestCase {
 		];
 	}//end reasons()
 
-	/**
-	 * @dataProvider reasons
-	 */
+	#[DataProvider('reasons')]
 	public function testEachReasonHasItsOwnTranslatedText(string $reason, string $text): void {
 		$user = $this->createMock(IUser::class);
 

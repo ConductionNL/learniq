@@ -18,7 +18,6 @@
  *
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @group integration
  *
  * NOTE: This test needs a live OpenRegister installation AND an authenticated
  * principal. `@group integration` does NOT keep it out of a default CI run:
@@ -36,6 +35,7 @@ namespace OCA\Learniq\Tests\Integration\Lifecycle;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Lifecycle\XapiCompletionHandler;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -53,6 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @category Tests
  * @package  OCA\Learniq\Tests\Integration\Lifecycle
  */
+#[Group('integration')]
 class XapiCompletionHandlerIntegrationTest extends TestCase {
 
 	/** @var ObjectService|null */

@@ -39,6 +39,9 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -47,16 +50,15 @@ use RuntimeException;
 
 /**
  * A lookup by id that matches more than one object reaches the middleware, which answers a generic 500.
- *
- * @covers \OCA\Learniq\Middleware\LookupIntegrityMiddleware
- * @covers \OCA\Learniq\Controller\CheckInCodeController
- * @covers \OCA\Learniq\Controller\ComplianceRollupController
- * @covers \OCA\Learniq\Controller\CredentialEuropassController
- * @covers \OCA\Learniq\Controller\LessonNextStepController
- * @covers \OCA\Learniq\Controller\LessonReleaseController
- * @covers \OCA\Learniq\Controller\SubmissionMarkController
- * @uses \OCA\Learniq\Service\StaffGroupCheck
  */
+#[CoversClass(\OCA\Learniq\Middleware\LookupIntegrityMiddleware::class)]
+#[CoversClass(\OCA\Learniq\Controller\CheckInCodeController::class)]
+#[CoversClass(\OCA\Learniq\Controller\ComplianceRollupController::class)]
+#[CoversClass(\OCA\Learniq\Controller\CredentialEuropassController::class)]
+#[CoversClass(\OCA\Learniq\Controller\LessonNextStepController::class)]
+#[CoversClass(\OCA\Learniq\Controller\LessonReleaseController::class)]
+#[CoversClass(\OCA\Learniq\Controller\SubmissionMarkController::class)]
+#[UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
 class LookupIntegrityMiddlewareTest extends TestCase {
 
 	/**
@@ -96,9 +98,8 @@ class LookupIntegrityMiddlewareTest extends TestCase {
 	 * @param array<int, string>       $arguments Its arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAmbiguousLookupIsAGeneric500(string $class, string $method, array $arguments): void {
 		$caught = null;
 		try {

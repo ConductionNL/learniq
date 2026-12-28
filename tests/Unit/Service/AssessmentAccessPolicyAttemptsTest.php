@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\AssessmentAccessPolicy;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -54,10 +55,10 @@ class AssessmentAccessPolicyAttemptsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider cases
 	 *
 	 * @spec openspec/specs/assessment/spec.md#scenario-a-second-attempt-on-a-one-attempt-test-is-refused
 	 */
+	#[DataProvider('cases')]
 	public function testAttemptsBlock(mixed $maxAttempts, int $used, bool $refused): void {
 		$assessment = ['title' => 'Toets'];
 		if ($maxAttempts !== null) {
