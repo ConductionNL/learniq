@@ -163,7 +163,7 @@ class TimetableDirectoryGoldenTest extends TestCase {
 	 * @return array<int|string,mixed>
 	 */
 	private function windowOf(?string $from, ?string $to): array {
-		if ($from === '2026-11-02T00:00:00+00:00' && $to === '2026-11-09T00:00:00+00:00') {
+		if ($from === '2026-11-02T00:00:00+00:00') {
 			return [$from, $to];
 		}
 
