@@ -263,7 +263,7 @@ class SetupController extends Controller {
 
 		$profileId = $this->scalarAnswer(value: $profile);
 		if ($this->isSelectableProfile(profileId: $profileId) === false) {
-			return $this->badRequest(message: 'No example set is called "' . $profileId . '".');
+			return $this->refusal(message: 'No example set is called "' . $profileId . '".');
 		}
 
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, $profileId);
@@ -283,28 +283,19 @@ class SetupController extends Controller {
 
 		$code = $this->scalarAnswer(value: $segment);
 		if (in_array($code, SegmentServiceInterface::SEGMENTS, true) === false) {
-			return $this->badRequest(message: 'No kind of organisation is called "' . $code . '".');
+			return $this->refusal(message: 'No kind of organisation is called "' . $code . '".');
 		}
 
 		if ($this->maySetSegment() === false) {
-			return $this->segmentForbidden();
+			return $this->refusal(
+				message: 'Only an administrator or an administration manager can choose the kind of organisation.',
+				status: Http::STATUS_FORBIDDEN,
+			);
 		}
 
 		$this->segments->setSegment(segment: $code, actor: $this->userSession->getUser()?->getUID());
 		return $code;
 	}//end saveSegmentAnswer()
-
-	/**
-	 * The refusal for a caller who may not choose the kind of organisation.
-	 *
-	 * @return JSONResponse A 403 with the reason.
-	 */
-	private function segmentForbidden(): JSONResponse {
-		return new JSONResponse(
-			data: ['success' => false, 'message' => 'Only an administrator or an administration manager can choose the kind of organisation.'],
-			statusCode: Http::STATUS_FORBIDDEN,
-		);
-	}//end segmentForbidden()
 
 	/**
 	 * Run a privileged server-side setup action.
@@ -349,7 +340,7 @@ class SetupController extends Controller {
 	 */
 	private function removeNamedSet(string $setId): JSONResponse {
 		if ($setId !== SeedProfileServiceInterface::GENERATED_PROFILE && $this->seedProfiles->isKnown(profileId: $setId) === false) {
-			return $this->badRequest(message: 'No example set is called "' . $setId . '".');
+			return $this->refusal(message: 'No example set is called "' . $setId . '".');
 		}
 
 		return $this->removeExampleSet(profileId: $setId);
@@ -411,7 +402,7 @@ class SetupController extends Controller {
 		if ($posted !== null) {
 			$picked = $this->scalarAnswer(value: $posted);
 			if ($this->isSelectableProfile(profileId: $picked) === false) {
-				return $this->badRequest(message: 'No example set is called "' . $picked . '".');
+				return $this->refusal(message: 'No example set is called "' . $picked . '".');
 			}
 		}
 
@@ -436,7 +427,7 @@ class SetupController extends Controller {
 		// 🔴 NO SILENT DEFAULT. Importing here because the operator clicked Run
 		// one step early would plant example objects nobody asked for.
 		if ($picked === '') {
-			return $this->badRequest(message: 'Pick an example set first.');
+			return $this->refusal(message: 'Pick an example set first.');
 		}
 
 		if ($picked === SeedProfileServiceInterface::NONE_PROFILE) {
@@ -569,16 +560,17 @@ class SetupController extends Controller {
 	}//end isSelectableProfile()
 
 	/**
-	 * A 400 answer with a reason.
+	 * A refusal with a reason: a 400 unless another status is given.
 	 *
 	 * @param string $message What was wrong.
+	 * @param int    $status  The HTTP status of the refusal.
 	 *
 	 * @return JSONResponse
 	 */
-	private function badRequest(string $message): JSONResponse {
+	private function refusal(string $message, int $status=Http::STATUS_BAD_REQUEST): JSONResponse {
 		return new JSONResponse(
 			data: ['success' => false, 'message' => $message],
-			statusCode: Http::STATUS_BAD_REQUEST,
+			statusCode: $status,
 		);
-	}//end badRequest()
+	}//end refusal()
 }//end class
