@@ -27,6 +27,8 @@ Each example set MUST be one file `lib/Settings/profiles/<id>.json`, where `<id>
 `SeedProfileService::listChoices()` MUST return `none` first, then every readable descriptor in `order`, then the generated set (`demo`) when `learniq_mock_register.json` ships. The setup status document MUST carry that list as `profiles`, and the `example-set` choice step MUST read it through `optionsSource: profiles`. A malformed descriptor MUST be skipped with a log line, never make the other sets unreachable.
 
 #### Scenario: Two sets on disk
+
+<!-- @e2e exclude covered by SeedProfileServiceTest::testChoicesListNoneThenTheSetsByOrderThenTheGeneratedSet (phpunit) -->
 - **GIVEN** `po.json` (order 1) and `vo.json` (order 2) under `lib/Settings/profiles/`
 - **WHEN** the setup status is requested
 - **THEN** `profiles` lists `none`, `po`, `vo`, `demo` in that order
@@ -43,12 +45,16 @@ Each example set MUST be one file `lib/Settings/profiles/<id>.json`, where `<id>
 The `load-example-set` action MUST import the set stored in `example_profile` through OpenRegister's `ConfigurationService::importFromApp()` with the config id `learniq.profile.<id>`, report the object count it asked for, and answer `none` as a finished decision. An unknown or missing answer MUST be refused, never replaced by a default. The id MUST be resolved by reading the files, never by building a path from the request.
 
 #### Scenario: Loading the primary school set
+
+<!-- @e2e exclude covered by SetupControllerTest::testLoadingImportsThePickedSetAndNamesTheCount and SeedProfileServiceTest::testInstallImportsTheDescriptorUnderItsOwnConfigId (phpunit) -->
 - **GIVEN** `example_profile` is `po`
 - **WHEN** `load-example-set` runs
 - **THEN** `importFromApp` receives the `po` descriptor under config id `learniq.profile.po`
 - **AND** the answer names the object count
 
 #### Scenario: A path in the answer is refused
+
+<!-- @e2e exclude covered by SetupControllerTest::testAnUnknownSetIsRefusedRatherThanStored (phpunit) -->
 - **GIVEN** a request posting `example_profile: "../../config/config"`
 - **WHEN** the answer is saved
 - **THEN** it is refused with HTTP 400
