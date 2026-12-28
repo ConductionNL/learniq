@@ -14,8 +14,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-const readJson = (path) =>
-	JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'))
+function readJson (path) {
+	return JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'))
+}
 const props = readJson('lib/Settings/learniq_register.json').components.schemas.Course.properties
 const nl = readJson('l10n/source/nl.json').translations
 

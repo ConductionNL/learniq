@@ -14,18 +14,18 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import {
-	PICKER_SOURCES,
 	emptyEntry,
 	entryBody,
 	evidenceKindLabel,
 	lookupList,
 	lookupObject,
+	PICKER_SOURCES,
 	portfolioLoadError,
 	referencedTitle,
 } from '../../src/utils/portfolioEvidence.js'
 
 const realFetch = globalThis.fetch
-const answering = (status, body) => {
+function answering (status, body) {
 	const seen = []
 	globalThis.fetch = async (url, options) => {
 		seen.push({ url, options })

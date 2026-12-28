@@ -14,7 +14,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import {
-	SUBMIT_TRANSITION,
 	createdObject,
 	readFirstRow,
 	readObject,
@@ -25,11 +24,12 @@ import {
 	rubricScoresOf,
 	sendJson,
 	sendJsonOrThrow,
+	SUBMIT_TRANSITION,
 	writeHeaders,
 } from '../../src/utils/registerRequests.js'
 
 const realFetch = globalThis.fetch
-const answering = (status, body) => {
+function answering (status, body) {
 	const seen = []
 	globalThis.fetch = async (url, options) => {
 		seen.push({ url, options })
