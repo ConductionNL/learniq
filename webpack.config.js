@@ -182,9 +182,9 @@ webpackConfig.resolve = {
 		// copies each hold their own router instance and `useRoute()` inside a
 		// library component returns the wrong (empty) route.
 		'vue-router$': resolvePackageEntry('vue-router'),
-		// ⚠️ `@nextcloud/l10n` MUST be a singleton, and it must be the v3 line.
+		// ⚠️ `@nextcloud/l10n` MUST be a singleton, and it must be the v4 line.
 		//
-		// This app used to pin `^2.0.1`. Every Vue-3-era Nextcloud package —
+		// This app used to pin `^2.0.1`, then `^3.4.1`. Every Vue-3-era Nextcloud package —
 		// @nextcloud/vue@9, dialogs@7, password-confirmation@6, files — is on v3,
 		// and nc-vue's dist carries PRE-BUNDLED copies of dialogs and
 		// password-confirmation that call `getGettextBuilder().detectLanguage()`,
@@ -195,7 +195,7 @@ webpackConfig.resolve = {
 		// and rendered an empty shell. Found in a browser; the build was clean and
 		// the bundle emitted fine.
 		//
-		// The dependency is now `^3.4.1`; these two aliases additionally collapse
+		// The dependency is now `^4.0.0`; these two aliases additionally collapse
 		// every nested copy onto that one, so translations registered through one
 		// import are visible through the other.
 		'@nextcloud/l10n$': resolvePackageEntry('@nextcloud/l10n'),
