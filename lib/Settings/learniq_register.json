@@ -19757,6 +19757,14 @@
                         "readOnly": true,
                         "nullable": true,
                         "x-notes": "Materialised value of the sixWeekDeadlineApproaching calculation, written by OpenRegister on every save and by its temporal sweep. Declared so the value is stored: OpenRegister discards a materialised calculation that has no backing property, and does not compute it on read either. Never edit by hand."
+                    },
+                    "nextReviewDue": {
+                        "type": "boolean",
+                        "title": "Review due",
+                        "description": "Calculated automatically from this record; it cannot be edited.",
+                        "readOnly": true,
+                        "nullable": true,
+                        "x-notes": "Materialised value of the nextReviewDue calculation, written by OpenRegister on every save and by its temporal sweep. Declared so the value is stored, and so the quarterlyReviewReminder notification can fire when it changes from false to true."
                     }
                 },
                 "x-openregister-lifecycle": {
@@ -19806,7 +19814,8 @@
                 "x-openregister-calculations": {
                     "nextReviewDue": {
                         "type": "boolean",
-                        "description": "True when nextReviewAt is not null and <= today.",
+                        "materialise": true,
+                        "description": "True when nextReviewAt is not null and <= today. Materialised so the quarterlyReviewReminder notification can fire on its change from false to true.",
                         "expression": {
                             "and": [
                                 {
@@ -19935,6 +19944,32 @@
                     }
                 },
                 "x-openregister-notifications": {
+                    "quarterlyReviewReminder": {
+                        "trigger": {
+                            "type": "calculatedChange",
+                            "field": "nextReviewDue",
+                            "condition": {
+                                "eq": true
+                            },
+                            "previously": {
+                                "eq": false
+                            }
+                        },
+                        "enabled": true,
+                        "channels": [
+                            "nc-notification"
+                        ],
+                        "recipients": [
+                            {
+                                "kind": "field",
+                                "field": "coordinatorId"
+                            }
+                        ],
+                        "subject": {
+                            "nl": "De evaluatiedatum van dit plan is bereikt",
+                            "en": "This learning plan's review date has arrived"
+                        }
+                    },
                     "sixWeekDeadlineApproaching": {
                         "trigger": {
                             "type": "calculatedChange",

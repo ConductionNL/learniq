@@ -665,9 +665,10 @@ read the work from this projection and MUST NOT fetch the Submission.
 operator: eq, value: $userId}}]` — independent of `Assignment.peerReviewAnonymity`, so a submission's author
 can never read a raw `PeerReview` row. The author MUST instead read peer feedback through
 `PeerFeedbackSummary`, computed by `PeerFeedbackAggregator` from `released` `PeerReview`s for that Submission:
-when `peerReviewAnonymity` is `blind` or `double-blind`, `feedbackItems[].reviewerId` MUST be computed as
-`null`; when `open`, it MUST be populated with the reviewer's identity. This is a server-enforced guarantee on
-the reviewer-identity axis via object-shape projection, not a UI convention. The reviewee-identity axis for
+whatever `peerReviewAnonymity` is (`open`, `blind` or `double-blind`), the summary MUST NOT name the reviewer:
+its `feedbackItems` carry the comments and rubric scores only, with no `reviewerId` and no PeerReview id. `open`
+means only that reviewers see whose work they review (the reviewee axis below); it never reveals a reviewer
+to the pupil. This is a server-enforced guarantee on the reviewer-identity axis via object-shape projection, not a UI convention. The reviewee-identity axis for
 `double-blind` (hiding whose work a reviewer is grading) MUST be enforced by the server on the reviewer's
 path: the reviewer reads the work only through the projection in "A reviewer reads the work through a
 server-side projection", which withholds the authors, and never needs read access to the Submission. Staff
@@ -682,19 +683,14 @@ outside this guarantee and documented as such.
 - **WHEN** that author requests the `PeerReview` object directly
 - **THEN** the request is denied by `x-property-rbac.read` (fail-closed)
 
-#### Scenario: Blind and double-blind hide reviewer identity in the feedback summary
+#### Scenario: The feedback summary never names a reviewer, whatever the anonymity
 
-<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit) -->
-- **GIVEN** an Assignment with `peerReviewAnonymity: blind` (or `double-blind`) and a `released` `PeerReview`
-  for one of its Submissions
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit, run for blind, double-blind and open) -->
+- **GIVEN** an Assignment with `peerReviewAnonymity` `blind`, `double-blind` or `open`, and a `released`
+  `PeerReview` for one of its Submissions
 - **WHEN** `PeerFeedbackAggregator` computes the Submission's `PeerFeedbackSummary`
-- **THEN** the corresponding `feedbackItems[].reviewerId` is `null`
-
-#### Scenario: Open anonymity reveals reviewer identity in the feedback summary
-- **GIVEN** an Assignment with `peerReviewAnonymity: open` and a `released` `PeerReview` for one of its
-  Submissions
-- **WHEN** `PeerFeedbackAggregator` computes the Submission's `PeerFeedbackSummary`
-- **THEN** the corresponding `feedbackItems[].reviewerId` is populated with the reviewer's identity
+- **THEN** the summary's `feedbackItems` carry the comments and rubric scores, with no reviewer id and no
+  PeerReview id
 
 #### Scenario: Double-blind reviewee-identity hiding is server-enforced on the reviewer's path
 
