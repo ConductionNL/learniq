@@ -41,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Learniq\Controller\PortalPracticalExamController::class)]
 #[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
 #[UsesTrait(PortalFormFields::class)]
-#[UsesClass(PortalStringParam::class)]
+#[UsesTrait(PortalStringParam::class)]
 class PortalPracticalExamControllerTest extends TestCase {
 
 	private PortalAssertionVerifierInterface&MockObject $verifier;

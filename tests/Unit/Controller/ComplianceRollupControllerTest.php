@@ -40,6 +40,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -49,8 +50,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Learniq\Service\RegulationCoverageService::class)]
 #[UsesClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
 #[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
-#[UsesClass(\OCA\Learniq\Controller\AssignableRegulation::class)]
-#[UsesClass(\OCA\Learniq\Support\FindOrNull::class)]
+#[UsesTrait(\OCA\Learniq\Controller\AssignableRegulation::class)]
+#[UsesTrait(\OCA\Learniq\Support\FindOrNull::class)]
 #[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
 #[UsesClass(\OCA\Learniq\Service\RegulationAssignmentService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]

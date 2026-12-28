@@ -21,7 +21,7 @@ namespace OCA\Learniq\Tests\Unit\Service\Today;
 
 use DateTimeImmutable;
 use OCA\Learniq\Service\Today\RowValues;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,7 +53,7 @@ final class RowValuesHost {
 /**
  * Tests for RowValues.
  */
-#[CoversClass(\OCA\Learniq\Service\Today\RowValues::class)]
+#[CoversTrait(\OCA\Learniq\Service\Today\RowValues::class)]
 class RowValuesTest extends TestCase {
 
 	/**
