@@ -596,6 +596,7 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 `Staff` and `SubjectTeacherAssignment` MUST render as manifest-declared index+detail page pairs (`Staff` under People in `src/manifest.d/people.json`; `SubjectTeacherAssignment` alongside Cohort in `src/manifest.d/learning.json`), and `CohortDetail` MUST surface an object-list widget of its `SubjectTeacherAssignment`s filtered by `cohortId`. No custom Vue view and no PHP CRUD controller.
 
 #### Scenario: A coordinator sees which teacher covers which subject from the group page
+<!-- @e2e exclude covered by tests/unit-js/subjectTeacherRoster.test.mjs 'Staff and SubjectTeacherAssignment are declarative index and detail pairs' and 'the group page lists its subject teachers, each linking to its own detail page' (node unit test, npm run test:js-unit); the object-list widget that draws the rows is the shared library widget -->
 - **GIVEN** `CohortDetail` for a VO class with two `SubjectTeacherAssignment`s
 - **WHEN** the page renders
 - **THEN** the subject-teacher roster widget lists both assignments, each linking to its own detail page
