@@ -254,6 +254,7 @@ The system MUST persist `LearniqSettings` (`segment`: `po`/`vo`/`mbo`/`he`/`corp
 `LearniqSettings` MUST render as a manifest-declared index+detail page pair, visible only to `admin`, with no custom Vue component and no bespoke PHP controller.
 
 #### Scenario: An administrator opens the segment setting
+<!-- @e2e exclude covered by tests/unit-js/learniqSettingsPage.test.mjs 'the segment setting is a declarative index and detail page pair' and 'only admins see the menu entry for the segment setting' (node unit test, npm run test:js-unit); the pages render through the same index and detail renderer as every other schema -->
 - **GIVEN** the `LearniqSettings` page is configured
 - **WHEN** an administrator navigates to it
 - **THEN** the page renders via the standard declarative data/related widgets, matching every other schema's detail page in this app
