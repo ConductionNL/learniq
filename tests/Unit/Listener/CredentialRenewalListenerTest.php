@@ -186,6 +186,8 @@ class CredentialRenewalListenerTest extends TestCase {
 	 * A migrated certificate lapses: a certificate taken over from the previous
 	 * system, for a course with a refresher, signs its learner up when it expires.
 	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-a-migrated-certificate-lapses
+	 *
 	 * @return void
 	 */
 	public function testAMigratedCertificateLapsesIntoTheRefresher(): void {

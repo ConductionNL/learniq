@@ -601,6 +601,8 @@ The system MUST let hr and compliance-officers upload a CSV of existing certific
 
 #### Scenario: A clean file
 
+<!-- @e2e exclude covered by tests/Unit/Service/CredentialMigrationRunTest.php::testACleanFileOfThreeRowsPreviewsReadyThenIsTakenOver (phpunit; the preview stores nothing and the confirm stores three migrated certificates) -->
+
 - **GIVEN** a CSV with 3 rows whose learners and courses exist
 - **WHEN** a compliance officer uploads it
 - **THEN** the preview shows 3 rows as ready and nothing is stored
@@ -616,6 +618,8 @@ The system MUST let hr and compliance-officers upload a CSV of existing certific
 - **AND** the other rows are still written on confirm
 
 #### Scenario: The same file twice
+
+<!-- @e2e exclude covered by tests/Unit/Service/CredentialMigrationRunTest.php::testTheSameFileTwiceWritesNothingNew (phpunit; a second upload of a taken-over file shows every row as a duplicate and writes nothing) -->
 
 - **GIVEN** a file that was already taken over
 - **WHEN** it is uploaded again
@@ -647,6 +651,8 @@ Migrated certificates MUST count toward compliance coverage while valid, and the
 - **THEN** the regulation shows 80 percent
 
 #### Scenario: A migrated certificate lapses
+
+<!-- @e2e exclude covered by tests/Unit/Listener/CredentialRenewalListenerTest.php::testAMigratedCertificateLapsesIntoTheRefresher (phpunit; an expired migrated certificate creates the refresher enrolment and links it) -->
 
 - **GIVEN** a migrated certificate that expires today, for a course with a refresher
 - **WHEN** it expires
