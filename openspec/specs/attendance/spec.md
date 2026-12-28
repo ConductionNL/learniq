@@ -310,6 +310,7 @@ A coordinator or administrator MUST record the municipality's case route (MAS ro
 For a chosen period, learniq MUST show per cohort and course the contact hours owed by the cohort's hour plan, the hours given (the duration of the cohort's sessions for that course that were not cancelled) and the difference, with a total per cohort. A course whose given hours fall below its owed hours MUST be marked with the number of hours short. A cohort without an active hour plan MUST show owed hours as missing, not as zero. The report MUST be reachable from the Reports page and exportable as CSV, and MUST be readable only by `instructors`, `team-leads` and `compliance-officers`.
 
 #### Scenario: A coordinator finds a group short on English
+<!-- @e2e exclude covered in part by tests/Unit/Service/ContactHoursServiceTest.php::testCancelledLessonsAreNotGiven (phpunit): the English row shows 60 owed, 57 given and 3 hours short, marked; the Reports screen, the period and cohort pickers and the export holding the same numbers are not asserted -->
 
 - **GIVEN** cohort "MV2A" owed 60 hours of "Engels" in periods 1 and 2, and three of its English lessons were cancelled
 - **WHEN** a coordinator opens Reports, chooses "Contact hours", picks periods 1 and 2 and cohort MV2A
@@ -329,6 +330,7 @@ For a chosen period, learniq MUST show per cohort and course the contact hours o
 Per learner of a cohort, the report MUST show the hours attended (the `lesuren` of their records with status present, late or left-early in the period) next to the hours given to the group, and MUST mark a learner who attended less than the given hours minus a configurable margin (default 10 percent).
 
 #### Scenario: A mentor sees a learner at seventy percent
+<!-- @e2e exclude covered in part by tests/Unit/Service/ContactHoursServiceTest.php::testALearnerAtSeventyPercentIsMarked (phpunit): the learner's attended share is marked as below the margin; the mentor's row and learner view on screen are not asserted -->
 
 - **GIVEN** 40 hours of "Marketing" given to MV2A in period 1, and learner r.visser attended 28 of them
 - **WHEN** the mentor opens the MV2A row and the learner view
