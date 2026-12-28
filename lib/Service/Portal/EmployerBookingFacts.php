@@ -124,15 +124,8 @@ class EmployerBookingFacts {
 				'lifecycle' => $lifecycle,
 			]
 		);
-		$day = $this->bookedDay(
-			course: $course,
-			facts: [
-				'sessions' => $sessions,
-				'days' => $days,
-				'context' => $context,
-				'upcoming' => $this->upcoming(lifecycle: $lifecycle, days: $days, today: $today),
-			]
-		);
+		$upcoming = $this->upcoming(lifecycle: $lifecycle, days: $days, today: $today);
+		$day      = $this->bookedDay(course: $course, facts: ['sessions' => $sessions, 'days' => $days, 'context' => $context, 'upcoming' => $upcoming]);
 
 		return [
 			'booking' => $this->bookingFields(

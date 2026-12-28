@@ -182,14 +182,9 @@ final class LessonsToday {
 		$pupils   = count((array)($cohort['learnerIds'] ?? []));
 		// The summary reads the state before a test relabels it.
 		$test     = (string)($tests[$id] ?? '');
-		$shown    = $test;
-		if ($state === 'cancelled') {
-			$shown = '';
-		}
-
 		$parts    = array_merge(
 			[self::roomOf(session: $session), $this->summaryOf(state: $state, tally: $tally, pupils: $pupils)],
-			$this->extraParts(test: $shown, isNext: $isNext)
+			$this->extraParts(test: self::testShown(state: $state, test: $test), isNext: $isNext)
 		);
 		$fields   = new LessonRowFields();
 		$state    = $fields->withTest(state: $state, test: $test);
@@ -229,6 +224,22 @@ final class LessonsToday {
 
 		return $parts;
 	}//end extraParts()
+
+	/**
+	 * The test title a lesson's line shows: none for a cancelled lesson.
+	 *
+	 * @param string $state The lesson's state before a test relabels it.
+	 * @param string $test  The title of the lesson's test, or ''.
+	 *
+	 * @return string
+	 */
+	private static function testShown(string $state, string $test): string {
+		if ($state === 'cancelled') {
+			return '';
+		}
+
+		return $test;
+	}//end testShown()
 
 	/**
 	 * A lesson's hour, time and title, as its row shows them.
