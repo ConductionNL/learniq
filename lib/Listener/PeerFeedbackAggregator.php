@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+ * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
  * @spec openspec/specs/assignments/spec.md#requirement-a-learner-reads-the-feedback-summary-of-their-own-submission-with-reviewers-anonymised
  */
 
@@ -132,7 +132,7 @@ class PeerFeedbackAggregator implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+	 * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-learner-reads-the-feedback-summary-of-their-own-submission-with-reviewers-anonymised
 	 */
 	private function recomputeSummary(string $submissionId, string $assignmentId): void {
