@@ -195,7 +195,6 @@ A user in `team-leads` or `compliance-officers` MUST be able to create a display
 The screen's address MUST show, without a signed-in user, the day's lessons in its scope with time, group, subject, room and, when set, the teacher code, with cancelled lessons and lessons with another teacher or room marked. The page MUST refresh itself every minute and MUST keep showing the last data with the time it was updated when a refresh fails.
 
 #### Scenario: The hall screen shows a cancelled lesson
-<!-- @e2e tests/e2e/spec-coverage/timetabling-display-screens.spec.ts -->
 
 - **GIVEN** the screen "Aula gebouw A" and the lesson "Wiskunde B, 4 havo" at 10:15 cancelled this morning
 - **WHEN** the screen's browser opens its address
