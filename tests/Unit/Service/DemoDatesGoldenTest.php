@@ -11,15 +11,15 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\DemoDates;
 use OCA\Learniq\Tests\Support\GoldenFile;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins shiftString() and shift() against golden/DemoDates.json for every text
  * shape it moves (dates, local and zoned times, ISO weeks, Dutch prose with
  * day lists, ranges, short and full month names, years) over several shifts.
- *
- * @covers \OCA\Learniq\Service\DemoDates
  */
+#[CoversClass(\OCA\Learniq\Service\DemoDates::class)]
 class DemoDatesGoldenTest extends TestCase {
 	use GoldenFile;
 

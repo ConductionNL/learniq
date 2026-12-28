@@ -27,15 +27,15 @@ use OCA\Learniq\Repair\MoveTeacherNotesOutOfLessons;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Learniq\Repair\MoveTeacherNotesOutOfLessons
- * @uses   \OCA\Learniq\Service\LessonOnboarding\TeacherNoteSplitter
- */
+#[CoversClass(\OCA\Learniq\Repair\MoveTeacherNotesOutOfLessons::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonOnboarding\TeacherNoteSplitter::class)]
 class MoveTeacherNotesOutOfLessonsTest extends TestCase {
 
 	private const LESSON = '00000000-0000-0000-0000-00000000a001';

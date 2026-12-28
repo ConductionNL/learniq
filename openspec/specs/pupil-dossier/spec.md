@@ -244,6 +244,7 @@ MUST fire an `nc-notification` to the `mentor`/`coordinator` groups, mirroring
 A `BehaviourIncident` MUST record the learner, who reported it, when and where it happened, what happened, its severity, the follow-up actions and the resolution. It MUST run `open`, `in-handling` and `resolved`. It MUST NOT be append-only, so its handling transitions run, and the audit trail MUST keep each version.
 
 #### Scenario: A mentor logs an incident and its follow-up
+<!-- @e2e exclude covered by PupilDossierNotesRegisterTest::testBehaviourIncidentLifecycleAndFollowUpShape (phpunit) -->
 
 - **GIVEN** a learner in the mentor's group
 - **WHEN** the mentor logs an incident with severity `medium`, starts handling it, adds the follow-up "Gesprek met ouders" and resolves it
@@ -303,6 +304,7 @@ The pupil's page MUST open with the pupil's name, a state pill, group, age and n
 The vo pupil's page MUST show a card "Aanwezigheid dit schooljaar" (board vaartveld/LqDetail): a row per week from the school year's first week (at most the latest 18 weeks) up to this week, a column per weekday Monday to Friday, and per school day a square: grey for a day held, outlined for today, blank for a day to come or before the school year. A day with an attendance record that is absent without permission, absent with permission, left early or late (the first of these the day has) MUST carry that kind's one-letter mark in the reader's language (nl O, G, V, L; en U, A, E, L) in its tone, with the kind and the reasons given as its tooltip. Under the grid a legend MUST count each kind this school year ("1 dag geoorloofd afwezig", "2 keer te laat"), naming the reason when the kind had only one, and, when she was never absent without permission, the line "Geen uren zonder melding". GET /api/pupils/{id}/page answers it as `attendanceWeeks` (`columns`, `rows`, `legend`, `note`), drawn by nextcloud-vue's `mark-grid` widget. A kind is a record status, never read from the free-text reason.
 
 #### Scenario: Fenna's autumn
+<!-- @e2e exclude covered by PupilAttendanceWeeksTest::testWeeksAndWeekdays, ::testMarkedDaysTodayAndDaysToCome and ::testLegendAndNote (phpunit) -->
 - **GIVEN** the vo segment, the school year starting on Monday 17 August 2026, and Fenna, absent with permission on one day ("Ziek gemeld door ouder") and late twice in the first hour
 - **WHEN** her mentor opens Fenna's page in week 50
 - **THEN** the card shows Week 34 to Week 50 under "ma di wo do vr", a G on the sick day and an L on each late day, today outlined and the rest of week 50 blank

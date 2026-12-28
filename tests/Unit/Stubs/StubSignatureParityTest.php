@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Stubs;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -72,11 +73,11 @@ class StubSignatureParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider stubProvider
 	 *
 	 * @spec exclude Test-harness integrity check; no capability spec describes
 	 *  the shape of a test stub.
 	 */
+	#[DataProvider('stubProvider')]
 	public function testStubParameterNamesMatchTheLoadedClass(string $stubPath, string $className, string $canonicalRelative): void {
 		self::assertFileExists($stubPath, 'the stub itself must exist');
 		self::assertTrue(class_exists($className), $className . ' must resolve to something');

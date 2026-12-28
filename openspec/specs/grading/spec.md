@@ -143,6 +143,7 @@ this way, so the roll-up UI can show why the component counts.
 - **THEN** the `FinalGrade` recomputes via the `calculatedChange` trigger with no PHP TimedJob involved
 
 #### Scenario: An exemption entry does not corrupt the weighted average
+<!-- @e2e exclude covered by GradeFormulaEvaluatorTest::testExemptionEntryDoesNotCorruptWeightedAverage (phpunit) -->
 - **GIVEN** a `CurriculumPlan` with `formula: weighted-average` and two components, one satisfied by a
   numeric `GradeEntry` (value 7.0, weight 2) and one satisfied by a `sourceKind: exemption` entry (value
   null, weight 3)
@@ -153,6 +154,7 @@ this way, so the roll-up UI can show why the component counts.
 - **AND** `breakdown.components[componentId]` for the exempted component carries `exempt: true`
 
 #### Scenario: An exemption satisfies an all-must-pass component without a numeric check
+<!-- @e2e exclude covered by GradeFormulaEvaluatorTest::testExemptionSatisfiesAllMustPassWithoutNumericCheck (phpunit) -->
 - **GIVEN** a `CurriculumPlan` with `formula: all-must-pass` and a `passRules` threshold for a component that
   is satisfied only by a `sourceKind: exemption` `GradeEntry`
 - **WHEN** `GradeFormulaEvaluator.evaluatePassed()` runs
@@ -342,6 +344,8 @@ For an `all-must-pass` CurriculumPlan, the pass verdict MUST compare each `passR
 
 #### Scenario: A component below its minimum fails the plan
 
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testAComponentBelowItsMinValueFailsThePlan (phpunit); a calculation on register data, no screen of its own -->
+
 - **GIVEN** an `all-must-pass` plan with rules `{componentId: "comp-a", minValue: 5.5}` and `{componentId: "comp-b", minValue: 5.5}`
 - **AND** published entries `comp-a: 8.0` and `comp-b: 4.0`, so the average 6.0 clears a GradeScale threshold of 5.5
 - **WHEN** the final grade is evaluated
@@ -349,11 +353,15 @@ For an `all-must-pass` CurriculumPlan, the pass verdict MUST compare each `passR
 
 #### Scenario: Every component at or above its minimum passes
 
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testEveryComponentAtItsMinValuePasses (phpunit); a calculation on register data, no screen of its own -->
+
 - **GIVEN** the same plan with entries `comp-a: 6.0` and `comp-b: 5.5`
 - **WHEN** the final grade is evaluated
 - **THEN** `passed` is `true`
 
 #### Scenario: A final-grade rule compares the final value
+
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testAFinalGradeRuleComparesTheFinalValue (phpunit); a calculation on register data, no screen of its own -->
 
 - **GIVEN** an `all-must-pass` plan with the single rule `{componentId: null, minValue: 5.5}` and entries on components `comp-a: 7.0` and `comp-b: 6.0`
 - **WHEN** the final grade is evaluated
@@ -366,11 +374,15 @@ When a learner's published entries on a plan are all exemptions, the final value
 
 #### Scenario: An exempted unit passes
 
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testAnExemptionOnlyPlanPasses (phpunit); a calculation on register data, no screen of its own -->
+
 - **GIVEN** a plan with the single component `unit-1` and one published entry for `unit-1` with `sourceKind: exemption`
 - **WHEN** the final grade is evaluated
 - **THEN** the FinalGrade has `value: null` and `passed: true`
 
 #### Scenario: A partial exemption with a missing component stays open
+
+<!-- @e2e exclude covered by tests/Unit/Grading/GradePassEvaluatorTest.php::testAPartialExemptionStaysOpen (phpunit); a calculation on register data, no screen of its own -->
 
 - **GIVEN** a plan with components `unit-1` and `unit-2`, and only an exemption entry for `unit-1`
 - **WHEN** the final grade is evaluated
@@ -427,22 +439,26 @@ When the roll-up writes a `FinalGrade`, it MUST set `programmeId` to the id of t
 A learner MUST read their own `GradeEntry` only when its `lifecycle` is `published` or `revised` and its `visibleFrom` is at or before the current time, or not set. The rule MUST be the schema's read authorization, so OpenRegister applies it before data is returned on the single-object read, the list query and every page built on them. Staff read access MUST stay as it is.
 
 #### Scenario: A grade held back until tomorrow
+
 - **GIVEN** a published GradeEntry of learner Fenna with `visibleFrom` tomorrow at 08:00
 - **WHEN** Fenna lists her grade entries through the objects API or opens /my-grades
 - **THEN** the entry is not in the answer
 - **AND** reading it by id returns no grade
 
 #### Scenario: A grade whose moment has passed
+
 - **GIVEN** a published GradeEntry of learner Fenna with `visibleFrom` yesterday
 - **WHEN** Fenna lists her grade entries
 - **THEN** the entry is in the answer
 
 #### Scenario: A concept grade
+
 - **GIVEN** a concept GradeEntry of learner Fenna
 - **WHEN** Fenna lists her grade entries
 - **THEN** the entry is not in the answer
 
 #### Scenario: A teacher reads before the moment
+
 - **GIVEN** a published GradeEntry with `visibleFrom` tomorrow
 - **WHEN** a member of `instructors` reads it
 - **THEN** the entry is returned
@@ -452,6 +468,8 @@ A learner MUST read their own `GradeEntry` only when its `lifecycle` is `publish
 A user allowed to create grade scales SHALL be able to add, change and archive a `GradeScale` with a name and a kind: `numeric`, `percentage`, `letter`, `ects`, `pass-fail` or `band`. A numeric or percentage scale SHALL carry its lowest and highest value and its pass limit. A letter, ECTS or band scale SHALL carry its ordered bands, each with a value range and a pass flag. A curriculum plan SHALL name the scale its marks use, and every mark on that plan SHALL be read on that scale. learniq SHALL ship no fixed scale that a school must use.
 
 #### Scenario: A school sets up the Dutch 1 to 10
+
+<!-- @e2e exclude covered by tests/unit-js/gradeScaleNumeric.test.mjs 'a numeric scale takes a range and a pass limit that fit 1 to 10 with 5.5' and 'a curriculum plan and a grade entry both name a scale by id' (node unit test, npm run test:js-unit); the scale form is generated from the register's properties -->
 
 - **GIVEN** an examinations officer
 - **WHEN** they add the scale "Cijfer 1 tot 10" as numeric from 1 to 10 with a pass at 5.5 and publish it
@@ -469,11 +487,15 @@ The final grade SHALL be rounded by its scale's `roundingRule` before it is comp
 
 #### Scenario: Rounding lifts a mark over the limit
 
+<!-- @e2e exclude covered by tests/Unit/Grading/GradeFormulaEvaluatorTest.php::testRoundingLiftsAMarkOverTheLimit (phpunit); a calculation on register data, no screen of its own -->
+
 - **GIVEN** a scale with a pass at 5.5 and rounding to one decimal half up
 - **WHEN** a learner's weighted average is 5.45
 - **THEN** the final grade is stored as 5.5 and passes
 
 #### Scenario: A band without the pass flag
+
+<!-- @e2e exclude covered by tests/Unit/Grading/GradeFormulaEvaluatorTest.php::testABandWithoutThePassFlagFails (phpunit); a calculation on register data, no screen of its own -->
 
 - **GIVEN** a letter scale where band E has no pass flag
 - **WHEN** a learner's final grade falls in band E
@@ -511,6 +533,8 @@ For a curriculum plan with `formula: weighted-average`, the final grade MUST be 
 
 #### Scenario: Two marks with different weights
 
+<!-- @e2e exclude covered by tests/Unit/Grading/GradeAggregationEngineTest.php::testTwoMarksWithDifferentWeightsGiveTheirWeightedAverageAndBreakdown (phpunit); a calculation on register data, no screen of its own -->
+
 - **GIVEN** a plan with component A of weight 1 and component B of weight 3
 - **AND** published marks of 6.0 for A and 8.0 for B
 - **WHEN** the final grade is computed
@@ -535,6 +559,7 @@ When the roll-up writes a final grade whose plan uses the weighted average, it M
 The pupil reads these as sentences (board vaartveld/Detail, D-4: a sentence instead of a calculator); the forecast she types herself stays the requirement above.
 
 #### Scenario: Wiskunde A under 5,5
+<!-- @e2e exclude covered by SubjectStandingTest::testTheBoardsWiskundeA (phpunit) -->
 
 - **GIVEN** Fenna's Wiskunde A plan with SO hoofdstuk 1 (1×), Toets hoofdstuk 1 en 2 (3×), SO hoofdstuk 3 (1×) and Toets hoofdstuk 3 en 4 (3×), pass mark 5,5
 - **AND** her marks 6,1, 4,7 and 5,8 on the first three
@@ -544,6 +569,7 @@ The pupil reads these as sentences (board vaartveld/Detail, D-4: a sentence inst
 - **AND** `markNeeded` is 6,0, and a 5,0, 6,0 and 7,0 give 5,1, 5,5 and 5,9
 
 #### Scenario: Last year's final grade is not current
+<!-- @e2e exclude covered by SubjectStandingReaderTest::testOlderFinalGradesAreNoLongerCurrent, ::testRetireOthersSkipsRetiredAndForeignRows and ::testTheFieldsNameHerGroupsNextTest (phpunit) -->
 
 - **GIVEN** Fenna's final grade for Engels of last year's plan
 - **WHEN** the roll-up writes her Engels final grade of this year's plan

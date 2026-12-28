@@ -227,14 +227,7 @@ class StorePackageNode implements ICallFlowNode {
 	 */
 	private function reason(array $body): string {
 		if (is_string($body['error'] ?? null) === true && $body['error'] !== '') {
-			// Sharing blockers name what stops the course: `{code, id, name}`.
-			$names = [];
-			foreach ((array)($body['blockers'] ?? []) as $blocker) {
-				if (is_array($blocker) === true && is_string($blocker['name'] ?? null) === true && $blocker['name'] !== '') {
-					$names[] = $blocker['name'];
-				}
-			}
-
+			$names = $this->blockerNames(body: $body);
 			if ($names === []) {
 				return $body['error'];
 			}
@@ -242,11 +235,40 @@ class StorePackageNode implements ICallFlowNode {
 			return $body['error'] . ' (' . implode(', ', $names) . ')';
 		}
 
-		return match ($body['outcome'] ?? null) {
+		return $this->outcomeReason(outcome: ($body['outcome'] ?? null));
+	}//end reason()
+
+	/**
+	 * The names of what stops a course from being shared: blockers are `{code, id, name}`.
+	 *
+	 * @param array<string, mixed> $body The publication's answer.
+	 *
+	 * @return array<int, string>
+	 */
+	private function blockerNames(array $body): array {
+		$names = [];
+		foreach ((array)($body['blockers'] ?? []) as $blocker) {
+			if (is_array($blocker) === true && is_string($blocker['name'] ?? null) === true && $blocker['name'] !== '') {
+				$names[] = $blocker['name'];
+			}
+		}
+
+		return $names;
+	}//end blockerNames()
+
+	/**
+	 * The words for a publication outcome.
+	 *
+	 * @param mixed $outcome The outcome code.
+	 *
+	 * @return string
+	 */
+	private function outcomeReason(mixed $outcome): string {
+		return match ($outcome) {
 			CourseStorePublisherInterface::OUTCOME_NOT_CONFIGURED => 'No course store is configured.',
 			CourseStorePublisherInterface::OUTCOME_NOT_SUPPORTED => 'This OpenRegister cannot publish to the course store.',
 			CourseStorePublisherInterface::OUTCOME_FORBIDDEN => 'You may not publish to the course store.',
-			default => 'The course store did not take the course (' . (string)($body['outcome'] ?? 'unknown') . ').',
+			default => 'The course store did not take the course (' . (string)($outcome ?? 'unknown') . ').',
 		};
-	}//end reason()
+	}//end outcomeReason()
 }//end class

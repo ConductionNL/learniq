@@ -25,15 +25,15 @@ use OCA\Learniq\Command\TimetableFeedAddressCommand;
 use OCA\Learniq\Kernel\Contracts\TimetableFeedTokenServiceInterface;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The command issues a token for an existing user and prints the feed address.
- *
- * @covers \OCA\Learniq\Command\TimetableFeedAddressCommand
  */
+#[CoversClass(\OCA\Learniq\Command\TimetableFeedAddressCommand::class)]
 class TimetableFeedAddressCommandTest extends TestCase {
 
 	private const TOKEN = 'ab12';

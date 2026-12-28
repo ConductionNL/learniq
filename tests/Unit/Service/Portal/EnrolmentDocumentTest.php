@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
 use OCA\Learniq\Service\Portal\EnrolmentDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Template, title and failure reason per document kind.
- *
- * @covers \OCA\Learniq\Service\Portal\EnrolmentDocument
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\EnrolmentDocument::class)]
 class EnrolmentDocumentTest extends TestCase {
 
 	/**

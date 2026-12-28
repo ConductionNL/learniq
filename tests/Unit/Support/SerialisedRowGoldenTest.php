@@ -32,6 +32,7 @@ use OCA\Learniq\Service\LearningRecordAggregationService;
 use OCA\Learniq\Service\LearningRecordImportIntakeService;
 use OCA\Learniq\Service\Portal\EmployerBookingProjection;
 use OCA\Learniq\Service\Portal\PortalHourWeekApproval;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -117,9 +118,8 @@ class SerialisedRowGoldenTest extends TestCase {
 	 * @param string $method The converting method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider converters
 	 */
+	#[DataProvider('converters')]
 	public function testARowIsReadTheSameWay(string $class, string $method): void {
 		$instance = $this->instance(class: $class);
 		$convert = new ReflectionMethod($class, $method);

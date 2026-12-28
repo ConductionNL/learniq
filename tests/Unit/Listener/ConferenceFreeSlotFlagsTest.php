@@ -17,6 +17,8 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IDateTimeZone;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -25,11 +27,10 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 /**
  * What the generator asks OpenRegister (the cohort read and the slot write run
  * without the caller's RBAC and tenancy), and two edges of the times it writes.
- *
- * @covers \OCA\Learniq\Listener\ConferenceFreeSlotGenerator
- * @uses   \OCA\Learniq\Service\ConferenceSlotSlicer
- * @uses   \OCA\Learniq\Service\ConferenceSlotPattern
  */
+#[CoversClass(\OCA\Learniq\Listener\ConferenceFreeSlotGenerator::class)]
+#[UsesClass(\OCA\Learniq\Service\ConferenceSlotSlicer::class)]
+#[UsesClass(\OCA\Learniq\Service\ConferenceSlotPattern::class)]
 class ConferenceFreeSlotFlagsTest extends TestCase {
 
 	/**

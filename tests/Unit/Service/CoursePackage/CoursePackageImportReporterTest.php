@@ -14,6 +14,8 @@ use OCA\Learniq\Service\CoursePackage\ImportOrigin;
 use OCA\Learniq\Service\CoursePackage\ImportReportOutcome;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
@@ -21,11 +23,10 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 /**
  * CoursePackageImportReporter builds report rows, resolves the lifecycle and
  * persists the CoursePackageImportReport with its per-outcome counts.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter
- * @uses   \OCA\Learniq\Service\CoursePackage\ImportOrigin
- * @uses   \OCA\Learniq\Service\CoursePackage\ImportReportOutcome
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ImportOrigin::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\ImportReportOutcome::class)]
 class CoursePackageImportReporterTest extends TestCase {
 
 	/**

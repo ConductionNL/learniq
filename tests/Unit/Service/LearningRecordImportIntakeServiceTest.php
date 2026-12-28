@@ -35,14 +35,14 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tenant resolution, the nc:files write, and the create-then-parse flow.
- *
- * @covers \OCA\Learniq\Service\LearningRecordImportIntakeService
  */
+#[CoversClass(\OCA\Learniq\Service\LearningRecordImportIntakeService::class)]
 class LearningRecordImportIntakeServiceTest extends TestCase {
 
 	/**

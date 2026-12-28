@@ -64,8 +64,6 @@ For a signed-in user, learniq's page SHALL carry every preference that user stor
 
 #### Scenario: Stored preferences travel with the page
 
-<!-- @e2e exclude covered by PageBootReadsTest::testUserPreferencesCarryEveryStoredPreference (phpunit: every stored pref_ value travels under its stored key, an empty one is left out, nothing stored is an empty object); the second half, nextcloud-vue answering those reads without GET /api/preferences/{key}, is the library's behaviour and is not tested here -->
-
 - **GIVEN** a signed-in user with a stored saved-view menu and list columns
 - **WHEN** the learniq page renders
 - **THEN** `user_preferences.values` holds both under their stored keys

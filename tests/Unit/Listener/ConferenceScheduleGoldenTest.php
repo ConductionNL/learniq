@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -40,16 +42,15 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * moving to `scheduled`, per scenario, against
  * tests/Unit/Listener/golden/ConferenceSchedule.json. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Listener\ConferenceScheduleGenerator
- * @covers \OCA\Learniq\Service\ConferenceSignupRequest
- * @covers \OCA\Learniq\Service\ConferenceSlotPass
- * @uses   \OCA\Learniq\Service\ConferenceBookingMode
- * @uses   \OCA\Learniq\Service\ConferenceSlotSlicer
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\ConferenceSlotPattern
- * @uses   \OCA\Learniq\Support\EntityRow
  */
+#[CoversClass(\OCA\Learniq\Listener\ConferenceScheduleGenerator::class)]
+#[CoversClass(\OCA\Learniq\Service\ConferenceSignupRequest::class)]
+#[CoversClass(\OCA\Learniq\Service\ConferenceSlotPass::class)]
+#[UsesClass(\OCA\Learniq\Service\ConferenceBookingMode::class)]
+#[UsesClass(\OCA\Learniq\Service\ConferenceSlotSlicer::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ConferenceSlotPattern::class)]
+#[UsesClass(\OCA\Learniq\Support\EntityRow::class)]
 class ConferenceScheduleGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/ConferenceSchedule.json';

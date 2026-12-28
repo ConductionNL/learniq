@@ -25,6 +25,8 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\ShillinqContributionClient;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -83,11 +85,11 @@ class ShillinqContributionClientTest extends TestCase {
 	 *
 	 * Runs in its own process: the shillinq class exists there only.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testARaiseReturnsShillinqsResult(): void {
 		eval('namespace OCA\Shillinq\Service; class ContributionRaiseService { public function raise(array $payload): mixed { return null; } }');
 		$service = $this->getMockBuilder(ShillinqContributionClient::RAISE_SERVICE)->onlyMethods(['raise'])->getMock();
@@ -106,11 +108,11 @@ class ShillinqContributionClientTest extends TestCase {
 	 *
 	 * Runs in its own process: the shillinq class exists there only.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testANonArrayAnswerIsRefused(): void {
 		eval('namespace OCA\Shillinq\Service; class ContributionRaiseService { public function raise(array $payload): mixed { return null; } }');
 		$service = $this->getMockBuilder(ShillinqContributionClient::RAISE_SERVICE)->onlyMethods(['raise'])->getMock();

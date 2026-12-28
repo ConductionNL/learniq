@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\RoomNameList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A sitting names its rooms in order, skips a room nobody named and says nothing when no room has a name.
- *
- * @covers \OCA\Learniq\Service\RoomNameList
  */
+#[CoversClass(\OCA\Learniq\Service\RoomNameList::class)]
 final class RoomNameListTest extends TestCase {
 
 	/**

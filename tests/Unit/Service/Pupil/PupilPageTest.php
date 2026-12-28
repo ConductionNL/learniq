@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Pupil;
 
 use OCA\Learniq\Service\Pupil\PupilPage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\PupilPage
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilPage::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilInitials::class)]
 class PupilPageTest extends TestCase {
 

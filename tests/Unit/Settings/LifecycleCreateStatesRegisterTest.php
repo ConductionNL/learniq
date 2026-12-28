@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -72,10 +73,10 @@ class LifecycleCreateStatesRegisterTest extends TestCase {
 	 * @param list<string> $createStates The extra states a create may start in.
 	 * @param string       $minVersion   The schema version that declares them.
 	 *
-	 * @dataProvider createStatesProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('createStatesProvider')]
 	public function testCreateStates(string $schemaName, string $initial, array $createStates, string $minVersion): void {
 		$schema    = $this->config['components']['schemas'][$schemaName];
 		$lifecycle = $schema['x-openregister-lifecycle'];

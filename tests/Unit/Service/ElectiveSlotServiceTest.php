@@ -24,13 +24,13 @@ use OCA\Learniq\Service\ElectiveSlotService;
 use OCA\Learniq\Service\PersonalTimetableService;
 use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ElectiveSlotService.
- *
- * @covers \OCA\Learniq\Service\ElectiveSlotService
  */
+#[CoversClass(\OCA\Learniq\Service\ElectiveSlotService::class)]
 class ElectiveSlotServiceTest extends TestCase {
 
 	/**

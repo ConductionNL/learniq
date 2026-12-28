@@ -98,6 +98,30 @@ class CareAndSupportIndexRegisterTest extends TestCase {
 	}//end testSixWeekDeadlineApproachingNotificationShape()
 
 	/**
+	 * LearningPlan declares the quarterlyReviewReminder notification off the
+	 * materialised nextReviewDue calculation: it fires once when the value
+	 * changes from false to true, to the coordinator, with no PHP TimedJob.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-review-reminder-fires-from-a-declared-notification
+	 */
+	public function testQuarterlyReviewReminderNotificationShape(): void {
+		$schema = $this->config['components']['schemas']['LearningPlan'];
+		$notification = $schema['x-openregister-notifications']['quarterlyReviewReminder'];
+
+		self::assertSame('calculatedChange', $notification['trigger']['type']);
+		self::assertSame('nextReviewDue', $notification['trigger']['field']);
+		self::assertTrue($notification['trigger']['condition']['eq']);
+		self::assertFalse($notification['trigger']['previously']['eq']);
+		self::assertTrue($notification['enabled']);
+		self::assertSame(['nc-notification'], $notification['channels']);
+		self::assertSame('coordinatorId', $notification['recipients'][0]['field']);
+		self::assertTrue($schema['x-openregister-calculations']['nextReviewDue']['materialise']);
+
+	}//end testQuarterlyReviewReminderNotificationShape()
+
+	/**
 	 * LearningPlan's outflowBandwidth/trackedGrowth/uitstroombestemming
 	 * fields are declared, nullable, and additive.
 	 *

@@ -24,13 +24,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\AssessmentObjectReads;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One object by uuid, scoped to the tenant, whatever shape the store answers in.
- *
- * @covers \OCA\Learniq\Service\AssessmentObjectReads
  */
+#[CoversClass(\OCA\Learniq\Service\AssessmentObjectReads::class)]
 class AssessmentObjectReadsTest extends TestCase {
 
 	/**

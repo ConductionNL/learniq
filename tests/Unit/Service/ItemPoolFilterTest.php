@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\ItemPoolFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tag and difficulty filtering and variant grouping of an item pool.
- *
- * @covers \OCA\Learniq\Service\ItemPoolFilter
  */
+#[CoversClass(\OCA\Learniq\Service\ItemPoolFilter::class)]
 class ItemPoolFilterTest extends TestCase {
 
 	/**

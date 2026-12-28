@@ -34,7 +34,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 
@@ -44,11 +46,10 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * draw or a shuffled order is recorded with its refs sorted by item id, so
  * only what was drawn is compared, not the random order. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Listener\AssessmentDrawResolver
- * @uses   \OCA\Learniq\Service\ItemPoolFilter
- * @uses   \OCA\Learniq\Service\AssessmentObjectReads
  */
+#[CoversClass(\OCA\Learniq\Listener\AssessmentDrawResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ItemPoolFilter::class)]
+#[UsesClass(\OCA\Learniq\Service\AssessmentObjectReads::class)]
 class AssessmentDrawGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/AssessmentDraw.json';

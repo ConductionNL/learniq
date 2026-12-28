@@ -15,6 +15,7 @@ use OCA\Learniq\Tests\Support\GoldenFile;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
@@ -24,9 +25,8 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * workspace(), hasSegment() and the uuid setSegment() writes to) against
  * golden/Segment.json, over sets of rows with and without a known segment,
  * update time, uuid and chooser.
- *
- * @covers \OCA\Learniq\Service\SegmentService
  */
+#[CoversClass(\OCA\Learniq\Service\SegmentService::class)]
 class SegmentGoldenTest extends TestCase {
 	use GoldenFile;
 

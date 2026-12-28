@@ -34,13 +34,13 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Controller\ExternalTrainingController
- * @uses   \OCA\Learniq\Service\ExternalTrainingCredentialIssuer
- */
+#[CoversClass(\OCA\Learniq\Controller\ExternalTrainingController::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingCredentialIssuer::class)]
 class ExternalTrainingControllerBulkRecordTest extends TestCase {
 
 	/**

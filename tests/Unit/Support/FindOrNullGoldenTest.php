@@ -54,6 +54,8 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -67,37 +69,36 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * find() reports the object missing, returns null, returns a row, or fails,
  * against tests/Unit/Support/golden/FindOrNull.json. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Support\FindOrNull
- * @covers \OCA\Learniq\Controller\CheckInCodeController
- * @covers \OCA\Learniq\Controller\ComplianceRollupController
- * @covers \OCA\Learniq\Controller\CredentialEuropassController
- * @covers \OCA\Learniq\Controller\LeaderboardController
- * @covers \OCA\Learniq\Controller\LessonNextStepController
- * @covers \OCA\Learniq\Controller\LessonReleaseController
- * @covers \OCA\Learniq\Controller\PeerReviewController
- * @covers \OCA\Learniq\Controller\SubmissionMarkController
- * @covers \OCA\Learniq\Grading\GradeFormulaEvaluator
- * @covers \OCA\Learniq\Listener\GradeRollupHandler
- * @covers \OCA\Learniq\Listener\SubmissionOwnerStamp
- * @covers \OCA\Learniq\Service\CallerTenantResolver
- * @covers \OCA\Learniq\Service\Catalogue\CatalogueSignUpService
- * @covers \OCA\Learniq\Service\CheckIn\CheckInService
- * @covers \OCA\Learniq\Service\EuropassIssuer
- * @covers \OCA\Learniq\Service\ExternalTrainingLearnerMatch
- * @covers \OCA\Learniq\Service\ExternalTrainingService
- * @covers \OCA\Learniq\Service\LearnerRefResolver
- * @covers \OCA\Learniq\Service\PokParentSignatureRule
- * @covers \OCA\Learniq\Service\Portal\PortalAttemptReader
- * @covers \OCA\Learniq\Service\Portal\PortalSubmissionHandIn
- * @covers \OCA\Learniq\Service\Programme\ProgrammeProgress
- * @covers \OCA\Learniq\Service\Signing\SigningService
- * @covers \OCA\Learniq\Service\WorkGroup\WorkGroupReader
- * @uses   \OCA\Learniq\Exception\SigningRefusedException
- * @uses   \OCA\Learniq\Service\StaffGroupCheck
- * @uses   \OCA\Learniq\Support\ResultArrays
- * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[CoversClass(\OCA\Learniq\Support\FindOrNull::class)]
+#[CoversClass(\OCA\Learniq\Controller\CheckInCodeController::class)]
+#[CoversClass(\OCA\Learniq\Controller\ComplianceRollupController::class)]
+#[CoversClass(\OCA\Learniq\Controller\CredentialEuropassController::class)]
+#[CoversClass(\OCA\Learniq\Controller\LeaderboardController::class)]
+#[CoversClass(\OCA\Learniq\Controller\LessonNextStepController::class)]
+#[CoversClass(\OCA\Learniq\Controller\LessonReleaseController::class)]
+#[CoversClass(\OCA\Learniq\Controller\PeerReviewController::class)]
+#[CoversClass(\OCA\Learniq\Controller\SubmissionMarkController::class)]
+#[CoversClass(\OCA\Learniq\Grading\GradeFormulaEvaluator::class)]
+#[CoversClass(\OCA\Learniq\Listener\GradeRollupHandler::class)]
+#[CoversClass(\OCA\Learniq\Listener\SubmissionOwnerStamp::class)]
+#[CoversClass(\OCA\Learniq\Service\CallerTenantResolver::class)]
+#[CoversClass(\OCA\Learniq\Service\Catalogue\CatalogueSignUpService::class)]
+#[CoversClass(\OCA\Learniq\Service\CheckIn\CheckInService::class)]
+#[CoversClass(\OCA\Learniq\Service\EuropassIssuer::class)]
+#[CoversClass(\OCA\Learniq\Service\ExternalTrainingLearnerMatch::class)]
+#[CoversClass(\OCA\Learniq\Service\ExternalTrainingService::class)]
+#[CoversClass(\OCA\Learniq\Service\LearnerRefResolver::class)]
+#[CoversClass(\OCA\Learniq\Service\PokParentSignatureRule::class)]
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalAttemptReader::class)]
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalSubmissionHandIn::class)]
+#[CoversClass(\OCA\Learniq\Service\Programme\ProgrammeProgress::class)]
+#[CoversClass(\OCA\Learniq\Service\Signing\SigningService::class)]
+#[CoversClass(\OCA\Learniq\Service\WorkGroup\WorkGroupReader::class)]
+#[UsesClass(\OCA\Learniq\Exception\SigningRefusedException::class)]
+#[UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class FindOrNullGoldenTest extends TestCase {

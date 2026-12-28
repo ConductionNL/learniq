@@ -28,13 +28,13 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MentorTalksController.
- *
- * @covers \OCA\Learniq\Controller\MentorTalksController
  */
+#[CoversClass(\OCA\Learniq\Controller\MentorTalksController::class)]
 class MentorTalksControllerTest extends TestCase {
 
 	/**

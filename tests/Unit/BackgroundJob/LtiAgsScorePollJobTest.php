@@ -45,6 +45,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -889,9 +890,8 @@ class LtiAgsScorePollJobTest extends TestCase {
 	 * @param array<string, mixed>|null $scale The grade scale the placement names.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusableScales
 	 */
+	#[DataProvider('unusableScales')]
 	public function testAScoreOnAnUnusableScaleIsStoredAsItCame(?array $scale): void {
 		$this->placementFixture = [
 			'id' => 'placement-1',

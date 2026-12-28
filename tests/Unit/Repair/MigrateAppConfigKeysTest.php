@@ -33,12 +33,11 @@ namespace OCA\Learniq\Tests\Unit\Repair;
 use OCA\Learniq\Repair\MigrateAppConfigKeys;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Learniq\Repair\MigrateAppConfigKeys
- */
+#[CoversClass(\OCA\Learniq\Repair\MigrateAppConfigKeys::class)]
 class MigrateAppConfigKeysTest extends TestCase {
 	/**
 	 * Old app-config namespace, as the step reads it.

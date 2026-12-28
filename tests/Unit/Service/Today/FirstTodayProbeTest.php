@@ -24,18 +24,19 @@ use OCA\Learniq\Service\Today\PlacementFacts;
 use OCA\Learniq\Service\Today\RegisterFacts;
 use OCA\Learniq\Service\Today\TodayContext;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Today\FirstTodayProbe
- * @uses   \OCA\Learniq\Service\Today\RegisterFacts
- * @uses   \OCA\Learniq\Service\Today\AttendanceFacts
- * @uses   \OCA\Learniq\Service\Today\FollowUpFacts
- * @uses   \OCA\Learniq\Service\Today\PlacementFacts
- * @uses   \OCA\Learniq\Service\Today\ExamFacts
- * @uses   \OCA\Learniq\Service\Today\TodayContext
- * @uses   \OCA\Learniq\Service\Today\AbsenceToReport
- */
+#[CoversClass(\OCA\Learniq\Service\Today\FirstTodayProbe::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\RegisterFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\AttendanceFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FollowUpFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\PlacementFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\ExamFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\AbsenceToReport::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceReportRule::class)]
 class FirstTodayProbeTest extends TestCase {
 
@@ -292,10 +293,10 @@ class FirstTodayProbeTest extends TestCase {
 	 * @param callable                                        $expected Its facts, from the facts class.
 	 * @param int                                             $count    Its count on these rows.
 	 *
-	 * @dataProvider ruleProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('ruleProvider')]
 	public function testEachRuleReadsAndCountsItsOwnRows(string $rule, array $reads, array $groups, callable $expected, int $count): void {
 		$asked       = [];
 		$groupsAsked = [];

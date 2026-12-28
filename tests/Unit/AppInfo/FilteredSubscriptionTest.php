@@ -32,14 +32,14 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each filtered listener reaches OpenRegister with its own registers and schemas.
- *
- * @covers \OCA\Learniq\Listener\Registrar\BootListenerRegistrar
- * @covers \OCA\Learniq\Listener\Registrar\CoverageListenerRegistrar
  */
+#[CoversClass(\OCA\Learniq\Listener\Registrar\BootListenerRegistrar::class)]
+#[CoversClass(\OCA\Learniq\Listener\Registrar\CoverageListenerRegistrar::class)]
 class FilteredSubscriptionTest extends TestCase {
 
 	/**

@@ -29,15 +29,15 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Learniq\Repair\InitializeSettings
- * @uses   \OCA\Learniq\Service\SettingsService
- * @uses   \OCA\Learniq\Service\OpenRegisterAppImport
- */
+#[CoversClass(\OCA\Learniq\Repair\InitializeSettings::class)]
+#[UsesClass(\OCA\Learniq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Learniq\Service\OpenRegisterAppImport::class)]
 class InitializeSettingsTest extends TestCase {
 
 	/**

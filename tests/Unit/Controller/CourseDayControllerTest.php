@@ -33,6 +33,8 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,12 +42,11 @@ use RuntimeException;
 
 /**
  * The planner's course day endpoints.
- *
- * @covers \OCA\Learniq\Controller\CourseDayController
- * @uses   \OCA\Learniq\Controller\CallerActionCheck
- * @uses   \OCA\Learniq\Service\CallerActions
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
  */
+#[CoversClass(\OCA\Learniq\Controller\CourseDayController::class)]
+#[UsesClass(\OCA\Learniq\Controller\CallerActionCheck::class)]
+#[UsesClass(\OCA\Learniq\Service\CallerActions::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayException::class)]
 class CourseDayControllerTest extends TestCase {
 
 	private CourseDayStatusService&MockObject $days;
