@@ -421,11 +421,15 @@ The `revoke` transition of a `Credential` (`issued` to `revoked`) MUST require a
 
 #### Scenario: An HR officer revokes with a reason
 
+<!-- @e2e exclude covered by credentialRevokeTransition.test.mjs (node test runner) -->
+
 - **GIVEN** an issued certificate
 - **WHEN** an HR officer revokes it with the reason "Issued for the wrong course"
 - **THEN** the certificate is `revoked` and carries that reason
 
 #### Scenario: A revoke without a reason is refused
+
+<!-- @e2e exclude covered by credentialRevokeTransition.test.mjs (node test runner) -->
 
 - **GIVEN** an issued certificate
 - **WHEN** an HR officer revokes it without a reason
