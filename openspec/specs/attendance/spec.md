@@ -265,6 +265,7 @@ The `thresholdCrossed` notification of `AttendanceThreshold` MUST name the mento
 A coordinator or administrator MUST record the municipality's case route (MAS route) on the reported `AttendanceFlag` through a `recordMunicipalityFeedback` transition that keeps the flag `reported`. The actor and the time MUST be stamped server-side. The report itself is sent by integriq; the flag moves to `reported` only once integriq concluded its job `succeeded`.
 
 #### Scenario: a coordinator records the MAS route
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/MunicipalityFeedbackGuardTest.php::testCoordinatorOnLeerplichtJobIsAllowed (phpunit) and tests/Unit/Register/LifecycleWriteActionsTest.php::testRecordMunicipalityFeedbackAcceptsTheFeedback (phpunit): a coordinator is allowed, the transition keeps the flag `reported` and accepts the MAS route and note; the stamped `recordedBy` value is not asserted -->
 - GIVEN an attendance flag in `reported`
 - WHEN a coordinator records the municipality's feedback with MAS route "casusoverleg"
 - THEN the flag stays `reported` and `municipalityFeedback.recordedBy` is that coordinator
@@ -309,6 +310,7 @@ A coordinator or administrator MUST record the municipality's case route (MAS ro
 For a chosen period, learniq MUST show per cohort and course the contact hours owed by the cohort's hour plan, the hours given (the duration of the cohort's sessions for that course that were not cancelled) and the difference, with a total per cohort. A course whose given hours fall below its owed hours MUST be marked with the number of hours short. A cohort without an active hour plan MUST show owed hours as missing, not as zero. The report MUST be reachable from the Reports page and exportable as CSV, and MUST be readable only by `instructors`, `team-leads` and `compliance-officers`.
 
 #### Scenario: A coordinator finds a group short on English
+<!-- @e2e exclude covered in part by tests/Unit/Service/ContactHoursServiceTest.php::testCancelledLessonsAreNotGiven (phpunit): the English row shows 60 owed, 57 given and 3 hours short, marked; the Reports screen, the period and cohort pickers and the export holding the same numbers are not asserted -->
 
 - **GIVEN** cohort "MV2A" owed 60 hours of "Engels" in periods 1 and 2, and three of its English lessons were cancelled
 - **WHEN** a coordinator opens Reports, chooses "Contact hours", picks periods 1 and 2 and cohort MV2A
@@ -328,6 +330,7 @@ For a chosen period, learniq MUST show per cohort and course the contact hours o
 Per learner of a cohort, the report MUST show the hours attended (the `lesuren` of their records with status present, late or left-early in the period) next to the hours given to the group, and MUST mark a learner who attended less than the given hours minus a configurable margin (default 10 percent).
 
 #### Scenario: A mentor sees a learner at seventy percent
+<!-- @e2e exclude covered in part by tests/Unit/Service/ContactHoursServiceTest.php::testALearnerAtSeventyPercentIsMarked (phpunit): the learner's attended share is marked as below the margin; the mentor's row and learner view on screen are not asserted -->
 
 - **GIVEN** 40 hours of "Marketing" given to MV2A in period 1, and learner r.visser attended 28 of them
 - **WHEN** the mentor opens the MV2A row and the learner view
@@ -535,6 +538,7 @@ An `AttendanceRecord` MUST carry a `status` of `present`, `absent-unexcused`, `a
 An `AttendanceFlag` in `reported` MUST NOT move to `resolved` until `municipalityFeedback` holds the municipality's case route. The refusal MUST say that the municipality's answer is still missing.
 
 #### Scenario: Closing a flag without the municipality's answer
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/AttendanceFlagResolveGuardTest.php::testClosingAReportedFlagWithoutTheAnswerIsRefused (phpunit): the guard refuses with the missing-answer reason; the flag staying `reported` is OpenRegister's lifecycle engine, not asserted here -->
 
 - **GIVEN** an attendance flag in `reported` with no `municipalityFeedback`
 - **WHEN** a coordinator resolves the flag
@@ -542,6 +546,7 @@ An `AttendanceFlag` in `reported` MUST NOT move to `resolved` until `municipalit
 - **AND** the flag stays `reported`
 
 #### Scenario: Closing a flag after the municipality answered
+<!-- @e2e exclude covered by tests/Unit/Lifecycle/AttendanceFlagResolveGuardTest.php::testClosingAfterTheMunicipalityAnsweredIsAllowed (phpunit): the guard allows the transition once the MAS route is recorded; the move to `resolved` is OpenRegister's lifecycle engine, not asserted here -->
 
 - **GIVEN** a reported flag on which a coordinator recorded the MAS route "casusoverleg"
 - **WHEN** the coordinator resolves the flag
@@ -780,6 +785,7 @@ A repair step MUST count the summary of every learner with attendance records, w
 `AttendanceFlagDetail` MUST show the transitions OpenRegister allows the caller on the flag's current state, in the page header. The flag's fields MUST stay read only. A user in `instructors` or `compliance-officers` MUST be able to take up an open flag, mark an in-handling flag as reported and close a flag, without using the API.
 
 #### Scenario: A mentor takes up an open flag
+<!-- @e2e exclude covered in part by tests/Unit/Register/AttendanceFlagLifecycleShapeTest.php::testTakeUpMovesAnOpenFlagToInHandling (phpunit): the Take up transition moves open to in-handling; the exchange gate releasing the linked job is not asserted -->
 
 - **GIVEN** an attendance flag in state `open` and a user in `instructors`
 - **WHEN** the user opens the flag and chooses "Take up"
@@ -787,6 +793,7 @@ A repair step MUST count the summary of every learner with attendance records, w
 - **AND** the exchange job linked to the flag is no longer held by the exchange gate
 
 #### Scenario: A closed flag offers nothing
+<!-- @e2e exclude covered in part by tests/Unit/Register/AttendanceFlagLifecycleShapeTest.php::testNoTransitionLeavesAResolvedFlag (phpunit): no transition leaves resolved, so the header has nothing to offer; the rendered header is not asserted -->
 
 - **GIVEN** an attendance flag in state `resolved`
 - **WHEN** a user in `instructors` opens it
@@ -804,12 +811,14 @@ A repair step MUST count the summary of every learner with attendance records, w
 The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard` allows it. When the guard refuses, the page MUST show the refusal reason and leave the flag in `in-handling`. The page MUST show the linked exchange job and its status.
 
 #### Scenario: The exchange has succeeded
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/AttendanceFlagReportGuardTest.php::testASucceededJobAllowsTheReport (phpunit): the guard allows the report for a succeeded job; the flag moving to `reported` is OpenRegister's lifecycle engine, not asserted here -->
 
 - **GIVEN** a flag in `in-handling` whose linked integriq job has `exchangeStatus` `succeeded`
 - **WHEN** the user chooses "Mark as reported"
 - **THEN** the flag's lifecycle is `reported`
 
 #### Scenario: The exchange is still running
+<!-- @e2e exclude covered in part by tests/Unit/Lifecycle/AttendanceFlagReportGuardTest.php::testTheReportIsNotSentYet (phpunit): the guard refuses the report with its reason for a job that is not succeeded (a queued job is the fixture, a running one is not); the page showing the reason is not asserted -->
 
 - **GIVEN** a flag in `in-handling` whose linked job has `exchangeStatus` `running`
 - **WHEN** the user chooses "Mark as reported"
