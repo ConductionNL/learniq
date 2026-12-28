@@ -76,7 +76,8 @@ function reviewEntries(primaryRole) {
 
 test('instructors and admins find the review page under Learning, compliance officers under Compliance', () => {
 	assert.deepEqual(reviewEntries('instructor'), ['ProctoringReviewMenu'])
-	assert.deepEqual(reviewEntries('admin'), ['ProctoringReviewMenu'])
+	// admin is in every role gate (dashboard spec), so it also gets the Compliance copy.
+	assert.deepEqual(reviewEntries('admin'), ['ProctoringReviewComplianceMenu', 'ProctoringReviewMenu'])
 	assert.deepEqual(reviewEntries('compliance-officer'), ['ProctoringReviewComplianceMenu'])
 })
 
