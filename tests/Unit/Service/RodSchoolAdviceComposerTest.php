@@ -26,15 +26,15 @@ use OCA\Learniq\Service\RodPersonalNumberResolver;
 use OCA\Learniq\Service\RodSchoolAdviceComposer;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The record a school advice becomes, around the gaps.
- *
- * @covers \OCA\Learniq\Service\RodSchoolAdviceComposer
  */
+#[CoversClass(\OCA\Learniq\Service\RodSchoolAdviceComposer::class)]
 class RodSchoolAdviceComposerTest extends TestCase {
 
 	/**

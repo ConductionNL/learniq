@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\TimetableDayNotice;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The words of a group's day-of-changes message.
- *
- * @covers \OCA\Learniq\Service\TimetableDayNotice
  */
+#[CoversClass(\OCA\Learniq\Service\TimetableDayNotice::class)]
 class TimetableDayNoticeTest extends TestCase {
 
 	/**

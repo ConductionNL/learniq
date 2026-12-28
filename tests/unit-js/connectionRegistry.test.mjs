@@ -47,6 +47,14 @@ describe('connection formatters', () => {
 		assert.equal(BUILT_IN_FORMATTERS.connectionStatus('disabled'), 'Switched off')
 	})
 
+	test('renders a limited status as a word and colours it as a warning', () => {
+		// Scenario "A status renders as a word": the cell reads Limited, not the raw key.
+		assert.equal(BUILT_IN_FORMATTERS.connectionStatus('limited'), 'Limited')
+		const column = page.config.columns.find((c) => c.key === 'status')
+		assert.equal(column.formatter, 'connectionStatus')
+		assert.equal(column.widgetProps.colorMap.limited, 'warning')
+	})
+
 	test('ships an English and a Dutch label for every string the page itself declares', () => {
 		const en = readJson('l10n/source/en.json').translations
 		const nl = readJson('l10n/source/nl.json').translations

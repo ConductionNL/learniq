@@ -20,6 +20,7 @@ use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Controller\PortalStringParam;
 use OCP\IRequest;
 use OCA\Learniq\Controller\PortalFormFields;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -28,11 +29,10 @@ use RuntimeException;
 
 /**
  * The receiver passes only a verified guardian's whitelisted answer on.
- *
- * @covers \OCA\Learniq\Controller\PortalPermissionController
- * @uses   \OCA\Learniq\Portal\PortalAssertionVerifier
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
  */
+#[CoversClass(\OCA\Learniq\Controller\PortalPermissionController::class)]
+#[UsesClass(\OCA\Learniq\Portal\PortalAssertionVerifier::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
 #[UsesTrait(PortalFormFields::class)]
 #[UsesClass(PortalStringParam::class)]
 class PortalPermissionControllerTest extends TestCase {

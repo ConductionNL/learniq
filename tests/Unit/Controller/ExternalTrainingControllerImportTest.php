@@ -39,22 +39,23 @@ use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesMethod;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 use ReflectionNamedType;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Learniq\Controller\ExternalTrainingController::import
- * @uses \OCA\Learniq\Controller\ExternalTrainingController::__construct
- * @uses \OCA\Learniq\Service\CallerTenantResolver
- * @uses \OCA\Learniq\Service\ExternalTrainingImport
- * @uses \OCA\Learniq\Service\ExternalTrainingLearnerMatch
- * @uses \OCA\Learniq\Service\ExternalTrainingRowCheck
- * @uses \OCA\Learniq\Support\ResultArrays
- * @uses \OCA\Learniq\Support\RowId
- */
+#[CoversMethod(\OCA\Learniq\Controller\ExternalTrainingController::class, 'import')]
+#[UsesMethod(\OCA\Learniq\Controller\ExternalTrainingController::class, '__construct')]
+#[UsesClass(\OCA\Learniq\Service\CallerTenantResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingImport::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingLearnerMatch::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingRowCheck::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
+#[UsesClass(\OCA\Learniq\Support\RowId::class)]
 class ExternalTrainingControllerImportTest extends TestCase {
 	private const CALLER_TENANT = 'tenant-a';
 

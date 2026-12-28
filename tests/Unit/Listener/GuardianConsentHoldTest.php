@@ -22,14 +22,15 @@ namespace OCA\Learniq\Tests\Unit\Listener;
 use OCA\Learniq\Listener\GuardianConsentHold;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for GuardianConsentHold.
- *
- * @covers \OCA\Learniq\Listener\GuardianConsentHold
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Listener\GuardianConsentHold::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class GuardianConsentHoldTest extends TestCase {
 
 	/**

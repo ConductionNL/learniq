@@ -23,12 +23,13 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Controller\TodayFirstController
- * @uses   \OCA\Learniq\Service\Today\FirstTodayCard
- */
+#[CoversClass(\OCA\Learniq\Controller\TodayFirstController::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FirstTodayCard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Controller\TodayHeadController::class)]
 class TodayFirstControllerTest extends TestCase {
 
@@ -291,9 +292,8 @@ class TodayFirstControllerTest extends TestCase {
 	 * @param string $failed   The sentence of a failed read.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider wordedLists
 	 */
+	#[DataProvider('wordedLists')]
 	public function testAWordedListAnswersTheReadOr401Or503(string $endpoint, string $read, string $failed): void {
 		$rows    = ['rows' => [['id' => $endpoint]], 'total' => 1];
 		$class   = (in_array($read, ['droppedFor', 'toReportFor', 'perYearFor', 'groupDayFor'], true) === true) ? FirstTodayHeadReads::class : FirstTodayService::class;

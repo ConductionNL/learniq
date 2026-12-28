@@ -25,12 +25,12 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\AuditPackContent;
 use OCA\Learniq\Service\AuditPackScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\AuditPackContent
- * @uses   \OCA\Learniq\Service\AuditPackScope
- */
+#[CoversClass(\OCA\Learniq\Service\AuditPackContent::class)]
+#[UsesClass(\OCA\Learniq\Service\AuditPackScope::class)]
 class AuditPackContentTest extends TestCase {
 
 	/**

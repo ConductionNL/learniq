@@ -21,12 +21,11 @@ namespace OCA\Learniq\Tests\Unit\Exception;
 
 use InvalidArgumentException;
 use OCA\Learniq\Exception\RolloverInterruptedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Exception\RolloverInterruptedException
- */
+#[CoversClass(\OCA\Learniq\Exception\RolloverInterruptedException::class)]
 class RolloverInterruptedExceptionTest extends TestCase {
 
 	/**

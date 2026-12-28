@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Repair\Support;
 
 use OCA\Learniq\Repair\Support\MissingLearnerRef;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * MissingLearnerRef.
- *
- * @covers \OCA\Learniq\Repair\Support\MissingLearnerRef
  */
+#[CoversClass(\OCA\Learniq\Repair\Support\MissingLearnerRef::class)]
 class MissingLearnerRefTest extends TestCase {
 
 	/**

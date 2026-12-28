@@ -32,6 +32,7 @@ use OCA\Learniq\Listener\ReportCardPublishHandler;
 use OCA\Learniq\Service\AssessmentResultAudience;
 use OCA\Learniq\Service\AttendanceWindowAggregator;
 use OCA\Learniq\Timetabling\SessionWindowLoader;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -117,9 +118,8 @@ class EntityRowGoldenTest extends TestCase {
 	 * @param string $method The converting method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider converters
 	 */
+	#[DataProvider('converters')]
 	public function testARowIsReadTheSameWay(string $class, string $method): void {
 		$instance = $this->instance(class: $class);
 		$convert = new ReflectionMethod($class, $method);

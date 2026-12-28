@@ -23,13 +23,13 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The register's personal-data schemas, their activities and the read-log opt-in.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ProcessingCoverageTest extends TestCase {
 
 	/**

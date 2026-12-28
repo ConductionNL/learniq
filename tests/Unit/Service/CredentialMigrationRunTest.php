@@ -28,19 +28,20 @@ use OCA\Learniq\Service\ExternalTrainingLearnerMatch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * One run: the check of every row, the write on commit, the summary and the run id.
- *
- * @covers \OCA\Learniq\Service\CredentialMigrationRun
- * @uses   \OCA\Learniq\Service\CredentialMigrationRow
- * @uses   \OCA\Learniq\Service\CredentialMigrationLookup
- * @uses   \OCA\Learniq\Support\ResultArrays
- * @uses   \OCA\Learniq\Support\RowId
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialMigrationRun::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialMigrationRow::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialMigrationLookup::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
+#[UsesClass(\OCA\Learniq\Support\RowId::class)]
 final class CredentialMigrationRunTest extends TestCase {
 
 	private const TENANT = 'tenant-1';
@@ -300,6 +301,36 @@ final class CredentialMigrationRunTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $this->saved);
 		$this->assertSame(expected: 'NEW-1', actual: $this->saved[0][0]['legacyNumber']);
 	}//end testEarlierMigrationsAndRepeatedRowsAreDuplicates()
+
+	/**
+	 * A file that was already taken over shows every row as already present on a second upload and writes nothing new.
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-the-same-file-twice
+	 *
+	 * @return void
+	 */
+	public function testTheSameFileTwiceWritesNothingNew(): void {
+		$rows = [
+			self::row(override: ['legacyNumber' => 'OLD-1']),
+			self::row(override: ['legacyNumber' => 'OLD-2']),
+			self::row(override: ['legacyNumber' => 'OLD-3']),
+		];
+
+		$first = $this->migration()->migrate(rows: $rows, run: self::settings(commit: true));
+		$this->assertSame(expected: ['created', 'created', 'created'], actual: array_column($first['rows'], 'status'));
+		$this->assertCount(expectedCount: 3, haystack: $this->saved);
+
+		$preview = $this->migration()->migrate(rows: $rows, run: self::settings(commit: false));
+		$this->assertSame(expected: ['duplicate', 'duplicate', 'duplicate'], actual: array_column($preview['rows'], 'status'));
+		$this->assertSame(expected: 'This certificate was migrated before.', actual: $preview['rows'][0]['reason']);
+		$this->assertSame(expected: 0, actual: $preview['summary']['ready']);
+
+		$second = $this->migration()->migrate(rows: $rows, run: self::settings(commit: true));
+		$this->assertSame(expected: ['duplicate', 'duplicate', 'duplicate'], actual: array_column($second['rows'], 'status'));
+		$this->assertSame(expected: 0, actual: $second['summary']['created']);
+		$this->assertSame(expected: 3, actual: $second['summary']['skipped']);
+		$this->assertCount(expectedCount: 3, haystack: $this->saved);
+	}//end testTheSameFileTwiceWritesNothingNew()
 
 	/**
 	 * Ready and created rows without an end date are counted; a skipped row without one is not.

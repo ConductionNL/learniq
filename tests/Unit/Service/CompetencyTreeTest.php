@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CompetencyTree;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CompetencyTree::leaves().
- *
- * @covers \OCA\Learniq\Service\CompetencyTree
  */
+#[CoversClass(\OCA\Learniq\Service\CompetencyTree::class)]
 class CompetencyTreeTest extends TestCase {
 
 	/**

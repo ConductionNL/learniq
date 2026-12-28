@@ -49,6 +49,7 @@ The system MUST offer `occ learniq:timetable:feed-address <uid>`, which issues a
 
 #### Scenario: A seed subscribes a pupil's calendar to her timetable
 @e2e exclude covered in part by tests/Unit/Command/TimetableFeedAddressCommandTest.php::testPrintsTheInstanceAddress, ::testBaseUrl and ::testUnknownUserIsRefused (phpunit): the command prints the address on the given base URL and refuses an unknown user; that `occ dav:create-subscription` then fills the calendar after a refresh is Nextcloud's own and needs a running calendar server
+<!-- @e2e exclude a seed step on the command line, no DOM surface; covered by TimetableFeedAddressCommandTest::testPrintsTheInstanceAddress and ::testBaseUrl (the address the seed prints) and TimetableFeedControllerTest::testFeedServesTheOwnersLessonsAsICalendar (the feed that address serves) (phpunit) -->
 
 - **GIVEN** the vo example set is loaded and pupil vo-leerling-121 exists
 - **WHEN** the seed runs `occ learniq:timetable:feed-address vo-leerling-121 --base-url=http://localhost` and passes the printed address to `occ dav:create-subscription vo-leerling-121 Lesrooster <address>`

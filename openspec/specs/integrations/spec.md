@@ -81,6 +81,7 @@ Learniq SHALL render an `index` page at `/settings/integrations` over `integriq/
 - **THEN** the browser SHALL open integriq's Connections overview with `app=learniq` and `link=1`
 
 #### Scenario: A status renders as a word
+<!-- @e2e exclude covered by tests/unit-js/connectionRegistry.test.mjs 'renders a limited status as a word and colours it as a warning' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a row whose status is `limited`
 - **WHEN** the page renders it

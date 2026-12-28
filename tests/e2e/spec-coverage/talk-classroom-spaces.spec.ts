@@ -8,13 +8,14 @@
  *   @e2e openspec/specs/school-structure/spec.md#scenario-teacher-links-a-sessions-call-to-the-parent-cohorts-existing-conversation
  *   @e2e openspec/specs/school-structure/spec.md#scenario-an-enrolled-learner-sees-and-can-use-the-join-call-action-on-a-session
  *   @e2e openspec/specs/school-structure/spec.md#scenario-a-session-without-a-linked-conversation-shows-no-dead-action
+ *   @e2e openspec/specs/school-structure/spec.md#scenario-talk-not-installed-or-not-enabled-degrades-gracefully
  *
  * The membership-sync bridge (CohortTalkMembershipHandler) and the
- * "Talk not installed degrades gracefully" scenario are backend/platform
- * behaviours verified by PHPUnit (CohortTalkMembershipHandlerTest) and
- * OpenRegister's own TalkLinkService::isTalkAvailable() + CnTalkCard
- * `degraded` surface (both pre-existing, unchanged by this app) — they
- * carry `@e2e exclude` on their spec scenarios.
+ * server side of "Talk not installed degrades gracefully" are verified by
+ * PHPUnit (CohortTalkMembershipHandlerTest) and OpenRegister's own
+ * TalkLinkService::isTalkAvailable(). The page side of that scenario is
+ * asserted here: CI runs without Talk, and both detail pages must still mount
+ * the talk widget in its empty/degraded state.
  *
  * The linking/room-creation UX itself (picker, create-room dialog,
  * join-call action) lives entirely in OpenRegister's TalkLinksController and

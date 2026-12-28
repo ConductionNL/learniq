@@ -39,12 +39,11 @@ use OCP\DB\Exception as DbException;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Learniq\Repair\RenameRegisterSlug
- */
+#[CoversClass(\OCA\Learniq\Repair\RenameRegisterSlug::class)]
 class RenameRegisterSlugTest extends TestCase {
 	/**
 	 * Build the step over a database double.

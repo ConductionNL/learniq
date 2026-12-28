@@ -71,8 +71,8 @@ The system MUST render a cohort/group test-score trend heat map (`GroupTrendHeat
 view) over the **existing** `GradeEntry.cohortId`/`GradeEntry.gradedAt`/`GradeEntry.value` data via
 OpenRegister's existing list/aggregate API — it MUST NOT introduce a new persisted schema for the trend
 itself (no rollup/snapshot object; the source data already exists and OR already serves aggregation over it).
-This closes the `dashboard` capability spec's Acceptance Criteria claim of a "skill-area heat map" that has
-no implementation anywhere in `src/views/**` at HEAD. The view MUST be scoped to teacher/admin roles and MUST
+This is the only heat map learniq draws; the `dashboard` capability spec no longer promises a skill-area
+heat map on the manager's team tab, and points here for the trend heat map. The view MUST be scoped to teacher/admin roles and MUST
 NOT nest a second `CnDashboardPage` inside an existing dashboard route (the `dashboard` spec's single-
 `CnDashboardPage`-per-route rule).
 

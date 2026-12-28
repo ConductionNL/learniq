@@ -31,13 +31,13 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\SetupCheck\WalletOfferTokenCheck
- * @uses   \OCA\Learniq\Service\ConnectionReportService
- */
+#[CoversClass(\OCA\Learniq\SetupCheck\WalletOfferTokenCheck::class)]
+#[UsesClass(\OCA\Learniq\Service\ConnectionReportService::class)]
 class WalletOfferTokenCheckTest extends TestCase {
 
 	/**

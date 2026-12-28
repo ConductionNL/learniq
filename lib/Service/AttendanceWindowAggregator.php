@@ -170,18 +170,32 @@ class AttendanceWindowAggregator implements AttendanceWindowAggregatorInterface 
 			return false;
 		}
 
-		$endsAtRaw = (string)($session['endsAt'] ?? '');
-		$endTs = $startTs;
-		if ($endsAtRaw !== '') {
-			$endTs = strtotime($endsAtRaw);
-		}
-
-		if ($endTs === false) {
-			$endTs = $startTs;
-		}
+		$endTs = $this->sessionEnd(session: $session, startTs: $startTs);
 
 		return ($startTs <= $toTs && $endTs >= $fromTs);
 	}//end sessionOverlapsWindow()
+
+	/**
+	 * The session's end as a unix timestamp; its start when the end is missing or unreadable.
+	 *
+	 * @param array<string,mixed> $session The Session data.
+	 * @param int                 $startTs The session start timestamp.
+	 *
+	 * @return int The end timestamp.
+	 */
+	private function sessionEnd(array $session, int $startTs): int {
+		$endsAtRaw = (string)($session['endsAt'] ?? '');
+		if ($endsAtRaw === '') {
+			return $startTs;
+		}
+
+		$endTs = strtotime($endsAtRaw);
+		if ($endTs === false) {
+			return $startTs;
+		}
+
+		return $endTs;
+	}//end sessionEnd()
 
 	/**
 	 * Aggregate a learner's `AttendanceRecord`s whose `sessionId` is in

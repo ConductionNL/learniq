@@ -26,16 +26,16 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Controller\KeuzedeelController
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelRules
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelStore
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- */
+#[CoversClass(\OCA\Learniq\Controller\KeuzedeelController::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelRules::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelStore::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
 class KeuzedeelControllerTest extends TestCase {
 
 	/**

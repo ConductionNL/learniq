@@ -25,6 +25,8 @@ use OCA\Learniq\Lifecycle\AssessmentScoringHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -34,12 +36,11 @@ use Psr\Log\LoggerInterface;
  *
  * Fixtures are the object OpenRegister hands a guard: the flat AssessmentResult
  * with the lifecycle field already at `submitted`.
- *
- * @covers \OCA\Learniq\Lifecycle\AssessmentScoringHandler
- * @uses   \OCA\Learniq\Lifecycle\ResponseScoring
- * @uses   \OCA\Learniq\Lifecycle\TenantScopedQuery
- * @uses   \OCA\Learniq\Support\ResultArrays
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\AssessmentScoringHandler::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\ResponseScoring::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\TenantScopedQuery::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class AssessmentScoringHandlerTest extends TestCase {
 
 	/**

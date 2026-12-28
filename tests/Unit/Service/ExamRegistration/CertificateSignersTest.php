@@ -22,13 +22,13 @@ namespace OCA\Learniq\Tests\Unit\Service\ExamRegistration;
 use OCA\Learniq\Kernel\Contracts\CredentialSigningServiceInterface;
 use OCA\Learniq\Kernel\Contracts\EuropassIssuerInterface;
 use OCA\Learniq\Service\ExamRegistration\CertificateSigners;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The two signers a certificate is issued with travel together.
- *
- * @covers \OCA\Learniq\Service\ExamRegistration\CertificateSigners
  */
+#[CoversClass(\OCA\Learniq\Service\ExamRegistration\CertificateSigners::class)]
 class CertificateSignersTest extends TestCase {
 
 	/**

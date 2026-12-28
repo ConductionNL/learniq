@@ -162,16 +162,31 @@ class LearnerGroupLabelRestamp implements LearnerGroupLabelRestampInterface {
 			_multitenancy: false
 		);
 		foreach ($rows as $row) {
-			$data = $row;
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$data = (array)$row->jsonSerialize();
-			}
-
-			if (is_array($data) === true && ($data['id'] ?? ($data['uuid'] ?? null)) === $id) {
+			$data = self::asArray(row: $row);
+			if (($data['id'] ?? ($data['uuid'] ?? null)) === $id) {
 				return ['id' => $id] + $data;
 			}
 		}
 
 		return null;
 	}//end profile()
+
+	/**
+	 * A found row as a plain array; empty when it is neither an array nor serialisable.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return array<string, mixed> The row data.
+	 */
+	private static function asArray(mixed $row): array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return (array)$row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return [];
+	}//end asArray()
 }//end class

@@ -11,16 +11,17 @@ namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
 use OCA\Learniq\Lifecycle\ReviewPanelGate;
 use OCA\Learniq\Service\AdmissionPanelReads;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The gate refuses an admission decision the round's review panel has not reached.
  *
  * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
- *
- * @covers \OCA\Learniq\Lifecycle\ReviewPanelGate
- * @uses   \OCA\Learniq\Lifecycle\ReviewPanelDecision
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\ReviewPanelGate::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\ReviewPanelDecision::class)]
 class ReviewPanelGateTest extends TestCase {
 
 	/**

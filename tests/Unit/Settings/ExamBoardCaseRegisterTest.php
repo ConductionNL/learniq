@@ -98,4 +98,32 @@ class ExamBoardCaseRegisterTest extends TestCase {
 		self::assertSame(expected: 'granted', actual: $exemption['x-openregister-lifecycle']['transitions']['grant']['to']);
 		self::assertSame(expected: 'rejected', actual: $exemption['x-openregister-lifecycle']['transitions']['reject']['to']);
 	}//end testAffectedPartiesAreNotifiedOfADecision()
+
+	/**
+	 * A new exemption request or fraud case notifies every member of the
+	 * compliance-officers group, which is the exam board in this app.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/exam-board/spec.md#scenario-exam-board-members-are-notified-of-a-new-case
+	 */
+	public function testExamBoardIsNotifiedOfANewCase(): void {
+		foreach (['ExemptionCase', 'FraudCase'] as $name) {
+			$rules = array_values(
+				array_filter(
+					self::schema(name: $name)['x-openregister-notifications'],
+					static fn (array $rule): bool => ($rule['trigger']['type'] ?? '') === 'created'
+				)
+			);
+
+			self::assertCount(expectedCount: 1, haystack: $rules, message: $name);
+			self::assertTrue(condition: $rules[0]['enabled'], message: $name);
+			self::assertContains(needle: 'nc-notification', haystack: $rules[0]['channels'], message: $name);
+			self::assertSame(
+				expected: [['kind' => 'groups', 'groups' => ['compliance-officers']]],
+				actual: $rules[0]['recipients'],
+				message: $name
+			);
+		}
+	}//end testExamBoardIsNotifiedOfANewCase()
 }//end class

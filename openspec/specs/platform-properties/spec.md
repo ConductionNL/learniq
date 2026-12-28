@@ -47,6 +47,7 @@ The repository SHALL be public and SHALL carry the EUPL-1.2 licence text in `LIC
 Every page, lifecycle transition and background job of learniq SHALL work when no AI provider is configured and hermiq is not installed. An AI-assisted option SHALL be offered only when hermiq is installed and enabled. When it is absent, a feature that has a manual path SHALL keep that path, and the AI processing disclosure SHALL say that no AI processing takes place instead of failing.
 
 #### Scenario: A school without hermiq
+<!-- @e2e exclude covered in part by tests/Unit/Platform/RunsWithoutAiTest.php::testAManuallyProctoredAssessmentPublishesWithoutHermiq and ::testTheDisclosureAnswersAnEmptyListWithoutHermiq (phpunit): with hermiq absent a manually proctored assessment passes the publish guard and the AI disclosure answers an empty list; building and marking in the browser, and that no screen asks for an AI provider, are not run here -->
 
 - **GIVEN** an instance where hermiq is not installed
 - **WHEN** a teacher builds, publishes and marks an assessment with manual proctoring

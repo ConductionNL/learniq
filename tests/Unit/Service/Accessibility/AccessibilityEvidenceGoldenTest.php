@@ -27,6 +27,8 @@ use OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue;
 use OCA\Learniq\Service\CsvCellSanitizer;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -36,14 +38,13 @@ use ReflectionMethod;
  * failuresWithoutLimitation() for seeded random evaluations against
  * tests/Unit/Service/Accessibility/golden/AccessibilityEvidence.json. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\Accessibility\ConformanceEvidence
- * @covers \OCA\Learniq\Lifecycle\AccessibilityStatementPublishGuard
- * @uses   \OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue
- * @uses   \OCA\Learniq\Service\CsvCellSanitizer
- * @uses   \OCA\Learniq\Support\ResultArrays
- * @uses   \OCA\Learniq\Support\RowId
  */
+#[CoversClass(\OCA\Learniq\Service\Accessibility\ConformanceEvidence::class)]
+#[CoversClass(\OCA\Learniq\Lifecycle\AccessibilityStatementPublishGuard::class)]
+#[UsesClass(\OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue::class)]
+#[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
+#[UsesClass(\OCA\Learniq\Support\RowId::class)]
 class AccessibilityEvidenceGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/AccessibilityEvidence.json';

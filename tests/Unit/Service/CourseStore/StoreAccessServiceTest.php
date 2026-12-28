@@ -27,11 +27,10 @@ use OCA\Learniq\Service\CourseStore\CourseStorePublisher;
 use OCA\Learniq\Service\CourseStore\StoreAccessService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\CourseStore\StoreAccessService
- */
+#[CoversClass(\OCA\Learniq\Service\CourseStore\StoreAccessService::class)]
 class StoreAccessServiceTest extends TestCase {
 
 	/**

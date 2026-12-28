@@ -144,6 +144,8 @@ A compliance officer, hr member or administrator other than the submitter MUST b
 
 #### Scenario: A second officer verifies a learner's certificate
 
+<!-- @e2e exclude covered by ExternalTrainingVerificationGuardTest::testValidVerificationIsAllowed (the verify transition is allowed for a second officer with evidence attached), StampTransitionActorActionTest::testActorFieldEndsUpOnTheSavedObject (verifiedBy is stamped with the acting officer) and ExternalTrainingServiceTest::testVerifiedExternalRecordCovers (a verified record covers the regulation) (phpunit) -->
+
 - **GIVEN** learner anna submitted an `ExternalTrainingRecord` for regulation `NIS2` with a certificate attached
 - **AND** the coverage view shows anna as uncovered for `NIS2`
 - **WHEN** compliance officer bas runs `verify` on the record

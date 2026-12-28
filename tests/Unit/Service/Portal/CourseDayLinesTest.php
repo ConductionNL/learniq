@@ -21,13 +21,13 @@ namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
 use DateTimeImmutable;
 use OCA\Learniq\Service\Portal\CourseDayLines;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CourseDayLines::timeLabel().
- *
- * @covers \OCA\Learniq\Service\Portal\CourseDayLines
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
 class CourseDayLinesTest extends TestCase {
 
 	/**

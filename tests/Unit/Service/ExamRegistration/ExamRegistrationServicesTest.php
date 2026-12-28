@@ -27,11 +27,10 @@ use OCA\Learniq\Kernel\Contracts\AdministrationTodayServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CertificateIssueServiceInterface;
 use OCA\Learniq\Kernel\Contracts\ExamRegistrationServiceInterface;
 use OCA\Learniq\Service\ExamRegistration\ExamRegistrationServices;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\ExamRegistration\ExamRegistrationServices
- */
+#[CoversClass(\OCA\Learniq\Service\ExamRegistration\ExamRegistrationServices::class)]
 class ExamRegistrationServicesTest extends TestCase {
 
 	/**

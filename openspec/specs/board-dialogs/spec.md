@@ -10,6 +10,7 @@ What the register keeps from the board dialogs: a revocation reason, a reason fo
 Credential `revoke` MUST declare `revocationReason` as a required input. Enrolment `withdraw` MUST declare `withdrawReason` as an optional input, so a learner's own sign-off still withdraws without one.
 
 #### Scenario: A certificate is revoked with a reason
+<!-- @e2e tests/e2e/board-dialogs-credential-revoke.spec.ts -->
 - **GIVEN** an issued Credential
 - **WHEN** a staff member revokes it with the reason "Fraude vastgesteld: examen ongeldig"
 - **THEN** the Credential is revoked and stores that `revocationReason`

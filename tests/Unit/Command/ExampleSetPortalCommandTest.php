@@ -24,15 +24,15 @@ namespace OCA\Learniq\Tests\Unit\Command;
 use OCA\Learniq\Command\ExampleSetPortalCommand;
 use OCA\Learniq\Portal\ExamplePortalProvisioner;
 use OCA\Learniq\Service\ExampleSetDates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The command provisions the portal with the set's date offset and exits by status.
- *
- * @covers \OCA\Learniq\Command\ExampleSetPortalCommand
  */
+#[CoversClass(\OCA\Learniq\Command\ExampleSetPortalCommand::class)]
 class ExampleSetPortalCommandTest extends TestCase {
 
 	/**

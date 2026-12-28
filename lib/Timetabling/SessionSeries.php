@@ -199,8 +199,8 @@ class SessionSeries implements SessionSeriesInterface {
 	private function sameSlot(array $slot, array $candidate): bool {
 		$anchor = $slot['anchor'];
 		$anchorStart = $slot['anchorStart'];
-		if ((string)($candidate['cohortId'] ?? '') !== (string)($anchor['cohortId'] ?? '')
-			|| (string)($candidate['courseId'] ?? '') !== (string)($anchor['courseId'] ?? '')
+		if (self::sameId(first: $candidate, second: $anchor, key: 'cohortId') === false
+			|| self::sameId(first: $candidate, second: $anchor, key: 'courseId') === false
 		) {
 			return false;
 		}
@@ -210,8 +210,34 @@ class SessionSeries implements SessionSeriesInterface {
 			return false;
 		}
 
-		return $start->format('N H:i') === $anchorStart->format('N H:i') && $start->format('Y-m-d') <= $slot['untilDate'];
+		return self::inWeeklySlot(start: $start, anchorStart: $anchorStart, untilDate: $slot['untilDate']);
 	}//end sameSlot()
+
+	/**
+	 * Whether two lessons carry the same value under a key, read as strings.
+	 *
+	 * @param array<string, mixed> $first  One lesson.
+	 * @param array<string, mixed> $second The other lesson.
+	 * @param string               $key    The key.
+	 *
+	 * @return bool
+	 */
+	private static function sameId(array $first, array $second, string $key): bool {
+		return (string)($first[$key] ?? '') === (string)($second[$key] ?? '');
+	}//end sameId()
+
+	/**
+	 * Whether a start falls on the anchor's weekday and time and not after the until date.
+	 *
+	 * @param DateTimeImmutable $start       The candidate's local start.
+	 * @param DateTimeImmutable $anchorStart The anchor's local start.
+	 * @param string            $untilDate   The last date (Y-m-d).
+	 *
+	 * @return bool
+	 */
+	private static function inWeeklySlot(DateTimeImmutable $start, DateTimeImmutable $anchorStart, string $untilDate): bool {
+		return $start->format('N H:i') === $anchorStart->format('N H:i') && $start->format('Y-m-d') <= $untilDate;
+	}//end inWeeklySlot()
 
 	/**
 	 * Parse a date-time into the school's time zone.

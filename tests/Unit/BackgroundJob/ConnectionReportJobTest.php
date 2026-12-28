@@ -25,15 +25,15 @@ namespace OCA\Learniq\Tests\Unit\BackgroundJob;
 use OCA\Learniq\BackgroundJob\ConnectionReportJob;
 use OCA\Learniq\Service\ConnectionReportService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
 /**
  * Unit tests for ConnectionReportJob.
- *
- * @covers \OCA\Learniq\BackgroundJob\ConnectionReportJob
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\ConnectionReportJob::class)]
 class ConnectionReportJobTest extends TestCase {
 
 	/**

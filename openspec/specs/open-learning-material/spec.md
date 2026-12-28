@@ -97,6 +97,7 @@ copies, restricted files never land, attribution is always stored, and NC is fla
 - **AND** the result card had already shown "Alleen bij de bron" instead of Toevoegen als kopie
 
 #### Scenario: Non-commercial material is flagged in a paid course
+<!-- @e2e exclude covered by NonCommercialWithholdingTest::testACourseThatBecomesPaidStopsServingItsNcMaterial and ::testReasonFor (phpunit) -->
 - **GIVEN** a `Material` with `license: CC-BY-NC-4.0` attached to a free course
 - **WHEN** the course is set to paid
 - **THEN** the material shows as not allowed on the course's Lesmateriaal tab and is not served to learners
@@ -110,6 +111,7 @@ NTR or NPO terms were reachable. The result card and the Material card say "spee
 
 #### Scenario: A Schooltv video opens at the source
 @e2e exclude covered in part by tests/unit-js/openMaterialComponents.test.mjs::a Schooltv card speaks of Schooltv terms and plays at schooltv.nl (node unit test): a Schooltv record in link mode says "Plays on schooltv.nl" and carries the Schooltv terms badge; the new tab and the absence of a player are not drawn in a browser
+<!-- @e2e exclude covered by tests/unit-js/openMaterialComponents.test.mjs 'a Schooltv card speaks of Schooltv terms and plays at schooltv.nl' and 'material on its own terms is a link only, named by its maker or collection' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the record `/NTR/POMS/WO_NTR_20306689`
 - **WHEN** a learner opens it from a lesson
 - **THEN** schooltv.nl opens in a new tab and learniq renders no player

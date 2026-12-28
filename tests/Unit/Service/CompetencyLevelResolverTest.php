@@ -23,13 +23,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CompetencyLevelResolver;
 use OCA\Learniq\Service\ObjectRowReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every empty hop of the percent and label paths resolves to null.
- *
- * @covers \OCA\Learniq\Service\CompetencyLevelResolver
  */
+#[CoversClass(\OCA\Learniq\Service\CompetencyLevelResolver::class)]
 class CompetencyLevelResolverTest extends TestCase {
 
 	/**

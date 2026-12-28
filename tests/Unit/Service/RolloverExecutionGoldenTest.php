@@ -30,6 +30,8 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -39,12 +41,11 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * Pins every ObjectService call RolloverExecutionService::execute() makes, and
  * its result, per scenario, against tests/Unit/Service/golden/RolloverExecution.json.
  * With RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\RolloverExecutionService
- * @uses   \OCA\Learniq\Service\RolloverService
- * @uses   \OCA\Learniq\Service\NextProgrammeYear
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\RolloverExecutionService::class)]
+#[UsesClass(\OCA\Learniq\Service\RolloverService::class)]
+#[UsesClass(\OCA\Learniq\Service\NextProgrammeYear::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class RolloverExecutionGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/RolloverExecution.json';
