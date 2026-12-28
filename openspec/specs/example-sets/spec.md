@@ -27,6 +27,7 @@ Each example set MUST be one file `lib/Settings/profiles/<id>.json`, where `<id>
 `SeedProfileService::listChoices()` MUST return `none` first, then every readable descriptor in `order`, then the generated set (`demo`) when `learniq_mock_register.json` ships. The setup status document MUST carry that list as `profiles`, and the `example-set` choice step MUST read it through `optionsSource: profiles`. A malformed descriptor MUST be skipped with a log line, never make the other sets unreachable.
 
 #### Scenario: Two sets on disk
+<!-- @e2e tests/e2e/example-sets-offered.spec.ts -->
 - **GIVEN** `po.json` (order 1) and `vo.json` (order 2) under `lib/Settings/profiles/`
 - **WHEN** the setup status is requested
 - **THEN** `profiles` lists `none`, `po`, `vo`, `demo` in that order
@@ -43,12 +44,14 @@ Each example set MUST be one file `lib/Settings/profiles/<id>.json`, where `<id>
 The `load-example-set` action MUST import the set stored in `example_profile` through OpenRegister's `ConfigurationService::importFromApp()` with the config id `learniq.profile.<id>`, report the object count it asked for, and answer `none` as a finished decision. An unknown or missing answer MUST be refused, never replaced by a default. The id MUST be resolved by reading the files, never by building a path from the request.
 
 #### Scenario: Loading the primary school set
+<!-- @e2e tests/e2e/example-sets-load.spec.ts -->
 - **GIVEN** `example_profile` is `po`
 - **WHEN** `load-example-set` runs
 - **THEN** `importFromApp` receives the `po` descriptor under config id `learniq.profile.po`
 - **AND** the answer names the object count
 
 #### Scenario: A path in the answer is refused
+<!-- @e2e tests/e2e/example-sets-refused-answers.spec.ts -->
 - **GIVEN** a request posting `example_profile: "../../config/config"`
 - **WHEN** the answer is saved
 - **THEN** it is refused with HTTP 400
@@ -101,17 +104,20 @@ Every row a shipped example set writes MUST carry the instance's default organis
 The setup wizard MUST offer a `segment` choice step titled "What kind of organisation is this?" with six single-select cards from the status document's `segments` list: primary school, secondary school, MBO, HBO/WO, company, training institute. Saving it MUST write `LearniqSettings.segment` (creating the record when none exists, otherwise updating the current one, stamping `setBy` and `setAt`). The step MUST report done once a valid segment is stored, and MUST pre-select the segment of the example set picked earlier. `welcome` MUST stay step 1 and `example-set` step 2.
 
 #### Scenario: A school picks primary school
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 - **GIVEN** no `LearniqSettings` record exists
 - **WHEN** the admin picks "Primary school" and continues
 - **THEN** a `LearniqSettings` record with `segment: po`, `setBy` the admin's user id and `setAt` now is created
 - **AND** the status reports the `segment` step done
 
 #### Scenario: The primary school example set pre-selects primary school
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 - **GIVEN** the admin picked the `po` example set
 - **WHEN** the `segment` step opens
 - **THEN** "Primary school" is pre-selected
 
 #### Scenario: An unknown segment is refused
+<!-- @e2e tests/e2e/example-sets-refused-answers.spec.ts -->
 - **GIVEN** a request posting `segment: "kindergarten"`
 - **WHEN** the answer is saved
 - **THEN** it is refused with HTTP 400 and nothing is written
@@ -192,6 +198,7 @@ The skills gap computed the way `SkillsGapDashboard.vue` computes it (programme 
 The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedProfileService` as "Company" with an `objectCount` equal to the objects it ships, and its removal list (`uuidsFor('corporate')`) MUST name every object exactly once, the last-loaded first and the company last. The file MUST equal what `scripts/example-sets/corporate.py` generates.
 
 #### Scenario: The set is offered with its true size
+<!-- @e2e tests/e2e/example-sets-offered.spec.ts -->
 - **GIVEN** the shipped `corporate.json`
 - **WHEN** the wizard lists the example sets
 - **THEN** "Company" appears with an object count equal to the objects in the file
@@ -685,12 +692,14 @@ Before a shipped example set is imported, the app MUST leave out each row of the
 The setup wizard MUST NOT offer a step that removes example data. The setup action `remove-example-set` stays on the server: its action MUST remove the example set stored as the wizard's answer by calling OpenRegister's `ConfigurationService::softDeleteAppImports()` with that set's import app id: `learniq.profile.<id>` for a shipped set, `learniq.demo` for the generated one. The call MUST be duck-typed: when the method does not exist, the action MUST NOT fail silently and MUST answer `success: false` with the `occ` command that removes the set instead (`php occ learniq:example-set:remove <id> --apply` for a shipped set). When no set was loaded (no answer, or "None"), or no import job was recorded, the action MUST say so and remove nothing. When OpenRegister reports errors, the action MUST answer `success: false`, name the count, and name `occ openregister:objects:purge --import-job <id>` to finish. A successful removal MUST keep the load step answered, so the wizard does not reopen.
 
 #### Scenario: The wizard has no removal step
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 
 - **GIVEN** the setup wizard as the manifest declares it
 - **WHEN** an administrator goes through it
 - **THEN** its steps are welcome, example data, kind of organisation and done, and none removes data
 
 #### Scenario: Removing the company set
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 - **GIVEN** the wizard loaded the company set and OpenRegister records one import job for `learniq.profile.corporate`
 - **WHEN** an administrator posts the `remove-example-set` action
 - **THEN** `softDeleteAppImports('learniq.profile.corporate')` is called once
@@ -716,6 +725,7 @@ The setup wizard MUST NOT offer a step that removes example data. The setup acti
 The setup status MUST report the `remove-example-set` step as done at all times, so the shared wizard neither starts it on entering the step (it auto-runs an outstanding run-action step) nor reopens itself for it (it opens while any optional step is outstanding). The step MUST run only when the admin clicks its button.
 
 #### Scenario: Opening the wizard after loading a set
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 - **GIVEN** an example set was just loaded
 - **WHEN** the setup status is read
 - **THEN** `steps.remove-example-set.done` is true
@@ -724,11 +734,13 @@ The setup status MUST report the `remove-example-set` step as done at all times,
 The wizard's segment answer MUST be written to `LearniqSettings.segment` only when the current user is in the `admin` or the `administration-managers` group, the groups the lane brief assigns to the segment. Any other caller MUST get a 403 with a reason, and nothing MUST be written.
 
 #### Scenario: A delegated admin outside both groups
+<!-- @e2e tests/e2e/example-sets-segment-groups.spec.ts -->
 - **GIVEN** a user who may open the setup wizard but is in neither group
 - **WHEN** they post `segment: corporate`
 - **THEN** the answer is 403 and `setSegment` is not called
 
 #### Scenario: An administration manager
+<!-- @e2e tests/e2e/example-sets-segment-groups.spec.ts -->
 - **GIVEN** a user in `administration-managers`
 - **WHEN** they post `segment: po`
 - **THEN** the segment is written with them as the one who set it
@@ -816,6 +828,7 @@ The curated example sets MUST carry the schools of the four portal designs: po M
 learniq's admin settings page MUST show an Example data section that lists every loaded example set (`example_sets_loaded`) by its label, read through the admin-only `GET /api/setup/example-sets`. Each set MUST have its own Remove button. A click MUST ask for confirmation first, and only a confirmation MUST post `POST /api/setup/action/remove-example-set-<id>`, which moves the set's objects to OpenRegister's trash. The section MUST show the answer's message as a success or an error, and MUST read the list again, so a set removed without errors disappears and a set with errors stays. With no set loaded, the section MUST say so.
 
 #### Scenario: Removing the company set (administrator removes a loaded example set on the admin)
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 
 - **GIVEN** the company and training sets are loaded
 - **WHEN** the administrator clicks Remove next to "Company" and confirms
@@ -824,12 +837,14 @@ learniq's admin settings page MUST show an Example data section that lists every
 - **AND** only the training set is still listed
 
 #### Scenario: The administrator changes their mind
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 
 - **GIVEN** the company set is loaded
 - **WHEN** the administrator clicks Remove and cancels the question
 - **THEN** nothing is posted and the set stays listed
 
 #### Scenario: Nothing loaded
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 
 - **GIVEN** no example set was loaded
 - **WHEN** the administrator opens the admin page
@@ -875,12 +890,14 @@ When portaliq is installed, loading an example set MUST leave its school with a 
 The po example set MUST contain an aanmelding in an open admissions round, an issued certificate of one of its pupils, an assessment item in an item bank, a peer review by a pupil other than the one who handed in, and a lesson delivered as cmi5, each with a fixed uuid in the set's namespace.
 
 #### Scenario: The certificate page opens
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 
 - **GIVEN** the po set is loaded
 - **WHEN** a user opens `/credentials/ee010025-0000-4000-8000-000000000001`
 - **THEN** the page shows the verkeersdiploma of a groep 8 pupil
 
 #### Scenario: The peer review page opens
+<!-- @e2e tests/e2e/example-sets-ui.spec.ts -->
 
 - **GIVEN** the po set is loaded
 - **WHEN** a teacher opens the peer review `ee010028-0000-4000-8000-000000000001` of its assignment
@@ -1141,6 +1158,7 @@ Every example portal declaration MUST list `public` first among its sign-in mode
 The vocational college set MUST seed one active `ExternalAssessor`, and at least two `PortfolioShare` rows granted to that assessor, each `active` and each naming a `Portfolio` of the same set. Every share MUST carry the readable copies the server stamps on a live save: the portfolio's own title and the learner's name. The portfolios MUST belong to students who are on a placement in the set, so the assessor reads about people the rest of the set knows.
 
 #### Scenario: The assessor has candidates
+<!-- @e2e tests/e2e/example-set-mbo-assessor-candidates.spec.ts -->
 - GIVEN the vocational set is loaded
 - WHEN the assessor's portal reads the shares granted to him
 - THEN he sees two candidates, each with the portfolio title and the date his access runs to
@@ -1215,6 +1233,7 @@ An example set's portal declaration MAY list `events`, each a portaliq `schoolEv
 Each portal declaration MUST give the footer one Contact column, from `footer.contact`, and no footer menu named "Contact". Every school hero MUST declare `variant: plain`, and a hero with a search box MUST declare `headingVisible: true`. A banner MUST be the notice strip: `kind: notice`, a lead, `band: true`, not closable. On the po and vo home pages the sign-in card and the calendar MUST stand beside the news, the calendar right under the card. The content page that explains how to report absence (po, vo, mbo) or enrol staff (training) MUST open with its title as a level-1 `nlHeading`, put its side list at the top of the right column, keep every other block in the left 8 columns, and show its table `boxed`. The mbo home MUST show "Kies je richting" over four cards. No school board shows portaliq's own case, task or access items, so every school portal MUST declare `residentMenu.leaveOut: [cases, tasks, access]`. The academy hero MUST hold its course days as an `nlEventList` aside that reads the portal's own catalogue, with the authored days as a fallback; the Esdoornveen hero MUST mark its photo with `asideImage`.
 
 #### Scenario: A fresh load renders one footer Contact column and one page title
+<!-- @e2e tests/e2e/portal-design/wilgenboom.spec.ts -->
 - **GIVEN** a fresh instance
 - **WHEN** the operator loads the po set
 - **THEN** the footer has one Contact column and the page opens with "Uw kind afwezig melden" as its level-1 heading
