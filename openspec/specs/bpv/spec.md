@@ -354,6 +354,7 @@ A placement MUST carry `hoursWaitingTotal` (the hours submitted on its weeks tha
 A `Praktijkopleider` MUST record the supervisor's given and family name, email, phone, training company name and Chamber of Commerce (KvK) number, and whether they are active. A placement MUST name its supervisor. The BPV staff groups MUST be able to read supervisors, and the other groups MUST NOT.
 
 #### Scenario: A coordinator records a supervisor
+<!-- @e2e tests/e2e/bpv-coordinator-placement.spec.ts ("linked to the placement, the placement page names Anja Visser") -->
 
 - **GIVEN** a work placement at "Bakkerij De Korenschoof"
 - **WHEN** a coordinator adds the supervisor Anja Visser with her email and the company's KvK number, and links her to the placement
@@ -607,6 +608,7 @@ When a praktijkopleider returns a week, she MUST name one of its days and write 
 A week of BPV hours waiting for the workplace trainer MUST show the student's name and the week's working days in words, next to the hours. The server MUST write both from the week, and from its placement when the week names no student, and replace any value a client sends.
 
 #### Scenario: Petra's weeks to approve
+<!-- @e2e tests/e2e/portal-design/esdoornveen.spec.ts ("Petra's overview names the student and the days of the waiting week"); also phpunit ReadableCopyStampTest::testAWeekOfHoursNamesItsStudentAndDays -->
 - **GIVEN** Milan sent his hours for ISO week 2026-W40
 - **WHEN** Petra opens her overview
 - **THEN** the waiting week reads "Milan de Groot" and "28 september tot en met 2 oktober"
