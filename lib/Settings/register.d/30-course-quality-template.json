@@ -1,64 +1,76 @@
 {
-  "objects": [
-    {
-      "@self": {
-        "register": "report-templates",
-        "schema": "report-templates",
-        "slug": "course-quality"
-      },
-      "name": "Course quality",
-      "slug": "course-quality",
-      "description": "Course evaluation results of one course, optionally of one teacher: the average score, the responses and the invitations per academic year, and per period within it. Read from the materialised CourseQualityScore roll-ups, so the figures are the ones the course quality screen shows.",
-      "app": "learniq",
-      "formats": ["csv", "xlsx", "ods", "html", "pdf"],
-      "parameters": [
-        {"name": "courseId", "type": "string", "required": true},
-        {"name": "teacherId", "type": "string", "required": false}
-      ],
-      "sections": [
-        {
-          "key": "score-per-year",
-          "title": "Average score per academic year",
-          "type": "grouped",
-          "register": "learniq",
-          "schema": "CourseQualityScore",
-          "filters": {
-            "courseId": {"$param": "courseId"},
-            "teacherId": {"$param": "teacherId"}
-          },
-          "groupBy": "academicYear",
-          "metric": "avg",
-          "field": "averageOverallScore"
-        },
-        {
-          "key": "responses-per-period",
-          "title": "Responses per period",
-          "type": "grouped",
-          "register": "learniq",
-          "schema": "CourseQualityScore",
-          "filters": {
-            "courseId": {"$param": "courseId"},
-            "teacherId": {"$param": "teacherId"}
-          },
-          "groupBy": "period",
-          "metric": "sum",
-          "field": "responseCount"
-        },
-        {
-          "key": "invitations-per-period",
-          "title": "Invitations per period",
-          "type": "grouped",
-          "register": "learniq",
-          "schema": "CourseQualityScore",
-          "filters": {
-            "courseId": {"$param": "courseId"},
-            "teacherId": {"$param": "teacherId"}
-          },
-          "groupBy": "period",
-          "metric": "sum",
-          "field": "invitationCount"
-        }
-      ]
+    "x-learniq-fragment": "course-quality-template",
+    "x-notes": "The course-quality report template learniq ships as a seed object in OpenRegister's report-templates register, so the report engine computes, exports and schedules it with the reader's rights. One data source (the CourseQualityScore roll-ups) for one course and optionally one teacher; the shape follows humaniq's hr-report-templates fragment.",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "course-quality"
+                },
+                "name": "Course quality",
+                "slug": "course-quality",
+                "description": "Course evaluation results of one course, optionally of one teacher: the average score, the responses and the invitations per academic year, and per period within it. Read from the materialised CourseQualityScore roll-ups, so the figures are the ones the course quality screen shows.",
+                "app": "learniq",
+                "parameters": [
+                    {
+                        "name": "courseId",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "teacherId",
+                        "type": "string",
+                        "required": false
+                    }
+                ],
+                "dataSource": {
+                    "register": "learniq",
+                    "schema": "CourseQualityScore",
+                    "filters": {
+                        "courseId": {
+                            "$param": "courseId"
+                        },
+                        "teacherId": {
+                            "$param": "teacherId"
+                        }
+                    }
+                },
+                "sections": [
+                    {
+                        "key": "score-per-year",
+                        "title": "Average score per academic year",
+                        "type": "grouped",
+                        "groupBy": "academicYear",
+                        "metric": "avg",
+                        "field": "averageOverallScore"
+                    },
+                    {
+                        "key": "responses-per-period",
+                        "title": "Responses per period",
+                        "type": "grouped",
+                        "groupBy": "period",
+                        "metric": "sum",
+                        "field": "responseCount"
+                    },
+                    {
+                        "key": "invitations-per-period",
+                        "title": "Invitations per period",
+                        "type": "grouped",
+                        "groupBy": "period",
+                        "metric": "sum",
+                        "field": "invitationCount"
+                    }
+                ],
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf"
+                ]
+            }
+        ]
     }
-  ]
 }
