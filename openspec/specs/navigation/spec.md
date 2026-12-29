@@ -555,6 +555,7 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 Learniq's admin page (`/settings/admin/learniq`) MUST be one `CnAdminSettingsShell` with the board look and an underline tab strip whose first tab is General (`general`), holding the version card and the app settings. Menu (`menu`) MUST hold the menu structure, and Action authorization (`action-rights`) MUST be the strip's last tab. The open tab MUST be kept in the address fragment (`#<id>`), and only the open tab's panel MUST be mounted. An address in the old form (`?tab=<id>`, or `#section-<id>` without a tab) MUST be rewritten to `#<id>` without a new history entry, so the link still opens its tab.
 
 #### Scenario: The page opens on General
+<!-- @e2e covered by tests/e2e/admin-settings-tabs.spec.ts 'the page opens on General with the version card first' (playwright) and tests/unit-js/adminSettingsTabs.test.mjs 'the strip opens on General and ends on Action rights, as LqSettings and LqAdminPermissions draw' (node unit test) -->
 
 - **GIVEN** an administrator
 - **WHEN** they open the admin page without a fragment
@@ -562,6 +563,7 @@ Learniq's admin page (`/settings/admin/learniq`) MUST be one `CnAdminSettingsShe
 - **AND** the strip's last tab MUST read Action authorization
 
 #### Scenario: A link opens its tab and a reload keeps it
+<!-- @e2e covered by tests/e2e/admin-settings-tabs.spec.ts '#menu opens the second tab, a reload keeps it and General leaves it' (playwright) -->
 
 - **GIVEN** an administrator
 - **WHEN** they open `/settings/admin/learniq#menu`
@@ -570,6 +572,7 @@ Learniq's admin page (`/settings/admin/learniq`) MUST be one `CnAdminSettingsShe
 - **AND** opening General MUST put `#general` in the address and unmount the Menu panel
 
 #### Scenario: An old link still opens its tab
+<!-- @e2e covered by tests/e2e/admin-settings-tabs.spec.ts 'an old ?tab= link lands on its tab with #<id>' (playwright) and tests/unit-js/adminSettingsTabs.test.mjs 'an old ?tab= or #section- link names its tab; a fragment tab or an unknown id leaves the address' (node unit test) -->
 
 - **GIVEN** an administrator with a link `/settings/admin/learniq?tab=lti#section-lti`
 - **WHEN** they open it
