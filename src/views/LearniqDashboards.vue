@@ -338,8 +338,8 @@ export default {
 	props: {
 		/**
 		 * Which dashboard view to render: 'admin' | 'teacher' | 'student'.
-		 * Supplied by the thin per-role route wrapper (DashboardAdmin/Teacher/
-		 * Student). Falls back to the user's resolved default view when empty.
+		 * Supplied by the page's manifest `config.role` (the DashboardAdmin,
+		 * DashboardTeacher and DashboardStudent pages). Falls back to the user's resolved default view when empty.
 		 */
 		role: {
 			type: String,

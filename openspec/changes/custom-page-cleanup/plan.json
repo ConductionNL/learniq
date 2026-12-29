@@ -1,0 +1,8 @@
+{
+  "change": "custom-page-cleanup",
+  "project": "learniq",
+  "repo": "ConductionNL/learniq",
+  "base_branch": "main",
+  "tracking_issue": 4153,
+  "feature_branch": "feature/4153/custom-page-cleanup"
+}

@@ -227,20 +227,6 @@ const CurriculumCoverageMatrixView = lazyComponent(
 	() => import('./views/CurriculumCoverageMatrixView.vue'),
 	'CurriculumCoverageMatrixView',
 )
-// Per-role dashboard route wrappers (group-gated menu items; replaces the
-// single role-switcher dashboard).
-const DashboardAdmin = lazyComponent(
-	() => import('./views/DashboardAdmin.vue'),
-	'DashboardAdmin',
-)
-const DashboardStudent = lazyComponent(
-	() => import('./views/DashboardStudent.vue'),
-	'DashboardStudent',
-)
-const DashboardTeacher = lazyComponent(
-	() => import('./views/DashboardTeacher.vue'),
-	'DashboardTeacher',
-)
 const EnrolmentForecastView = lazyComponent(
 	() => import('./views/EnrolmentForecastView.vue'),
 	'EnrolmentForecastView',
@@ -695,9 +681,6 @@ export default {
 	MyEvaluationsView: page(MyEvaluationsView),
 	CourseQualityReport: page(CourseQualityReport),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
-	DashboardAdmin: page(DashboardAdmin),
-	DashboardTeacher: page(DashboardTeacher),
-	DashboardStudent: page(DashboardStudent),
 	ExamCaseDossierView: page(ExamCaseDossierView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
