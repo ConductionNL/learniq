@@ -346,11 +346,13 @@ When the user's primary role is `instructor`, the teacher dashboard's "Avg. enga
 - **AND** "Open engagement flags" counts the open flags of Groep 7's pupils only
 
 #### Scenario: A coordinator keeps the school-wide tiles
+<!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'an engagement tile of a school-wide role keeps counting the whole school' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles aggregate every engagement row in the school
 
 #### Scenario: A teacher without pupils gets no school-wide number
+<!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'an engagement tile never asks for the whole school while the scope loads or is empty' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a teacher whose cohorts list no pupils, or who teaches no cohort
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles show no number
@@ -500,6 +502,7 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 - **AND** the course list shows only the courses Groep 7 runs
 
 #### Scenario: A coordinator keeps the school-wide view
+<!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'school-wide roles get no filter' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** the lists show every group in the school
