@@ -72,6 +72,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import {
@@ -161,6 +162,8 @@ export default {
 					'The timetable was delivered to planninq ({state}).',
 					{ state: data.state },
 				)
+				// The page underneath re-reads its rows, as after any acting dialog.
+				emit('cn:page:refresh', {})
 				this.$emit('imported', data)
 			} catch (e) {
 				this.error =

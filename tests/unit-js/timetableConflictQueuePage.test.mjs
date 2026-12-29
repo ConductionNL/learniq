@@ -64,3 +64,12 @@ test('the import dialog asks the server for the right and for planninq before it
 	assert.match(dialog, /:disabled="!source \|\| busy \|\| !ready"/)
 	assert.match(dialog, /Install planninq to import a timetable/)
 })
+
+test('a finished import tells the page underneath to read its conflicts again', () => {
+	const dialog = read('src/dialogs/TimetableImportDialog.vue')
+	assert.match(dialog, /import \{ emit \} from '@nextcloud\/event-bus'/)
+	const afterPost = dialog.slice(dialog.indexOf('IMPORT_URL), {'))
+	const refresh = afterPost.indexOf("emit('cn:page:refresh', {})")
+	assert.ok(refresh > 0, 'the dialog emits the page refresh channel')
+	assert.ok(refresh < afterPost.indexOf('} catch'), 'and only on the success path, before the catch')
+})
