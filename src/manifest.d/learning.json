@@ -5003,11 +5003,33 @@
 				"register": "learniq",
 				"schema": "timetable-conflict",
 				"readOnly": true,
-				"columns": ["kind", "severity", "sessionIds", "detectedAt", "lifecycle"],
-				"defaultSort": {"field": "detectedAt", "direction": "desc"},
+				"columns": [
+					"kind",
+					"severity",
+					"sessionIds",
+					"detectedAt",
+					"lifecycle"
+				],
+				"defaultSort": {
+					"field": "detectedAt",
+					"direction": "desc"
+				},
 				"quickFilters": [
-					{"label": "Waiting for review", "filter": {"lifecycle": "open"}, "default": true, "showCount": true},
-					{"label": "Acknowledged", "filter": {"lifecycle": "acknowledged"}, "showCount": true}
+					{
+						"label": "Waiting for review",
+						"filter": {
+							"lifecycle": "open"
+						},
+						"default": true,
+						"showCount": true
+					},
+					{
+						"label": "Acknowledged",
+						"filter": {
+							"lifecycle": "acknowledged"
+						},
+						"showCount": true
+					}
 				],
 				"actions": [
 					{
@@ -5017,9 +5039,15 @@
 						"type": "api-call",
 						"method": "POST",
 						"url": "/apps/openregister/api/objects/@objectId/transition",
-						"payload": {"action": "acknowledge"},
+						"payload": {
+							"action": "acknowledge"
+						},
 						"successMessage": "Conflict acknowledged.",
-						"visibleWhen": {"field": "lifecycle", "op": "eq", "value": "open"}
+						"visibleWhen": {
+							"field": "lifecycle",
+							"op": "eq",
+							"value": "open"
+						}
 					},
 					{
 						"id": "resolve-conflict",
@@ -5028,13 +5056,28 @@
 						"type": "api-call",
 						"method": "POST",
 						"url": "/apps/openregister/api/objects/@objectId/transition",
-						"payload": {"action": "resolve"},
+						"payload": {
+							"action": "resolve"
+						},
 						"successMessage": "Conflict resolved.",
-						"visibleWhen": {"field": "lifecycle", "op": "in", "value": ["open", "acknowledged"]}
+						"visibleWhen": {
+							"field": "lifecycle",
+							"op": "in",
+							"value": [
+								"open",
+								"acknowledged"
+							]
+						}
 					}
 				],
 				"headerActions": [
-					{"id": "import-timetable", "label": "Import a timetable", "icon": "FileUploadOutline", "type": "open-modal", "target": "TimetableImportDialog"}
+					{
+						"id": "import-timetable",
+						"label": "Import a timetable",
+						"icon": "FileUploadOutline",
+						"type": "open-modal",
+						"target": "TimetableImportDialog"
+					}
 				]
 			},
 			"_note": "timetabling-and-substitution: the scheduling-coordinator's review queue for open/acknowledged TimetableConflict rows. A conflict is acknowledged or resolved by hand through the lifecycle transitions (the detector never auto-resolves, and nothing here edits a Session). The import dialog is a registered modal; the import endpoint checks exchange.request itself."
