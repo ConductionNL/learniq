@@ -27,14 +27,15 @@ use OCA\Learniq\Service\Today\MentorTalkReminders;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The writes of a reminder, the once-a-day rule and who still has to choose.
- *
- * @covers \OCA\Learniq\Service\Today\MentorTalkReminders
- * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
  */
+#[CoversClass(\OCA\Learniq\Service\Today\MentorTalkReminders::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorGroupFacts::class)]
 final class MentorTalkRemindersTest extends TestCase {
 
 	/**

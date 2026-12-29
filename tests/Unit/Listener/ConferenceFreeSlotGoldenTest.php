@@ -24,6 +24,8 @@ use OCP\EventDispatcher\Event;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IDateTimeZone;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -33,12 +35,11 @@ use RuntimeException;
  * per round every write in order, every learner looked up (with its
  * tenant) and what was logged. A pupil counts only when the teacher
  * teaches their group and the round invited them.
- *
- * @covers \OCA\Learniq\Listener\ConferenceFreeSlotGenerator
- * @uses   \OCA\Learniq\Service\ConferenceBookingMode
- * @uses   \OCA\Learniq\Service\ConferenceSlotSlicer
- * @uses   \OCA\Learniq\Service\ConferenceSlotPattern
  */
+#[CoversClass(\OCA\Learniq\Listener\ConferenceFreeSlotGenerator::class)]
+#[UsesClass(\OCA\Learniq\Service\ConferenceBookingMode::class)]
+#[UsesClass(\OCA\Learniq\Service\ConferenceSlotSlicer::class)]
+#[UsesClass(\OCA\Learniq\Service\ConferenceSlotPattern::class)]
 class ConferenceFreeSlotGoldenTest extends TestCase {
 	use GoldenFile;
 

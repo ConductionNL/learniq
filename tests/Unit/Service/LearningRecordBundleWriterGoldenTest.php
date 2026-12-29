@@ -14,6 +14,8 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -22,10 +24,9 @@ use RuntimeException;
  * Pins LearningRecordBundleWriter::write(): every call on the user folder in
  * order (folders made where missing, the bundle created or overwritten), the
  * returned path, and the warning on a failed write.
- *
- * @covers \OCA\Learniq\Service\LearningRecordBundleWriter
- * @uses \OCA\Learniq\Service\FolderFileWriter
  */
+#[CoversClass(\OCA\Learniq\Service\LearningRecordBundleWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\FolderFileWriter::class)]
 class LearningRecordBundleWriterGoldenTest extends TestCase {
 
 	/**

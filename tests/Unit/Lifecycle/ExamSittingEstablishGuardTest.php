@@ -21,13 +21,13 @@ use OCA\Learniq\Tests\Support\GuardVerdicts;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\Lifecycle\ExamSittingEstablishGuard
- * @uses   \OCA\Learniq\Lifecycle\ActorGroups
- */
+#[CoversClass(\OCA\Learniq\Lifecycle\ExamSittingEstablishGuard::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\ActorGroups::class)]
 class ExamSittingEstablishGuardTest extends TestCase {
 
 	use GuardVerdicts;

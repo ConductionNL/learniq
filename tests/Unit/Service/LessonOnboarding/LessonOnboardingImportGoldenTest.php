@@ -40,7 +40,9 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
@@ -52,15 +54,14 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * Random block ids are replaced by stable placeholders in order of
  * appearance, so a note still points at the same block. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\LessonOnboarding\LessonOnboardingImporter
- * @covers \OCA\Learniq\Service\LessonOnboarding\LessonMaterialWriter
- * @uses   \OCA\Learniq\Service\LessonOnboarding\LessonDraftBuilder
- * @uses   \OCA\Learniq\Service\LessonOnboarding\LessonOnboardingReaders
- * @uses   \OCA\Learniq\Service\LessonOnboarding\LessonOnboardingWriters
- * @uses   \OCA\Learniq\Service\LessonOnboarding\TeacherNoteSplitter
- * @uses   \OCA\Learniq\Service\LessonOnboarding\OnboardingImportException
  */
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\LessonOnboardingImporter::class)]
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\LessonMaterialWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonOnboarding\LessonDraftBuilder::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonOnboarding\LessonOnboardingReaders::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonOnboarding\LessonOnboardingWriters::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonOnboarding\TeacherNoteSplitter::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonOnboarding\OnboardingImportException::class)]
 class LessonOnboardingImportGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/LessonOnboardingImport.json';

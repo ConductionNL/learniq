@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -41,12 +43,11 @@ require_once __DIR__ . '/../../Support/CapturingLogger.php';
 /**
  * The job re-derives every booking an entry touches: directly by booking ref,
  * or through a learner's enrolments.
- *
- * @covers \OCA\Learniq\BackgroundJob\EmployerBookingRestampJob
- * @uses   \OCA\Learniq\Service\Portal\BookingInvoiceRequest
- * @uses   \OCA\Learniq\BackgroundJob\ForwardedJob
- * @uses   \OCA\Learniq\BackgroundJob\ActorForwarding
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\EmployerBookingRestampJob::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\BookingInvoiceRequest::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ForwardedJob::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ActorForwarding::class)]
 class EmployerBookingRestampJobTest extends TestCase {
 
 	/**

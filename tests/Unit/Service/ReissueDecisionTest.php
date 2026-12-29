@@ -23,11 +23,10 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\ReissueDecision;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\ReissueDecision
- */
+#[CoversClass(\OCA\Learniq\Service\ReissueDecision::class)]
 class ReissueDecisionTest extends TestCase {
 
 	/**

@@ -34,16 +34,17 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * Settings reads and writes, and every import outcome.
- *
- * @covers \OCA\Learniq\Service\SettingsService
- * @uses   \OCA\Learniq\Service\OpenRegisterAppImport
  */
+#[CoversClass(\OCA\Learniq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Learniq\Service\OpenRegisterAppImport::class)]
 class SettingsServiceTest extends TestCase {
 
 	/**
@@ -202,6 +203,8 @@ class SettingsServiceTest extends TestCase {
 	/**
 	 * Every managed key is read from learniq's config, plus the metadata.
 	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-reading-current-settings
+	 *
 	 * @return void
 	 */
 	public function testGetSettingsReadsEveryKeyAndTheMetadata(): void {
@@ -220,6 +223,8 @@ class SettingsServiceTest extends TestCase {
 	/**
 	 * A non-admin and an anonymous caller are not admin.
 	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-reading-current-settings
+	 *
 	 * @return void
 	 */
 	public function testNonAdminsAndAnonymousAreNotAdmin(): void {
@@ -231,6 +236,8 @@ class SettingsServiceTest extends TestCase {
 	/**
 	 * Only managed keys that were sent are written, as strings; the answer is
 	 * the settings as they now stand.
+	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-persisting-a-changed-setting
 	 *
 	 * @return void
 	 */

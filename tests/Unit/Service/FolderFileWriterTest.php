@@ -22,13 +22,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\FolderFileWriter;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Writing a file over what is already at its path.
- *
- * @covers \OCA\Learniq\Service\FolderFileWriter
  */
+#[CoversClass(\OCA\Learniq\Service\FolderFileWriter::class)]
 class FolderFileWriterTest extends TestCase {
 
 	/**

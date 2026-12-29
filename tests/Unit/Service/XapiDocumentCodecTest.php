@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\XapiDocumentCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How a stored xAPI document row reads back, whatever shape it was stored in.
- *
- * @covers \OCA\Learniq\Service\XapiDocumentCodec
  */
+#[CoversClass(\OCA\Learniq\Service\XapiDocumentCodec::class)]
 class XapiDocumentCodecTest extends TestCase {
 
 	/**

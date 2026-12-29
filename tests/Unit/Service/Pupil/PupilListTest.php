@@ -16,13 +16,13 @@ namespace OCA\Learniq\Tests\Unit\Service\Pupil;
 use DateTimeImmutable;
 use OCA\Learniq\Service\Attendance\TodayState;
 use OCA\Learniq\Service\Pupil\PupilList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\PupilList
- * @uses   \OCA\Learniq\Service\Pupil\PupilPage
- * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilList::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilPage::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilFigures::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilGrades::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilSignals::class)]
 class PupilListTest extends TestCase {

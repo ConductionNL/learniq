@@ -42,6 +42,8 @@ use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -49,15 +51,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for ReportCardComposer::handle().
- *
- * @covers \OCA\Learniq\Listener\ReportCardComposer
- * @uses   \OCA\Learniq\Service\AttendanceWindowAggregator
- * @uses   \OCA\Learniq\Service\LearnerRefResolver
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\ReportCardTemplateSectionResolver
- * @uses   \OCA\Learniq\Support\EntityRow
- * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[CoversClass(\OCA\Learniq\Listener\ReportCardComposer::class)]
+#[UsesClass(\OCA\Learniq\Service\AttendanceWindowAggregator::class)]
+#[UsesClass(\OCA\Learniq\Service\LearnerRefResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ReportCardTemplateSectionResolver::class)]
+#[UsesClass(\OCA\Learniq\Support\EntityRow::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 class ReportCardComposerTest extends TestCase {
 
 	/**

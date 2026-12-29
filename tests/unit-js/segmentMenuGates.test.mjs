@@ -472,3 +472,26 @@ test('the validator accepts the shipped gates', () => {
 	const result = validateWith('work-placement.json', () => {})
 	assert.equal(result.status, 0, result.stderr)
 })
+
+test('the validator refuses a role literal the resolver cannot emit, naming the entry and the literal', () => {
+	const result = validateWith('work-placement.json', (doc) => {
+		leaf(doc, 'BpvPlacementsMenu').visibleIf['user.primaryRole'] = {
+			in: ['admin', 'auditor'],
+		}
+	})
+	assert.equal(result.status, 1)
+	assert.match(result.stderr, /role literal\(s\) the resolver can never emit/)
+	assert.match(result.stderr, /BpvPlacementsMenu/)
+	assert.match(result.stderr, /auditor/)
+})
+
+test('the validator refuses a school-only word as a role literal', () => {
+	const result = validateWith('work-placement.json', (doc) => {
+		leaf(doc, 'BpvPlacementsMenu').visibleIf['user.primaryRole'] = {
+			in: ['admin', 'teacher'],
+		}
+	})
+	assert.equal(result.status, 1)
+	assert.match(result.stderr, /role literal\(s\) the resolver can never emit/)
+	assert.match(result.stderr, /teacher/)
+})

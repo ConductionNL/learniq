@@ -23,6 +23,8 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\MoodleBackupParser;
 use OCA\Learniq\Service\MoodleQuizQuestionMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -31,11 +33,10 @@ use RuntimeException;
  * MoodleQuizQuestionMapper::mapQuestions() for a set of files against
  * tests/Unit/Service/golden/MoodleImport.json. With RECORD_GOLDEN=1 the file
  * is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\MoodleBackupParser
- * @covers \OCA\Learniq\Service\MoodleQuizQuestionMapper
- * @uses \OCA\Learniq\Service\XmlChildText
  */
+#[CoversClass(\OCA\Learniq\Service\MoodleBackupParser::class)]
+#[CoversClass(\OCA\Learniq\Service\MoodleQuizQuestionMapper::class)]
+#[UsesClass(\OCA\Learniq\Service\XmlChildText::class)]
 class MoodleImportGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/MoodleImport.json';

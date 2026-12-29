@@ -33,6 +33,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Throwable;
@@ -43,12 +45,11 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * makes, and how it ends, per event, against
  * tests/Unit/Listener/golden/PointAward.json. With RECORD_GOLDEN=1 the file is
  * written instead of compared.
- *
- * @covers \OCA\Learniq\Listener\PointAwardTriggerHandler
- * @covers \OCA\Learniq\Listener\PointAwardScope
- * @covers \OCA\Learniq\Listener\PointAwardSource
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
  */
+#[CoversClass(\OCA\Learniq\Listener\PointAwardTriggerHandler::class)]
+#[CoversClass(\OCA\Learniq\Listener\PointAwardScope::class)]
+#[CoversClass(\OCA\Learniq\Listener\PointAwardSource::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class PointAwardGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/PointAward.json';

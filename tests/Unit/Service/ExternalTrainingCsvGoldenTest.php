@@ -14,15 +14,16 @@ use OCA\Learniq\Service\ExternalTrainingCsvBuilder;
 use OCA\Learniq\Tests\Support\GoldenFile;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins build() against golden/ExternalTrainingCsv.json: the query it sends
  * and the CSV it writes, for date windows on and around each record.
- *
- * @covers \OCA\Learniq\Service\ExternalTrainingCsvBuilder
- * @uses   \OCA\Learniq\Service\CsvCellSanitizer
  */
+#[CoversClass(\OCA\Learniq\Service\ExternalTrainingCsvBuilder::class)]
+#[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
 class ExternalTrainingCsvGoldenTest extends TestCase {
 	use GoldenFile;
 

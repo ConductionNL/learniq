@@ -33,18 +33,19 @@ use OCA\Learniq\Portal\PortalTenant;
 use OCA\Learniq\Portal\PortalTenants;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The invite command names the portal's tenant; the report lists accounts outside it and writes nothing.
- *
- * @covers \OCA\Learniq\Command\PortalInviteEmployerCommand
- * @covers \OCA\Learniq\Command\PortalEmployerTenancyReportCommand
- * @covers \OCA\Learniq\Portal\EmployerAccounts
- * @uses   \OCA\Learniq\Portal\PortalTenant
  */
+#[CoversClass(\OCA\Learniq\Command\PortalInviteEmployerCommand::class)]
+#[CoversClass(\OCA\Learniq\Command\PortalEmployerTenancyReportCommand::class)]
+#[CoversClass(\OCA\Learniq\Portal\EmployerAccounts::class)]
+#[UsesClass(\OCA\Learniq\Portal\PortalTenant::class)]
 class PortalEmployerCommandsTest extends TestCase {
 
 	/**

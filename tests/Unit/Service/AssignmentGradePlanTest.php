@@ -24,14 +24,14 @@ use OCA\Learniq\Service\AssignmentGradePlan;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for AssignmentGradePlan.
- *
- * @covers \OCA\Learniq\Service\AssignmentGradePlan
  */
+#[CoversClass(\OCA\Learniq\Service\AssignmentGradePlan::class)]
 class AssignmentGradePlanTest extends TestCase {
 
 	/**
@@ -139,4 +139,52 @@ class AssignmentGradePlanTest extends TestCase {
 
 		self::assertNull($plan->planOf(['courseId' => 'c1']));
 	}//end testNullPlanObjectHasNoPlan()
+
+	/**
+	 * A submission of an assignment linked to a plan component is graded for
+	 * its first learner, under the plan, component, course and scale.
+	 *
+	 * @return void
+	 */
+	public function testTheTargetNamesLearnerPlanComponentCourseAndScale(): void {
+		$plan = $this->makePlan(
+			rows: [
+				'course/c1'          => ['id' => 'c1', 'curriculumPlanId' => 'p1'],
+				'curriculum-plan/p1' => ['id' => 'p1', 'gradeScaleId' => 's1'],
+			]
+		);
+
+		self::assertSame(
+			[
+				'learnerId'        => 'learner-1',
+				'curriculumPlanId' => 'p1',
+				'componentId'      => 'comp-1',
+				'courseId'         => 'c1',
+				'gradeScaleId'     => 's1',
+			],
+			$plan->targetOf(
+				submission: ['learnerIds' => ['learner-1', 'learner-2']],
+				assignment: ['courseId' => 'c1', 'curriculumPlanComponentId' => 'comp-1']
+			)
+		);
+	}//end testTheTargetNamesLearnerPlanComponentCourseAndScale()
+
+	/**
+	 * Without a learner, a component or a plan there is no target.
+	 *
+	 * @return void
+	 */
+	public function testNoLearnerComponentOrPlanMeansNoTarget(): void {
+		$plan = $this->makePlan(
+			rows: [
+				'course/c1'          => ['id' => 'c1', 'curriculumPlanId' => 'p1'],
+				'curriculum-plan/p1' => ['id' => 'p1', 'gradeScaleId' => 's1'],
+			]
+		);
+		$assignment = ['courseId' => 'c1', 'curriculumPlanComponentId' => 'comp-1'];
+
+		self::assertNull($plan->targetOf(submission: ['learnerIds' => []], assignment: $assignment));
+		self::assertNull($plan->targetOf(submission: ['learnerIds' => ['learner-1']], assignment: ['courseId' => 'c1']));
+		self::assertNull($plan->targetOf(submission: ['learnerIds' => ['learner-1']], assignment: ['courseId' => 'c9', 'curriculumPlanComponentId' => 'comp-1']));
+	}//end testNoLearnerComponentOrPlanMeansNoTarget()
 }//end class

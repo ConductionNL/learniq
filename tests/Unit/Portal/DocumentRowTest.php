@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Portal;
 
 use OCA\Learniq\Portal\DocumentRow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DocumentRow.
- *
- * @covers \OCA\Learniq\Portal\DocumentRow
  */
+#[CoversClass(\OCA\Learniq\Portal\DocumentRow::class)]
 class DocumentRowTest extends TestCase {
 
 	/**

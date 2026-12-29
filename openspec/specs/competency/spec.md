@@ -377,6 +377,8 @@ course, assignment or assessment in it is saved, not an empty grid.
 
 #### Scenario: A framework without coverage yet explains itself
 
+<!-- @e2e exclude partly covered by tests/unit-js/curriculumCoverage.test.mjs 'no coverage rows give an empty matrix, not an error' (node unit test: no rows give an empty matrix and no total); the notice is a template branch on an empty coverage list in CurriculumCoverageMatrixView.vue that no test renders -->
+
 - **GIVEN** a framework with no `CurriculumCoverage` rows
 - **WHEN** it is picked
 - **THEN** the page shows the notice that coverage fills in on the next save, and no matrix
@@ -417,6 +419,7 @@ Course`, default `null`. learniq models a subject as a `Course` row, the same re
 mean the goal is cross-subject or not yet linked.
 
 #### Scenario: A rekenen-wiskunde goal is linked to the school's rekenen course
+@e2e exclude covered in part by tests/unit-js/competencySubjectLink.test.mjs (node test: Competency.subjectId is a nullable UUID reference to Course in the register, and the Competency detail page has a Related panel); that OpenRegister stores the value and the panel resolves the course at runtime is not asserted
 
 
 - **GIVEN** a `Course` row named "Rekenen-wiskunde" standing for the subject
@@ -593,6 +596,8 @@ A team lead or compliance officer MUST be able to load a `CompetencyFramework` w
 The skills-gap page MUST offer a view for a whole cohort. It MUST list each required competency with the number of learners in the cohort who have not yet reached the framework's target level, so a teacher sees where the group is thin.
 
 #### Scenario: A teacher opens the skills gap of a class
+
+<!-- @e2e exclude covered by tests/unit-js/cohortSkillsGap.test.mjs 'Argumenteren is listed with 15 of 27 learners below the target level, thinnest first' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** cohort 3HV-B of 27 learners, where 15 have not reached the target level on "Argumenteren"
 - **WHEN** the mentor opens the skills-gap view for 3HV-B

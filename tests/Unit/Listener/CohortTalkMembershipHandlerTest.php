@@ -44,6 +44,8 @@ use OCA\Talk\Room as TalkRoom;
 use OCA\Talk\Service\ParticipantService as TalkParticipantService;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -53,11 +55,10 @@ require_once __DIR__ . '/../../Support/TransitionScope.php';
 
 /**
  * Tests for CohortTalkMembershipHandler::handle().
- *
- * @covers \OCA\Learniq\Listener\CohortTalkMembershipHandler
- * @uses   \OCA\Learniq\Listener\CohortTalkMembershipChange
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
  */
+#[CoversClass(\OCA\Learniq\Listener\CohortTalkMembershipHandler::class)]
+#[UsesClass(\OCA\Learniq\Listener\CohortTalkMembershipChange::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class CohortTalkMembershipHandlerTest extends TestCase {
 	/**
 	 * Build a container mock that resolves `OCA\Talk\Manager` /

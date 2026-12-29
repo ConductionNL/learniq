@@ -28,13 +28,13 @@ use OCA\Learniq\Kernel\Contracts\LearningRecordAggregationInterface;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * mine() over an aggregation double.
- *
- * @covers \OCA\Learniq\Controller\LearningRecordController
  */
+#[CoversClass(\OCA\Learniq\Controller\LearningRecordController::class)]
 class LearningRecordControllerTest extends TestCase {
 
 	/**

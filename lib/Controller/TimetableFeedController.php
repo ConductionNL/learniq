@@ -123,9 +123,7 @@ class TimetableFeedController extends Controller {
 		}
 
 		$now = $this->time->getTime();
-		$today = (int)(floor((float)$now / 86400.0) * 86400.0);
-		$from = gmdate(DATE_ATOM, ($today - (self::DAYS_BACK * 86400)));
-		$to = gmdate(DATE_ATOM, ($today + (self::DAYS_AHEAD * 86400)));
+		[$from, $to] = self::window(now: $now);
 
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser($owner);
@@ -142,6 +140,17 @@ class TimetableFeedController extends Controller {
 			$this->userSession->setVolatileActiveUser($previous);
 		}
 
+		return self::calendarResponse(ics: $ics);
+	}//end feed()
+
+	/**
+	 * The feed as an inline calendar file, cached privately for 15 minutes.
+	 *
+	 * @param string $ics The rendered iCalendar document.
+	 *
+	 * @return DataDisplayResponse
+	 */
+	private static function calendarResponse(string $ics): DataDisplayResponse {
 		return new DataDisplayResponse(
 			$ics,
 			Http::STATUS_OK,
@@ -151,5 +160,21 @@ class TimetableFeedController extends Controller {
 				'Cache-Control' => 'private, max-age=900',
 			]
 		);
-	}//end feed()
+	}//end calendarResponse()
+
+	/**
+	 * The feed's window: from DAYS_BACK days before today (UTC midnight) to
+	 * DAYS_AHEAD days after it.
+	 *
+	 * @param int $now The current Unix time.
+	 *
+	 * @return array{0: string, 1: string} The start and end, as ISO 8601.
+	 */
+	private static function window(int $now): array {
+		$today = (int)(floor((float)$now / 86400.0) * 86400.0);
+		return [
+			gmdate(DATE_ATOM, ($today - (self::DAYS_BACK * 86400))),
+			gmdate(DATE_ATOM, ($today + (self::DAYS_AHEAD * 86400))),
+		];
+	}//end window()
 }//end class

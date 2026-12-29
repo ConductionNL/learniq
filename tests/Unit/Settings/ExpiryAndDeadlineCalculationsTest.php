@@ -29,14 +29,14 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Settings;
 
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Evaluates the Credential and Enrolment calculations of the shipped register.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ExpiryAndDeadlineCalculationsTest extends TestCase {
 
 	/**

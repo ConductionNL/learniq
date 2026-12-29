@@ -23,15 +23,15 @@ namespace OCA\Learniq\Tests\Unit\Command;
 
 use OCA\Learniq\Command\PortalInviteGuardianCommand;
 use OCA\Learniq\Portal\GuardianPortalInvitation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The command passes its arguments and channel to the invitation and words the outcome.
- *
- * @covers \OCA\Learniq\Command\PortalInviteGuardianCommand
  */
+#[CoversClass(\OCA\Learniq\Command\PortalInviteGuardianCommand::class)]
 class PortalInviteGuardianCommandTest extends TestCase {
 
 	/**

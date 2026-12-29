@@ -26,13 +26,13 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * CourseDayStatusCascade.
- *
- * @covers \OCA\Learniq\Listener\CourseDayStatusCascade
  */
+#[CoversClass(\OCA\Learniq\Listener\CourseDayStatusCascade::class)]
 class CourseDayStatusCascadeTest extends TestCase {
 
 	/**

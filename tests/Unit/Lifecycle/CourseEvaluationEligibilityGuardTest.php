@@ -29,6 +29,7 @@ use OCA\Learniq\Lifecycle\CourseEvaluationEligibilityGuard;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -371,10 +372,10 @@ class CourseEvaluationEligibilityGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider tamperedRows
 	 *
 	 * @spec openspec/specs/course-evaluation/spec.md#requirement-eligibility-and-duplicate-submission-are-blocked-by-a-lifecycle-guard
 	 */
+	#[DataProvider('tamperedRows')]
 	public function testARowThatDiffersFromTheInvitationIsRefused(array $tampered): void {
 		$this->signInAs('learner-1');
 		$guard = $this->guardOverStore([self::invitationRow()]);

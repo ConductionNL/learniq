@@ -40,6 +40,8 @@ use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -48,13 +50,12 @@ use RuntimeException;
 
 /**
  * The public evidence routes.
- *
- * @covers \OCA\Learniq\Controller\AccessibilityEvidenceController
- * @uses \OCA\Learniq\Service\Accessibility\ConformanceEvidence
- * @uses \OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue
- * @uses \OCA\Learniq\Service\CsvCellSanitizer
- * @uses \OCA\Learniq\Support\RowId
  */
+#[CoversClass(\OCA\Learniq\Controller\AccessibilityEvidenceController::class)]
+#[UsesClass(\OCA\Learniq\Service\Accessibility\ConformanceEvidence::class)]
+#[UsesClass(\OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue::class)]
+#[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
+#[UsesClass(\OCA\Learniq\Support\RowId::class)]
 class AccessibilityEvidenceControllerTest extends TestCase {
 
 	/**

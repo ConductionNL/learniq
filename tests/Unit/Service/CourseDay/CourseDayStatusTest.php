@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\CourseDay;
 
 use OCA\Learniq\Service\CourseDay\CourseDayStatus;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The course day status rules.
- *
- * @covers \OCA\Learniq\Service\CourseDay\CourseDayStatus
  */
+#[CoversClass(\OCA\Learniq\Service\CourseDay\CourseDayStatus::class)]
 class CourseDayStatusTest extends TestCase {
 
 	/**

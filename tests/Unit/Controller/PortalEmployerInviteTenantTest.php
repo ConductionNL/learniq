@@ -36,6 +36,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -45,12 +47,11 @@ use Psr\Log\NullLogger;
  * The store answers the way OpenRegister does for `client-organisation`: its
  * read rule is a plain group rule, which lifts the organisation filter, so a
  * tenant-scoped read still returns another tenant's company.
- *
- * @covers \OCA\Learniq\Controller\PortalEmployerInviteController
- * @covers \OCA\Learniq\Portal\EmployerPortalInvitation
- * @covers \OCA\Learniq\Portal\PortalTenant
- * @uses   \OCA\Learniq\Service\CallerGroups
  */
+#[CoversClass(\OCA\Learniq\Controller\PortalEmployerInviteController::class)]
+#[CoversClass(\OCA\Learniq\Portal\EmployerPortalInvitation::class)]
+#[CoversClass(\OCA\Learniq\Portal\PortalTenant::class)]
+#[UsesClass(\OCA\Learniq\Service\CallerGroups::class)]
 class PortalEmployerInviteTenantTest extends TestCase {
 
 	/**

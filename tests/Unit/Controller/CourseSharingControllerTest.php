@@ -31,12 +31,12 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Controller\CourseSharingController
- * @uses   \OCA\Learniq\Exception\SharingBlockedException
- */
+#[CoversClass(\OCA\Learniq\Controller\CourseSharingController::class)]
+#[UsesClass(\OCA\Learniq\Exception\SharingBlockedException::class)]
 class CourseSharingControllerTest extends TestCase {
 
 	/**

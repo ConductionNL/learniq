@@ -24,6 +24,7 @@ namespace OCA\Learniq\Tests\Unit\Command;
 
 use OCA\Learniq\Command\AbstractBpvPortalInviteCommand;
 use OCA\Learniq\Kernel\Contracts\BpvPortalInvitationInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -31,9 +32,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * AbstractBpvPortalInviteCommand.
- *
- * @covers \OCA\Learniq\Command\AbstractBpvPortalInviteCommand
  */
+#[CoversClass(\OCA\Learniq\Command\AbstractBpvPortalInviteCommand::class)]
 class AbstractBpvPortalInviteCommandTest extends TestCase {
 
 	/**

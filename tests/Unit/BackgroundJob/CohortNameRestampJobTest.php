@@ -29,17 +29,18 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Psr\Log\NullLogger;
 
 /**
  * The job restamps each renamed cohort once, with its latest name.
- *
- * @covers \OCA\Learniq\BackgroundJob\CohortNameRestampJob
- * @uses   \OCA\Learniq\BackgroundJob\ForwardedJob
- * @uses   \OCA\Learniq\BackgroundJob\ActorForwarding
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\CohortNameRestampJob::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ForwardedJob::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ActorForwarding::class)]
 class CohortNameRestampJobTest extends TestCase {
 
 	/**
