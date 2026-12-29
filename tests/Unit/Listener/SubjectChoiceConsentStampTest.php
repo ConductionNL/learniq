@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Listener\PreWriteListenerRouter;
 use OCA\Learniq\Listener\SubjectChoiceConsentStamp;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -181,4 +182,34 @@ class SubjectChoiceConsentStampTest extends TestCase {
 		$this->stamp()->handle($deleting);
 		$this->assertFalse($deleting->isPropagationStopped());
 	}//end testOtherWritesAreLeftAlone()
+
+	/**
+	 * A giver the client sends is replaced by the signed-in user.
+	 *
+	 * @return void
+	 */
+	public function testAGiverSentByTheClientIsReplaced(): void {
+		$event = $this->created(['guardianConsentGiven' => true, 'guardianConsentBy' => 'someone-else']);
+
+		$this->stamp()->handle($event);
+
+		$this->assertSame(['guardianConsentBy' => 'guardian'], $event->getModifiedData());
+	}//end testAGiverSentByTheClientIsReplaced()
+
+	/**
+	 * The stamp is routed on both create and update of a subject choice.
+	 *
+	 * @return void
+	 */
+	public function testTheStampIsRoutedForCreateAndUpdate(): void {
+		$routed = [];
+		foreach (PreWriteListenerRouter::LISTENERS as $entry) {
+			if ($entry[1] === SubjectChoiceConsentStamp::class) {
+				$routed[] = $entry[0];
+			}
+		}
+
+		$this->assertContains(ObjectCreatingEvent::class, $routed);
+		$this->assertContains(ObjectUpdatingEvent::class, $routed);
+	}//end testTheStampIsRoutedForCreateAndUpdate()
 }//end class
