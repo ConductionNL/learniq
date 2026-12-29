@@ -63,7 +63,7 @@ class FlagWriteTest extends TestCase {
 	public function testAnUnfilledWriteRefusesToBeRead(): void {
 		$write = new FlagWrite();
 
-		$this->expectException(Error::class);
+		$this->expectException(exception: Error::class);
 		$this->assertFalse(condition: $write->staff);
 	}//end testAnUnfilledWriteRefusesToBeRead()
 
