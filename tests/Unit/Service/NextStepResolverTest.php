@@ -177,7 +177,7 @@ class NextStepResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-teacher-walks-the-course-as-a-learner
+	 * @spec openspec/specs/content-preview-as-learner/spec.md#scenario-a-teacher-walks-the-course-as-a-learner
 	 */
 	public function testAPreviewUsesTheSimulatedScore(): void {
 		$resolver = $this->resolver();

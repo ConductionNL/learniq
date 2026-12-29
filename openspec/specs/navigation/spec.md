@@ -158,6 +158,7 @@ directly to its route (deep link).
 The system MUST NOT expose an `App health` page or menu entry inside the Scholiq app. The `AdminHealthMenu` menu entry and the `AdminHealth` page (route `/admin/health`) MUST be removed from `src/manifest.json`, and the `ScholiqAdminHealth` component and its registry entry MUST be removed. Schema/data-health MUST be governed from OpenRegister's admin Data-health settings form instead; Scholiq MUST NOT duplicate it.
 
 #### Scenario: No App-health menu entry renders
+<!-- @e2e exclude Absence of a menu entry is read from the manifest, without a browser: tests/unit-js/navigationLeafRoutes.test.mjs 'no page, menu entry or registry entry is left for App health' walks the whole menu tree (the settings foldout included) for AdminHealthMenu, and tests/unit-js/navigationSettingsFoldout.test.mjs 'the retired AdminHealth entry is in no menu and has no page' does the same. The footer is not asserted. -->
 - **GIVEN** an authenticated admin user opens the Scholiq app
 - **WHEN** the left navigation renders
 - **THEN** no `App health` menu entry is present in the navigation, in the settings foldout, or in the footer
@@ -283,11 +284,15 @@ The top-level nav SHALL present exactly one dashboard entry, "Vandaag", routed t
 
 #### Scenario: One Dashboard entry replaces three role rows
 
+<!-- @e2e exclude covered by tests/unit-js/navigationSidebarGrouping.test.mjs 'one Dashboard entry replaces the three role rows' (node unit test, npm run test:js-unit) -->
+
 - GIVEN an admin, a teacher, and a learner, each viewing the top-level nav
 - WHEN they look for a dashboard entry
 - THEN each sees exactly one "Vandaag" item (not three, not zero), landing on the shared role-aware `ScholiqDashboards` component
 
 #### Scenario: Retired dashboard leaves stay deep-linkable
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSidebarGrouping.test.mjs 'the retired dashboard pages keep their routes' (node unit test, npm run test:js-unit) -->
 
 - GIVEN a bookmark to `/dashboards/admin`
 - WHEN it is opened directly (not via nav click-through)
@@ -298,6 +303,8 @@ The top-level nav SHALL present exactly one dashboard entry, "Vandaag", routed t
 The sidebar SHALL group items one level deep: a group label ("Onderwijs", "Leerlingen") with flat items under it. A former group that has its own `children[]` (for example `GroupEngagement`, `GroupAdmissions`) SHALL NOT render as a nested sub-group or as a list of its former children in the sidebar. Its pages SHALL stay routable and SHALL be reached from the page of the drawn item that covers them, for example "Voortgang" for the engagement and study-progress pages, or "Aanmeldverzoeken" for admissions.
 
 #### Scenario: No sidebar item has children of its own
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSidebarGrouping.test.mjs 'no sidebar item has children of its own' (node unit test, npm run test:js-unit) -->
 
 - GIVEN the effective manifest after this change
 - WHEN the items under "Onderwijs" and "Leerlingen" are inspected
@@ -426,6 +433,8 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 - **THEN** it MUST show Dashboard, My learning, Groups, My timetable, Lessons and assignments, Grades, Learners, Attendance, Progress and Care and dossier, and nothing else in the main list
 
 #### Scenario: A learner keeps their own entries
+
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts ("a learner keeps their own entries and gets no primary button": the ten entries in this order, without Pick electives on a corporate workspace) -->
 
 - **GIVEN** a user whose primary role is `learner`
 - **WHEN** the simple menu is built

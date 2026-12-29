@@ -34,6 +34,7 @@ Manual and bulk enrolment of learners into courses, modules, and learning paths;
 The system MUST support bulk enrolment via cohort, role, department, or CSV upload.
 
 #### Scenario: Bulk-enrol a selected group of learners
+<!-- @e2e exclude Covered in part by PHPUnit tests/Unit/Service/Enrolment/BulkEnrolServiceTest.php::testAGroupIsEnrolledSkippingOpenEnrolments (a group's learners are enrolled once each, open enrolments are skipped, a refusal is named) and testTheEndpointEnrolsAndRefusesUnknownRecords (the endpoint answers the outcome). Not asserted: enrolling by role, department or CSV, and the single shared deadline, which the created enrolments do not carry. -->
 - **GIVEN** a manager with a cohort, role, department, or CSV of learners and a target course
 - **WHEN** they trigger a bulk enrolment
 - **THEN** the system enrols every selected learner into the course with a single shared deadline
@@ -681,6 +682,9 @@ When an assignment has `groupSubmission` and names a work group set, the hand-in
 An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list MUST show that date and the number of days left, from the materialised `daysRemaining` calculation.
 
 #### Scenario: The learner reads the deadline of a mandatory course
+<!-- @e2e exclude the due date and days left come from the shipped `daysRemaining` calculation, covered by ExpiryAndDeadlineCalculationsTest::testTheLearnerReadsThirtyDaysLeftOnAMandatoryCourse (phpunit) -->
+
+<!-- @e2e exclude partly covered by ExpiryAndDeadlineCalculationsTest::testACourseCloseToItsDeadlineReadsAmber (phpunit, evaluates the shipped calculation: an active enrolment with a deadline in five days has `daysRemaining` 5 and one in 30 days reads green) and myMandatoryTrainingFetch.test.mjs (node: the widget reads the learner's open mandatory enrolments, soonest due first). That the widget draws the due date and the days left is not asserted; the widget template draws the due date and no days-left figure. -->
 
 - **GIVEN** an active enrolment for "Werken op hoogte" with `dueDate` 30 days from today
 - **WHEN** the learner opens "Mijn leren"
