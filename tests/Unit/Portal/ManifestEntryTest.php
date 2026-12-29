@@ -64,7 +64,7 @@ class ManifestEntryTest extends TestCase {
 	public function testNullValueStaysNull(): void {
 		$entry = new ManifestEntry(key: 'description', value: null);
 
-		$this->assertNull($entry->value);
+		$this->assertNull(actual: $entry->value);
 	}
 
 	/**
@@ -75,7 +75,7 @@ class ManifestEntryTest extends TestCase {
 	public function testEntryIsReadOnly(): void {
 		$entry = new ManifestEntry(key: 'title', value: 'a');
 
-		$this->expectException(Error::class);
+		$this->expectException(exception: Error::class);
 		$entry->value = 'b';
 	}
 }//end class
