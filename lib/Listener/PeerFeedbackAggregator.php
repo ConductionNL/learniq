@@ -138,27 +138,7 @@ class PeerFeedbackAggregator implements IEventListener {
 	private function recomputeSummary(string $submissionId, string $assignmentId): void {
 		$released = $this->fetchReleasedReviews(submissionId: $submissionId);
 
-		$feedbackItems = [];
-		$scores = [];
-
-		foreach ($released as $review) {
-			$totalScore = $review['totalScore'] ?? null;
-			if (is_numeric($totalScore) === true) {
-				$scores[] = (float)$totalScore;
-			}
-
-			// Only what the reviewer said, never who said it: the learner
-			// reads this row, so no reviewer or PeerReview id goes in.
-			$feedbackItems[] = [
-				'comments' => $review['comments'] ?? null,
-				'rubricScores' => $review['rubricScores'] ?? [],
-			];
-		}
-
-		$averageScore = null;
-		if (empty($scores) === false) {
-			$averageScore = (float)array_sum($scores) / (float)count($scores);
-		}
+		$figures = self::reviewFigures(released: $released);
 
 		$existing = $this->fetchExistingSummary(submissionId: $submissionId);
 		$submission = $this->fetchObject(id: $submissionId, schema: self::SUBMISSION_SCHEMA);
@@ -170,8 +150,8 @@ class PeerFeedbackAggregator implements IEventListener {
 				'assignmentId' => $assignmentId,
 				'learnerIds' => $this->learnerIdsOf(submission: $submission),
 				'reviewCount' => count($released),
-				'averageScore' => $averageScore,
-				'feedbackItems' => $feedbackItems,
+				'averageScore' => $figures['averageScore'],
+				'feedbackItems' => $figures['feedbackItems'],
 				'lastComputedAt' => DateTimeImmutable::createFromMutable($this->timeFactory->getDateTime())->format(\DATE_ATOM),
 				'tenant_id' => $existing['tenant_id'] ?? ($this->tenantIdOf(submission: $submission) ?? ''),
 			]
@@ -186,6 +166,55 @@ class PeerFeedbackAggregator implements IEventListener {
 		);
 
 	}//end recomputeSummary()
+
+	/**
+	 * What the released reviews say together: each review's comments and
+	 * rubric scores, and the average of the numeric total scores (null
+	 * without any).
+	 *
+	 * Only what the reviewer said, never who said it: the learner reads the
+	 * summary, so no reviewer or PeerReview id goes in.
+	 *
+	 * @param array<int,array<string,mixed>> $released The released PeerReviews.
+	 *
+	 * @return array{feedbackItems: list<array{comments: mixed, rubricScores: mixed}>, averageScore: float|null}
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
+	 */
+	private static function reviewFigures(array $released): array {
+		$feedbackItems = [];
+		foreach ($released as $review) {
+			$feedbackItems[] = [
+				'comments' => $review['comments'] ?? null,
+				'rubricScores' => $review['rubricScores'] ?? [],
+			];
+		}
+
+		return ['feedbackItems' => $feedbackItems, 'averageScore' => self::averageScore(released: $released)];
+	}//end reviewFigures()
+
+	/**
+	 * The mean of the numeric total scores of the released PeerReviews.
+	 *
+	 * @param array<int,array<string,mixed>> $released The released PeerReviews.
+	 *
+	 * @return float|null Null when no review carries a numeric total score.
+	 */
+	private static function averageScore(array $released): ?float {
+		$scores = [];
+		foreach ($released as $review) {
+			$totalScore = $review['totalScore'] ?? null;
+			if (is_numeric($totalScore) === true) {
+				$scores[] = (float)$totalScore;
+			}
+		}
+
+		if ($scores === []) {
+			return null;
+		}
+
+		return (float)array_sum($scores) / (float)count($scores);
+	}//end averageScore()
 
 	/**
 	 * The Submission's learner user ids, the people the summary's read rule
