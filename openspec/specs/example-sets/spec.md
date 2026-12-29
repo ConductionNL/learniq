@@ -115,6 +115,7 @@ The setup wizard MUST offer a `segment` choice step titled "What kind of organis
 - **AND** the status reports the `segment` step done
 
 #### Scenario: The primary school example set pre-selects primary school
+<!-- @e2e exclude covered by setupSteps.test.mjs 'the segment is pre-selected from the example set picked earlier' (node: the `segment` step suggests from `example_profile` and maps each example set to its own code, so the `po` set suggests `po`). That the pre-selected choice is drawn in the wizard is the wizard component's, not asserted here. -->
 - **GIVEN** the admin picked the `po` example set
 - **WHEN** the `segment` step opens
 - **THEN** "Primary school" is pre-selected
@@ -697,12 +698,14 @@ Before a shipped example set is imported, the app MUST leave out each row of the
 The setup wizard MUST NOT offer a step that removes example data. The setup action `remove-example-set` stays on the server: its action MUST remove the example set stored as the wizard's answer by calling OpenRegister's `ConfigurationService::softDeleteAppImports()` with that set's import app id: `learniq.profile.<id>` for a shipped set, `learniq.demo` for the generated one. The call MUST be duck-typed: when the method does not exist, the action MUST NOT fail silently and MUST answer `success: false` with the `occ` command that removes the set instead (`php occ learniq:example-set:remove <id> --apply` for a shipped set). When no set was loaded (no answer, or "None"), or no import job was recorded, the action MUST say so and remove nothing. When OpenRegister reports errors, the action MUST answer `success: false`, name the count, and name `occ openregister:objects:purge --import-job <id>` to finish. A successful removal MUST keep the load step answered, so the wizard does not reopen.
 
 #### Scenario: The wizard has no removal step
+<!-- @e2e exclude covered by setupSteps.test.mjs 'the wizard has no removal step' and 'welcome, then the example-set offer, then segment and done (gate 100)' (node: the steps are welcome, example data, kind of organisation and done, and none starts with `remove-`) -->
 
 - **GIVEN** the setup wizard as the manifest declares it
 - **WHEN** an administrator goes through it
 - **THEN** its steps are welcome, example data, kind of organisation and done, and none removes data
 
 #### Scenario: Removing the company set
+<!-- @e2e exclude partly covered by SetupControllerTest::testRemovingTheLoadedSetReportsTheTrashedCount and testAPerSetStepRemovesThatSet, ExampleSetLoaderTest::testRemoveDone (phpunit: posting `remove-example-set` removes the loaded set once and answers how many objects moved to the trash). The call of `softDeleteAppImports` is behind the profile service, which these tests replace. -->
 - **GIVEN** the wizard loaded the company set and OpenRegister records one import job for `learniq.profile.corporate`
 - **WHEN** an administrator posts the `remove-example-set` action
 - **THEN** `softDeleteAppImports('learniq.profile.corporate')` is called once
@@ -728,6 +731,7 @@ The setup wizard MUST NOT offer a step that removes example data. The setup acti
 The setup status MUST report the `remove-example-set` step as done at all times, so the shared wizard neither starts it on entering the step (it auto-runs an outstanding run-action step) nor reopens itself for it (it opens while any optional step is outstanding). The step MUST run only when the admin clicks its button.
 
 #### Scenario: Opening the wizard after loading a set
+<!-- @e2e exclude covered by SetupControllerTest::testTheRemovalStepIsAlwaysDone (phpunit: after a profile is loaded, and in the other stored states, `steps.remove-example-set.done` is true) -->
 - **GIVEN** an example set was just loaded
 - **WHEN** the setup status is read
 - **THEN** `steps.remove-example-set.done` is true
@@ -832,6 +836,7 @@ The curated example sets MUST carry the schools of the four portal designs: po M
 learniq's admin settings page MUST show an Example data section that lists every loaded example set (`example_sets_loaded`) by its label, read through the admin-only `GET /api/setup/example-sets`. Each set MUST have its own Remove button. A click MUST ask for confirmation first, and only a confirmation MUST post `POST /api/setup/action/remove-example-set-<id>`, which moves the set's objects to OpenRegister's trash. The section MUST show the answer's message as a success or an error, and MUST read the list again, so a set removed without errors disappears and a set with errors stays. With no set loaded, the section MUST say so.
 
 #### Scenario: Removing the company set (administrator removes a loaded example set on the admin)
+<!-- @e2e exclude partly covered by exampleSetRemoval.test.mjs 'a removal posts the per-set setup action, not the occ hard delete' and 'the question names how many objects go to the trash when the list says so' (node: the confirmed removal posts to `remove-example-set-corporate`, and the question names the object count). The click on the page itself is not run. -->
 
 - **GIVEN** the company and training sets are loaded
 - **WHEN** the administrator clicks Remove next to "Company" and confirms
@@ -840,12 +845,14 @@ learniq's admin settings page MUST show an Example data section that lists every
 - **AND** only the training set is still listed
 
 #### Scenario: The administrator changes their mind
+<!-- @e2e exclude covered by exampleSetRemoval.test.mjs 'nothing is posted when the admin cancels or closes the question' (node: a cancelled or closed question posts nothing and answers `cancelled`). That the set stays listed on the page is not asserted. -->
 
 - **GIVEN** the company set is loaded
 - **WHEN** the administrator clicks Remove and cancels the question
 - **THEN** nothing is posted and the set stays listed
 
 #### Scenario: Nothing loaded
+<!-- @e2e exclude partly covered by SetupControllerTest::testTheAdminPageListsNothingWhenNothingWasLoaded (phpunit: the admin list answers no sets when none was loaded). That the Example data section prints the sentence is the section's, not asserted here. -->
 
 - **GIVEN** no example set was loaded
 - **WHEN** the administrator opens the admin page
