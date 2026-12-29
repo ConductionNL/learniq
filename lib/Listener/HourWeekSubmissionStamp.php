@@ -46,6 +46,7 @@ namespace OCA\Learniq\Listener;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Service\HourDayLines;
 use OCA\Learniq\Support\SerialisedRow;
+use OCA\Learniq\Support\TextValue;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -140,7 +141,7 @@ class HourWeekSubmissionStamp implements IEventListener {
 	 */
 	private function stampWithPlacement(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $payload): void {
 		try {
-			$placement = $this->placement(id: $this->text(value: ($payload['bpvPlacementId'] ?? null)));
+			$placement = $this->placement(id: (new TextValue())->trimmedOrEmpty(value: ($payload['bpvPlacementId'] ?? null)));
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'[HourWeekSubmissionStamp] Could not read the placement of a week of hours: {msg}',
@@ -199,10 +200,10 @@ class HourWeekSubmissionStamp implements IEventListener {
 	 * @return array<string, mixed>
 	 */
 	private function stamp(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $payload, array $placement): array {
-		$learnerRef = $this->text(value: ($placement['learnerRef'] ?? null));
+		$learnerRef = (new TextValue())->trimmedOrEmpty(value: ($placement['learnerRef'] ?? null));
 		$stamp = [
 			'learnerRef' => $learnerRef,
-			'tenant_id' => $this->text(value: ($placement['tenant_id'] ?? null)),
+			'tenant_id' => (new TextValue())->trimmedOrEmpty(value: ($placement['tenant_id'] ?? null)),
 		];
 
 		if ($event instanceof ObjectUpdatingEvent === true) {
@@ -213,7 +214,7 @@ class HourWeekSubmissionStamp implements IEventListener {
 		// holds a LearnerProfile uuid, which is the only thing a staff member
 		// entering it on her behalf could carry either.
 		$stamp['submittedBy'] = $learnerRef;
-		$stamp['submittedAt'] = $this->text(value: ($payload['submittedAt'] ?? null));
+		$stamp['submittedAt'] = (new TextValue())->trimmedOrEmpty(value: ($payload['submittedAt'] ?? null));
 		if ($stamp['submittedAt'] === '') {
 			$stamp['submittedAt'] = date(DATE_ATOM);
 		}
@@ -242,7 +243,7 @@ class HourWeekSubmissionStamp implements IEventListener {
 			return [];
 		}
 
-		$lines = (new HourDayLines())->normalise(days: $days, isoWeek: $this->text(value: ($payload['isoWeek'] ?? null)));
+		$lines = (new HourDayLines())->normalise(days: $days, isoWeek: (new TextValue())->trimmedOrEmpty(value: ($payload['isoWeek'] ?? null)));
 		if ($lines['refusal'] !== null) {
 			return $lines['refusal'];
 		}
@@ -258,8 +259,8 @@ class HourWeekSubmissionStamp implements IEventListener {
 	 * @return bool
 	 */
 	private function ownerMissing(array $data): bool {
-		return $this->text(value: ($data['learnerRef'] ?? null)) === ''
-			|| $this->text(value: ($data['tenant_id'] ?? null)) === '';
+		return (new TextValue())->trimmedOrEmpty(value: ($data['learnerRef'] ?? null)) === ''
+			|| (new TextValue())->trimmedOrEmpty(value: ($data['tenant_id'] ?? null)) === '';
 	}//end ownerMissing()
 
 	/**
@@ -321,6 +322,17 @@ class HourWeekSubmissionStamp implements IEventListener {
 	}//end refuse()
 
 	/**
+	 * The object being written: the new state on an update.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write event.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function entityOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ObjectEntity {
+		return (new WrittenObject())->entityOf(event: $event);
+	}//end entityOf()
+
+	/**
 	 * Whether the entity being written is a week of BPV hours.
 	 *
 	 * @param ObjectEntity $entity The entity.
@@ -335,30 +347,4 @@ class HourWeekSubmissionStamp implements IEventListener {
 			return false;
 		}
 	}//end isWeek()
-
-	/**
-	 * The object being written: the new state on an update.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write event.
-	 *
-	 * @return ObjectEntity
-	 */
-	private function entityOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ObjectEntity {
-		return (new WrittenObject())->entityOf(event: $event);
-	}//end entityOf()
-
-	/**
-	 * A string value, trimmed, or '' for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
 }//end class
