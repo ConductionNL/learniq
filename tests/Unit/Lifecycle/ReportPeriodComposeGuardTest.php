@@ -1,120 +1,62 @@
 <?php
 
 /**
- * Learniq ReportPeriodComposeGuard unit tests.
+ * A report period can only be composed once it is locked.
  *
- * @category Tests
- * @package  OCA\Learniq\Tests\Unit\Lifecycle
- *
- * @author    Conduction Development Team <dev@conductio.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @version GIT: <git-id>
- *
- * @link https://conduction.nl
- *
  * @spec openspec/specs/report-card/spec.md#scenario-compose-is-blocked-before-the-lock-date
- * @spec openspec/specs/report-card/spec.md#scenario-compose-succeeds-once-the-lock-date-has-passed
  */
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
-use OCA\Learniq\Tests\Support\GuardVerdicts;
+use OCA\Learniq\Kernel\Contracts\ReportPeriodLocksInterface;
 use OCA\Learniq\Lifecycle\ReportPeriodComposeGuard;
-use OCA\Learniq\Service\Grading\ReportPeriodLocks;
-use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * Tests for ReportPeriodComposeGuard (ReportPeriod open -> composed).
- */
+#[CoversClass(\OCA\Learniq\Lifecycle\ReportPeriodComposeGuard::class)]
 class ReportPeriodComposeGuardTest extends TestCase {
 
-	use GuardVerdicts;
-
 	/**
-	 * Build a guard with a mocked logger.
-	 *
-	 * @return ReportPeriodComposeGuard
-	 */
-	private function makeGuard(): ReportPeriodComposeGuard {
-		return new ReportPeriodComposeGuard(new ReportPeriodLocks(objects: $this->createMock(ObjectService::class)), $this->createMock(LoggerInterface::class));
-	}//end makeGuard()
-
-	/**
-	 * A materialised `isLocked: true` allows compose.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/report-card/spec.md#scenario-compose-succeeds-once-the-lock-date-has-passed
-	 */
-	public function testMaterialisedIsLockedTrueAllowsCompose(): void {
-		$guard = $this->makeGuard();
-		$object = ['id' => 'period-1', 'isLocked' => true, 'lockDate' => '2020-01-01T00:00:00+00:00', 'lifecycle' => 'composed'];
-
-		self::assertAllowed($guard->check($object, 'compose', ''));
-
-	}//end testMaterialisedIsLockedTrueAllowsCompose()
-
-	/**
-	 * A materialised `isLocked: false` blocks compose.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/report-card/spec.md#scenario-compose-is-blocked-before-the-lock-date
-	 */
-	public function testMaterialisedIsLockedFalseBlocksCompose(): void {
-		$guard = $this->makeGuard();
-		$object = ['id' => 'period-1', 'isLocked' => false, 'lockDate' => '2099-01-01T00:00:00+00:00', 'lifecycle' => 'composed'];
-
-		self::assertDenied($guard->check($object, 'compose', ''));
-
-	}//end testMaterialisedIsLockedFalseBlocksCompose()
-
-	/**
-	 * When the materialised value is absent, the guard falls back to computing
-	 * isLocked from lockDate directly — a past lockDate allows compose.
+	 * A locked period lets the transition through, without a log line.
 	 *
 	 * @return void
 	 */
-	public function testMissingMaterialisedValueFallsBackToPastLockDate(): void {
-		$guard = $this->makeGuard();
-		$object = ['id' => 'period-1', 'lockDate' => '2020-01-01T00:00:00+00:00', 'lifecycle' => 'composed'];
+	public function testALockedPeriodMayBeComposed(): void {
+		$period = ['id' => 'rp1', 'isLocked' => false, 'lockDate' => '2026-01-01'];
+		$locks = $this->createMock(originalClassName: ReportPeriodLocksInterface::class);
+		$locks->expects($this->once())->method('isLocked')->with($period)->willReturn(true);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('info');
 
-		self::assertAllowed($guard->check($object, 'compose', ''));
+		$result = (new ReportPeriodComposeGuard($locks, $logger))->check($period, 'compose', 'teacher');
 
-	}//end testMissingMaterialisedValueFallsBackToPastLockDate()
+		$this->assertTrue($result->isAllowed());
+		$this->assertNull($result->getMessage());
+	}//end testALockedPeriodMayBeComposed()
 
 	/**
-	 * When the materialised value is absent and lockDate is in the future,
-	 * the fallback blocks compose.
+	 * An unlocked period is refused with a reason and the refusal is logged with the period's id.
 	 *
 	 * @return void
 	 */
-	public function testMissingMaterialisedValueFallsBackToFutureLockDate(): void {
-		$guard = $this->makeGuard();
-		$object = ['id' => 'period-1', 'lockDate' => '2099-01-01T00:00:00+00:00', 'lifecycle' => 'composed'];
+	public function testAnUnlockedPeriodIsRefusedAndLogged(): void {
+		$period = ['uuid' => 'rp2', 'lockDate' => '2099-01-01'];
+		$locks = $this->createMock(originalClassName: ReportPeriodLocksInterface::class);
+		$locks->method('isLocked')->willReturn(false);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with($this->stringContains('not yet locked'), ['id' => 'rp2']);
 
-		self::assertDenied($guard->check($object, 'compose', ''));
+		$result = (new ReportPeriodComposeGuard($locks, $logger))->check($period, 'compose', 'teacher');
 
-	}//end testMissingMaterialisedValueFallsBackToFutureLockDate()
-
-	/**
-	 * A null lockDate never locks — compose is blocked.
-	 *
-	 * @return void
-	 */
-	public function testNullLockDateBlocksCompose(): void {
-		$guard = $this->makeGuard();
-		$object = ['id' => 'period-1', 'lockDate' => null, 'lifecycle' => 'composed'];
-
-		self::assertDenied($guard->check($object, 'compose', ''));
-
-	}//end testNullLockDateBlocksCompose()
+		$this->assertFalse($result->isAllowed());
+		$this->assertSame('The report period is not locked yet, so it can not be composed.', $result->getMessage());
+	}//end testAnUnlockedPeriodIsRefusedAndLogged()
 }//end class

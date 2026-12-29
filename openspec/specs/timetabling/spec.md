@@ -285,6 +285,7 @@ The system MUST provide `SessionsToday` and `SessionsThisWeek` as manifest-decla
 `TimetableConflictQueue` is a registered custom Vue component (`src/views/TimetableConflictQueue.vue`), not a manifest-declarative page. A `config`-kind change MUST NOT modify it; adding a per-teacher filter control there requires a `code`-kind change per ADR-032 and is explicitly deferred.
 
 #### Scenario: TimetableConflictQueue is unmodified by this change
+<!-- @e2e exclude A statement about one change's diff, checked when that change was reviewed: it has no runtime behaviour to test. The component itself is exercised by tests/unit-js/timetableConflictQueue.test.mjs. -->
 - **GIVEN** this change's diff
 - **WHEN** `src/views/TimetableConflictQueue.vue` is inspected
 - **THEN** it is unchanged; the per-teacher filter is tracked as a follow-up `code` change

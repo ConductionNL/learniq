@@ -1,70 +1,103 @@
 <?php
 
 /**
- * Learniq PupilInitials unit tests.
+ * The initials shown on a pupil's avatar, read from the profile or the full name.
  *
- * @category Tests
- * @package  OCA\Learniq\Tests\Unit\Service\Pupil
- *
- * @author    Conduction Development Team <dev@conductio.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @version GIT: <git-id>
- *
- * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
  */
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Learniq\Tests\Unit\Service\Pupil;
 
 use OCA\Learniq\Service\Pupil\PupilInitials;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * The initials of a pupil come from the profile's name parts, or from the full
- * name when the profile lacks a given or family name.
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilInitials::class)]
 class PupilInitialsTest extends TestCase {
 
 	/**
-	 * The initials from a profile.
-	 *
-	 * @param array<string, mixed> $profile  The profile.
-	 * @param string               $name     The full name.
-	 * @param string               $expected The initials.
+	 * Given name and a family name in the profile give the first letter of each, upper-cased.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider initialsProvider
 	 */
-	public function testInitials(array $profile, string $name, string $expected): void {
-		self::assertSame($expected, (new PupilInitials())->initials(profile: $profile, name: $name));
-	}//end testInitials()
+	public function testProfileNamePartsGiveTwoInitials(): void {
+		$initials = (new PupilInitials())->initials(profile: ['givenName' => 'anna', 'familyName' => 'jansen'], name: 'Ignored Name');
+
+		$this->assertSame('AJ', $initials);
+	}//end testProfileNamePartsGiveTwoInitials()
 
 	/**
-	 * Profiles, names and the initials they give.
+	 * A family name of several parts contributes the last part, so a prefix is not the initial.
 	 *
-	 * @return array<string, array{0: array<string, mixed>, 1: string, 2: string}>
+	 * @return void
 	 */
-	public static function initialsProvider(): array {
-		return [
-			'given and family name'              => [['givenName' => 'anna', 'familyName' => 'de Vries'], 'ignored name', 'AV'],
-			'the last family name part counts'   => [['givenName' => 'Jan', 'familyName' => 'van der Berg'], '', 'JB'],
-			'family name is trimmed'             => [['givenName' => ' Eva ', 'familyName' => '  Smit  '], '', 'ES'],
-			'no profile, a full name'            => [[], 'Fatima El Amrani', 'FA'],
-			'profile without family, full name'  => [['givenName' => 'Noor'], 'Noor Yilmaz', 'NY'],
-			'profile without given, full name'   => [['familyName' => 'Bakker'], 'Henk Bakker', 'HB'],
-			'a one word name has one initial'    => [[], 'Sem', 'S'],
-			'a multibyte letter is upper cased'  => [[], 'élodie ångström', 'ÉÅ'],
-			'extra spaces in the name'           => [[], "  Priya \t Ganpat  ", 'PG'],
-			'nothing to read'                    => [[], '   ', ''],
-			'blank profile and empty name'       => [['givenName' => '', 'familyName' => ' '], '', ''],
-		];
-	}//end initialsProvider()
+	public function testTheLastFamilyNamePartIsUsed(): void {
+		$initials = (new PupilInitials())->initials(profile: ['givenName' => 'Sem', 'familyName' => 'van  den Berg'], name: '');
+
+		$this->assertSame('SB', $initials);
+	}//end testTheLastFamilyNamePartIsUsed()
+
+	/**
+	 * Without usable profile parts the full name is read: first word and last word.
+	 *
+	 * @return void
+	 */
+	public function testTheFullNameIsReadWhenTheProfileLacksAPart(): void {
+		$initials = new PupilInitials();
+
+		$this->assertSame('PB', $initials->initials(profile: [], name: 'piet de Bruin'));
+		$this->assertSame('MK', $initials->initials(profile: ['givenName' => 'Mo'], name: 'mo Karimi'));
+		$this->assertSame('XY', $initials->initials(profile: ['givenName' => '  ', 'familyName' => 'Z'], name: 'Xavi Yilmaz'));
+	}//end testTheFullNameIsReadWhenTheProfileLacksAPart()
+
+	/**
+	 * A one-word name gives one initial.
+	 *
+	 * @return void
+	 */
+	public function testAOneWordNameGivesOneInitial(): void {
+		$this->assertSame('M', (new PupilInitials())->initials(profile: [], name: 'madonna'));
+	}//end testAOneWordNameGivesOneInitial()
+
+	/**
+	 * No name at all gives no initials.
+	 *
+	 * @return void
+	 */
+	public function testNoNameGivesNoInitials(): void {
+		$initials = new PupilInitials();
+
+		$this->assertSame('', $initials->initials(profile: [], name: ''));
+		$this->assertSame('', $initials->initials(profile: ['givenName' => 'A', 'familyName' => ' '], name: '   '));
+	}//end testNoNameGivesNoInitials()
+
+	/**
+	 * Multibyte first letters are upper-cased as whole characters.
+	 *
+	 * @return void
+	 */
+	public function testAccentedLettersAreKeptWhole(): void {
+		$initials = (new PupilInitials())->initials(profile: ['givenName' => 'élise', 'familyName' => 'öztürk'], name: '');
+
+		$this->assertSame('ÉÖ', $initials);
+	}//end testAccentedLettersAreKeptWhole()
+
+	/**
+	 * Spaces and tabs around or between the name parts do not count.
+	 *
+	 * @return void
+	 */
+	public function testSurroundingWhitespaceIsIgnored(): void {
+		$initials = new PupilInitials();
+
+		$this->assertSame('ES', $initials->initials(profile: ['givenName' => ' Eva ', 'familyName' => '  Smit  '], name: ''));
+		$this->assertSame('PG', $initials->initials(profile: [], name: "  Priya \t Ganpat  "));
+	}//end testSurroundingWhitespaceIsIgnored()
 }//end class

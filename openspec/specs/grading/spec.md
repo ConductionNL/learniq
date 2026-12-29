@@ -517,6 +517,8 @@ The grade impact page of a `GradeEntry` MUST show the grade's value, its effecti
 
 #### Scenario: A teacher opens the impact of one grade
 
+<!-- @e2e exclude partly covered by tests/unit-js/gradeImpactFigures.test.mjs (node: the page's weight, points contributed and period average for a grade of 7,5 with weight 2 and for a grade that takes its plan component's weight; broken code fails four cases) and tests/unit-js/gradeImpactReads.test.mjs (what the page reads). The final grade shown on the page is only read, not rendered, in a test. -->
+
 - **GIVEN** a published grade of 7,5 in period 2 with weight 2
 - **WHEN** the teacher opens its grade impact page
 - **THEN** the page shows 7,5, the weight, the points contributed, the period 2 average and the current final grade

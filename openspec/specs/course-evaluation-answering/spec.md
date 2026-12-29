@@ -11,11 +11,15 @@ The system MUST list the caller's open evaluation invitations and MUST let the c
 
 #### Scenario: A learner answers an invitation
 
+<!-- @e2e exclude covered by CourseEvaluationAnswerServiceTest::testALearnerAnswersAnInvitation (phpunit: the open invitation is listed, the answer is stored submitted with its score and the invitation drops off the list) -->
+
 - **GIVEN** a learner with one open invitation on My evaluations
 - **WHEN** the learner answers every question and submits
 - **THEN** a response is stored, the invitation shows as responded and the page no longer lists it
 
 #### Scenario: A learner cannot answer twice
+
+<!-- @e2e exclude covered by CourseEvaluationAnswerServiceTest::testALearnerCannotAnswerTwice (phpunit: the second answer is refused with 409 and only one response is stored) -->
 
 - **GIVEN** a learner who already responded
 - **WHEN** the learner posts a second response
