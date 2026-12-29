@@ -674,12 +674,14 @@ The roll-call page MUST list every pupil of one group for one day, each starting
 A member of `instructors` MUST open only the registers of groups whose `teacherIds` or `teacherAssignments` list them. Members of `coordinators`, `administration-managers`, `team-leads` (the teamleider, who reads the head's Today) and `admin` MUST open the register of any group. Anyone else MUST be refused. The server MUST check this on every read and save, and MUST write the records itself.
 
 #### Scenario: A teacher cannot open another group
+@e2e exclude covered by tests/Unit/Service/Attendance/RollCallServiceTest.php::testATeacherCannotOpenAnotherGroup (phpunit: the teacher of Groep 7 asking for Groep 3 gets a 403 on open and a refusal on save; fails when the teacher filter is dropped)
 
 - **GIVEN** the teacher of Groep 7
 - **WHEN** they ask for the register of Groep 3
 - **THEN** the answer is refused and nothing is shown
 
 #### Scenario: A coordinator opens any group
+@e2e exclude covered by tests/Unit/Service/Attendance/RollCallAccessTest.php::testSchoolWideUsersSeeEveryCohort (phpunit: admin, coordinator and administration manager each get every current cohort without a teacher lookup)
 
 - **GIVEN** a member of `coordinators`
 - **WHEN** they open the roll-call

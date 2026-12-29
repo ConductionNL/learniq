@@ -167,6 +167,8 @@ The notification settings panel MUST read a user's quiet hours from `GET /apps/o
 
 #### Scenario: A teacher sets quiet hours
 
+<!-- @e2e exclude The panel is nextcloud-vue's CnQuietHours; the PUT with enabled, start, end and the browser time zone, and the stored window filling the fields on reopen, are asserted in nextcloud-vue tests/components/CnQuietHours.spec.js ('saves the window with the browser time zone', 'fills the fields from the stored window'); learniq only switches the block on, pinned by tests/unit-js/quietHoursInSettings.test.mjs 'the app shell turns the quiet-hours block on'. -->
+
 - **GIVEN** a teacher with no delivery window
 - **WHEN** she turns on quiet hours from 22:00 to 07:00 in the settings panel
 - **THEN** `PUT /apps/openregister/api/notification-delivery-window` receives `enabled: true`, `start: "22:00"`, `end: "07:00"` and her time zone
@@ -174,17 +176,23 @@ The notification settings panel MUST read a user's quiet hours from `GET /apps/o
 
 #### Scenario: Turning quiet hours off clears the window
 
+<!-- @e2e exclude The panel is nextcloud-vue's CnQuietHours; switching off sends enabled: false, asserted in nextcloud-vue tests/components/CnQuietHours.spec.js ('sends enabled false when quiet hours are switched off'); that a later GET answers enabled: false is OpenRegister's delivery-window endpoint and is not asserted here; learniq only switches the block on, pinned by tests/unit-js/quietHoursInSettings.test.mjs 'the app shell turns the quiet-hours block on'. -->
+
 - **GIVEN** a teacher with quiet hours on
 - **WHEN** she turns them off
 - **THEN** the endpoint receives `enabled: false` and a later `GET` answers `enabled: false`
 
 #### Scenario: A refused value is explained
 
+<!-- @e2e exclude The panel is nextcloud-vue's CnQuietHours; OpenRegister's 422 message next to the fields with the typed values kept is asserted in nextcloud-vue tests/components/CnQuietHours.spec.js ('shows OpenRegister's message on a 422 and keeps what was typed'); learniq only switches the block on, pinned by tests/unit-js/quietHoursInSettings.test.mjs 'the app shell turns the quiet-hours block on'. -->
+
 - **GIVEN** an end time OpenRegister refuses
 - **WHEN** the teacher saves
 - **THEN** the panel shows OpenRegister's message next to the fields and keeps what she typed
 
 #### Scenario: An OpenRegister without the endpoint
+
+<!-- @e2e exclude The panel is nextcloud-vue's CnQuietHours; the not-enforced-yet notice on a 404 with the values kept is asserted in nextcloud-vue tests/components/CnQuietHours.spec.js ('says quiet hours are not enforced yet on a 404, values kept'); learniq only switches the block on, pinned by tests/unit-js/quietHoursInSettings.test.mjs 'the app shell turns the quiet-hours block on'. -->
 
 - **GIVEN** an OpenRegister that answers 404 on the delivery-window path
 - **WHEN** the teacher saves quiet hours

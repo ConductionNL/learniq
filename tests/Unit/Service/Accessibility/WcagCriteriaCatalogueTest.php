@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Unit tests for WcagCriteriaCatalogue
+ * Learniq WCAG criteria catalogue tests.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Service\Accessibility
  *
- * @author    Conduction Development Team <dev@conductio.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -15,6 +15,8 @@
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
+ *
+ * @spec openspec/specs/accessibility-evidence/spec.md#requirement-per-criterion-conformance-record
  */
 
 declare(strict_types=1);
@@ -27,72 +29,90 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The WCAG 2.1 A and AA criteria the accessibility statement is checked against.
+ * The fifty WCAG 2.1 A and AA criteria, and the criterion number of a free-text reference.
  */
-#[CoversClass(WcagCriteriaCatalogue::class)]
+#[CoversClass(\OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue::class)]
 class WcagCriteriaCatalogueTest extends TestCase {
 
 	/**
-	 * Every criterion carries a dotted number, a level A or AA and a title.
+	 * The catalogue holds the fifty A and AA criteria, each with a number, level and title.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-per-criterion-conformance-record
 	 */
-	public function testAllReturnsWellFormedCriteria(): void {
+	public function testItHoldsTheFiftyAAndAaCriteria(): void {
 		$criteria = (new WcagCriteriaCatalogue())->all();
 
-		self::assertNotEmpty($criteria);
-		$numbers = [];
-		foreach ($criteria as $criterion) {
-			self::assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', $criterion['criterion']);
-			self::assertContains($criterion['level'], ['A', 'AA']);
-			self::assertNotSame('', $criterion['title']);
-			$numbers[] = $criterion['criterion'];
-		}
+		$this->assertCount(50, $criteria);
+		$this->assertSame(['criterion' => '1.1.1', 'level' => 'A', 'title' => 'Non-text Content'], $criteria[0]);
+		$this->assertSame(['criterion' => '4.1.3', 'level' => 'AA', 'title' => 'Status Messages'], $criteria[49]);
 
-		self::assertSame(array_unique($numbers), $numbers, 'a criterion is listed once');
-		self::assertContains('1.1.1', $numbers);
-		self::assertContains('4.1.2', $numbers);
-	}//end testAllReturnsWellFormedCriteria()
+		$numbers = array_column($criteria, 'criterion');
+		$this->assertSame(count($numbers), count(array_unique($numbers)), 'no criterion is listed twice');
+		foreach ($criteria as $row) {
+			$this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', $row['criterion']);
+			$this->assertContains($row['level'], ['A', 'AA'], $row['criterion']);
+			$this->assertNotSame('', $row['title'], $row['criterion']);
+		}
+	}//end testItHoldsTheFiftyAAndAaCriteria()
 
 	/**
-	 * A second read returns the same list.
+	 * The criteria come in criterion order.
 	 *
 	 * @return void
 	 */
-	public function testAllIsStableAcrossCalls(): void {
-		$catalogue = new WcagCriteriaCatalogue();
+	public function testTheCriteriaAreInCriterionOrder(): void {
+		$numbers = array_column((new WcagCriteriaCatalogue())->all(), 'criterion');
+		$sorted  = $numbers;
+		usort($sorted, 'version_compare');
 
-		self::assertSame($catalogue->all(), $catalogue->all());
-	}//end testAllIsStableAcrossCalls()
+		$this->assertSame($sorted, $numbers);
+	}//end testTheCriteriaAreInCriterionOrder()
 
 	/**
-	 * References the number is read from, and those it is not.
+	 * A second read answers the same list.
+	 *
+	 * @return void
+	 */
+	public function testASecondReadAnswersTheSameList(): void {
+		$catalogue = new WcagCriteriaCatalogue();
+
+		$this->assertSame($catalogue->all(), $catalogue->all());
+	}//end testASecondReadAnswersTheSameList()
+
+	/**
+	 * References and the criterion number each starts with.
 	 *
 	 * @return array<string, array{0: mixed, 1: string|null}>
 	 */
 	public static function references(): array {
 		return [
-			'bare number' => ['1.4.3', '1.4.3'],
-			'number with title' => ['2.4.7 Focus Visible', '2.4.7'],
-			'leading whitespace' => ['  3.3.2 Labels or Instructions', '3.3.2'],
-			'two-part number' => ['1.4', null],
-			'not a number' => ['Focus Visible', null],
-			'number not at the start' => ['see 1.4.3', null],
-			'not a string' => [143, null],
-			'null' => [null, null],
+			'number and title'      => ['2.1.1 Keyboard', '2.1.1'],
+			'number only'           => ['1.4.3', '1.4.3'],
+			'leading spaces'        => ['  4.1.2 Name, Role, Value', '4.1.2'],
+			'two-digit part'        => ['1.4.10 Reflow', '1.4.10'],
+			'title before number'   => ['Keyboard 2.1.1', null],
+			'two parts only'        => ['2.1 Keyboard Accessible', null],
+			'title only'            => ['Focus Visible', null],
+			'empty text'            => ['', null],
+			'not a string'          => [211, null],
+			'null'                  => [null, null],
 		];
 	}//end references()
 
 	/**
-	 * The criterion number is read from the start of a reference.
+	 * A free-text reference is compared on the criterion number it starts with.
 	 *
-	 * @param mixed       $reference The reference.
-	 * @param string|null $expected  The number.
+	 * @param mixed       $reference The stored reference.
+	 * @param string|null $expected  The number read from it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-per-criterion-conformance-record
 	 */
 	#[DataProvider('references')]
-	public function testNumberOf(mixed $reference, ?string $expected): void {
-		self::assertSame($expected, (new WcagCriteriaCatalogue())->numberOf(reference: $reference));
-	}//end testNumberOf()
+	public function testNumberOfReadsTheLeadingCriterionNumber(mixed $reference, ?string $expected): void {
+		$this->assertSame($expected, (new WcagCriteriaCatalogue())->numberOf($reference));
+	}//end testNumberOfReadsTheLeadingCriterionNumber()
 }//end class
