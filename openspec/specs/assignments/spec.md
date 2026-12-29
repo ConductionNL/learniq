@@ -898,6 +898,7 @@ The learner who handed in a Submission MUST be able to read its `PeerFeedbackSum
 - **THEN** no summary is returned
 
 #### Scenario: Nothing released yet
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testIgnoresNonReleasedTransitions (phpunit): a review that is not released writes no summary -->
 - **GIVEN** Fenna's Submission whose PeerReviews are all `assigned` or `submitted`
 - **WHEN** Fenna opens her submission
 - **THEN** no summary is shown
@@ -948,6 +949,8 @@ On the hand-in screen, a learner MUST be able to pick the file for their submiss
 `SubmissionWindowGuard` MUST refuse both `submit` and `submitLate` after the deadline of an assignment that does not allow late submission. The refusal MUST say that the deadline has passed and late work is not accepted.
 
 #### Scenario: A learner tries to hand in after the deadline
+
+<!-- @e2e exclude covered by SubmissionWindowGuardTest::testALateHandInIsRefusedWithTheReason (phpunit): both transitions are refused with the exact sentence, so the draft cannot move -->
 
 - **GIVEN** an assignment whose deadline has passed and that does not accept late work
 - **WHEN** the learner tries to hand in their draft
