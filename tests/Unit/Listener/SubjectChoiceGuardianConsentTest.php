@@ -55,8 +55,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(ListenerSchemaResolver::class)]
 #[UsesClass(ListenerSlugContract::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ElectiveRuleChecks::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class SubjectChoiceGuardianConsentTest extends TestCase {
 
 	private const TENANT = '11111111-1111-4111-8111-111111111111';

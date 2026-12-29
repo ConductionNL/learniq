@@ -98,7 +98,7 @@ class PortalEmployerCertificatesControllerTest extends TestCase {
 		bool $verified=true,
 		?string $claim='*'
 	): PortalEmployerCertificatesController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('signed');
 		$request->method('getParam')->willReturnCallback(static fn (string $name): mixed => (['organisationRef' => $company][$name] ?? null));
 
@@ -111,19 +111,19 @@ class PortalEmployerCertificatesControllerTest extends TestCase {
 			$claims['organisationRef'] = $claim;
 		}
 
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifier::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifier::class);
 		if ($verified === false) {
 			$claims = null;
 		}
 
 		$verifier->method('verify')->willReturn($claims);
 
-		$tenancy = $this->createMock(originalClassName: EmployerCompanyTenancy::class);
+		$tenancy = $this->createMock(type: EmployerCompanyTenancy::class);
 		$tenancy->method('holds')->willReturnCallback(
 			static fn (string $organisationRef, string $organisation): bool => $organisationRef === 'co-a' && $organisation === 'school-a'
 		);
 
-		$archives = $this->createMock(originalClassName: EmployerCertificatesArchiveInterface::class);
+		$archives = $this->createMock(type: EmployerCertificatesArchiveInterface::class);
 		$archives->method('make')->willReturnCallback(
 			function (string $organisationRef): PortalOutcome {
 				$this->made[] = $organisationRef;

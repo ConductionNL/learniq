@@ -154,7 +154,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testARangeOpenEndIsNotTranslated(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL '.$text);
 		$rule   = ['field' => 'reasonKind', 'values' => ['illness']];
 		$config = (new PortalLabelTranslator(l10n: $l10n))->translate(manifest: ['label' => 'When?', 'openEndWhen' => $rule]);

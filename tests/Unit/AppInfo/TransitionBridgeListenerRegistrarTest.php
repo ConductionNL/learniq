@@ -51,7 +51,7 @@ class TransitionBridgeListenerRegistrarTest extends TestCase {
 	 */
 	private function capture(callable $register): array {
 		$pairs = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$pairs): void {
 				$pairs[] = $event . ' => ' . $listener;

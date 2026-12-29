@@ -169,16 +169,16 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 	public function testWithoutANamedProviderTheIntegriqProviderChecksAndFailsClosed(): void {
 		foreach ([null, '', 'integriq'] as $named) {
 			$this->savedObjects = [];
-			$apps = $this->createMock(originalClassName: IAppManager::class);
+			$apps = $this->createMock(type: IAppManager::class);
 			$apps->method('isEnabledForUser')->willReturn(false);
 			$provider = new IntegriqLeerbedrijfVerification(
-				dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+				dispatcher: $this->createMock(type: IEventDispatcher::class),
 				appManager: $apps,
-				timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
-				reports: $this->createMock(originalClassName: ConnectionReportService::class)
+				timeFactory: $this->createMock(type: ITimeFactory::class),
+				reports: $this->createMock(type: ConnectionReportService::class)
 			);
 			$asked = [];
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->willReturnCallback(
 				static function (string $id) use (&$asked, $provider): object {
 					$asked[] = $id;
@@ -203,7 +203,7 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 			$this->assertSame(expected: IntegriqLeerbedrijfVerification::REASON_NO_INTEGRIQ, actual: $saved['trainingCompanyVerification']['reason']);
 			$this->assertNotEmpty(actual: $saved['trainingCompanyVerification']['checkedAt']);
 
-			$guard   = new BpvConfirmationGuard(logger: $this->createMock(originalClassName: LoggerInterface::class));
+			$guard   = new BpvConfirmationGuard(logger: $this->createMock(type: LoggerInterface::class));
 			$verdict = $guard->check(object: $saved, action: 'confirm', userId: '');
 			$this->assertFalse(condition: $verdict->isAllowed());
 		}//end foreach
@@ -387,7 +387,7 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 				return ['status' => 'verified', 'erkenningNumber' => '100234567', 'expiresAt' => '2027-01-31T00:00:00+00:00', 'raw' => []];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($fakeProvider);
 
 		$this->makeHandler(container: $container)->handle(
@@ -435,19 +435,19 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 				);
 			}
 		};
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturn(false);
 		$pending = new IntegriqLeerbedrijfVerification(
-			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			dispatcher: $this->createMock(type: IEventDispatcher::class),
 			appManager: $apps,
-			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
-			reports: $this->createMock(originalClassName: ConnectionReportService::class)
+			timeFactory: $this->createMock(type: ITimeFactory::class),
+			reports: $this->createMock(type: ConnectionReportService::class)
 		);
 
 		$validator = new Validator();
 		foreach (['verified' => $verified, 'pending' => $pending] as $status => $provider) {
 			$this->savedObjects = [];
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->willReturn($provider);
 			$this->makeHandler(container: $container)->handle(
 				event: $this->makeEvent(

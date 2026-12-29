@@ -162,7 +162,7 @@ class PruneRetiredSchemasTest extends TestCase {
 	 * @return PruneRetiredSchemas
 	 */
 	private function makeStep(bool $openRegisterPresent = true): PruneRetiredSchemas {
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(type: SchemaMapper::class);
 		$schemaMapper->method('findAllByApplicationAndSlug')->willReturnCallback(
 			function (string $slug, string $application): array {
 				if (in_array($application, $this->failingLookups, true) === true) {
@@ -173,7 +173,7 @@ class PruneRetiredSchemasTest extends TestCase {
 			}
 		);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(type: RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturnCallback(
 			function (?array $filters = [], bool $_multitenancy = true): array {
 				return ($_multitenancy === false) ? $this->registers : [];
@@ -187,7 +187,7 @@ class PruneRetiredSchemasTest extends TestCase {
 			}
 		);
 
-		$deletion = $this->createMock(originalClassName: SchemaDeletionService::class);
+		$deletion = $this->createMock(type: SchemaDeletionService::class);
 		$deletion->method('countObjectsCascadeWouldDelete')->willReturnCallback(
 			fn (Schema $schema): int => ($this->objectCounts[$schema->getId()] ?? 0)
 		);
@@ -208,7 +208,7 @@ class PruneRetiredSchemasTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($openRegisterPresent, $schemaMapper, $registerMapper, $deletion): object {
 				if ($openRegisterPresent === false) {
@@ -223,7 +223,7 @@ class PruneRetiredSchemasTest extends TestCase {
 			}
 		);
 
-		$archive = $this->createMock(originalClassName: ArchiveRetiredPaymentObjects::class);
+		$archive = $this->createMock(type: ArchiveRetiredPaymentObjects::class);
 		$archive->method('isFullyArchived')->willReturnCallback(
 			fn (string $schema, int $expectedRows): bool => in_array($schema, $this->archived, true)
 		);
@@ -240,7 +240,7 @@ class PruneRetiredSchemasTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function repairOutput(): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$record = function (string $message): void {
 			$this->messages[] = $message;
 		};

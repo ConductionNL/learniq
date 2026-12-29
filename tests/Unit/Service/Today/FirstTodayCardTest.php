@@ -30,7 +30,7 @@ class FirstTodayCardTest extends TestCase {
 	 * @return FirstTodayCard
 	 */
 	private function card(): FirstTodayCard {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters=[]): string => vsprintf($text, (array) $parameters)
 		);
