@@ -72,7 +72,7 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 
 ### Requirement: An administrator merges a duplicate account from the learner's page
 
-`LearnerProfileDetail` MUST offer "Merge into another account" to users in `hr` and `compliance-officers` on a profile in state `active`, and to nobody else. The action MUST ask for the surviving profile through a picker limited to other active profiles, MUST ask for confirmation naming both profiles, and MUST then run the `merge` transition with `mergedInto` set to the chosen profile. The page MUST NOT offer `delete`.
+`LearnerProfileDetail` MUST offer "Merge into another account" to users in `hr` and `compliance-officers` on a profile in state `active`, and to nobody else. The action MUST ask for the surviving profile through a picker limited to other active profiles, MUST ask for confirmation naming both profiles, and MUST then run the `merge` transition with `mergedInto` set to the chosen profile. The page MUST NOT offer `delete`. The `merge` transition declares `authorization: ["hr", "compliance-officers"]` in the register, so OpenRegister refuses it for anyone else and leaves it out of the available actions the page lists.
 
 #### Scenario: Merge two accounts of one pupil
 
