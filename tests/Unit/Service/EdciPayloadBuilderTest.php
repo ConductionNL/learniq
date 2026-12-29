@@ -141,6 +141,7 @@ class EdciPayloadBuilderTest extends TestCase {
 			$payload
 		);
 	}//end testACredentialWithoutACourseClaimsNothing()
+
 	/**
 	 * The two values the build derives into its source: the credential urn from
 	 * the credential's id and the issuer from its DID, both as the payload's ids.
@@ -154,5 +155,4 @@ class EdciPayloadBuilderTest extends TestCase {
 		self::assertSame('urn:uuid:11111111-1111-4111-8111-111111111111', $payload['id']);
 		self::assertSame('did:web:learniq:t1:abc', $payload['issuer']['id']);
 	}//end testTheCredentialUrnAndIssuerDidComeFromTheCredential()
-
 }//end class
