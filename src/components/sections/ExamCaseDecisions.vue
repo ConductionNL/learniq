@@ -230,6 +230,11 @@ import {
 } from '../../utils/examBoard.js'
 import { sectionObject } from '../../utils/sectionContext.js'
 
+const JSON_HEADERS = Object.freeze({
+	'OCS-APIREQUEST': 'true',
+	Accept: 'application/json',
+})
+
 export default {
 	name: 'ExamCaseDecisions',
 
@@ -281,6 +286,18 @@ export default {
 		},
 
 		/**
+		 * @return {string|undefined} The case's id, from the loaded case or the page.
+		 * @spec exclude Plain accessor of the case id.
+		 */
+		caseId() {
+			return (
+				this.caseObject?.id
+				?? this.caseObject?.['@self']?.id
+				?? this.context.objectId
+			)
+		},
+
+		/**
 		 * @return {boolean} Whether this is an exemption request rather than a fraud case.
 		 * @spec openspec/specs/exam-board/spec.md#requirement-frontend-is-declarative-with-one-shared-custom-detail-view
 		 */
@@ -321,36 +338,11 @@ export default {
 		 * @spec openspec/specs/exam-board/spec.md#requirement-fraudcase-read-access-is-restricted-hearing-decision-internals-are-withheld-by-the-server
 		 */
 		async transition(action, payload = {}) {
-			const id =
-				this.caseObject?.id
-				?? this.caseObject?.['@self']?.id
-				?? this.context.objectId
 			this.saving = true
 			this.saveError = null
 			try {
-				const headers = {
-					'OCS-APIREQUEST': 'true',
-					Accept: 'application/json',
-					'Content-Type': 'application/json',
-				}
-				const resp = await fetch(generateUrl(transitionUrl(id)), {
-					method: 'POST',
-					headers,
-					body: JSON.stringify({ action, data: payload }),
-				})
-				if (!resp.ok) {
-					throw new Error(`Transition '${action}' failed: ${resp.status}`)
-				}
-				const reread = await fetch(
-					generateUrl(
-						`/apps/openregister/api/objects/${this.context.register}/${this.context.schema}/${id}`,
-					),
-					{ headers },
-				)
-				if (reread.ok && typeof this.context.setObject === 'function') {
-					const json = await reread.json()
-					this.context.setObject(json.object ?? json)
-				}
+				await this.postTransition(action, payload)
+				await this.showCurrentCase()
 			} catch (err) {
 				this.saveError = this.t(
 					'learniq',
@@ -360,6 +352,45 @@ export default {
 				console.error(`[ExamCaseDecisions] transition(${action}) error`, err)
 			} finally {
 				this.saving = false
+			}
+		},
+
+		/**
+		 * Post one lifecycle transition on this case; a refused one throws.
+		 *
+		 * @param {string} action Transition name.
+		 * @param {object} payload Fields the server-side guard reads with the transition.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/exam-board/spec.md#requirement-fraudcase-read-access-is-restricted-hearing-decision-internals-are-withheld-by-the-server
+		 */
+		async postTransition(action, payload) {
+			const resp = await fetch(generateUrl(transitionUrl(this.caseId)), {
+				method: 'POST',
+				headers: { ...JSON_HEADERS, 'Content-Type': 'application/json' },
+				body: JSON.stringify({ action, data: payload }),
+			})
+			if (!resp.ok) {
+				throw new Error(`Transition '${action}' failed: ${resp.status}`)
+			}
+		},
+
+		/**
+		 * Read the case again and show it on the detail page, without a reload.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/exam-board/spec.md#requirement-frontend-is-declarative-with-one-shared-custom-detail-view
+		 */
+		async showCurrentCase() {
+			const { register, schema, setObject } = this.context
+			const resp = await fetch(
+				generateUrl(
+					`/apps/openregister/api/objects/${register}/${schema}/${this.caseId}`,
+				),
+				{ headers: JSON_HEADERS },
+			)
+			if (resp.ok && typeof setObject === 'function') {
+				const json = await resp.json()
+				setObject(json.object ?? json)
 			}
 		},
 
