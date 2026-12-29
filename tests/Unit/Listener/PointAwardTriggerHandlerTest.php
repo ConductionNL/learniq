@@ -356,6 +356,7 @@ class PointAwardTriggerHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/engagement/spec.md#requirement-points-are-awarded-only-for-real-already-firing-events
+	 * @spec openspec/specs/engagement/spec.md#scenario-editing-a-pointrules-points-value-does-not-reprice-existing-awards
 	 */
 	public function testRuleEditDoesNotReprisePastAwards(): void {
 		$now = new DateTime('2026-07-15 10:00:00', new DateTimeZone('Europe/Amsterdam'));
