@@ -222,17 +222,23 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 
 #### Scenario: A coordinator-only stagecoördinator sees the placements
 
+<!-- @e2e exclude covered in part by tests/Unit/Register/BpvAccessBlocksTest.php::testACoordinatorReadsPlacementsAndStaffWriteThem (phpunit: the register grants the coordinators group read, create and update, and no delete). Not asserted: that the index lists the tenant's placements in a browser -->
+
 - **GIVEN** a user in the `coordinators` group and in no other learniq group
 - **WHEN** they open the BPV placements index
 - **THEN** the placements of their tenant are listed
 
 #### Scenario: The named coach reads their own placement
 
+<!-- @e2e exclude covered by tests/Unit/Register/BpvAccessBlocksTest.php::testTheNamedCoachAndTheLearnerReadOnlyTheirOwnPlacement (phpunit: the register matches schoolCoachId to the user, so a placement naming another coach is not matched). Not asserted: the read itself, which OpenRegister enforces -->
+
 - **GIVEN** a `BpvPlacement` whose `schoolCoachId` is user `coach-01`, who is in none of the listed groups
 - **WHEN** `coach-01` reads that placement
 - **THEN** the read succeeds, and a placement naming another coach stays hidden from them
 
 #### Scenario: A learner reads their own placement only
+
+<!-- @e2e exclude covered by tests/Unit/Register/BpvAccessBlocksTest.php::testTheNamedCoachAndTheLearnerReadOnlyTheirOwnPlacement (phpunit: the register matches learnerId to the user and grants no learner group). Not asserted: the list result, which OpenRegister enforces -->
 
 - **GIVEN** two placements, one with `learnerId` `leerling-01` and one for another learner
 - **WHEN** `leerling-01` lists placements
@@ -242,11 +248,15 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 `Praktijkopleider` MUST declare an `authorization` block. Read MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads`, `coordinators` and `administration-managers`; create and update to `instructors`, `hr`, `compliance-officers`, `team-leads` and `coordinators`. It MUST NOT carry a self-match entry, because a praktijkopleider has no Nextcloud account.
 
 #### Scenario: A coordinator registers a workplace supervisor
+
+<!-- @e2e exclude covered in part by tests/Unit/Register/BpvAccessBlocksTest.php::testOnlyStaffReadAndRegisterSupervisorsAndNoLearnerSeesContactDetails (phpunit: the register grants the coordinators group create and read on Praktijkopleider). Not asserted: the create and read-back through OpenRegister -->
 - **GIVEN** a user in the `coordinators` group
 - **WHEN** they create a `Praktijkopleider` for a leerbedrijf
 - **THEN** the object is created and they can read it back
 
 #### Scenario: A learner cannot read supervisor contact details
+
+<!-- @e2e exclude covered by tests/Unit/Register/BpvAccessBlocksTest.php::testOnlyStaffReadAndRegisterSupervisorsAndNoLearnerSeesContactDetails and ::testASupervisorCarriesNoSelfMatchBecauseTheyHaveNoAccount (phpunit: only the staff groups can read, with no self-match rule). Not asserted: the empty list OpenRegister returns -->
 - **GIVEN** a user in no staff group
 - **WHEN** they list `Praktijkopleider` objects
 - **THEN** no object is returned

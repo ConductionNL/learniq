@@ -151,6 +151,8 @@ adding `ConferenceReport` to that composer is an explicit future follow-up, not 
 
 #### Scenario: A teacher records a conversation report after a completed slot
 
+<!-- @e2e exclude covered by ConferenceReportRegisterShapeTest::testAReportIsLinkedToItsSlotAndLearner, testRecordingMovesADraftToRecorded, testRecordingNotifiesTheLearner (phpunit) -->
+
 - **GIVEN** a `ConferenceSlot` in `completed` status
 - **WHEN** the teacher records a `ConferenceReport` with a narrative and attendees
 - **THEN** the report persists linked to the slot and the learner
@@ -166,6 +168,8 @@ cannot render) and `ConferenceScheduleBoard` (the coordinator's manual-override 
 `waitlisted` signups and triggering `regenerate`). No PHP CRUD controller MUST be introduced.
 
 #### Scenario: Booking and coordinator resolution use the two named custom views only
+
+<!-- @e2e covered by tests/e2e/spec-coverage/manifest-declarative-surfaces.spec.ts (parent-conferences: BookConferenceSlotsView is one of exactly two custom pages; ConferenceScheduleBoard renders and no PHP CRUD controller answers) -->
 
 - **GIVEN** the parent-conferences frontend is configured
 - **WHEN** a guardian books slots and a coordinator resolves a waitlisted signup
