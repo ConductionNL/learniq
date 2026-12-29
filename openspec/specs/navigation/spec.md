@@ -428,6 +428,8 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 
 #### Scenario: A learner keeps their own entries
 
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts ("a learner keeps their own entries and gets no primary button": the ten entries in this order, without Pick electives on a corporate workspace) -->
+
 - **GIVEN** a user whose primary role is `learner`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, My timetable, Course catalogue, My learning record, Check in, My work groups, My evaluations, Optional lessons and Pick electives
