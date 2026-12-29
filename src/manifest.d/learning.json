@@ -4996,10 +4996,48 @@
 		{
 			"id": "TimetableConflictQueue",
 			"route": "/timetable-conflict-queue",
-			"type": "custom",
+			"type": "index",
 			"title": "Timetable conflict queue",
-			"component": "TimetableConflictQueue",
-			"_note": "timetabling-and-substitution: the scheduling-coordinator's review queue for open/acknowledged TimetableConflict rows (acknowledge/resolve actions). The one genuine new routed custom view this change adds — every other Room/TimetableConflict/ExamAccommodation screen is a declarative manifest page. SubstitutionModal.vue is a dialog opened from MyTimetable.vue, not a routed page."
+			"config": {
+				"showTitle": true,
+				"register": "learniq",
+				"schema": "timetable-conflict",
+				"readOnly": true,
+				"columns": ["kind", "severity", "sessionIds", "detectedAt", "lifecycle"],
+				"defaultSort": {"field": "detectedAt", "direction": "desc"},
+				"quickFilters": [
+					{"label": "Waiting for review", "filter": {"lifecycle": "open"}, "default": true, "showCount": true},
+					{"label": "Acknowledged", "filter": {"lifecycle": "acknowledged"}, "showCount": true}
+				],
+				"actions": [
+					{
+						"id": "acknowledge-conflict",
+						"label": "Acknowledge",
+						"icon": "EyeOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/openregister/api/objects/@objectId/transition",
+						"payload": {"action": "acknowledge"},
+						"successMessage": "Conflict acknowledged.",
+						"visibleWhen": {"field": "lifecycle", "op": "eq", "value": "open"}
+					},
+					{
+						"id": "resolve-conflict",
+						"label": "Resolve",
+						"icon": "CheckCircleOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/openregister/api/objects/@objectId/transition",
+						"payload": {"action": "resolve"},
+						"successMessage": "Conflict resolved.",
+						"visibleWhen": {"field": "lifecycle", "op": "in", "value": ["open", "acknowledged"]}
+					}
+				],
+				"headerActions": [
+					{"id": "import-timetable", "label": "Import a timetable", "icon": "FileUploadOutline", "type": "open-modal", "target": "TimetableImportDialog"}
+				]
+			},
+			"_note": "timetabling-and-substitution: the scheduling-coordinator's review queue for open/acknowledged TimetableConflict rows. A conflict is acknowledged or resolved by hand through the lifecycle transitions (the detector never auto-resolves, and nothing here edits a Session). The import dialog is a registered modal; the import endpoint checks exchange.request itself."
 		},
 		{
 			"id": "Rubrics",

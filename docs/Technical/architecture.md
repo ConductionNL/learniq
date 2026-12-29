@@ -505,8 +505,8 @@ reality":
   window).
 - **Frontend** — declarative `Room`/`TimetableConflict`/`ExamAccommodation` index/detail pages in
   `src/manifest.json`; two named custom views, `src/dialogs/SubstitutionModal.vue` (cancel/substitute,
-  opened from `MyTimetable.vue`) and `src/views/TimetableConflictQueue.vue` (the coordinator's
-  acknowledge/resolve review queue).
+  opened from `MyTimetable.vue`); the coordinator's acknowledge/resolve review queue is a declared
+  index page (`TimetableConflictQueue` in `src/manifest.d/learning.json`).
 - **Out of scope, tracked as cross-repo follow-ups**: the OpenConnector Zermelo/Untis/Xedule wire adapters
   themselves (`ConductionNL/openconnector`), and wiring `ExamAccommodation` into the `assessment` capability.
 

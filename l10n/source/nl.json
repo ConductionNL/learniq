@@ -7682,7 +7682,11 @@
         "Changes in last sync": "Wijzigingen bij laatste synchronisatie",
         "The date of this evening.": "De datum van deze avond.",
         "The time the first conversation of this evening starts, as HH:MM.": "Het tijdstip waarop het eerste gesprek van deze avond begint, als UU:MM.",
-        "The time the last conversation of this evening ends, as HH:MM.": "Het tijdstip waarop het laatste gesprek van deze avond eindigt, als UU:MM."
+        "The time the last conversation of this evening ends, as HH:MM.": "Het tijdstip waarop het laatste gesprek van deze avond eindigt, als UU:MM.",
+        "Waiting for review": "Wacht op beoordeling",
+        "Conflict acknowledged.": "Conflict bevestigd.",
+        "Conflict resolved.": "Conflict opgelost.",
+        "You may not import a timetable.": "Je mag geen rooster importeren."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

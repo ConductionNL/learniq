@@ -486,9 +486,9 @@ const TakeAssessmentView = lazyComponent(
 // (mirrors ComposeReportPeriodModal's shape), not registered here. Room,
 // TimetableConflict, and ExamAccommodation index/detail pages are declarative
 // manifest pages.
-const TimetableConflictQueue = lazyComponent(
-	() => import('./views/TimetableConflictQueue.vue'),
-	'TimetableConflictQueue',
+const TimetableImportDialog = lazyComponent(
+	() => import('./dialogs/TimetableImportDialog.vue'),
+	'TimetableImportDialog',
 )
 // timetabling-visibility-rules: other timetables within the school's policy.
 const TimetableLookup = lazyComponent(
@@ -591,6 +591,12 @@ export default {
 	CredentialMigrationDialog: {
 		kind: 'modal',
 		component: CredentialMigrationDialog,
+		propsSchema: { type: 'object', properties: {} },
+	},
+	// The "Import a timetable" header action of the timetable conflict queue.
+	TimetableImportDialog: {
+		kind: 'modal',
+		component: TimetableImportDialog,
 		propsSchema: { type: 'object', properties: {} },
 	},
 	CredentialRevokeDialog: {
@@ -739,7 +745,6 @@ export default {
 	SkillsGapDashboard: page(SkillsGapDashboard),
 	SubjectChoicePicker: page(SubjectChoicePicker),
 	TakeAssessmentView: page(TakeAssessmentView),
-	TimetableConflictQueue: page(TimetableConflictQueue),
 
 	// --- Body sections (manifest `config.bodyWidgets`), resolved by
 	//     CnBodySections. Not grid widgets, so not counted by the

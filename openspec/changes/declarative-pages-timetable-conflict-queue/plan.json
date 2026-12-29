@@ -1,0 +1,5 @@
+{
+	"change": "declarative-pages-timetable-conflict-queue",
+	"tracking_issue": 4154,
+	"feature_branch": "feature/4154/timetable-conflict-queue"
+}
