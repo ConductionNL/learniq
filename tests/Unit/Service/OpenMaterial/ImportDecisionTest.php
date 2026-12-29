@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Unit tests for ImportDecision
+ * Learniq import decision unit tests.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Service\OpenMaterial
  *
  * @author    Conduction Development Team <dev@conductio.nl>
@@ -15,8 +15,6 @@
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
- *
- * @spec openspec/specs/open-learning-material/spec.md#requirement-licence-rules-are-enforced-on-the-server
  */
 
 declare(strict_types=1);
@@ -28,38 +26,63 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The link, copy or refused decision of an import and its non-commercial flag.
+ * A decision names link, copy or refused with its reason, and carries the non-commercial flag.
+ *
+ * @spec openspec/specs/open-learning-material/spec.md#requirement-licence-rules-are-enforced-on-the-server
  */
 #[CoversClass(ImportDecision::class)]
 class ImportDecisionTest extends TestCase {
 
 	/**
-	 * A new decision is not flagged and serialises with its mode and reason.
+	 * A new decision keeps its mode and reason and is not flagged non-commercial.
 	 *
 	 * @return void
 	 */
-	public function testDecisionIsCommercialByDefault(): void {
-		$decision = new ImportDecision(mode: ImportDecision::REFUSED, reason: 'no-derivatives');
+	public function testNewDecisionIsCommercialByDefault(): void {
+		$decision = new ImportDecision(mode: ImportDecision::LINK, reason: 'no-derivatives');
 
-		self::assertFalse($decision->isNonCommercial());
-		self::assertSame(['mode' => 'refused', 'reason' => 'no-derivatives', 'nonCommercial' => false], $decision->toArray());
-	}//end testDecisionIsCommercialByDefault()
+		$this->assertSame('link', $decision->mode);
+		$this->assertSame('no-derivatives', $decision->reason);
+		$this->assertFalse($decision->isNonCommercial());
+		$this->assertSame(
+			['mode' => 'link', 'reason' => 'no-derivatives', 'nonCommercial' => false],
+			$decision->toArray()
+		);
+	}//end testNewDecisionIsCommercialByDefault()
 
 	/**
-	 * Flagging returns a new decision and leaves the original as it was.
+	 * Flagging returns a new decision and leaves the original untouched.
 	 *
 	 * @return void
 	 */
 	public function testWithNonCommercialReturnsFlaggedCopy(): void {
-		$decision = new ImportDecision(mode: ImportDecision::COPY, reason: 'attribution');
-		$flagged = $decision->withNonCommercial(nonCommercial: true);
+		$decision = new ImportDecision(mode: ImportDecision::COPY, reason: 'open-licence');
+		$flagged  = $decision->withNonCommercial(true);
 
-		self::assertNotSame($decision, $flagged);
-		self::assertFalse($decision->isNonCommercial());
-		self::assertTrue($flagged->isNonCommercial());
-		self::assertSame(['mode' => 'copy', 'reason' => 'attribution', 'nonCommercial' => true], $flagged->toArray());
-		self::assertFalse($flagged->withNonCommercial(nonCommercial: false)->isNonCommercial());
+		$this->assertNotSame($decision, $flagged);
+		$this->assertFalse($decision->isNonCommercial());
+		$this->assertTrue($flagged->isNonCommercial());
+		$this->assertSame('copy', $flagged->mode);
+		$this->assertSame('open-licence', $flagged->reason);
+		$this->assertSame(
+			['mode' => 'copy', 'reason' => 'open-licence', 'nonCommercial' => true],
+			$flagged->toArray()
+		);
 	}//end testWithNonCommercialReturnsFlaggedCopy()
+
+	/**
+	 * The flag can be switched off again on a flagged decision.
+	 *
+	 * @return void
+	 */
+	public function testFlagCanBeClearedAgain(): void {
+		$flagged = (new ImportDecision(mode: ImportDecision::REFUSED, reason: 'no-licence'))->withNonCommercial(true);
+		$cleared = $flagged->withNonCommercial(false);
+
+		$this->assertTrue($flagged->isNonCommercial());
+		$this->assertFalse($cleared->isNonCommercial());
+		$this->assertSame('refused', $cleared->mode);
+	}//end testFlagCanBeClearedAgain()
 
 	/**
 	 * The three modes keep their API values.
@@ -67,8 +90,8 @@ class ImportDecisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testModeValues(): void {
-		self::assertSame('link', ImportDecision::LINK);
-		self::assertSame('copy', ImportDecision::COPY);
-		self::assertSame('refused', ImportDecision::REFUSED);
+		$this->assertSame('link', ImportDecision::LINK);
+		$this->assertSame('copy', ImportDecision::COPY);
+		$this->assertSame('refused', ImportDecision::REFUSED);
 	}//end testModeValues()
 }//end class
