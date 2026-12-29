@@ -89,4 +89,22 @@ class PupilGradesTest extends TestCase {
 		$this->assertSame(['average' => null, 'insufficient' => 0, 'insufficientSubjects' => 0], $result);
 		$this->assertSame(['average' => null, 'insufficient' => 0, 'insufficientSubjects' => 0], (new PupilGrades())->grades([]));
 	}//end testNoCountingGradeGivesNoAverage()
+
+	/**
+	 * A grade below 5.5 is insufficient and 5.5 itself is not, once per entry and once per subject average.
+	 *
+	 * @return void
+	 */
+	public function testAFiveAndAHalfIsSufficient(): void {
+		$entries = [
+			['value' => 5.0, 'lifecycle' => 'published', 'courseName' => 'Maths'],
+			['value' => 4.0, 'lifecycle' => 'published', 'courseName' => 'Maths'],
+			['value' => 5.5, 'lifecycle' => 'published', 'courseName' => 'Dutch'],
+			['value' => 8.0, 'lifecycle' => 'published', 'courseName' => 'Art'],
+		];
+
+		$result = (new PupilGrades())->grades($entries);
+
+		$this->assertSame(['average' => 5.6, 'insufficient' => 2, 'insufficientSubjects' => 1], $result);
+	}//end testAFiveAndAHalfIsSufficient()
 }//end class
