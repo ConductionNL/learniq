@@ -6964,7 +6964,13 @@
         "The time the last conversation of this evening ends, as HH:MM.": "The time the last conversation of this evening ends, as HH:MM.",
         "No enrolments yet": "No enrolments yet",
         "No attendance records yet": "No attendance records yet",
-        "No credentials yet": "No credentials yet"
+        "No credentials yet": "No credentials yet",
+        "No courses yet": "No courses yet",
+        "No programmes yet": "No programmes yet",
+        "No assignments yet": "No assignments yet",
+        "No assessments yet": "No assessments yet",
+        "No learning plans yet": "No learning plans yet",
+        "Due date": "Due date"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

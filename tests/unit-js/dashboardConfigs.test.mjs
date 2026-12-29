@@ -27,6 +27,9 @@ const golden = JSON.parse(
 const peopleGolden = JSON.parse(
 	readFileSync(new URL('./fixtures/peopleDashboard.json', import.meta.url), 'utf8'),
 )
+const learningGolden = JSON.parse(
+	readFileSync(new URL('./fixtures/learningDashboard.json', import.meta.url), 'utf8'),
+)
 
 async function buildAll() {
 	mock.timers.enable({ apis: ['Date'], now: new Date('2026-03-04T10:00:00Z') })
@@ -38,7 +41,6 @@ async function buildAll() {
 			scopePending: false,
 		})
 		const pending = instanceOf(roles, { scope: null, scopePending: true })
-		const learningView = instanceOf(await loadSfc('src/views/LearningDashboard.vue'))
 		const complianceView = instanceOf(await loadSfc('src/views/LearniqCompliance.vue'))
 		return JSON.parse(
 			JSON.stringify({
@@ -47,8 +49,6 @@ async function buildAll() {
 				teacherScoped: scoped.teacherConfig,
 				teacherPending: pending.teacherConfig,
 				student: schoolWide.studentConfig,
-				learningWidgets: learningView.widgets,
-				learningLayout: learningView.layout,
 				complianceWidgets: complianceView.widgets,
 				complianceLayout: complianceView.layout,
 			}),
@@ -80,8 +80,39 @@ test('the People dashboard page declares the tiles and grid its component built'
 	)
 })
 
+test('the Learning dashboard page declares the tiles and grid its component built', () => {
+	// The Learning dashboard was a component until learniq#4154; its course
+	// count and grid, pinned below as that component built them, now live in
+	// the manifest, and each of its six lists is an object-table on that grid.
+	const fragment = JSON.parse(
+		readFileSync(new URL('../../src/manifest.d/learning.json', import.meta.url), 'utf8'),
+	)
+	const page = fragment.pages.find((entry) => entry.id === 'LearningDashboard')
+	assert.equal(page.type, 'dashboard')
+	assert.equal(page.component, undefined)
+	const config = page.config
+	assert.deepEqual(
+		config.widgets.filter((widget) => widget.type === 'stat'),
+		learningGolden.widgets.filter((widget) => widget.type === 'stat'),
+	)
+	assert.deepEqual(config.layout, learningGolden.layout)
+	assert.deepEqual(
+		config.widgets.map((widget) => widget.id),
+		learningGolden.widgets.map((widget) => widget.id),
+	)
+	const lists = config.widgets.filter((widget) => widget.type === 'object-table')
+	assert.equal(lists.length, 6)
+	assert.deepEqual(
+		lists.map((widget) => widget.content.viewAllRoute.name),
+		['Courses', 'Programmes', 'Assignments', 'Assessments', 'LearningPlans', 'GradeEntries'],
+	)
+	for (const widget of lists) {
+		assert.equal(widget.content.source.limit, 6, widget.id)
+	}
+})
+
 test('each build hands out fresh layout objects', async () => {
-	for (const file of ['src/views/LearningDashboard.vue', 'src/views/LearniqCompliance.vue']) {
+	for (const file of ['src/views/LearniqCompliance.vue']) {
 		const view = await loadSfc(file)
 		const first = instanceOf(view).layout
 		first[0].gridX = 99
