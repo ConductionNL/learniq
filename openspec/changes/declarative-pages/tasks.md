@@ -8,6 +8,6 @@
 - [ ] `TimetableConflictQueue`: declare as index page on TimetableConflict with status filter and acknowledge/resolve row actions.
 - [ ] `LearningDashboard`: declare as dashboard page with registered widgets (ManageList etc.).
 - [ ] `LearnerHome`: declare as dashboard page (already CnDashboardPage) with registered widgets.
-- [ ] `PeopleDashboard`: declare as dashboard page (already CnDashboardPage) with GlobalSearch/ManageList widgets.
+- [x] `PeopleDashboard`: declare as dashboard page (already CnDashboardPage) with GlobalSearch/ManageList widgets.
 - [ ] Delete the components and CSS that are no longer used, and update or remove their specs.
 - [ ] Spec delta and tests.
