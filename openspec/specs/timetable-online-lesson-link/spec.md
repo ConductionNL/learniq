@@ -11,17 +11,23 @@ The system MUST let a teacher of the lesson set an https meeting link on a sessi
 
 #### Scenario: A learner joins from the timetable
 
+<!-- @e2e exclude no test pins this yet: the Join action opening a new tab is a browser behaviour of the timetable page. TimetableOnlineLessonLinkTest::testAnHttpsLinkIsKept covers only that an https link reaches the page (phpunit). -->
+
 - **GIVEN** a session with an online meeting link
 - **WHEN** a learner opens My timetable and chooses Join on that lesson
 - **THEN** the meeting opens in a new tab
 
 #### Scenario: An unsafe link is refused
 
+<!-- @e2e exclude covered in part by TimetableOnlineLessonLinkTest::testAnUnsafeLinkIsDropped and ::testTheRegisterRefusesAnUnsafeLink (phpunit: a javascript:, http or ftp link never reaches a page and the Session property's pattern refuses it). Not asserted: the reason shown in the editor. -->
+
 - **GIVEN** a teacher editing a session
 - **WHEN** the teacher enters a link that starts with javascript:
 - **THEN** the save is refused with the reason
 
 #### Scenario: A lesson without a link shows none
+
+<!-- @e2e exclude covered in part by TimetableOnlineLessonLinkTest::testAnUnsafeLinkIsDropped (phpunit: an absent link projects to null). Not asserted: that the timetable draws no Join action for it. -->
 
 - **GIVEN** a session without a link
 - **WHEN** a learner opens My timetable

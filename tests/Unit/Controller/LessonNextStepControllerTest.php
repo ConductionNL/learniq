@@ -20,7 +20,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#requirement-next-step-rules
- * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#requirement-preview-as-learner
+ * @spec openspec/specs/content-preview-as-learner/spec.md#requirement-preview-as-learner
  */
 
 declare(strict_types=1);
@@ -149,7 +149,7 @@ class LessonNextStepControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-learner-cannot-preview
+	 * @spec openspec/specs/content-preview-as-learner/spec.md#scenario-a-learner-cannot-preview
 	 */
 	public function testALearnerCannotPreview(): void {
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(uid: 'jan')->nextStep(lessonId: 'l-quiz', preview: '1', score: '80')->getStatus());
@@ -164,7 +164,7 @@ class LessonNextStepControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-teacher-walks-the-course-as-a-learner
+	 * @spec openspec/specs/content-preview-as-learner/spec.md#scenario-a-teacher-walks-the-course-as-a-learner
 	 */
 	public function testAnAuthorPreviewsWithASimulatedScore(): void {
 		$controller = $this->controller(uid: 'tom', views: ['teacher']);
@@ -180,7 +180,7 @@ class LessonNextStepControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-teacher-walks-the-course-as-a-learner
+	 * @spec openspec/specs/content-preview-as-learner/spec.md#scenario-a-teacher-walks-the-course-as-a-learner
 	 */
 	public function testTheCoursePreviewListsTheLessonsInOrder(): void {
 		$response = $this->controller(uid: 'tom', views: ['admin'])->coursePreview(courseId: 'c-1');

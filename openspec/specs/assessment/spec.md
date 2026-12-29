@@ -997,12 +997,16 @@ The scoring page MUST show one open question at a time, with every submitted att
 
 #### Scenario: A teacher marks question 3 for the whole class
 
+<!-- @e2e exclude covered by tests/unit-js/scoringPerQuestion.test.mjs 'Scenario "A teacher marks question 3 for the whole class": one question, every attempt, saved on each' (node unit test that mounts AssessmentScoringView, npm run test:js-unit) -->
+
 - **GIVEN** a test with two open questions and 25 submitted attempts
 - **WHEN** a teacher opens "Score open answers", which shows "Question 1 of 2", scores all 25 answers and saves
 - **THEN** each attempt's `manualScore` for question 1 is stored
 - **AND** after "Next question" the page shows question 2 with the 25 answers to it
 
 #### Scenario: A score above the maximum is refused
+
+<!-- @e2e exclude covered by tests/unit-js/scoringPerQuestion.test.mjs 'Scenario "A score above the maximum is refused": the field says so and nothing is saved' (node unit test that mounts AssessmentScoringView, npm run test:js-unit) -->
 
 - **GIVEN** an open question with a maximum score of 4
 - **WHEN** the teacher enters 5 for one learner
