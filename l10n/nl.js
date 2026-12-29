@@ -7431,7 +7431,13 @@ OC.L10N.register(
         "The time the last conversation of this evening ends, as HH:MM.": "Het tijdstip waarop het laatste gesprek van deze avond eindigt, als UU:MM.",
         "No enrolments yet": "Nog geen inschrijvingen",
         "No attendance records yet": "Nog geen aanwezigheidsregistraties",
-        "No credentials yet": "Nog geen diploma's"
+        "No credentials yet": "Nog geen diploma's",
+        "No courses yet": "Nog geen cursussen",
+        "No programmes yet": "Nog geen programma's",
+        "No assignments yet": "Nog geen opdrachten",
+        "No assessments yet": "Nog geen toetsen",
+        "No learning plans yet": "Nog geen leerplannen",
+        "Due date": "Uiterste datum"
     },
     "nplurals=2; plural=(n != 1);"
 )
