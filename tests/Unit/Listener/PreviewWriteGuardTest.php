@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-preview-leaves-no-records
+ * @spec openspec/specs/content-preview-as-learner/spec.md#scenario-a-preview-leaves-no-records
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class PreviewWriteGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-preview-leaves-no-records
+	 * @spec openspec/specs/content-preview-as-learner/spec.md#scenario-a-preview-leaves-no-records
 	 */
 	public function testActivityFromAPreviewIsRefused(): void {
 		foreach (['lesson-completion', 'assessment-result', 'xapi-statement'] as $slug) {

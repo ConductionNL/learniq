@@ -33,6 +33,8 @@ Every applied correction MUST keep the requester, the approver, the reason and t
 
 #### Scenario: An auditor reads the trail
 
+<!-- @e2e exclude covered in part by DataCorrectionRequestTrailTest::testARequestCarriesRequesterApproverReasonAndBothValues and ::testAnAppliedRequestIsNeverHardDeleted, DataCorrectionRequestStampTest::testARequestNamesTheRequesterAndTheValueBefore and CorrectionAppliedHandlerTest::testARepublishOnAnApprovalAppliesIt (phpunit): a request requires its reason and new value, is stamped with the requester and the value before, the approval stamps the approver, applying keeps the approver, and a request is never hard-deleted; the history view an auditor opens is OpenRegister's audit trail and is not run here -->
+
 - **GIVEN** an applied correction
 - **WHEN** an auditor opens the grade entry history
 - **THEN** the entry shows requester, approver, reason and the changed value

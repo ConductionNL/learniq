@@ -169,6 +169,8 @@ cannot render) and `ConferenceScheduleBoard` (the coordinator's manual-override 
 
 #### Scenario: Booking and coordinator resolution use the two named custom views only
 
+<!-- @e2e covered by tests/e2e/spec-coverage/manifest-declarative-surfaces.spec.ts (parent-conferences: BookConferenceSlotsView is one of exactly two custom pages; ConferenceScheduleBoard renders and no PHP CRUD controller answers) -->
+
 - **GIVEN** the parent-conferences frontend is configured
 - **WHEN** a guardian books slots and a coordinator resolves a waitlisted signup
 - **THEN** the guardian's flow renders via `BookConferenceSlotsView` and the coordinator's via

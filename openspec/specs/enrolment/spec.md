@@ -34,6 +34,7 @@ Manual and bulk enrolment of learners into courses, modules, and learning paths;
 The system MUST support bulk enrolment via cohort, role, department, or CSV upload.
 
 #### Scenario: Bulk-enrol a selected group of learners
+<!-- @e2e exclude Covered in part by PHPUnit tests/Unit/Service/Enrolment/BulkEnrolServiceTest.php::testAGroupIsEnrolledSkippingOpenEnrolments (a group's learners are enrolled once each, open enrolments are skipped, a refusal is named) and testTheEndpointEnrolsAndRefusesUnknownRecords (the endpoint answers the outcome). Not asserted: enrolling by role, department or CSV, and the single shared deadline, which the created enrolments do not carry. -->
 - **GIVEN** a manager with a cohort, role, department, or CSV of learners and a target course
 - **WHEN** they trigger a bulk enrolment
 - **THEN** the system enrols every selected learner into the course with a single shared deadline
