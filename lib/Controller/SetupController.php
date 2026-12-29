@@ -282,6 +282,23 @@ class SetupController extends Controller {
 		}
 
 		$code = $this->scalarAnswer(value: $segment);
+		$refusal = $this->segmentRefusal(code: $code);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$this->segments->setSegment(segment: $code, actor: $this->userSession->getUser()?->getUID());
+		return $code;
+	}//end saveSegmentAnswer()
+
+	/**
+	 * The refusal for a posted kind of organisation, or null when it may be stored.
+	 *
+	 * @param string $code The posted segment code.
+	 *
+	 * @return JSONResponse|null A 400 for an unknown code, a 403 for a caller not allowed to choose it, or null.
+	 */
+	private function segmentRefusal(string $code): ?JSONResponse {
 		if (in_array($code, SegmentServiceInterface::SEGMENTS, true) === false) {
 			return $this->refusal(message: 'No kind of organisation is called "' . $code . '".');
 		}
@@ -293,9 +310,8 @@ class SetupController extends Controller {
 			);
 		}
 
-		$this->segments->setSegment(segment: $code, actor: $this->userSession->getUser()?->getUID());
-		return $code;
-	}//end saveSegmentAnswer()
+		return null;
+	}//end segmentRefusal()
 
 	/**
 	 * Run a privileged server-side setup action.
