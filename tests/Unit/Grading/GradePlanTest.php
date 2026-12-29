@@ -68,6 +68,29 @@ class GradePlanTest extends TestCase {
 	}//end testARuleOnAComponentNeedsItsBestResultOrAnExemption()
 
 	/**
+	 * A component named both by the plan and by a rule is listed twice, in that order.
+	 *
+	 * @return void
+	 */
+	public function testAComponentNamedTwiceIsListedTwice(): void {
+		$plan = new GradePlan([['componentId' => 'exam', 'minValue' => 5]], ['exam' => []]);
+
+		$this->assertSame(['exam', 'exam'], $plan->requiredComponentIds());
+	}//end testAComponentNamedTwiceIsListedTwice()
+
+	/**
+	 * A rule without a minimum has a minimum of zero.
+	 *
+	 * @return void
+	 */
+	public function testARuleWithoutAMinimumHasMinimumZero(): void {
+		$plan = new GradePlan([[]], []);
+
+		$this->assertTrue($plan->rulesMetBy(0.0, []));
+		$this->assertFalse($plan->rulesMetBy(-0.1, []));
+	}//end testARuleWithoutAMinimumHasMinimumZero()
+
+	/**
 	 * Every rule must be met.
 	 *
 	 * @return void
