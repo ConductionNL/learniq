@@ -82,6 +82,7 @@ class ImportDecisionTest extends TestCase {
 		$this->assertTrue($flagged->isNonCommercial());
 		$this->assertFalse($cleared->isNonCommercial());
 		$this->assertSame('refused', $cleared->mode);
+	}//end testFlagCanBeClearedAgain()
 
 	/**
 	 * The three modes keep their API values.
