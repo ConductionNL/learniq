@@ -124,32 +124,38 @@ class EmployerBookingFacts {
 				'lifecycle' => $lifecycle,
 			]
 		);
-		$day = $this->courseDay(
-			sessions: $sessions,
-			facts: [
-				'days' => $days,
-				'context' => $context,
-				'upcoming' => $this->upcoming(lifecycle: $lifecycle, days: $days, today: $today),
-			]
-		);
-		// The participant reads what to bring on his enrolment; the booking does not copy it.
-		$day['bringList'] = self::bringList(course: $course);
+		$upcoming = $this->upcoming(lifecycle: $lifecycle, days: $days, today: $today);
+		$day      = $this->bookedDay(course: $course, facts: ['sessions' => $sessions, 'days' => $days, 'context' => $context, 'upcoming' => $upcoming]);
 
 		return [
 			'booking' => $this->bookingFields(
 				booking: $booking,
 				facts: [
-					'courseName' => trim((string)($course['name'] ?? '')),
-					'firstDay' => ($days[0] ?? null),
-					'lifecycle' => $lifecycle,
-					'participantCount' => count($participants),
-					'roster' => $roster,
-					'day' => $day,
+					'courseName' => trim((string)($course['name'] ?? '')), 'firstDay' => ($days[0] ?? null), 'lifecycle' => $lifecycle,
+					'participantCount' => count($participants), 'roster' => $roster, 'day' => $day,
 				]
 			),
 			'enrolments' => array_map(static fn (array $fields): array => array_merge($fields, $day), $roster['enrolments']),
 		];
 	}//end derive()
+
+	/**
+	 * The course day as the booking and each enrolment show it, with what to
+	 * bring. The participant reads what to bring on his enrolment; the
+	 * booking does not copy it.
+	 *
+	 * @param array<string, mixed> $course The course of the edition (name, tags), or [].
+	 * @param array<string, mixed> $facts  `sessions`, `days`, `context` and `upcoming`; courseDay() takes the sessions from it.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 */
+	private function bookedDay(array $course, array $facts): array {
+		$day = $this->courseDay(sessions: $facts['sessions'], facts: $facts);
+		$day['bringList'] = self::bringList(course: $course);
+		return $day;
+	}//end bookedDay()
 
 	/**
 	 * Where the participant is in the steps of his booking: booked, confirmed,

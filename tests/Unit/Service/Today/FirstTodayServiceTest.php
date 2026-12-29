@@ -63,6 +63,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Learniq\Service\Today\YearOverview::class)]
 #[UsesClass(\OCA\Learniq\Service\Today\GroupDayToday::class)]
 #[UsesClass(\OCA\Learniq\Service\Today\LessonFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\LessonRowFields::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceFinder::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceReportRule::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayHeadReads::class)]

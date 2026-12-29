@@ -87,16 +87,6 @@ class FirstTodayService {
 	}//end __construct()
 
 	/**
-	 * The logger a failed read is written to (GuardedRead).
-	 *
-	 * @return LoggerInterface
-	 */
-	#[\Override]
-	protected function logger(): LoggerInterface {
-		return $this->logger;
-	}//end logger()
-
-	/**
 	 * The user's First today card, or null when it could not be read.
 	 *
 	 * @param IUser  $user The caller.
@@ -246,28 +236,14 @@ class FirstTodayService {
 				$context = $this->reader->contextFor(user: $user);
 				$groups = $this->ownGroups(context: $context);
 
-				$assignments = array_merge(
-					$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'published']),
-					$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'closed'])
-				);
-				$submissions = [];
-				foreach (['submitted', 'late', 'returned'] as $lifecycle) {
-					$submissions = array_merge($submissions, $this->reader->rows(schema: 'submission', filters: ['lifecycle' => $lifecycle]));
-				}
+				[$assignments, $submissions] = $this->markingReads();
 
 				// Hand-ins allocated to her as a marker (double marking) count too; their marks and
 				// groups are read only when there are such hand-ins.
-				$uid     = $context->uid();
-				$marks   = [];
-				$cohorts = [];
+				$uid      = $context->uid();
 				$review   = (new TodayParts(l10n: $l10n))->review();
 				$asMarker = array_filter($submissions, static fn (array $row): bool => $review->namesMarker(submission: $row, uid: $uid));
-				if ($asMarker !== []) {
-					$marks = $this->reader->rows(schema: 'submission-mark', filters: ['markerId' => $uid, 'lifecycle' => 'submitted']);
-					foreach ($this->reader->rows(schema: 'cohort') as $cohort) {
-						$cohorts[(string)($cohort['id'] ?? ($cohort['uuid'] ?? ''))] = $cohort;
-					}
-				}
+				[$marks, $cohorts] = $this->markerReads(asMarker: $asMarker !== [], uid: $uid);
 
 				return $review->rows(
 					assignments: $assignments,
@@ -281,6 +257,50 @@ class FirstTodayService {
 			}
 		);
 	}//end reviewFor()
+
+	/**
+	 * The assignments that can have hand-ins to mark (published or closed) and
+	 * the hand-ins that can wait for a mark (submitted, late or returned).
+	 *
+	 * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} The assignments and the hand-ins.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
+	 */
+	private function markingReads(): array {
+		$assignments = array_merge(
+			$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'published']),
+			$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'closed'])
+		);
+		$submissions = [];
+		foreach (['submitted', 'late', 'returned'] as $lifecycle) {
+			$submissions = array_merge($submissions, $this->reader->rows(schema: 'submission', filters: ['lifecycle' => $lifecycle]));
+		}
+
+		return [$assignments, $submissions];
+	}//end markingReads()
+
+	/**
+	 * Her submitted marks and every group by id, read only when hand-ins are
+	 * allocated to her as a marker (double marking).
+	 *
+	 * @param bool   $asMarker Whether any hand-in names her as a marker.
+	 * @param string $uid      The teacher.
+	 *
+	 * @return array{0: list<array<string, mixed>>, 1: array<string, array<string, mixed>>} The marks and the groups by id.
+	 */
+	private function markerReads(bool $asMarker, string $uid): array {
+		if ($asMarker === false) {
+			return [[], []];
+		}
+
+		$cohorts = [];
+		$marks   = $this->reader->rows(schema: 'submission-mark', filters: ['markerId' => $uid, 'lifecycle' => 'submitted']);
+		foreach ($this->reader->rows(schema: 'cohort') as $cohort) {
+			$cohorts[(string)($cohort['id'] ?? ($cohort['uuid'] ?? ''))] = $cohort;
+		}
+
+		return [$marks, $cohorts];
+	}//end markerReads()
 
 	/**
 	 * The pupils absent in the signed-in teacher's lessons of today, with why, for Absent in my lessons.
@@ -413,4 +433,15 @@ class FirstTodayService {
 		);
 	}//end roleOf()
 
+	/**
+	 * The logger a failed read is written to.
+	 *
+	 * @return LoggerInterface
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) GuardedRead calls it.
+	 */
+	#[\Override]
+	private function failureLogger(): LoggerInterface {
+		return $this->logger;
+	}//end failureLogger()
 }//end class

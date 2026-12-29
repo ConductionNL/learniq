@@ -57,9 +57,9 @@ class GuardedReadTest extends TestCase {
 			 *
 			 * @return LoggerInterface
 			 */
-			protected function logger(): LoggerInterface {
+			private function failureLogger(): LoggerInterface {
 				return $this->logger;
-			}//end logger()
+			}//end failureLogger()
 
 			/**
 			 * Expose the private loggedRead().

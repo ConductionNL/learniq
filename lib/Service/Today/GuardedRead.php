@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Runs a First today read so that a failure is logged and read as null. The using class holds `$logger`.
+ * Runs a First today read so that a failure is logged and read as null. The using class hands over its logger.
  *
  * @category Service
  * @package  OCA\Learniq\Service\Today
@@ -34,7 +34,7 @@ trait GuardedRead {
 	 *
 	 * @return LoggerInterface
 	 */
-	abstract protected function logger(): LoggerInterface;
+	abstract private function failureLogger(): LoggerInterface;
 
 	/**
 	 * Run a read; a failure is logged and read as null, so the page says so.
@@ -48,7 +48,7 @@ trait GuardedRead {
 		try {
 			return $read();
 		} catch (Throwable $exception) {
-			$this->logger()->error(
+			$this->failureLogger()->error(
 				'[FirstTodayService] ' . $failure . ': {msg}',
 				['msg' => $exception->getMessage(), 'exception' => $exception]
 			);

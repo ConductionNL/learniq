@@ -64,16 +64,6 @@ class FirstTodayHeadReads {
 	}//end __construct()
 
 	/**
-	 * The logger a failed read is written to (GuardedRead).
-	 *
-	 * @return LoggerInterface
-	 */
-	#[\Override]
-	protected function logger(): LoggerInterface {
-		return $this->logger;
-	}//end logger()
-
-	/**
 	 * The lessons of today that are cancelled, one row per teacher, for a head's Today (board vaartveld/LqRoleC,
 	 * Lesuitval vandaag).
 	 *
@@ -267,4 +257,16 @@ class FirstTodayHeadReads {
 			}
 		);
 	}//end hoursPerCompanyFor()
+
+	/**
+	 * The logger a failed read is written to.
+	 *
+	 * @return LoggerInterface
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) GuardedRead calls it.
+	 */
+	#[\Override]
+	private function failureLogger(): LoggerInterface {
+		return $this->logger;
+	}//end failureLogger()
 }//end class

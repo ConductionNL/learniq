@@ -57,13 +57,13 @@
     "dexie": "^4.4.7",
     "dompurify": "^3.5.1",
     "gridstack": "^14.1.1",
-    "marked": "^18.4.1",
+    "marked": "^18.4.4",
     "path-browserify": "^1.0.1",
     "pinia": "^4.1.0",
     "stream-browserify": "^3.0.0",
     "vue": "^3.5.47",
     "vue-material-design-icons": "^5.4.0",
-    "vue-router": "^5.7.1",
+    "vue-router": "^5.7.7",
     "vuedraggable": "^4.1.0"
   },
   "overrides": {
@@ -86,15 +86,15 @@
     "@nextcloud/prettier-config": "^1.2.0",
     "@nextcloud/stylelint-config": "^3.2.2",
     "@nextcloud/webpack-vue-config": "^7.0.0",
-    "@playwright/test": "^1.66.0",
-    "@typescript-eslint/parser": "^8.75.0",
+    "@playwright/test": "^1.66.1",
+    "@typescript-eslint/parser": "^8.77.0",
     "axe-core": "^4.14.1",
     "c8": "^12.0.0",
     "css-loader": "~7.1.5",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "postcss-html": "^2.0.1",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "sass": "^1.109.0",
     "sass-loader": "^17.1.1",
     "style-loader": "~4.0.0",
@@ -108,7 +108,7 @@
     "vue-loader": "^17.4.2",
     "webpack": "^5.111.1",
     "webpack-cli": "^6.0.1",
-    "webpack-dev-server": "^6.2.1"
+    "webpack-dev-server": "^6.4.1"
   },
   "prettier": "@nextcloud/prettier-config"
 }
