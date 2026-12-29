@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CsvCellSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every formula trigger gets a leading tab; other cells pass unchanged.
- *
- * @covers \OCA\Learniq\Service\CsvCellSanitizer
  */
+#[CoversClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
 class CsvCellSanitizerTest extends TestCase {
 
 	/**

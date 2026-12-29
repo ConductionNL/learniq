@@ -27,15 +27,15 @@ use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Service\Portal\PortalWriteSubject;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Whether a portal-shaped write was made by the person it is about.
- *
- * @covers \OCA\Learniq\Service\Portal\PortalWriteSubject
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalWriteSubject::class)]
 class PortalWriteSubjectTest extends TestCase {
 
 	/**

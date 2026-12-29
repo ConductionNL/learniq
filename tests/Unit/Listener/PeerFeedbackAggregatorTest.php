@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+ * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\Learniq\Listener\PeerFeedbackAggregator;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -171,11 +172,11 @@ class PeerFeedbackAggregatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider anonymityModes
 	 *
-	 * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
+	 * @spec openspec/specs/assignments/spec.md#scenario-the-feedback-summary-never-names-a-reviewer-whatever-the-anonymity
 	 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-opens-the-feedback-on-their-work
 	 */
+	#[DataProvider('anonymityModes')]
 	public function testTheSummaryCarriesNoReviewerIdentity(string $anonymity): void {
 		$assignment = ['id' => 'assignment-1', 'peerReviewAnonymity' => $anonymity];
 		$reviews = [
@@ -272,6 +273,33 @@ class PeerFeedbackAggregatorTest extends TestCase {
 		self::assertSame(7.0, $summary['averageScore']);
 		self::assertCount(2, $summary['feedbackItems']);
 	}//end testReviewCountAndAverageScoreRecomputeCorrectly()
+
+	/**
+	 * Reviews without a numeric total score leave the average empty, and a
+	 * review with a non-numeric one is left out of the mean.
+	 *
+	 * @return void
+	 */
+	public function testAReviewWithoutANumericScoreLeavesTheAverageOut(): void {
+		$assignment = ['id' => 'assignment-1', 'peerReviewAnonymity' => 'open'];
+		$unscored = [
+			['id' => 'pr-1', 'submissionId' => 'sub-1', 'reviewerId' => 'reviewer-a', 'totalScore' => null, 'comments' => 'Fine', 'rubricScores' => []],
+		];
+
+		$aggregator = $this->makeAggregator($assignment, $unscored);
+		$aggregator->handle($this->makeEvent(['id' => 'pr-1', 'submissionId' => 'sub-1', 'assignmentId' => 'assignment-1']));
+		self::assertNull($this->savedObjects[0]['object']['averageScore']);
+		self::assertCount(1, $this->savedObjects[0]['object']['feedbackItems']);
+
+		$this->savedObjects = [];
+		$mixed = [
+			['id' => 'pr-1', 'submissionId' => 'sub-1', 'reviewerId' => 'reviewer-a', 'totalScore' => 'n/a', 'comments' => null, 'rubricScores' => []],
+			['id' => 'pr-2', 'submissionId' => 'sub-1', 'reviewerId' => 'reviewer-b', 'totalScore' => 9, 'comments' => null, 'rubricScores' => []],
+		];
+		$aggregator = $this->makeAggregator($assignment, $mixed);
+		$aggregator->handle($this->makeEvent(['id' => 'pr-2', 'submissionId' => 'sub-1', 'assignmentId' => 'assignment-1']));
+		self::assertSame(9.0, $this->savedObjects[0]['object']['averageScore']);
+	}//end testAReviewWithoutANumericScoreLeavesTheAverageOut()
 
 	/**
 	 * A transition to a state other than `released` is ignored.

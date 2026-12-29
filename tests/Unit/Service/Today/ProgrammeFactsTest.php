@@ -20,13 +20,13 @@ use OCA\Learniq\Service\Today\ExamFacts;
 use OCA\Learniq\Service\Today\PlacementFacts;
 use OCA\Learniq\Service\Today\TodayContext;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Today\PlacementFacts
- * @covers \OCA\Learniq\Service\Today\ExamFacts
- * @uses   \OCA\Learniq\Service\Today\TodayContext
- */
+#[CoversClass(\OCA\Learniq\Service\Today\PlacementFacts::class)]
+#[CoversClass(\OCA\Learniq\Service\Today\ExamFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
 class ProgrammeFactsTest extends TestCase {
 
 	/**

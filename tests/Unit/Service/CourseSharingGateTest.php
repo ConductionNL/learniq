@@ -22,12 +22,12 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CourseSharingGate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\CourseSharingGate
- * @uses \OCA\Learniq\Support\TextValue
- */
+#[CoversClass(\OCA\Learniq\Service\CourseSharingGate::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class CourseSharingGateTest extends TestCase {
 
 	/**

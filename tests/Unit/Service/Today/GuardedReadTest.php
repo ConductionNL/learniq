@@ -53,6 +53,15 @@ class GuardedReadTest extends TestCase {
 			}//end __construct()
 
 			/**
+			 * The logger the trait writes to.
+			 *
+			 * @return LoggerInterface
+			 */
+			private function failureLogger(): LoggerInterface {
+				return $this->logger;
+			}//end failureLogger()
+
+			/**
 			 * Expose the private loggedRead().
 			 *
 			 * @param string   $failure What could not be read.

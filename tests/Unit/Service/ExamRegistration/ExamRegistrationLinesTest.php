@@ -21,15 +21,16 @@ namespace OCA\Learniq\Tests\Unit\Service\ExamRegistration;
 
 use OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates;
 use OCA\Learniq\Service\ExamRegistration\ExamRegistrationLines;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The rules of an exam registration list.
- *
- * @covers \OCA\Learniq\Service\ExamRegistration\ExamRegistrationLines
- * @uses   \OCA\Learniq\Service\CsvCellSanitizer
- * @uses   \OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates
  */
+#[CoversClass(\OCA\Learniq\Service\ExamRegistration\ExamRegistrationLines::class)]
+#[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
+#[UsesClass(\OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates::class)]
 class ExamRegistrationLinesTest extends TestCase {
 
 	private const YOUSSEF = ['id' => 'p-youssef', 'givenName' => 'Youssef', 'familyName' => 'El Amrani', 'placeOfBirth' => 'Utrecht'];

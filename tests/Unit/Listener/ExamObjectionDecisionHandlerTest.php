@@ -25,13 +25,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\Listener\ExamObjectionDecisionHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- */
+#[CoversClass(\OCA\Learniq\Listener\ExamObjectionDecisionHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class ExamObjectionDecisionHandlerTest extends TestCase {
 
 	/**

@@ -180,47 +180,84 @@ final class LessonsToday {
 		$state    = self::stateOf(session: $session, marks: (int)($tally['marks'] ?? 0), starts: $starts, now: $now);
 		$isNext   = ($id !== '' && $id === $nextId);
 		$pupils   = count((array)($cohort['learnerIds'] ?? []));
-		$parts    = [self::roomOf(session: $session)];
-		$parts[]  = $this->summaryOf(state: $state, tally: $tally, pupils: $pupils);
-		// A lesson still to come that holds a test says so (board vaartveld/LqToday 'SO spelling', pill Toets).
-		$test = (string)($tests[$id] ?? '');
-		if ($test !== '' && $state !== 'cancelled') {
-			$parts[] = $test;
-			if ($state === 'later') {
-				$state = 'test';
-			}
-		}
-
-		if ($isNext === true) {
-			$parts[] = $this->l10n->t('your next lesson');
-		}
-
-		$date = '';
-		if ($starts !== null) {
-			$date = $starts->setTimezone($now->getTimezone())->format('Y-m-d');
-		}
-
+		// The summary reads the state before a test relabels it.
+		$test     = (string)($tests[$id] ?? '');
+		$parts    = array_merge(
+			[self::roomOf(session: $session), $this->summaryOf(state: $state, tally: $tally, pupils: $pupils)],
+			$this->extraParts(test: self::testShown(state: $state, test: $test), isNext: $isNext)
+		);
+		$fields   = new LessonRowFields();
+		$state    = $fields->withTest(state: $state, test: $test);
+		$date     = $fields->dateOf(starts: $starts, now: $now);
 		$cohortId = self::idOf(row: $cohort);
-		$fillPath = '';
-		if ($state === 'open') {
-			$fillPath = self::ROLL_CALL_PATH . '?' . http_build_query(['cohortId' => $cohortId, 'date' => $date, 'sessionId' => $id]);
-		}
 
-		return [
-			'id'         => $id,
-			'kind'       => 'lesson',
-			'hour'       => (new LessonLabels())->hourText(hour: (new LessonFacts())->hourOf(session: $session)),
-			'time'       => self::timeOf(session: $session, zone: $now->getTimezone()),
-			'title'      => (new LessonLabels())->titleOf(session: $session, cohortName: (string)($cohort['name'] ?? '')),
+		return ['id' => $id, 'kind' => 'lesson'] + self::labelsOf(lesson: ['session' => $session, 'cohort' => $cohort], zone: $now->getTimezone()) + [
 			'line'       => implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== ''))),
 			'state'      => $state,
 			'stateLabel' => $this->stateLabel(state: $state),
 			'next'       => $isNext,
 			'cohortId'   => $cohortId,
 			'date'       => $date,
-			'fillPath'   => $fillPath,
+			'fillPath'   => $fields->fillPathOf(state: $state, query: ['cohortId' => $cohortId, 'date' => $date, 'sessionId' => $id]),
 		];
 	}//end lessonRow()
+
+	/**
+	 * The parts a lesson's line adds after its room and summary: the title of
+	 * a test it holds (unless cancelled; board vaartveld/LqToday 'SO
+	 * spelling', pill Toets), and a note when it is her next lesson.
+	 *
+	 * @param string $test   The title of the lesson's test, or '' when it has none or is cancelled.
+	 * @param bool   $isNext Whether this is her next lesson.
+	 *
+	 * @return array<int, string>
+	 */
+	private function extraParts(string $test, bool $isNext): array {
+		$parts = [];
+		if ($test !== '') {
+			$parts[] = $test;
+		}
+
+		if ($isNext === true) {
+			$parts[] = $this->l10n->t('your next lesson');
+		}
+
+		return $parts;
+	}//end extraParts()
+
+	/**
+	 * The test title a lesson's line shows: none for a cancelled lesson.
+	 *
+	 * @param string $state The lesson's state before a test relabels it.
+	 * @param string $test  The title of the lesson's test, or ''.
+	 *
+	 * @return string
+	 */
+	private static function testShown(string $state, string $test): string {
+		if ($state === 'cancelled') {
+			return '';
+		}
+
+		return $test;
+	}//end testShown()
+
+	/**
+	 * A lesson's hour, time and title, as its row shows them.
+	 *
+	 * @param array<string, array<string, mixed>> $lesson `session`, the lesson, and `cohort`, its group's cohort.
+	 * @param DateTimeZone                        $zone   Her time zone.
+	 *
+	 * @return array{hour: string, time: string, title: string}
+	 */
+	private static function labelsOf(array $lesson, DateTimeZone $zone): array {
+		['session' => $session, 'cohort' => $cohort] = $lesson;
+		$labels = new LessonLabels();
+		return [
+			'hour'  => $labels->hourText(hour: (new LessonFacts())->hourOf(session: $session)),
+			'time'  => self::timeOf(session: $session, zone: $zone),
+			'title' => $labels->titleOf(session: $session, cohortName: (string)($cohort['name'] ?? '')),
+		];
+	}//end labelsOf()
 
 	/**
 	 * A free hour between two of her lessons.

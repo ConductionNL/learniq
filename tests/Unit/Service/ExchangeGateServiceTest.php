@@ -39,21 +39,22 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The gate over an in-memory store; the records come from the real builder.
- *
- * @covers \OCA\Learniq\Service\ExchangeGateService
- * @uses   \OCA\Learniq\Service\DataExchangePayloadBuilder
- * @uses   \OCA\Learniq\Service\DataExchangeTransformer
- * @uses   \OCA\Learniq\Service\ExchangeDisclosure
- * @uses   \OCA\Learniq\Service\ExchangeImportInput
- * @uses   \OCA\Learniq\Service\ImportFileRows
- * @uses   \OCA\Learniq\Service\RodPersonalNumberResolver
- * @uses   \OCA\Learniq\Service\RodSchoolAdviceComposer
  */
+#[CoversClass(\OCA\Learniq\Service\ExchangeGateService::class)]
+#[UsesClass(\OCA\Learniq\Service\DataExchangePayloadBuilder::class)]
+#[UsesClass(\OCA\Learniq\Service\DataExchangeTransformer::class)]
+#[UsesClass(\OCA\Learniq\Service\ExchangeDisclosure::class)]
+#[UsesClass(\OCA\Learniq\Service\ExchangeImportInput::class)]
+#[UsesClass(\OCA\Learniq\Service\ImportFileRows::class)]
+#[UsesClass(\OCA\Learniq\Service\RodPersonalNumberResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\RodSchoolAdviceComposer::class)]
 class ExchangeGateServiceTest extends TestCase {
 
 	/**

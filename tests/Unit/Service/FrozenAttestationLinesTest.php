@@ -26,13 +26,13 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use JsonSerializable;
 use OCA\Learniq\Service\FrozenAttestationLines;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The audit pack lists every signed or revoked attestation as frozen.
- *
- * @covers \OCA\Learniq\Service\FrozenAttestationLines
  */
+#[CoversClass(\OCA\Learniq\Service\FrozenAttestationLines::class)]
 class FrozenAttestationLinesTest extends TestCase {
 
 	/**

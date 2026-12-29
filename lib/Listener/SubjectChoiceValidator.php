@@ -217,30 +217,16 @@ class SubjectChoiceValidator implements IEventListener {
 		$plan = $this->fetchPlan(curriculumPlanId: $curriculumPlanId);
 		$rules = $this->arrayOrEmpty(value: $plan['electiveRules'] ?? null);
 
-		$checks = new ElectiveRuleChecks();
-		$errors = array_merge(
-			$checks->minMax(rules: $rules, selected: $selected),
-			$checks->mandatoryCombinations(rules: $rules, selected: $selected),
-			$checks->mutuallyExclusive(rules: $rules, selected: $selected),
-			$this->checkCapacity(
-				rules: $rules,
-				choice: [
-					'selected' => $selected,
-					'curriculumPlanId' => $curriculumPlanId,
-					'tenantId' => $tenantId,
-					'choiceId' => (string)$choiceId,
-				]
-			)
+		$errors = $this->ruleErrors(
+			rules: $rules,
+			choice: [
+				'selected' => $selected,
+				'curriculumPlanId' => $curriculumPlanId,
+				'tenantId' => $tenantId,
+				'choiceId' => (string)$choiceId,
+			]
 		);
-
-		$updated = $choice;
-		$updated['lifecycle'] = 'needs-revision';
-		$updated['validationErrors'] = $errors;
-
-		if (count($errors) === 0) {
-			$updated['lifecycle'] = 'validated';
-			$updated['validationErrors'] = [];
-		}
+		$updated = self::withOutcome(choice: $choice, errors: $errors);
 
 		$this->objectService->saveObject(
 			object: $updated,
@@ -253,6 +239,48 @@ class SubjectChoiceValidator implements IEventListener {
 		);
 
 	}//end validate()
+
+	/**
+	 * Every rule a choice breaks: the minimum and maximum, the mandatory
+	 * combinations, the mutually exclusive courses and the capacity.
+	 *
+	 * @param array<string,mixed>                                                                     $rules  The plan's elective rules.
+	 * @param array{selected: array<int,mixed>, curriculumPlanId: string, tenantId: string, choiceId: string} $choice The choice's selection and ids.
+	 *
+	 * @return string[] The validation errors, empty when the choice satisfies every rule.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-choice-satisfying-every-rule-validates
+	 */
+	private function ruleErrors(array $rules, array $choice): array {
+		$checks   = new ElectiveRuleChecks();
+		$selected = $choice['selected'];
+		return array_merge(
+			$checks->minMax(rules: $rules, selected: $selected),
+			$checks->mandatoryCombinations(rules: $rules, selected: $selected),
+			$checks->mutuallyExclusive(rules: $rules, selected: $selected),
+			$this->checkCapacity(rules: $rules, choice: $choice)
+		);
+	}//end ruleErrors()
+
+	/**
+	 * The choice with its outcome: validated without errors, else
+	 * needs-revision with the errors.
+	 *
+	 * @param array<string,mixed> $choice The submitted choice.
+	 * @param string[]            $errors The rules it breaks.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function withOutcome(array $choice, array $errors): array {
+		$choice['lifecycle']        = 'needs-revision';
+		$choice['validationErrors'] = $errors;
+		if (count($errors) === 0) {
+			$choice['lifecycle']        = 'validated';
+			$choice['validationErrors'] = [];
+		}
+
+		return $choice;
+	}//end withOutcome()
 
 	/**
 	 * The value when it is an array, otherwise an empty array.

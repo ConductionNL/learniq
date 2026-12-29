@@ -26,14 +26,15 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for LearnerOwnRowGuard.
- *
- * @covers \OCA\Learniq\Lifecycle\LearnerOwnRowGuard
- * @uses   \OCA\Learniq\Lifecycle\LearnerCaller
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\LearnerOwnRowGuard::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\LearnerCaller::class)]
 class LearnerOwnRowGuardTest extends TestCase {
 
 	/**

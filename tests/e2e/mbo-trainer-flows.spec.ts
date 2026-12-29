@@ -323,6 +323,7 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		await shot(trainer.page, SHOTS, 'a2-student')
 	})
 
+	// @e2e bpv::saved-halfway-nothing-reaches-the-school
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-saving-halfway
 	test('b. she saves the assessment halfway and leaves', async () => {
 		test.skip(

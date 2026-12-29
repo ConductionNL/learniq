@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\LessonOnboarding;
 
 use OCA\Learniq\Service\LessonOnboarding\DocumentBlockText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\LessonOnboarding\DocumentBlockText
- */
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\DocumentBlockText::class)]
 class DocumentBlockTextTest extends TestCase {
 
 	/**

@@ -24,17 +24,17 @@ use OCA\Learniq\Lifecycle\SessionChangeRequest;
 use OCA\Learniq\Portal\ManifestEntry;
 use OCA\Learniq\Portal\StudentHoursToday;
 use OCA\Learniq\Service\Catalogue\ProgrammeEnrolment;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the value objects and constants of the portal layer.
- *
- * @covers \OCA\Learniq\Kernel\AppIdentity
- * @covers \OCA\Learniq\Lifecycle\SessionChangeRequest
- * @covers \OCA\Learniq\Portal\ManifestEntry
- * @covers \OCA\Learniq\Portal\StudentHoursToday
- * @covers \OCA\Learniq\Service\Catalogue\ProgrammeEnrolment
  */
+#[CoversClass(\OCA\Learniq\Kernel\AppIdentity::class)]
+#[CoversClass(\OCA\Learniq\Lifecycle\SessionChangeRequest::class)]
+#[CoversClass(\OCA\Learniq\Portal\ManifestEntry::class)]
+#[CoversClass(\OCA\Learniq\Portal\StudentHoursToday::class)]
+#[CoversClass(\OCA\Learniq\Service\Catalogue\ProgrammeEnrolment::class)]
 class PortalValueObjectsTest extends TestCase {
 
 	/**

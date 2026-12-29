@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,10 +43,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * What a failed rollover run writes onto its plan.
- *
- * @covers \OCA\Learniq\Lifecycle\RolloverExecutionHandler
- * @uses   \OCA\Learniq\Exception\RolloverInterruptedException
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\RolloverExecutionHandler::class)]
+#[UsesClass(\OCA\Learniq\Exception\RolloverInterruptedException::class)]
 class RolloverExecutionHandlerTest extends TestCase {
 
 	/**

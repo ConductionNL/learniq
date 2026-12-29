@@ -21,6 +21,8 @@ use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -33,12 +35,11 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * guard allows only the acting caller, so a check for anyone else, or for a
  * user id the request carries, changes the golden. The random batch id is
  * written as {batch}.
- *
- * @covers \OCA\Learniq\Service\SessionChangeBatchService
- * @uses   \OCA\Learniq\Timetabling\SessionSeries
- * @uses   \OCA\Learniq\Timetabling\SessionChangeInput
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\SessionChangeBatchService::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\SessionSeries::class)]
+#[UsesClass(\OCA\Learniq\Timetabling\SessionChangeInput::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class SessionChangeBatchGoldenTest extends TestCase {
 	use GoldenFile;
 

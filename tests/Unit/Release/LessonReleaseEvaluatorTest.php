@@ -38,16 +38,17 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Service\LessonReleaseEvaluator;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for LessonReleaseEvaluator::evaluate().
- *
- * @covers \OCA\Learniq\Service\LessonReleaseEvaluator
- * @uses   \OCA\Learniq\Service\AssessmentAccessPolicy
- * @uses   \OCA\Learniq\Service\ResultResponseSum
  */
+#[CoversClass(\OCA\Learniq\Service\LessonReleaseEvaluator::class)]
+#[UsesClass(\OCA\Learniq\Service\AssessmentAccessPolicy::class)]
+#[UsesClass(\OCA\Learniq\Service\ResultResponseSum::class)]
 class LessonReleaseEvaluatorTest extends TestCase {
 
 	/**

@@ -29,22 +29,23 @@ use OCA\Learniq\Service\Portal\PortalEmployerBookings;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Learniq\Service\Portal\PortalEmployerBookings
- * @uses   \OCA\Learniq\Service\Portal\EmployerBookingProjection
- * @uses   \OCA\Learniq\Service\Portal\EmployerBookingFacts
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- * @uses   \OCA\Learniq\Support\SerialisedRow
- * @uses   \OCA\Learniq\Support\TextValue
- * @uses   \OCA\Learniq\Service\Portal\PortalAnswers
- */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalEmployerBookings::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingProjection::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalAnswers::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingInput::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingClock::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingRefusals::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingStatusNote::class)]
 class EmployerBookingOrganisationTest extends TestCase {

@@ -19,6 +19,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -110,9 +111,8 @@ class CallerActionCheckGoldenTest extends TestCase {
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllers
 	 */
+	#[DataProvider('controllers')]
 	public function testNoUserIsUnauthenticated(string $class): void {
 		$response = self::check(controller: $this->controller(class: $class, user: null, refusal: null));
 
@@ -128,9 +128,8 @@ class CallerActionCheckGoldenTest extends TestCase {
 	 * @param string $action Its action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllers
 	 */
+	#[DataProvider('controllers')]
 	public function testARefusedUserIsForbidden(string $class, string $action): void {
 		$response = self::check(controller: $this->controller(class: $class, user: $this->createMock(IUser::class), refusal: 'Not for you'));
 
@@ -146,9 +145,8 @@ class CallerActionCheckGoldenTest extends TestCase {
 	 * @param string $action Its action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllers
 	 */
+	#[DataProvider('controllers')]
 	public function testAnAllowedUserPasses(string $class, string $action): void {
 		$response = self::check(controller: $this->controller(class: $class, user: $this->createMock(IUser::class), refusal: null));
 

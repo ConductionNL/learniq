@@ -386,6 +386,26 @@ class CredentialVerifyControllerTest extends TestCase {
 	}//end testVerifyReturns404ForUnknownCredential()
 
 	/**
+	 * Guessing ids: each unknown id answers 404 and is counted against the caller, and the 404 says nothing about any certificate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	public function testGuessingIdsAnswers404EachTimeAndCountsEveryGuess(): void {
+		$this->objectService->method('find')->willReturn(null);
+		$this->throttler->expects(self::exactly(3))->method('registerAttempt');
+
+		foreach (['guess-1', 'guess-2', 'guess-3'] as $guess) {
+			$response = $this->controller->verify($guess);
+
+			self::assertSame(404, $response->getStatus(), $guess);
+			// The whole answer: no title, no holder name, no dates, no issuer.
+			self::assertSame(['valid' => false, 'error' => 'not_found'], $response->getData(), $guess);
+		}
+	}//end testGuessingIdsAnswers404EachTimeAndCountsEveryGuess()
+
+	/**
 	 * ABSENCE ALSO ARRIVES AS AN EXCEPTION, NOT ONLY AS NULL.
 	 *
 	 * `ObjectService::find()` documents `@throws Exception If the object is
@@ -752,6 +772,27 @@ class CredentialVerifyControllerTest extends TestCase {
 		self::assertSame(expected: 'Sanne de Vries', actual: $data['holderName']);
 		self::assertArrayNotHasKey(key: 'learnerId', array: $data);
 	}//end testAValidOrExpiredCertificateCarriesTitleAndHolderName()
+
+	/**
+	 * An expired certificate in the browser: the answer the page draws from says
+	 * not valid and carries the expiry date, the title and the holder's name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	public function testAnExpiredCertificateCarriesItsExpiryDateTitleAndName(): void {
+		$this->objectService->method('find')->willReturn(
+			$this->stubEntity(data: $this->namedCredential(overrides: ['lifecycle' => 'expired', 'isExpired' => true, 'expiresAt' => '2026-09-01T00:00:00+00:00']))
+		);
+
+		$data = $this->controller->verify('cred-named')->getData();
+
+		self::assertFalse(condition: $data['valid']);
+		self::assertSame(expected: '2026-09-01T00:00:00+00:00', actual: $data['expiresAt']);
+		self::assertSame(expected: 'F-gassen categorie 1', actual: $data['title']);
+		self::assertSame(expected: 'Sanne de Vries', actual: $data['holderName']);
+	}//end testAnExpiredCertificateCarriesItsExpiryDateTitleAndName()
 
 	/**
 	 * Revoked, forged, unknown and non-issued certificates answer without a title or a name.

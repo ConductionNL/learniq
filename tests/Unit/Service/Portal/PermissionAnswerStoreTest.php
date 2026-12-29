@@ -29,16 +29,17 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The request is read and the one answer per child per request is stored, as the system.
- *
- * @covers \OCA\Learniq\Service\Portal\PermissionAnswerStore
- * @uses   \OCA\Learniq\Support\SerialisedRow
- * @uses   \OCA\Learniq\Support\TextValue
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\PermissionAnswerStore::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class PermissionAnswerStoreTest extends TestCase {
 
 	/**

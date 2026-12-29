@@ -23,13 +23,13 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Listener\ExamObjectionDeadlineStamp
- * @uses   \OCA\Learniq\Service\Exam\WorkingDays
- * @uses   \OCA\Learniq\Listener\Registrar\GradingListenerRegistrar
- */
+#[CoversClass(\OCA\Learniq\Listener\ExamObjectionDeadlineStamp::class)]
+#[UsesClass(\OCA\Learniq\Service\Exam\WorkingDays::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\GradingListenerRegistrar::class)]
 class ExamObjectionDeadlineStampTest extends TestCase {
 
 	/**

@@ -30,12 +30,12 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Learniq\Controller\StoreRegistrySettingsController
- */
+#[CoversClass(\OCA\Learniq\Controller\StoreRegistrySettingsController::class)]
 class StoreRegistrySettingsControllerTest extends TestCase {
 
 	/**
@@ -172,12 +172,12 @@ class StoreRegistrySettingsControllerTest extends TestCase {
 	}//end malformed()
 
 	/**
-	 * @dataProvider malformed
 	 *
 	 * @param array<string, string> $params The request.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('malformed')]
 	public function testMalformedInputIsRefused(array $params): void {
 		$response = $this->controller([...$params, 'token' => 'YOUR_TOKEN_HERE'])->update();
 

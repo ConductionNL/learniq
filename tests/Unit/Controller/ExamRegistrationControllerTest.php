@@ -33,6 +33,8 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,13 +42,12 @@ use RuntimeException;
 
 /**
  * The administration's exam registration endpoints.
- *
- * @covers \OCA\Learniq\Controller\ExamRegistrationController
- * @uses   \OCA\Learniq\Controller\CallerActionCheck
- * @uses   \OCA\Learniq\Service\CallerActions
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
- * @uses   \OCA\Learniq\Service\ExamRegistration\ExamRegistrationServices
  */
+#[CoversClass(\OCA\Learniq\Controller\ExamRegistrationController::class)]
+#[UsesClass(\OCA\Learniq\Controller\CallerActionCheck::class)]
+#[UsesClass(\OCA\Learniq\Service\CallerActions::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayException::class)]
+#[UsesClass(\OCA\Learniq\Service\ExamRegistration\ExamRegistrationServices::class)]
 class ExamRegistrationControllerTest extends TestCase {
 
 	/**

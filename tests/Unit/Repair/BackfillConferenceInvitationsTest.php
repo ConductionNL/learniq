@@ -24,13 +24,13 @@ use OCA\Learniq\Service\ConferenceInvitations;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Learniq\Repair\BackfillConferenceInvitations
- * @uses   \OCA\Learniq\Service\ConferenceInvitations
- */
+#[CoversClass(\OCA\Learniq\Repair\BackfillConferenceInvitations::class)]
+#[UsesClass(\OCA\Learniq\Service\ConferenceInvitations::class)]
 class BackfillConferenceInvitationsTest extends TestCase {
 
 	/**

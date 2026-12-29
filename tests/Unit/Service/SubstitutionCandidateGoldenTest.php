@@ -17,6 +17,8 @@ use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -25,10 +27,9 @@ use RuntimeException;
  * list against golden/SubstitutionCandidates.json, case by case: the list,
  * the timetable window asked for, and the schemas read. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\SubstitutionCandidateService
- * @uses   \OCA\Learniq\Service\StandbyCalendar
  */
+#[CoversClass(\OCA\Learniq\Service\SubstitutionCandidateService::class)]
+#[UsesClass(\OCA\Learniq\Service\StandbyCalendar::class)]
 class SubstitutionCandidateGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/SubstitutionCandidates.json';

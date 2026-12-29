@@ -30,6 +30,8 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -39,11 +41,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for CoursePackageExportService.
- *
- * @covers \OCA\Learniq\Service\CoursePackageExportService
- * @uses   \OCA\Learniq\Support\ObjectRow
- * @uses   \OCA\Learniq\Service\InMemoryZip
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackageExportService::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
+#[UsesClass(\OCA\Learniq\Service\InMemoryZip::class)]
 class CoursePackageExportServiceTest extends TestCase {
 
 	/**

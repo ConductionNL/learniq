@@ -352,6 +352,36 @@ class ExamplePortalProvisionerTest extends TestCase {
 	}//end testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty()
 
 	/**
+	 * A hand-made portal without a theme gets the example theme and keeps its title,
+	 * sign-in modes and organisation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-existing-portal-without-a-theme-gets-the-example-theme
+	 */
+	public function testAnUnthemedPortalGetsTheThemeAndKeepsItsFields(): void {
+		$this->store['portal'] = [[
+			'slug'           => 'wilgenboom',
+			'title'          => 'Ouderportaal De Wilgenboom',
+			'status'         => 'published',
+			'theme'          => '',
+			'authentication' => ['modes' => ['digid', 'nextcloud']],
+			'organisation'   => 'default-organisation',
+			'@self'          => ['id' => 'portal-wb'],
+		]];
+
+		$result = $this->provisioner()->provision(profileId: 'po');
+
+		self::assertSame(expected: 'filled', actual: $result['status']);
+		$portal = $this->store['portal'][0];
+		self::assertSame(expected: 'portal-wb', actual: $this->writes[0]['uuid'], message: 'the portal is updated in place, never duplicated');
+		self::assertSame(expected: 'example-basisschool', actual: $portal['theme'], message: 'without thematiq the fallback theme is written');
+		self::assertSame(expected: 'Ouderportaal De Wilgenboom', actual: $portal['title']);
+		self::assertSame(expected: ['digid', 'nextcloud'], actual: $portal['authentication']['modes']);
+		self::assertSame(expected: 'default-organisation', actual: $portal['organisation']);
+	}//end testAnUnthemedPortalGetsTheThemeAndKeepsItsFields()
+
+	/**
 	 * A menu or page an editor already has is never written over.
 	 *
 	 * @return void

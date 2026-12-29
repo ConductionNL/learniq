@@ -28,14 +28,14 @@ use OCA\Learniq\Timetabling\Source\PlanninqTimetableSource;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Timetabling\Source\LocalSessionTimetableSource
- * @covers \OCA\Learniq\Timetabling\Source\PlanninqTimetableSource
- * @uses   \OCA\Learniq\Support\ObjectRow
- * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
- */
+#[CoversClass(\OCA\Learniq\Timetabling\Source\LocalSessionTimetableSource::class)]
+#[CoversClass(\OCA\Learniq\Timetabling\Source\PlanninqTimetableSource::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
+#[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
 class TimetableSourceEdgesTest extends TestCase {
 
 	/**

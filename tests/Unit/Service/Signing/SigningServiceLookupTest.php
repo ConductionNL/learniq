@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -40,11 +42,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * How the service queries OpenRegister, and what it falls back to when a
  * record leaves a field out.
- *
- * @covers \OCA\Learniq\Service\Signing\SigningService
- * @uses   \OCA\Learniq\Service\Signing\SignatureRequest
- * @uses   \OCA\Learniq\Exception\SigningRefusedException
  */
+#[CoversClass(\OCA\Learniq\Service\Signing\SigningService::class)]
+#[UsesClass(\OCA\Learniq\Service\Signing\SignatureRequest::class)]
+#[UsesClass(\OCA\Learniq\Exception\SigningRefusedException::class)]
 class SigningServiceLookupTest extends TestCase {
 
 	private const TYPED = ['mode' => 'typed', 'value' => "\t Lea  ", 'affirmed' => true];

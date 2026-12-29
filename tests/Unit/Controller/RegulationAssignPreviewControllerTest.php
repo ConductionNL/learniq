@@ -35,14 +35,14 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Controller\RegulationAssignPreviewController
- * @covers \OCA\Learniq\Controller\AssignableRegulation
- * @uses \OCA\Learniq\Service\RegulationAssignmentService
- * @uses \OCA\Learniq\Service\ExternalTrainingLearnerMatch
- */
+#[CoversClass(\OCA\Learniq\Controller\RegulationAssignPreviewController::class)]
+#[CoversClass(\OCA\Learniq\Controller\AssignableRegulation::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationAssignmentService::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingLearnerMatch::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]
 class RegulationAssignPreviewControllerTest extends TestCase {
 

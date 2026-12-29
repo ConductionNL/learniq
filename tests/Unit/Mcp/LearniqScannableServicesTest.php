@@ -21,13 +21,13 @@ namespace OCA\Learniq\Tests\Unit\Mcp;
 
 use OCA\Learniq\Mcp\LearniqScannableServices;
 use OCA\Learniq\Service\LearniqAgentTools;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for LearniqScannableServices.
- *
- * @covers \OCA\Learniq\Mcp\LearniqScannableServices
  */
+#[CoversClass(\OCA\Learniq\Mcp\LearniqScannableServices::class)]
 class LearniqScannableServicesTest extends TestCase {
 
 	/**

@@ -32,6 +32,8 @@ use OCA\Learniq\Portal\PortalTenant;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -72,11 +74,10 @@ class RefusedEmployerClaimEvent extends Event {
 
 /**
  * Provisioning and claims of EmployerPortalInvitation.
- *
- * @covers \OCA\Learniq\Portal\EmployerPortalInvitation
- * @uses   \OCA\Learniq\Portal\PortalTenant
- * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Learniq\Portal\EmployerPortalInvitation::class)]
+#[UsesClass(\OCA\Learniq\Portal\PortalTenant::class)]
+#[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
 class EmployerPortalInvitationProvisionTest extends TestCase {
 
 	/**
