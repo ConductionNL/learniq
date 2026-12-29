@@ -62,7 +62,12 @@ class StandbySlotDefaultsStampTest extends TestCase {
 		}
 
 		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn(value: ($user === true) ? $this->createMock(originalClassName: IUser::class) : null);
+		$planner = null;
+		if ($user === true) {
+			$planner = $this->createMock(originalClassName: IUser::class);
+		}
+
+		$session->method('getUser')->willReturn(value: $planner);
 
 		$tenants = $this->createMock(originalClassName: CallerTenantResolverInterface::class);
 		$tenants->method('resolve')->willReturn(value: 'tenant-a');
