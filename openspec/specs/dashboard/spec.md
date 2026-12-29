@@ -40,12 +40,14 @@ Per-role landing dashboards composed via `@conduction/nextcloud-vue` primitives 
 The system MUST present one dashboard menu item, "Vandaag", for every role (the boards learniq/LqDashboard and the Vandaag boards per role). A user with more than one role chooses the view on the page with the role choice the board draws (Docent, Mentor); a user with one role gets that view without a choice. Per ADR-009 §6 the view is still resolved per role. Each item MUST be visible only to users whose resolved dashboard-view set includes that role, derived server-side from `scholiq-{role}` Nextcloud group membership (with the NC admin group short-circuiting to all three); an admin therefore sees all three items, and the view set always includes `student` so every Scholiq user reaches their own My-learning view. In the simple structure the role choice is the Today page's view switch: "Docent" holds the Today grid and "Mentor" the open attendance flags of the pupils the reader mentors (`AttendanceFlag.mentorId`), with their count. Each menu item routes to the shared dashboard component rendering that role's view (exactly one `CnDashboardPage` per route). The application root route MUST land each user on the dashboard view matching their resolved `primaryRole`; when the role cannot be resolved the system MUST fall back to the least-privileged (student) view.
 
 #### Scenario: Learner sees only the My learning item and lands on it
+<!-- @e2e covered by tests/e2e/dashboard-role-menu-items.spec.ts 'a learner sees only My learning and lands on it' (playwright) -->
 - **GIVEN** a signed-in user in the `scholiq-student` group only
 - **WHEN** they open the Scholiq app
 - **THEN** the navigation shows "Vandaag" and no role choice
 - **AND** the app root lands on the student dashboard (my enrolments, my grades, due assignments, mandatory training)
 
 #### Scenario: Instructor sees Teaching + My learning
+<!-- @e2e covered by tests/e2e/dashboard-role-menu-items.spec.ts 'an instructor sees Teaching and My learning, not Administration' (playwright) -->
 - **GIVEN** a signed-in user in the `scholiq-teacher` group
 - **WHEN** they open the navigation
 - **THEN** "Vandaag" opens the teacher view, with the role choice offering the views this user has (Docent, and Mentor when they mentor a group)
@@ -58,6 +60,7 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 - **THEN** the page shows the open attendance flags of the pupils whose mentor they are, with their count, and the choice is kept for their next visit
 
 #### Scenario: Admin sees all three dashboard items
+<!-- @e2e covered by tests/e2e/dashboard-role-menu-items.spec.ts 'an admin sees the Administration, Teaching and My learning dashboards' (playwright) -->
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the navigation
 - **THEN** "Vandaag" opens the administrator view
@@ -83,6 +86,7 @@ The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboa
 The system MUST delegate cross-tenant or heavy-aggregation analytics to launchpad via deep links rather than reimplementing.
 
 #### Scenario: Heavy analytics deep-link to launchpad
+<!-- @e2e covered by tests/e2e/dashboard-role-entry-points.spec.ts 'the Compliance overview hands its analytics to launchpad' (playwright) -->
 - **GIVEN** a user viewing a Scholiq dashboard that surfaces a cross-tenant or heavy-aggregation analytics affordance
 - **WHEN** the user requests that analytics view
 - **THEN** the dashboard deep-links into launchpad (shared single-sign-on session) rather than rendering a Scholiq-local cross-tenant aggregation
@@ -180,6 +184,7 @@ every feature the app ships regardless of which delegated roles are or are not y
 `tests/validate-menu-role-gates.js` (`npm run check:menu-role-gates`, rule 8) fails when a menu gate leaves `admin` out.
 
 #### Scenario: Admin sees the Compliance item
+<!-- @e2e covered by tests/e2e/dashboard-role-menu-items.spec.ts 'an admin finds the Compliance item and opens it' (playwright) -->
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Compliance menu item is visible under Insight
@@ -187,6 +192,7 @@ every feature the app ships regardless of which delegated roles are or are not y
   external-training coverage data
 
 #### Scenario: Admin sees Book Conference Slots
+<!-- @e2e covered by tests/e2e/dashboard-admin-book-conversation.spec.ts 'an admin finds Book a conversation in the navigation and opens it' (playwright) -->
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Book Conference Slots menu item is visible under Conferences
@@ -241,6 +247,7 @@ same manifest file. These entries render the SAME operational dashboard content
 explicitly out of scope for this requirement — see the change's proposal.md).
 
 #### Scenario: An instructor sees the Mentor entry point
+<!-- @e2e covered by tests/e2e/dashboard-role-entry-points.spec.ts 'an instructor finds Mentor, and it opens the teacher dashboard' (playwright) -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `instructor`
 - **WHEN** they open the navigation
@@ -248,6 +255,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
   entry routes to
 
 #### Scenario: A coordinator sees the IB-er entry point, and an administration-manager sees the Director entry point
+<!-- @e2e covered by tests/e2e/dashboard-role-entry-points.spec.ts 'a coordinator finds IB-er, an administration manager finds Director' (playwright) -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `coordinator`
 - **WHEN** they open the navigation
@@ -257,6 +265,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
 - **THEN** a **Director** nav entry is shown
 
 #### Scenario: An admin sees all three new entries
+<!-- @e2e covered by tests/e2e/dashboard-admin-entry-points.spec.ts 'an admin sees Mentor, IB-er and Director next to the three dashboards' (playwright) -->
 
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the navigation
@@ -346,11 +355,13 @@ When the user's primary role is `instructor`, the teacher dashboard's "Avg. enga
 - **AND** "Open engagement flags" counts the open flags of Groep 7's pupils only
 
 #### Scenario: A coordinator keeps the school-wide tiles
+<!-- @e2e covered by tests/e2e/dashboard-teacher-engagement-scope.spec.ts 'a coordinator keeps a school-wide number on the open-flags tile' (playwright) -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles aggregate every engagement row in the school
 
 #### Scenario: A teacher without pupils gets no school-wide number
+<!-- @e2e covered by tests/e2e/dashboard-teacher-engagement-scope.spec.ts 'a teacher without pupils gets no number on either engagement tile' (playwright) -->
 - **GIVEN** a teacher whose cohorts list no pupils, or who teaches no cohort
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles show no number
@@ -379,6 +390,7 @@ The Today page MUST end an HR employee's subtitle with the name of the school wh
 The People dashboard MUST show counts and short lists of learners, enrolments, attendance and certificates for the whole school, and a search across them. The menu entry MUST be visible to `hr` among the staff groups.
 
 #### Scenario: An HR officer searches the People dashboard
+<!-- @e2e covered by tests/e2e/people-dashboard-global-search.spec.ts 'an HR officer types a learner name and gets the four counts and the learner' (playwright) -->
 
 - **GIVEN** an HR officer
 - **WHEN** they open the People dashboard and type a learner's name
@@ -500,6 +512,7 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 - **AND** the course list shows only the courses Groep 7 runs
 
 #### Scenario: A coordinator keeps the school-wide view
+<!-- @e2e covered by tests/e2e/dashboard-teacher-lists-school-wide.spec.ts 'a coordinator sees every group of the school, also the ones that do not name them' (playwright) -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** the lists show every group in the school
