@@ -31,9 +31,11 @@ for (const view of views) {
 	})
 }
 
-test('LearniqCompliance draws its page header without an Actions menu', () => {
-	const source = readFileSync(resolve(root, 'src/views/LearniqCompliance.vue'), 'utf8')
-	assert.match(source.match(/<CnDashboardPage\b[^>]*>/)[0], /:showActionsMenu="false"/)
+test('the compliance overview is a declared dashboard page without an Actions menu', () => {
+	const page = JSON.parse(readFileSync(resolve(root, 'src/manifest.d/dashboard.json'), 'utf8')).pages.find((p) => p.id === 'Compliance')
+	assert.equal(page.type, 'dashboard')
+	assert.equal(page.config.showActionsMenu, false)
+	assert.equal(page.config.showWidgetActions, false)
 })
 
 test('the progress and Today dashboards draw their page header without an Actions menu', () => {

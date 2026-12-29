@@ -347,9 +347,17 @@ const LearniqAiProcessingDisclosure = lazyComponent(
 	() => import('./views/LearniqAiProcessingDisclosure.vue'),
 	'LearniqAiProcessingDisclosure',
 )
-const LearniqCompliance = lazyComponent(
-	() => import('./views/LearniqCompliance.vue'),
-	'LearniqCompliance',
+const DepartmentComplianceWidget = lazyComponent(
+	() => import('./views/widgets/DepartmentComplianceWidget.vue'),
+	'DepartmentComplianceWidget',
+)
+const RegulationCoverageWidget = lazyComponent(
+	() => import('./views/widgets/RegulationCoverageWidget.vue'),
+	'RegulationCoverageWidget',
+)
+const LaunchPadLinkWidget = lazyComponent(
+	() => import('./views/widgets/LaunchPadLinkWidget.vue'),
+	'LaunchPadLinkWidget',
 )
 const LearniqDashboards = lazyComponent(
 	() => import('./views/LearniqDashboards.vue'),
@@ -732,7 +740,26 @@ export default {
 	RolloverWizard: page(RolloverWizard),
 	LearniqAccessibilityStatement: page(LearniqAccessibilityStatement),
 	LearniqAiProcessingDisclosure: page(LearniqAiProcessingDisclosure),
-	LearniqCompliance: page(LearniqCompliance),
+	// The compliance page's three cards (learniq#4154): the per-department roll-up and the
+	// per-rule coverage each read their own endpoint, and the link opens LaunchPad.
+	// @custom-widget-ratchet exclude the compliance page became a declared page; its cards read endpoints no built-in expresses
+	DepartmentComplianceWidget: {
+		kind: 'widget',
+		component: DepartmentComplianceWidget,
+		_note: 'Compliance per department, rolled up from the learners in each.',
+	},
+	// @custom-widget-ratchet exclude the compliance page became a declared page; its cards read endpoints no built-in expresses
+	RegulationCoverageWidget: {
+		kind: 'widget',
+		component: RegulationCoverageWidget,
+		_note: 'Every active regulation\'s coverage next to each other, filterable by department.',
+	},
+	// @custom-widget-ratchet exclude the compliance page header action is a button to another app, which no built-in widget expresses
+	LaunchPadLinkWidget: {
+		kind: 'widget',
+		component: LaunchPadLinkWidget,
+		_note: 'A button that opens LaunchPad in a new tab for heavier compliance analytics.',
+	},
 	LearniqDashboards: page(LearniqDashboards),
 	LearniqLearnerHome: page(LearniqLearnerHome),
 	SelfAssessmentView: page(SelfAssessmentView),

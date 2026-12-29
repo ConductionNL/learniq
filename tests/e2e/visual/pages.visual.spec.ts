@@ -157,6 +157,11 @@ function manifestComponentFor(route: string): string | null {
 	return entry?.component ?? null
 }
 
+function manifestPageFor(route: string): { type?: string } {
+	const pages = (effectiveManifest as { pages?: Array<{ route?: string; type?: string }> }).pages ?? []
+	return pages.find((p) => p.route === route) ?? {}
+}
+
 /**
  * Console errors raised while the page loaded, minus the network/font noise
  * every spec in this repo filters.
@@ -234,10 +239,10 @@ async function goTo(page: Page, path: string): Promise<void> {
 
 authed.describe('gate-26 — every page component renders its own screen', () => {
 	authed('Compliance dashboard', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/compliance')).toBe('LearniqCompliance')
+		expect(manifestPageFor('/compliance').type).toBe('dashboard')
 		const errors = collectFatalErrors(page)
 		await goTo(page, '/compliance')
-		// The header action is rendered by this view only.
+		// The LaunchPad button is a registered widget on the declared page.
 		await expect(
 			page.getByRole('button', { name: /View in LaunchPad/i }),
 		).toBeVisible({ timeout: 20_000 })
