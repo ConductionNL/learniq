@@ -87,23 +87,44 @@ class ConferenceRoundBookingModeStamp implements IEventListener {
 			return;
 		}
 
-		$entity = $event->getObject();
-		try {
-			if ($this->schemaResolver->guardSchemaSlug(entity: $entity) !== self::ROUND_SCHEMA) {
-				return;
-			}
-		} catch (Throwable $exception) {
+		if ($this->isRound(event: $event) === false) {
 			return;
 		}
 
-		$payload = array_merge(($entity->getObject() ?? []), $event->getModifiedData());
-		$chosen = ($payload['bookingMode'] ?? null);
-		if (in_array($chosen, [ConferenceBookingMode::DIRECT, ConferenceBookingMode::PREFERENCE], true) === true) {
+		$payload = array_merge(($event->getObject()->getObject() ?? []), $event->getModifiedData());
+		if ($this->hasChosenMode(payload: $payload) === true) {
 			return;
 		}
 
 		$event->setModifiedData(array_merge($event->getModifiedData(), ['bookingMode' => $this->defaultMode()]));
 	}//end handle()
+
+	/**
+	 * Whether the object being created is a conference round. An entity whose
+	 * schema cannot be resolved is not one.
+	 *
+	 * @param ObjectCreatingEvent $event The create event.
+	 *
+	 * @return bool
+	 */
+	private function isRound(ObjectCreatingEvent $event): bool {
+		try {
+			return $this->schemaResolver->guardSchemaSlug(entity: $event->getObject()) === self::ROUND_SCHEMA;
+		} catch (Throwable $exception) {
+			return false;
+		}
+	}//end isRound()
+
+	/**
+	 * Whether the round already names a booking mode this app knows.
+	 *
+	 * @param array<string, mixed> $payload The round's data with the pending changes.
+	 *
+	 * @return bool
+	 */
+	private function hasChosenMode(array $payload): bool {
+		return in_array(($payload['bookingMode'] ?? null), [ConferenceBookingMode::DIRECT, ConferenceBookingMode::PREFERENCE], true);
+	}//end hasChosenMode()
 
 	/**
 	 * Direct booking in a primary school, preference booking elsewhere. A
