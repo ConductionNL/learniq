@@ -100,8 +100,7 @@ export function classifyPersonKind(roles) {
 
 /**
  * Display label for a `LearnerProfile` search result: full name when set,
- * otherwise the Nextcloud user id — never the raw object UUID. Same
- * precedence as `PeopleDashboard.vue`'s `learnerName()`.
+ * otherwise the Nextcloud user id — never the raw object UUID.
  *
  * @param {object} item A learner-profile object.
  * @return {string}

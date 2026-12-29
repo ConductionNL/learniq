@@ -7428,7 +7428,10 @@ OC.L10N.register(
         "Changes in last sync": "Wijzigingen bij laatste synchronisatie",
         "The date of this evening.": "De datum van deze avond.",
         "The time the first conversation of this evening starts, as HH:MM.": "Het tijdstip waarop het eerste gesprek van deze avond begint, als UU:MM.",
-        "The time the last conversation of this evening ends, as HH:MM.": "Het tijdstip waarop het laatste gesprek van deze avond eindigt, als UU:MM."
+        "The time the last conversation of this evening ends, as HH:MM.": "Het tijdstip waarop het laatste gesprek van deze avond eindigt, als UU:MM.",
+        "No enrolments yet": "Nog geen inschrijvingen",
+        "No attendance records yet": "Nog geen aanwezigheidsregistraties",
+        "No credentials yet": "Nog geen diploma's"
     },
     "nplurals=2; plural=(n != 1);"
 )

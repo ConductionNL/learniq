@@ -399,9 +399,9 @@ const PeerReviewMarkingView = lazyComponent(
 	() => import('./views/PeerReviewMarkingView.vue'),
 	'PeerReviewMarkingView',
 )
-const PeopleDashboard = lazyComponent(
-	() => import('./views/PeopleDashboard.vue'),
-	'PeopleDashboard',
+const GlobalSearchWidget = lazyComponent(
+	() => import('./views/widgets/GlobalSearchWidget.vue'),
+	'GlobalSearchWidget',
 )
 // eportfolio: the learner's evidence-picker portfolio builder and the
 // teacher/praktijkopleider/external-assessor read-only review + grading
@@ -722,7 +722,14 @@ export default {
 	MyKeuzedelen: page(MyKeuzedelen),
 	MyTimetable: page(MyTimetable),
 	PeerReviewMarkingView: page(PeerReviewMarkingView),
-	PeopleDashboard: page(PeopleDashboard),
+	// The People dashboard's fast finder (learniq#4154). It searches several
+	// schemas at once and classifies the query, which no built-in widget does.
+	// @custom-widget-ratchet exclude the People dashboard became a declared page; its finder is the one part no built-in expresses
+	GlobalSearchWidget: {
+		kind: 'widget',
+		component: GlobalSearchWidget,
+		_note: 'Searches learner profiles and cohorts in one box and groups learners, staff and cohorts; object-table and stat read one schema each.',
+	},
 	PortfolioBuilder: page(PortfolioBuilder),
 	PortfolioReviewView: page(PortfolioReviewView),
 	ProctoringReviewQueue: page(ProctoringReviewQueue),
