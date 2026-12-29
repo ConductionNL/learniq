@@ -396,6 +396,8 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: A teacher allocates reviewers
 
+<!-- @e2e exclude covered in part by tests/unit-js/peerReviewAllocation.test.mjs ('a teacher sees the button on a round-robin or random assignment') (node: the section is visible and offers allocation on a round-robin or random assignment). Not asserted: the click, the endpoint call and the created count shown afterwards -->
+
 
 - **GIVEN** an assignment with `peerReviewEnabled: true` and `peerReviewAllocationStrategy: round-robin`
 - **WHEN** a teacher chooses "Allocate reviewers"
@@ -404,12 +406,16 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: Manual allocation offers no button
 
+<!-- @e2e exclude covered in part by tests/unit-js/peerReviewAllocation.test.mjs ('manual allocation shows the section without a button') (node: the section is visible and allocation is not offered). Not asserted: the wording that reviewers are added by hand -->
+
 
 - **GIVEN** an assignment with `peerReviewAllocationStrategy: manual`
 - **WHEN** a teacher opens it
 - **THEN** the section says reviewers are added by hand and shows no allocate button
 
 #### Scenario: Pupils and assignments without peer review show nothing
+
+<!-- @e2e exclude covered by tests/unit-js/peerReviewAllocation.test.mjs ('pupils and assignments without peer review show nothing') (node: a student-only user, a disabled assignment and an empty assignment all give an invisible section) -->
 
 
 - **GIVEN** a user with only the `student` view, or an assignment with `peerReviewEnabled: false`
@@ -431,6 +437,8 @@ submissions in `submitted`, `late` or `returned` as work to review and as the re
   under `filters`
 
 #### Scenario: Drafts are neither reviewed nor reviewers
+
+<!-- @e2e exclude covered by tests/Unit/PeerReview/PeerReviewAllocationServiceTest.php::testDraftsAreNeitherReviewedNorReviewers (phpunit: with a draft, a late and a returned submission among five, four are processed, eight reviews are created and the draft's learner neither is reviewed nor reviews) -->
 
 - **GIVEN** four handed-in submissions and one draft
 - **WHEN** allocation runs
