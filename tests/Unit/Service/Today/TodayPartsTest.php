@@ -59,7 +59,7 @@ class TodayPartsTest extends TestCase {
 	 */
 	#[DataProvider('parts')]
 	public function testEachPartSpeaksTheReadersLanguage(string $method, string $class): void {
-		$l10n  = $this->createMock(type: IL10N::class);
+		$l10n  = $this->createMock(originalClassName: IL10N::class);
 		$parts = new TodayParts(l10n: $l10n);
 
 		$part = $parts->$method();
@@ -77,7 +77,7 @@ class TodayPartsTest extends TestCase {
 	 */
 	#[DataProvider('parts')]
 	public function testEachCallBuildsAFreshPart(string $method): void {
-		$parts = new TodayParts(l10n: $this->createMock(type: IL10N::class));
+		$parts = new TodayParts(l10n: $this->createMock(originalClassName: IL10N::class));
 
 		$this->assertNotSame(expected: $parts->$method(), actual: $parts->$method());
 	}//end testEachCallBuildsAFreshPart()
