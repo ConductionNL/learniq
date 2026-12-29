@@ -44,6 +44,8 @@ final class ExampleSetPoRowsTest extends TestCase {
 	 * Guardian Fatima Hulstkamp is the guardian of exactly Vera and Sami, so her switcher offers two children.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-child-switcher-has-two-children
 	 */
 	public function testTheGuardianOfTheHulstkampsHasTwoChildren(): void {
 		$profiles = self::po()['learner-profile'];
@@ -61,6 +63,8 @@ final class ExampleSetPoRowsTest extends TestCase {
 	 * The primary school set shares no course, cohort or learner with the company sets, and the register holds no example rows.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-clean-primary-school-install-holds-no-company-rows
 	 */
 	public function testThePrimarySchoolSetHoldsNoCompanyRows(): void {
 		$po       = self::po();
@@ -94,6 +98,8 @@ final class ExampleSetPoRowsTest extends TestCase {
 	 * Groep 7 has one Gym session from 13.15 to 14.00 uur in the Gymzaal on the story's day.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-veras-group-has-gym-on-the-storys-day
 	 */
 	public function testGroupSevenHasGymAtQuarterPastOneInTheGymzaal(): void {
 		$objects = self::po();
