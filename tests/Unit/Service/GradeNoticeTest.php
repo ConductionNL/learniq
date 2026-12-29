@@ -92,4 +92,29 @@ class GradeNoticeTest extends TestCase {
 		$this->assertSame($expected, $notice->text('goed', 7.0, 'Wiskunde', 'numeric'));
 		$this->assertSame($expected, $notice->text(null, null, '', ''));
 	}//end testAGradeThatIsNotANumberPointsToTheGradesPage()
+
+	/**
+	 * The board's line and text (vaartveld/Berichten); the spec's e2e exclusion names this test.
+	 *
+	 * @return void
+	 */
+	public function testTheBoardsMessage(): void {
+		$notice = new GradeNotice();
+
+		$this->assertSame('Je cijfer voor de leestoets Engels staat erin', $notice->subject('Leestoets', 'Engels'));
+		$this->assertSame('Je hebt een 6,9. Je gemiddelde voor Engels is nu 7,1.', $notice->text(6.9, 7.08, 'Engels', 'numeric'));
+	}//end testTheBoardsMessage()
+
+	/**
+	 * A judgement in words names no number; a missing average leaves its sentence out. The spec's e2e exclusion names this test.
+	 *
+	 * @return void
+	 */
+	public function testWordsAndAMissingAverage(): void {
+		$notice = new GradeNotice();
+
+		$this->assertSame('Je leest je beoordeling bij Cijfers.', $notice->text(2, null, 'CKV', 'band'));
+		$this->assertSame('Je leest je beoordeling bij Cijfers.', $notice->text(null, 7.0, 'Engels', ''));
+		$this->assertSame('Je hebt een 5,5.', $notice->text(5.5, null, 'Engels', ''));
+	}//end testWordsAndAMissingAverage()
 }//end class
