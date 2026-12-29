@@ -135,6 +135,7 @@ The rollover UI MUST be a `src/manifest.json` page, with one custom Vue view per
 #### Scenario: Executor is notified on completion
 <!-- @e2e tests/e2e/spec-coverage/school-year-rollover.spec.ts -->
 <!-- Notification delivery is OpenRegister's dispatcher; the e2e asserts the declarative wizard page (the single custom-view exception) renders so an admin can reach the mapping editor. -->
+<!-- The rules themselves (executedBy is the only recipient, completed and failed, nl and en subjects, no per-learner fan-out) are asserted by tests/Unit/Settings/RolloverCompletionNotificationRegisterTest.php (phpunit). -->
 
 - **GIVEN** an executing plan started by user `admin-jan`
 - **WHEN** the plan reaches `completed`
