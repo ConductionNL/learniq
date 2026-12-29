@@ -207,19 +207,7 @@ function mainOf(manifest) {
  * manifest cannot see them, so they are named here and checked against the
  * component source in a test below.
  */
-const COMPONENT_LINKS = {
-	LearningDashboard: {
-		file: 'src/views/LearningDashboard.vue',
-		pages: [
-			'Courses',
-			'Programmes',
-			'Assignments',
-			'Assessments',
-			'LearningPlans',
-			'GradeEntries',
-		],
-	},
-}
+const COMPONENT_LINKS = {}
 
 /**
  * The route name behind a widget's `route`, which is a name or `{ name, query }`.

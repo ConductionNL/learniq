@@ -314,10 +314,6 @@ const LeaderboardView = lazyComponent(
 )
 // nav-restructure-dashboards (supersedes ADR-044 cards-collapse): the Learning
 // and People groups land on domain dashboards instead of tile-grid card pages.
-const LearningDashboard = lazyComponent(
-	() => import('./views/LearningDashboard.vue'),
-	'LearningDashboard',
-)
 const LearningPlanEditorView = lazyComponent(
 	() => import('./views/LearningPlanEditorView.vue'),
 	'LearningPlanEditorView',
@@ -709,7 +705,6 @@ export default {
 	ItemAnalysisView: page(ItemAnalysisView),
 	ItemAuthorView: page(ItemAuthorView),
 	LeaderboardView: page(LeaderboardView),
-	LearningDashboard: page(LearningDashboard),
 	LearningRecordImportView: page(LearningRecordImportView),
 	LearningRecordShareVerifyView: page(LearningRecordShareVerifyView),
 	LessonComposer: page(LessonComposer),
