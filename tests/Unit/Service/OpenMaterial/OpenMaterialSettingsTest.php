@@ -83,7 +83,9 @@ class OpenMaterialSettingsTest extends TestCase {
 		$stored = [OpenMaterialSettings::ENABLED_KEY => '0'];
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('hasKey')->willReturnCallback(static fn (string $app, string $key): bool => array_key_exists($key, $stored));
-		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $stored[$key] ?? $default);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $stored[$key] ?? $default
+		);
 
 		$panel = (new OpenMaterialSettings(appConfig: $appConfig))->toArray();
 
