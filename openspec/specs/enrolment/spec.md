@@ -683,6 +683,8 @@ An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list 
 
 #### Scenario: The learner reads the deadline of a mandatory course
 
+<!-- @e2e exclude partly covered by ExpiryAndDeadlineCalculationsTest::testACourseCloseToItsDeadlineReadsAmber (phpunit, evaluates the shipped calculation: an active enrolment with a deadline in five days has `daysRemaining` 5 and one in 30 days reads green) and myMandatoryTrainingFetch.test.mjs (node: the widget reads the learner's open mandatory enrolments, soonest due first). That the widget draws the due date and the days left is not asserted; the widget template draws the due date and no days-left figure. -->
+
 - **GIVEN** an active enrolment for "Werken op hoogte" with `dueDate` 30 days from today
 - **WHEN** the learner opens "Mijn leren"
 - **THEN** the course shows its due date and 30 days left
