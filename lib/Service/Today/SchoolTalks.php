@@ -37,6 +37,7 @@ use OCP\IL10N;
  * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-the-mentor-talks-over-the-school
  */
 final class SchoolTalks {
+	use TodayMoment;
 
 	/**
 	 * Slot states in which a time is chosen (MentorGroupFacts counts the same).
@@ -295,24 +296,4 @@ final class SchoolTalks {
 		$cohort = (array)($group['cohort'] ?? []);
 		return (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
 	}//end cohortIdOf()
-
-	/**
-	 * An ISO moment in the time zone of now, or null.
-	 *
-	 * @param string            $value The ISO 8601 text.
-	 * @param DateTimeImmutable $now   Now.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private static function moment(string $value, DateTimeImmutable $now): ?DateTimeImmutable {
-		if (trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return (new DateTimeImmutable($value, $now->getTimezone()))->setTimezone($now->getTimezone());
-		} catch (\Exception) {
-			return null;
-		}
-	}//end moment()
 }//end class
