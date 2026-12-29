@@ -303,6 +303,10 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 - **WHEN** the learner scores their own Submission against the Rubric and submits the `SelfAssessment`
 - **THEN** it transitions to `submitted`, and the Submission's own lifecycle is unaffected
 
+### Requirement: A learner is prompted for the self-assessment an assignment enables
+
+When an Assignment has `selfAssessmentEnabled: true`, the hand-in MUST lead the learner to their SelfAssessment per `selfAssessmentTiming`, before the hand-in or after it, whether or not the Assignment has a peer review.
+
 #### Scenario: An Assignment enables self-assessment without peer review
 
 <!-- @e2e exclude Node test tests/unit-js/selfAssessmentPrompt.test.mjs. -->
