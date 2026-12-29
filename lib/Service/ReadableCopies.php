@@ -36,6 +36,7 @@ namespace OCA\Learniq\Service;
 
 use OCA\Learniq\Kernel\Contracts\ReadableCopiesInterface;
 use OCA\Learniq\Support\ObjectRow;
+use OCA\Learniq\Support\ObjectRowValues;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
 
@@ -45,6 +46,7 @@ use OCP\IUserManager;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-grade-names-its-subject-and-its-weight
  */
 class ReadableCopies implements ReadableCopiesInterface {
+	use ObjectRowValues;
 
 	private const REGISTER = 'learniq';
 
@@ -547,45 +549,4 @@ class ReadableCopies implements ReadableCopiesInterface {
 
 		return null;
 	}//end read()
-
-	/**
-	 * An OpenRegister result as an array.
-	 *
-	 * @param mixed $object An array or a serialisable entity.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toRow(mixed $object): array {
-		return $this->objectRow->asArray(object: $object);
-	}//end toRow()
-
-	/**
-	 * A string value, or '' for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return $value;
-	}//end text()
-
-	/**
-	 * The text, or null when it is empty.
-	 *
-	 * @param string $value The text.
-	 *
-	 * @return string|null
-	 */
-	private function orNull(string $value): ?string {
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end orNull()
 }//end class
