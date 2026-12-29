@@ -75,7 +75,7 @@ test('every imported component is registered exactly once', () => {
 
 test('every entry carries a kind CnAppRoot dispatches on', () => {
 	const kinds = new Set(Object.values(registry).map((entry) => entry.kind))
-	assert.deepEqual([...kinds].sort(), ['modal', 'page', 'section'])
+	assert.deepEqual([...kinds].sort(), ['modal', 'page', 'section', 'widget'])
 })
 
 test('a page entry is exactly the page() wrapper shape', () => {

@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
-const views = ['LearniqDashboards', 'LearniqLearnerHome', 'PeopleDashboard', 'LearningDashboard']
+const views = ['LearniqDashboards', 'PeopleDashboard', 'LearningDashboard']
 
 for (const view of views) {
 	test(`${view} draws its dashboard cards without an Actions menu`, () => {
@@ -30,6 +30,13 @@ for (const view of views) {
 		assert.match(page[0], /:showActionsMenu="false"/)
 	})
 }
+
+test('the learner home is a declared dashboard page without an Actions menu', () => {
+	const page = JSON.parse(readFileSync(resolve(root, 'src/manifest.d/my-learning.json'), 'utf8')).pages.find((p) => p.id === 'LearnerHome')
+	assert.equal(page.type, 'dashboard')
+	assert.equal(page.config.showActionsMenu, false)
+	assert.equal(page.config.showWidgetActions, false)
+})
 
 test('LearniqCompliance draws its page header without an Actions menu', () => {
 	const source = readFileSync(resolve(root, 'src/views/LearniqCompliance.vue'), 'utf8')
