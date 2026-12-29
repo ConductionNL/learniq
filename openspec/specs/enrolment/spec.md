@@ -681,6 +681,7 @@ When an assignment has `groupSubmission` and names a work group set, the hand-in
 An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list MUST show that date and the number of days left, from the materialised `daysRemaining` calculation.
 
 #### Scenario: The learner reads the deadline of a mandatory course
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testTheLearnerReadsTheDeadlineOfAMandatoryCourse (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an active enrolment for "Werken op hoogte" with `dueDate` 30 days from today
 - **WHEN** the learner opens "Mijn leren"
