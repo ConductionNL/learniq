@@ -430,10 +430,7 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1",
-                    "changedAt": {
-                        "gte": "<yesterday>"
-                    }
+                    "substituteTeacherId": "alice"
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -443,7 +440,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "substituteTeacherId": "alice"
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -578,10 +578,7 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1",
-                    "changedAt": {
-                        "gte": "<yesterday>"
-                    }
+                    "substituteTeacherId": "alice"
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -591,7 +588,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "substituteTeacherId": "alice"
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -651,10 +651,7 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1",
-                    "changedAt": {
-                        "gte": "<yesterday>"
-                    }
+                    "substituteTeacherId": "alice"
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -664,7 +661,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "substituteTeacherId": "alice"
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -781,10 +781,7 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1",
-                    "changedAt": {
-                        "gte": "<yesterday>"
-                    }
+                    "substituteTeacherId": "alice"
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -794,7 +791,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "substituteTeacherId": "alice"
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -921,10 +921,7 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1",
-                    "changedAt": {
-                        "gte": "<yesterday>"
-                    }
+                    "substituteTeacherId": "alice"
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -934,7 +931,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "substituteTeacherId": "alice"
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -994,10 +994,7 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1",
-                    "changedAt": {
-                        "gte": "<yesterday>"
-                    }
+                    "substituteTeacherId": "alice"
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -1007,7 +1004,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "substituteTeacherId": "alice"
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
