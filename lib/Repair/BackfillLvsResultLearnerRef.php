@@ -23,14 +23,12 @@ namespace OCA\Learniq\Repair;
 
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Repair\Support\MissingLearnerRef;
+use OCA\Learniq\Repair\Support\RepairRowSave;
 use OCA\Learniq\Repair\Support\RepairRowWalk;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stamps `learnerRef` on every existing LvsResult that has a `learnerId` and
@@ -50,7 +48,6 @@ use Throwable;
  */
 class BackfillLvsResultLearnerRef implements IRepairStep {
 
-	private const LEARNIQ_REGISTER = 'learniq';
 	private const LVS_SCHEMA = 'lvs-result';
 
 	/**
@@ -59,6 +56,13 @@ class BackfillLvsResultLearnerRef implements IRepairStep {
 	 * @var RepairRowWalk
 	 */
 	private readonly RepairRowWalk $rows;
+
+	/**
+	 * Saves the derived `learnerRef` over one row.
+	 *
+	 * @var RepairRowSave
+	 */
+	private readonly RepairRowSave $save;
 
 	/**
 	 * Constructor.
@@ -70,11 +74,18 @@ class BackfillLvsResultLearnerRef implements IRepairStep {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		ObjectService $objectService,
 		private readonly LearnerRefResolverInterface $learnerRefs,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
 		$this->rows = new RepairRowWalk(objectService: $objectService, logger: $logger, label: 'BackfillLvsResultLearnerRef');
+		$this->save = new RepairRowSave(
+			objectService: $objectService,
+			logger: $logger,
+			label: 'BackfillLvsResultLearnerRef',
+			schema: self::LVS_SCHEMA,
+			noun: 'LVS result'
+		);
 	}//end __construct()
 
 	/**
@@ -130,33 +141,22 @@ class BackfillLvsResultLearnerRef implements IRepairStep {
 
 		[$learnerId, $uuid, $tenantId] = $candidate;
 		$key = $tenantId . '|' . $learnerId;
-		try {
-			if (array_key_exists($key, $cache) === false) {
-				$cache[$key] = $this->lookup(learnerId: $learnerId, tenantId: $tenantId);
+
+		return $this->save->stamp(
+			row: $row,
+			uuid: $uuid,
+			derive: function () use ($key, $learnerId, $tenantId, &$cache): array|string {
+				if (array_key_exists($key, $cache) === false) {
+					$cache[$key] = $this->lookup(learnerId: $learnerId, tenantId: $tenantId);
+				}
+
+				if ($cache[$key] === null) {
+					return 'noProfile';
+				}
+
+				return ['learnerRef' => $cache[$key]];
 			}
-
-			if ($cache[$key] === null) {
-				return 'noProfile';
-			}
-
-			$this->objectService->saveObject(
-				object: array_merge($row, ['learnerRef' => $cache[$key]]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::LVS_SCHEMA),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[BackfillLvsResultLearnerRef] Could not stamp LVS result {id}: {msg}',
-				['id' => $uuid, 'msg' => $exception->getMessage()]
-			);
-			return 'failed';
-		}//end try
-
-		return 'stamped';
+		);
 	}//end stampRow()
 
 	/**
