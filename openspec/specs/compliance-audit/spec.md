@@ -44,6 +44,9 @@ The system MUST capture attestations with timestamp, IP, employee ID, regulation
 - **GIVEN** a learner completing a mandatory compliance lesson
 - **WHEN** the attestation is signed
 - **THEN** the signed record carries timestamp, actor IP, employee/learner ID, regulation code, and score
+- **AND** the actor IP is the address of the signing request, stamped on the server, and an address the client sent is replaced
+
+@e2e exclude no screen shows the stamped address; AttestationActorIpStampTest (testSigningReplacesAClientSentIpWithTheRequestsAddress, testAnAttestationCreatedSignedIsStamped, testADraftIsNotStamped, testAWriteOnAnAlreadySignedAttestationIsNotRestamped) (phpunit)
 
 ### Requirement: Maintain an append-only signed evidence log
 The system MUST maintain an append-only digitally signed evidence log; any mutation attempt MUST raise an alert.

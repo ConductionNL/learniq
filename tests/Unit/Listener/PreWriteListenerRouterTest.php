@@ -176,7 +176,7 @@ class PreWriteListenerRouterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTableNamesRealListeners(): void {
-		self::assertCount(87, PreWriteListenerRouter::LISTENERS);
+		self::assertCount(89, PreWriteListenerRouter::LISTENERS);
 		foreach (PreWriteListenerRouter::LISTENERS as [$event, $listener]) {
 			self::assertContains($event, [ObjectCreatingEvent::class, ObjectUpdatingEvent::class]);
 			self::assertTrue(is_subclass_of($listener, IEventListener::class), $listener);

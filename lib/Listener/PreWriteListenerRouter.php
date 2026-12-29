@@ -32,6 +32,7 @@ use OCA\Learniq\Listener\AssessmentAttemptGateListener;
 use OCA\Learniq\Listener\AssessmentAttemptTimeLimitListener;
 use OCA\Learniq\Listener\AssessmentResultIntegrityListener;
 use OCA\Learniq\Listener\AssignmentLearnerRefsStamp;
+use OCA\Learniq\Listener\AttestationActorIpStamp;
 use OCA\Learniq\Listener\AttestationFreezeListener;
 use OCA\Learniq\Listener\BpvPlacementPhaseStamp;
 use OCA\Learniq\Listener\BpvVisitProposalStamp;
@@ -151,6 +152,8 @@ class PreWriteListenerRouter implements IEventListener {
 		[ObjectUpdatingEvent::class, AssessmentResultIntegrityListener::class, ['assessment-result']],
 		[ObjectUpdatingEvent::class, LvsResultFreezeListener::class, ['lvs-result']],
 		[ObjectUpdatingEvent::class, AttestationFreezeListener::class, ['attestation']],
+		[ObjectCreatingEvent::class, AttestationActorIpStamp::class, ['attestation']],
+		[ObjectUpdatingEvent::class, AttestationActorIpStamp::class, ['attestation']],
 		[ObjectCreatingEvent::class, ProctoringFlagReviewGuard::class, ['proctoring-session']],
 		[ObjectUpdatingEvent::class, ProctoringFlagReviewGuard::class, ['proctoring-session']],
 		[ObjectCreatingEvent::class, SubmissionOwnerStamp::class, ['submission']],
