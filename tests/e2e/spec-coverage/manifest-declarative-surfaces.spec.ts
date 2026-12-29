@@ -308,21 +308,22 @@ test.describe('declarative frontends with named custom views', () => {
 	})
 
 	// @e2e openspec/specs/exam-board/spec.md#pages-are-manifest-declared-with-one-shared-dossier-view-exception
-	test('exam-board: ExamCaseDossierView is the only custom page, shared by both case types', async ({
+	test('exam-board: every page is declared, the case pages mount the decision section', async ({
 		loggedInPage: page,
 	}) => {
-		assertDeclarativeExcept(
-			['/exam-board'],
-			[
-				['/exam-board/exemptions/:id', 'ExamCaseDossierView'],
-				['/exam-board/fraud-cases/:id', 'ExamCaseDossierView'],
-			],
-		)
+		assertDeclarativeExcept(['/exam-board'], [])
+		for (const route of ['/exam-board/exemptions/:id', '/exam-board/fraud-cases/:id']) {
+			const detail = pagesUnder([route]).find((p) => p.route === route)
+			expect(detail?.type, route).toBe('detail')
+			const sections = ((detail?.config as { bodyWidgets?: Array<{ component?: string }> } | undefined)?.bodyWidgets ?? [])
+				.map((w) => w.component)
+			expect(sections, route).toContain('ExamCaseDecisions')
+		}
 		const base = await resolveAppBase(page)
 
 		await page.goto(`${base}/exam-board/exemptions`)
 		await expect(page.locator('#learniq-app')).not.toBeEmpty({ timeout: 20_000 })
-		await expect(page.locator('.exam-case-dossier')).toHaveCount(0)
+		await expect(page.locator('.exam-case-decisions')).toHaveCount(0)
 
 		await assertRouteAnswers(page)
 		await assertNoCrudController(page, ['exemption-case', 'fraud-case'])
