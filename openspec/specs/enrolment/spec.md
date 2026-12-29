@@ -682,6 +682,7 @@ When an assignment has `groupSubmission` and names a work group set, the hand-in
 An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list MUST show that date and the number of days left, from the materialised `daysRemaining` calculation.
 
 #### Scenario: The learner reads the deadline of a mandatory course
+<!-- @e2e exclude the due date and days left come from the shipped `daysRemaining` calculation, covered by ExpiryAndDeadlineCalculationsTest::testTheLearnerReadsThirtyDaysLeftOnAMandatoryCourse (phpunit) -->
 
 <!-- @e2e exclude partly covered by ExpiryAndDeadlineCalculationsTest::testACourseCloseToItsDeadlineReadsAmber (phpunit, evaluates the shipped calculation: an active enrolment with a deadline in five days has `daysRemaining` 5 and one in 30 days reads green) and myMandatoryTrainingFetch.test.mjs (node: the widget reads the learner's open mandatory enrolments, soonest due first). That the widget draws the due date and the days left is not asserted; the widget template draws the due date and no days-left figure. -->
 
