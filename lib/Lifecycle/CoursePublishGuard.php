@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Lifecycle;
 
-use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
@@ -43,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * learners cannot be enrolled onto a course with no available content.
  */
 class CoursePublishGuard implements LifecycleGuardInterface {
+	use DeniesUnlessAllowed;
 
 	/**
 	 * Reason shown to the caller when the transition is refused.
@@ -71,26 +71,14 @@ class CoursePublishGuard implements LifecycleGuardInterface {
 	}//end __construct()
 
 	/**
-	 * Authorise or deny the transition this guard is named on (LifecycleGuardInterface).
+	 * The reason shown to the caller when the transition is refused.
 	 *
-	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
-	 * @param string $action The transition action being applied.
-	 * @param string $userId The uid of the caller.
-	 *
-	 * @return GuardResult Allow, or deny with the reason shown to the caller.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-13
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
+	 * @return string
 	 */
 	#[\Override]
-	public function check(array $object, string $action, string $userId): GuardResult {
-		if ($this->allows(object: $object) === true) {
-			return GuardResult::allow();
-		}
-
-		return GuardResult::deny(self::DENIAL);
-	}//end check()
+	protected function denial(): string {
+		return self::DENIAL;
+	}//end denial()
 
 	/**
 	 * The rule behind check(), answered as a boolean.
@@ -105,7 +93,8 @@ class CoursePublishGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-13
 	 */
-	private function allows(array $object): bool {
+	#[\Override]
+	protected function allows(array $object): bool {
 		$courseId = $object['uuid'] ?? $object['id'] ?? null;
 		$tenantId = $object['tenant_id'] ?? '';
 
