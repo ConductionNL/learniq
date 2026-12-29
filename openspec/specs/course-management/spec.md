@@ -1335,6 +1335,8 @@ one, and MUST keep its `text` on save. `LessonPlayer` MUST NOT render a `teacher
 
 #### Scenario: Notes stay out of the player
 
+<!-- @e2e exclude covered by tests/unit-js/lessonOnboarding.test.mjs "the player's block list leaves teacher notes out and keeps the order" (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a lesson with a `richText` block and a `teacherNote` block
 - **WHEN** a learner opens it in the lesson player
 - **THEN** only the `richText` block renders
