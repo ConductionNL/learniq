@@ -275,6 +275,27 @@ class ExpiryAndDeadlineCalculationsTest extends TestCase {
 	}//end testACourseCloseToItsDeadlineReadsAmber()
 
 	/**
+	 * An active enrolment with a due date 30 days away carries that date and
+	 * reads 30 days remaining, which is what the learner's course list shows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-the-learner-reads-the-deadline-of-a-mandatory-course
+	 */
+	public function testTheLearnerReadsTheDeadlineOfAMandatoryCourse(): void {
+		$dueDate   = self::fromNow(modify: '+30 days');
+		$enrolment = self::materialise(
+			schema: 'Enrolment',
+			record: ['lifecycle' => 'active', 'dueDate' => $dueDate],
+			order: ['daysRemaining', 'isOverdue']
+		);
+
+		self::assertSame($dueDate, $enrolment['dueDate']);
+		self::assertSame(30, $enrolment['daysRemaining']);
+		self::assertFalse($enrolment['isOverdue']);
+	}//end testTheLearnerReadsTheDeadlineOfAMandatoryCourse()
+
+	/**
 	 * An active enrolment whose deadline was yesterday is overdue and reads red.
 	 *
 	 * @return void
