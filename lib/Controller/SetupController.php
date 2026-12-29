@@ -500,17 +500,8 @@ class SetupController extends Controller {
 	 */
 	private function maySetSegment(): bool {
 		$uid = $this->userSession->getUser()?->getUID();
-		if ($uid === null) {
-			return false;
-		}
-
-		foreach (self::SEGMENT_GROUPS as $group) {
-			if ($this->groups->isInGroup($uid, $group) === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return $uid !== null
+			&& array_any(self::SEGMENT_GROUPS, fn (string $group): bool => $this->groups->isInGroup($uid, $group) === true);
 	}//end maySetSegment()
 
 	/**
