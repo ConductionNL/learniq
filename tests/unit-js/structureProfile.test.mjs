@@ -219,10 +219,6 @@ const COMPONENT_LINKS = {
 			'GradeEntries',
 		],
 	},
-	PeopleDashboard: {
-		file: 'src/views/PeopleDashboard.vue',
-		pages: ['LearnerProfiles', 'Enrolments', 'AttendanceRecords', 'Credentials'],
-	},
 }
 
 /**
@@ -336,6 +332,13 @@ function reachable(manifest) {
 		}
 		for (const name of dashboardLinks(page)) {
 			reach.add(name)
+		}
+		// A declared list's "View all" opens its index page (PeopleDashboard).
+		for (const widget of page.config?.widgets || []) {
+			const viewAll = routeName(widget.content?.viewAllRoute)
+			if (widget.type === 'object-table' && viewAll) {
+				reach.add(viewAll)
+			}
 		}
 		for (const linked of COMPONENT_LINKS[route]?.pages || []) {
 			reach.add(linked)
@@ -2559,4 +2562,40 @@ test('a coordinator\'s Onderwijs block reads Mijn rooster, Roosters and Lessen e
 	const texts = dutchSidebar('coordinator').map((item) => item.text)
 	const onderwijs = texts.slice(texts.indexOf('# Onderwijs') + 1, texts.indexOf('# Leerlingen'))
 	assert.deepEqual(onderwijs, ['Mijn rooster', 'Roosters', 'Lessen en opdrachten'])
+})
+
+test('the People dashboard is a declared page whose lists open the people leaves', () => {
+	const pages = build(FULL, 'admin').pages
+	const pageOf = (name) => pages.find((candidate) => candidate.id === name)
+	const people = pageOf('PeopleDashboard')
+	assert.equal(people.type, 'dashboard')
+	assert.equal(people.component, undefined)
+	const widgets = people.config.widgets
+	const placed = people.config.layout.map((item) => item.widgetId).sort()
+	assert.deepEqual(placed, widgets.map((widget) => widget.id).sort())
+	assert.equal(widgets.filter((widget) => widget.type === 'stat').length, 4)
+	assert.equal(widgets[0].type, 'GlobalSearchWidget')
+	const lists = widgets.filter((widget) => widget.type === 'object-table')
+	assert.deepEqual(
+		lists.map((list) => list.content.viewAllRoute.name),
+		['LearnerProfiles', 'Enrolments', 'AttendanceRecords', 'Credentials'],
+	)
+	for (const list of lists) {
+		const { source, columns, rowRoute, viewAllRoute } = list.content
+		const schema = schemaOf(source.schema)
+		for (const column of columns) {
+			assert.ok(Object.hasOwn(schema.properties, column.key), `${list.id}: no field ${column.key}`)
+		}
+		for (const relation of source.extend || []) {
+			assert.ok(Object.hasOwn(schema.properties, relation), `${list.id}: no relation ${relation}`)
+		}
+		const detail = pageOf(rowRoute)
+		assert.equal(detail.type, 'detail', list.id)
+		assert.equal(schemaOf(detail.config.schema).slug, schema.slug, list.id)
+		const index = pageOf(viewAllRoute.name)
+		assert.equal(index.type, 'index', list.id)
+		assert.equal(schemaOf(index.config.schema).slug, schema.slug, list.id)
+		assert.equal(list.content.hideHeader, true, list.id)
+		assert.ok(list.content.emptyText, list.id)
+	}
 })

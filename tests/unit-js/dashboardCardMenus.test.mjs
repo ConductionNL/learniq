@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
-const views = ['LearniqDashboards', 'LearniqLearnerHome', 'PeopleDashboard', 'LearningDashboard']
+const views = ['LearniqDashboards', 'LearniqLearnerHome', 'LearningDashboard']
 
 for (const view of views) {
 	test(`${view} draws its dashboard cards without an Actions menu`, () => {
