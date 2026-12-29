@@ -155,6 +155,7 @@ the collections on or off, and the terms link, and Open lesmateriaal via Edusour
 the reason, until a supported SURF API exists. Switching Edurep off hides the search button everywhere.
 
 #### Scenario: Edurep is switched off
+<!-- @e2e exclude covered by tests/Unit/Service/OpenMaterial/OpenMaterialSearchTest.php::testASwitchedOffSourceTurnsThePanelOff and tests/Unit/Controller/OpenMaterialControllerTest.php::testASwitchedOffSourceIsNotSearched (phpunit), and tests/unit-js/openMaterialComponents.test.mjs 'a switched-off source hides the search button and keeps the linked materials opening at the source' (node): the switch turns the panel off and refuses a search, the search button renders only for an enabled panel, and a linked material still lists with its Open at the source link -->
 - **GIVEN** the administrator switches the Edurep connection off
 - **WHEN** a teacher opens the lesson editor or the Lesmateriaal tab
 - **THEN** Zoek open lesmateriaal is not shown
