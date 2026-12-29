@@ -158,6 +158,7 @@ directly to its route (deep link).
 The system MUST NOT expose an `App health` page or menu entry inside the Scholiq app. The `AdminHealthMenu` menu entry and the `AdminHealth` page (route `/admin/health`) MUST be removed from `src/manifest.json`, and the `ScholiqAdminHealth` component and its registry entry MUST be removed. Schema/data-health MUST be governed from OpenRegister's admin Data-health settings form instead; Scholiq MUST NOT duplicate it.
 
 #### Scenario: No App-health menu entry renders
+<!-- @e2e exclude Absence of a menu entry is read from the manifest, without a browser: tests/unit-js/navigationLeafRoutes.test.mjs 'no page, menu entry or registry entry is left for App health' walks the whole menu tree (the settings foldout included) for AdminHealthMenu, and tests/unit-js/navigationSettingsFoldout.test.mjs 'the retired AdminHealth entry is in no menu and has no page' does the same. The footer is not asserted. -->
 - **GIVEN** an authenticated admin user opens the Scholiq app
 - **WHEN** the left navigation renders
 - **THEN** no `App health` menu entry is present in the navigation, in the settings foldout, or in the footer
