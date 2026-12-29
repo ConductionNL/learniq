@@ -86,6 +86,7 @@ The system MUST let an invigilator state availability for an exam period, MUST l
 `ExamSittingDetail` MUST show a section that reads `GET /api/exam-sittings/{id}/overview` and lists every learner in the sitting's classes with an applying exam accommodation: the learner's name, the extra time in percent, the end time with that extra time, and whether the learner sits in a separate room. When no learner has an accommodation the section MUST say so.
 
 #### Scenario: A learner with 25 percent extra time
+@e2e exclude covered by tests/Unit/ExamSchedule/ExamSittingOverviewTest.php::testApprovedAccommodationsApplyAndOthersDoNot (phpunit: 25 percent on a 60 minute exam ends 75 minutes in and the learner is listed with 25) and tests/e2e/exam-sitting-overview.spec.ts (the planner reads the percentage and end time in the section)
 
 - **GIVEN** a sitting from 09:00 to 11:00 for class 4H and a learner in 4H with an approved accommodation of 25 percent extra time
 - **WHEN** a planner opens the sitting
@@ -111,6 +112,7 @@ The system MUST let an invigilator state availability for an exam period, MUST l
 The section MUST show the sitting's invigilator places (needed, confirmed, asked, open) from the overview route, and the colleagues from `GET /api/exam-sittings/{id}/available-invigilators`, each with an "Ask" action. "Ask" MUST create a pending `invigilator-assignment` for the sitting through the OpenRegister objects API, after which the section MUST reload so the colleague moves from free to asked.
 
 #### Scenario: Ask a free colleague
+@e2e exclude covered by tests/unit-js/examSittingOverview.test.mjs '"Ask" writes a pending request in the sitting\'s tenant through OpenRegister, reads both routes again and refreshes the list' (node unit test, npm run test:js-unit) and tests/e2e/exam-sitting-overview.spec.ts (the planner asks a free colleague and sees the counts change)
 
 - **GIVEN** a sitting that needs 3 invigilators, 1 confirmed and 0 asked, and a colleague free for the whole sitting
 - **WHEN** the planner chooses "Ask" next to that colleague
