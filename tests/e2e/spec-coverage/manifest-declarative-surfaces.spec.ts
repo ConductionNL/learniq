@@ -312,11 +312,18 @@ test.describe('declarative frontends with named custom views', () => {
 		loggedInPage: page,
 	}) => {
 		assertDeclarativeExcept(['/exam-board'], [])
-		for (const route of ['/exam-board/exemptions/:id', '/exam-board/fraud-cases/:id']) {
+		for (const route of [
+			'/exam-board/exemptions/:id',
+			'/exam-board/fraud-cases/:id',
+		]) {
 			const detail = pagesUnder([route]).find((p) => p.route === route)
 			expect(detail?.type, route).toBe('detail')
-			const sections = ((detail?.config as { bodyWidgets?: Array<{ component?: string }> } | undefined)?.bodyWidgets ?? [])
-				.map((w) => w.component)
+			const sections = (
+				(
+					detail?.config as
+						{ bodyWidgets?: Array<{ component?: string }> } | undefined
+				)?.bodyWidgets ?? []
+			).map((w) => w.component)
 			expect(sections, route).toContain('ExamCaseDecisions')
 		}
 		const base = await resolveAppBase(page)

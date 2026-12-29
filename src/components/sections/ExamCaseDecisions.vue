@@ -92,7 +92,10 @@
 				v-if="canDecide && caseObject.lifecycle === 'reported'"
 				class="exam-case-decisions__form">
 				<label for="hearing-date">{{ t('learniq', 'Hearing date') }}</label>
-				<input id="hearing-date" v-model="hearingDate" type="datetime-local" />
+				<input
+					id="hearing-date"
+					v-model="hearingDate"
+					type="datetime-local" />
 				<div class="exam-case-decisions__actions">
 					<button
 						class="button-vue"
@@ -132,7 +135,9 @@
 				<textarea id="fraud-rationale" v-model="decisionRationale" />
 
 				<template v-if="verdict === 'fraud-proven'">
-					<label for="sanction-type">{{ t('learniq', 'Sanction type') }}</label>
+					<label for="sanction-type">{{
+						t('learniq', 'Sanction type')
+					}}</label>
 					<select id="sanction-type" v-model="sanctionType">
 						<option value="" disabled>
 							{{ t('learniq', 'Select a sanction') }}
@@ -162,7 +167,9 @@
 						type="number"
 						min="1"
 						max="12" />
-					<label for="sanction-scope">{{ t('learniq', 'Sanction scope') }}</label>
+					<label for="sanction-scope">{{
+						t('learniq', 'Sanction scope')
+					}}</label>
 					<select id="sanction-scope" v-model="sanctionScope">
 						<option value="" disabled>
 							{{ t('learniq', 'Select a scope') }}
@@ -192,7 +199,9 @@
 			<div
 				v-if="
 					canDecide
-					&& ['reported', 'hearing-scheduled'].includes(caseObject.lifecycle)
+					&& ['reported', 'hearing-scheduled'].includes(
+						caseObject.lifecycle,
+					)
 				"
 				class="exam-case-decisions__actions">
 				<button
@@ -264,7 +273,9 @@ export default {
 			if (!context) {
 				return {}
 			}
-			return context.value !== undefined && context.value !== null && typeof context.value === 'object'
+			return context.value !== undefined
+				&& context.value !== null
+				&& typeof context.value === 'object'
 				? context.value
 				: context
 		},
@@ -310,7 +321,10 @@ export default {
 		 * @spec openspec/specs/exam-board/spec.md#requirement-fraudcase-read-access-is-restricted-hearing-decision-internals-are-withheld-by-the-server
 		 */
 		async transition(action, payload = {}) {
-			const id = this.caseObject?.id ?? this.caseObject?.['@self']?.id ?? this.context.objectId
+			const id =
+				this.caseObject?.id
+				?? this.caseObject?.['@self']?.id
+				?? this.context.objectId
 			this.saving = true
 			this.saveError = null
 			try {
@@ -328,7 +342,9 @@ export default {
 					throw new Error(`Transition '${action}' failed: ${resp.status}`)
 				}
 				const reread = await fetch(
-					generateUrl(`/apps/openregister/api/objects/${this.context.register}/${this.context.schema}/${id}`),
+					generateUrl(
+						`/apps/openregister/api/objects/${this.context.register}/${this.context.schema}/${id}`,
+					),
 					{ headers },
 				)
 				if (reread.ok && typeof this.context.setObject === 'function') {
@@ -375,7 +391,9 @@ export default {
 
 		/** @spec openspec/specs/exam-board/spec.md#requirement-fraudcase-read-access-is-restricted-hearing-decision-internals-are-withheld-by-the-server */
 		scheduleHearing() {
-			return this.transition('scheduleHearing', { hearingDate: this.hearingDate })
+			return this.transition('scheduleHearing', {
+				hearingDate: this.hearingDate,
+			})
 		},
 
 		/** @spec openspec/specs/exam-board/spec.md#requirement-fraudcase-read-access-is-restricted-hearing-decision-internals-are-withheld-by-the-server */

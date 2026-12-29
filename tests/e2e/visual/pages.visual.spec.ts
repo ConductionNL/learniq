@@ -453,12 +453,16 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 					}>
 				}
 			).pages ?? []
-		for (const route of ['/exam-board/exemptions/:id', '/exam-board/fraud-cases/:id']) {
+		for (const route of [
+			'/exam-board/exemptions/:id',
+			'/exam-board/fraud-cases/:id',
+		]) {
 			const detail = pages.find((p) => p.route === route)
 			expect(detail?.type, route).toBe('detail')
-			expect(detail?.config?.bodyWidgets?.map((w) => w.component), route).toContain(
-				'ExamCaseDecisions',
-			)
+			expect(
+				detail?.config?.bodyWidgets?.map((w) => w.component),
+				route,
+			).toContain('ExamCaseDecisions')
 		}
 		const errors = collectFatalErrors(page)
 		const caseId = await ensureExemptionCase(page)
