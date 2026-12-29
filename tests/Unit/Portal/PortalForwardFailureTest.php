@@ -39,13 +39,13 @@ class PortalForwardFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnswersABareBadGateway(): void {
-		$logger   = $this->createMock(LoggerInterface::class);
+		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
 		$response = (new PortalForwardFailure(logger: $logger, message: 'forward failed: {msg}'))
-			->response(new Exception('database password is hunter2'));
+			->response(exception: new Exception('database password is hunter2'));
 
-		$this->assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
-		$this->assertSame(['error' => 'downstream_error'], $response->getData());
-		$this->assertStringNotContainsString('hunter2', json_encode($response->getData()));
+		$this->assertSame(expected: Http::STATUS_BAD_GATEWAY, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'downstream_error'], actual: $response->getData());
+		$this->assertStringNotContainsString(needle: 'hunter2', haystack: json_encode($response->getData()));
 	}//end testAnswersABareBadGateway()
 
 	/**
@@ -55,11 +55,11 @@ class PortalForwardFailureTest extends TestCase {
 	 */
 	public function testLogsTheFailureOnce(): void {
 		$exception = new Exception('boom');
-		$logger    = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())
-			->method('error')
+		$logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects(matcher: $this->once())
+			->method(constraint: 'error')
 			->with('forward failed: {msg}', ['msg' => 'boom', 'exception' => $exception]);
 
-		(new PortalForwardFailure(logger: $logger, message: 'forward failed: {msg}'))->response($exception);
+		(new PortalForwardFailure(logger: $logger, message: 'forward failed: {msg}'))->response(exception: $exception);
 	}//end testLogsTheFailureOnce()
 }//end class
