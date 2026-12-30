@@ -96,39 +96,62 @@ class ActivityRecords {
 	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public function rows(string $schema, array $filters = []): ?array {
+		$where  = array_merge($filters, ['register' => self::REGISTER, 'schema' => $schema]);
 		$rows   = [];
 		$offset = 0;
 		// Page until a short page, so a schema past one page is read whole instead of cut at the first 500.
 		do {
-			try {
-				$objects = $this->objectService->findAll(
-					config: [
-						'filters' => array_merge($filters, ['register' => self::REGISTER, 'schema' => $schema]),
-						'limit' => self::READ_LIMIT,
-						'offset' => $offset,
-					],
-					_rbac: false,
-					_multitenancy: false
-				);
-			} catch (Throwable $e) {
-				$this->logger->warning('Learniq: school activity read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
+			$objects = $this->page(where: $where, offset: $offset);
+			if ($objects === null) {
 				return null;
 			}
 
-			$count = 0;
-			foreach ($objects as $object) {
-				$count++;
-				$row = $this->toArray(object: $object);
-				if ($row !== null) {
-					$rows[] = $row;
-				}
-			}
-
+			$rows    = array_merge($rows, $this->arraysOf(objects: $objects));
 			$offset += self::READ_LIMIT;
-		} while ($count >= self::READ_LIMIT);
+		} while (count($objects) >= self::READ_LIMIT);
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * One page of a read, or null (logged) when the read failed.
+	 *
+	 * @param array<string, mixed> $where  Register, schema and property filters.
+	 * @param int                  $offset Rows to skip.
+	 *
+	 * @return array<int, mixed>|null
+	 */
+	private function page(array $where, int $offset): ?array {
+		try {
+			return $this->objectService->findAll(
+				config: ['filters' => $where, 'limit' => self::READ_LIMIT, 'offset' => $offset],
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Learniq: school activity read failed', ['schema' => $where['schema'], 'reason' => $e->getMessage()]);
+			return null;
+		}
+	}//end page()
+
+	/**
+	 * The page's objects as arrays, leaving out what is not a row.
+	 *
+	 * @param array<int, mixed> $objects The objects as read.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function arraysOf(array $objects): array {
+		$rows = [];
+		foreach ($objects as $object) {
+			$row = $this->toArray(object: $object);
+			if ($row !== null) {
+				$rows[] = $row;
+			}
+		}
+
+		return $rows;
+	}//end arraysOf()
 
 	/**
 	 * One activity by its id or uuid.
