@@ -595,6 +595,8 @@ already-built `GET /api/assessment/qti-export` route (finding 6.3 — the backen
 
 #### Scenario: A coordinator exports an item bank as QTI
 
+<!-- @e2e exclude covered by tests/Unit/Controller/QtiExportControllerTest.php::testThePackageDownloads and ::testRequestsWithoutAUserOrBankAreRefused, with tests/Unit/Manifest/ItemBankQtiExportActionTest.php::testTheItemBankPageOffersTheQtiExport (phpunit): the action navigates to the export route with the bank's id and the route answers a zip package as a download named after the bank; the contents of the package are the export service's and are not run here -->
+
 - **GIVEN** an `ItemBank` with items
 - **WHEN** a coordinator clicks the "Export QTI package" action on `ItemBankDetail`
 - **THEN** a QTI 3.0 ZIP download begins, sourced from the existing `/api/assessment/qti-export` endpoint
