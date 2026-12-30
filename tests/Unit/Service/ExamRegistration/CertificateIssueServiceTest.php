@@ -119,7 +119,7 @@ class CertificateIssueServiceTest extends TestCase {
 	}//end setUp()
 
 	private function service(): CertificateIssueService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$filters = $config['filters'];
@@ -140,30 +140,30 @@ class CertificateIssueServiceTest extends TestCase {
 				$this->saves[] = [$options->target->schema, $object, $options->uuid];
 				$object['id']  = $options->uuid;
 				$this->rows[$options->target->schema][] = $object;
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($object);
 
 				return $entity;
 			}
 		);
-		$signing = $this->createMock(originalClassName: CredentialSigningServiceInterface::class);
+		$signing = $this->createMock(type: CredentialSigningServiceInterface::class);
 		$signing->method('sign')->willReturnCallback(
 			fn (array $credential): ?array => in_array($credential['enrolmentId'], $this->unsignable, true) === true
 				? null
 				: array_merge($credential, ['id' => 'cred-' . $credential['enrolmentId'], 'signature' => 'jws'])
 		);
-		$europass = $this->createMock(originalClassName: EuropassIssuerInterface::class);
+		$europass = $this->createMock(type: EuropassIssuerInterface::class);
 		$europass->method('withEuropass')->willReturnCallback(
 			static fn (array $credential): array => array_merge($credential, ['edciPayload' => ['ok' => true]])
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime('2026-10-12T10:00:00+02:00'));
 
 		return new CertificateIssueService(
 			objectService: $objects,
 			time: $time,
 			signers: new CertificateSigners(signing: $signing, europass: $europass),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end service()
 

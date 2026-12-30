@@ -30,6 +30,7 @@ use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
@@ -298,14 +299,20 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 	 */
 	public function testTheRegistrarWiresTheListener(): void {
 		$wired = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$wired): void {
 				$wired[] = [$event, $listener];
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new CollaborationListenerRegistrar())->register($context);
+
+		// Narrowed to register learniq, so wired through the filtered subscription (learniq#3608).
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$wired[] = [ObjectTransitionedEvent::class, $entry['listener']];
+		}
 
 		$this->assertContains(needle: [ObjectTransitionedEvent::class, ConferenceFreeSlotGenerator::class], haystack: $wired);
 	}//end testTheRegistrarWiresTheListener()
@@ -352,7 +359,7 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 	 * @return ConferenceFreeSlotGenerator
 	 */
 	private function generator(): ConferenceFreeSlotGenerator {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
@@ -375,14 +382,14 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 			fn (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) => $this->store->save((string)($options->target->schema), $object, ($options->uuid))
 		);
 
-		$schemas = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$schemas = $this->createMock(type: ListenerSchemaResolver::class);
 		$schemas->method('eventRegister')->willReturnCallback(static fn (ObjectTransitionedEvent $event): string => $event->getRegister());
 		$schemas->method('eventSchema')->willReturnCallback(static fn (ObjectTransitionedEvent $event): string => $event->getSchema());
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(static fn (string $uid): ?string => ($uid === 'po-leerkracht-09' ? 'Anna de Vries' : null));
 
-		$timeZone = $this->createMock(originalClassName: IDateTimeZone::class);
+		$timeZone = $this->createMock(type: IDateTimeZone::class);
 		$timeZone->method('getTimeZone')->willReturn(new DateTimeZone('Europe/Amsterdam'));
 
 		return new ConferenceFreeSlotGenerator(

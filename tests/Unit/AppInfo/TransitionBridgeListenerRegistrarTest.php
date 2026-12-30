@@ -33,6 +33,7 @@ use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Listener\Registrar\TransitionBridgeListenerRegistrar;
 use OCA\Learniq\Listener\CredentialRenewalListener;
 use OCA\Learniq\Listener\SchoolAdviesSendToRodHandler;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -51,14 +52,22 @@ class TransitionBridgeListenerRegistrarTest extends TestCase {
 	 */
 	private function capture(callable $register): array {
 		$pairs = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$pairs): void {
 				$pairs[] = $event . ' => ' . $listener;
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		$register($context);
+
+		// Transition handlers narrowed to register learniq are filtered
+		// subscriptions behind OpenRegister's proxy listener (learniq#3608).
+		$pairs = array_values(array_filter($pairs, static fn (string $pair): bool => str_ends_with($pair, 'ObjectEventProxyListener') === false));
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$pairs[] = ObjectTransitionedEvent::class . ' => ' . $entry['listener'];
+		}
 
 		return $pairs;
 	}//end capture()

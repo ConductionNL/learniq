@@ -81,7 +81,7 @@ final class ServiceOverrideRegistrarTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			function (string $name, callable $factory): void {
 				$this->factories[$name] = $factory;
@@ -91,14 +91,14 @@ final class ServiceOverrideRegistrarTest extends TestCase {
 		(new ServiceOverrideRegistrar())->register(context: $context, appId: 'learniq-test');
 
 		$this->bindings = [
-			'OCP\\IAppConfig'                        => $this->createMock(originalClassName: IAppConfig::class),
-			'OCP\\App\\IAppManager'                  => $this->createMock(originalClassName: IAppManager::class),
-			'OCP\\IGroupManager'                     => $this->createMock(originalClassName: IGroupManager::class),
-			'OCP\\IUserSession'                      => $this->createMock(originalClassName: IUserSession::class),
-			'Psr\\Log\\LoggerInterface'              => $this->createMock(originalClassName: LoggerInterface::class),
-			'OCP\\IRequest'                          => $this->createMock(originalClassName: IRequest::class),
-			SettingsService::class                   => $this->createMock(originalClassName: SettingsService::class),
-			ConnectionReportServiceInterface::class  => $this->createMock(originalClassName: ConnectionReportServiceInterface::class),
+			'OCP\\IAppConfig'                        => $this->createMock(type: IAppConfig::class),
+			'OCP\\App\\IAppManager'                  => $this->createMock(type: IAppManager::class),
+			'OCP\\IGroupManager'                     => $this->createMock(type: IGroupManager::class),
+			'OCP\\IUserSession'                      => $this->createMock(type: IUserSession::class),
+			'Psr\\Log\\LoggerInterface'              => $this->createMock(type: LoggerInterface::class),
+			'OCP\\IRequest'                          => $this->createMock(type: IRequest::class),
+			SettingsService::class                   => $this->createMock(type: SettingsService::class),
+			ConnectionReportServiceInterface::class  => $this->createMock(type: ConnectionReportServiceInterface::class),
 		];
 	}//end setUp()
 
@@ -108,7 +108,7 @@ final class ServiceOverrideRegistrarTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				$this->requested[] = $id;

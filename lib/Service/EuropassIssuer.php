@@ -36,8 +36,7 @@ namespace OCA\Learniq\Service;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\EuropassIssuerInterface;
-use OCA\Learniq\Support\FindOrNull;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Support\SystemRowRead;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
 
@@ -47,8 +46,6 @@ use OCP\IAppConfig;
  * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
  */
 class EuropassIssuer implements EuropassIssuerInterface {
-	use FindOrNull;
-
 	private const REGISTER = 'learniq';
 
 	/**
@@ -255,16 +252,6 @@ class EuropassIssuer implements EuropassIssuerInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function read(string $schema, string $id): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$find = fn () => $this->objects->find(
-			id: $id,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema, render: false),
-			_rbac: false,
-			_multitenancy: false
-		);
-		return $this->findRowWithIdOrNull(find: $find, id: $id);
+		return (new SystemRowRead(objects: $this->objects))->byId(schema: $schema, id: $id);
 	}//end read()
 }//end class

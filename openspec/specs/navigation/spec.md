@@ -121,6 +121,8 @@ to resolve.
 - THEN the Course detail page renders for `some-uuid`
 - AND no 404 or redirect-to-dashboard occurs
 
+<!-- @e2e exclude covered by tests/unit-js/courseDeepLink.test.mjs 'a course deep link resolves to the Course detail page for its id' and 'a course deep link is not caught by the redirect to the dashboard' (node unit test, npm run test:js-unit) -->
+
 ### Requirement: REQ-LPC-003 — INVARIANT: every former child leaf's page route MUST remain routable and every leaf MUST be reachable as a card or direct deep link
 
 The cards-collapse MUST NOT remove any `pages[]` entry, rename any route, or prevent
@@ -284,11 +286,15 @@ The top-level nav SHALL present exactly one dashboard entry, "Vandaag", routed t
 
 #### Scenario: One Dashboard entry replaces three role rows
 
+<!-- @e2e exclude covered by tests/unit-js/navigationSidebarGrouping.test.mjs 'one Dashboard entry replaces the three role rows' (node unit test, npm run test:js-unit) -->
+
 - GIVEN an admin, a teacher, and a learner, each viewing the top-level nav
 - WHEN they look for a dashboard entry
 - THEN each sees exactly one "Vandaag" item (not three, not zero), landing on the shared role-aware `ScholiqDashboards` component
 
 #### Scenario: Retired dashboard leaves stay deep-linkable
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSidebarGrouping.test.mjs 'the retired dashboard pages keep their routes' (node unit test, npm run test:js-unit) -->
 
 - GIVEN a bookmark to `/dashboards/admin`
 - WHEN it is opened directly (not via nav click-through)
@@ -299,6 +305,8 @@ The top-level nav SHALL present exactly one dashboard entry, "Vandaag", routed t
 The sidebar SHALL group items one level deep: a group label ("Onderwijs", "Leerlingen") with flat items under it. A former group that has its own `children[]` (for example `GroupEngagement`, `GroupAdmissions`) SHALL NOT render as a nested sub-group or as a list of its former children in the sidebar. Its pages SHALL stay routable and SHALL be reached from the page of the drawn item that covers them, for example "Voortgang" for the engagement and study-progress pages, or "Aanmeldverzoeken" for admissions.
 
 #### Scenario: No sidebar item has children of its own
+
+<!-- @e2e exclude covered by tests/unit-js/navigationSidebarGrouping.test.mjs 'no sidebar item has children of its own' (node unit test, npm run test:js-unit) -->
 
 - GIVEN the effective manifest after this change
 - WHEN the items under "Onderwijs" and "Leerlingen" are inspected
@@ -428,6 +436,8 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 
 #### Scenario: A learner keeps their own entries
 
+<!-- @e2e tests/e2e/menu-structure-setting-and-brand.spec.ts ("a learner keeps their own entries and gets no primary button": the ten entries in this order, without Pick electives on a corporate workspace) -->
+
 - **GIVEN** a user whose primary role is `learner`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, My timetable, Course catalogue, My learning record, Check in, My work groups, My evaluations, Optional lessons and Pick electives
@@ -525,11 +535,15 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 
 #### Scenario: The brand block names the instance
 
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the simple navigation opens with the brand block, named after the instance' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 
 #### Scenario: The button follows the role
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the primary button opens the register of today, for the Today roles only' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built for a teacher
@@ -539,11 +553,15 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 
 #### Scenario: The instance has no theming answer
 
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a theming value the instance does not answer stays empty, never a guess' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the brand block shows the emblem, not the whole wordmark, when the set ships one' and 'the brand block falls back to the theming logo without an emblem, and is empty without either' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built

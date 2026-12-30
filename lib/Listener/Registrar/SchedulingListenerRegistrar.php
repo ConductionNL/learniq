@@ -54,6 +54,8 @@ class SchedulingListenerRegistrar {
 	/**
 	 * Event and listener class pairs registered by register(), in order.
 	 */
+	// Every transition handler below returns early unless the transitioned
+	// object is in register `learniq`, so each is narrowed to it (learniq#3608).
 	private const LISTENERS = [
 		// ADR-031 legitimate exception (adaptive-release-and-prerequisites):
 		// Enrolment prerequisite gate. Listens for OR's ObjectCreatingEvent on
@@ -90,30 +92,30 @@ class SchedulingListenerRegistrar {
 		// re-runs the normal `promote` transition (and therefore
 		// AdmissionsDecisionGuard's capacity branch) rather than writing the
 		// lifecycle field directly.
-		[ObjectTransitionedEvent::class, AdmissionsWaitlistPromoter::class],
+		[ObjectTransitionedEvent::class, AdmissionsWaitlistPromoter::class, ['learniq']],
 		// ADR-031 legitimate exception (admissions-and-subject-choice):
 		// Application `placed` -> LearnerProfile + Enrolment (source:
 		// admission) creation bridge, then drives the Application through its
 		// existing `convert` transition. NC user-account/LMS provisioning is
 		// explicitly NOT part of this bridge (design.md Non-Goals).
-		[ObjectTransitionedEvent::class, ApplicationConversionHandler::class],
+		[ObjectTransitionedEvent::class, ApplicationConversionHandler::class, ['learniq']],
 		// ADR-031 legitimate exception (admissions-and-subject-choice):
 		// SubjectChoice `submitted` -> electiveRules/capacity validation
 		// bridge, writing `validated`/`needs-revision` (+ validationErrors[])
 		// directly, mirroring ConferenceScheduleGenerator's
 		// route-to-one-of-two-states shape rather than a `requires` guard.
-		[ObjectTransitionedEvent::class, SubjectChoiceValidator::class],
+		[ObjectTransitionedEvent::class, SubjectChoiceValidator::class, ['learniq']],
 		// ADR-031 legitimate exception (capability-rows-say-what-they-do):
 		// Application `submit` -> server-side submittedAt stamp; the guard on
 		// the transition (ApplicationRoundOpenGuard) has already refused a
 		// round that is not open.
-		[ObjectTransitionedEvent::class, ApplicationSubmittedAtStamp::class],
+		[ObjectTransitionedEvent::class, ApplicationSubmittedAtStamp::class, ['learniq']],
 		// ADR-031 legitimate exception (admissions-and-subject-choice):
 		// SubjectChoice `approved -> locked` -> Enrolment (source:
 		// subject-choice) creation bridge, one per selected elective course
 		// not already enrolled. Mirrors ExcuseApprovalHandler's cross-schema
 		// write-bridge shape.
-		[ObjectTransitionedEvent::class, SubjectChoiceEnrolmentBridge::class],
+		[ObjectTransitionedEvent::class, SubjectChoiceEnrolmentBridge::class, ['learniq']],
 		// ADR-031 legitimate exception (timetabling-and-substitution): Session
 		// `cancel`/`substitute-teacher`/`substitute-teacher-in-progress` ->
 		// affectedLearnerIds/affectedParentIds/changedAt materialisation
@@ -121,7 +123,7 @@ class SchedulingListenerRegistrar {
 		// two-hop join shape (Cohort.learnerIds -> each LearnerProfile.
 		// parentIds), so the declared x-openregister-notifications rules'
 		// kind:field recipients can resolve without a runtime join.
-		[ObjectTransitionedEvent::class, SessionChangeNoticeHandler::class],
+		[ObjectTransitionedEvent::class, SessionChangeNoticeHandler::class, ['learniq']],
 		// ADR-031 legitimate exception (capability-rows-say-what-they-do): one
 		// Session moved to another room or time outside a change batch ->
 		// affected learners/parents, moveNotice and movedAt written onto it,
@@ -131,7 +133,7 @@ class SchedulingListenerRegistrar {
 		// A group's changes of one day as one message to its pupils, on the
 		// day's first changed lesson (vaartveld/Berichten). Its update half is
 		// a filtered boot listener.
-		[ObjectTransitionedEvent::class, TimetableDayNoticeHandler::class],
+		[ObjectTransitionedEvent::class, TimetableDayNoticeHandler::class, ['learniq']],
 	];
 
 	/**

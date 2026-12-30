@@ -239,8 +239,8 @@ class AssessorSitePagesTest extends TestCase {
 
 		// Every field the calendar reads is a readable copy the server stamps on the assignment.
 		$copies = new ReadableCopies(
-			objectService: $this->createMock(originalClassName: ObjectService::class),
-			users: $this->createMock(originalClassName: IUserManager::class)
+			objectService: $this->createMock(type: ObjectService::class),
+			users: $this->createMock(type: IUserManager::class)
 		);
 		foreach (['sittingStartsAt', 'sittingEndsAt', 'learnerName', 'examTitle', 'sittingRoom'] as $field) {
 			self::assertContains(needle: $field, haystack: $copies->fields(slug: 'exam-assessor-assignment'), message: $field);

@@ -79,7 +79,7 @@ class AdmissionAdviceStampTest extends TestCase {
 	 * @return AdmissionPanelReads
 	 */
 	private function reads(): AdmissionPanelReads {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			callback: function (int|string $id, ?ObjectFindOptions $options = null): mixed {
 				if ($this->readsFail === true) {
@@ -115,13 +115,13 @@ class AdmissionAdviceStampTest extends TestCase {
 	 * @return AdmissionAdviceStamp
 	 */
 	private function stamp(?string $uid, string $slug = 'admission-advice'): AdmissionAdviceStamp {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturn(value: $slug);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn(value: $uid);
 			$displayName = ucfirst($uid) . ' de Vries';
 			if ($uid === 'cem') {
@@ -316,11 +316,11 @@ class AdmissionAdviceStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSchemaPasses(): void {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willThrowException(exception: new RuntimeException(message: 'unknown schema'));
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn(value: 'dirk');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(value: $user);
 		$event = $this->create(advice: ['id' => 'x', 'applicationId' => 'nope']);
 
@@ -337,7 +337,7 @@ class AdmissionAdviceStampTest extends TestCase {
 	 */
 	public function testTheStampIsRegistered(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			callback: static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = $event . ' => ' . $listener;

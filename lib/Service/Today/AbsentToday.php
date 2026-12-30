@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Today;
 
 use DateTimeImmutable;
-use IntlDateFormatter;
 use OCP\IL10N;
 
 /**
@@ -33,6 +32,7 @@ use OCP\IL10N;
  */
 final class AbsentToday {
 	use RowValues;
+	use TodayDayText;
 
 	/**
 	 * Constructor.
@@ -279,19 +279,6 @@ final class AbsentToday {
 			$pattern = 'EEEE';
 		}
 
-		$formatter = new IntlDateFormatter(
-			$this->l10n->getLanguageCode(),
-			IntlDateFormatter::FULL,
-			IntlDateFormatter::NONE,
-			$day->getTimezone(),
-			IntlDateFormatter::GREGORIAN,
-			$pattern
-		);
-		$text      = $formatter->format($day);
-		if (is_string($text) === false) {
-			return $day->format('Y-m-d');
-		}
-
-		return $text;
+		return $this->dayInPattern(day: $day, pattern: $pattern);
 	}//end dayText()
 }//end class

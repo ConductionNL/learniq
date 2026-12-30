@@ -47,17 +47,17 @@ class ExcuseRequestSeenControllerTest extends TestCase {
 	 * @return ExcuseRequestSeenController
 	 */
 	private function controller(ReportSeenStamp $seen, bool $signedIn=true): ExcuseRequestSeenController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('esra');
 		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(static fn (string $uid): ?string => ($uid === 'esra' ? 'juf Esra' : null));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ExcuseRequestSeenController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
 			userManager: $users,
 			seen: $seen,
@@ -72,7 +72,7 @@ class ExcuseRequestSeenControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSessionUsersLookIsStampedAndNamed(): void {
-		$seen = $this->createMock(originalClassName: ReportSeenStamp::class);
+		$seen = $this->createMock(type: ReportSeenStamp::class);
 		$seen->expects(self::once())->method('seenOne')->with('x-sami', 'esra')
 			->willReturn(
 				['id' => 'x-sami', 'lifecycle' => 'submitted', 'learnerId' => 'sami', 'seenBy' => 'esra', 'seenAt' => '2026-10-05T06:12:00+00:00']
@@ -93,7 +93,7 @@ class ExcuseRequestSeenControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnseenReportAndAGoneAccount(): void {
-		$seen = $this->createMock(originalClassName: ReportSeenStamp::class);
+		$seen = $this->createMock(type: ReportSeenStamp::class);
 		$seen->method('seenOne')->willReturnOnConsecutiveCalls(
 			['id' => 'x-a', 'lifecycle' => 'approved'],
 			['id' => 'x-b', 'lifecycle' => 'submitted', 'seenBy' => 'bram', 'seenAt' => '2026-10-04T10:00:00+00:00']
@@ -111,15 +111,15 @@ class ExcuseRequestSeenControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusals(): void {
-		$never = $this->createMock(originalClassName: ReportSeenStamp::class);
+		$never = $this->createMock(type: ReportSeenStamp::class);
 		$never->expects(self::never())->method('seenOne');
 		self::assertSame(expected: 401, actual: $this->controller(seen: $never, signedIn: false)->seen(id: 'x-sami')->getStatus());
 
-		$none = $this->createMock(originalClassName: ReportSeenStamp::class);
+		$none = $this->createMock(type: ReportSeenStamp::class);
 		$none->method('seenOne')->willReturn(null);
 		self::assertSame(expected: 404, actual: $this->controller(seen: $none)->seen(id: 'x-other')->getStatus());
 
-		$broken = $this->createMock(originalClassName: ReportSeenStamp::class);
+		$broken = $this->createMock(type: ReportSeenStamp::class);
 		$broken->method('seenOne')->willThrowException(new RuntimeException('down'));
 		$response = $this->controller(seen: $broken)->seen(id: 'x-sami');
 		self::assertSame(expected: 404, actual: $response->getStatus());

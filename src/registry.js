@@ -29,6 +29,10 @@ const AssignmentPeerReviewAllocation = lazyComponent(
 	() => import('./components/sections/AssignmentPeerReviewAllocation.vue'),
 	'AssignmentPeerReviewAllocation',
 )
+const ExamCaseDecisions = lazyComponent(
+	() => import('./components/sections/ExamCaseDecisions.vue'),
+	'ExamCaseDecisions',
+)
 const CredentialWalletOffer = lazyComponent(
 	() => import('./components/sections/CredentialWalletOffer.vue'),
 	'CredentialWalletOffer',
@@ -249,10 +253,6 @@ const EnrolmentForecastView = lazyComponent(
 const EvaluationCampaignResultsView = lazyComponent(
 	() => import('./views/EvaluationCampaignResultsView.vue'),
 	'EvaluationCampaignResultsView',
-)
-const ExamCaseDossierView = lazyComponent(
-	() => import('./views/ExamCaseDossierView.vue'),
-	'ExamCaseDossierView',
 )
 const ExportRequestView = lazyComponent(
 	() => import('./views/ExportRequestView.vue'),
@@ -694,7 +694,6 @@ export default {
 	DashboardAdmin: page(DashboardAdmin),
 	DashboardTeacher: page(DashboardTeacher),
 	DashboardStudent: page(DashboardStudent),
-	ExamCaseDossierView: page(ExamCaseDossierView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
 	GroupPlanSubgroupLearnerContext: page(GroupPlanSubgroupLearnerContext),
@@ -770,6 +769,11 @@ export default {
 		kind: 'section',
 		component: ExcuseRequestSeen,
 		_note: "The seen line on ExcuseRequestDetail: opening the report posts to /api/attendance/excuse-requests/{id}/seen, which stamps a group teacher's first look (never the lifecycle), and shows who saw it and when. Empty until someone has seen it, and for a reader the server refuses.",
+	},
+	ExamCaseDecisions: {
+		kind: 'section',
+		component: ExamCaseDecisions,
+		_note: 'The decision forms on ExemptionCaseDetail and FraudCaseDetail: start the assessment, grant or reject with a rationale, schedule and hold the hearing, decide with a verdict and sanction, dismiss, and withdraw an exemption request. The forms render for the exam board only; withdrawing is open to staff too.',
 	},
 	CredentialWalletOffer: {
 		kind: 'section',

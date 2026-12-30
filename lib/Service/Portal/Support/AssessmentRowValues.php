@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Portal\Support;
 
+use OCA\Learniq\Support\ObjectRowValues;
+
 /**
  * The assurance floor, the plain array of an OpenRegister result and the text
  * values of a row, for a portal assessment service. The using class declares
@@ -35,6 +37,7 @@ namespace OCA\Learniq\Service\Portal\Support;
  * @spec exclude Service plumbing, not a behavioural requirement.
  */
 trait AssessmentRowValues {
+	use ObjectRowValues;
 
 	/**
 	 * The assurance a school demands before it accepts an assessment.
@@ -49,45 +52,4 @@ trait AssessmentRowValues {
 
 		return $declared;
 	}//end floor()
-
-	/**
-	 * An OpenRegister result as an array.
-	 *
-	 * @param mixed $object An array or a serialisable entity.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toRow(mixed $object): array {
-		return $this->objectRow->asArray(object: $object);
-	}//end toRow()
-
-	/**
-	 * A string value, or '' for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return $value;
-	}//end text()
-
-	/**
-	 * The text, or null when it is empty.
-	 *
-	 * @param string $value The text.
-	 *
-	 * @return string|null
-	 */
-	private function orNull(string $value): ?string {
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end orNull()
 }//end trait

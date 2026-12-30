@@ -54,11 +54,11 @@ class PortalEmployerCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInviteCommandResolvesThePortalsTenant(): void {
-		$tenants = $this->createMock(originalClassName: PortalTenants::class);
+		$tenants = $this->createMock(type: PortalTenants::class);
 		$known = ['school-a' => new PortalTenant(slug: 'school-a', uuid: 'uuid-a')];
 		$tenants->method('bySlug')->willReturnCallback(static fn (string $slug): ?PortalTenant => ($known[$slug] ?? null));
 		$invited = [];
-		$invitations = $this->createMock(originalClassName: EmployerPortalInvitation::class);
+		$invitations = $this->createMock(type: EmployerPortalInvitation::class);
 		$invitations->method('invite')->willReturnCallback(
 			static function (string $organisationRef, PortalTenant $tenant, string $email='') use (&$invited): array {
 				$invited[] = [$organisationRef, $tenant->slug, $tenant->uuid, $email];
@@ -94,7 +94,7 @@ class PortalEmployerCommandsTest extends TestCase {
 			['subjectRef' => 'other-app', 'audience' => 'employer', 'organisation' => 'school-a', 'claims' => ['pipelinq' => ['organisationRef' => 'co-b']]],
 		];
 		$reads = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('saveObject');
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config=[], bool $_rbac=true, bool $_multitenancy=true) use ($rows, &$reads): array {
@@ -106,7 +106,7 @@ class PortalEmployerCommandsTest extends TestCase {
 				return OrEntityFactory::makeMany(rows: $rows, schema: 'portalAccount', register: 'portaliq');
 			}
 		);
-		$tenancy = $this->createMock(originalClassName: EmployerCompanyTenancy::class);
+		$tenancy = $this->createMock(type: EmployerCompanyTenancy::class);
 		$tenancy->method('verdict')->willReturnCallback(
 			static fn (string $organisationRef, string $organisation): string => match ($organisationRef . '@' . $organisation) {
 				'co-a@school-a' => EmployerCompanyTenancy::HOLDS,
@@ -146,7 +146,7 @@ class PortalEmployerCommandsTest extends TestCase {
 	public function testTheListingPagesAndStops(): void {
 		$account = ['subjectRef' => 's', 'audience' => 'employer', 'organisation' => 'school-a', 'claims' => ['learniq' => ['organisationRef' => 'co-a']]];
 		$offsets = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config=[]) use ($account, &$offsets): array {
 				$offsets[] = $config['offset'];
@@ -167,7 +167,7 @@ class PortalEmployerCommandsTest extends TestCase {
 	public function testTheReportSaysWhenTheListingStoppedAtTheCap(): void {
 		$account = ['subjectRef' => 's', 'audience' => 'employer', 'organisation' => 'school-a', 'claims' => ['learniq' => ['organisationRef' => 'co-a']]];
 		$pages = 40;
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config=[]) use ($account, &$pages): array {
 				if (intdiv((int)$config['offset'], 500) >= $pages) {
@@ -177,7 +177,7 @@ class PortalEmployerCommandsTest extends TestCase {
 				return array_fill(0, 500, $account);
 			}
 		);
-		$tenancy = $this->createMock(originalClassName: EmployerCompanyTenancy::class);
+		$tenancy = $this->createMock(type: EmployerCompanyTenancy::class);
 		$tenancy->method('verdict')->willReturn(EmployerCompanyTenancy::HOLDS);
 		$accounts = new EmployerAccounts(objectService: $objects);
 		$command = new CommandTester(new PortalEmployerTenancyReportCommand(accounts: $accounts, tenancy: $tenancy));
@@ -205,11 +205,11 @@ class PortalEmployerCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableStoreFailsTheReport(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('down'));
 		$command = new CommandTester(new PortalEmployerTenancyReportCommand(
 			accounts: new EmployerAccounts(objectService: $objects),
-			tenancy: $this->createMock(originalClassName: EmployerCompanyTenancy::class)
+			tenancy: $this->createMock(type: EmployerCompanyTenancy::class)
 		));
 
 		self::assertSame(expected: 1, actual: $command->execute([]));

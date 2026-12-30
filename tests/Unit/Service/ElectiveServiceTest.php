@@ -52,7 +52,7 @@ class ElectiveServiceTest extends TestCase {
 	 * @return ElectiveService
 	 */
 	private function service(array $bySchema): ElectiveService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config, bool $_rbac = true, bool $_multitenancy = true) use ($bySchema): array {
 				$this->queries[] = [$config, $_rbac, $_multitenancy];
@@ -71,7 +71,7 @@ class ElectiveServiceTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $data): ObjectEntity {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 
 		return $entity;
@@ -85,7 +85,7 @@ class ElectiveServiceTest extends TestCase {
 	 */
 	public function testOneRowIsReadAsTheSystem(): void {
 		$calls = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true) use (&$calls): ?ObjectEntity {
 				$calls[] = [$id, $options?->schema, $options?->register, $_rbac, $_multitenancy];
@@ -250,6 +250,25 @@ class ElectiveServiceTest extends TestCase {
 	}//end testIsOpen()
 
 	/**
+	 * A lesson that starts in 10 hours, with sign-up closing 12 hours before it, is closed to the learner.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-the-window-has-closed
+	 */
+	public function testTheWindowHasClosedTenHoursBeforeALesson(): void {
+		$service = $this->service(bySchema: []);
+		$now = new DateTimeImmutable('2026-10-06T05:20:00Z');
+		$window = $service->window(
+			offer: ['windowMode' => 'relative', 'opensDaysBefore' => 7, 'closesHoursBefore' => 12],
+			startsAt: '2026-10-06T15:20:00+00:00'
+		);
+
+		self::assertFalse(condition: $service->isOpen(window: $window, now: $now));
+		self::assertTrue(condition: $service->isOpen(window: $window, now: new DateTimeImmutable('2026-10-06T03:19:59Z')));
+	}//end testTheWindowHasClosedTenHoursBeforeALesson()
+
+	/**
 	 * Active sign-ups exclude withdrawn ones, other offers and, with a key, other lessons.
 	 *
 	 * @return void
@@ -310,7 +329,7 @@ class ElectiveServiceTest extends TestCase {
 			actual: $this->queries
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('refused'));
 		self::assertSame(expected: [], actual: (new ElectiveService(objectService: $objects))->openOffers());
 	}//end testOpenOffers()

@@ -35,6 +35,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Lock\ILockingProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -46,7 +47,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 #[UsesClass(\OCA\Learniq\Service\WorkGroup\WorkGroupReader::class)]
 #[UsesClass(\OCA\Learniq\Service\Portal\PortalLearner::class)]
 #[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
-#[UsesClass(\OCA\Learniq\Support\FindOrNull::class)]
+#[UsesTrait(\OCA\Learniq\Support\FindOrNull::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\SystemRowRead::class)]
 class WorkGroupMembershipEdgeCasesTest extends TestCase {
 
 	/**

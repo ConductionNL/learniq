@@ -34,6 +34,7 @@ namespace OCA\Learniq\Service\Accessibility;
 
 use OCA\Learniq\Kernel\Contracts\ConformanceEvidenceInterface;
 use OCA\Learniq\Service\CsvCellSanitizer;
+use OCA\Learniq\Support\ResultArrays;
 use OCA\Learniq\Support\RowId;
 use OCA\OpenRegister\Service\ObjectService;
 
@@ -398,19 +399,7 @@ class ConformanceEvidence implements ConformanceEvidenceInterface {
 			_multitenancy: false
 		);
 
-		$rows = [];
-		foreach ($objects as $object) {
-			if (is_array($object) === true) {
-				$rows[] = $object;
-				continue;
-			}
-
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$rows[] = (array)$object->jsonSerialize();
-			}
-		}
-
-		return $rows;
+		return (new ResultArrays())->arraysOf(objects: $objects);
 	}//end read()
 
 	/**

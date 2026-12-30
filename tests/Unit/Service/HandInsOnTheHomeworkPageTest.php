@@ -55,12 +55,12 @@ class HandInsOnTheHomeworkPageTest extends TestCase {
 			'course'     => [['id' => self::NEDERLANDS, 'name' => 'Nederlands']],
 			'assignment' => [['id' => self::LEESVERSLAG, 'title' => 'Leesverslag inleveren', 'courseId' => self::NEDERLANDS]],
 		];
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			static fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $store->findAll($config, $_rbac, $_multitenancy)
 		);
 
-		return new ReadableCopies(objectService: $objectService, users: $this->createMock(originalClassName: IUserManager::class));
+		return new ReadableCopies(objectService: $objectService, users: $this->createMock(type: IUserManager::class));
 	}//end copies()
 
 	/**

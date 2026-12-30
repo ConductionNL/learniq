@@ -25,7 +25,6 @@ namespace OCA\Learniq\Service\Today;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use IntlDateFormatter;
 use OCP\IL10N;
 
 /**
@@ -36,6 +35,7 @@ use OCP\IL10N;
  */
 final class AbsenceToReport {
 	use RowValues;
+	use TodayDayText;
 
 	/**
 	 * Where a flag opens, the detail page of the attendance flags list (AttendanceFlagDetail).
@@ -251,7 +251,7 @@ final class AbsenceToReport {
 		$contact = $this->l10n->t('no contact with home yet');
 		$last    = self::lastStep(flag: $flag);
 		if ($last !== null) {
-			$contact = $this->l10n->t('last contact on %s', [$this->day(day: $last->setTimezone($zone))]);
+			$contact = $this->l10n->t('last contact on %s', [$this->dayInPattern(pattern: 'd MMMM', day: $last->setTimezone($zone))]);
 		}
 
 		$mentor = (string)($flag['mentorId'] ?? '');
@@ -290,27 +290,4 @@ final class AbsenceToReport {
 		return $last;
 	}//end lastStep()
 
-	/**
-	 * A day in the reader's language, "29 september".
-	 *
-	 * @param DateTimeImmutable $day The day.
-	 *
-	 * @return string
-	 */
-	private function day(DateTimeImmutable $day): string {
-		$formatter = new IntlDateFormatter(
-			$this->l10n->getLanguageCode(),
-			IntlDateFormatter::FULL,
-			IntlDateFormatter::NONE,
-			$day->getTimezone(),
-			IntlDateFormatter::GREGORIAN,
-			'd MMMM'
-		);
-		$text      = $formatter->format($day);
-		if (is_string($text) === false) {
-			return $day->format('Y-m-d');
-		}
-
-		return $text;
-	}//end day()
 }//end class

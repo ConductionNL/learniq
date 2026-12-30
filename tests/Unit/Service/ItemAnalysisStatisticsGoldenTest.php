@@ -36,18 +36,18 @@ class ItemAnalysisStatisticsGoldenTest extends TestCase {
 	 */
 	public function testStatisticsMatchGolden(): void {
 		$sets = [
-			'scores vary' => static fn (int $i): array => self::attempt(score: $i % 3, other: ($i * 7) % 5),
-			'manual score wins' => static fn (int $i): array => self::attempt(score: 0, other: $i % 4, extra: ['manualScore' => $i % 2]),
-			'points from the draw' => static fn (int $i): array => self::attempt(score: $i % 3, other: $i % 2) + ['drawnItemRefs' => [['itemId' => 'other', 'points' => 9], ['itemId' => 'item-x', 'points' => 4]]],
-			'full marks by the draw' => static fn (int $i): array => self::attempt(score: $i % 5, other: $i % 2) + ['drawnItemRefs' => [['itemId' => 'other', 'points' => 9], ['itemId' => 'item-x', 'points' => 4]]],
-			'draw without points' => static fn (int $i): array => self::attempt(score: $i % 2, other: $i % 2) + ['drawnItemRefs' => [['itemId' => 'item-x']]],
-			'draw names another item' => static fn (int $i): array => self::attempt(score: $i % 2, other: $i % 3) + ['drawnItemRefs' => [['itemId' => 'other', 'points' => 9]]],
-			'some attempts skip the item' => static fn (int $i): array => $i % 4 === 0 ? ['responses' => [['itemId' => 'other', 'autoScore' => 1]]] : self::attempt(score: $i % 2, other: $i % 3),
-			'some attempts are not scored' => static fn (int $i): array => $i % 4 === 0 ? ['responses' => [['itemId' => 'item-x', 'response' => ['value' => 'A']]]] : self::attempt(score: $i % 2, other: $i % 3),
-			'everyone the same item score' => static fn (int $i): array => self::attempt(score: 1, other: $i % 3),
-			'everyone the same rest score' => static fn (int $i): array => self::attempt(score: $i % 2, other: 1),
-			'answers not text' => static fn (int $i): array => self::attempt(score: $i % 2, other: $i % 3, extra: ['response' => ['value' => ['A', 'B']]]),
-			'too few' => static fn (int $i): array => $i < 5 ? self::attempt(score: $i % 2, other: $i % 3) : ['responses' => []],
+			'scores vary' => static fn (int $i): array => self::makeAttempt(score: $i % 3, other: ($i * 7) % 5),
+			'manual score wins' => static fn (int $i): array => self::makeAttempt(score: 0, other: $i % 4, extra: ['manualScore' => $i % 2]),
+			'points from the draw' => static fn (int $i): array => self::makeAttempt(score: $i % 3, other: $i % 2) + ['drawnItemRefs' => [['itemId' => 'other', 'points' => 9], ['itemId' => 'item-x', 'points' => 4]]],
+			'full marks by the draw' => static fn (int $i): array => self::makeAttempt(score: $i % 5, other: $i % 2) + ['drawnItemRefs' => [['itemId' => 'other', 'points' => 9], ['itemId' => 'item-x', 'points' => 4]]],
+			'draw without points' => static fn (int $i): array => self::makeAttempt(score: $i % 2, other: $i % 2) + ['drawnItemRefs' => [['itemId' => 'item-x']]],
+			'draw names another item' => static fn (int $i): array => self::makeAttempt(score: $i % 2, other: $i % 3) + ['drawnItemRefs' => [['itemId' => 'other', 'points' => 9]]],
+			'some attempts skip the item' => static fn (int $i): array => $i % 4 === 0 ? ['responses' => [['itemId' => 'other', 'autoScore' => 1]]] : self::makeAttempt(score: $i % 2, other: $i % 3),
+			'some attempts are not scored' => static fn (int $i): array => $i % 4 === 0 ? ['responses' => [['itemId' => 'item-x', 'response' => ['value' => 'A']]]] : self::makeAttempt(score: $i % 2, other: $i % 3),
+			'everyone the same item score' => static fn (int $i): array => self::makeAttempt(score: 1, other: $i % 3),
+			'everyone the same rest score' => static fn (int $i): array => self::makeAttempt(score: $i % 2, other: 1),
+			'answers not text' => static fn (int $i): array => self::makeAttempt(score: $i % 2, other: $i % 3, extra: ['response' => ['value' => ['A', 'B']]]),
+			'too few' => static fn (int $i): array => $i < 5 ? self::makeAttempt(score: $i % 2, other: $i % 3) : ['responses' => []],
 		];
 
 		$actual = [];
@@ -69,7 +69,7 @@ class ItemAnalysisStatisticsGoldenTest extends TestCase {
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function attempt(int $score, int $other, array $extra = []): array {
+	private static function makeAttempt(int $score, int $other, array $extra = []): array {
 		$answer = ['A', 'B', 'C'][$score % 3];
 
 		return [

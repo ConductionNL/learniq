@@ -61,7 +61,7 @@ class ExamplePortalContentEventsTest extends TestCase {
 	 * @return ExamplePortalContent
 	 */
 	private function content(array $stored): ExamplePortalContent {
-		$store = $this->createMock(originalClassName: ObjectService::class);
+		$store = $this->createMock(type: ObjectService::class);
 		$store->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$stored): array {
 				return ($stored[$config['filters']['schema']] ?? []);
@@ -167,7 +167,7 @@ class ExamplePortalContentEventsTest extends TestCase {
 	 * @return void
 	 */
 	public function testASetWithoutEventsTouchesNothing(): void {
-		$store = $this->createMock(originalClassName: ObjectService::class);
+		$store = $this->createMock(type: ObjectService::class);
 		$store->expects(self::never())->method('findAll');
 		$store->expects(self::never())->method('saveObject');
 

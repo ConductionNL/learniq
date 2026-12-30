@@ -54,7 +54,7 @@ class MentorSignalsTest extends TestCase {
 
 			return $text;
 		};
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters=[]): string => $fill($text, $parameters));
 		$l10n->method('n')->willReturnCallback(

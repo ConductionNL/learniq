@@ -113,7 +113,7 @@ class PortalElectiveSignUpTest extends TestCase {
 			'eligibleCohortIds' => [],
 			'tenant_id' => 'vaartveld',
 		];
-		$this->user = $this->createMock(originalClassName: IUser::class);
+		$this->user = $this->createMock(type: IUser::class);
 		$this->user->method('getUID')->willReturn('noor');
 	}//end setUp()
 
@@ -123,7 +123,7 @@ class PortalElectiveSignUpTest extends TestCase {
 	 * @return PortalElectiveSignUp
 	 */
 	private function service(): PortalElectiveSignUp {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(fn ($id) => ['offer-1' => OrEntityFactory::make($this->offer, 'elective-offer')][$id] ?? null);
 		$objects->method('findAll')->willReturnCallback(
 			fn (array $config): array => match ($config['filters']['schema'] ?? '') {
@@ -163,12 +163,12 @@ class PortalElectiveSignUpTest extends TestCase {
 				return OrEntityFactory::make($object, 'elective-sign-up', uuid: 'su-1');
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
-		$lessonRows = $this->createMock(originalClassName: ElectiveLessonRows::class);
+		$lessonRows = $this->createMock(type: ElectiveLessonRows::class);
 		$lessonRows->method('find')->willReturnCallback(
 			static fn (string $lessonId): ?array => [
 				'row-tue-13' => ['id' => 'row-tue-13', 'offerId' => 'offer-1', 'lessonKey' => 'tue-13'],

@@ -67,7 +67,7 @@ class SyncedCohortGuardTest extends TestCase {
 	 * @return SyncedCohortGuard
 	 */
 	private function guard(?string $uid, string $slug = 'cohort', bool $resolverThrows = false): SyncedCohortGuard {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		if ($resolverThrows === true) {
 			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('unknown schema'));
 		} else {
@@ -76,11 +76,11 @@ class SyncedCohortGuardTest extends TestCase {
 
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SyncedCohortGuard(schemaResolver: $resolver, userSession: $session, logger: new NullLogger());
@@ -221,7 +221,7 @@ class SyncedCohortGuardTest extends TestCase {
 	 */
 	public function testTheGuardIsRegistered(): void {
 		$pairs = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$pairs): void {
 				$pairs[] = $event.' => '.$listener;
