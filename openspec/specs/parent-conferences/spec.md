@@ -44,24 +44,29 @@ configurable per-round), and a booking window (`bookingOpensAt`/`bookingClosesAt
   starts 2 minutes later (the round's `bufferMinutes`, which defaults to 0)
 - @e2e exclude covered by ConferenceSlotSlicerTest::testATenMinuteSlotWithATwoMinuteBufferLeavesTwoMinutes (phpunit)
 
-### Requirement: A booking window closes at its time, and a coordinator closes the round
+### Requirement: A booking window closes by itself at its time
 
 A new booking MUST be refused once `ConferenceRound.bookingClosesAt` has passed, through the
-`isBookingClosed` calculation and the booking check in `ConferenceSlotBookingStamp`, with no PHP
-TimedJob involved. The round's state does not move by itself: a declared `scheduled`-type
-`x-openregister-notifications` rule, `bookingAutoClosed`, tells the `coordinators` group that the window
-has passed, and the round moves from `booking-open` to `booking-closed` when a coordinator runs the
-`close-booking` transition (the `generate` step that follows is the coordinator's anyway). This matches
-the `attendance` spec's "declared calculation trigger, not a TimedJob" posture.
+`isBookingClosed` calculation and the booking check in `ConferenceSlotBookingStamp`. The round MUST also
+move from `booking-open` to `booking-closed` by itself at that moment: the `close-booking` transition
+declares `firesAt: "bookingClosesAt"`, so OpenRegister's timer sweep runs it on the system path, with no PHP
+TimedJob. A declared `transition`-type `x-openregister-notifications` rule, `bookingAutoClosed`, tells the
+`coordinators` group that the window has closed. A coordinator can still run `close-booking` earlier.
 
 #### Scenario: Booking closes at the declared close time
 
 - **GIVEN** a `ConferenceRound` in `booking-open` whose `bookingClosesAt` has passed
 - **WHEN** a guardian tries to book a free time of that round
 - **THEN** the booking is refused with `slot-round-closed`
-- **AND** the declared `bookingAutoClosed` scheduled trigger notifies the `coordinators` group to close the window
-- **AND** the round stays in `booking-open` until a coordinator runs `close-booking`
 - @e2e exclude covered by ConferenceSlotBookingStampTest::testATimeOutsideTheChildsOfferOrAClosedOrPlannedRoundIsRefused (phpunit)
+
+#### Scenario: Booking closes automatically at the declared close time
+
+- **GIVEN** a `ConferenceRound` in `booking-open` with `bookingClosesAt` in the past
+- **WHEN** the declared time passes
+- **THEN** the round moves to `booking-closed` without a coordinator, because `close-booking` declares `firesAt: "bookingClosesAt"`
+- **AND** the declared `bookingAutoClosed` rule notifies the `coordinators` group on that transition
+- @e2e exclude no screen: the move is made by the timer sweep; the declaration is asserted by ConferenceRoundBookingCloseRegisterTest (phpunit)
 
 ### Requirement: Digital invitations are a declared transition notification to the round's invited learners
 
