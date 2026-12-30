@@ -265,9 +265,9 @@ class CoursePackageObjectWriterTest extends TestCase {
 	public function testCreateCourseTakesTheLevelOfTheInstanceSegment(): void {
 		$expected = ['po' => 'po', 'vo' => 'vo', 'mbo' => 'mbo', 'he' => 'hbo', 'corporate' => 'corporate', 'training' => 'corporate'];
 		foreach ($expected as $segment => $level) {
-			$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+			$this->objectService = $this->createMock(type: ObjectService::class);
 			$saved    = $this->expectSave(schema: 'course', uuid: 'course-uuid');
-			$segments = $this->createMock(originalClassName: SegmentServiceInterface::class);
+			$segments = $this->createMock(type: SegmentServiceInterface::class);
 			$segments->method('currentSegment')->willReturn(value: $segment);
 
 			$writer = new CoursePackageObjectWriter(objectService: $this->objectService, segments: $segments);

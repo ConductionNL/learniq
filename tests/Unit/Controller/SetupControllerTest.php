@@ -310,6 +310,34 @@ class SetupControllerTest extends TestCase {
 	}//end testTheSegmentAnswerIsWrittenWithTheAdminAsSetter()
 
 	/**
+	 * Both answers posted together are both stored and both returned.
+	 *
+	 * @return void
+	 */
+	public function testBothAnswersAreStoredTogether(): void {
+		$written = $this->captureWrites();
+		$this->segments->expects(self::once())->method('setSegment')->with('po', 'admin');
+
+		$data = $this->controller(params: ['example_profile' => 'po', 'segment' => 'po'])->saveConfig()->getData();
+
+		self::assertSame(['example_profile' => 'po', 'segment' => 'po'], $data['config']);
+		self::assertSame('po', $written['example_profile']);
+	}//end testBothAnswersAreStoredTogether()
+
+	/**
+	 * A refused example set stops the request before the segment is written.
+	 *
+	 * @return void
+	 */
+	public function testARefusedExampleSetLeavesTheSegmentUnwritten(): void {
+		$this->segments->expects(self::never())->method('setSegment');
+
+		$response = $this->controller(params: ['example_profile' => 'nope', 'segment' => 'po'])->saveConfig();
+
+		self::assertSame(400, $response->getStatus());
+	}//end testARefusedExampleSetLeavesTheSegmentUnwritten()
+
+	/**
 	 * An unknown segment is refused and nothing is written.
 	 *
 	 * @return void

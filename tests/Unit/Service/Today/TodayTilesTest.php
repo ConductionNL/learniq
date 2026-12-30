@@ -76,11 +76,11 @@ class TodayTilesTest extends TestCase {
 	 * @return FirstTodayService
 	 */
 	private function service(string $role, string $segment, string $time='09:05'): FirstTodayService {
-		$roles = $this->createMock(originalClassName: DashboardRoleServiceInterface::class);
+		$roles = $this->createMock(type: DashboardRoleServiceInterface::class);
 		$roles->method('resolvePrimaryRole')->willReturn($role);
-		$segments = $this->createMock(originalClassName: SegmentServiceInterface::class);
+		$segments = $this->createMock(type: SegmentServiceInterface::class);
 		$segments->method('currentSegment')->willReturn($segment);
-		$this->reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$this->reader = $this->createMock(type: FirstTodayReader::class);
 		$this->reader->method('contextFor')->willReturnCallback(
 			static fn (IUser $user): TodayContext => new TodayContext(
 				user: $user,
@@ -88,7 +88,7 @@ class TodayTilesTest extends TestCase {
 			)
 		);
 
-		$this->names = $this->createMock(originalClassName: FirstTodayPupilNames::class);
+		$this->names = $this->createMock(type: FirstTodayPupilNames::class);
 
 		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, names: $this->names, logger: new NullLogger());
 	}//end service()
@@ -99,7 +99,7 @@ class TodayTilesTest extends TestCase {
 	 * @return IUser
 	 */
 	private function daan(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('daan');
 		return $user;
 	}//end daan()
@@ -421,7 +421,7 @@ class TodayTilesTest extends TestCase {
 	 * @return TodayTiles
 	 */
 	private function tiles(): TodayTiles {
-		$reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader = $this->createMock(type: FirstTodayReader::class);
 		$reader->expects(self::never())->method('rows');
 
 		return new TodayTiles(reader: $reader, probe: new FirstTodayProbe(reader: $reader));

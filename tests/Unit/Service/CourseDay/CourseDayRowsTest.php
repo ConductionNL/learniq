@@ -25,11 +25,11 @@ namespace OCA\Learniq\Tests\Unit\Service\CourseDay;
 
 use OCA\Learniq\Service\CourseDay\CourseDayRows;
 use OCA\OpenRegister\Service\ObjectService;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\Learniq\Service\CourseDay\CourseDayRows::class)]
+#[CoversTrait(CourseDayRows::class)]
 #[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 final class CourseDayRowsTest extends TestCase {
 

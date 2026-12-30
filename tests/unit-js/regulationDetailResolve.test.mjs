@@ -9,6 +9,7 @@
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
 // @spec openspec/specs/compliance/spec.md
+// @spec openspec/specs/realtime-updates/spec.md
 
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, mock, test } from 'node:test'

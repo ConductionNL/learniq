@@ -106,13 +106,22 @@ class CallerActionCheckGoldenTest extends TestCase {
 	}//end controllers()
 
 	/**
+	 * The controller classes alone, for the tests that need no action.
+	 *
+	 * @return array<string,array<int,mixed>>
+	 */
+	public static function controllerClasses(): array {
+		return array_map(static fn (array $row): array => array_slice(array: $row, offset: 0, length: 1), self::controllers());
+	}//end controllerClasses()
+
+	/**
 	 * No user is 401, without asking the matrix.
 	 *
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('controllers')]
+	#[DataProvider('controllerClasses')]
 	public function testNoUserIsUnauthenticated(string $class): void {
 		$response = self::check(controller: $this->controller(class: $class, user: null, refusal: null));
 

@@ -49,6 +49,7 @@ namespace OCA\Learniq\Listener;
 
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Listener\Support\ObjectTransition;
 use OCA\Learniq\Service\ObjectRowReader;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -118,19 +119,8 @@ class WerkprocesGradeEmitHandler implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectTransitionedEvent) === false) {
-			return;
-		}
-
-		if ($this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
-			return;
-		}
-
-		if ($this->schemas->eventSchema(event: $event) !== self::ASSESSMENT_SCHEMA) {
-			return;
-		}
-
-		if ($event->getTo() !== 'confirmed') {
+		$transition = new ObjectTransition(schema: self::ASSESSMENT_SCHEMA, to: 'confirmed');
+		if ($transition->matches(event: $event, schemas: $this->schemas) === false) {
 			return;
 		}
 

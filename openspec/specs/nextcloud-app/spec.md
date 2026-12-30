@@ -382,6 +382,8 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 `LearniqSettings.segment` MUST accept exactly `po`, `vo`, `mbo`, `he`, `corporate` and `training`, default `corporate`, and MUST declare an `x-enum-labels` entry for each value so forms and filters show a label instead of the stored code. Every label MUST have an English and a Dutch catalogue key.
 
 #### Scenario: A training institute can record its kind
+<!-- @e2e exclude covered by SegmentFeatureFlagsRegisterTest::testLearniqSettingsIsAFlatSingletonDefaultingToCorporate (the enum holds training) and SegmentFeatureFlagsRegisterTest::testEverySegmentHasATranslatedLabel (the English and Dutch labels) (phpunit) -->
+
 - **GIVEN** the `LearniqSettings` schema
 - **WHEN** an administrator sets `segment` to `training`
 - **THEN** the value validates against the enum
@@ -515,12 +517,14 @@ With `runtime.workspace.segment` `corporate` and `runtime.workspace.chosenSegmen
 A `workspace.segment` or `workspace.chosenSegment` gate MUST NOT sit on a menu group that `menu-layout.json` relocates, because the shared `applyMenuRelocations()` dissolves the group and drops its `visibleIf`. The gate MUST sit on the group's children and on the landing or reports cards that carry the group's pages. The segment gates `segment-menu-gating` placed on `GroupBpv`, `GroupStudyProgress`, `GroupEngagement`, `GroupCourseEvaluation` and `GroupExamBoard` MUST move to those surfaces, and the gate on `GroupCompliance` MUST move to the two company cards inside it (the compliance overview and external training), so a school keeps the exam board, accessibility and privacy cards. `npm run check:menu-role-gates` MUST fail on a segment gate on a relocated group.
 
 #### Scenario: A primary school opens the Progress landing page
+@e2e exclude partly covered by tests/unit-js/segmentMenuGates.test.mjs 'a primary school sees the school shape and not the rest' (node --test over the built menu: the BPV, BSA, engagement and course evaluation cards are hidden for a primary school). That the portfolio, competency and analytics cards show is not asserted by name.
 - **GIVEN** `runtime.workspace.segment` and `runtime.workspace.chosenSegment` are `po` and the user is an admin
 - **WHEN** the Progress landing page renders
 - **THEN** the BPV, BSA, engagement and course evaluation cards do not show
 - **AND** the portfolio, competency and analytics cards show
 
 #### Scenario: A secondary school opens Compliance
+@e2e exclude partly covered by tests/unit-js/segmentMenuGates.test.mjs 'every school keeps Compliance, with the exam board from secondary school up' (node --test over the built menu: Compliance shows, the exam board cards show for secondary school, and the company cards, which hold the compliance overview and external training, do not). That the accessibility and privacy request cards show is not asserted by name.
 - **GIVEN** `runtime.workspace.chosenSegment` is `vo` and the user is an admin
 - **WHEN** the navigation and the Compliance landing page render
 - **THEN** the Compliance menu shows with the exam board, accessibility and privacy request cards
@@ -610,6 +614,7 @@ On every upgrade, after the payments archive and the privacy request move have r
 Once an admin chose Company as the kind of organisation, the app MUST hide the study progress (BSA) risk dashboard, trajectories, warnings and decisions (menu entries, Progress landing cards and the study progress risk Reports card) and the subject choice and elective picker menu entries (D34). Each such surface MUST carry `{"workspace.chosenSegment": {"notIn": ["corporate"]}}` next to its existing `workspace.segment` gate, so an install that never chose keeps them and higher education keeps BSA.
 
 #### Scenario: A company that chose Company (company segment also hides study advice and subject choices)
+@e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'a company that chose Company loses exactly the school-only surfaces (D26, D34)' (node --test over the built menu: the BSA cards, the BSA risk report and the subject choice entries are among the surfaces hidden for the corporate segment).
 - **GIVEN** the chosen segment is `corporate`
 - **WHEN** the menu, the Progress landing and the Reports page are built
 - **THEN** no BSA entry, BSA card, study progress risk card or subject choice entry renders
@@ -651,6 +656,7 @@ A detail page that declares `config.board` MUST render one tab strip holding the
 The BSA decision and the attendance flag MUST show a "Wat nu?" card for the stages that need an action, listing the steps with the ones already done marked, and a line about what follows.
 
 #### Scenario: A concept BSA decision
+<!-- @e2e exclude covered by tests/unit-js/bsaDecisionWhatNow.test.mjs 'a concept BSA decision lists its three steps, each done by a field of the decision' and 'the What now card reads in Dutch as the scenario says' (node unit test, npm run test:js-unit); the card is drawn by the shared detail page renderer from config.nextStep, which tests/unit-js/boardDetail.test.mjs covers -->
 - **GIVEN** a BSA decision in concept whose student has been warned and heard
 - **WHEN** the examination board secretary opens it
 - **THEN** "Wat nu?" lists Waarschuwing gegeven and Student gehoord as done and Motivering geschreven as open, with the line that the decision goes to the examination board

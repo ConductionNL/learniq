@@ -90,7 +90,7 @@ class PortalPokSigningTest extends TestCase {
 			],
 		];
 
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
@@ -108,7 +108,7 @@ class PortalPokSigningTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[[PortalPokSigning::APP_ID, PortalPokSigning::MIN_ASSURANCE_KEY, 'basic', $floor]]
 		);

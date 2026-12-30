@@ -318,20 +318,13 @@ class ConferenceScheduleGenerator implements IEventListener {
 		$intervalsBySignup = [];
 
 		foreach ($existingSlots as $slot) {
-			$status = ($slot['lifecycle'] ?? '');
+			if ($this->slotStillCounts(slot: $slot, cancelledSignupIds: $cancelledSignupIds) === false) {
+				continue;
+			}
+
+			$status = $slot['lifecycle'];
 			$teacherId = ($slot['teacherId'] ?? '');
 			$signupId = ($slot['signupId'] ?? '');
-
-			if (in_array($status, self::ACTIVE_SLOT_STATES, true) === false) {
-				continue;
-			}
-
-			if ($signupId !== '' && isset($cancelledSignupIds[$signupId]) === true) {
-				$freedSlot = $slot;
-				$freedSlot['lifecycle'] = 'cancelled';
-				$this->saveRow(object: $freedSlot, register: self::LEARNIQ_REGISTER, schema: self::CONFERENCE_SLOT_SCHEMA);
-				continue;
-			}
 
 			$interval = [
 				'startsAt' => ($slot['startsAt'] ?? ''),
@@ -355,6 +348,35 @@ class ConferenceScheduleGenerator implements IEventListener {
 		];
 
 	}//end indexExistingSlots()
+
+	/**
+	 * Whether an existing slot still counts for this pass.
+	 *
+	 * A slot that is not active does not count. An active slot whose signup was
+	 * cancelled does not count either: it is saved as cancelled here, which
+	 * frees its minutes back to the teacher's queue.
+	 *
+	 * @param array<string,mixed> $slot               A normalised existing slot.
+	 * @param array<string,int>   $cancelledSignupIds Set of cancelled signup ids (keys).
+	 *
+	 * @return bool True when the slot is active and its signup is still live.
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-republish-after-a-last-minute-cancellation-does-not-disturb-confirmed-slots
+	 */
+	private function slotStillCounts(array $slot, array $cancelledSignupIds): bool {
+		if (in_array(($slot['lifecycle'] ?? ''), self::ACTIVE_SLOT_STATES, true) === false) {
+			return false;
+		}
+
+		$signupId = ($slot['signupId'] ?? '');
+		if ($signupId === '' || isset($cancelledSignupIds[$signupId]) === false) {
+			return true;
+		}
+
+		$slot['lifecycle'] = 'cancelled';
+		$this->saveRow(object: $slot, register: self::LEARNIQ_REGISTER, schema: self::CONFERENCE_SLOT_SCHEMA);
+		return false;
+	}//end slotStillCounts()
 
 	/**
 	 * Step 1 — build the per-teacher queue of free candidate slots, in
@@ -444,23 +466,13 @@ class ConferenceScheduleGenerator implements IEventListener {
 
 			$newSlots = array_merge($newSlots, $assigned['newSlots']);
 
-			if (count($assigned['unmetTeacherIds']) === 0) {
-				$signup['lifecycle'] = 'scheduled';
+			$signup = $this->withOutcome(signup: $signup, unmetTeacherIds: $assigned['unmetTeacherIds']);
+			$signupSaves[] = $signup;
+			if ($signup['lifecycle'] === 'scheduled') {
 				$scheduledCount++;
-				$signupSaves[] = $signup;
 				continue;
 			}
 
-			// Waitlisted: name the unmet teacher-requests in the notes so the
-			// reason is never left implicit. array_filter drops the existing
-			// notes when they are empty, so the ' | ' separator only appears
-			// when there is something to separate.
-			$reason = 'Unmet teacher-request(s): ' . implode(', ', $assigned['unmetTeacherIds']);
-
-			$signup['lifecycle'] = 'waitlisted';
-			$signup['notes'] = implode(' | ', array_filter([(string)($signup['notes'] ?? ''), $reason]));
-
-			$signupSaves[] = $signup;
 			$waitlistedCount++;
 		}//end foreach
 
@@ -472,6 +484,36 @@ class ConferenceScheduleGenerator implements IEventListener {
 		];
 
 	}//end assignSignups()
+
+	/**
+	 * Set a signup's lifecycle from its unmet teacher-requests.
+	 *
+	 * No unmet request makes it `scheduled`. Any unmet request makes it
+	 * `waitlisted`, with the unmet teachers named in its notes so the reason is
+	 * never left implicit. array_filter drops the existing notes when they are
+	 * empty, so the ' | ' separator only appears when there is something to
+	 * separate.
+	 *
+	 * @param array<string,mixed> $signup          The signup as read.
+	 * @param array<int,string>   $unmetTeacherIds Teachers whose request got no slot.
+	 *
+	 * @return array<string,mixed> The signup to save.
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-conflict-free-generation-from-sign-ups-and-availability
+	 */
+	private function withOutcome(array $signup, array $unmetTeacherIds): array {
+		if (count($unmetTeacherIds) === 0) {
+			$signup['lifecycle'] = 'scheduled';
+			return $signup;
+		}
+
+		$reason = 'Unmet teacher-request(s): ' . implode(', ', $unmetTeacherIds);
+
+		$signup['lifecycle'] = 'waitlisted';
+		$signup['notes'] = implode(' | ', array_filter([(string)($signup['notes'] ?? ''), $reason]));
+
+		return $signup;
+	}//end withOutcome()
 
 	/**
 	 * Take one slot off each requested teacher's queue for a single signup.

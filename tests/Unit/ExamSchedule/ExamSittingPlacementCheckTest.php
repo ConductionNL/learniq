@@ -168,8 +168,8 @@ class ExamSittingPlacementCheckTest extends TestCase {
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-exam-periods-and-sittings
 	 */
 	public function testTheRoomsAreReadWithoutTheWritersRights(): void {
-		$wired   = $this->fx->wire(service: $this->createMock(originalClassName: ObjectService::class));
-		$service = $this->createMock(originalClassName: ObjectService::class);
+		$wired   = $this->fx->wire(service: $this->createMock(type: ObjectService::class));
+		$service = $this->createMock(type: ObjectService::class);
 		$service->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $wired->findAll(
 				config: $config,
@@ -186,7 +186,7 @@ class ExamSittingPlacementCheckTest extends TestCase {
 				return $wired->find(id: $id, options: $options);
 			}
 		);
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturn('exam-sitting');
 		$check = new ExamSittingPlacementCheck(schemaResolver: $resolver, objectService: $service, logger: new NullLogger());
 
@@ -320,9 +320,9 @@ class ExamSittingPlacementCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->expects($this->never())->method('guardSchemaSlug');
-		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service = $this->createMock(type: ObjectService::class);
 		$service->expects($this->never())->method('findAll');
 		$check = new ExamSittingPlacementCheck(schemaResolver: $resolver, objectService: $service, logger: new NullLogger());
 
@@ -335,11 +335,11 @@ class ExamSittingPlacementCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableSchemaIsIgnored(): void {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException(message: 'no schema'));
 		$check = new ExamSittingPlacementCheck(
 			schemaResolver: $resolver,
-			objectService: $this->fx->wire(service: $this->createMock(originalClassName: ObjectService::class)),
+			objectService: $this->fx->wire(service: $this->createMock(type: ObjectService::class)),
 			logger: new NullLogger()
 		);
 		$event = new ObjectCreatingEvent(OrEntityFactory::make(data: $this->sitting(extra: ['headcount' => 999]), schema: 'exam-sitting'));
@@ -375,11 +375,11 @@ class ExamSittingPlacementCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadRefusesTheWrite(): void {
-		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service = $this->createMock(type: ObjectService::class);
 		$service->method('find')->willThrowException(new RuntimeException(message: 'database gone'));
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturn('exam-sitting');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'[ExamSittingPlacementCheck] Could not check a placement: {msg}',
 			['msg' => 'database gone']

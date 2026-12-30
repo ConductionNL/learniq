@@ -61,10 +61,10 @@ class SettingsControllerConnectionReportTest extends TestCase {
 	 * @return SettingsController
 	 */
 	private function controller(?ConnectionReportService $reporter): SettingsController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn(self::SAVE);
 
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(type: SettingsService::class);
 		$settingsService->method('updateSettings')->willReturn(self::SAVE);
 
 		return new SettingsController(
@@ -80,7 +80,7 @@ class SettingsControllerConnectionReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveReportsTheRecordedOutcomes(): void {
-		$reporter = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reporter = $this->createMock(type: ConnectionReportService::class);
 		$reporter->expects($this->once())->method('reportObservations');
 		$reporter->expects($this->never())->method('observe');
 
@@ -95,7 +95,7 @@ class SettingsControllerConnectionReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutTheReporterAnswersTheSame(): void {
-		$withReporter = $this->controller(reporter: $this->createMock(originalClassName: ConnectionReportService::class))->update();
+		$withReporter = $this->controller(reporter: $this->createMock(type: ConnectionReportService::class))->update();
 		$withoutReporter = $this->controller(reporter: null)->update();
 
 		$this->assertSame(expected: $withReporter->getData(), actual: $withoutReporter->getData());
@@ -113,7 +113,7 @@ class SettingsControllerConnectionReportTest extends TestCase {
 	 */
 	public function testTheRegisteredFactoryPassesTheReporter(): void {
 		$factories = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -123,13 +123,13 @@ class SettingsControllerConnectionReportTest extends TestCase {
 		(new ServiceOverrideRegistrar())->register(context: $context, appId: 'learniq');
 		$this->assertArrayHasKey(key: SettingsController::class, array: $factories);
 
-		$reporter = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reporter = $this->createMock(type: ConnectionReportService::class);
 		$bindings = [
-			'OCP\\IRequest' => $this->createMock(originalClassName: IRequest::class),
-			SettingsService::class => $this->createMock(originalClassName: SettingsService::class),
+			'OCP\\IRequest' => $this->createMock(type: IRequest::class),
+			SettingsService::class => $this->createMock(type: SettingsService::class),
 			ConnectionReportService::class => $reporter,
 		];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $bindings[ContractImplementations::concrete($id)]);
 
 		$controller = $factories[SettingsController::class]($container);

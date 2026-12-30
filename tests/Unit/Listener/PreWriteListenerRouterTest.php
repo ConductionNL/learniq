@@ -176,7 +176,7 @@ class PreWriteListenerRouterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTableNamesRealListeners(): void {
-		self::assertCount(86, PreWriteListenerRouter::LISTENERS);
+		self::assertCount(89, PreWriteListenerRouter::LISTENERS);
 		foreach (PreWriteListenerRouter::LISTENERS as [$event, $listener]) {
 			self::assertContains($event, [ObjectCreatingEvent::class, ObjectUpdatingEvent::class]);
 			self::assertTrue(is_subclass_of($listener, IEventListener::class), $listener);
@@ -291,9 +291,9 @@ class PreWriteListenerRouterTest extends TestCase {
 				};
 			}
 		);
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('down'));
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger = $this->createMock(type: \Psr\Log\LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'[PreWriteListenerRouter] Could not build {listener}: {msg}',
 			['listener' => $broken, 'msg' => 'no such service']

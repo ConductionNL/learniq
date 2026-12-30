@@ -111,7 +111,7 @@ class LearningRecordImportIntakeServiceTest extends TestCase {
 		?\Throwable $transition=null,
 		?CallerTenantResolver $tenants=null,
 	): LearningRecordImportIntakeService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (mixed $object, ObjectSaveOptions $options) use ($saved): ObjectEntity {
 				$this->saves[] = [$object, $options];
@@ -125,7 +125,7 @@ class LearningRecordImportIntakeServiceTest extends TestCase {
 			}
 		);
 
-		$engine = $this->createMock(originalClassName: TransitionEngine::class);
+		$engine = $this->createMock(type: TransitionEngine::class);
 		$engine->method('transition')->willReturnCallback(
 			function (string $objectId, string $action) use ($transition): ObjectEntity {
 				$this->transitions[] = [$objectId, $action];
@@ -142,8 +142,8 @@ class LearningRecordImportIntakeServiceTest extends TestCase {
 		return new LearningRecordImportIntakeService(
 			objectService: $objects,
 			transitionEngine: $engine,
-			rootFolder: ($root ?? $this->createMock(originalClassName: IRootFolder::class)),
-			tenants: ($tenants ?? $this->createMock(originalClassName: CallerTenantResolver::class)),
+			rootFolder: ($root ?? $this->createMock(type: IRootFolder::class)),
+			tenants: ($tenants ?? $this->createMock(type: CallerTenantResolver::class)),
 			logger: $this->logger
 		);
 	}//end service()
@@ -159,7 +159,7 @@ class LearningRecordImportIntakeServiceTest extends TestCase {
 	 */
 	private function root(array &$created, array &$files, string $expectedUid): IRootFolder {
 		$existing = ['Learniq'];
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('get')->willReturnCallback(
 			static function (string $path) use (&$existing, $folder): Folder {
 				if (in_array($path, $existing, true) === false) {
@@ -179,11 +179,11 @@ class LearningRecordImportIntakeServiceTest extends TestCase {
 		$folder->method('newFile')->willReturnCallback(
 			function (string $path, mixed $content = null) use (&$files): \OCP\Files\File {
 				$files[] = [$path, $content];
-				return $this->createMock(originalClassName: \OCP\Files\File::class);
+				return $this->createMock(type: \OCP\Files\File::class);
 			}
 		);
 
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->expects($this->once())->method('getUserFolder')->with($expectedUid)->willReturn($folder);
 
 		return $root;
@@ -195,8 +195,8 @@ class LearningRecordImportIntakeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTenantIsTheResolversAnswer(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$tenants = $this->createMock(originalClassName: CallerTenantResolver::class);
+		$user = $this->createMock(type: IUser::class);
+		$tenants = $this->createMock(type: CallerTenantResolver::class);
 		$tenants->expects($this->once())->method('resolve')->with($user)->willReturn('tenant-a');
 
 		self::assertSame(expected: 'tenant-a', actual: $this->service(tenants: $tenants)->resolveTenantId(user: $user));
@@ -246,7 +246,7 @@ class LearningRecordImportIntakeServiceTest extends TestCase {
 	 */
 	public function testAFailedWriteIsNull(): void {
 		$this->tmpFile = (string)tempnam(sys_get_temp_dir(), 'lri');
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->willThrowException(new RuntimeException('no home'));
 
 		self::assertNull(actual: $this->service(root: $root)->storeUpload(tmpPath: $this->tmpFile, ownerUid: 'coord', tenantId: 't'));

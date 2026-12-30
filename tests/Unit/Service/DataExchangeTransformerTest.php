@@ -37,7 +37,7 @@ class DataExchangeTransformerTest extends TestCase {
 	 * @return DataExchangeTransformer
 	 */
 	private function offline(): DataExchangeTransformer {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('findAll');
 
 		return new DataExchangeTransformer(objectService: $objects);
@@ -115,7 +115,7 @@ class DataExchangeTransformerTest extends TestCase {
 		$this->assertNull(actual: $this->offline()->applyTransform(value: null, transform: 'cohort-to-brin', object: []));
 
 		$queries = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$queries): array {
 				$queries[] = $config;

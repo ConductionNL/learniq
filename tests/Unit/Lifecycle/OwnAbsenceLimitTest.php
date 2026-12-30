@@ -132,7 +132,7 @@ class OwnAbsenceLimitTest extends TestCase {
 	 * @return void
 	 */
 	private function checkEach(array $thresholds, float $hours, int $reports): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturn([]);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options=new ObjectSaveOptions()): ObjectEntity {
@@ -151,7 +151,7 @@ class OwnAbsenceLimitTest extends TestCase {
 			}
 		);
 
-		$integriq = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$integriq = $this->createMock(type: IntegriqExchangeClient::class);
 		$integriq->expects($this->exactly(count: $reports))->method('requestJob')->willReturn('job-1');
 
 		$guard   = new AttendanceThresholdCrossingGuard(logger: new NullLogger());
@@ -181,10 +181,10 @@ class OwnAbsenceLimitTest extends TestCase {
 	 * @return ObjectTransitionedEvent
 	 */
 	private function transitioned(array $threshold): ObjectTransitionedEvent {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($threshold);
 
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($entity);
 		$event->method('getRegister')->willReturn('learniq');
 		$event->method('getSchema')->willReturn('attendance-threshold');

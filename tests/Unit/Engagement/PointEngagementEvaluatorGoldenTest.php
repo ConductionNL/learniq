@@ -117,7 +117,7 @@ class PointEngagementEvaluatorGoldenTest extends TestCase {
 	 * @return PointEngagementEvaluator
 	 */
 	private function evaluator(array $awards, array $levels, array &$reads): PointEngagementEvaluator {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use ($awards, $levels, &$reads): array {
 				$reads[] = $config;
@@ -128,7 +128,7 @@ class PointEngagementEvaluatorGoldenTest extends TestCase {
 				return OrEntityFactory::makeMany(rows: $levels, schema: 'engagement-level');
 			}
 		);
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(type: ITimeFactory::class);
 		$clock->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime('2026-11-03 10:00:00', new DateTimeZone('UTC')));
 
 		return new PointEngagementEvaluator(objectService: $objects, timeFactory: $clock);

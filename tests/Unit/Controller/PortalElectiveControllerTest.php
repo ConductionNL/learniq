@@ -76,13 +76,13 @@ class PortalElectiveControllerTest extends TestCase {
 	 * @return PortalElectiveController
 	 */
 	private function controller(?array $claims, array $params, bool $throws=false, bool $account=true): PortalElectiveController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('token');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default=null) => ($params[$key] ?? $default));
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn($claims);
-		$user = $this->createMock(originalClassName: IUser::class);
-		$learners = $this->createMock(originalClassName: PortalLearnerResolverInterface::class);
+		$user = $this->createMock(type: IUser::class);
+		$learners = $this->createMock(type: PortalLearnerResolverInterface::class);
 		$learners->method('resolve')->willReturnCallback(
 			static function (string $learnerRef) use ($account, $user): ?PortalLearner {
 				if ($account !== true) {
@@ -92,7 +92,7 @@ class PortalElectiveControllerTest extends TestCase {
 				return new PortalLearner(profileRef: $learnerRef, ncUserId: 'noor', tenantId: '', user: $user);
 			}
 		);
-		$signUps = $this->createMock(originalClassName: PortalElectiveSignUpInterface::class);
+		$signUps = $this->createMock(type: PortalElectiveSignUpInterface::class);
 		$signUps->method('signUp')->willReturnCallback(
 			function (PortalLearner $learner, string $offerId) use ($throws): PortalOutcome {
 				$this->calls[] = $learner->profileRef . ':' . $offerId;

@@ -68,7 +68,7 @@ class AttestationSigningGuardTest extends TestCase {
 		return new AttestationSigningGuard(
 			objectService: $objectService,
 			tenantKeyService: $tenantKeyService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end makeGuard()
 
@@ -79,8 +79,8 @@ class AttestationSigningGuardTest extends TestCase {
 	 */
 	public function testImplementsTheOpenRegisterGuardInterface(): void {
 		$guard = $this->makeGuard(
-			objectService: $this->createMock(originalClassName: ObjectService::class),
-			tenantKeyService: $this->createMock(originalClassName: TenantKeyService::class)
+			objectService: $this->createMock(type: ObjectService::class),
+			tenantKeyService: $this->createMock(type: TenantKeyService::class)
 		);
 
 		$this->assertInstanceOf(expected: LifecycleGuardInterface::class, actual: $guard);
@@ -92,10 +92,10 @@ class AttestationSigningGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompletionAndKeyAllowSigning(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturn([['uuid' => 'xapi-1', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed']]]);
 
-		$tenantKeyService = $this->createMock(originalClassName: TenantKeyService::class);
+		$tenantKeyService = $this->createMock(type: TenantKeyService::class);
 		$tenantKeyService->method('getCurrentTenantKey')->willReturn('super-secret-key');
 
 		$result = $this->makeGuard(
@@ -112,10 +112,10 @@ class AttestationSigningGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingCompletionIsDenied(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturn([]);
 
-		$tenantKeyService = $this->createMock(originalClassName: TenantKeyService::class);
+		$tenantKeyService = $this->createMock(type: TenantKeyService::class);
 		$tenantKeyService->expects($this->never())->method('getCurrentTenantKey');
 
 		$result = $this->makeGuard(
@@ -133,7 +133,7 @@ class AttestationSigningGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompletionLookupIsTenantScoped(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->expects($this->atLeastOnce())
 			->method('findAll')
 			->with(
@@ -145,7 +145,7 @@ class AttestationSigningGuardTest extends TestCase {
 			)
 			->willReturn([['uuid' => 'xapi-1', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed']]]);
 
-		$tenantKeyService = $this->createMock(originalClassName: TenantKeyService::class);
+		$tenantKeyService = $this->createMock(type: TenantKeyService::class);
 		$tenantKeyService->method('getCurrentTenantKey')->willReturn('k');
 
 		$this->makeGuard(objectService: $objectService, tenantKeyService: $tenantKeyService)->check($this->attestationObject(), 'sign', 'hr-officer');
@@ -157,10 +157,10 @@ class AttestationSigningGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnavailableTenantKeyIsDenied(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturn([['uuid' => 'xapi-1', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed']]]);
 
-		$tenantKeyService = $this->createMock(originalClassName: TenantKeyService::class);
+		$tenantKeyService = $this->createMock(type: TenantKeyService::class);
 		$tenantKeyService->method('getCurrentTenantKey')->willReturn('');
 
 		$result = $this->makeGuard(
@@ -177,14 +177,14 @@ class AttestationSigningGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingIdentifiersAreDenied(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->expects($this->never())->method('findAll');
 
 		$object = ['id' => 'attestation-1', 'tenant_id' => 'tenant-a', 'lifecycle' => 'signed'];
 
 		$result = $this->makeGuard(
 			objectService: $objectService,
-			tenantKeyService: $this->createMock(originalClassName: TenantKeyService::class)
+			tenantKeyService: $this->createMock(type: TenantKeyService::class)
 		)->check($object, 'sign', 'hr-officer');
 
 		$this->assertFalse(condition: $result->isAllowed());
@@ -226,14 +226,14 @@ class AttestationSigningGuardTest extends TestCase {
 		$actual = [];
 		foreach ($cases as $name => [$object, $statements, $key]) {
 			$queries = [];
-			$objectService = $this->createMock(originalClassName: ObjectService::class);
+			$objectService = $this->createMock(type: ObjectService::class);
 			$objectService->method('findAll')->willReturnCallback(
 				function (array $config) use (&$queries, $statements): array {
 					$queries[] = $config;
 					return $statements;
 				}
 			);
-			$tenantKeyService = $this->createMock(originalClassName: TenantKeyService::class);
+			$tenantKeyService = $this->createMock(type: TenantKeyService::class);
 			$tenantKeyService->method('getCurrentTenantKey')->willReturn($key);
 			$logger = new CapturingLogger();
 
@@ -257,9 +257,9 @@ class AttestationSigningGuardTest extends TestCase {
 	 * @return AttestationSigningGuard
 	 */
 	private function completedGuard(): AttestationSigningGuard {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturn([['uuid' => 'xapi-1', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed']]]);
-		$tenantKeyService = $this->createMock(originalClassName: TenantKeyService::class);
+		$tenantKeyService = $this->createMock(type: TenantKeyService::class);
 		$tenantKeyService->method('getCurrentTenantKey')->willReturn('super-secret-key');
 
 		return $this->makeGuard(objectService: $objectService, tenantKeyService: $tenantKeyService);
@@ -304,13 +304,13 @@ class AttestationSigningGuardTest extends TestCase {
 	 * @spec openspec/specs/compliance-audit/spec.md#scenario-a-learner-who-has-not-finished-cannot-sign
 	 */
 	public function testALearnerWhoHasNotFinishedCannotSign(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturn([]);
 		$attestation = array_merge($this->attestationObject(), ['readAndUnderstood' => true]);
 
 		$result = $this->makeGuard(
 			objectService: $objectService,
-			tenantKeyService: $this->createMock(originalClassName: TenantKeyService::class)
+			tenantKeyService: $this->createMock(type: TenantKeyService::class)
 		)->check($attestation, 'sign', 'learner-7');
 
 		$this->assertFalse(condition: $result->isAllowed());

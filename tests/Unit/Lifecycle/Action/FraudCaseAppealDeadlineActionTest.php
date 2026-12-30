@@ -91,7 +91,7 @@ class FraudCaseAppealDeadlineActionTest extends TestCase {
 	 * @spec openspec/specs/exam-board/spec.md#scenario-the-school-sets-its-own-appeal-term
 	 */
 	public function testTheSchoolsOwnAppealTermSetsTheDeadline(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('28');
 		$action = new FraudCaseAppealDeadlineAction(appealTerm: new AppealTerm(appConfig: $config));
 

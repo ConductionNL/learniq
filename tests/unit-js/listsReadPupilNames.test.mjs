@@ -52,7 +52,7 @@ function allLists() {
 		for (const widget of config.widgets || []) {
 			const content = widget.content || {}
 			if (widget.type === 'object-list' || Array.isArray(content.columns)) {
-				out.push({ where: `${page.id}/${widget.id}`, schema: content.schema, columns: content.columns })
+				out.push({ where: `${page.id}/${widget.id}`, schema: content.schema ?? content.source?.schema, columns: content.columns })
 			}
 		}
 	}
