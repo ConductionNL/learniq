@@ -107,7 +107,7 @@ final class ComplianceSnapshot {
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-coverage-rolls-up-from-team-to-department-to-directorate
 	 */
 	public function enrolmentsOf(array $keys): array {
-		return self::owned(rows: $this->enrolments, index: $this->enrolmentOwners, keys: $keys);
+		return self::rowsAt(rows: $this->enrolments, positions: self::positionsOf(index: $this->enrolmentOwners, keys: $keys));
 	}//end enrolmentsOf()
 
 	/**
@@ -119,7 +119,7 @@ final class ComplianceSnapshot {
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-coverage-rolls-up-from-team-to-department-to-directorate
 	 */
 	public function credentialsOf(array $keys): array {
-		return self::owned(rows: $this->credentials, index: $this->credentialOwners, keys: $keys);
+		return self::rowsAt(rows: $this->credentials, positions: self::positionsOf(index: $this->credentialOwners, keys: $keys));
 	}//end credentialsOf()
 
 	/**
@@ -144,26 +144,37 @@ final class ComplianceSnapshot {
 	}//end ownerIndex()
 
 	/**
-	 * The rows at the positions any key owns, each once, in read order.
+	 * The row positions any key owns, each once, in read order.
 	 *
-	 * @param array<int,array<string,mixed>> $rows  The rows.
-	 * @param array<string,array<int,true>>  $index Positions per owner key.
-	 * @param array<int,string>              $keys  The learner's keys.
+	 * @param array<string,array<int,true>> $index Positions per owner key.
+	 * @param array<int,string>             $keys  The learner's keys.
 	 *
-	 * @return array<int,array<string,mixed>>
+	 * @return array<int,true>
 	 */
-	private static function owned(array $rows, array $index, array $keys): array {
+	private static function positionsOf(array $index, array $keys): array {
 		$positions = [];
 		foreach ($keys as $key) {
 			$positions += ($index[$key] ?? []);
 		}
 
 		ksort($positions);
+		return $positions;
+	}//end positionsOf()
+
+	/**
+	 * The rows at the given positions, in the positions' order.
+	 *
+	 * @param array<int,array<string,mixed>> $rows      The rows.
+	 * @param array<int,true>                $positions The positions to keep.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function rowsAt(array $rows, array $positions): array {
 		$owned = [];
 		foreach (array_keys($positions) as $position) {
 			$owned[] = $rows[$position];
 		}
 
 		return $owned;
-	}//end owned()
+	}//end rowsAt()
 }//end class
