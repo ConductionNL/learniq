@@ -67,6 +67,24 @@ final class PupilNotes {
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
 	public function notesOf(array $notes, string $readerId, array $names, array $subjects, IL10N $l10n, DateTimeZone $zone): array {
+		$context = ['readerId' => $readerId, 'names' => $names, 'subjects' => $subjects, 'l10n' => $l10n, 'zone' => $zone];
+		$rows    = [];
+		foreach ($this->latestReadable(notes: $notes, readerId: $readerId) as $note) {
+			$rows[] = $this->rowOf(note: $note, context: $context);
+		}
+
+		return $rows;
+	}//end notesOf()
+
+	/**
+	 * The last SHOWN notes the reader may see, oldest first.
+	 *
+	 * @param list<array<string, mixed>> $notes    The pupil's dossier notes.
+	 * @param string                     $readerId The reader's Nextcloud user id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function latestReadable(array $notes, string $readerId): array {
 		$readable = array_values(
 			array_filter(
 				$notes,
@@ -78,36 +96,55 @@ final class PupilNotes {
 			$readable,
 			static fn (array $one, array $other): int => strcmp((string)($one['date'] ?? ''), (string)($other['date'] ?? ''))
 		);
-		$readable = array_slice($readable, -self::SHOWN);
 
-		$rows = [];
-		foreach ($readable as $note) {
-			$authorId = (string)($note['authorId'] ?? '');
-			$name     = ($names[$authorId] ?? $authorId);
-			$author   = $this->authorOf(name: $name, subject: ($subjects[$authorId] ?? ''));
-			if ($authorId === $readerId) {
-				$author = $l10n->t('You');
-			}
+		return array_slice($readable, -self::SHOWN);
+	}//end latestReadable()
 
-			$date = (string)($note['date'] ?? '');
-			$line = $author;
-			$day  = $this->shortDay(date: $date, l10n: $l10n, zone: $zone);
-			if ($day !== '') {
-				$line .= ' · ' . $day;
-			}
+	/**
+	 * One note's row on the card.
+	 *
+	 * @param array<string, mixed> $note    The note.
+	 * @param array<string, mixed> $context `readerId`, `names`, `subjects`, `l10n` and `zone` as notesOf() takes them.
+	 *
+	 * @return array{id: string, author: string, initials: string, line: string, body: string, date: string}
+	 */
+	private function rowOf(array $note, array $context): array {
+		$authorId = (string)($note['authorId'] ?? '');
+		$name     = ($context['names'][$authorId] ?? $authorId);
 
-			$rows[] = [
-				'id'       => (string)($note['id'] ?? ($note['uuid'] ?? '')),
-				'author'   => $name,
-				'initials' => $this->initialsOf(name: $name),
-				'line'     => $line,
-				'body'     => trim((string)($note['body'] ?? '')),
-				'date'     => $date,
-			];
-		}//end foreach
+		return [
+			'id'       => (string)($note['id'] ?? ($note['uuid'] ?? '')),
+			'author'   => $name,
+			'initials' => $this->initialsOf(name: $name),
+			'line'     => $this->lineOf(note: $note, name: $name, context: $context),
+			'body'     => trim((string)($note['body'] ?? '')),
+			'date'     => (string)($note['date'] ?? ''),
+		];
+	}//end rowOf()
 
-		return $rows;
-	}//end notesOf()
+	/**
+	 * The line under a note: who wrote it (the reader's own say "You"), then the short day.
+	 *
+	 * @param array<string, mixed> $note    The note.
+	 * @param string               $name    The author's name.
+	 * @param array<string, mixed> $context `readerId`, `subjects`, `l10n` and `zone` as notesOf() takes them.
+	 *
+	 * @return string
+	 */
+	private function lineOf(array $note, string $name, array $context): string {
+		$authorId = (string)($note['authorId'] ?? '');
+		$line     = $this->authorOf(name: $name, subject: ($context['subjects'][$authorId] ?? ''));
+		if ($authorId === $context['readerId']) {
+			$line = $context['l10n']->t('You');
+		}
+
+		$day = $this->shortDay(date: (string)($note['date'] ?? ''), l10n: $context['l10n'], zone: $context['zone']);
+		if ($day !== '') {
+			$line .= ' · ' . $day;
+		}
+
+		return $line;
+	}//end lineOf()
 
 	/**
 	 * Whether the reader sees the note on the card: the team's notes and her own, never an empty one.
