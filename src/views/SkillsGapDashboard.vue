@@ -557,6 +557,7 @@ export default {
 }
 
 .skills-gap-dashboard__item {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: calc(var(--default-grid-baseline, 8px) * 2);
@@ -564,13 +565,22 @@ export default {
 	padding: var(--default-grid-baseline, 8px)
 		calc(var(--default-grid-baseline, 8px) * 2);
 	border: 1px solid var(--color-border);
-	border-left: 4px solid var(--color-warning);
 	border-radius: var(--border-radius, 4px);
 	font-size: 0.9em;
 }
 
-.skills-gap-dashboard__item--attained {
-	border-left-color: var(--color-success);
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.skills-gap-dashboard__item::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius, 4px);
+	border-inline-start: 4px solid var(--color-warning);
+	pointer-events: none;
+}
+
+.skills-gap-dashboard__item--attained::before {
+	border-inline-start-color: var(--color-success);
 }
 
 .skills-gap-dashboard__item-code {
