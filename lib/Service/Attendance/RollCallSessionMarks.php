@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Attendance;
 
+use OCA\Learniq\Support\ObjectRow;
 use OCA\OpenRegister\Service\ObjectService;
 
 /**
@@ -82,6 +83,19 @@ final class RollCallSessionMarks {
 			values: $wanted,
 			filters: []
 		);
+
+		return $this->filed(marks: $marks, rows: $rows);
+	}//end marksOf()
+
+	/**
+	 * The rows filed under their lesson and pupil; a later row wins, a row of an unasked lesson or without a pupil is left out.
+	 *
+	 * @param array<string, array<string, array<string, mixed>>> $marks The asked lessons, each with the marks so far.
+	 * @param iterable<mixed>                                    $rows  The attendance records as read.
+	 *
+	 * @return array<string, array<string, array<string, mixed>>>
+	 */
+	private function filed(array $marks, iterable $rows): array {
 		foreach ($rows as $object) {
 			$row = $this->toRow(object: $object);
 			$sessionId = (string)($row['sessionId'] ?? '');
@@ -92,7 +106,7 @@ final class RollCallSessionMarks {
 		}
 
 		return $marks;
-	}//end marksOf()
+	}//end filed()
 
 	/**
 	 * An OpenRegister result as an array with its id, as RollCallReader returns rows.
@@ -102,13 +116,7 @@ final class RollCallSessionMarks {
 	 * @return array<string, mixed>
 	 */
 	private function toRow(mixed $object): array {
-		$row = [];
-		if (is_array($object) === true) {
-			$row = $object;
-		} elseif (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-			$row = (array)$object->jsonSerialize();
-		}
-
+		$row = (new ObjectRow())->asArray(object: $object);
 		if ($row !== [] && isset($row['id']) === false) {
 			$row['id'] = $this->idOf(row: $row);
 		}
