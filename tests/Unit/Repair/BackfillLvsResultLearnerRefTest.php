@@ -224,7 +224,7 @@ class BackfillLvsResultLearnerRefTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepRunsOnUpgrade(): void {
-		$info = simplexml_load_file(dirname(__DIR__, 3) . '/appinfo/info.xml');
+		$info = simplexml_load_string((string) file_get_contents(dirname(__DIR__, 3) . '/appinfo/info.xml'));
 		self::assertNotFalse($info);
 
 		$steps = array_map('strval', $info->xpath('//repair-steps/post-migration/step'));

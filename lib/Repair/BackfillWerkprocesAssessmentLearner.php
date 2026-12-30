@@ -22,14 +22,12 @@ declare(strict_types=1);
 namespace OCA\Learniq\Repair;
 
 use OCA\Learniq\Kernel\Contracts\WerkprocesLearnerStampInterface;
+use OCA\Learniq\Repair\Support\RepairRowSave;
 use OCA\Learniq\Repair\Support\RepairRowWalk;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stamps `learnerId` on every existing WerkprocesAssessment that has none, from
@@ -45,7 +43,6 @@ use Throwable;
  */
 class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 
-	private const LEARNIQ_REGISTER = 'learniq';
 	private const ASSESSMENT_SCHEMA = 'werkproces-assessment';
 
 	/**
@@ -54,6 +51,13 @@ class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 	 * @var RepairRowWalk
 	 */
 	private readonly RepairRowWalk $rows;
+
+	/**
+	 * Saves the derived `learnerId` over one row.
+	 *
+	 * @var RepairRowSave
+	 */
+	private readonly RepairRowSave $save;
 
 	/**
 	 * Constructor.
@@ -65,11 +69,18 @@ class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		ObjectService $objectService,
 		private readonly WerkprocesLearnerStampInterface $stamp,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
 		$this->rows = new RepairRowWalk(objectService: $objectService, logger: $logger, label: 'BackfillWerkprocesAssessmentLearner');
+		$this->save = new RepairRowSave(
+			objectService: $objectService,
+			logger: $logger,
+			label: 'BackfillWerkprocesAssessmentLearner',
+			schema: self::ASSESSMENT_SCHEMA,
+			noun: 'assessment'
+		);
 	}//end __construct()
 
 	/**
@@ -123,34 +134,22 @@ class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 			return null;
 		}
 
-		[$placementId, $uuid] = $candidate;
-		try {
-			if (array_key_exists($placementId, $cache) === false) {
-				$cache[$placementId] = $this->stamp->learnerOfPlacement(placementId: $placementId);
+		[$placementId] = $candidate;
+
+		return $this->save->stamp(
+			row: $row,
+			derive: function () use ($placementId, &$cache): array|string {
+				if (array_key_exists($placementId, $cache) === false) {
+					$cache[$placementId] = $this->stamp->learnerOfPlacement(placementId: $placementId);
+				}
+
+				if ($cache[$placementId] === null) {
+					return 'noLearner';
+				}
+
+				return ['learnerId' => $cache[$placementId]];
 			}
-
-			if ($cache[$placementId] === null) {
-				return 'noLearner';
-			}
-
-			$this->objectService->saveObject(
-				object: array_merge($row, ['learnerId' => $cache[$placementId]]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ASSESSMENT_SCHEMA),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[BackfillWerkprocesAssessmentLearner] Could not stamp assessment {id}: {msg}',
-				['id' => $uuid, 'msg' => $exception->getMessage()]
-			);
-			return 'failed';
-		}//end try
-
-		return 'stamped';
+		);
 	}//end stampRow()
 
 	/**

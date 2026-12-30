@@ -122,23 +122,15 @@ class ExemptionGrantHandler implements IEventListener {
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-granted-exemption-feeds-grading-through-the-existing-publish-path
 	 */
 	private function createAndPublishGradeEntry(ObjectTransitionedEvent $event): void {
-		$case = $event->getObject()->jsonSerialize();
-		$caseId = $case['id'] ?? ($case['uuid'] ?? '');
+		$exemption = $event->getObject()->jsonSerialize();
+		$caseId = ($this->idOf(row: $exemption) ?? '');
 
-		$userId = $this->gradedUserId(case: $case, caseId: $caseId);
+		$userId = $this->gradedUserId(exemption: $exemption, caseId: $caseId);
 		if ($userId === null) {
 			return;
 		}
 
-		$saved = $this->objectService->saveObject(
-			object: $this->gradeEntryFor(case: $case, caseId: $caseId, userId: $userId),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA))
-		);
-
-		$savedData = $saved->jsonSerialize();
-
-		$gradeEntryId = $savedData['id'] ?? ($savedData['uuid'] ?? null);
-
+		$gradeEntryId = $this->savedGradeEntryId(entry: $this->gradeEntryFor(exemption: $exemption, caseId: $caseId, userId: $userId));
 		if ($gradeEntryId === null) {
 			$this->logger->warning(
 				'[ExemptionGrantHandler] ExemptionCase {id} — created GradeEntry has no id; not publishing.',
@@ -147,7 +139,7 @@ class ExemptionGrantHandler implements IEventListener {
 			return;
 		}
 
-		$this->publishAndLink(case: $case, caseId: $caseId, gradeEntryId: $gradeEntryId);
+		$this->publishAndLink(exemption: $exemption, caseId: $caseId, gradeEntryId: $gradeEntryId);
 
 	}//end createAndPublishGradeEntry()
 
@@ -155,15 +147,13 @@ class ExemptionGrantHandler implements IEventListener {
 	 * The Nextcloud user the exemption grades, or null (logged) when the case
 	 * lacks a required field or its learner has no user.
 	 *
-	 * @param array<string, mixed> $case   The granted ExemptionCase.
+	 * @param array<string, mixed> $exemption   The granted ExemptionCase.
 	 * @param mixed                $caseId The case's id, for the log.
 	 *
 	 * @return string|null
 	 */
-	private function gradedUserId(array $case, mixed $caseId): ?string {
-		$learnerId = $case['learnerId'] ?? '';
-
-		if ($learnerId === '' || ($case['curriculumPlanId'] ?? '') === '' || ($case['componentId'] ?? '') === '') {
+	private function gradedUserId(array $exemption, mixed $caseId): ?string {
+		if ($this->hasRequiredFields(exemption: $exemption) === false) {
 			$this->logger->warning(
 				'[ExemptionGrantHandler] ExemptionCase {id} missing learnerId/curriculumPlanId/componentId — skipping.',
 				['id' => $caseId]
@@ -173,11 +163,11 @@ class ExemptionGrantHandler implements IEventListener {
 
 		// ExemptionCase.learnerId is the LearnerProfile uuid; GradeEntry.learnerId
 		// is the Nextcloud user id (its learnerRef is stamped from it).
-		$userId = $this->learnerUserId(case: $case);
+		$userId = $this->learnerUserId(exemption: $exemption);
 		if ($userId === null) {
 			$this->logger->warning(
 				'[ExemptionGrantHandler] ExemptionCase {id}: learner {learner} has no Nextcloud user — no GradeEntry created.',
-				['id' => $caseId, 'learner' => $learnerId]
+				['id' => $caseId, 'learner' => $exemption['learnerId']]
 			);
 		}
 
@@ -186,26 +176,70 @@ class ExemptionGrantHandler implements IEventListener {
 	}//end gradedUserId()
 
 	/**
+	 * Whether the case names its learner, curriculum plan and component.
+	 *
+	 * @param array<string, mixed> $exemption The granted ExemptionCase.
+	 *
+	 * @return bool
+	 */
+	private function hasRequiredFields(array $exemption): bool {
+		foreach (['learnerId', 'curriculumPlanId', 'componentId'] as $field) {
+			if (($exemption[$field] ?? '') === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end hasRequiredFields()
+
+	/**
+	 * Save the concept GradeEntry and answer its id, or null when the saved row has none.
+	 *
+	 * @param array<string, mixed> $entry The GradeEntry to create.
+	 *
+	 * @return mixed
+	 */
+	private function savedGradeEntryId(array $entry): mixed {
+		$saved = $this->objectService->saveObject(
+			object: $entry,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA))
+		);
+
+		return $this->idOf(row: $saved->jsonSerialize());
+	}//end savedGradeEntryId()
+
+	/**
+	 * A row's id, or its uuid when it has no id, or null.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return mixed
+	 */
+	private function idOf(array $row): mixed {
+		return ($row['id'] ?? ($row['uuid'] ?? null));
+	}//end idOf()
+
+	/**
 	 * The concept exemption GradeEntry for a granted case.
 	 *
-	 * @param array<string, mixed> $case   The granted ExemptionCase.
+	 * @param array<string, mixed> $exemption   The granted ExemptionCase.
 	 * @param mixed                $caseId The case's id.
 	 * @param string               $userId The learner's Nextcloud user id.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function gradeEntryFor(array $case, mixed $caseId, string $userId): array {
+	private function gradeEntryFor(array $exemption, mixed $caseId, string $userId): array {
 		return [
 			'learnerId' => $userId,
-			'curriculumPlanId' => $case['curriculumPlanId'],
-			'componentId' => $case['componentId'],
+			'curriculumPlanId' => $exemption['curriculumPlanId'],
+			'componentId' => $exemption['componentId'],
 			'sourceKind' => 'exemption',
 			'exemptionCaseId' => $caseId,
 			'value' => null,
-			'gradeScaleId' => $case['gradeScaleId'] ?? $this->planGradeScaleId(planId: (string)$case['curriculumPlanId']),
-			'grader' => $case['decidedBy'] ?? 'examboard',
+			'gradeScaleId' => $exemption['gradeScaleId'] ?? $this->planGradeScaleId(planId: (string)$exemption['curriculumPlanId']),
+			'grader' => $exemption['decidedBy'] ?? 'examboard',
 			'gradedAt' => date(DATE_ATOM),
-			'tenant_id' => $case['tenant_id'] ?? '',
+			'tenant_id' => $exemption['tenant_id'] ?? '',
 			'lifecycle' => 'concept',
 		];
 
@@ -245,13 +279,13 @@ class ExemptionGrantHandler implements IEventListener {
 	/**
 	 * Publish the GradeEntry through the existing transition and back-link the case.
 	 *
-	 * @param array<string, mixed> $case         The granted ExemptionCase.
+	 * @param array<string, mixed> $exemption         The granted ExemptionCase.
 	 * @param mixed                $caseId       The case's id, for the log.
 	 * @param mixed                $gradeEntryId The created GradeEntry's id.
 	 *
 	 * @return void
 	 */
-	private function publishAndLink(array $case, mixed $caseId, mixed $gradeEntryId): void {
+	private function publishAndLink(array $exemption, mixed $caseId, mixed $gradeEntryId): void {
 		// Drive the *existing* publish transition — not a raw field write — so
 		// OR's lifecycle engine fires the gradePublished notification and audit
 		// trail exactly as it would for any other published entry.
@@ -259,7 +293,7 @@ class ExemptionGrantHandler implements IEventListener {
 
 		// Back-link the case to the GradeEntry it produced.
 		$this->objectService->saveObject(
-			object: array_merge($case, ['resultingGradeEntryId' => $gradeEntryId]),
+			object: array_merge($exemption, ['resultingGradeEntryId' => $gradeEntryId]),
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::EXEMPTION_CASE_SCHEMA))
 		);
 
@@ -274,18 +308,18 @@ class ExemptionGrantHandler implements IEventListener {
 	 * The case's learner as a Nextcloud user id: the stamped learnerUserId,
 	 * else the ncUserId of the profile learnerId names, else null.
 	 *
-	 * @param array<string, mixed> $case The ExemptionCase.
+	 * @param array<string, mixed> $exemption The ExemptionCase.
 	 *
 	 * @return string|null
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-granted-exemption-feeds-grading-through-the-existing-publish-path
 	 */
-	private function learnerUserId(array $case): ?string {
-		$userId = ($case['learnerUserId'] ?? null);
+	private function learnerUserId(array $exemption): ?string {
+		$userId = ($exemption['learnerUserId'] ?? null);
 		if (is_string($userId) === true && $userId !== '') {
 			return $userId;
 		}
 
-		return $this->profiles->userIdOf(learnerRef: (string)($case['learnerId'] ?? ''));
+		return $this->profiles->userIdOf(learnerRef: (string)($exemption['learnerId'] ?? ''));
 	}//end learnerUserId()
 }//end class
