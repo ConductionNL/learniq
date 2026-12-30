@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * counts nothing for a window that has no session yet.
  */
 #[CoversClass(CheckInCodeController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
 class CheckInCodeControllerRefusalsTest extends TestCase {
 
 	/**
