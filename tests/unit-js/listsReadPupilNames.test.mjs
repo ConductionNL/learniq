@@ -117,6 +117,13 @@ function fakeFetch(byRef, byUser) {
 			}
 			return byRef[ref[1]]
 		}
+		const ids = url.match(/_ids=([^&]+)/)
+		if (ids) {
+			const results = decodeURIComponent(ids[1]).split(',')
+				.filter((id) => byRef[id])
+				.map((id) => ({ ...byRef[id], id }))
+			return { results }
+		}
 		const user = url.match(/ncUserId=([^&]+)/)
 		const hit = byUser[decodeURIComponent(user[1])]
 		return { results: hit ? [hit] : [] }
@@ -160,6 +167,46 @@ test('each profile is fetched once, however many cells ask', async () => {
 	const names = await Promise.all([1, 2, 3].map(() => r.nameOf({ ref: '', userId: 'po-leerling-147' })))
 	assert.deepEqual(names, ['Vera Hulstkamp', 'Vera Hulstkamp', 'Vera Hulstkamp'])
 	assert.equal(f.calls.length, 1)
+})
+
+test('profiles asked for in one tick are read together in one _ids request', async () => {
+	const f = fakeFetch({ a: VERA, b: { givenName: 'Kim', familyName: 'de Vries' } }, {})
+	const r = createLearnerNameResolver(f)
+	const names = await Promise.all([
+		r.nameOf({ ref: 'a', userId: 'u-a' }),
+		r.nameOf({ ref: 'b', userId: 'u-b' }),
+		r.nameOf({ ref: 'a', userId: 'u-a' }),
+	])
+	assert.deepEqual(names, ['Vera Hulstkamp', 'Kim de Vries', 'Vera Hulstkamp'])
+	assert.equal(f.calls.length, 1)
+	assert.match(f.calls[0], /learner-profile\?_ids=a%2Cb&_limit=2$/)
+})
+
+test('a ref the batch does not return falls back to its own read, then the user id', async () => {
+	const f = fakeFetch({ a: VERA }, { 'po-leerling-200': { givenName: 'Sam' } })
+	const r = createLearnerNameResolver(f)
+	const names = await Promise.all([
+		r.nameOf({ ref: 'a', userId: '' }),
+		r.nameOf({ ref: 'gone', userId: 'po-leerling-200' }),
+	])
+	assert.deepEqual(names, ['Vera Hulstkamp', 'Sam'])
+	assert.equal(f.calls.filter((c) => /_ids=/.test(c)).length, 1)
+	assert.ok(f.calls.some((c) => /learner-profile\/gone$/.test(c)))
+})
+
+test('a failing batch read still names every pupil by its own read', async () => {
+	const f = fakeFetch({ a: VERA, b: { givenName: 'Kim' } }, {})
+	const getJson = f.getJson
+	f.getJson = async (url) => {
+		if (/_ids=/.test(url)) {
+			f.calls.push(url)
+			throw new Error('500')
+		}
+		return getJson(url)
+	}
+	const r = createLearnerNameResolver(f)
+	const names = await Promise.all([r.nameOf({ ref: 'a', userId: '' }), r.nameOf({ ref: 'b', userId: '' })])
+	assert.deepEqual(names, ['Vera Hulstkamp', 'Kim'])
 })
 
 // --- the manifest -------------------------------------------------------

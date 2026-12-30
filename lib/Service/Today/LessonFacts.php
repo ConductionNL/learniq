@@ -37,7 +37,7 @@ final class LessonFacts {
 	 * late those who came late, ill an absence for illness, absent every
 	 * other absence.
 	 *
-	 * @param array<string, array<string, mixed>> $marks The lesson's marks by pupil.
+	 * @param array<array-key, array<string, mixed>> $marks The lesson's marks.
 	 *
 	 * @return array{marks: int, present: int, late: int, ill: int, absent: int}
 	 *

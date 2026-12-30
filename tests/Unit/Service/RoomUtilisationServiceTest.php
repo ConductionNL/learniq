@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service;
 
+use OCA\Learniq\Tests\Support\OrFilterMatch;
 use OCA\Learniq\Service\OpeningHoursSettings;
 use OCA\Learniq\Service\RoomUtilisationService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -69,7 +70,7 @@ class RoomUtilisationServiceTest extends TestCase {
 					($this->store[$schema] ?? []),
 					static function (array $row) use ($filters): bool {
 						foreach ($filters as $key => $value) {
-							if (($row[$key] ?? null) !== $value) {
+							if (OrFilterMatch::matches(row: $row, key: $key, value: $value) === false) {
 								return false;
 							}
 						}

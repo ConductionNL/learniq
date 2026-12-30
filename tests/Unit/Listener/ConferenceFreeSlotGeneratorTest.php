@@ -30,6 +30,7 @@ use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
@@ -305,7 +306,13 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new CollaborationListenerRegistrar())->register($context);
+
+		// Narrowed to register learniq, so wired through the filtered subscription (learniq#3608).
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$wired[] = [ObjectTransitionedEvent::class, $entry['listener']];
+		}
 
 		$this->assertContains(needle: [ObjectTransitionedEvent::class, ConferenceFreeSlotGenerator::class], haystack: $wired);
 	}//end testTheRegistrarWiresTheListener()

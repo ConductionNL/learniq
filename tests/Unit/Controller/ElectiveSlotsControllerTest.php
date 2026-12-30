@@ -29,6 +29,7 @@ if (class_exists('\\OCA\\Planninq\\Event\\TimetableSessionsQueryEvent') === fals
 	require_once __DIR__ . '/../../Stubs/Planninq/Event/TimetableSessionsQueryEvent.php';
 }
 
+use OCA\Learniq\Tests\Support\OrFilterMatch;
 use DateTimeZone;
 use OCA\Learniq\Controller\ElectiveSlotsController;
 use OCA\Learniq\Service\ElectiveSlotService;
@@ -156,7 +157,9 @@ class ElectiveSlotsControllerTest extends TestCase {
 				$this->sessionQueries[] = $config;
 				$filters = array_diff_key($config['filters'], ['register' => true, 'schema' => true]);
 				if (isset($filters['courseId']) === true) {
-					$this->courseQueries[] = $filters['courseId'];
+					foreach ((array) $filters['courseId'] as $courseId) {
+						$this->courseQueries[] = $courseId;
+					}
 				}
 
 				return array_values(
@@ -164,7 +167,7 @@ class ElectiveSlotsControllerTest extends TestCase {
 						$this->sessions,
 						static function (array $s) use ($filters): bool {
 							foreach ($filters as $key => $value) {
-								if (($s[$key] ?? null) !== $value) {
+								if (OrFilterMatch::matches(row: $s, key: $key, value: $value) === false) {
 									return false;
 								}
 							}
@@ -311,7 +314,7 @@ class ElectiveSlotsControllerTest extends TestCase {
 			}
 		}
 
-		$actual = json_decode((string)json_encode($cases, JSON_UNESCAPED_SLASHES), true);
+		$actual = self::withoutChangedSince(value: json_decode((string)json_encode($cases, JSON_UNESCAPED_SLASHES), true));
 		if (getenv('RECORD_GOLDEN') === '1') {
 			file_put_contents(self::GOLDEN, json_encode($actual, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) . "\n");
 		}
@@ -320,4 +323,29 @@ class ElectiveSlotsControllerTest extends TestCase {
 			$this->assertSame($expected, $actual[$name], $name);
 		}
 	}//end testSlotsMatchGolden()
+
+	/**
+	 * The recorded queries with the changed-lessons read's lower bound (a day
+	 * before today, so different every day) replaced by a fixed placeholder.
+	 *
+	 * @param mixed $value The recorded cases, or a part of them.
+	 *
+	 * @return mixed
+	 */
+	private static function withoutChangedSince(mixed $value): mixed {
+		if (is_array($value) === false) {
+			return $value;
+		}
+
+		foreach ($value as $key => $part) {
+			if ($key === 'changedAt' && is_array($part) === true && isset($part['gte']) === true) {
+				$value[$key]['gte'] = '<yesterday>';
+				continue;
+			}
+
+			$value[$key] = self::withoutChangedSince(value: $part);
+		}
+
+		return $value;
+	}//end withoutChangedSince()
 }//end class

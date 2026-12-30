@@ -1,89 +1,97 @@
 <?php
+
 /**
- * Learniq LicenceTerms tests
- *
- * The notes of one migrated privacy request: the marker line, an unmapped
- * kind, the description and the audit trail.
- *
- * @category Tests
- * @package  OCA\Learniq\Tests\Unit\Service\OpenMaterial
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * Which licences make a learning material open, and what they forbid.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @version GIT: <git-id>
- *
- * @link https://conduction.nl
- *
- * @spec openspec/specs/open-learning-material/spec.md
+ * @spec openspec/specs/open-learning-material/spec.md#requirement-licence-rules-are-enforced-on-the-server
  */
 
 declare(strict_types=1);
 
-
-declare(strict_types=1);
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\Learniq\Tests\Unit\Service\OpenMaterial;
 
 use OCA\Learniq\Service\OpenMaterial\LicenceTerms;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Tests for the licence rules.
- *
- * @spec openspec/specs/open-learning-material/spec.md
- */
-#[CoversClass(LicenceTerms::class)]
+#[CoversClass(\OCA\Learniq\Service\OpenMaterial\LicenceTerms::class)]
 class LicenceTermsTest extends TestCase {
 
 	/**
-	 * Licence codes with whether each is open, forbids derivatives, forbids commercial use.
-	 *
-	 * @return array<string, array{0: string, 1: bool, 2: bool, 3: bool}>
-	 */
-	public static function licences(): array {
-		return [
-			'cc0'          => ['CC0-1.0', true, false, false],
-			'pdm'          => ['PDM', true, false, false],
-			'by 4'         => ['CC-BY-4.0', true, false, false],
-			'by 3'         => ['CC-BY-3.0', true, false, false],
-			'by-sa'        => ['CC-BY-SA-4.0', true, false, false],
-			'by-nc'        => ['CC-BY-NC-4.0', true, false, true],
-			'by-nc-sa'     => ['CC-BY-NC-SA-3.0', true, false, true],
-			'by-nd'        => ['CC-BY-ND-4.0', true, true, false],
-			'by-nc-nd'     => ['CC-BY-NC-ND-4.0', true, true, true],
-			'by 2'         => ['CC-BY-2.0', false, false, false],
-			'lowercase'    => ['cc-by-4.0', false, false, false],
-			'proprietary'  => ['All rights reserved', false, false, false],
-			'empty'        => ['', false, false, false],
-			'trailing'     => ['CC-BY-4.0x', false, false, false],
-			'nd unknown'   => ['CC-BY-ND-2.0', false, false, false],
-		];
-	}//end licences()
-
-	/**
-	 * Only CC0, PDM and CC BY 3.0 / 4.0 variants are open.
-	 *
-	 * @param string $code  The licence.
-	 * @param bool   $open  Expected openness.
-	 * @param bool   $nd    Expected derivative ban.
-	 * @param bool   $nc    Expected commercial ban.
+	 * Public-domain marks and Creative Commons Attribution licences of version 3.0 or 4.0 are open.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('licences')]
-	public function testRules(string $code, bool $open, bool $nd, bool $nc): void {
-		$sut = new LicenceTerms();
+	public function testPublicDomainAndAttributionLicencesAreOpen(): void {
+		$terms = new LicenceTerms();
 
-		$this->assertSame($open, $sut->isOpen($code));
-		$this->assertSame($nd, $sut->forbidsDerivatives($code));
-		$this->assertSame($nc, $sut->forbidsCommercialUse($code));
-		$this->assertSame(($open === true ? $code : 'other'), $sut->storedCode($code));
-	}//end testRules()
+		$open = ['CC0-1.0', 'PDM', 'CC-BY-4.0', 'CC-BY-3.0', 'CC-BY-SA-4.0'];
+		$open = array_merge($open, ['CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-ND-4.0', 'CC-BY-NC-ND-3.0']);
+		foreach ($open as $licence) {
+			$this->assertTrue($terms->isOpen($licence), $licence);
+		}
+	}//end testPublicDomainAndAttributionLicencesAreOpen()
+
+	/**
+	 * Anything else, including an old version or another case, is not open.
+	 *
+	 * @return void
+	 */
+	public function testOtherLicencesAreNotOpen(): void {
+		$terms = new LicenceTerms();
+
+		foreach (['', 'all-rights-reserved', 'CC-BY-2.0', 'CC-BY-4.0 ', 'cc-by-4.0', 'CC-BY-XX-4.0', 'MIT', 'other'] as $licence) {
+			$this->assertFalse($terms->isOpen($licence), $licence);
+		}
+	}//end testOtherLicencesAreNotOpen()
+
+	/**
+	 * Only a no-derivatives open licence forbids derivatives.
+	 *
+	 * @return void
+	 */
+	public function testOnlyNoDerivativesForbidsDerivatives(): void {
+		$terms = new LicenceTerms();
+
+		$this->assertTrue($terms->forbidsDerivatives('CC-BY-ND-4.0'));
+		$this->assertTrue($terms->forbidsDerivatives('CC-BY-NC-ND-4.0'));
+		$this->assertFalse($terms->forbidsDerivatives('CC-BY-4.0'));
+		$this->assertFalse($terms->forbidsDerivatives('CC-BY-NC-SA-4.0'));
+		$this->assertFalse($terms->forbidsDerivatives('CC0-1.0'));
+		$this->assertFalse($terms->forbidsDerivatives('closed-ND-'));
+	}//end testOnlyNoDerivativesForbidsDerivatives()
+
+	/**
+	 * Only a non-commercial open licence forbids commercial use.
+	 *
+	 * @return void
+	 */
+	public function testOnlyNonCommercialForbidsCommercialUse(): void {
+		$terms = new LicenceTerms();
+
+		$this->assertTrue($terms->forbidsCommercialUse('CC-BY-NC-4.0'));
+		$this->assertTrue($terms->forbidsCommercialUse('CC-BY-NC-ND-3.0'));
+		$this->assertFalse($terms->forbidsCommercialUse('CC-BY-SA-4.0'));
+		$this->assertFalse($terms->forbidsCommercialUse('PDM'));
+		$this->assertFalse($terms->forbidsCommercialUse('closed-NC'));
+	}//end testOnlyNonCommercialForbidsCommercialUse()
+
+	/**
+	 * An open licence is stored as it is, anything else as "other".
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownLicenceIsStoredAsOther(): void {
+		$terms = new LicenceTerms();
+
+		$this->assertSame('CC-BY-4.0', $terms->storedCode('CC-BY-4.0'));
+		$this->assertSame('CC0-1.0', $terms->storedCode('CC0-1.0'));
+		$this->assertSame('other', $terms->storedCode('MIT'));
+		$this->assertSame('other', $terms->storedCode(''));
+	}//end testAnUnknownLicenceIsStoredAsOther()
 }//end class

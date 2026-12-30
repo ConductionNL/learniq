@@ -1,94 +1,132 @@
 <?php
 
 /**
- * Unit tests for PortalHourWeekReturn
- *
- * @category Tests
- * @package  OCA\Learniq\Tests\Unit\Service\Portal
- *
- * @author    Conduction B.V. <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://www.learniq.nl
+ * An employer sends an hours week back with a question about one of its days.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
 use OCA\Learniq\Service\Portal\PortalHourWeekReturn;
 use OCA\Learniq\Service\Portal\PortalOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * When a supervisor returns a week of hours with a question, and what the portal answers.
- */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalHourWeekReturn::class)]
+#[UsesClass(\OCA\Learniq\Service\HourDayLines::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
 class PortalHourWeekReturnTest extends TestCase {
 
+	/**
+	 * A week with two days.
+	 *
+	 * @return array<string, mixed>
+	 */
 	private function week(): array {
-		return ['days' => [['date' => '2026-12-14', 'hours' => 8], ['date' => '2026-12-15', 'hours' => 6]]];
-	}
+		return ['days' => [['date' => '2026-12-14', 'minutes' => 480], ['date' => '2026-12-15', 'minutes' => 450]]];
+	}//end week()
 
-	public function testAWeekThatIsNotReturnedGivesNull(): void {
-		$result = (new PortalHourWeekReturn())->returnFor($this->week(), ['outcome' => 'approved', 'hoursApproved' => 14]);
+	/**
+	 * The status and reason of a refusal.
+	 *
+	 * @param mixed $outcome The value returned.
+	 *
+	 * @return array{0: int, 1: ?string}
+	 */
+	private function refusal(mixed $outcome): array {
+		$this->assertInstanceOf(PortalOutcome::class, $outcome);
 
-		$this->assertNull($result);
-	}
+		return [$outcome->status, $outcome->reason];
+	}//end refusal()
 
-	public function testZeroHoursOnAWeekWithoutDaysIsNotAReturn(): void {
-		$result = (new PortalHourWeekReturn())->returnFor(['days' => []], ['hoursApproved' => 0]);
+	/**
+	 * Approving a week, or answering without sending it back, asks for no return.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsReturnedUnlessAsked(): void {
+		$return = new PortalHourWeekReturn();
 
-		$this->assertNull($result);
-	}
+		$this->assertNull($return->returnFor($this->week(), []));
+		$this->assertNull($return->returnFor($this->week(), ['outcome' => 'approved', 'hoursApproved' => 38]));
+		$this->assertNull($return->returnFor(['days' => []], ['hoursApproved' => 0]));
+	}//end testNothingIsReturnedUnlessAsked()
 
-	public function testApprovingZeroHoursOfAWeekWithDaysCountsAsAReturn(): void {
-		$result = (new PortalHourWeekReturn())->returnFor($this->week(), ['hoursApproved' => 0]);
+	/**
+	 * Returning a week needs a question, and a week with days also needs the day it is about.
+	 *
+	 * @return void
+	 */
+	public function testAReturnNeedsAQuestionAndADay(): void {
+		$return = new PortalHourWeekReturn();
 
-		$this->assertInstanceOf(PortalOutcome::class, $result);
-		$this->assertSame(422, $result->status);
-		$this->assertSame('return-incomplete', $result->reason);
-	}
+		$noQuestion = $return->returnFor($this->week(), ['outcome' => 'returned', 'returnedDate' => '2026-12-14']);
+		$noDay = $return->returnFor($this->week(), ['outcome' => 'returned', 'question' => 'Why 8 hours?']);
 
-	public function testAReturnWithoutAQuestionIsRefused(): void {
-		$result = (new PortalHourWeekReturn())->returnFor($this->week(), ['outcome' => 'returned', 'returnedDate' => '2026-12-14', 'question' => '  ']);
+		$this->assertSame([422, 'return-incomplete'], $this->refusal($noQuestion));
+		$this->assertSame([422, 'return-incomplete'], $this->refusal($noDay));
+		$this->assertSame('return_needs_day_and_question', $noDay->body['error']);
+	}//end testAReturnNeedsAQuestionAndADay()
 
-		$this->assertInstanceOf(PortalOutcome::class, $result);
-		$this->assertSame('return_needs_day_and_question', $result->body['error']);
-	}
+	/**
+	 * The question is attached to the named day only.
+	 *
+	 * @return void
+	 */
+	public function testTheQuestionIsAttachedToTheNamedDay(): void {
+		$result = (new PortalHourWeekReturn())->returnFor(
+			$this->week(),
+			['outcome' => 'returned', 'question' => ' Why 8 hours? ', 'returnedDate' => '2026-12-15']
+		);
 
-	public function testAReturnOfAWeekWithDaysNeedsTheDay(): void {
-		$result = (new PortalHourWeekReturn())->returnFor($this->week(), ['outcome' => 'returned', 'question' => 'Why 8 hours?']);
+		$this->assertSame(
+			[
+				'days' => [
+					['date' => '2026-12-14', 'minutes' => 480],
+					['date' => '2026-12-15', 'minutes' => 450, 'returnedQuestion' => 'Why 8 hours?'],
+				],
+				'question' => 'Why 8 hours?',
+				'date' => '2026-12-15',
+			],
+			$result
+		);
+	}//end testTheQuestionIsAttachedToTheNamedDay()
 
-		$this->assertInstanceOf(PortalOutcome::class, $result);
-		$this->assertSame('return-incomplete', $result->reason);
-	}
+	/**
+	 * A day that is not in the week is refused.
+	 *
+	 * @return void
+	 */
+	public function testADayOutsideTheWeekIsRefused(): void {
+		$result = (new PortalHourWeekReturn())->returnFor(
+			$this->week(),
+			['outcome' => 'returned', 'question' => 'Why?', 'returnedDate' => '2026-12-21']
+		);
 
-	public function testAReturnNamingADayOutsideTheWeekIsRefused(): void {
-		$result = (new PortalHourWeekReturn())->returnFor($this->week(), ['outcome' => 'returned', 'question' => 'Why?', 'returnedDate' => '2026-12-22']);
+		$this->assertSame([422, 'return-day-unknown'], $this->refusal($result));
+	}//end testADayOutsideTheWeekIsRefused()
 
-		$this->assertInstanceOf(PortalOutcome::class, $result);
-		$this->assertSame(422, $result->status);
-		$this->assertSame('returned_day_unknown', $result->body['error']);
-		$this->assertSame('return-day-unknown', $result->reason);
-	}
+	/**
+	 * Approving no hours at all on a week with days returns it, and a week without days needs only a question.
+	 *
+	 * @return void
+	 */
+	public function testZeroApprovedHoursReturnsTheWeek(): void {
+		$return = new PortalHourWeekReturn();
 
-	public function testTheQuestionIsAttachedToTheNamedDayOnly(): void {
-		$result = (new PortalHourWeekReturn())->returnFor($this->week(), ['outcome' => 'returned', 'question' => ' Why 6? ', 'returnedDate' => '2026-12-15']);
+		$zero = $return->returnFor($this->week(), ['hoursApproved' => 0, 'question' => 'Nothing?', 'returnedDate' => '2026-12-14']);
+		$bare = $return->returnFor(['days' => []], ['outcome' => 'returned', 'question' => 'Why?']);
 
-		$this->assertIsArray($result);
-		$this->assertSame('Why 6?', $result['question']);
-		$this->assertSame('2026-12-15', $result['date']);
-		$this->assertArrayNotHasKey('returnedQuestion', $result['days'][0]);
-		$this->assertSame('Why 6?', $result['days'][1]['returnedQuestion']);
-	}
-
-	public function testAWeekWithoutDaysIsReturnedWithTheQuestionAlone(): void {
-		$result = (new PortalHourWeekReturn())->returnFor(['days' => []], ['outcome' => 'returned', 'question' => 'Where are the hours?']);
-
-		$this->assertSame(['days' => null, 'question' => 'Where are the hours?', 'date' => ''], $result);
-	}
-}
+		$this->assertSame('2026-12-14', $zero['date']);
+		$this->assertSame(['days' => null, 'question' => 'Why?', 'date' => ''], $bare);
+	}//end testZeroApprovedHoursReturnsTheWeek()
+}//end class

@@ -33,6 +33,7 @@ use OCA\Learniq\Listener\CorrectionAppliedHandler;
 use OCA\Learniq\Listener\DataCorrectionRequestStamp;
 use OCA\Learniq\Tests\Support\OrReadVerdict;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -223,7 +224,13 @@ class DataCorrectionRequestRegisterTest extends TestCase {
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new EventListenerWiring())->registerAll(context: $context);
+
+		// Transition handlers narrowed to register learniq are filtered subscriptions (learniq#3608).
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$registered[] = ObjectTransitionedEvent::class . ' => ' . $entry['listener'];
+		}
 		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
 			$context->registerEventListener($routedEvent, $routedListener);
 		}

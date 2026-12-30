@@ -40,6 +40,15 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 class PortalTaskListenerRegistrar {
+	use RegistersEventListeners;
+
+	/**
+	 * The transition handlers registered below return early unless the
+	 * transitioned object is in register `learniq`, so each is narrowed to
+	 * it (learniq#3608).
+	 */
+	private const LEARNIQ = ['learniq'];
+
 
 	/**
 	 * Register TrainerStepTaskSync on the created, updated and transitioned
@@ -54,6 +63,6 @@ class PortalTaskListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		// The created and updated halves are filtered boot listeners
 		// (BootListenerRegistrar), built only for the schemas it routes.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: TrainerStepTaskSync::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, TrainerStepTaskSync::class, self::LEARNIQ]]);
 	}//end register()
 }//end class

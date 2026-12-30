@@ -91,6 +91,7 @@ test('an assignment for one cohort uses only that cohort', () => {
 	assert.deepEqual(rosterFor({ cohortId: 'c-b' }, cohorts), ['pupil-2'])
 })
 
+// @spec openspec/specs/assignments/spec.md#scenario-missing-work-is-overdue-after-the-due-date
 test('missing work is overdue after the due date, and not before', () => {
 	const now = new Date('2026-09-27T12:00:00Z')
 	const submissions = [

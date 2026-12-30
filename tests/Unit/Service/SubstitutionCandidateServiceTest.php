@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service;
 
+use OCA\Learniq\Tests\Support\OrFilterMatch;
 use OCA\Learniq\Service\StandbyCalendar;
 use OCA\Learniq\Service\SubstitutionCandidateService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -63,7 +64,7 @@ class SubstitutionCandidateServiceTest extends TestCase {
 					($this->store[$schema] ?? []),
 					static function (array $row) use ($filters): bool {
 						foreach ($filters as $key => $value) {
-							if (($row[$key] ?? null) !== $value) {
+							if (OrFilterMatch::matches(row: $row, key: $key, value: $value) === false) {
 								return false;
 							}
 						}

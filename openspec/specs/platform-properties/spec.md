@@ -12,11 +12,15 @@ learniq SHALL install and run as a Nextcloud app on a server the school or compa
 
 #### Scenario: An installation with no route to vendor services
 
+<!-- @e2e exclude covered in part by tests/Unit/Platform/RunsWithoutOutsideServicesTest.php::testTheInstallStepsTakeNoHttpClient and tests/Unit/Platform/AppInfoPropertiesTest.php::testNoVendorHostOutsideADocblock (phpunit): the install steps and the classes they use take no HTTP client, and no code under lib/ names a vendor host; enabling on a server without a route out and creating courses, enrolments and grades in the browser are not run here -->
+
 - **GIVEN** a Nextcloud server with OpenRegister and OpenConnector and no route to any Conduction service
 - **WHEN** an administrator installs and enables learniq
 - **THEN** the app enables, its pages load, and courses, enrolments and grades can be created and read
 
 #### Scenario: An outside exchange is not configured
+
+<!-- @e2e exclude covered by tests/Unit/Platform/RunsWithoutOutsideServicesTest.php::testAnEnrolmentNeedsNoExchange and ::testNoEnrolmentListenerReachesAnExchange (phpunit): an enrolment requires only its learner, course, tenant and source, its lifecycle, triggers and calculations name no exchange, and no listener that handles an enrolment reaches the integriq exchange client or an HTTP client -->
 
 - **GIVEN** no DUO or Studielink connection is configured
 - **WHEN** a coordinator enrols a learner by hand

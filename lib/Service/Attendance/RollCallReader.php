@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Attendance;
 
-use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ObjectService;
 use Throwable;
@@ -140,29 +139,44 @@ class RollCallReader {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
 	 */
-	public function sessionsWithCancelledOn(string $cohortId, string $date, DateTimeZone $zone): array {
-		$start = new DateTimeImmutable($date . 'T00:00:00', $zone);
+	private function sessionsWithCancelledOn(string $cohortId, string $date, DateTimeZone $zone): array {
+		$day  = new RollCallDayLessons();
 		$rows = $this->rows(
 			schema: 'session',
-			filters: [
-				'cohortId' => $cohortId,
-				'startsAt' => [
-					'gte' => $start->modify('-1 day')->format(DATE_ATOM),
-					'lte' => $start->modify('+2 days')->format(DATE_ATOM),
-				],
-			],
+			filters: ['cohortId' => $cohortId, 'startsAt' => $day->window(date: $date, zone: $zone)],
 			limit: self::MAX_ROWS
 		);
 
-		$sessions = array_filter(
-			$rows,
-			fn (array $row): bool => ($row['cohortId'] ?? null) === $cohortId
-				&& $this->localDate(value: ($row['startsAt'] ?? null), zone: $zone) === $date
-		);
-		usort($sessions, fn (array $left, array $right): int => ($this->timestampOf(row: $left) <=> $this->timestampOf(row: $right)));
-
-		return $sessions;
+		return $day->ofGroup(rows: $rows, cohortId: $cohortId, date: $date, zone: $zone);
 	}//end sessionsWithCancelledOn()
+
+	/**
+	 * Several groups' lessons on a day, the cancelled ones too, in one paged read instead of one read per group.
+	 *
+	 * Each group's list is what sessionsWithCancelledOn() gives for it.
+	 *
+	 * @param list<string> $cohortIds The groups.
+	 * @param string       $date      The day, `Y-m-d`.
+	 * @param DateTimeZone $zone      The caller's time zone.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> Group => its lessons; every asked group is a key.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 */
+	public function sessionsWithCancelledOnMany(array $cohortIds, string $date, DateTimeZone $zone): array {
+		$wanted = array_values(array_unique(array_map('strval', $cohortIds)));
+		$day    = new RollCallDayLessons();
+		$rows   = $this->pagedRows(schema: 'session', field: 'cohortId', values: $wanted, filters: ['startsAt' => $day->window(date: $date, zone: $zone)]);
+
+		$byCohort = [];
+		foreach ($wanted as $cohortId) {
+			$byCohort[$cohortId] = $day->ofGroup(rows: $rows, cohortId: $cohortId, date: $date, zone: $zone);
+		}
+
+		return $byCohort;
+	}//end sessionsWithCancelledOnMany()
+
+
 
 	/**
 	 * The saved marks of a lesson, keyed by pupil.
@@ -348,34 +362,38 @@ class RollCallReader {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function openOrApprovedReports(array $learnerIds): array {
-		$filters = ['learnerId' => $learnerIds, 'lifecycle' => ['approved', 'submitted']];
-		return $this->rows(schema: 'excuse-request', filters: $filters, limit: self::MAX_ROWS);
+		return $this->pagedRows(
+			schema: 'excuse-request',
+			field: 'learnerId',
+			values: array_values($learnerIds),
+			filters: ['lifecycle' => ['approved', 'submitted']]
+		);
 	}//end openOrApprovedReports()
 
 
 
-	/**
-	 * The start of a lesson as a Unix time, 0 when unknown.
-	 *
-	 * @param array<string, mixed> $row The lesson.
-	 *
-	 * @return int
-	 */
-	private function timestampOf(array $row): int {
-		return ($this->moment(value: ($row['startsAt'] ?? null))?->getTimestamp() ?? 0);
-	}//end timestampOf()
+
 
 	/**
-	 * The date of a timestamp in a time zone, or null.
+	 * Rows of a learniq schema whose field is one of the values, read whole (RollCallPagedRows).
 	 *
-	 * @param mixed        $value An ISO 8601 date-time.
-	 * @param DateTimeZone $zone  The time zone.
+	 * @param string               $schema  Schema slug.
+	 * @param string               $field   The field the values are matched on.
+	 * @param list<string>         $values  The wanted values.
+	 * @param array<string, mixed> $filters Further filters.
 	 *
-	 * @return string|null
+	 * @return array<int, array<string, mixed>>
 	 */
-	private function localDate(mixed $value, DateTimeZone $zone): ?string {
-		return $this->moment(value: $value)?->setTimezone($zone)->format('Y-m-d');
-	}//end localDate()
+	private function pagedRows(string $schema, string $field, array $values, array $filters): array {
+		$objects = (new RollCallPagedRows(objectService: $this->objectService, cap: self::MAX_ROWS))->read(
+			scope: ['register' => self::REGISTER, 'schema' => $schema],
+			field: $field,
+			values: $values,
+			filters: $filters
+		);
+
+		return array_map(fn ($row): array => $this->toRow(object: $row), $objects);
+	}//end pagedRows()
 
 	/**
 	 * Rows of a learniq schema, as arrays.
