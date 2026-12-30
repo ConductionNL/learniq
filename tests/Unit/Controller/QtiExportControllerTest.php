@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Learniq QTI export controller test.
+ * QtiExportController: who may export an item bank and how a failure is answered.
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Controller
  *
- * @author    Conduction Development Team <dev@conductio.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -15,8 +15,6 @@
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
- *
- * @spec openspec/specs/assessment/spec.md#scenario-a-coordinator-exports-an-item-bank-as-qti
  */
 
 declare(strict_types=1);
@@ -24,87 +22,140 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\QtiExportController;
-use OCA\Learniq\Kernel\Contracts\QtiExportServiceInterface;
 use OCA\Learniq\Service\ActionAuthService;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\Learniq\Service\QtiExportService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
-use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * What the export endpoint answers: a ZIP download for a bank that exists, a refusal otherwise.
- */
-#[CoversClass(QtiExportController::class)]
+#[CoversClass(\OCA\Learniq\Controller\QtiExportController::class)]
 class QtiExportControllerTest extends TestCase {
 
 	/**
-	 * A controller whose service is the given one and whose caller is signed in or not.
+	 * The export service double.
 	 *
-	 * @param QtiExportServiceInterface $service  The export service.
-	 * @param boolean                   $signedIn Whether a user is signed in.
+	 * @var QtiExportService&MockObject
+	 */
+	private QtiExportService $service;
+
+	/**
+	 * The headers a response carries, read without booting the server.
+	 *
+	 * @param Response $response The response.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function headersOf(Response $response): array {
+		return (array)(new \ReflectionProperty(Response::class, 'headers'))->getValue($response);
+	}//end headersOf()
+
+	/**
+	 * The controller with a signed-in user, or none.
+	 *
+	 * @param bool $signedIn Whether a user is in the session.
+	 * @param bool $allowed  Whether qti.export is granted.
 	 *
 	 * @return QtiExportController
 	 */
-	private function controller(QtiExportServiceInterface $service, bool $signedIn = true): QtiExportController {
-		$session = $this->createStub(type: IUserSession::class);
-		$user    = null;
-		if ($signedIn === true) {
-			$user = $this->createStub(type: IUser::class);
+	private function controller(bool $signedIn=true, bool $allowed=true): QtiExportController {
+		$user = $this->createMock(IUser::class);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
+
+		$auth = $this->createMock(ActionAuthService::class);
+		$call = $auth->method('requireAction')->with($user, 'qti.export');
+		if ($allowed === false) {
+			$call->willThrowException(new OCSForbiddenException('Not allowed.'));
 		}
 
-		$session->method(constraint: 'getUser')->willReturn(value: $user);
+		$this->service = $this->createMock(QtiExportService::class);
 
-		return new QtiExportController(
-			request: $this->createStub(type: IRequest::class),
-			qtiExportService: $service,
-			userSession: $session,
-			actionAuth: $this->createStub(type: ActionAuthService::class)
-		);
+		return new QtiExportController($this->createMock(IRequest::class), $this->service, $session, $auth);
 	}//end controller()
 
 	/**
-	 * A bank with items downloads as a ZIP package of the service's bytes.
+	 * No session user is a 401; no item bank a 400; neither exports.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/assessment/spec.md#scenario-a-coordinator-exports-an-item-bank-as-qti
 	 */
-	public function testAnItemBankDownloadsAsAZipPackage(): void {
-		$service = $this->createMock(type: QtiExportServiceInterface::class);
-		$service->expects(matcher: $this->once())->method(constraint: 'export')->with(itemBankId: 'bank-1')->willReturn(value: 'ZIPBYTES');
+	public function testRequestsWithoutAUserOrBankAreRefused(): void {
+		$anonymous = $this->controller(signedIn: false);
+		$this->service->expects($this->never())->method('export');
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->export('bank-1')->getStatus());
 
-		$response = $this->controller(service: $service)->export(itemBankId: 'bank-1');
-
-		$this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $response);
-		$this->assertSame(expected: 'ZIPBYTES', actual: $response->render());
-	}//end testAnItemBankDownloadsAsAZipPackage()
+		$controller = $this->controller();
+		$this->service->expects($this->never())->method('export');
+		$response = $controller->export('');
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame('itemBankId is required', $response->getData()['error']);
+	}//end testRequestsWithoutAUserOrBankAreRefused()
 
 	/**
-	 * No download starts for a caller who is not signed in, without an id, or for a bank that is not there.
+	 * Without the action the refusal escapes as a 403.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/assessment/spec.md#scenario-a-coordinator-exports-an-item-bank-as-qti
 	 */
-	public function testNoDownloadStartsWithoutAUserAnIdOrABank(): void {
-		$never = $this->createMock(type: QtiExportServiceInterface::class);
-		$never->expects(matcher: $this->never())->method(constraint: 'export');
+	public function testWithoutTheActionTheRefusalEscapes(): void {
+		$this->expectException(OCSForbiddenException::class);
+		$this->controller(allowed: false)->export('bank-1');
+	}//end testWithoutTheActionTheRefusalEscapes()
 
-		$anonymous = $this->controller(service: $never, signedIn: false)->export(itemBankId: 'bank-1');
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: $anonymous);
-		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $anonymous->getStatus());
+	/**
+	 * The package downloads as a zip named after the bank.
+	 *
+	 * @return void
+	 */
+	public function testThePackageDownloads(): void {
+		$controller = $this->controller();
+		$this->service->expects($this->once())->method('export')->with('bank-1')->willReturn('PK-BYTES');
 
-		$noId = $this->controller(service: $never)->export(itemBankId: '');
-		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $noId->getStatus());
+		$response = $controller->export('bank-1');
 
-		$missing = $this->createStub(type: QtiExportServiceInterface::class);
-		$missing->method(constraint: 'export')->willThrowException(exception: new DoesNotExistException(msg: 'gone'));
-		$notFound = $this->controller(service: $missing)->export(itemBankId: 'bank-9');
-		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $notFound->getStatus());
-	}//end testNoDownloadStartsWithoutAUserAnIdOrABank()
+		self::assertInstanceOf(DataDownloadResponse::class, $response);
+		self::assertSame('PK-BYTES', $response->render());
+		self::assertSame('application/zip', self::headersOf($response)['Content-Type']);
+		self::assertStringContainsString('item-bank_bank-1_qti21.zip', self::headersOf($response)['Content-Disposition']);
+	}//end testThePackageDownloads()
+
+	/**
+	 * A domain refusal is a 422 with its reason, an unknown item bank a 404,
+	 * anything else a 500.
+	 *
+	 * @return void
+	 */
+	public function testFailuresAreAnswered(): void {
+		$controller = $this->controller();
+		$this->service->method('export')->willReturnCallback(
+			static function (string $id): string {
+				if ($id === 'empty') {
+					throw new \RuntimeException('Item bank has no items');
+				}
+
+				if ($id === 'no-such-bank') {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('Object not found in magic table');
+				}
+
+				throw new \LogicException('disk full');
+			}
+		);
+
+		$refused = $controller->export('empty');
+		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
+		self::assertSame('Item bank has no items', $refused->getData()['error']);
+
+		$missing = $controller->export('no-such-bank');
+		self::assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());
+		self::assertSame('Item bank not found', $missing->getData()['error']);
+
+		$broken = $controller->export('other');
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $broken->getStatus());
+		self::assertSame('Export failed: disk full', $broken->getData()['error']);
+	}//end testFailuresAreAnswered()
 }//end class
