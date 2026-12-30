@@ -268,6 +268,7 @@ The main sidebar SHALL show, for each primary role, exactly the items its board 
 
 #### Scenario: A teacher's sidebar holds ten items in three blocks
 
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit; the teacher's main list is the ten entries in that order, built with buildManifest) -->
 - GIVEN the effective manifest computed by `buildManifest()` for a teacher
 - WHEN the main sidebar items (not footer, not settings) are counted
 - THEN there are exactly 10, in the blocks and order of the table's teacher row
@@ -430,6 +431,7 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 
 #### Scenario: A teacher sees the teacher's ten
 
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit; the teacher's main list is the ten entries in that order, built with buildManifest) -->
 - **GIVEN** a user whose primary role is `instructor`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, Groups, My timetable, Lessons and assignments, Grades, Learners, Attendance, Progress and Care and dossier, and nothing else in the main list
