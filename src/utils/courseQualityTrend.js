@@ -1,0 +1,80 @@
+/*!
+ * The course quality trend as the report engine gives it: the request that
+ * renders the `course-quality` template as json, and the rows read back from
+ * its `trend` section. The engine computes, filters and sorts; this only maps
+ * the table's cells (in the template's column order) to named fields.
+ *
+ * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ */
+
+export const TREND_COLUMNS = [
+	'academicYear',
+	'period',
+	'teacherId',
+	'averageOverallScore',
+	'responseCount',
+	'invitationCount',
+	'responseRate',
+]
+
+/**
+ * The body of `POST /api/reports/generate` for one course and, optionally, one teacher.
+ *
+ * @param {string} courseId The course.
+ * @param {string} [teacherId] The teacher, or empty for every teacher.
+ * @return {object} The request body.
+ */
+export function trendRequest(courseId, teacherId = '') {
+	const parameters = { course: courseId }
+	if (teacherId) {
+		parameters.teacher = teacherId
+	}
+	return {
+		templateId: 'course-quality',
+		format: 'json',
+		section: 'trend',
+		// The template lists every score, so the period spans all time.
+		dateRange: { from: '1970-01-01', to: '2999-12-31' },
+		parameters,
+	}
+}
+
+/**
+ * The trend rows as objects keyed by the template's columns.
+ *
+ * @param {object|null} section The `trend` section the engine answered.
+ * @return {object[]} One object per listed score; a note row (a cell list of one) is left out.
+ */
+export function trendRows(section) {
+	const rows = section?.table?.rows
+	if (!Array.isArray(rows)) {
+		return []
+	}
+	return rows
+		.filter((cells) => Array.isArray(cells) && cells.length === TREND_COLUMNS.length)
+		.map((cells) => Object.fromEntries(TREND_COLUMNS.map((name, index) => [name, cells[index]])))
+}
+
+/**
+ * The teachers named on a course's rows, in first-seen order.
+ *
+ * @param {object[]} rows The trend rows of the whole course.
+ * @return {string[]} Distinct non-empty teacher ids.
+ */
+export function teachersOf(rows) {
+	return [...new Set(rows.map((row) => row.teacherId).filter((id) => !!id))]
+}
+
+/**
+ * The rows for one teacher selection: the teacher's own, or the course-level ones.
+ *
+ * @param {object[]} rows The trend rows.
+ * @param {string} teacherId The teacher, or empty for the course-level rows.
+ * @return {object[]} The rows to show.
+ */
+export function rowsForTeacher(rows, teacherId) {
+	return rows.filter((row) => (row.teacherId || '') === (teacherId || ''))
+}

@@ -106,7 +106,7 @@
 							<tbody>
 								<tr
 									v-for="row in trendRows"
-									:key="row.id ?? row.academicYear + row.period">
+									:key="`${row.academicYear}-${row.period}-${row.teacherId}`">
 									<td>{{ row.academicYear }} {{ row.period }}</td>
 									<td>
 										{{ formatScore(row.averageOverallScore) }}
@@ -147,8 +147,15 @@
 
 <script>
 import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
+import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
+import {
+	rowsForTeacher,
+	teachersOf,
+	trendRequest,
+	trendRows,
+} from '../utils/courseQualityTrend.js'
 import { listOrEmpty, readAll } from '../utils/objectListing.js'
 
 export default {
@@ -172,6 +179,7 @@ export default {
 			selectedCourseId: '',
 			selectedTeacherId: '',
 			scores: [],
+			teacherScores: [],
 			responses: [],
 		}
 	},
@@ -192,16 +200,14 @@ export default {
 
 		/**
 		 * Teacher picker options, derived from the distinct non-null teacherId
-		 * values already present on this course's fetched CourseQualityScore
-		 * rows — plus an "All teachers" (course-level, teacherId:null) option.
+		 * values on the course's trend rows the engine answered — plus an
+		 * "All teachers" (course-level, no teacher) option.
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 * @spec openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-opens-the-course-quality-report-and-sees-the-score-trend
 		 */
 		teacherOptions() {
-			const ids = new Set(
-				this.scores.map((s) => s.teacherId).filter((id) => !!id),
-			)
+			const ids = teachersOf(this.scores)
 			const options = [
 				{ id: '', label: this.t('learniq', 'All teachers (course-level)') },
 			]
@@ -212,22 +218,18 @@ export default {
 		},
 
 		/**
-		 * CourseQualityScore rows for the current course + teacher selection,
-		 * sorted oldest to newest by academicYear/period.
+		 * The trend rows for the current selection, as the report engine lists
+		 * them (oldest academic year first): the chosen teacher's own, or the
+		 * course-level rows.
 		 *
 		 * @return {object[]}
-		 * @spec openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-opens-the-course-quality-report-and-sees-the-score-trend
+		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
 		 */
 		trendRows() {
-			const teacherId = this.selectedTeacherId || null
-			return this.scores
-				.filter((s) => (s.teacherId ?? null) === teacherId)
-				.slice()
-				.sort((a, b) =>
-					`${a.academicYear}${a.period}`.localeCompare(
-						`${b.academicYear}${b.period}`,
-					),
-				)
+			if (this.selectedTeacherId) {
+				return this.teacherScores
+			}
+			return rowsForTeacher(this.scores, '')
 		},
 
 		/**
@@ -337,19 +339,48 @@ export default {
 		},
 
 		/**
-		 * Handle a teacher filter change — purely client-side (trendRows/
-		 * freeTextAnswers are already-fetched-and-filtered computed
-		 * properties), no re-fetch needed.
+		 * Handle a teacher change: ask the engine for that teacher's trend
+		 * (the answers are filtered client-side from the fetched responses).
 		 *
-		 * @return {void}
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
 		 */
-		onTeacherChange() {
-			// No-op: filtering happens in the trendRows/freeTextAnswers computed properties.
+		async onTeacherChange() {
+			if (!this.selectedTeacherId) {
+				this.teacherScores = []
+				return
+			}
+			this.loadingReport = true
+			try {
+				this.teacherScores = await this.readTrend(this.selectedTeacherId)
+			} catch (err) {
+				// eslint-disable-next-line no-console
+				console.error('[CourseQualityReport] teacher trend error', err)
+				this.teacherScores = []
+			} finally {
+				this.loadingReport = false
+			}
 		},
 
 		/**
-		 * Fetch CourseQualityScore and CourseEvaluationResponse rows for the
-		 * selected course.
+		 * Render the course-quality template through the report engine and
+		 * read its trend rows; the reader's rights decide which scores count.
+		 *
+		 * @param {string} teacherId The teacher, or empty for the whole course.
+		 * @return {Promise<object[]>}
+		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+		 */
+		async readTrend(teacherId) {
+			const response = await axios.post(
+				generateUrl('/apps/openregister/api/reports/generate'),
+				trendRequest(this.selectedCourseId, teacherId),
+			)
+			return trendRows(response.data)
+		},
+
+		/**
+		 * Fetch the course's trend from the report engine and its
+		 * CourseEvaluationResponse rows.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-opens-the-course-quality-report-and-sees-the-score-trend
@@ -357,6 +388,7 @@ export default {
 		async loadReport() {
 			if (!this.selectedCourseId) {
 				this.scores = []
+				this.teacherScores = []
 				this.responses = []
 				return
 			}
@@ -373,7 +405,7 @@ export default {
 		},
 
 		/**
-		 * Read the selected course's CourseQualityScore and
+		 * Read the selected course's trend (engine) and
 		 * CourseEvaluationResponse rows; a failed read is an empty answer.
 		 *
 		 * @return {Promise<void>}
@@ -381,19 +413,13 @@ export default {
 		 */
 		async readCourseReport() {
 			const courseId = encodeURIComponent(this.selectedCourseId)
-			const [scoresResp, responsesResp] = await readAll([
-				generateUrl(
-					`/apps/openregister/api/objects/learniq/course-quality-score?courseId=${courseId}&_limit=100`,
-				),
+			const [responsesResp] = await readAll([
 				generateUrl(
 					`/apps/openregister/api/objects/learniq/course-evaluation-response?courseId=${courseId}&_limit=200`,
 				),
 			])
-			const scores = await listOrEmpty(scoresResp)
-			const responses = await listOrEmpty(responsesResp)
-
-			this.scores = scores
-			this.responses = responses
+			this.scores = await this.readTrend('')
+			this.responses = await listOrEmpty(responsesResp)
 		},
 
 		/**

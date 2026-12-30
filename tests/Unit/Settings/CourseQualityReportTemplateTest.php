@@ -84,7 +84,7 @@ class CourseQualityReportTemplateTest extends TestCase {
 		$section = $template['sections'][0];
 		$this->assertSame('rows', $section['type']);
 		$this->assertSame(
-			['academicYear', 'period', 'averageOverallScore', 'responseCount', 'invitationCount', 'responseRate'],
+			['academicYear', 'period', 'teacherId', 'averageOverallScore', 'responseCount', 'invitationCount', 'responseRate'],
 			$section['columns']
 		);
 		$this->assertSame(['field' => 'academicYear', 'direction' => 'asc'], $section['sort']);

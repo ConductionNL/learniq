@@ -13,8 +13,22 @@ import { loadSfcScript } from './sfcScript.mjs'
 const OCS = { headers: { 'OCS-APIREQUEST': 'true', Accept: 'application/json' } }
 const API = '/index.php/apps/openregister/api/objects/learniq'
 
+const posts = []
+let postAnswer = null
+
 const stubs = {
 	'@conduction/nextcloud-vue': {},
+	'@nextcloud/axios': {
+		default: {
+			post: async (url, body) => {
+				posts.push([url, body])
+				if (postAnswer instanceof Error) {
+					throw postAnswer
+				}
+				return { data: postAnswer }
+			},
+		},
+	},
 	'@nextcloud/l10n': { getCanonicalLocale: () => 'nl-NL' },
 	'@nextcloud/router': { generateUrl: (path) => `/index.php${path}` },
 	'@nextcloud/vue': {},
@@ -57,6 +71,8 @@ function view(component, state = {}) {
 
 beforeEach(() => {
 	calls.length = 0
+	posts.length = 0
+	postAnswer = null
 	answers = {}
 	errors = []
 	globalThis.fetch = async (url, init) => {
@@ -172,35 +188,45 @@ test('the quality report reads courses and campaigns; a failed read leaves an em
 	assert.equal(errors[0][1].message, 'offline')
 })
 
-test('the quality report reads the selected course\'s scores and responses', async () => {
+test('the quality report reads the trend from the engine and the responses from the register', async () => {
 	const none = view(quality, { selectedCourseId: '', scores: ['old'], responses: ['old'] })
 	await none.loadReport()
-	assert.deepEqual([none.scores, none.responses, calls.length, none.loadingReport], [[], [], 0, undefined])
+	assert.deepEqual([none.scores, none.responses, calls.length, posts.length, none.loadingReport], [[], [], 0, 0, undefined])
 
-	const scores = `${API}/course-quality-score?courseId=a%20b%2Fc&_limit=100`
 	const responses = `${API}/course-evaluation-response?courseId=a%20b%2Fc&_limit=200`
-	answers[scores] = response(200, { results: [{ id: 's1' }] })
 	answers[responses] = response(200, { objects: [{ id: 'q1' }] })
+	postAnswer = { table: { rows: [['2025-2026', 'P1', null, 7.5, 12, 20, 0.6]] } }
 	const ctx = view(quality, { selectedCourseId: 'a b/c' })
 	const loading = ctx.loadReport()
 	assert.equal(ctx.loadingReport, true)
 	await loading
-	assert.deepEqual(calls, [[scores, OCS], [responses, OCS]])
-	assert.deepEqual(ctx.scores, [{ id: 's1' }])
+	assert.deepEqual(calls, [[responses, OCS]])
+	assert.equal(posts.length, 1)
+	assert.equal(posts[0][0], '/index.php/apps/openregister/api/reports/generate')
+	assert.deepEqual(posts[0][1].parameters, { course: 'a b/c' })
+	assert.equal(ctx.scores[0].averageOverallScore, 7.5)
 	assert.deepEqual(ctx.responses, [{ id: 'q1' }])
 	assert.equal(ctx.loadingReport, false)
 
-	answers[scores] = response(500)
-	answers[responses] = response(500)
-	await ctx.loadReport()
-	assert.deepEqual([ctx.scores, ctx.responses], [{}, {}])
-
-	answers[responses] = new Error('offline')
+	postAnswer = new Error('offline')
 	const failed = view(quality, { selectedCourseId: 'a b/c', scores: ['kept'] })
 	await failed.loadReport()
 	assert.deepEqual(failed.scores, ['kept'])
 	assert.equal(failed.loadingReport, false)
 	assert.equal(errors[0][0], '[CourseQualityReport] loadReport error')
+})
+
+test('choosing a teacher asks the engine for that teacher, and clearing it asks nothing', async () => {
+	postAnswer = { table: { rows: [['2025-2026', 'P2', 't-1', 8, 5, 10, 0.5]] } }
+	const ctx = view(quality, { selectedCourseId: 'c-1', selectedTeacherId: 't-1', teacherScores: ['old'] })
+	await ctx.onTeacherChange()
+	assert.deepEqual(posts[0][1].parameters, { course: 'c-1', teacher: 't-1' })
+	assert.equal(ctx.teacherScores[0].teacherId, 't-1')
+
+	ctx.selectedTeacherId = ''
+	await ctx.onTeacherChange()
+	assert.deepEqual(ctx.teacherScores, [])
+	assert.equal(posts.length, 1)
 })
 
 test('the risk dashboard reads the progress flags and reports a failed read', async () => {
