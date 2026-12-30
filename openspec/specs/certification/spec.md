@@ -42,7 +42,10 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 
 - **GIVEN** a learner who completes a course or exam with a defined certificate template
 - **WHEN** the credential is issued
-- **THEN** an EDCI / Europass credential and an Open Badges 3.0 badge are produced, each with a verifiable URL
+- **THEN** an Open Badges 3.0 badge and an EDCI / Europass credential are produced
+- **AND** the credential has one `verificationUrl`, and the Open Badges payload's `id` is that URL
+- **AND** the Europass form is identified by `urn:uuid:<credential id>` and carries no URL of its own
+<!-- @e2e exclude Backend payloads without a DOM surface; covered by CredentialSigningServiceTest::testTheOb3PayloadIsIdentifiedByTheCredentialsVerificationUrl and EdciPayloadBuilderTest::testTheEuropassFormIsIdentifiedByAUrnUuidAndCarriesNoUrl (phpunit) -->
 
 #### Scenario: Key rotation is throttled, confirmed, and never leaks private key material
 <!-- @e2e exclude Admin-only cryptographic operation; no scholiq DOM surface — covered by KeyAdminControllerTest. -->
@@ -55,14 +58,20 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 - **AND** in no successful or unsuccessful response does the JSON body ever contain the private key
 
 ### Requirement: Detect expiries on a daily schedule
-The system MUST detect expiries on a daily schedule and dispatch tiered notifications.
+The system MUST detect expiries on a daily schedule and dispatch notifications to the learner,
+at 30 days before the expiry and on the expiry itself.
+
+Planned, not built: reminders at 90 and 60 days, and reminders to managers and compliance officers.
+They are not part of this requirement until the register sends them.
 
 #### Scenario: Daily expiry detection dispatches tiered notifications
 
 
 - **GIVEN** certifications carrying expiry dates
 - **WHEN** the daily expiry-detection schedule runs
-- **THEN** expiries are detected and tiered notifications are dispatched at 90/60/30 days to learners, managers, and compliance officers
+- **THEN** the learner is notified when the credential comes within 30 days of expiring, and again when it expires
+- **AND** no other tier and no other recipient is notified
+<!-- @e2e exclude Scheduled backend notification without a DOM surface; covered by CredentialExpiryNotificationsTest (phpunit) -->
 
 ### Requirement: Auto-enrol on renewal or content-version change
 
