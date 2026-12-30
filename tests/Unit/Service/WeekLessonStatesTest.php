@@ -78,14 +78,14 @@ class WeekLessonStatesTest extends TestCase {
 	 * @return WeekLessonStates
 	 */
 	private function states(array $assignments=[], bool $testsFail=false): WeekLessonStates {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		if ($testsFail === true) {
 			$objects->method('findAll')->willThrowException(new RuntimeException('down'));
 		} else {
 			$objects->method('findAll')->willReturn(value: $assignments);
 		}
 
-		$register = $this->createMock(originalClassName: RollCallReader::class);
+		$register = $this->createMock(type: RollCallReader::class);
 		$register->method('recordsOf')->willReturnCallback(
 			static fn (?string $id): array => match ($id) {
 				'filled' => ['p1' => ['status' => 'present'], 'p2' => ['status' => 'absent']],

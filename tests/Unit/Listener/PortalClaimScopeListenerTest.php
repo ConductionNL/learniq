@@ -50,7 +50,7 @@ class PortalClaimScopeListenerTest extends TestCase {
 	 * @return PortalClaimScopeListener
 	 */
 	private function listener(): PortalClaimScopeListener {
-		$tenancy = $this->createMock(originalClassName: EmployerCompanyTenancy::class);
+		$tenancy = $this->createMock(type: EmployerCompanyTenancy::class);
 		$tenancy->method('holds')->willReturnCallback(
 			function (string $organisationRef, string $organisation): bool {
 				$this->asked[] = [$organisationRef, $organisation];

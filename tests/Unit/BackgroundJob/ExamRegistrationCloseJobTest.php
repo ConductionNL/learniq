@@ -43,7 +43,7 @@ class ExamRegistrationCloseJobTest extends TestCase {
 	 * @return void
 	 */
 	private function runJob(ExamRegistrationServiceInterface $lists, LoggerInterface $logger): void {
-		$job = new ExamRegistrationCloseJob(time: $this->createMock(originalClassName: ITimeFactory::class), lists: $lists, logger: $logger);
+		$job = new ExamRegistrationCloseJob(time: $this->createMock(type: ITimeFactory::class), lists: $lists, logger: $logger);
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 	}//end runJob()
 
@@ -53,9 +53,9 @@ class ExamRegistrationCloseJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testItClosesTheDueListsAndSaysHowMany(): void {
-		$lists = $this->createMock(originalClassName: ExamRegistrationServiceInterface::class);
+		$lists = $this->createMock(type: ExamRegistrationServiceInterface::class);
 		$lists->expects($this->once())->method('closeDue')->willReturn(2);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with($this->stringContains(string: 'closed at their moment'), ['count' => 2]);
 
 		$this->runJob(lists: $lists, logger: $logger);
@@ -67,15 +67,15 @@ class ExamRegistrationCloseJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingDueIsQuietAndAFailureIsAWarning(): void {
-		$quiet = $this->createMock(originalClassName: ExamRegistrationServiceInterface::class);
+		$quiet = $this->createMock(type: ExamRegistrationServiceInterface::class);
 		$quiet->method('closeDue')->willReturn(0);
-		$silent = $this->createMock(originalClassName: LoggerInterface::class);
+		$silent = $this->createMock(type: LoggerInterface::class);
 		$silent->expects($this->never())->method('info');
 		$this->runJob(lists: $quiet, logger: $silent);
 
-		$broken = $this->createMock(originalClassName: ExamRegistrationServiceInterface::class);
+		$broken = $this->createMock(type: ExamRegistrationServiceInterface::class);
 		$broken->method('closeDue')->willThrowException(new RuntimeException('database gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'Stopped early'), ['msg' => 'database gone']);
 		$this->runJob(lists: $broken, logger: $logger);
 	}//end testNothingDueIsQuietAndAFailureIsAWarning()

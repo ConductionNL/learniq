@@ -109,7 +109,7 @@ class RegulationAssignByAudienceTest extends TestCase {
 	 * @return RegulationAssignmentService
 	 */
 	private function service(): RegulationAssignmentService {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$schema = (string)$config['filters']['schema'];

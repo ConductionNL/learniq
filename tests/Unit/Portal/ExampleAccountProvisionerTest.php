@@ -145,20 +145,20 @@ class ExampleAccountProvisionerTest extends TestCase {
 		$created = $this->user(uid: 'vo-docent-01', name: 'vo-docent-01');
 		$own     = $this->user(uid: 'vo-decaan-01', name: 'Marloes Peters', email: 'marloes@thuis.example');
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnMap([
 			['vo-docent-01', null],
 			['vo-decaan-01', $own],
 		]);
 		$users->method('createUser')->willReturn($created);
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(type: ISecureRandom::class);
 		$random->method('generate')->willReturn(str_repeat('x', 72));
 
 		$provisioner = new ExampleAccountProvisioner(
 			userManager: $users,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
 			random: $random,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$provisioner->provision(accounts: [
 			['userId' => 'vo-docent-01', 'displayName' => 'Pieter Jansen', 'email' => 'pieter.jansen@zuiddrechtcollege.example'],

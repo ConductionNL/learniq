@@ -300,7 +300,7 @@ class RollCallReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testLeaveKindsAndPupilsWithoutProfile(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			static fn (array $config = []): array => match ($config['filters']['schema']) {
 				'learner-profile' => [
@@ -330,11 +330,11 @@ class RollCallReaderTest extends TestCase {
 		);
 		self::assertSame(expected: ['l1', 'l2', 'l3'], actual: array_column($leave, 'id'));
 
-		$other = $this->createMock(originalClassName: ObjectService::class);
+		$other = $this->createMock(type: ObjectService::class);
 		$other->expects($this->once())->method('findAll')->willReturn([['ncUserId' => 'a'], 'not a row']);
 		self::assertSame(expected: [], actual: (new RollCallReader(objectService: $other))->allowedLeaveOn(learnerIds: ['a'], date: '2026-10-02'));
 
-		$kinds = $this->createMock(originalClassName: ObjectService::class);
+		$kinds = $this->createMock(type: ObjectService::class);
 		$kinds->method('findAll')->willReturnCallback(
 			static fn (array $config = []): array => match ($config['filters']['schema']) {
 				'learner-profile' => [['id' => 'p-a', 'ncUserId' => 'a']],

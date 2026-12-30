@@ -43,7 +43,7 @@ class EmployerDocumentsProviderTest extends TestCase {
 	 */
 	public function testTheFilesOnHerCompanysRowAreHerDocuments(): void {
 		$asked = [];
-		$files = $this->createMock(originalClassName: PortalFileEntries::class);
+		$files = $this->createMock(type: PortalFileEntries::class);
 		$files->method('forRecord')->willReturnCallback(
 			static function (string $schema, array $row) use (&$asked): array {
 				$asked[] = [$schema, $row];

@@ -37,6 +37,7 @@ namespace OCA\Learniq\Service;
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\ElectiveServiceInterface;
+use OCA\Learniq\Support\MomentOrNull;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -50,6 +51,7 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
  */
 class ElectiveLessonRows {
+	use MomentOrNull;
 
 	/**
 	 * The schema of a lesson row.
@@ -299,34 +301,16 @@ class ElectiveLessonRows {
 		$offerName = (string)($offer['name'] ?? '');
 		$teacher = trim((string)($offer['teacherName'] ?? ''));
 
-		$lifecycle = self::CLOSED;
-		if ($left === 0) {
-			$lifecycle = self::FULL;
-		} else if ($this->electives->isOpen(window: $window, now: $now) === true) {
-			$lifecycle = self::OPEN;
-		}
-
+		$lifecycle = $this->lifecycleOf(left: $left, open: $this->electives->isOpen(window: $window, now: $now));
 		$note = null;
 		if ($lifecycle === self::FULL) {
 			$note = $this->fullNote(teacher: $teacher);
 		}
 
-		// The lesson's own name only when it says something the offer does
-		// not ("Extra steunles voor de toets" under "Steunles wiskunde").
-		$title = trim((string)($lesson['title'] ?? ''));
-		if ($title === $offerName) {
-			$title = '';
-		}
-
 		return [
 			'offerId' => $offerId,
 			'lessonKey' => $key,
-			'sessionId' => $lesson['sessionId'] ?? null,
-			'timetableSessionRef' => $lesson['timetableSessionRef'] ?? null,
-			'title' => $this->orNull(value: $title),
-			'startsAt' => (string)$lesson['startsAt'],
-			'endsAt' => $this->orNull(value: (string)($lesson['endsAt'] ?? '')),
-			'location' => $this->orNull(value: trim((string)($lesson['location'] ?? ''))),
+		] + $this->lessonFields(lesson: $lesson, offerName: $offerName) + [
 			'courseId' => $this->orNull(value: (string)($offer['courseId'] ?? '')),
 			'eligibleCohortIds' => array_values(array_filter((array)($offer['eligibleCohortIds'] ?? []), 'is_string')),
 			'offerName' => $offerName,
@@ -339,6 +323,54 @@ class ElectiveLessonRows {
 			'tenant_id' => (string)($offer['tenant_id'] ?? ''),
 		];
 	}//end row()
+
+	/**
+	 * A lesson's place state: full without places left, else open while its
+	 * sign-up window is open, else closed.
+	 *
+	 * @param int  $left The places left.
+	 * @param bool $open Whether the lesson's sign-up window is open now.
+	 *
+	 * @return string
+	 */
+	private function lifecycleOf(int $left, bool $open): string {
+		if ($left === 0) {
+			return self::FULL;
+		}
+
+		if ($open === true) {
+			return self::OPEN;
+		}
+
+		return self::CLOSED;
+	}//end lifecycleOf()
+
+	/**
+	 * The lesson's own fields on its row: session, title, time and location.
+	 *
+	 * The lesson's own name only when it says something the offer does not
+	 * ("Extra steunles voor de toets" under "Steunles wiskunde").
+	 *
+	 * @param array<string, mixed> $lesson    The lesson, as ElectiveService::lessons() gives it.
+	 * @param string               $offerName The offer's name.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function lessonFields(array $lesson, string $offerName): array {
+		$title = trim((string)($lesson['title'] ?? ''));
+		if ($title === $offerName) {
+			$title = '';
+		}
+
+		return [
+			'sessionId' => $lesson['sessionId'] ?? null,
+			'timetableSessionRef' => $lesson['timetableSessionRef'] ?? null,
+			'title' => $this->orNull(value: $title),
+			'startsAt' => (string)$lesson['startsAt'],
+			'endsAt' => $this->orNull(value: (string)($lesson['endsAt'] ?? '')),
+			'location' => $this->orNull(value: trim((string)($lesson['location'] ?? ''))),
+		];
+	}//end lessonFields()
 
 	/**
 	 * What a pupil reads under a full lesson, in the instance's language
@@ -426,38 +458,4 @@ class ElectiveLessonRows {
 	private function idOf(array $row): string {
 		return (string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? '')));
 	}//end idOf()
-
-	/**
-	 * A moment, or null when the value is not one.
-	 *
-	 * @param string $value An ISO 8601 date-time.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private function moment(string $value): ?DateTimeImmutable {
-		if ($value === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $exception) {
-			return null;
-		}
-	}//end moment()
-
-	/**
-	 * A string, or null when it is empty.
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return string|null
-	 */
-	private function orNull(string $value): ?string {
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end orNull()
 }//end class

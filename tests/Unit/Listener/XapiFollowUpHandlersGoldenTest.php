@@ -148,17 +148,17 @@ class XapiFollowUpHandlersGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testQueuesWhileTheListenerSlugContractIsOff(): void {
-		$deferral = $this->createMock(originalClassName: ListenerDeferralService::class);
+		$deferral = $this->createMock(type: ListenerDeferralService::class);
 		$deferral->method('defer')->willReturnCallback(
 			function (string $jobClass, array $entry, int $chunkSize = 0, ?string $dedupeKey = null): void {
 				$this->deferred[] = ['jobClass' => $jobClass, 'entry' => $entry, 'dedupeKey' => $dedupeKey];
 			}
 		);
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('registerSlug')->willReturn('5');
 		$resolver->method('schemaSlug')->willReturn('17');
 		$resolver->method('guardSchemaSlug')->willReturn('xapi-statement');
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-03-04T05:06:07+00:00'));
 
 		$event = $this->created(statement: ['id' => 'st-9', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed']]);

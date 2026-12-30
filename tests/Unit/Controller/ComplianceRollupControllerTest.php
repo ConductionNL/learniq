@@ -40,6 +40,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -49,8 +50,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Learniq\Service\RegulationCoverageService::class)]
 #[UsesClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
 #[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
-#[UsesClass(\OCA\Learniq\Controller\AssignableRegulation::class)]
-#[UsesClass(\OCA\Learniq\Support\FindOrNull::class)]
+#[UsesTrait(\OCA\Learniq\Controller\AssignableRegulation::class)]
+#[UsesTrait(\OCA\Learniq\Support\FindOrNull::class)]
 #[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
 #[UsesClass(\OCA\Learniq\Service\RegulationAssignmentService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]
@@ -125,11 +126,11 @@ class ComplianceRollupControllerTest extends TestCase {
 		$rollup = new ComplianceRollupService($objectService, new RegulationAudienceResolver(), $training);
 
 		return new ComplianceRollupController(
-			$this->createMock(originalClassName: IRequest::class),
+			$this->createMock(type: IRequest::class),
 			$session,
 			$actionAuth,
 			$rollup,
-			$assignment ?? $this->createMock(originalClassName: RegulationAssignmentService::class),
+			$assignment ?? $this->createMock(type: RegulationAssignmentService::class),
 			$objectService,
 			new RegulationCoverageService(rollup: $rollup, audience: new RegulationAudienceResolver())
 		);
@@ -198,7 +199,7 @@ class ComplianceRollupControllerTest extends TestCase {
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-an-assignment-can-be-narrowed-to-one-audience
 	 */
 	public function testTheAssignmentFollowsTheChosenAudience(): void {
-		$assignment = $this->createPartialMock(originalClassName: RegulationAssignmentService::class, methods: ['assign']);
+		$assignment = $this->createPartialMock(type: RegulationAssignmentService::class, methods: ['assign']);
 		$assignment->expects(self::once())->method('assign')
 			->with(self::anything(), ['kind' => 'hr-function', 'value' => 'Docent Frans'], '2026-12-01')
 			->willReturn(['created' => 1, 'skipped' => 0, 'inScope' => 1, 'courses' => 1]);
@@ -206,7 +207,7 @@ class ComplianceRollupControllerTest extends TestCase {
 			->assignRegulation(id: 'reg-mc', audienceKind: 'hr-function', audience: ' Docent Frans ', dueDate: '2026-12-01');
 		self::assertSame(expected: Http::STATUS_OK, actual: $assigned->getStatus());
 
-		$never = $this->createPartialMock(originalClassName: RegulationAssignmentService::class, methods: ['assign']);
+		$never = $this->createPartialMock(type: RegulationAssignmentService::class, methods: ['assign']);
 		$never->expects(self::never())->method('assign');
 		$refused = $this->controller(assignment: $never);
 		foreach ([['school', 'x', ''], ['team', '', ''], ['', '', '1-12-2026'], ['', '', '2026-02-30']] as [$kind, $audience, $due]) {

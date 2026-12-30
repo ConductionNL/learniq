@@ -78,11 +78,11 @@ class ReadableCopiesTest extends TestCase {
 				['id' => 's-x', 'cohortId' => 'coh-2', 'startsAt' => '2026-09-01T09:00:00+02:00'],
 			],
 		];
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
-		$this->users = $this->createMock(originalClassName: IUserManager::class);
+		$this->users = $this->createMock(type: IUserManager::class);
 
 		return new ReadableCopies(objectService: $objectService, users: $this->users);
 	}//end copies()

@@ -59,10 +59,10 @@ class CallerOrganisationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingIsIncluded(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no openregister'));
 
-		$this->assertFalse(condition: (new CallerOrganisations(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class)))->includes('de-wilgenboom'));
+		$this->assertFalse(condition: (new CallerOrganisations(container: $container, logger: $this->createMock(type: LoggerInterface::class)))->includes('de-wilgenboom'));
 
 	}//end testWithoutOpenRegisterNothingIsIncluded()
 
@@ -106,10 +106,10 @@ class CallerOrganisationsTest extends TestCase {
 	 * @return CallerOrganisations
 	 */
 	private function organisations(object $service): CallerOrganisations {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(CallerOrganisations::ORGANISATION_SERVICE)->willReturn($service);
 
-		return new CallerOrganisations(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new CallerOrganisations(container: $container, logger: $this->createMock(type: LoggerInterface::class));
 	}//end organisations()
 }//end class
 

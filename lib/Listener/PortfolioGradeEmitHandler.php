@@ -47,6 +47,7 @@ namespace OCA\Learniq\Listener;
 
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Listener\Support\ObjectTransition;
 use OCA\Learniq\Service\ObjectRowReader;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -105,19 +106,8 @@ class PortfolioGradeEmitHandler implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectTransitionedEvent) === false) {
-			return;
-		}
-
-		if ($this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
-			return;
-		}
-
-		if ($this->schemas->eventSchema(event: $event) !== self::PORTFOLIO_SCHEMA) {
-			return;
-		}
-
-		if ($event->getTo() !== 'graded') {
+		$transition = new ObjectTransition(schema: self::PORTFOLIO_SCHEMA, to: 'graded');
+		if ($transition->matches(event: $event, schemas: $this->schemas) === false) {
 			return;
 		}
 

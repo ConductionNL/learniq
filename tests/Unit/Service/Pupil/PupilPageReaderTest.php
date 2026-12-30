@@ -67,7 +67,7 @@ class PupilPageReaderTest extends TestCase {
 				$this->finds[] = [(string)$id, $options->schema];
 				foreach ($rows as $row) {
 					if (is_array($row) === true && (string)($row['id'] ?? '') === (string)$id) {
-						$entity = $this->createMock(originalClassName: ObjectEntity::class);
+						$entity = $this->createMock(type: ObjectEntity::class);
 						$entity->method('jsonSerialize')->willReturn($row);
 						return $entity;
 					}
@@ -234,7 +234,7 @@ class PupilPageReaderTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			function (string|int $id): ObjectEntity {
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($id === 'off-empty' ? [] : ['id' => 'off-other', 'name' => 'Duits']);
 				return $entity;
 			}

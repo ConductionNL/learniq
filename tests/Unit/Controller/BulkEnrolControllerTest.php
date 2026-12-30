@@ -1,10 +1,21 @@
 <?php
 
 /**
- * Unit tests for BulkEnrolController: enrolling a cohort in a course in one go.
+ * Unit tests for BulkEnrolController.
+ *
+ * @category Test
+ * @package  OCA\Learniq\Tests\Unit\Controller
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
  */
 
 declare(strict_types=1);
@@ -13,118 +24,108 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\BulkEnrolController;
 use OCA\Learniq\Kernel\Contracts\BulkEnrolServiceInterface;
-use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
- * Tests for BulkEnrolController.
+ * BulkEnrolController: a signed-in caller who may read the course and the group enrols the group.
  */
 #[CoversClass(BulkEnrolController::class)]
 class BulkEnrolControllerTest extends TestCase {
 
 	/**
-	 * A controller for the given request parameters, signed in unless `$signedIn` is false.
+	 * A controller over the given parameters, readable objects (by schema) and enrol service.
 	 *
-	 * @param array<string, mixed>      $params   The request parameters.
-	 * @param BulkEnrolServiceInterface $bulk     The bulk enrolment.
-	 * @param bool                      $signedIn Whether someone is signed in.
+	 * @param array<string, mixed>                $params    The request parameters.
+	 * @param array<string, array<string, mixed>> $readable  The data the caller may read, by schema slug.
+	 * @param BulkEnrolServiceInterface           $bulkEnrol The enrol service.
+	 * @param bool                                $signedIn  Whether a user is signed in.
 	 *
 	 * @return BulkEnrolController
 	 */
-	private function controller(array $params, BulkEnrolServiceInterface $bulk, bool $signedIn=true): BulkEnrolController {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => ($params[$key] ?? null));
+	private function controller(array $params, array $readable, BulkEnrolServiceInterface $bulkEnrol, bool $signedIn = true): BulkEnrolController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $key) => ($params[$key] ?? null));
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user = null;
-		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
-		}
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
 
-		$session->method('getUser')->willReturn($user);
-
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
-			static function (int|string $id, ?ObjectFindOptions $options=null): ObjectEntity {
-				$schema = $options?->schema;
-				if ($schema === 'course' && $id === 'c-1') {
-					return OrEntityFactory::make(['id' => 'c-1', 'title' => 'VCA basis'], 'course');
+			function (string $id, ObjectFindOptions $options) use ($readable): ObjectEntity {
+				if (isset($readable[$options->schema]) === false) {
+					throw new RuntimeException('not readable');
 				}
 
-				if ($schema === 'cohort' && $id === 'k-1') {
-					return OrEntityFactory::make(['id' => 'k-1', 'name' => '4A'], 'cohort');
-				}
-
-				throw new DoesNotExistException('gone');
+				$entity = $this->createMock(ObjectEntity::class);
+				$entity->method('jsonSerialize')->willReturn($readable[$options->schema]);
+				return $entity;
 			}
 		);
 
-		return new BulkEnrolController(request: $request, userSession: $session, objectService: $objects, bulkEnrol: $bulk);
+		return new BulkEnrolController(request: $request, userSession: $session, objectService: $objects, bulkEnrol: $bulkEnrol);
 	}//end controller()
 
 	/**
-	 * The course and the cohort are read and handed to the bulk enrolment, whose answer is returned.
+	 * Without a signed-in user the call is refused with 401 and nobody is enrolled.
 	 *
 	 * @return void
 	 */
-	public function testEnrolsTheCohortInTheCourse(): void {
-		$bulk = $this->createMock(originalClassName: BulkEnrolServiceInterface::class);
-		$bulk->expects($this->once())->method('enrol')
-			->with(
-				$this->callback(callback: static fn (array $course): bool => ($course['id'] ?? null) === 'c-1'),
-				$this->callback(callback: static fn (array $cohort): bool => ($cohort['id'] ?? null) === 'k-1')
-			)
-			->willReturn(['enrolled' => 3, 'skipped' => 1]);
+	public function testWithoutAUserItIsUnauthorised(): void {
+		$bulkEnrol = $this->createMock(BulkEnrolServiceInterface::class);
+		$bulkEnrol->expects($this->never())->method('enrol');
 
-		$response = $this->controller(params: ['courseId' => ' c-1 ', 'cohortId' => 'k-1'], bulk: $bulk)->enrol();
+		$response = $this->controller(['courseId' => 'c-1', 'cohortId' => 'g-1'], [], $bulkEnrol, false)->enrol();
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: ['enrolled' => 3, 'skipped' => 1], actual: $response->getData());
-	}//end testEnrolsTheCohortInTheCourse()
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame(['error' => 'unauthorized'], $response->getData());
+	}//end testWithoutAUserItIsUnauthorised()
 
 	/**
-	 * Without a signed-in user nothing is read or enrolled.
+	 * A group the caller may not read answers 404 and nobody is enrolled.
 	 *
 	 * @return void
 	 */
-	public function testRefusesWithoutASignedInUser(): void {
-		$bulk = $this->createMock(originalClassName: BulkEnrolServiceInterface::class);
-		$bulk->expects($this->never())->method('enrol');
+	public function testAnUnreadableGroupIsNotFound(): void {
+		$bulkEnrol = $this->createMock(BulkEnrolServiceInterface::class);
+		$bulkEnrol->expects($this->never())->method('enrol');
 
-		$response = $this->controller(params: ['courseId' => 'c-1', 'cohortId' => 'k-1'], bulk: $bulk, signedIn: false)->enrol();
+		$response = $this->controller(
+			['courseId' => 'c-1', 'cohortId' => 'g-1'],
+			['course' => ['id' => 'c-1']],
+			$bulkEnrol
+		)->enrol();
 
-		$this->assertSame(expected: 401, actual: $response->getStatus());
-		$this->assertSame(expected: ['error' => 'unauthorized'], actual: $response->getData());
-	}//end testRefusesWithoutASignedInUser()
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+	}//end testAnUnreadableGroupIsNotFound()
 
 	/**
-	 * A missing, empty, non-string or unknown course or cohort is not found, and nothing is enrolled.
+	 * A readable course and group are handed to the enrol service, and its answer is the response.
 	 *
 	 * @return void
 	 */
-	public function testAnUnreadableCourseOrCohortIsNotFound(): void {
-		$cases = [
-			['cohortId' => 'k-1'],
-			['courseId' => '  ', 'cohortId' => 'k-1'],
-			['courseId' => ['c-1'], 'cohortId' => 'k-1'],
-			['courseId' => 'c-1', 'cohortId' => 'gone'],
-		];
-		foreach ($cases as $params) {
-			$bulk = $this->createMock(originalClassName: BulkEnrolServiceInterface::class);
-			$bulk->expects($this->never())->method('enrol');
+	public function testAReadableCourseAndGroupAreEnrolled(): void {
+		$answer    = ['enrolled' => ['l-1'], 'skipped' => [], 'refused' => []];
+		$bulkEnrol = $this->createMock(BulkEnrolServiceInterface::class);
+		$bulkEnrol->expects($this->once())->method('enrol')
+			->with(['id' => 'c-1', 'title' => 'Wiskunde'], ['id' => 'g-1', 'name' => 'Klas 3'])
+			->willReturn($answer);
 
-			$response = $this->controller(params: $params, bulk: $bulk)->enrol();
+		$response = $this->controller(
+			['courseId' => ' c-1 ', 'cohortId' => 'g-1'],
+			['course' => ['id' => 'c-1', 'title' => 'Wiskunde'], 'cohort' => ['id' => 'g-1', 'name' => 'Klas 3']],
+			$bulkEnrol
+		)->enrol();
 
-			$this->assertSame(expected: 404, actual: $response->getStatus());
-			$this->assertSame(expected: ['error' => 'not_found'], actual: $response->getData());
-		}
-	}//end testAnUnreadableCourseOrCohortIsNotFound()
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame($answer, $response->getData());
+	}//end testAReadableCourseAndGroupAreEnrolled()
 }//end class

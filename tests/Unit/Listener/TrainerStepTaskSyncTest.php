@@ -51,12 +51,12 @@ final class TrainerStepTaskSyncTest extends TestCase {
 	 */
 	private function listener(bool $throws = false): TrainerStepTaskSync {
 		$this->calls = [];
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturnCallback(static fn (?object $entity): string => (string)$entity?->getSchema());
 		$resolver->method('eventRegister')->willReturnCallback(static fn (ObjectTransitionedEvent $event): string => $event->getRegister());
 		$resolver->method('eventSchema')->willReturnCallback(static fn (ObjectTransitionedEvent $event): string => $event->getSchema());
 
-		$steps = $this->createMock(originalClassName: TrainerStepTasks::class);
+		$steps = $this->createMock(type: TrainerStepTasks::class);
 		$record = function (string $method) use ($throws): \Closure {
 			return function (string $id, string $former = '') use ($method, $throws): void {
 				if ($throws === true) {

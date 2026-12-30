@@ -33,7 +33,7 @@ class ReviewPanelGateTest extends TestCase {
 	 * @return array{0: ReviewPanelGate, 1: AdmissionPanelReads} The gate and its reads double.
 	 */
 	private function gate(?array $round, array $advice=[]): array {
-		$reads = $this->createMock(originalClassName: AdmissionPanelReads::class);
+		$reads = $this->createMock(type: AdmissionPanelReads::class);
 		$reads->method('object')->willReturn($round);
 		$reads->method('adviceOn')->willReturn($advice);
 
@@ -127,7 +127,7 @@ class ReviewPanelGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsRoundAndAdviceByTheApplicationIds(): void {
-		$reads = $this->createMock(originalClassName: AdmissionPanelReads::class);
+		$reads = $this->createMock(type: AdmissionPanelReads::class);
 		$reads->expects(self::once())->method('object')
 			->with('admissions-round', 'round-9')
 			->willReturn(['panelMemberIds' => ['a']]);

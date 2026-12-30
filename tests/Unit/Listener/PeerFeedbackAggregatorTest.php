@@ -275,6 +275,33 @@ class PeerFeedbackAggregatorTest extends TestCase {
 	}//end testReviewCountAndAverageScoreRecomputeCorrectly()
 
 	/**
+	 * Reviews without a numeric total score leave the average empty, and a
+	 * review with a non-numeric one is left out of the mean.
+	 *
+	 * @return void
+	 */
+	public function testAReviewWithoutANumericScoreLeavesTheAverageOut(): void {
+		$assignment = ['id' => 'assignment-1', 'peerReviewAnonymity' => 'open'];
+		$unscored = [
+			['id' => 'pr-1', 'submissionId' => 'sub-1', 'reviewerId' => 'reviewer-a', 'totalScore' => null, 'comments' => 'Fine', 'rubricScores' => []],
+		];
+
+		$aggregator = $this->makeAggregator($assignment, $unscored);
+		$aggregator->handle($this->makeEvent(['id' => 'pr-1', 'submissionId' => 'sub-1', 'assignmentId' => 'assignment-1']));
+		self::assertNull($this->savedObjects[0]['object']['averageScore']);
+		self::assertCount(1, $this->savedObjects[0]['object']['feedbackItems']);
+
+		$this->savedObjects = [];
+		$mixed = [
+			['id' => 'pr-1', 'submissionId' => 'sub-1', 'reviewerId' => 'reviewer-a', 'totalScore' => 'n/a', 'comments' => null, 'rubricScores' => []],
+			['id' => 'pr-2', 'submissionId' => 'sub-1', 'reviewerId' => 'reviewer-b', 'totalScore' => 9, 'comments' => null, 'rubricScores' => []],
+		];
+		$aggregator = $this->makeAggregator($assignment, $mixed);
+		$aggregator->handle($this->makeEvent(['id' => 'pr-2', 'submissionId' => 'sub-1', 'assignmentId' => 'assignment-1']));
+		self::assertSame(9.0, $this->savedObjects[0]['object']['averageScore']);
+	}//end testAReviewWithoutANumericScoreLeavesTheAverageOut()
+
+	/**
 	 * A transition to a state other than `released` is ignored.
 	 *
 	 * @return void

@@ -102,6 +102,23 @@ class EdciPayloadBuilderTest extends TestCase {
 		self::assertArrayNotHasKey('givenName', $payload['credentialSubject']);
 	}//end testAnElementWithoutASourceIsLeftOut()
 	/**
+	 * The Europass form is identified by `urn:uuid:<credential id>` and carries no verification URL of its own.
+	 *
+	 * @return void
+	 */
+	public function testTheEuropassFormIsIdentifiedByAUrnUuidAndCarriesNoUrl(): void {
+		$payload = (new EdciPayloadBuilder())->build(
+			credential: ['id' => 'y', 'kind' => 'diploma', 'issuedAt' => '2026-09-01T00:00:00+00:00', 'issuerDid' => 'did:web:y', 'verificationUrl' => 'https://example.test/verify/y'],
+			course: null,
+			learner: ['givenName' => 'Noor', 'familyName' => 'Yilmaz'],
+			issuer: ['name' => 'Vaartveld College']
+		);
+
+		self::assertSame('urn:uuid:y', $payload['id']);
+		self::assertStringNotContainsString('https://example.test/verify/y', (string)json_encode($payload));
+	}//end testTheEuropassFormIsIdentifiedByAUrnUuidAndCarriesNoUrl()
+
+	/**
 	 * A credential without a course claims no achievement; the rest of the
 	 * payload is built whole, the BRIN registration included.
 	 *

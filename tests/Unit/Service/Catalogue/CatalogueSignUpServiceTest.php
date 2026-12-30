@@ -215,7 +215,8 @@ class CatalogueSignUpServiceTest extends TestCase {
 			$this->enrolments()
 		);
 		$expected = '[{"learnerId":"p.ganpat","learnerRef":"lp-1","courseId":"c-lead","source":"self","mandatory":false,"managerId":"m.visser","lifecycle":"pending","tenant_id":"t1","id":"new-1"},{"learnerId":"p.ganpat","learnerRef":"lp-1","courseId":"c-excel","programmeId":"p-pm","source":"self","mandatory":false,"managerId":"m.visser","lifecycle":"active","tenant_id":"t1","id":"new-2"},{"learnerId":"p.ganpat","learnerRef":"lp-1","courseId":"c-pm2","programmeId":"p-pm","source":"self","mandatory":false,"managerId":"m.visser","lifecycle":"active","tenant_id":"t1","id":"new-3"}]';
-		self::assertSame($expected, json_encode($rows));
+		// The fields are compared by name; their order in the row is not a contract.
+		self::assertEquals(json_decode($expected, true), $rows);
 	}//end testTheSignUpsWriteTheWholeEnrolmentRow()
 
 	/**
