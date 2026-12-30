@@ -22,13 +22,13 @@ namespace OCA\Learniq\Tests\Unit\Listener;
 use OCA\Learniq\Listener\SettledPaymentRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the SettledPaymentRequest trait.
  */
-#[CoversClass(\OCA\Learniq\Listener\SettledPaymentRequest::class)]
+#[CoversTrait(SettledPaymentRequest::class)]
 class SettledPaymentRequestTest extends TestCase {
 
 	/**

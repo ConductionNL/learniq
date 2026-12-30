@@ -60,13 +60,13 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	 * @return IntegriqLeerbedrijfVerification
 	 */
 	private function provider(callable $handler, bool $installed = true): IntegriqLeerbedrijfVerification {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback($handler);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturn($installed);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-24 10:00:00'));
-		$reports = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reports = $this->createMock(type: ConnectionReportService::class);
 		$reports->method('observe')->willReturnCallback(
 			function (string $key, string $status, string $reason): void {
 				$this->observed[] = [$key, $status];

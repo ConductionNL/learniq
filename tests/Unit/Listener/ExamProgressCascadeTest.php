@@ -65,7 +65,7 @@ class ExamProgressCascadeTest extends TestCase {
 		self::assertSame(expected: ['milan', 'sara', 'noor'], actual: $this->restamped);
 
 		$this->restamped = [];
-		$event = $this->createMock(originalClassName: ObjectCreatedEvent::class);
+		$event = $this->createMock(type: ObjectCreatedEvent::class);
 		$event->method('getObject')->willReturn(OrEntityFactory::make(['id' => 's-9', 'cohortIds' => ['mt3b']], 'exam-sitting'));
 		$cascade->handle($event);
 		self::assertSame(expected: ['sara', 'noor'], actual: $this->restamped);
@@ -77,7 +77,7 @@ class ExamProgressCascadeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherNewObjectIsIgnored(): void {
-		$event = $this->createMock(originalClassName: ObjectCreatedEvent::class);
+		$event = $this->createMock(type: ObjectCreatedEvent::class);
 		$event->method('getObject')->willReturn(OrEntityFactory::make(['id' => 'c-1', 'cohortIds' => ['mt3a']], 'cohort'));
 
 		$this->cascade()->handle($event);
@@ -95,9 +95,9 @@ class ExamProgressCascadeTest extends TestCase {
 	 * @return ObjectTransitionedEvent
 	 */
 	private function transitioned(string $schema, string $to, array $object): ObjectTransitionedEvent {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($object);
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($entity);
 		$event->method('getRegister')->willReturn('learniq');
 		$event->method('getSchema')->willReturn($schema);
@@ -112,7 +112,7 @@ class ExamProgressCascadeTest extends TestCase {
 	 * @return ExamProgressCascade
 	 */
 	private function cascade(): ExamProgressCascade {
-		$restamp = $this->createMock(originalClassName: ExamProgressRestamp::class);
+		$restamp = $this->createMock(type: ExamProgressRestamp::class);
 		$restamp->method('restamp')->willReturnCallback(
 			function (string $learnerUserId): bool {
 				$this->restamped[] = $learnerUserId;
@@ -123,7 +123,7 @@ class ExamProgressCascadeTest extends TestCase {
 			['id' => 'mt3a', 'learnerIds' => ['milan', 'sara']],
 			['id' => 'mt3b', 'learnerIds' => ['sara', 'noor']],
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config = []) use ($cohorts): array {
 				self::assertSame(expected: 'cohort', actual: $config['filters']['schema']);
@@ -143,7 +143,7 @@ class ExamProgressCascadeTest extends TestCase {
 	public function testAnUnreadableNewObjectAndACohortlessSittingRestampNobody(): void {
 		$cascade = $this->cascade();
 
-		$event = $this->createMock(originalClassName: ObjectCreatedEvent::class);
+		$event = $this->createMock(type: ObjectCreatedEvent::class);
 		$event->method('getObject')->willThrowException(new \RuntimeException('object gone'));
 		$cascade->handle($event);
 

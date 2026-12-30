@@ -89,7 +89,7 @@ class EmployerBookingProjectionTest extends TestCase {
 	 * @return EmployerBookingProjection
 	 */
 	private function projection(bool $clock = false): EmployerBookingProjection {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->queries[] = $config;
@@ -125,10 +125,10 @@ class EmployerBookingProjectionTest extends TestCase {
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(fn (string $uid): ?string => $this->names[$uid] ?? null);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-10-01T09:00:00+00:00'));
 
 		if ($clock === true) {

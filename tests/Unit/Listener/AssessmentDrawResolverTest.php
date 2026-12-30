@@ -357,7 +357,7 @@ class AssessmentDrawResolverTest extends TestCase {
 			}
 		}
 
-		self::assertGreaterThan(expected: 0, actual: $pairsThatDiffer, message: 'ten pairs of independent draws never all match');
+		self::assertGreaterThan(minimum: 0, actual: $pairsThatDiffer, message: 'ten pairs of independent draws never all match');
 	}//end testTwoLearnersEachGetTheirOwnDraw()
 
 	/**

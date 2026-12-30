@@ -42,7 +42,7 @@ class SchoolYearSoFarTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public function testTheSchoolDaysFromTheYearsFirstDay(): void {
-		$calendar = $this->createMock(originalClassName: LeaveCalendar::class);
+		$calendar = $this->createMock(type: LeaveCalendar::class);
 		$calendar->expects($this->once())->method('schoolDays')->with('2026-08-01', '2026-10-26')->willReturn(45);
 
 		$year = new SchoolYearSoFar(calendar: $calendar, schoolYear: new SchoolCalendarYear());
@@ -60,7 +60,7 @@ class SchoolYearSoFarTest extends TestCase {
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
 	public function testTheFirstDayOfTheYearThatHoldsToday(): void {
-		$year = new SchoolYearSoFar(calendar: $this->createMock(originalClassName: LeaveCalendar::class), schoolYear: new SchoolCalendarYear());
+		$year = new SchoolYearSoFar(calendar: $this->createMock(type: LeaveCalendar::class), schoolYear: new SchoolCalendarYear());
 
 		self::assertSame(expected: '2026-08-01', actual: $year->firstDayOf(today: '2026-10-26'));
 		self::assertSame(expected: '2025-08-01', actual: $year->firstDayOf(today: '2026-03-02'));

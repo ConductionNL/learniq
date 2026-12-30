@@ -44,7 +44,7 @@ class PersonalTimetableChangedReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testChangedLessonOutsideTheWindowStillReachesChanges(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config): array {
 				if ($config['filters']['schema'] === 'cohort') {
@@ -74,11 +74,11 @@ class PersonalTimetableChangedReadTest extends TestCase {
 		$source->expects($this->once())->method('sessionsChangedSince')
 			->with($this->identicalTo(value: ['c-mine']), (new \DateTimeImmutable('yesterday', new \DateTimeZone('UTC')))->format('Y-m-d'))
 			->willReturn(value: [$later]);
-		$resolver = $this->createMock(originalClassName: TimetableSourceResolver::class);
+		$resolver = $this->createMock(type: TimetableSourceResolver::class);
 		$resolver->method('current')->willReturn(value: $source);
 
 		$logger  = new CapturingLogger();
-		$groups  = $this->createMock(originalClassName: IGroupManager::class);
+		$groups  = $this->createMock(type: IGroupManager::class);
 		$service = new PersonalTimetableService(
 			objectService: $objects,
 			projector: new TimetableProjector(

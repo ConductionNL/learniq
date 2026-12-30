@@ -87,6 +87,9 @@ class BpvCoachAuthorizationRegisterTest extends TestCase {
 	 * BpvPlacement reads: the six groups, then the coach, then the learner.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bpv/spec.md#scenario-the-named-coach-reads-their-own-placement
+	 * @spec openspec/specs/bpv/spec.md#scenario-a-learner-reads-their-own-placement-only
 	 */
 	public function testBpvPlacementReadIsScopedToGroupsCoachAndLearner(): void {
 		$authorization = $this->config['components']['schemas']['BpvPlacement']['authorization'];

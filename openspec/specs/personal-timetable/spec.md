@@ -79,6 +79,8 @@ pre-existing read-only lookup) through `ObjectService`; `TimetableController` ga
 @e2e exclude read-only invariant asserted by the controller unit test (no write calls).
 
 #### Scenario: Viewing the extended timetable, including the same-day changes list, still creates no persisted state
+<!-- @e2e exclude covered by TimetableControllerTest::testReadOnlyNeverWrites (phpunit): the timetable read never calls saveObject; its three routes are all GET and the controller holds no save call -->
+
 
 - **WHEN** any user opens their timetable, including the same-day `changes` list and Room/substitution
   projection
@@ -91,6 +93,9 @@ pre-existing read-only lookup) through `ObjectService`; `TimetableController` ga
 A teacher of a lesson's cohort, the lesson's substitute, or a user in `team-leads` or `compliance-officers` MUST be able to add a note with an optional topic to one lesson, or to every lesson of the same cohort and course in chosen weeks, for learners or for the covering teacher. An instructor who does not teach or cover the lesson MUST NOT be able to write a note on it.
 
 #### Scenario: A teacher sets a topic for next week's lessons
+<!-- @e2e exclude covered by tests/unit-js/lessonNotes.test.mjs 'a series note lands on the same lesson in the next weeks only' (node unit test, npm run test:js-unit) -->
+
+<!-- @e2e tests/e2e/lesson-note.spec.ts ('a teacher adds a note for this lesson and next week'), with lessonNotes.test.mjs 'a series note lands on the same lesson in the next weeks only' (node test) for the weeks after it -->
 
 - **GIVEN** the teacher of "Wiskunde B, 4 havo" on the lesson page of Tuesday's lesson
 - **WHEN** the teacher chooses "Add note", enters "Hoofdstuk 4: kansrekening, neem je rekenmachine mee", ticks the next three weeks and saves
@@ -109,6 +114,9 @@ A teacher of a lesson's cohort, the lesson's substitute, or a user in `team-lead
 The personal timetable MUST show learners the notes for learners on their own lessons, with the topic on the lesson and the text in its detail. A note for the covering teacher MUST NOT reach a learner through any route.
 
 #### Scenario: A learner reads the topic before class
+<!-- @e2e exclude covered by LessonNoteReaderTest::testPlanninqLessonMatchesOnTheReference (phpunit), which attaches the learner-audience notes to their lessons -->
+
+<!-- @e2e exclude covered by LessonNoteReaderGoldenTest::testNotesPerCallerMatchGolden (phpunit: the learner reads the learner note on her lesson, topic and text; the marker itself is drawn by MyTimetable from that answer) -->
 
 - **GIVEN** learner m.yilmaz in "Wiskunde B, 4 havo" and a learner note on Tuesday's lesson
 - **WHEN** m.yilmaz opens "My timetable"
@@ -176,6 +184,7 @@ Learniq MUST offer a Timetables page where a user picks a group, teacher or room
 A user in `team-leads` or `compliance-officers` MUST be able to create a display screen for a location, limited to chosen rooms or groups, choose whether it shows today, today and tomorrow, or changes only, and get its secret address once. They MUST be able to renew or revoke the address; a revoked address MUST stop working at once. The stored secret MUST be a hash that no route returns.
 
 #### Scenario: A team lead puts the hall screen live
+<!-- @e2e tests/e2e/spec-coverage/timetabling-display-screens.spec.ts (the address shown once is also pinned by DisplayScreenServiceTest::testHashStoredTokenReturnedOnce) -->
 
 - **GIVEN** a team lead on the display screens page
 - **WHEN** they create "Aula gebouw A" for the main location showing today, and choose "Create address"
@@ -229,6 +238,7 @@ learniq MUST offer a week page with the working days as columns and the school's
 - **THEN** that lesson reads "Nederlands · niet in 1.12" with the pill "Lokaal 0.14"
 
 #### Scenario: A school opens on the week as lesson hours
+<!-- @e2e exclude covered by tests/unit-js/weekGrid.test.mjs 'a school opens its timetable on the lesson hours, any other segment on the week list', 'each session sits in its day and the row of its start time; the group leads, subject and room follow (board vaartveld/LqBoard)' and 'the week reads as its working days in words, the month named once when they share it' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the workspace segment is `po` or `vo`
 - **WHEN** a teacher opens her timetable
 - **THEN** the page is titled "Weekrooster" and shows the lesson-hour grid, with the week in words under the title ("Week 41 · maandag 5 tot en met vrijdag 9 oktober · 20 lessen"), the mentor switch and previous / "Deze week" / next beside it, and under the grid "Klik op een les voor de aanwezigheid, het huiswerk en de leerlingen. Wijzigingen komen van de roosterkamer en staan hier meteen."
@@ -237,6 +247,7 @@ learniq MUST offer a week page with the working days as columns and the school's
 - **AND** any other segment opens on the week list as before
 
 #### Scenario: Today's registers, a test, the breaks and her next lesson
+<!-- @e2e exclude covered by tests/unit-js/weekGrid.test.mjs 'a lesson's pill: its change first, then today's register, then its test', 'a quarter of an hour or more between two lesson hours is a break band; a shorter gap is not' and 'the next lesson is the first one still to start that is not cancelled; it is marked and says so' (node unit test) and WeekLessonStatesTest::testTodaysStartedLessonsSayWhatTheirRegisterSays and ::testALessonWithAPlannedAssignmentHoldsATest (phpunit) -->
 - **GIVEN** it is Monday 11:00 and Sanne's first hour of today has a filled register and her second none, her Wednesday fifth hour holds a test and her next lesson is the fourth hour
 - **WHEN** she opens Weekrooster
 - **THEN** the first hour reads the pill "Ingevuld", the second "Nog invullen", Wednesday's fifth hour "Toets", and the fourth hour is outlined and its line ends in "straks"
@@ -248,6 +259,7 @@ learniq MUST offer a week page with the working days as columns and the school's
 For a training provider, Today MUST show this week's five days with each course day's course, trainer, room and occupancy "{booked} van {capacity}" with a bar, and a day without a course day MUST read so in words.
 
 #### Scenario: A free day
+<!-- @e2e exclude covered by tests/unit-js/plannerWeekStrip.test.mjs 'a Monday without a course day is an empty day that is not past, and the page words it in Dutch' (node unit test) -->
 - **GIVEN** no course day on Monday 5 October
 - **WHEN** Sophie opens Today
 - **THEN** Monday reads "Geen cursusdag. De hal is vrij."

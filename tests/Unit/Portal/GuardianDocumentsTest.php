@@ -65,7 +65,7 @@ class GuardianDocumentsTest extends TestCase {
 	private function reader(array|RuntimeException $rows, array $files): GuardianDocuments {
 		$this->asked = [];
 		$this->reads = [];
-		$store       = $this->createMock(originalClassName: ObjectService::class);
+		$store       = $this->createMock(type: ObjectService::class);
 		$store->method('findAll')->willReturnCallback(
 			function (array $config) use ($rows): array {
 				// The first read is the one a test names; every read is kept per schema.

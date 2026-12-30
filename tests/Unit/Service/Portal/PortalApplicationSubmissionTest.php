@@ -80,8 +80,8 @@ class PortalApplicationSubmissionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
-		$this->transitions = $this->createMock(originalClassName: TransitionEngine::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
+		$this->transitions = $this->createMock(type: TransitionEngine::class);
 		$this->objects->method('runForOrganisation')->willReturnCallback(
 			function (string $organisationUuid, callable $operation): mixed {
 				$this->actedFor[] = $organisationUuid;
@@ -91,7 +91,7 @@ class PortalApplicationSubmissionTest extends TestCase {
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array $object): ObjectEntity {
 				$this->saved[] = $object;
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('getUuid')->willReturn('application-uuid-1');
 				return $entity;
 			}
@@ -119,11 +119,11 @@ class PortalApplicationSubmissionTest extends TestCase {
 	 * @return PortalApplicationSubmission
 	 */
 	private function service(): PortalApplicationSubmission {
-		$tenants = $this->createMock(originalClassName: PortalTenants::class);
+		$tenants = $this->createMock(type: PortalTenants::class);
 		$tenants->method('bySlug')->willReturnCallback(callback: [self::class, 'tenantOf']);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		return new PortalApplicationSubmission(
@@ -197,7 +197,7 @@ class PortalApplicationSubmissionTest extends TestCase {
 	 * @return void
 	 */
 	private function namedRoundIs(array $round): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($round);
 		$this->objects->method('find')->willReturn($entity);
 	}//end namedRoundIs()

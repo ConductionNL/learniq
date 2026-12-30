@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Listener\CredentialRenewalListener;
 use OCA\Learniq\Service\CredentialLearner;
+use OCA\Learniq\Service\CredentialMigrationRow;
 use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\EventDispatcher\Event;
@@ -180,6 +181,39 @@ class CredentialRenewalListenerTest extends TestCase {
 		self::assertCount(1, $enrolmentSaves);
 		self::assertSame('learner-1', $enrolmentSaves[0]['object']['learnerId']);
 	}//end testALegacyCredentialRenewsForTheProfilesUser()
+
+	/**
+	 * A migrated certificate lapses: a certificate taken over from the previous
+	 * system, for a course with a refresher, signs its learner up when it expires.
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-a-migrated-certificate-lapses
+	 *
+	 * @return void
+	 */
+	public function testAMigratedCertificateLapsesIntoTheRefresher(): void {
+		$listener = $this->makeListener(savedEnrolment: ['id' => 'enrol-m']);
+
+		$migrated = (new CredentialMigrationRow())->recordFor(
+			fields: ['kind' => 'certificate', 'issuedAt' => '2021-12-27', 'expiresAt' => '2026-12-27', 'legacyNumber' => 'VCA-0042', 'legacyIssuer' => 'Oud LMS'],
+			match: ['id' => self::PROFILE, 'userId' => 'learner-1'],
+			target: ['courseId' => 'course-1', 'regulationSlug' => null],
+			tenantId: 'tenant-a'
+		);
+		self::assertSame('migrated', $migrated['source']);
+
+		$listener->handle($this->makeEvent(['id' => 'cred-m', 'lifecycle' => 'expired'] + $migrated));
+
+		$enrolmentSaves = array_values(array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'enrolment'));
+		self::assertCount(1, $enrolmentSaves);
+		self::assertSame('credential-renewal', $enrolmentSaves[0]['object']['source']);
+		self::assertSame('course-1', $enrolmentSaves[0]['object']['courseId']);
+		self::assertSame('learner-1', $enrolmentSaves[0]['object']['learnerId']);
+
+		$credentialSaves = array_values(array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'credential'));
+		self::assertCount(1, $credentialSaves);
+		self::assertSame('enrol-m', $credentialSaves[0]['object']['renewalEnrolmentId']);
+
+	}//end testAMigratedCertificateLapsesIntoTheRefresher()
 
 	/**
 	 * A Credential missing learnerId/courseId/tenant_id is skipped — no

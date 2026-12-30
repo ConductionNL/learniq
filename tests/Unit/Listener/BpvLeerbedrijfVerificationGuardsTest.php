@@ -133,7 +133,7 @@ class BpvLeerbedrijfVerificationGuardsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
 	 */
 	public function testANonArrayVerificationMeansTheDefaultProvider(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects(self::once())
 			->method('get')
 			->with(IntegriqLeerbedrijfVerification::class)

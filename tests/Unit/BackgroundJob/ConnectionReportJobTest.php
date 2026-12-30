@@ -45,11 +45,11 @@ class ConnectionReportJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJobReportsOncePerRunOnADailyInterval(): void {
-		$reporter = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reporter = $this->createMock(type: ConnectionReportService::class);
 		$reporter->expects($this->once())->method('reportObservations');
 
 		$job = new ConnectionReportJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			reporter: $reporter,
 		);
 

@@ -37,7 +37,7 @@ class PersonalTimetableRoomsTest extends TestCase {
 	 */
 	public function testRoomsAreReadOnceAndAnUnnamedRoomOnItsOwn(): void {
 		$reads   = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$reads): array {
 				$reads[] = $config['ids'];
@@ -50,9 +50,9 @@ class PersonalTimetableRoomsTest extends TestCase {
 		);
 		$service = new PersonalTimetableService(
 			objectService: $objects,
-			projector: $this->createMock(originalClassName: TimetableProjector::class),
-			sources: $this->createMock(originalClassName: TimetableSourceResolverInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			projector: $this->createMock(type: TimetableProjector::class),
+			sources: $this->createMock(type: TimetableSourceResolverInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$rooms = $service->preloadRooms(

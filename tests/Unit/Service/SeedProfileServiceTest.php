@@ -154,8 +154,8 @@ class SeedProfileServiceTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $this->appManager,
 				demoData: $demo,
-				loadedSets: ($loaded ?? $this->createMock(originalClassName: LoadedExampleSets::class)),
-				files: ($files ?? $this->createMock(originalClassName: ExampleSetFiles::class))
+				loadedSets: ($loaded ?? $this->createMock(type: LoadedExampleSets::class)),
+				files: ($files ?? $this->createMock(type: ExampleSetFiles::class))
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->passThroughFilter(),
@@ -241,6 +241,28 @@ class SeedProfileServiceTest extends TestCase {
 		self::assertSame(3, $choices[1]['objectCount']);
 		self::assertArrayNotHasKey('order', $choices[1]);
 	}//end testChoicesListNoneThenTheSetsByOrderThenTheGeneratedSet()
+
+	/**
+	 * The shipped Company set is offered with the number of objects its file holds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size
+	 */
+	public function testTheShippedCompanySetIsOfferedWithItsTrueSize(): void {
+		$shipped = __DIR__ . '/../../../lib/Settings/profiles/corporate.json';
+		copy($shipped, $this->appPath . '/lib/Settings/profiles/corporate.json');
+		$data  = json_decode((string)file_get_contents($shipped), true);
+		$count = 0;
+		foreach ($data['x-openregister']['seedData']['objects'] as $forSchema) {
+			$count += count($forSchema);
+		}
+
+		$choices = array_column($this->service()->listChoices(), null, 'id');
+
+		self::assertGreaterThan(0, $count);
+		self::assertSame($count, $choices['corporate']['objectCount']);
+	}//end testTheShippedCompanySetIsOfferedWithItsTrueSize()
 
 	/**
 	 * A malformed file is skipped and logged; the others stay reachable.
@@ -421,11 +443,11 @@ class SeedProfileServiceTest extends TestCase {
 				return [];
 			}//end importFromApp()
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($importer);
 
 		$counts = ['added' => 1, 'kept' => 0, 'missing' => 0, 'failed' => 0];
-		$files  = $this->createMock(originalClassName: ExampleSetFiles::class);
+		$files  = $this->createMock(type: ExampleSetFiles::class);
 		$files->expects(self::once())->method('attach')->with($declared)->willReturn($counts);
 
 		$result = $this->service(container: $container, files: $files)->install('po');
@@ -463,8 +485,8 @@ class SeedProfileServiceTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $noOr,
 				demoData: $this->createMock(DemoDataService::class),
-				loadedSets: $this->createMock(originalClassName: LoadedExampleSets::class),
-				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
+				loadedSets: $this->createMock(type: LoadedExampleSets::class),
+				files: $this->createMock(type: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->passThroughFilter(),
@@ -775,13 +797,13 @@ class SeedProfileServiceTest extends TestCase {
 	public function testADescriptorBrokenUnderAWarmCardIsRefusedByName(): void {
 		file_put_contents($this->appPath . '/lib/Settings/profiles/po.json', '{not json');
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(
 			['card' => ['id' => 'po', 'segment' => 'po', 'label' => 'Set po', 'description' => '', 'order' => 1, 'objectCount' => 0, 'icon' => '']]
 		);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createLocal')->willReturn($cache);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === ICacheFactory::class);
 		$container->method('get')->willReturn($factory);
 
@@ -813,7 +835,7 @@ class SeedProfileServiceTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-removes-a-loaded-example-set-on-the-admin-page
 	 */
 	public function testLoadedSetsIsTheRecordedList(): void {
-		$loaded = $this->createMock(originalClassName: LoadedExampleSets::class);
+		$loaded = $this->createMock(type: LoadedExampleSets::class);
 
 		self::assertSame($loaded, $this->service(loaded: $loaded)->loadedSets());
 	}//end testLoadedSetsIsTheRecordedList()

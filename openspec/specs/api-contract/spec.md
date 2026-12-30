@@ -16,6 +16,7 @@ Every response of an endpoint under `/api/` MUST carry an `API-Version` header w
 
 #### Scenario: A successful API call names its version
 
+<!-- @e2e exclude Response-header and body rules of a middleware, asserted without a browser by PHPUnit tests/Unit/Middleware/ApiContractMiddlewareTest::testApiResponseCarriesTheVersionHeader; no DOM surface. -->
 
 - GIVEN Learniq is installed at version 1.2.3
 - WHEN a client calls any endpoint under `/index.php/apps/learniq/api/`
@@ -27,6 +28,7 @@ A JSON error response (status 400 or higher) of an endpoint under `/api/v1/` MUS
 
 #### Scenario: A not-found error becomes problem details
 
+<!-- @e2e exclude Response-header and body rules of a middleware, asserted without a browser by PHPUnit tests/Unit/Middleware/ApiContractMiddlewareTest::testJsonErrorBecomesProblemDetails; no DOM surface. -->
 
 - GIVEN an endpoint under `/api/v1/` answers `404` with `{"error": "Thing not found"}`
 - WHEN the response leaves the app
@@ -39,6 +41,7 @@ A JSON error response (status 400 or higher) of an endpoint under `/api/v1/` MUS
 
 #### Scenario: Anyone can read the API description
 
+<!-- @e2e exclude Response-header and body rules of a middleware, asserted without a browser by PHPUnit tests/Unit/Controller/OpenApiControllerTest::testTheDocumentIsServedWithTheInstalledVersion and testTheShippedDocumentIsServed; no DOM surface. -->
 
 - GIVEN a client that is not logged in
 - WHEN it requests `/index.php/apps/learniq/api/v1/openapi.json`
@@ -51,6 +54,7 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 
 #### Scenario: An unversioned path names its successor
 
+<!-- @e2e exclude Response-header and body rules of a middleware, asserted without a browser by PHPUnit tests/Unit/Middleware/ApiContractMiddlewareTest::testUnversionedPathAnnouncesItsSuccessor; no DOM surface. -->
 
 - GIVEN a client calls `GET /index.php/apps/learniq/api/settings`
 - THEN it MUST receive the same answer as before
@@ -59,6 +63,7 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 
 #### Scenario: The versioned path answers the same request
 
+<!-- @e2e exclude Response-header and body rules of a middleware, asserted without a browser by PHPUnit tests/Unit/Middleware/ApiContractMiddlewareTest::testVersionedPathIsNotDeprecated; no DOM surface. -->
 
 - GIVEN a route `/api/settings`
 - WHEN a client calls `/index.php/apps/learniq/api/v1/settings`
@@ -70,6 +75,7 @@ Paths that implement a protocol defined elsewhere (xAPI Learning Record Store, c
 
 #### Scenario: A protocol path is left alone
 
+<!-- @e2e exclude Response-header and body rules of a middleware, asserted without a browser by PHPUnit tests/Unit/Middleware/ApiContractMiddlewareTest::testStandardProtocolPathIsUntouched; no DOM surface. -->
 
 - GIVEN a client calls `/index.php/apps/learniq/api/lrs/statements` and it answers `400` with `{"error": "x"}`
 - THEN the body MUST stay `{"error": "x"}`

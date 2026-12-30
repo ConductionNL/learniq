@@ -189,7 +189,7 @@ class CoursePackageExportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBestEffortBranchesContributeNothing(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$found = [];
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null) use (&$found) {
@@ -225,7 +225,7 @@ class CoursePackageExportServiceTest extends TestCase {
 			}
 		);
 
-		$qti = $this->createMock(originalClassName: QtiExportService::class);
+		$qti = $this->createMock(type: QtiExportService::class);
 		$qti->expects($this->exactly(count: 2))->method('export')->willReturnCallback(
 			static function (string $itemBankId): string {
 				if ($itemBankId === 'bank-bad') {
@@ -236,20 +236,20 @@ class CoursePackageExportServiceTest extends TestCase {
 			}
 		);
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('get')->willReturnCallback(
 			function (string $path) {
 				return match ($path) {
-					'dir' => $this->createMock(originalClassName: Folder::class),
+					'dir' => $this->createMock(type: Folder::class),
 					'gone.pdf' => throw new NotFoundException($path),
 					default => throw new RuntimeException('storage offline'),
 				};
 			}
 		);
-		$rootFolder = $this->createMock(originalClassName: IRootFolder::class);
+		$rootFolder = $this->createMock(type: IRootFolder::class);
 		$rootFolder->method('getUserFolder')->with('teacher1')->willReturn($folder);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logged = [];
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context=[]) use (&$logged): void {

@@ -711,6 +711,7 @@ test.describe('po: teacher and parent flows', () => {
 
 	test('f. the guardian opens her child: figures, report cards, homework, attendance, calendar and news', async () => {
 		// @e2e portal-contribution::fatima-opens-vera
+		// @e2e portal-contribution::the-sports-day-and-the-autumn-holiday
 		// @e2e portal-contribution::homework-of-groep-7
 		await openPage(parent, `learniq/parentChildren/${CHILD.ref}`)
 		const head = parent.getByTestId('record-head')

@@ -74,7 +74,7 @@ final class MentorSignalsServiceTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => str_replace('%1$s', (string)($parameters[0] ?? ''), $text)
@@ -103,10 +103,10 @@ final class MentorSignalsServiceTest extends TestCase {
 	 * @return MentorSignalsService
 	 */
 	private function service(array $sources, bool $readsNames, ?LoggerInterface $logger=null, bool $failing=false): MentorSignalsService {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('pieter');
 
-		$reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader = $this->createMock(type: FirstTodayReader::class);
 		if ($failing === true) {
 			$reader->method('contextFor')->willThrowException(new RuntimeException('register down'));
 		} else {
@@ -145,7 +145,7 @@ final class MentorSignalsServiceTest extends TestCase {
 			$reader->expects($this->never())->method('staffByUser');
 		}
 
-		return new MentorSignalsService(reader: $reader, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new MentorSignalsService(reader: $reader, logger: ($logger ?? $this->createMock(type: LoggerInterface::class)));
 	}//end service()
 
 	/**
@@ -159,7 +159,7 @@ final class MentorSignalsServiceTest extends TestCase {
 			'supportRequests' => [['learnerId' => 'p2', 'lifecycle' => 'open', 'supportDomain' => 'dyslexie']],
 		];
 
-		$mentor = $this->createMock(originalClassName: IUser::class);
+		$mentor = $this->createMock(type: IUser::class);
 		$result = $this->service(sources: $sources, readsNames: true)->signalsFor(user: $mentor, l10n: $this->l10n());
 
 		$this->assertSame(
@@ -188,7 +188,7 @@ final class MentorSignalsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSignalsIsAnEmptyListWithTheGroupName(): void {
-		$result = $this->service(sources: [], readsNames: false)->signalsFor(user: $this->createMock(originalClassName: IUser::class), l10n: $this->l10n());
+		$result = $this->service(sources: [], readsNames: false)->signalsFor(user: $this->createMock(type: IUser::class), l10n: $this->l10n());
 
 		$this->assertSame(expected: ['rows' => [], 'groupName' => '3HV-B'], actual: $result);
 	}//end testNoSignalsIsAnEmptyListWithTheGroupName()
@@ -199,7 +199,7 @@ final class MentorSignalsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadIsNull(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'[FirstTodayService] Signals in my class could not be read: {msg}',
 			self::callback(
@@ -209,6 +209,6 @@ final class MentorSignalsServiceTest extends TestCase {
 
 		$service = $this->service(sources: [], readsNames: false, logger: $logger, failing: true);
 
-		$this->assertNull(actual: $service->signalsFor(user: $this->createMock(originalClassName: IUser::class), l10n: $this->l10n()));
+		$this->assertNull(actual: $service->signalsFor(user: $this->createMock(type: IUser::class), l10n: $this->l10n()));
 	}//end testAFailedReadIsNull()
 }//end class

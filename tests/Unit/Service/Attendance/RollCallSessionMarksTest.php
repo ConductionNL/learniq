@@ -49,7 +49,7 @@ class RollCallSessionMarksTest extends TestCase {
 				return ['uuid' => 'm-4', 'sessionId' => 's-2', 'learnerId' => 'sami', 'status' => 'late'];
 			}//end jsonSerialize()
 		};
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(
 				['filters' => ['register' => 'learniq', 'schema' => 'attendance-record', 'sessionId' => ['s-1', 's-2', 's-3']], 'limit' => 1000],
@@ -86,7 +86,7 @@ class RollCallSessionMarksTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoLessonsReadsNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::never())->method('findAll');
 
 		self::assertSame(expected: ['' => []], actual: (new RollCallSessionMarks(objectService: $objects))->marksOf(sessionIds: ['']));

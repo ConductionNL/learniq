@@ -64,7 +64,7 @@ class MaterialAttributionKeeperTest extends TestCase {
 	 * @return MaterialAttributionKeeper
 	 */
 	private function keeper(string $slug = 'material', bool $resolverThrows = false): MaterialAttributionKeeper {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		if ($resolverThrows === true) {
 			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('unknown schema'));
 		} else {
@@ -161,7 +161,7 @@ class MaterialAttributionKeeperTest extends TestCase {
 	 */
 	public function testTheKeeperIsRegistered(): void {
 		$pairs   = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$pairs): void {
 				$pairs[] = $event.' => '.$listener;
