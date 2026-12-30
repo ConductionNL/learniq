@@ -122,21 +122,35 @@ final class PlannerToday {
 	 * @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 	 */
 	public function needsDecision(array $day, string $today): bool {
+		if ($this->isUndecidedShortDay(day: $day, today: $today) === false) {
+			return false;
+		}
+
+		if ($day['decideBy'] === null) {
+			return false;
+		}
+
+		$left = $this->workingDaysUntil(today: $today, date: $day['decideBy']);
+
+		return $left !== null && $left <= self::DECISION_WORKING_DAYS;
+	}//end needsDecision()
+
+	/**
+	 * Whether a day is still to come, has no decision and has a minimum it does not reach.
+	 *
+	 * @param array{date: string|null, decision: string|null, minimum: int|null, participants: int, decideBy: string|null} $day   The day's facts.
+	 * @param string                                                                                                        $today Today (Y-m-d).
+	 *
+	 * @return bool
+	 */
+	private function isUndecidedShortDay(array $day, string $today): bool {
 		if ($day['decision'] !== null || $day['minimum'] === null || $day['minimum'] <= 0) {
 			return false;
 		}
 
-		if ($day['participants'] >= $day['minimum'] || $day['date'] === null || $day['date'] < $today) {
-			return false;
-		}
+		return $day['participants'] < $day['minimum'] && $day['date'] !== null && $day['date'] >= $today;
 
-		$left = null;
-		if ($day['decideBy'] !== null) {
-			$left = $this->workingDaysUntil(today: $today, date: $day['decideBy']);
-		}
-
-		return $left !== null && $left <= self::DECISION_WORKING_DAYS;
-	}//end needsDecision()
+	}//end isUndecidedShortDay()
 
 	/**
 	 * A Y-m-d string as a date, or null.
