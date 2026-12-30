@@ -114,15 +114,40 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 			now: $now
 		);
 
-		// The coverage evidence includes every credential: hand over this read instead of reading them twice,
-		// unless it stopped at its cap, where the evidence read pages on its own.
+		$this->primeCoverage(credentials: $credentials, now: $now);
+		$nodes = $this->departmentNodes(learners: $population['learners'], snapshot: $snapshot);
+		ksort($nodes, SORT_STRING);
+
+		return array_values(array_map(fn (array $node): array => $this->finishNode(node: $node), $nodes));
+	}//end byDepartment()
+
+	/**
+	 * Hand the credentials already read to the coverage evidence, so they are not read twice,
+	 * unless the read stopped at its cap, where the evidence read pages on its own.
+	 *
+	 * @param array<int|string, array<string, mixed>> $credentials Every credential as read.
+	 * @param DateTimeImmutable                       $now         The evaluation instant.
+	 *
+	 * @return void
+	 */
+	private function primeCoverage(array $credentials, DateTimeImmutable $now): void {
 		if (count($credentials) < self::PAGE_LIMIT) {
 			$this->coverage   = $this->trainingService->coveredPairs(now: $now, credentials: array_values($credentials));
 			$this->coverageAt = $now->format(DATE_ATOM);
 		}
+	}//end primeCoverage()
 
+	/**
+	 * Each learner's figures added to their department and every department above it.
+	 *
+	 * @param iterable<array<string, mixed>> $learners The learner profiles.
+	 * @param ComplianceSnapshot             $snapshot What the roll-up evaluates against.
+	 *
+	 * @return array<string, array<string, mixed>> The nodes, keyed by department.
+	 */
+	private function departmentNodes(iterable $learners, ComplianceSnapshot $snapshot): array {
 		$nodes = [];
-		foreach ($population['learners'] as $profile) {
+		foreach ($learners as $profile) {
 			$figures = $this->learnerFigures(profile: $profile, snapshot: $snapshot);
 
 			foreach ($this->audience->departmentLevels(department: (string)($profile['department'] ?? '')) as $level) {
@@ -130,10 +155,8 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 			}
 		}
 
-		ksort($nodes, SORT_STRING);
-
-		return array_values(array_map(fn (array $node): array => $this->finishNode(node: $node), $nodes));
-	}//end byDepartment()
+		return $nodes;
+	}//end departmentNodes()
 
 	/**
 	 * Who and what a coverage count runs over: the published, enforced
