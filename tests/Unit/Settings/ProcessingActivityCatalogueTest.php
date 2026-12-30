@@ -188,6 +188,38 @@ class ProcessingActivityCatalogueTest extends TestCase {
 	}//end testOwnerReviewFieldsPresentAndNoLearniqNotificationRule()
 
 	/**
+	 * The seeded learner administration activity names the special personal
+	 * data it processes, the four pupil-dossier activities are seeded beside
+	 * it, and every seeded entry is a draft until it is activated.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-fresh-install-seeds-the-register-as-drafts
+	 */
+	public function testFreshInstallSeedsTheLearnerAdministrationAndDossierActivitiesAsDrafts(): void {
+		$schemas = $this->config['components']['schemas'] ?? [];
+
+		$learner = $schemas['LearnerProfile']['x-openregister-processing'];
+		$this->assertStringContainsStringIgnoringCase('leerlingadministratie', $learner['naam']);
+		foreach (['bsnEncrypted', 'eckId', 'schoolId', 'address', 'emergencyContacts', 'medicalConditions', 'allergies'] as $category) {
+			$this->assertContains($category, $learner['dataCategories'], "Learner administration MUST name $category");
+		}
+
+		$seededCodes = [];
+		foreach ($schemas as $schema) {
+			if (isset($schema['x-openregister-processing']) === true) {
+				$seededCodes[] = $schema['x-openregister-processing']['code'];
+				$this->assertSame('draft', $schema['x-openregister-processing']['lifecycle'] ?? null);
+			}
+		}
+
+		foreach (['scholiq-pupil-dossier-notes', 'scholiq-behaviour-incidents', 'scholiq-wellbeing-checkins', 'scholiq-first-aid-incidents'] as $code) {
+			$this->assertContains($code, $seededCodes, "$code MUST be seeded");
+		}
+
+	}//end testFreshInstallSeedsTheLearnerAdministrationAndDossierActivitiesAsDrafts()
+
+	/**
 	 * A mentor's read of a dossier note and a teacher's write of a grade entry
 	 * are audited with the learner they concern and the activity they belong
 	 * to: the schema opts into read logging, names its learner field, and

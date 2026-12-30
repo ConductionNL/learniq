@@ -17,6 +17,8 @@ how `GradeScale.bands[]` values are interpreted but promoted to independently ed
 
 #### Scenario: Engagement objects persist in OpenRegister with the correct lifecycle and immutability
 
+<!-- @e2e exclude covered by EngagementRegisterTest::testEveryEngagementObjectIsARegisteredSchema, testRulesAndLeaderboardsHaveTheDraftActiveArchivedLifecycle, testAPointAwardIsAppendOnly and testLearnerEngagementIsReadOnlyAndALevelHasNoLifecycle (phpunit: all five schemas are registered, rules and leaderboards carry their lifecycle, PointAward is appendOnly and LearnerEngagement readOnly) -->
+
 - **GIVEN** the `engagement` schemas are registered
 - **WHEN** a `PointRule`, `PointAward`, `EngagementLevel`, `LearnerEngagement`, or `Leaderboard` is created
 - **THEN** each is stored as an OpenRegister object with its declared lifecycle
@@ -87,6 +89,8 @@ award time and MUST NOT be recomputed or altered by a later edit to the originat
 
 #### Scenario: Editing a PointRule's points value does not reprice existing awards
 
+<!-- @e2e exclude covered by EngagementRegisterShapeTest::testAnAwardKeepsItsOwnPointsAndIsAppendOnly (phpunit: an award stores its own points as a number, not a reference to the rule, and is append-only, so a later rule edit cannot reach it) -->
+
 - **GIVEN** a learner holds a `PointAward` with `points: 10` from a `PointRule` whose `points` was `10` at
   award time
 - **WHEN** an admin edits that `PointRule.points` to `20`
@@ -105,6 +109,8 @@ register (only `count`/`count_distinct` are precedented). Recomputation MUST be 
 <!-- @e2e exclude Cross-object sum/streak computation is backend logic verified by PHPUnit PointEngagementEvaluatorTest (totals, level resolution, streak continuation and reset across a date gap); no scholiq DOM surface for the calculation itself. -->
 
 #### Scenario: A new PointAward recomputes totals and level
+
+<!-- @e2e exclude partly covered by PointEngagementEvaluatorTest::testLevelResolutionAtExactThreshold and testTotalsSumCorrectly (phpunit: the evaluator sums the awards and resolves the level at its exact threshold). That the write of LearnerEngagement.levelId follows a new award is not asserted here. -->
 
 - **GIVEN** a learner whose `LearnerEngagement.totalPoints` is below an `EngagementLevel`'s `minPoints`
 - **WHEN** a new `PointAward` pushes their summed points at or above that threshold
@@ -130,11 +136,15 @@ leaving their own `LearnerEngagement` fully visible to themselves regardless of 
 
 #### Scenario: No ranking is served without an active Leaderboard
 
+<!-- @e2e exclude covered by LeaderboardControllerTest::testNoLeaderboardRowRefused (phpunit: a cohort without an active leaderboard answers 404 and no ranking) -->
+
 - **GIVEN** a Cohort with no `Leaderboard` row, or one whose `Leaderboard` is `draft`/`archived`
 - **WHEN** `LeaderboardController::getRankings()` is called for that cohort
 - **THEN** the request is refused (no ranking is returned)
 
 #### Scenario: An opted-out learner is excluded from the ranking but keeps their own view
+
+<!-- @e2e exclude partly covered by LeaderboardControllerTest::testOptedOutLearnerExcludedFromRanking (phpunit: the opted-out learner is missing from the returned list). That they still read their own LearnerEngagement is not asserted. -->
 
 - **GIVEN** an `active` `Leaderboard` for a Cohort, and a member learner with `pref_leaderboardOptOut` set
 - **WHEN** another cohort member requests the ranking

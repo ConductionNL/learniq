@@ -11,17 +11,23 @@ The personal timetable MUST include the sessions of every course in which the ca
 
 #### Scenario: A chosen elective appears
 
+<!-- @e2e exclude backend merge of an enrolment's course sessions, covered by PersonalTimetableElectiveEnrolmentTest::testAChosenElectiveAppearsInTheTimetable (phpunit); the timetable grid itself is covered by personal-timetable -->
+
 - **GIVEN** a learner whose approved subject choice created an enrolment in Drama, whose sessions belong to another cohort
 - **WHEN** the learner opens My timetable
 - **THEN** the Drama sessions are listed in their time slots
 
 #### Scenario: A withdrawn enrolment disappears
 
+<!-- @e2e exclude backend enrolment filter, covered by PersonalTimetableElectiveEnrolmentTest::testAnEndedEnrolmentBringsNoLessons (phpunit) -->
+
 - **GIVEN** a learner who withdrew from Drama
 - **WHEN** the learner opens My timetable
 - **THEN** no Drama session is listed
 
 #### Scenario: No duplicates
+
+<!-- @e2e exclude backend merge by session id, covered by PersonalTimetableElectiveEnrolmentTest::testALessonReachedTwiceIsListedOnce (phpunit) -->
 
 - **GIVEN** a course the learner attends through their cohort and also through an enrolment
 - **WHEN** the learner opens My timetable
