@@ -106,7 +106,7 @@ final class MentorTalksServiceTest extends TestCase {
 
 			return $text;
 		};
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('nl');
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters=[]): string => $fill($text, $parameters));
 		$l10n->method('n')->willReturnCallback(
@@ -190,10 +190,10 @@ final class MentorTalksServiceTest extends TestCase {
 	 * @return MentorTalksService
 	 */
 	private function service(array $groups, array $rounds, ?LoggerInterface $logger=null, bool $failing=false): MentorTalksService {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('pieter');
 
-		$reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader = $this->createMock(type: FirstTodayReader::class);
 		if ($failing === true) {
 			$reader->method('contextFor')->willThrowException(new RuntimeException('register down'));
 		} else {
@@ -226,7 +226,7 @@ final class MentorTalksServiceTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options): ObjectEntity {
 				$this->writes[] = [$options->uuid, $object['reminder']];
@@ -237,7 +237,7 @@ final class MentorTalksServiceTest extends TestCase {
 		return new MentorTalksService(
 			reader: $reader,
 			objectService: $objects,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end service()
 
@@ -247,7 +247,7 @@ final class MentorTalksServiceTest extends TestCase {
 	 * @return IUser
 	 */
 	private function mentor(): IUser {
-		return $this->createMock(originalClassName: IUser::class);
+		return $this->createMock(type: IUser::class);
 	}//end mentor()
 
 	/**
@@ -258,7 +258,7 @@ final class MentorTalksServiceTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function loggerExpecting(string $message): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			$message,
 			self::callback(

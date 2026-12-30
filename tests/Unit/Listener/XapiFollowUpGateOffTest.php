@@ -61,7 +61,7 @@ class XapiFollowUpGateOffTest extends TestCase {
 	 */
 	private function deferral(): ListenerDeferralService {
 		$this->deferred = [];
-		$deferral = $this->createMock(originalClassName: ListenerDeferralService::class);
+		$deferral = $this->createMock(type: ListenerDeferralService::class);
 		$deferral->method('defer')->willReturnCallback(
 			function (string $jobClass, array $entry, int $chunkSize = 0, ?string $dedupeKey = null): void {
 				$this->deferred[] = ['jobClass' => $jobClass, 'entry' => $entry, 'dedupeKey' => $dedupeKey];
@@ -83,7 +83,7 @@ class XapiFollowUpGateOffTest extends TestCase {
 	 */
 	private function created(array $data, string $schema, string $register = TransitionScope::LEARNIQ_REGISTER_ID): ObjectCreatedEvent {
 		$entity = OrEntityFactory::make(data: $data, schema: TransitionScope::schemaId(slug: $schema), register: $register);
-		$event = $this->createMock(originalClassName: ObjectCreatedEvent::class);
+		$event = $this->createMock(type: ObjectCreatedEvent::class);
 		$event->method('getObject')->willReturn(value: $entity);
 
 		return $event;
@@ -115,7 +115,7 @@ class XapiFollowUpGateOffTest extends TestCase {
 	public function testACompletedStatementQueuesBothFollowUpsWithTheGateOff(): void {
 		$deferral = $this->deferral();
 		$resolver = TransitionScope::resolver();
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(value: new \DateTime(datetime: '2026-11-30T03:00:00+00:00'));
 		$event = $this->created(data: self::statement(), schema: 'xapi-statement');
 
@@ -139,7 +139,7 @@ class XapiFollowUpGateOffTest extends TestCase {
 	public function testAnObjectOutsideLearniqsRegisterQueuesNothing(): void {
 		$deferral = $this->deferral();
 		$resolver = TransitionScope::resolver();
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(value: new \DateTime(datetime: '2026-11-30T03:00:00+00:00'));
 		$event = $this->created(data: self::statement(), schema: 'xapi-statement', register: TransitionScope::OTHER_REGISTER_ID);
 
@@ -159,7 +159,7 @@ class XapiFollowUpGateOffTest extends TestCase {
 	public function testAnotherLearniqSchemaQueuesNothing(): void {
 		$deferral = $this->deferral();
 		$resolver = TransitionScope::resolver();
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(value: new \DateTime(datetime: '2026-11-30T03:00:00+00:00'));
 		$event = $this->created(data: self::statement(), schema: 'lesson');
 

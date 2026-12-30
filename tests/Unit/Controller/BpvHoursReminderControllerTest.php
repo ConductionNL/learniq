@@ -47,23 +47,23 @@ class BpvHoursReminderControllerTest extends TestCase {
 	 * @return BpvHoursReminderController
 	 */
 	private function controller(?array $result, bool $signedIn=true, mixed $company='Van Dijk Machinebouw'): BpvHoursReminderController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturn($company);
-		$user = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		if ($signedIn === true) {
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(type: IUserSession::class);
 			$session->method('getUser')->willReturn($user);
 		}
-		$reminders = $this->createMock(originalClassName: BpvHoursReminder::class);
+		$reminders = $this->createMock(type: BpvHoursReminder::class);
 		if ($result === null) {
 			$reminders->expects(self::never())->method('remind');
 		} else {
 			$reminders->expects(self::once())->method('remind')->with($user, 'Van Dijk Machinebouw')->willReturn($result);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 
 		return new BpvHoursReminderController(request: $request, reminders: $reminders, userSession: $session, l10n: $l10n);

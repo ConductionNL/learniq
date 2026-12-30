@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Repair\Support;
 
 use Closure;
+use OCA\Learniq\Support\ResultArrays;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -182,18 +183,6 @@ final class RepairRowWalk {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private static function rowsOf(array $objects): array {
-		$rows = [];
-		foreach ($objects as $object) {
-			if (is_array($object) === true) {
-				$rows[] = $object;
-				continue;
-			}
-
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$rows[] = (array)$object->jsonSerialize();
-			}
-		}
-
-		return $rows;
+		return (new ResultArrays())->arraysOf(objects: $objects);
 	}//end rowsOf()
 }//end class

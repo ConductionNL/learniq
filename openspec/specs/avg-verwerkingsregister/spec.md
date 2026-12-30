@@ -43,7 +43,7 @@ definition, or validation code for this capability.
 
 <!-- @e2e exclude OR-PA-1 review-due notification is OpenRegister's; the absence of a scholiq notification
      rule + presence of owner/review fields is verified by
-     ProcessingActivityCatalogueTest::testOwnerReviewFieldsPresentAndNoScholiqNotificationRule -->
+     ProcessingActivityCatalogueTest::testOwnerReviewFieldsPresentAndNoLearniqNotificationRule -->
 
 - **GIVEN** an activated entry whose `nextReviewAt` falls within the review window
 - **WHEN** OpenRegister's review-due evaluation runs (OR-PA-1)
@@ -243,6 +243,7 @@ Learniq MUST NOT ship its own data subject request schema. The privacy request i
 - **THEN** no new case is created
 
 #### Scenario: The index reads OpenRegister's register
+<!-- @e2e exclude covered by PrivacyReuseOpenRegisterManifestTest::testThePrivacyRequestPagesReadOpenRegistersRegister (phpunit) -->
 
 - **GIVEN** a compliance officer opens Privacy requests
 - **WHEN** the page loads
@@ -253,6 +254,7 @@ Learniq MUST NOT ship its own data subject request schema. The privacy request i
 The privacy governance page MUST be a `type: "dashboard"` manifest page with no custom component. Its tiles MUST read `PrivacyGovernanceController::overview()` through `endpointSource`: two-factor adoption (with the eligible count in the caption), partner approvals pending, approved and rejected, and a table of the governance groups. A figure the endpoint reports as `null` MUST show as "unknown", never as 0.
 
 #### Scenario: A compliance officer opens the overview
+<!-- @e2e exclude covered by PrivacyReuseOpenRegisterManifestTest::testTheOverviewIsATypedDashboardWithNoCustomComponent, ::testEveryTileIsBoundToAFieldTheControllerReturns and PrivacyGovernanceControllerTest::testProvisionedGroupReportsMemberCount (phpunit) -->
 
 - **GIVEN** the governance groups exist and two-factor authentication is registered
 - **WHEN** a compliance officer opens Privacy governance
@@ -313,6 +315,7 @@ Every schema in learniq's register that has a field naming or pointing at a pers
 The processing catalogue seed MUST contain each activity the register refers to, in state draft, so the privacy officer reviews and adopts it before it counts as the school's own.
 
 #### Scenario: The privacy officer reviews a new activity
+<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testTenActivitiesDeclaredWithCatalogueFields and ::testOwnerReviewFieldsPresentAndNoLearniqNotificationRule (phpunit) -->
 
 - **GIVEN** learniq has registered its ten processing activities
 - **WHEN** the privacy officer opens "Verwerkingen van learniq" in the app settings

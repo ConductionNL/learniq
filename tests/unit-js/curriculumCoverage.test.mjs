@@ -156,6 +156,8 @@ test('a cell says planned, assessed, both or neither in words, with the depth la
 	assert.equal(statusLabel(K3, { labels: LABELS }), 'Not covered')
 })
 
+// Scenario: A coordinator sees which goals of groep 5 are taught and tested
+// (openspec/specs/competency/spec.md): K1 reads its status without a depth.
 test("the matrix shows goals under their domain, years as columns, cells only in a goal's years", () => {
 	const { columns, rows, total } = coverageMatrix({
 		goals: GOALS,
@@ -177,7 +179,10 @@ test("the matrix shows goals under their domain, years as columns, cells only in
 	)
 	assert.equal(rows[0].isHeading, true)
 	assert.equal(rows[0]['y:groep 5'], '')
-	assert.equal(rows[1]['y:groep 5'], 'Planned and assessed (master)')
+	assert.equal(rows[1]['y:groep 5'], 'Planned and assessed', 'the cell shows no depth')
+	assert.equal(rows[2]['y:groep 5'], 'Planned')
+	assert.equal(rows[3]['y:groep 5'], 'Not covered')
+	assert.equal(rows[2]['y:groep 10'], '', 'K2 does not apply to groep 10')
 	assert.equal(rows[1]['y:groep 10'], '', 'K1 does not apply to groep 10')
 	assert.equal(rows[3]['y:groep 10'], 'Not covered')
 	assert.equal(total, ROWS[0])
@@ -356,9 +361,9 @@ test('the matrix shows a covered goal with its whole ancestry and leaves uncover
 	const noTotal = coverageMatrix({ goals, coverageRows: [{ subjectScope: 'all', year: '1', goals: [{ competencyId: 'lone' }] }], selection: { subjectScope: 'all', subjectId: null }, labels: LABELS })
 	assert.deepEqual(noTotal.rows, [])
 	assert.equal(noTotal.total, null)
-	const flat = coverageMatrix({ goals, coverageRows: [{ subjectScope: 'all', goals: [{ competencyId: 'lone', assessed: true, assessedDepth: 'd' }] }], selection: { subjectScope: 'all', subjectId: null }, labels: LABELS, levelLabels: { d: 'Deep' } })
+	const flat = coverageMatrix({ goals, coverageRows: [{ subjectScope: 'all', goals: [{ competencyId: 'lone', assessed: true, assessedDepth: 'd' }] }], selection: { subjectScope: 'all', subjectId: null }, labels: LABELS })
 	assert.deepEqual(flat.columns, [{ key: 'all', label: 'All years', type: 'string', readOnly: true }])
-	assert.deepEqual(flat.rows, [{ id: 'lone', label: 'Q', isHeading: false, all: 'Assessed (Deep)' }])
+	assert.deepEqual(flat.rows, [{ id: 'lone', label: 'Q', isHeading: false, all: 'Assessed' }])
 })
 
 test('gap sections name the subject, fall back to its id or no subject, and sort by subject then year', () => {

@@ -403,6 +403,7 @@ forced migration.
 When a report period is composed, each ReportCard MUST carry `learnerRef`: the UUID of the learner's LearnerProfile, found on `ncUserId`. A learner without a profile gets `learnerRef: null`, which keeps the card out of the portal.
 
 #### Scenario: The card names the pupil's profile
+<!-- @e2e exclude covered by ReportCardComposerTest::testComposeStampsTheLearnerRefFromTheProfileKeyedOnNcUserId (phpunit) -->
 
 - **GIVEN** pupil `leerling-001` with LearnerProfile `lp-001` in a cohort of the period
 - **WHEN** the period is composed

@@ -67,7 +67,7 @@ class ExternalTrainingControllerNotFoundTest extends TestCase {
 			userSession: $userSession,
 			actionAuth: $actionAuth,
 			trainingService: $this->createMock(ExternalTrainingService::class),
-			credentialIssuer: $this->createMock(originalClassName: ExternalTrainingCredentialIssuer::class),
+			credentialIssuer: $this->createMock(type: ExternalTrainingCredentialIssuer::class),
 			callerTenant: $this->createMock(CallerTenantResolver::class),
 			trainingImport: $this->createMock(ExternalTrainingImport::class),
 		);
@@ -136,7 +136,7 @@ class ExternalTrainingControllerNotFoundTest extends TestCase {
 			userSession: $userSession,
 			actionAuth: $this->createMock(ActionAuthService::class),
 			trainingService: $trainingService,
-			credentialIssuer: $this->createMock(originalClassName: ExternalTrainingCredentialIssuer::class),
+			credentialIssuer: $this->createMock(type: ExternalTrainingCredentialIssuer::class),
 			callerTenant: $callerTenant,
 			trainingImport: $this->createMock(ExternalTrainingImport::class),
 		);

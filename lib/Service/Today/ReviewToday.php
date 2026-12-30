@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Today;
 
 use DateTimeImmutable;
-use IntlDateFormatter;
 use OCP\IL10N;
 
 /**
@@ -32,6 +31,7 @@ use OCP\IL10N;
  * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
  */
 final class ReviewToday {
+	use TodayDayText;
 	use RowValues;
 
 	/**
@@ -307,29 +307,4 @@ final class ReviewToday {
 
 		return $this->l10n->t('deadline was %1$s', [$day]);
 	}//end deadlineText()
-
-	/**
-	 * "vrijdag 9 oktober" in the reader's language.
-	 *
-	 * @param DateTimeImmutable $day The day.
-	 *
-	 * @return string
-	 */
-	private function dayText(DateTimeImmutable $day): string {
-		$formatter = new IntlDateFormatter(
-			$this->l10n->getLanguageCode(),
-			IntlDateFormatter::FULL,
-			IntlDateFormatter::NONE,
-			$day->getTimezone(),
-			IntlDateFormatter::GREGORIAN,
-			'EEEE d MMMM'
-		);
-		$text      = $formatter->format($day);
-
-		if (is_string($text) === false) {
-			return $day->format('Y-m-d');
-		}
-
-		return $text;
-	}//end dayText()
 }//end class

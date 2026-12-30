@@ -112,7 +112,7 @@ final class TrainerStepTasksTest extends TestCase {
 	 * @return TrainerStepTasks
 	 */
 	private function tasks(): TrainerStepTasks {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 			self::assertFalse(condition: $_rbac);
 			self::assertFalse(condition: $_multitenancy);
@@ -135,7 +135,7 @@ final class TrainerStepTasksTest extends TestCase {
 			}));
 		});
 
-		$seam = $this->createMock(originalClassName: TaskServiceInterface::class);
+		$seam = $this->createMock(type: TaskServiceInterface::class);
 		$seam->method('findByKey')->willReturnCallback(function (string $key): array {
 			if ($this->seamDown === true) {
 				throw new RuntimeException('task table gone');
@@ -161,9 +161,9 @@ final class TrainerStepTasksTest extends TestCase {
 			return self::task($uuid, 'terminated');
 		});
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => 'nl:' . vsprintf($text, $parameters));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('findGenericLanguage')->willReturn('nl');
 		$factory->method('get')->willReturn($l10n);
 

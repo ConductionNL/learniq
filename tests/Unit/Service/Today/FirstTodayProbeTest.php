@@ -46,7 +46,7 @@ class FirstTodayProbeTest extends TestCase {
 	 * @return TodayContext
 	 */
 	private function daan(): TodayContext {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('daan');
 
 		return new TodayContext(user: $user, now: new DateTimeImmutable('2026-10-05T10:30:00', new DateTimeZone('Europe/Amsterdam')));
@@ -58,7 +58,7 @@ class FirstTodayProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTodaysGroupsAreReadOncePerKind(): void {
-		$reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader = $this->createMock(type: FirstTodayReader::class);
 		$reader->expects(self::once())->method('groupsToday')->willReturn([]);
 		$reader->method('rows')->willReturn([]);
 		$probe = new FirstTodayProbe(reader: $reader);
@@ -75,7 +75,7 @@ class FirstTodayProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRuleReadsNothing(): void {
-		$reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader = $this->createMock(type: FirstTodayReader::class);
 		$reader->expects(self::never())->method('rows');
 		$reader->expects(self::never())->method('groupsToday');
 
@@ -300,7 +300,7 @@ class FirstTodayProbeTest extends TestCase {
 	public function testEachRuleReadsAndCountsItsOwnRows(string $rule, array $reads, array $groups, callable $expected, int $count): void {
 		$asked       = [];
 		$groupsAsked = [];
-		$reader      = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader      = $this->createMock(type: FirstTodayReader::class);
 		$reader->method('rows')->willReturnCallback(
 			static function (string $schema, array $filters=[]) use (&$asked): array {
 				$asked[] = [$schema, $filters];
@@ -329,7 +329,7 @@ class FirstTodayProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testOwnSessionsCarryTheirMarkCount(): void {
-		$reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader = $this->createMock(type: FirstTodayReader::class);
 		$reader->expects(self::once())->method('groupsToday')->with(self::isInstanceOf(className: TodayContext::class), true)->willReturn(
 			[
 				['cohort' => ['id' => 'c-1'], 'sessions' => [['id' => 's-1'], ['uuid' => 's-2']], 'records' => ['s-1' => 3, 's-2' => 1]],
@@ -349,7 +349,7 @@ class FirstTodayProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testGroupsAreCachedPerKindAndDay(): void {
-		$reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader = $this->createMock(type: FirstTodayReader::class);
 		$asked  = [];
 		$reader->method('groupsToday')->willReturnCallback(
 			static function (TodayContext $context, bool $own) use (&$asked): array {
@@ -378,7 +378,7 @@ class FirstTodayProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingHandInsSizesGroupsByUuidToo(): void {
-		$reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader = $this->createMock(type: FirstTodayReader::class);
 		$reader->method('groupsToday')->willReturn([['cohort' => ['uuid' => 'c-4a', 'learnerIds' => ['a', 'b']]], ['cohort' => ['id' => 'c-x']]]);
 		$reader->method('rows')->willReturn(
 			[['id' => 'a-2', 'cohortId' => 'c-4a', 'dueAt' => '2026-10-05T17:00:00+02:00', 'lifecycle' => 'published', 'submissionCount' => 0]]

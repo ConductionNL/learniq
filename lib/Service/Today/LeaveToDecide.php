@@ -24,7 +24,6 @@ namespace OCA\Learniq\Service\Today;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use IntlDateFormatter;
 use OCP\IL10N;
 
 /**
@@ -34,6 +33,7 @@ use OCP\IL10N;
  */
 final class LeaveToDecide {
 	use RowValues;
+	use TodayDayText;
 
 	/**
 	 * Where a request opens, the detail page of the leave list (LeaveRequestDetail).
@@ -167,7 +167,7 @@ final class LeaveToDecide {
 		$from = new DateTimeImmutable($from->format('Y-m-d'), $zone);
 		$until = self::moment(value: $request['dateTo'] ?? null);
 		if ($until === null || $until->format('Y-m-d') <= $from->format('Y-m-d')) {
-			return $this->l10n->t('%1$s on %2$s', [$reason, $this->day(day: $from, pattern: 'EEEE d MMMM')]);
+			return $this->l10n->t('%1$s on %2$s', [$reason, $this->dayInPattern(day: $from, pattern: 'EEEE d MMMM')]);
 		}
 
 		$until = new DateTimeImmutable($until->format('Y-m-d'), $zone);
@@ -178,32 +178,8 @@ final class LeaveToDecide {
 
 		return $this->l10n->t(
 			'%1$s from %2$s to %3$s',
-			[$reason, $this->day(day: $from, pattern: $first), $this->day(day: $until, pattern: 'EEEE d MMMM')]
+			[$reason, $this->dayInPattern(day: $from, pattern: $first), $this->dayInPattern(day: $until, pattern: 'EEEE d MMMM')]
 		);
 	}//end what()
 
-	/**
-	 * A day in the reader's language.
-	 *
-	 * @param DateTimeImmutable $day     The day.
-	 * @param string            $pattern The ICU pattern.
-	 *
-	 * @return string
-	 */
-	private function day(DateTimeImmutable $day, string $pattern): string {
-		$formatter = new IntlDateFormatter(
-			$this->l10n->getLanguageCode(),
-			IntlDateFormatter::FULL,
-			IntlDateFormatter::NONE,
-			$day->getTimezone(),
-			IntlDateFormatter::GREGORIAN,
-			$pattern
-		);
-		$text      = $formatter->format($day);
-		if (is_string($text) === false) {
-			return $day->format('Y-m-d');
-		}
-
-		return $text;
-	}//end day()
 }//end class

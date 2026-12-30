@@ -155,7 +155,7 @@ class ExternalTrainingControllerIssueCredentialTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 
 		$objectService = $this->objectService();
-		$training      = new ExternalTrainingService(objectService: $objectService, logger: $this->createStub(originalClassName: LoggerInterface::class));
+		$training      = new ExternalTrainingService(objectService: $objectService, logger: $this->createStub(type: LoggerInterface::class));
 		$signing       = $this->signingService(tenantHasKey: $tenantHasKey);
 
 		$class = new ReflectionClass(ExternalTrainingController::class);

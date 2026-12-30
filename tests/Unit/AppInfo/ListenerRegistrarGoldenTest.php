@@ -31,6 +31,7 @@ use OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Learniq\Listener\Registrar\GradingListenerRegistrar::class)]
 #[CoversClass(\OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar::class)]
 #[CoversClass(\OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar::class)]
-#[CoversClass(\OCA\Learniq\Listener\Registrar\RegistersEventListeners::class)]
+#[CoversTrait(\OCA\Learniq\Listener\Registrar\RegistersEventListeners::class)]
 #[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar::class)]
 #[UsesClass(\OCA\Learniq\Listener\Registrar\CaseListenerRegistrar::class)]

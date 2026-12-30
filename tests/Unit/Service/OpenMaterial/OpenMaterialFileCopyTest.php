@@ -73,8 +73,8 @@ class OpenMaterialFileCopyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->client = $this->createMock(originalClassName: OpenMaterialSourceClient::class);
-		$this->folder = $this->createMock(originalClassName: Folder::class);
+		$this->client = $this->createMock(type: OpenMaterialSourceClient::class);
+		$this->folder = $this->createMock(type: Folder::class);
 		$this->folder->method('get')->willThrowException(new NotFoundException());
 		$this->folder->method('nodeExists')->willReturn(false);
 		$this->folder->method('newFile')->willReturnCallback(function (string $path, string $content) {
@@ -87,14 +87,14 @@ class OpenMaterialFileCopyTest extends TestCase {
 	 * @return OpenMaterialFileCopy The service under test.
 	 */
 	private function copier(): OpenMaterialFileCopy {
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->with('docent')->willReturn($this->folder);
 
 		return new OpenMaterialFileCopy(
 			client: $this->client,
 			rules: new MaterialLicenceRules(),
 			rootFolder: $root,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end copier()
 
@@ -102,7 +102,7 @@ class OpenMaterialFileCopyTest extends TestCase {
 	 * @return IUser The teacher.
 	 */
 	private function teacher(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('docent');
 
 		return $user;

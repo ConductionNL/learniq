@@ -50,7 +50,7 @@ class FrozenAttestationLinesTest extends TestCase {
 	 * @return array<int,string>
 	 */
 	private function linesFor(array $rows): array {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $query) use ($rows): array {
 				$this->queries[] = $query;

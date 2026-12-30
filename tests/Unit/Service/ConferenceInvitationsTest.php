@@ -373,7 +373,7 @@ class ConferenceInvitationsTest extends TestCase {
 	 * @return ObjectService
 	 */
 	private function objectService(RegisterFaithfulStore $store): ObjectService {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			static fn (array $config, bool $_rbac=true, bool $_multitenancy=true): array => $store->findAll($config, $_rbac, $_multitenancy)
 		);

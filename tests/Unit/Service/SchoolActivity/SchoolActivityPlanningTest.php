@@ -119,7 +119,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	 * @return SchoolActivityPlanning
 	 */
 	private function planning(): SchoolActivityPlanning {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = []): array {
 				$filters = ($config['filters'] ?? []);
@@ -160,11 +160,11 @@ class SchoolActivityPlanningTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1789000000);
 
 		return new SchoolActivityPlanning(
-			records: new ActivityRecords(objectService: $objects, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			records: new ActivityRecords(objectService: $objects, logger: $this->createMock(type: LoggerInterface::class)),
 			places: new ActivityPlaces(),
 			drafts: new ActivityDraft(),
 			time: $time

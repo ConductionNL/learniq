@@ -34,6 +34,7 @@ namespace OCA\Learniq\Listener;
 
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Support\MomentOrNull;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -53,6 +54,7 @@ use Throwable;
  * @spec openspec/specs/attendance/spec.md#requirement-a-teacher-opens-a-self-check-in-window-for-a-lesson
  */
 class CheckInWindowStamp implements IEventListener {
+	use MomentOrNull;
 
 	private const REGISTER = 'learniq';
 
@@ -261,15 +263,11 @@ class CheckInWindowStamp implements IEventListener {
 	 * @return DateTimeImmutable|null
 	 */
 	private function time(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || $value === '') {
+		if (is_string($value) === false) {
 			return null;
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $exception) {
-			return null;
-		}
+		return $this->moment(value: $value);
 	}//end time()
 
 	/**

@@ -47,7 +47,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return IUser
 	 */
 	private function daan(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('daan');
 		return $user;
 	}//end daan()
@@ -67,15 +67,15 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheContextIsNowInTheCallersZone(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('zone')->willReturn(new DateTimeZone('Europe/Amsterdam'));
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(type: ITimeFactory::class);
 		$clock->method('getTime')->willReturn((new DateTimeImmutable('2026-10-04T22:30:00Z'))->getTimestamp());
 
 		$context = (new FirstTodayReader(
-			objectService: $this->createMock(originalClassName: ObjectService::class),
+			objectService: $this->createMock(type: ObjectService::class),
 			access: $access,
-			reader: $this->createMock(originalClassName: RollCallReader::class),
+			reader: $this->createMock(type: RollCallReader::class),
 			time: $clock
 		))
 			->contextFor(user: $this->daan());
@@ -91,12 +91,12 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testOwnGroupsCarryLessonsMarksAndReports(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([
 			['id' => 'groep-7', 'name' => 'Groep 7', 'learnerIds' => ['vera', 'sami', '']],
 			['id' => 'groep-3', 'name' => 'Groep 3', 'learnerIds' => ['x']],
 		]);
-		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader = $this->createMock(type: RollCallReader::class);
 		$reader->method('teachersOf')->willReturnMap(
 			[
 				[['id' => 'groep-7', 'name' => 'Groep 7', 'learnerIds' => ['vera', 'sami', '']], ['daan']],
@@ -115,7 +115,7 @@ class FirstTodayReaderTest extends TestCase {
 			),
 			access: $access,
 			reader: $reader,
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			time: $this->createMock(type: ITimeFactory::class)
 		))
 			->groupsToday(context: $this->monday(), own: true, withCancelled: false, withMarks: true);
 
@@ -131,14 +131,14 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerWhoMayOpenNoRegisterGetsNoGroups(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willThrowException(new RollCallException(message: 'no', status: RollCallException::FORBIDDEN));
 
 		$reader = new FirstTodayReader(
-			objectService: $this->createMock(originalClassName: ObjectService::class),
+			objectService: $this->createMock(type: ObjectService::class),
 			access: $access,
-			reader: $this->createMock(originalClassName: RollCallReader::class),
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			reader: $this->createMock(type: RollCallReader::class),
+			time: $this->createMock(type: ITimeFactory::class)
 		);
 
 		self::assertSame(expected: [], actual: $reader->groupsToday(context: $this->monday(), own: false, withCancelled: false, withMarks: true));
@@ -158,16 +158,16 @@ class FirstTodayReaderTest extends TestCase {
 				return ['id' => 'b'];
 			}
 		};
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(['filters' => ['register' => 'learniq', 'schema' => 'leave-request', 'lifecycle' => 'submitted'], 'limit' => 500])
 			->willReturn([['id' => 'a'], $entity, 'junk']);
 
 		$reader = new FirstTodayReader(
 			objectService: $objects,
-			access: $this->createMock(originalClassName: RollCallAccess::class),
-			reader: $this->createMock(originalClassName: RollCallReader::class),
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			access: $this->createMock(type: RollCallAccess::class),
+			reader: $this->createMock(type: RollCallReader::class),
+			time: $this->createMock(type: ITimeFactory::class)
 		);
 
 		self::assertSame(
@@ -181,7 +181,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStaffRowWithoutANameTakesTheDisplayName(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturn(
 			[
 				['ncUserId' => 'vo-docent-07', 'qualifications' => []],
@@ -189,14 +189,14 @@ class FirstTodayReaderTest extends TestCase {
 				['name' => 'no account'],
 			]
 		);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap([['vo-docent-07', 'Sander Bos']]);
 
 		$reader = new FirstTodayReader(
 			objectService: $objects,
-			access: $this->createMock(originalClassName: RollCallAccess::class),
-			reader: $this->createMock(originalClassName: RollCallReader::class),
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			access: $this->createMock(type: RollCallAccess::class),
+			reader: $this->createMock(type: RollCallReader::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			users: $users
 		);
 
@@ -215,7 +215,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return ObjectService
 	 */
 	private function markRows(array $sessionIds, array $rows): ObjectService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(['filters' => ['register' => 'learniq', 'schema' => 'attendance-record', 'sessionId' => $sessionIds], 'limit' => 1000], false, false)
 			->willReturn($rows);
@@ -234,10 +234,10 @@ class FirstTodayReaderTest extends TestCase {
 	 */
 	private function reader(?ObjectService $objects=null, ?RollCallAccess $access=null, ?RollCallReader $reader=null): FirstTodayReader {
 		return new FirstTodayReader(
-			objectService: ($objects ?? $this->createMock(originalClassName: ObjectService::class)),
-			access: ($access ?? $this->createMock(originalClassName: RollCallAccess::class)),
-			reader: ($reader ?? $this->createMock(originalClassName: RollCallReader::class)),
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			objectService: ($objects ?? $this->createMock(type: ObjectService::class)),
+			access: ($access ?? $this->createMock(type: RollCallAccess::class)),
+			reader: ($reader ?? $this->createMock(type: RollCallReader::class)),
+			time: $this->createMock(type: ITimeFactory::class)
 		);
 	}//end reader()
 
@@ -277,9 +277,9 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllGroupsAskForCancelledLessonsByUuid(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-7', 'learnerIds' => ['vera', 3]]]);
-		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader = $this->createMock(type: RollCallReader::class);
 		$reader->expects(self::never())->method('teachersOf');
 		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
 			->with(['groep-7'], '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
@@ -309,9 +309,9 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testSessionsTodayWithCancelledReadsOnlyTheLessons(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-7'], ['id' => 'groep-8']]);
-		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader = $this->createMock(type: RollCallReader::class);
 		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
 			->willReturnCallback(
 				static fn (array $ids): array => array_combine(
@@ -336,7 +336,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testMentorGroupsReadOnlyTheGroupsSheMentors(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn(
 			[
 				['id' => 'groep-7', 'mentorId' => 'anne', 'learnerIds' => ['vera']],
@@ -344,7 +344,7 @@ class FirstTodayReaderTest extends TestCase {
 				['id' => 'groep-9', 'learnerIds' => ['noor']],
 			]
 		);
-		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader = $this->createMock(type: RollCallReader::class);
 		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
 			->with(['groep-8'], '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
 			->willReturn(['groep-8' => [['id' => 's-1', 'lifecycle' => 'cancelled']]]);
@@ -363,7 +363,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryGroupsReportsComeFromOneRead(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn(
 			[
 				['id' => 'groep-7', 'learnerIds' => ['vera', 'sami']],
@@ -371,7 +371,7 @@ class FirstTodayReaderTest extends TestCase {
 				['id' => 'groep-9'],
 			]
 		);
-		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader = $this->createMock(type: RollCallReader::class);
 		$reader->method('sessionsWithCancelledOnMany')->willReturn([]);
 		$reader->expects(self::once())->method('reportsOn')->with(['vera', 'sami', 'noor'], '2026-10-05')
 			->willReturn(['noor' => ['id' => 'r-2'], 'vera' => ['id' => 'r-1']]);
@@ -390,9 +390,9 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testDroppedGroupsKeepOnlyTheCancelledLessons(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([['id' => 'groep-7'], ['uuid' => 'groep-8']]);
-		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader = $this->createMock(type: RollCallReader::class);
 		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
 			->with(['groep-7', 'groep-8'], '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
 			->willReturn(
@@ -403,7 +403,7 @@ class FirstTodayReaderTest extends TestCase {
 			);
 		$reader->method('recordsOf')->willReturn([]);
 		$reader->method('reportsOn')->willReturn([]);
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(['filters' => ['register' => 'learniq', 'schema' => 'subjectteacherassignment', 'cohortId' => ['groep-7']], 'limit' => 500])
 			->willReturn([['cohortId' => 'groep-7', 'courseId' => 'c-1', 'teacherId' => 'anne']]);
@@ -422,13 +422,13 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testDroppedGroupsReadNoMarksAndNoReports(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([['id' => 'groep-7', 'learnerIds' => ['vera']]]);
-		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader = $this->createMock(type: RollCallReader::class);
 		$reader->method('sessionsWithCancelledOnMany')->willReturn(['groep-7' => [['id' => 's-2', 'lifecycle' => 'cancelled']]]);
 		$reader->expects(self::never())->method('recordsOf');
 		$reader->expects(self::never())->method('reportsOn');
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturn([]);
 
 		$groups = $this->reader(objects: $objects, access: $access, reader: $reader)->droppedGroupsToday(context: $this->monday());
@@ -443,15 +443,15 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testADroppedGroupByUuidReadsItsTeachersByUuid(): void {
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-8']]);
-		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader = $this->createMock(type: RollCallReader::class);
 		$reader->method('sessionsWithCancelledOnMany')->willReturnCallback(
 			static fn (array $cohortIds): array => array_fill_keys($cohortIds, [['id' => 's-3', 'lifecycle' => 'cancelled']])
 		);
 		$reader->method('recordsOf')->willReturn([]);
 		$reader->method('reportsOn')->willReturn([]);
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(['filters' => ['register' => 'learniq', 'schema' => 'subjectteacherassignment', 'cohortId' => ['groep-8']], 'limit' => 500])
 			->willReturn([]);
@@ -467,7 +467,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubjectTeachersArePerCourseOfThatGroup(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturn(
 			[
 				['cohortId' => 'groep-7', 'courseId' => 'c-1', 'teacherId' => 'anne'],
@@ -491,7 +491,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubjectTeachersOfGroupsReadsOnceAndKeysByGroup(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')->with(
 			self::callback(static fn (array $config): bool => ($config['filters']['cohortId'] ?? null) === ['groep-7', 'groep-8'])
 		)->willReturn(
@@ -515,7 +515,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testProfilesAndUnexcusedMarksComeFromTheRollCall(): void {
-		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader = $this->createMock(type: RollCallReader::class);
 		$reader->expects(self::once())->method('profilesOf')->with(['vera'])->willReturn(['vera' => ['fullName' => 'Vera']]);
 		$reader->expects(self::once())->method('unexcusedOf')->with(['sami'])->willReturn([['learnerId' => 'sami']]);
 		$today = $this->reader(reader: $reader);
@@ -530,7 +530,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoPupilsHaveNoSignalSources(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::never())->method('findAll');
 
 		self::assertSame(
@@ -545,7 +545,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignalSourcesAreReadForThePupils(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$asked   = [];
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$asked): array {
@@ -586,7 +586,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStaffRowWithoutANameAndNoUserManagerKeepsNoName(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturn([['ncUserId' => 'anne']]);
 
 		self::assertSame(expected: ['anne' => ['ncUserId' => 'anne']], actual: $this->reader(objects: $objects)->staffByUser());
@@ -598,7 +598,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testPupilNamesOfNoIdsReadsNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::never())->method('findAll');
 		$today = new FirstTodayPupilNames(objectService: $objects);
 
@@ -612,7 +612,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testPupilNamesOfReadsOnlyTheNamesOfThoseProfiles(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(
 				['filters' => ['register' => 'learniq', 'schema' => 'learner-profile'], 'ids' => ['p-1', 'p-2', 'p-3'], 'limit' => 3],
@@ -645,7 +645,7 @@ class FirstTodayReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testPupilNamesByUserReadsOnlyTheNamesOfThoseUsers(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(
 				['filters' => ['register' => 'learniq', 'schema' => 'learner-profile', 'ncUserId' => ['vera', 'sami']], 'limit' => 2],

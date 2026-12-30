@@ -89,13 +89,13 @@ class CohortSyncLineTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
 	 */
 	public function testTheEndpointWordsTheLineOverTheCallersGroups(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturnOnConsecutiveCalls($user, $user, null);
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturnOnConsecutiveCalls(self::COHORTS, [['name' => 'x']]);
 		$access->method('zone')->willReturn(new DateTimeZone('Europe/Amsterdam'));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('n')->willReturnCallback(
 			static function (string $one, string $many, int $count, array $parameters): string {
 				if ($count === 1) {
@@ -107,7 +107,7 @@ class CohortSyncLineTest extends TestCase {
 		);
 
 		$controller = new CohortSyncLineController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			access: $access,
 			l10n: $l10n,
 			userSession: $session
@@ -124,15 +124,15 @@ class CohortSyncLineTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadLeavesTheLineOutWith503(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(type: IUser::class));
+		$access = $this->createMock(type: RollCallAccess::class);
 		$access->method('cohortsFor')->willThrowException(new \RuntimeException('store down'));
 
 		$response = (new CohortSyncLineController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			access: $access,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(type: IL10N::class),
 			userSession: $session
 		))->show();
 

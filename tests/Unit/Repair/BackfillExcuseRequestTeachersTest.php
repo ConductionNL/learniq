@@ -217,7 +217,7 @@ class BackfillExcuseRequestTeachersTest extends TestCase {
 	 * @spec openspec/changes/excuse-reports-follow-the-pupils-group/specs/attendance/spec.md#requirement-existing-absence-reports-get-their-group-teachers
 	 */
 	public function testTheStepRunsOnUpgrade(): void {
-		$info = simplexml_load_file(dirname(__DIR__, 3) . '/appinfo/info.xml');
+		$info = simplexml_load_string((string) file_get_contents(dirname(__DIR__, 3) . '/appinfo/info.xml'));
 		$steps = array_map('strval', iterator_to_array($info->{'repair-steps'}->{'post-migration'}->step, false));
 
 		self::assertContains(BackfillExcuseRequestTeachers::class, $steps);

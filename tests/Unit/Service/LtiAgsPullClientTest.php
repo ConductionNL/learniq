@@ -71,14 +71,14 @@ class LtiAgsPullClientTest extends TestCase {
 	 * @return LtiAgsPullClient
 	 */
 	private function client(array $config, string|RuntimeException $answer): LtiAgsPullClient {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$body = '';
 		if (is_string($answer) === true) {
 			$body = $answer;
 		}
 
 		$response->method('getBody')->willReturn($body);
-		$http = $this->createMock(originalClassName: IClient::class);
+		$http = $this->createMock(type: IClient::class);
 		$http->method('get')->willReturnCallback(
 			function (string $uri, array $options = []) use ($response, $answer): IResponse {
 				$this->requests[] = [$uri, $options];
@@ -89,13 +89,13 @@ class LtiAgsPullClientTest extends TestCase {
 				return $response;
 			}
 		);
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(type: IClientService::class);
 		$clients->method('newClient')->willReturn($http);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://nc.test' . $url);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($config): string {
 				if ($app !== 'learniq') {
@@ -106,10 +106,10 @@ class LtiAgsPullClientTest extends TestCase {
 			}
 		);
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $id): bool => $id === 'openconnector');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->logged[] = ['error', $message, $context];
 		});
