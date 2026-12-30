@@ -121,6 +121,8 @@ to resolve.
 - THEN the Course detail page renders for `some-uuid`
 - AND no 404 or redirect-to-dashboard occurs
 
+<!-- @e2e exclude covered by tests/unit-js/courseDeepLink.test.mjs 'a course deep link resolves to the Course detail page for its id' and 'a course deep link is not caught by the redirect to the dashboard' (node unit test, npm run test:js-unit) -->
+
 ### Requirement: REQ-LPC-003 — INVARIANT: every former child leaf's page route MUST remain routable and every leaf MUST be reachable as a card or direct deep link
 
 The cards-collapse MUST NOT remove any `pages[]` entry, rename any route, or prevent
