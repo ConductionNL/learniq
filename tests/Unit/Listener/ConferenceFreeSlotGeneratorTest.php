@@ -109,6 +109,39 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * Two hours of availability with 10-minute times and 5 minutes between them give eight free times.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-the-teacher-creates-free-times
+	 */
+	public function testEveningAvailabilityIsCutIntoTenMinuteTimesWithFiveMinutesBetween(): void {
+		$this->store->rows['teacher-availability'][0]['blocks'] = [['startsAt' => '2026-10-08T18:00:00+02:00', 'endsAt' => '2026-10-08T20:00:00+02:00']];
+		$round = array_merge($this->round(), ['slotDurationMinutes' => 10, 'bufferMinutes' => 5]);
+
+		$this->generator()->handle($this->opened(round: $round));
+
+		$slots = $this->store->rows['conference-slot'];
+		$this->assertSame(
+			expected: [
+				'2026-10-08T18:00:00+02:00',
+				'2026-10-08T18:15:00+02:00',
+				'2026-10-08T18:30:00+02:00',
+				'2026-10-08T18:45:00+02:00',
+				'2026-10-08T19:00:00+02:00',
+				'2026-10-08T19:15:00+02:00',
+				'2026-10-08T19:30:00+02:00',
+				'2026-10-08T19:45:00+02:00',
+			],
+			actual: array_column($slots, 'startsAt')
+		);
+		$this->assertSame(expected: '2026-10-08T18:10:00+02:00', actual: $slots[0]['endsAt']);
+		$this->assertSame(expected: '2026-10-08T19:55:00+02:00', actual: $slots[7]['endsAt']);
+		$this->assertSame(expected: [self::VERA, self::DAAN], actual: $slots[0]['eligibleLearnerRefs']);
+
+	}//end testEveningAvailabilityIsCutIntoTenMinuteTimesWithFiveMinutesBetween()
+
+	/**
 	 * Opening booking in a direct round cuts the submitted availability into
 	 * free slots of the round's length and buffer, bookable by the invited
 	 * pupils of the teacher's own group, with the teacher's name and a label
