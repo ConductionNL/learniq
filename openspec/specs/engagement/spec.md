@@ -38,6 +38,8 @@ implemented in the `assignments` capability and is out of scope for this capabil
 <!-- @e2e exclude Backend event-listener logic (PointAwardTriggerHandler); verified by PHPUnit (PointAwardTriggerHandlerTest covering each of the three transitions plus a negative test asserting no PointRule.kind exists for peer review); no scholiq DOM surface for a listener reacting to a lifecycle transition. -->
 
 #### Scenario: Completing mandatory training awards enrolment-completed points
+<!-- @e2e exclude covered by PointAwardTriggerHandlerTest::testEnrolmentCompletedAwardsPoints (phpunit: a completed enrolment creates an award for the learner that names the rule and the enrolment as its source) -->
+
 
 - **GIVEN** an `active` `PointRule` with `kind: enrolment-completed`
 - **AND** a learner's `Enrolment` about to transition to `completed` via the existing xAPI completion bridge
@@ -46,6 +48,8 @@ implemented in the `assignments` capability and is out of scope for this capabil
   `sourceObjectId`
 
 #### Scenario: An on-time submission awards submission-on-time points, a late one does not
+<!-- @e2e exclude covered by PointAwardTriggerHandlerTest::testOnTimeSubmissionAwardsEveryLearner and testLateSubmissionAwardsNothing (phpunit: an on-time submission awards, a late one creates no award) -->
+
 
 - **GIVEN** an `active` `PointRule` with `kind: submission-on-time`
 - **AND** a learner's `Submission` transitions from `draft` to `submitted` with `isLate: false`
@@ -55,6 +59,8 @@ implemented in the `assignments` capability and is out of scope for this capabil
   for that rule
 
 #### Scenario: A passing GradeEntry awards finalgrade-passed points
+<!-- @e2e exclude covered by PointAwardTriggerHandlerTest::testPassingGradeEntryAwardsPoints and testFailingGradeEntryAwardsNothing (phpunit: a passing published grade awards, a failing one does not) -->
+
 
 - **GIVEN** an `active` `PointRule` with `kind: finalgrade-passed`
 - **AND** a `GradeEntry` transitions to `published`, and `GradeFormulaEvaluator::evaluate()` for the
@@ -81,6 +87,8 @@ award time and MUST NOT be recomputed or altered by a later edit to the originat
 <!-- @e2e exclude Idempotency-key check and immutability are backend logic verified by PHPUnit PointAwardTriggerHandlerTest::testRepublishDoesNotDuplicateAward and PointAwardTriggerHandlerTest::testRuleEditDoesNotReprisePastAwards; no scholiq DOM surface for this guard. -->
 
 #### Scenario: Republishing a revised GradeEntry does not duplicate the award
+<!-- @e2e exclude covered by PointAwardTriggerHandlerTest::testRepublishDoesNotDuplicateAward (phpunit: a second publish of the same grade finds the existing award and creates none) -->
+
 
 - **GIVEN** a learner already holds a `PointAward` for `(learnerId, pointRuleId, curriculumPlanId)`
 - **WHEN** the same `GradeEntry` is `revise`d and then `republish`ed, and `GradeFormulaEvaluator` again
@@ -117,6 +125,8 @@ register (only `count`/`count_distinct` are precedented). Recomputation MUST be 
 - **THEN** `LearnerEngagement.levelId` updates to that `EngagementLevel`
 
 #### Scenario: A streak milestone awards a bonus PointAward exactly once
+<!-- @e2e exclude covered by LearnerEngagementRollupJobTest::testStreakCrossingAwardsBonusExactlyOnce and testNoForwardStreakProgressAwardsNoBonus (phpunit: crossing the milestone awards one bonus, no progress awards none) -->
+
 
 - **GIVEN** an `active` `PointRule` with `kind: streak-milestone` and `milestoneDays: 7`
 - **AND** a learner whose `currentStreakDays` is about to cross from 6 to 7
