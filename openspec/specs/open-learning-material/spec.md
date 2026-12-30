@@ -144,6 +144,7 @@ state whether adding makes a link or a copy before the teacher confirms.
 - **AND** unticking CC BY-NC-ND 3.0 takes 210 results to 201, and its row stays so she can tick it again
 
 #### Scenario: Edurep does not answer
+<!-- @e2e exclude covered in part by tests/unit-js/openMaterialSourceDown.test.mjs (node test: a timeout sets the panel down, which says Edurep does not answer and offers Try again and Search your own files); that the panel is drawn in a browser and that already added materials stay usable are not asserted -->
 - **GIVEN** the integriq source returns a timeout
 - **WHEN** the teacher searches
 - **THEN** the panel shows "Edurep antwoordt niet" with Opnieuw proberen and Zoek in eigen bestanden
