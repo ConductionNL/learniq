@@ -75,36 +75,72 @@ final class MentorSignalRows {
 	 * @return string
 	 */
 	private function what(array $signal, array $staff, IL10N $l10n): string {
-		switch ($signal['kind']) {
-			case 'attendance':
-				$hours = (int)($signal['hours'] ?? 0);
-				if ($hours === 0) {
-					return $l10n->t('An attendance flag is open');
-				}
-				return $l10n->n('%n lesson hour absent without notice', '%n lesson hours absent without notice', $hours);
-			case 'grades':
-				$failing = (array)$signal['failing'];
-				if (count($failing) === 1) {
-					return $l10n->t(
-						'%1$s stands at %2$s',
-						[(string)$failing[0]['course'], self::decimal(value: (float)$failing[0]['value'], l10n: $l10n)]
-					);
-				}
-				return $l10n->n(
-					'%n subject below a pass, average %1$s',
-					'%n subjects below a pass, average %1$s',
-					count($failing),
-					[self::decimal(value: (float)$signal['average'], l10n: $l10n)]
-				);
-			case 'illness':
-				return $l10n->n('Ill today. %n day ill since the summer', 'Ill today. %n days ill since the summer', (int)$signal['days']);
-			default:
-				if (isset($signal['authorId']) === true) {
-					return $l10n->t('New note from %1$s', [self::staffName(staff: $staff, uid: (string)$signal['authorId'])]);
-				}
-				return $l10n->t('Support request: %1$s', [(string)($signal['domain'] ?? '')]);
-		}//end switch
+		return match ($signal['kind']) {
+			'attendance' => $this->attendanceText(signal: $signal, l10n: $l10n),
+			'grades'     => $this->gradesText(signal: $signal, l10n: $l10n),
+			'illness'    => $l10n->n('Ill today. %n day ill since the summer', 'Ill today. %n days ill since the summer', (int)$signal['days']),
+			default      => $this->careText(signal: $signal, staff: $staff, l10n: $l10n),
+		};
 	}//end what()
+
+	/**
+	 * The line of an attendance signal: the hours absent without notice, or that a flag is open.
+	 *
+	 * @param array<string, mixed> $signal The signal.
+	 * @param IL10N                $l10n   The reader's language.
+	 *
+	 * @return string
+	 */
+	private function attendanceText(array $signal, IL10N $l10n): string {
+		$hours = (int)($signal['hours'] ?? 0);
+		if ($hours === 0) {
+			return $l10n->t('An attendance flag is open');
+		}
+
+		return $l10n->n('%n lesson hour absent without notice', '%n lesson hours absent without notice', $hours);
+	}//end attendanceText()
+
+	/**
+	 * The line of a grades signal: the one failing subject with its mark, or how many are below a pass.
+	 *
+	 * @param array<string, mixed> $signal The signal.
+	 * @param IL10N                $l10n   The reader's language.
+	 *
+	 * @return string
+	 */
+	private function gradesText(array $signal, IL10N $l10n): string {
+		$failing = (array)$signal['failing'];
+		if (count($failing) === 1) {
+			return $l10n->t(
+				'%1$s stands at %2$s',
+				[(string)$failing[0]['course'], self::decimal(value: (float)$failing[0]['value'], l10n: $l10n)]
+			);
+		}
+
+		return $l10n->n(
+			'%n subject below a pass, average %1$s',
+			'%n subjects below a pass, average %1$s',
+			count($failing),
+			[self::decimal(value: (float)$signal['average'], l10n: $l10n)]
+		);
+	}//end gradesText()
+
+	/**
+	 * The line of a care signal: a new note and who wrote it, else the support request's domain.
+	 *
+	 * @param array<string, mixed>                $signal The signal.
+	 * @param array<string, array<string, mixed>> $staff  Staff rows by user id.
+	 * @param IL10N                               $l10n   The reader's language.
+	 *
+	 * @return string
+	 */
+	private function careText(array $signal, array $staff, IL10N $l10n): string {
+		if (isset($signal['authorId']) === true) {
+			return $l10n->t('New note from %1$s', [self::staffName(staff: $staff, uid: (string)$signal['authorId'])]);
+		}
+
+		return $l10n->t('Support request: %1$s', [(string)($signal['domain'] ?? '')]);
+	}//end careText()
 
 	/**
 	 * The pill of a kind.
