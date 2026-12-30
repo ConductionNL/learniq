@@ -44,20 +44,32 @@ trait TodayDayText {
 	 * @return string
 	 */
 	private function dayText(DateTimeImmutable $day): string {
+		return $this->dayInPattern(day: $day, pattern: 'EEEE d MMMM');
+	}//end dayText()
+
+	/**
+	 * A day in the reader's language by an ICU pattern, or the ISO date when
+	 * the day cannot be formatted.
+	 *
+	 * @param DateTimeImmutable $day     The day.
+	 * @param string            $pattern The ICU pattern, for example 'd MMMM'.
+	 *
+	 * @return string
+	 */
+	private function dayInPattern(DateTimeImmutable $day, string $pattern): string {
 		$formatter = new IntlDateFormatter(
 			$this->l10n->getLanguageCode(),
 			IntlDateFormatter::FULL,
 			IntlDateFormatter::NONE,
 			$day->getTimezone(),
 			IntlDateFormatter::GREGORIAN,
-			'EEEE d MMMM'
+			$pattern
 		);
 		$text      = $formatter->format($day);
-
 		if (is_string($text) === false) {
 			return $day->format('Y-m-d');
 		}
 
 		return $text;
-	}//end dayText()
+	}//end dayInPattern()
 }//end trait
