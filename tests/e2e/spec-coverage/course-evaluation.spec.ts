@@ -6,6 +6,7 @@
  * Covers (UI-observable surface):
  *   @e2e openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-opens-the-course-quality-report-and-sees-the-score-trend
  *   @e2e openspec/specs/course-evaluation/spec.md#scenario-a-reviewer-records-an-improvement-action-against-a-campaigns-results
+ *   @e2e openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md#scenario-a-coordinator-downloads-the-report-in-one-of-the-engines-writers
  *
  * The anonymity mechanism (guard/handler identity split), the eligibility/
  * duplicate-submission guard, the reminder dispatch, and the quality-score
@@ -79,6 +80,70 @@ test.describe('course-evaluation — quality report and improvement actions', ()
 		expect(fatal, `unexpected fatal errors: ${fatal.join(' | ')}`).toHaveLength(
 			0,
 		)
+	})
+
+	// @e2e openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md#scenario-a-coordinator-downloads-the-report-in-one-of-the-engines-writers
+	test('the course quality report downloads the engine render as csv', async ({
+		loggedInPage: page,
+	}) => {
+		// The register and the engine answer from fixtures, so the test needs
+		// no seeded course; it checks what the screen asks and what it saves.
+		await page.route('**/api/objects/learniq/Course?**', (route) =>
+			route.fulfill({
+				json: { results: [{ id: 'course-e2e', name: 'E2E course' }] },
+			}),
+		)
+		await page.route('**/api/objects/learniq/evaluation-campaign?**', (route) =>
+			route.fulfill({ json: { results: [] } }),
+		)
+		await page.route(
+			'**/api/objects/learniq/course-evaluation-response?**',
+			(route) => route.fulfill({ json: { results: [] } }),
+		)
+		const engineBodies: Record<string, unknown>[] = []
+		await page.route('**/apps/openregister/api/reports/generate', (route) => {
+			const body = route.request().postDataJSON()
+			engineBodies.push(body)
+			if (body.format === 'json') {
+				return route.fulfill({
+					json: {
+						table: {
+							rows: [['2025-2026', 'P1', null, 7.5, 12, 20, 0.6]],
+						},
+					},
+				})
+			}
+			return route.fulfill({
+				status: 200,
+				contentType: 'text/csv',
+				headers: {
+					'Content-Disposition':
+						'attachment; filename="course-quality-e2e.csv"',
+				},
+				body: 'Period,Average score\n2025-2026 P1,7.5\n',
+			})
+		})
+
+		await page.goto(CourseQualityReport)
+		await expect(page.locator('#learniq-app')).not.toBeEmpty({ timeout: 20_000 })
+		await page.getByRole('combobox', { name: 'Course' }).click()
+		await page.getByRole('option', { name: 'E2E course' }).click()
+
+		const button = page.getByRole('button', { name: 'Download CSV' })
+		await expect(button).toBeVisible({ timeout: 20_000 })
+		const [download] = await Promise.all([
+			page.waitForEvent('download'),
+			button.click(),
+		])
+
+		expect(download.suggestedFilename()).toBe('course-quality-e2e.csv')
+		const exportBody = engineBodies.find((body) => body.format === 'csv')
+		expect(exportBody).toMatchObject({
+			templateId: 'course-quality',
+			format: 'csv',
+			parameters: { course: 'course-e2e' },
+		})
+		expect(exportBody).not.toHaveProperty('section')
 	})
 
 	// @e2e openspec/specs/course-evaluation/spec.md#scenario-a-reviewer-records-an-improvement-action-against-a-campaigns-results

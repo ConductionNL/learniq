@@ -7,6 +7,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+	EXPORT_FORMATS,
+	exportFilename,
+	exportRequest,
 	rowsForTeacher,
 	teachersOf,
 	TREND_COLUMNS,
@@ -51,7 +54,10 @@ test('table rows become objects keyed by column and the note row is dropped', ()
 })
 
 test('rows come back oldest year first, then by period', () => {
-	assert.deepEqual(trendRows(section).map((r) => `${r.academicYear} ${r.period}`), ['2024-2025 P2', '2025-2026 P1', '2025-2026 P2'])
+	assert.deepEqual(
+		trendRows(section).map((r) => `${r.academicYear} ${r.period}`),
+		['2024-2025 P2', '2025-2026 P1', '2025-2026 P2'],
+	)
 })
 
 test('a missing or malformed section gives no rows', () => {
@@ -62,6 +68,48 @@ test('a missing or malformed section gives no rows', () => {
 test('teachers are the distinct named ones and the selection filters the rows', () => {
 	const rows = trendRows(section)
 	assert.deepEqual(teachersOf(rows), ['t-1'])
-	assert.deepEqual(rowsForTeacher(rows, '').map((r) => r.period), ['P2', 'P1'])
-	assert.deepEqual(rowsForTeacher(rows, 't-1').map((r) => r.period), ['P2'])
+	assert.deepEqual(
+		rowsForTeacher(rows, '').map((r) => r.period),
+		['P2', 'P1'],
+	)
+	assert.deepEqual(
+		rowsForTeacher(rows, 't-1').map((r) => r.period),
+		['P2'],
+	)
+})
+
+test('an export asks the engine for the whole template in the chosen writer', () => {
+	const request = exportRequest('c-1', 'xlsx')
+	assert.equal(request.templateId, 'course-quality')
+	assert.equal(request.format, 'xlsx')
+	assert.equal(request.section, undefined)
+	assert.deepEqual(request.parameters, { course: 'c-1' })
+})
+
+test('every engine writer is offered and an unknown format is refused', () => {
+	assert.deepEqual(EXPORT_FORMATS, ['csv', 'xlsx', 'ods', 'html', 'pdf'])
+	for (const format of EXPORT_FORMATS) {
+		assert.equal(exportRequest('c-1', format).format, format)
+	}
+	assert.throws(() => exportRequest('c-1', 'json'), /Unknown export format/)
+})
+
+test('the download keeps the engine file name, else names the course and format', () => {
+	assert.equal(
+		exportFilename(
+			'attachment; filename="course-quality-2026.pdf"',
+			'c-1',
+			'pdf',
+		),
+		'course-quality-2026.pdf',
+	)
+	assert.equal(
+		exportFilename(
+			"attachment; filename*=UTF-8''kwaliteit%20vak.csv",
+			'c-1',
+			'csv',
+		),
+		'kwaliteit vak.csv',
+	)
+	assert.equal(exportFilename(undefined, 'c-1', 'ods'), 'course-quality-c-1.ods')
 })

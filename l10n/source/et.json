@@ -738,7 +738,9 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n signaaliga",
             "%n signaaliga"
-        ]
+        ],
+        "Download {format}": "Laadi alla {format}",
+        "The export could not be made.": "Eksporti ei õnnestunud luua."
     },
     "plurals": null
 }

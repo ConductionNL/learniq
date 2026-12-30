@@ -792,7 +792,9 @@
             "%n le comhartha",
             "%n le comhartha",
             "%n le comhartha"
-        ]
+        ],
+        "Download {format}": "Íoslódáil {format}",
+        "The export could not be made.": "Níorbh fhéidir an t-easpórtáil a dhéanamh."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

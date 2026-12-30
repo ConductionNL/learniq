@@ -577,7 +577,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Të gjitha klasat tuaja: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Klasa juaj kujdestare %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Klasa %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n me sinjal","%n me sinjal"]
+        "_%n with a signal_::_%n with a signal_": ["%n me sinjal","%n me sinjal"],
+        "Download {format}": "Shkarko {format}",
+        "The export could not be made.": "Eksporti nuk mund të krijohej."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -738,7 +738,9 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n jelzéssel",
             "%n jelzéssel"
-        ]
+        ],
+        "Download {format}": "{format} letöltése",
+        "The export could not be made.": "Az exportálás nem sikerült."
     },
     "plurals": null
 }

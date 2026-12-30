@@ -7436,7 +7436,8 @@ OC.L10N.register(
         "No assignments yet": "Nog geen opdrachten",
         "No assessments yet": "Nog geen toetsen",
         "No learning plans yet": "Nog geen leerplannen",
-        "Due date": "Uiterste datum"
+        "Due date": "Uiterste datum",
+        "Download {format}": "{format} downloaden"
     },
     "nplurals=2; plural=(n != 1);"
 )

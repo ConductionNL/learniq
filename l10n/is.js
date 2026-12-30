@@ -577,7 +577,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Allir þínir bekkir: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Umsjónarbekkurinn þinn %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Bekkur %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n með merki","%n með merki"]
+        "_%n with a signal_::_%n with a signal_": ["%n með merki","%n með merki"],
+        "Download {format}": "Sækja {format}",
+        "The export could not be made.": "Ekki tókst að búa til útflutninginn."
     },
     "nplurals=2; plural=(n != 1);"
 )

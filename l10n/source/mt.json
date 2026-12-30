@@ -846,7 +846,9 @@
             "%n b'sinjal",
             "%n b'sinjal",
             "%n b'sinjal"
-        ]
+        ],
+        "Download {format}": "Niżżel {format}",
+        "The export could not be made.": "L-esportazzjoni ma setgħetx issir."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

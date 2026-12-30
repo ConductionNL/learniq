@@ -738,7 +738,9 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n com um sinal",
             "%n com um sinal"
-        ]
+        ],
+        "Download {format}": "Transferir {format}",
+        "The export could not be made.": "Não foi possível criar a exportação."
     },
     "plurals": null
 }

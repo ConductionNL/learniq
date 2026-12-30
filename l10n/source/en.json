@@ -6969,7 +6969,8 @@
         "No assignments yet": "No assignments yet",
         "No assessments yet": "No assessments yet",
         "No learning plans yet": "No learning plans yet",
-        "Due date": "Due date"
+        "Due date": "Due date",
+        "Download {format}": "Download {format}"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

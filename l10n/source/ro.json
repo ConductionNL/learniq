@@ -792,7 +792,9 @@
             "%n cu semnal",
             "%n cu semnal",
             "%n cu semnal"
-        ]
+        ],
+        "Download {format}": "Descarcă {format}",
+        "The export could not be made.": "Exportul nu a putut fi creat."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"

@@ -52,9 +52,19 @@ export function trendRows(section) {
 		return []
 	}
 	return rows
-		.filter((cells) => Array.isArray(cells) && cells.length === TREND_COLUMNS.length)
-		.map((cells) => Object.fromEntries(TREND_COLUMNS.map((name, index) => [name, cells[index]])))
-		.sort((a, b) => `${a.academicYear}${a.period}`.localeCompare(`${b.academicYear}${b.period}`))
+		.filter(
+			(cells) => Array.isArray(cells) && cells.length === TREND_COLUMNS.length,
+		)
+		.map((cells) =>
+			Object.fromEntries(
+				TREND_COLUMNS.map((name, index) => [name, cells[index]]),
+			),
+		)
+		.sort((a, b) =>
+			`${a.academicYear}${a.period}`.localeCompare(
+				`${b.academicYear}${b.period}`,
+			),
+		)
 }
 
 /**
@@ -78,4 +88,43 @@ export function teachersOf(rows) {
  */
 export function rowsForTeacher(rows, teacherId) {
 	return rows.filter((row) => (row.teacherId || '') === (teacherId || ''))
+}
+
+/** The engine's file writers the screen offers as downloads. */
+export const EXPORT_FORMATS = ['csv', 'xlsx', 'ods', 'html', 'pdf']
+
+/**
+ * The body of `POST /api/reports/generate` that asks the engine for the whole
+ * `course-quality` report of one course as a file in one of its writers.
+ *
+ * @param {string} courseId The course.
+ * @param {string} format One of EXPORT_FORMATS.
+ * @return {object} The request body.
+ * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ */
+export function exportRequest(courseId, format) {
+	if (!EXPORT_FORMATS.includes(format)) {
+		throw new Error(`Unknown export format: ${format}`)
+	}
+	const request = trendRequest(courseId)
+	delete request.section
+	return { ...request, format }
+}
+
+/**
+ * The file name for a download: the engine's own name from the
+ * Content-Disposition header, else one made from the course and format.
+ *
+ * @param {string|undefined} disposition The response's Content-Disposition header.
+ * @param {string} courseId The course.
+ * @param {string} format The export format.
+ * @return {string} The file name.
+ * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ */
+export function exportFilename(disposition, courseId, format) {
+	const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition || '')
+	if (match) {
+		return decodeURIComponent(match[1].trim())
+	}
+	return `course-quality-${courseId}.${format}`
 }

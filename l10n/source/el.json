@@ -738,7 +738,9 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n με σήμα",
             "%n με σήμα"
-        ]
+        ],
+        "Download {format}": "Λήψη {format}",
+        "The export could not be made.": "Δεν ήταν δυνατή η δημιουργία της εξαγωγής."
     },
     "plurals": null
 }

@@ -577,7 +577,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Do ranganna go léir: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Do rang meantóireachta %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Rang %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n le comhartha","%n le comhartha","%n le comhartha"]
+        "_%n with a signal_::_%n with a signal_": ["%n le comhartha","%n le comhartha","%n le comhartha"],
+        "Download {format}": "Íoslódáil {format}",
+        "The export could not be made.": "Níorbh fhéidir an t-easpórtáil a dhéanamh."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

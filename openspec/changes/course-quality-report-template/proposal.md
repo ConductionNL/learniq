@@ -7,7 +7,7 @@ The course quality report computes its score trend in the browser (`CourseQualit
 - A template `course-quality` ships as a seed object in `lib/Settings/learniq_register.json`: the quality scores of one course (parameter `course`, required; every teacher's rows come back), with the five figures of the old trend table, oldest period first.
 - `CourseQualityReportTemplateTest` checks the template's source, parameters, columns and formats.
 - The screen reads the trend from `POST /api/reports/generate` (format json, section `trend`, one call per course) through `src/utils/courseQualityTrend.js`; the browser-side score fetch, filter and sort are gone.
-- Next slice: export buttons on the screen for the engine's csv, xlsx, ods, html and pdf writers.
+- Export buttons on the screen for the engine's csv, xlsx, ods, html and pdf writers (second slice).
 
 ## Deliberate differences
 - The free-text answers and the "draft improvement action" link stay in the screen: they are not report figures. The answers are read from the response objects, as before.

@@ -577,7 +577,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Tutte le sue classi: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "La sua classe di tutoraggio %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Classe %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n con una segnalazione","%n con una segnalazione"]
+        "_%n with a signal_::_%n with a signal_": ["%n con una segnalazione","%n con una segnalazione"],
+        "Download {format}": "Scarica {format}",
+        "The export could not be made.": "Impossibile creare l’esportazione."
     },
     "nplurals=2; plural=(n != 1);"
 )

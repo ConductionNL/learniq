@@ -738,7 +738,9 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n, jolla on signaali",
             "%n, joilla on signaali"
-        ]
+        ],
+        "Download {format}": "Lataa {format}",
+        "The export could not be made.": "Vientiä ei voitu luoda."
     },
     "plurals": null
 }

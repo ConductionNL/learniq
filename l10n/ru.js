@@ -577,7 +577,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Все ваши классы: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Ваш класс %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Класс %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n с сигналом","%n с сигналом","%n с сигналом","%n с сигналом"]
+        "_%n with a signal_::_%n with a signal_": ["%n с сигналом","%n с сигналом","%n с сигналом","%n с сигналом"],
+        "Download {format}": "Скачать {format}",
+        "The export could not be made.": "Не удалось создать экспорт."
     },
     "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);"
 )

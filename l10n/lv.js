@@ -577,7 +577,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Visas jūsu klases: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Jūsu audzināmā klase %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Klase %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n ar signālu","%n ar signālu","%n ar signālu"]
+        "_%n with a signal_::_%n with a signal_": ["%n ar signālu","%n ar signālu","%n ar signālu"],
+        "Download {format}": "Lejupielādēt {format}",
+        "The export could not be made.": "Eksportu neizdevās izveidot."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -577,7 +577,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Kaikki luokkasi: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Ohjausluokkasi %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Luokka %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n, jolla on signaali","%n, joilla on signaali"]
+        "_%n with a signal_::_%n with a signal_": ["%n, jolla on signaali","%n, joilla on signaali"],
+        "Download {format}": "Lataa {format}",
+        "The export could not be made.": "Vientiä ei voitu luoda."
     },
     "nplurals=2; plural=(n != 1);"
 )

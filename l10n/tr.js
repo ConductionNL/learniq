@@ -577,7 +577,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Tüm sınıflarınız: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Rehber sınıfınız %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Sınıf %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["Sinyali olan %n","Sinyali olan %n"]
+        "_%n with a signal_::_%n with a signal_": ["Sinyali olan %n","Sinyali olan %n"],
+        "Download {format}": "{format} indir",
+        "The export could not be made.": "Dışa aktarma oluşturulamadı."
     },
     "nplurals=2; plural=(n != 1);"
 )
