@@ -89,7 +89,7 @@ final class GuardianConversation {
 		foreach ($byThread as $threadId => $messages) {
 			foreach ($messages as $message) {
 				if (trim((string)($message['body'] ?? '')) !== '') {
-					$rows[] = $this->rowOf(message: $message, threadId: (string)$threadId, staffName: $staffName);
+					$rows[] = $this->rowOf(message: ['threadId' => (string)$threadId] + $message, staffName: $staffName);
 				}
 			}
 		}
@@ -102,33 +102,44 @@ final class GuardianConversation {
 	/**
 	 * One message as the page shows it: a member of staff speaks for the school, anyone else is the guardian.
 	 *
-	 * @param array<string, mixed>      $message   The message.
-	 * @param string                    $threadId  The thread it belongs to.
+	 * @param array<string, mixed>      $message   The message, with the id of the thread it belongs to as `threadId`.
 	 * @param callable(string): ?string $staffName The display name of a sender who is a member of staff, null for anyone else.
 	 *
 	 * @return array{id: string, threadId: string, text: string, time: string, side: string, author: string}
 	 */
-	private function rowOf(array $message, string $threadId, callable $staffName): array {
-		$sender = (string)($message['senderRef'] ?? '');
-		$author = null;
-		if ($sender !== '') {
-			$author = $staffName($sender);
-		}
-
-		$side = self::SIDE_SCHOOL;
+	private function rowOf(array $message, callable $staffName): array {
+		$author = self::authorOf(message: $message, staffName: $staffName);
+		$side   = self::SIDE_SCHOOL;
 		if ($author === null) {
 			$side = self::SIDE_GUARDIAN;
 		}
 
 		return [
 			'id'       => $this->idOf(row: $message),
-			'threadId' => $threadId,
+			'threadId' => (string)$message['threadId'],
 			'text'     => trim((string)($message['body'] ?? '')),
 			'time'     => (string)($message['sentAt'] ?? ''),
 			'side'     => $side,
 			'author'   => (string)$author,
 		];
 	}//end rowOf()
+
+	/**
+	 * The display name of a message's sender when a member of staff sent it, null for anyone else.
+	 *
+	 * @param array<string, mixed>      $message   The message.
+	 * @param callable(string): ?string $staffName The display name of a sender who is a member of staff, null for anyone else.
+	 *
+	 * @return string|null
+	 */
+	private static function authorOf(array $message, callable $staffName): ?string {
+		$sender = (string)($message['senderRef'] ?? '');
+		if ($sender === '') {
+			return null;
+		}
+
+		return $staffName($sender);
+	}//end authorOf()
 
 	/**
 	 * The thread a reply goes to: the one with the newest message, else the first.
