@@ -138,6 +138,7 @@ state whether adding makes a link or a copy before the teacher confirms.
 - **AND** choosing Toevoegen als koppeling on a CC BY 4.0 record puts the new Material in the media block
 
 #### Scenario: Options stay visible while a filter is on
+<!-- @e2e exclude covered in part by tests/unit-js/openMaterialFilterRows.test.mjs (node test: with a filter on the other levels and KlasCement list with their counts, and a licence taken out keeps its row and can be put back); that the panel draws the rows and the result total changes from 210 to 201 are not asserted -->
 - **GIVEN** a teacher at a VO school whose search for "betoog" shows level VO ticked and KlasCement unticked
 - **WHEN** she looks at the filters
 - **THEN** the other levels and KlasCement show with their counts and can be ticked
