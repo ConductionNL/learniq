@@ -188,6 +188,7 @@ when one exists.
 - **THEN** the second tab is blocked from rendering assessment items
 - **AND** a `concurrent-session-detected` flag with `severity: "high"` is appended to the `ProctoringSession`
   for review
+<!-- @e2e exclude a browser-storage lock with no screen of its own; covered by tests/unit-js/takeAssessmentFlags.test.mjs 'a second tab is blocked from the items and flagged when another tab holds a live lock' and 'a blocked second tab flags the attempt's session as concurrent, severity high' (node unit tests, npm run test:js-unit; seen red with the lock's freshness window set to zero) -->
 
 ### Requirement: An attempt starts only inside the availability window and with the access code
 The server SHALL refuse to create an `AssessmentResult` (start an attempt) when the current time is before
