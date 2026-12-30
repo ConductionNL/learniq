@@ -52,12 +52,7 @@ final class RunningExemptions {
 		$today = $now->format('Y-m-d');
 		$slugs = [];
 		foreach ($exemptions as $exemption) {
-			$learner = (string)($exemption['learnerId'] ?? '');
-			$from    = substr((string)($exemption['validFrom'] ?? ''), 0, 10);
-			$until   = substr((string)($exemption['validUntil'] ?? ''), 0, 10);
-			if (($exemption['lifecycle'] ?? '') !== 'granted' || $learner === '' || in_array($learner, $keys, true) === false
-				|| $until === '' || $until < $today || ($from !== '' && $from > $today)
-			) {
+			if ($this->runsFor(exemption: $exemption, keys: $keys, today: $today) === false) {
 				continue;
 			}
 
@@ -66,4 +61,25 @@ final class RunningExemptions {
 
 		return $slugs;
 	}//end regulationsFor()
+
+	/**
+	 * Whether a granted exemption belongs to one of the learner's keys and runs on the day.
+	 *
+	 * @param array<string,mixed> $exemption The exemption.
+	 * @param array<int,string>   $keys      The learner's keys.
+	 * @param string              $today     The day, `Y-m-d`.
+	 *
+	 * @return bool
+	 */
+	private function runsFor(array $exemption, array $keys, string $today): bool {
+		$learner = (string)($exemption['learnerId'] ?? '');
+		$from    = substr((string)($exemption['validFrom'] ?? ''), 0, 10);
+		$until   = substr((string)($exemption['validUntil'] ?? ''), 0, 10);
+		if (($exemption['lifecycle'] ?? '') !== 'granted' || $learner === '' || in_array($learner, $keys, true) === false) {
+			return false;
+		}
+
+		return $until !== '' && $until >= $today && ($from === '' || $from <= $today);
+
+	}//end runsFor()
 }//end class
