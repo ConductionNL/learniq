@@ -101,11 +101,21 @@ class CourseQualityReportTemplateTest extends TestCase {
 			$keys[] = $section['key'];
 			$this->assertSame('grouped', $section['type']);
 			$this->assertArrayHasKey($section['groupBy'], $this->properties);
-			$this->assertArrayHasKey($section['field'], $this->properties);
-			$this->assertContains($this->properties[$section['field']]['type'], ['integer', 'number']);
 			$this->assertArrayNotHasKey('register', $section, 'A template has one data source.');
+			$columns = ($section['metrics'] ?? [$section]);
+			foreach ($columns as $column) {
+				if (isset($column['expression']) === true) {
+					preg_match_all('/(?:SUM|AVG)\(([A-Za-z]+)\)/', $column['expression'], $named);
+					foreach ($named[1] as $field) {
+						$this->assertArrayHasKey($field, $this->properties);
+					}
+					continue;
+				}
+				$this->assertArrayHasKey($column['field'], $this->properties);
+				$this->assertContains($this->properties[$column['field']]['type'], ['integer', 'number']);
+			}
 		}
 
-		$this->assertSame(['score-per-year', 'responses-per-period', 'invitations-per-period'], $keys);
+		$this->assertSame(['score-per-year', 'trend-per-period'], $keys);
 	}//end testSectionsUseRealProperties()
 }//end class

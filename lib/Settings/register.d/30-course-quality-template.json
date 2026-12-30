@@ -47,20 +47,42 @@
                         "field": "averageOverallScore"
                     },
                     {
-                        "key": "responses-per-period",
-                        "title": "Responses per period",
+                        "key": "trend-per-period",
+                        "title": "Score trend per period",
                         "type": "grouped",
                         "groupBy": "period",
-                        "metric": "sum",
-                        "field": "responseCount"
-                    },
-                    {
-                        "key": "invitations-per-period",
-                        "title": "Invitations per period",
-                        "type": "grouped",
-                        "groupBy": "period",
-                        "metric": "sum",
-                        "field": "invitationCount"
+                        "metrics": [
+                            {
+                                "metric": "avg",
+                                "field": "averageOverallScore",
+                                "as": "averageScore",
+                                "label": "Average score"
+                            },
+                            {
+                                "metric": "sum",
+                                "field": "responseCount",
+                                "as": "responses",
+                                "label": "Responses"
+                            },
+                            {
+                                "metric": "sum",
+                                "field": "invitationCount",
+                                "as": "invitations",
+                                "label": "Invitations"
+                            },
+                            {
+                                "expression": "SUM(responseCount) / SUM(invitationCount) * 100",
+                                "decimals": 0,
+                                "as": "responseRate",
+                                "label": "Response rate (%)"
+                            }
+                        ],
+                        "orderBy": [
+                            {
+                                "as": "period",
+                                "direction": "asc"
+                            }
+                        ]
                     }
                 ],
                 "formats": [
