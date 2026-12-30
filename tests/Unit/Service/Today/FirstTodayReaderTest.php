@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 #[UsesClass(\OCA\Learniq\Service\Attendance\RollCallPagedRows::class)]
 #[UsesClass(\OCA\Learniq\Service\Attendance\RollCallSessionMarks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\PupilNames::class)]
 class FirstTodayReaderTest extends TestCase {
 
 	/**
