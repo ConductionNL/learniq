@@ -98,25 +98,25 @@ class ProofOfEnrolmentTest extends TestCase {
 		int $now=1794268800,
 		string $token='secret'
 	): ProofOfEnrolment {
-		$store = $this->createMock(originalClassName: ObjectService::class);
+		$store = $this->createMock(type: ObjectService::class);
 		$store->method('findAll')->willReturn($enrolments);
 		$store->method('find')->willReturnCallback(
 			function (string|int $id): ?ObjectEntity {
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('getUuid')->willReturn((string)$id);
 				return $entity;
 			}
 		);
 
-		$files = $this->createMock(originalClassName: FileService::class);
+		$files = $this->createMock(type: FileService::class);
 		$files->method('saveFile')->willReturnCallback(
 			function (ObjectEntity $objectEntity, FileUpload $upload): File {
 				$this->kept[] = ['object' => $objectEntity->getUuid(), 'upload' => $upload];
-				return $this->createMock(originalClassName: File::class);
+				return $this->createMock(type: File::class);
 			}
 		);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('post')->willReturnCallback(
 			function (string $url, array $options) use ($render): IResponse {
 				$this->sent = ['url' => $url] + $options;
@@ -124,32 +124,32 @@ class ProofOfEnrolmentTest extends TestCase {
 					throw $render;
 				}
 
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(type: IResponse::class);
 				$response->method('getBody')->willReturn($render);
 				return $response;
 			}
 		);
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(type: IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://school.example'.$path);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);
 		$apps->method('getInstalledApps')->willReturn(['filinq']);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn($token);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params=[]): string => 'nl:'.vsprintf($text, $params));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 		$factory->method('getUserLanguage')->willReturn('nl');
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn($now);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$reads = new EnrolmentReads(objectService: $store, logger: $logger);
 
@@ -176,7 +176,7 @@ class ProofOfEnrolmentTest extends TestCase {
 	 * @return PortalLearner
 	 */
 	private function noor(): PortalLearner {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getDisplayName')->willReturn('Noor de Vries');
 		return new PortalLearner(profileRef: 'noor', ncUserId: 'noor', tenantId: 't-1', user: $user);
 	}//end noor()

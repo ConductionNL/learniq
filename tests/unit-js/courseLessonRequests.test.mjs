@@ -12,6 +12,7 @@
 
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
+import { makeDraftBlock } from '../../src/utils/lessonBlocks.js'
 import { instanceOf, loadSfc } from './support/loadSfc.mjs'
 
 const STUBS = { '@nextcloud/router': { generateUrl: (url) => `/nc${url}` } }
@@ -116,4 +117,35 @@ test('LessonComposer save patches the lesson body', async () => {
 		init: { method: 'PATCH', headers: WRITE, body: JSON.stringify({ blocks: [{ type: 'richText' }] }) },
 	})
 	assert.deepEqual([vm.saveError, vm.saveDone, vm.saving], ['', true, false])
+})
+
+test('a pending AI draft blocks the save: nothing is sent and the composer asks to keep or discard it', async () => {
+	const vm = instanceOf(await loadSfc('src/views/LessonComposer.vue', STUBS), { courseId: 'c1', lessonId: 'l1' })
+	vm.blocks = [
+		{ blockId: 'b1', type: 'richText', order: 1, text: 'Eigen tekst', materialId: null },
+		makeDraftBlock({ blockId: 'b2', text: '1. Start', action: 'outline', provider: 'nextcloud', note: 'Check it.' }),
+	]
+	vm.lesson = {}
+	await vm.save()
+	assert.deepEqual(calls, [])
+	assert.equal(vm.saveError, 'Keep or discard the AI drafts before you save the lesson.')
+	assert.deepEqual([vm.saveDone, vm.saving], [false, false])
+})
+
+test('an added suggested goal is saved in competencyIds, and the lifecycle is not sent', async () => {
+	const vm = instanceOf(await loadSfc('src/views/LessonComposer.vue', STUBS), {
+		courseId: 'c1',
+		lessonId: 'l1',
+		saveTeacherNotes: async () => true,
+	})
+	vm.blocks = []
+	vm.lesson = { lifecycle: 'draft' }
+	vm.competencyIds = ['goal-1']
+	vm.onAssistAddGoal('goal-2')
+	vm.onAssistAddGoal('goal-2')
+	await vm.save()
+	const body = JSON.parse(calls[0].init.body)
+	assert.deepEqual(body.competencyIds, ['goal-1', 'goal-2'])
+	assert.equal('lifecycle' in body, false)
+	assert.equal(calls[0].init.method, 'PATCH')
 })

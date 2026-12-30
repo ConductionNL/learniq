@@ -160,7 +160,7 @@ class PlanninqTimetableImportTest extends TestCase {
 		$config->method('getValueString')->willReturn('auto');
 
 		// The import goes through integriq: it never saves a session itself.
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('saveObject');
 
 		$resolver = new TimetableSourceResolver(

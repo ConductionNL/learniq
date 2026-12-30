@@ -8,6 +8,7 @@
 // @spec openspec/specs/personal-timetable/spec.md#requirement-a-training-planner-sees-this-weeks-course-days-with-their-occupancy
 
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { weekStrip, workingDaysOf } from '../../src/utils/plannerWeekStrip.js'
 
@@ -55,4 +56,19 @@ test('a course day of another week stays out', () => {
 test('without a today there is no strip', () => {
 	assert.deepEqual(weekStrip(null, 'en'), [])
 	assert.deepEqual(weekStrip({ today: 'soon' }, 'en'), [])
+})
+
+test('a Monday without a course day is an empty day that is not past, and the page words it in Dutch', async () => {
+	const strip = weekStrip({ today: '2026-10-05', occupancy: { until: '2026-10-23', days: [] } }, 'nl')
+	assert.equal(strip[0].date, '2026-10-05')
+	assert.equal(strip[0].past, false)
+	assert.deepEqual(strip[0].days, [])
+
+	// The widget shows the free-day sentence for exactly this state (no days, not past).
+	const widget = await readFile(new URL('../../src/views/widgets/PlannerTodayWidget.vue', import.meta.url), 'utf8')
+	assert.match(widget, /v-else-if="day\.past"[\s\S]*?v-else[\s\S]*?'No course day\. The hall is free\.'/)
+
+	const dutch = JSON.parse(await readFile(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8'))
+	const catalogue = dutch.translations || dutch
+	assert.equal(catalogue['No course day. The hall is free.'], 'Geen cursusdag. De hal is vrij.')
 })

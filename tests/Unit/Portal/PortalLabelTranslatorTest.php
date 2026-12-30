@@ -154,7 +154,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testARangeOpenEndIsNotTranslated(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL '.$text);
 		$rule   = ['field' => 'reasonKind', 'values' => ['illness']];
 		$config = (new PortalLabelTranslator(l10n: $l10n))->translate(manifest: ['label' => 'When?', 'openEndWhen' => $rule]);
@@ -323,7 +323,7 @@ class PortalLabelTranslatorTest extends TestCase {
 		self::assertSame('Beoordelingen die u schreef', $trainer['poWerkprocesAssessments']);
 
 		$assessor = $provider->getContribution(['audience' => 'external-assessor'])['collections'][0];
-		self::assertSame('Met u gedeeld', $assessor['label']);
+		self::assertSame('Gedeeld met u', $assessor['label']);
 		self::assertSame(['Kandidaat', 'Portfolio', 'Toegang tot en met'], array_column($assessor['columns'], 'label'));
 	}//end testTheTrainerAndAssessorReadDutch()
 

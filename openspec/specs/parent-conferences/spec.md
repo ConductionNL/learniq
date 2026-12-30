@@ -35,6 +35,7 @@ separate `x-openregister-relations` block). `ConferenceReport` MUST NOT be `appe
 configurable per-round), and a booking window (`bookingOpensAt`/`bookingClosesAt`).
 
 #### Scenario: A coordinator configures a round with a 10-minute slot and a 2-minute buffer
+@e2e exclude partly covered by tests/Unit/Settings/ConferenceRoundTimingFieldsTest.php (phpunit: ConferenceRound holds slotDurationMinutes, default 10, and bufferMinutes as whole minutes the coordinator can set, and names its cohorts as a list of cohort ids, its teachers and its booking window). That every generated slot is exactly as long as the round says and keeps the buffer before the next slot of the same teacher is not asserted: the generator tests in tests/Unit/Listener/ConferenceScheduleGeneratorTest.php all use a buffer of 0.
 
 - **GIVEN** a coordinator creates a `ConferenceRound` for a report period
 - **WHEN** they set `slotDurationMinutes: 10` and `bufferMinutes: 2` for three cohorts
@@ -150,6 +151,8 @@ adding `ConferenceReport` to that composer is an explicit future follow-up, not 
 
 #### Scenario: A teacher records a conversation report after a completed slot
 
+<!-- @e2e exclude covered by ConferenceReportRegisterShapeTest::testAReportIsLinkedToItsSlotAndLearner, testRecordingMovesADraftToRecorded, testRecordingNotifiesTheLearner (phpunit) -->
+
 - **GIVEN** a `ConferenceSlot` in `completed` status
 - **WHEN** the teacher records a `ConferenceReport` with a narrative and attendees
 - **THEN** the report persists linked to the slot and the learner
@@ -165,6 +168,8 @@ cannot render) and `ConferenceScheduleBoard` (the coordinator's manual-override 
 `waitlisted` signups and triggering `regenerate`). No PHP CRUD controller MUST be introduced.
 
 #### Scenario: Booking and coordinator resolution use the two named custom views only
+
+<!-- @e2e covered by tests/e2e/spec-coverage/manifest-declarative-surfaces.spec.ts (parent-conferences: BookConferenceSlotsView is one of exactly two custom pages; ConferenceScheduleBoard renders and no PHP CRUD controller answers) -->
 
 - **GIVEN** the parent-conferences frontend is configured
 - **WHEN** a guardian books slots and a coordinator resolves a waitlisted signup

@@ -30,7 +30,7 @@
  fetch-broad-then-filter-client-side precedent elsewhere in this app).
 
  Uses Options API + direct fetch calls (no custom Pinia store modules),
- mirroring BsaRiskDashboard.vue / ExamCaseDossierView.vue.
+ mirroring BsaRiskDashboard.vue.
 
  @spec openspec/specs/pupil-dossier/spec.md#requirement-frontend-is-declarative-surfaced-on-the-learner-dossier-page-with-one-shared-custom-timeline-view
  @spec openspec/specs/pupil-dossier/spec.md#scenario-the-timeline-view-merges-notes-incidents-check-ins-and-the-care-chain
@@ -310,8 +310,8 @@ export default {
 			//
 			// A single-word title hides this — `Course` slugifies to `course`
 			// and happens to resolve — which is why the same pattern reads as
-			// fine elsewhere in this app. ExamCaseDossierView carries the same
-			// warning after the same bug was found there.
+			// fine elsewhere in this app. The exam-board case pages hit the same
+			// bug before they became declared detail pages.
 			try {
 				const [notes, incidents, checkIns, plans, requests] =
 					await Promise.all([

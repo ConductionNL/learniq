@@ -64,7 +64,7 @@ class MarkRubricCompletionGuardTest extends TestCase {
 	 * @return MarkRubricCompletionGuard
 	 */
 	private function makeGuard(?array $assignment, ?array $rubric, bool $throws=false): MarkRubricCompletionGuard {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null) use ($assignment, $rubric, $throws) {
 				$schema = $options?->schema;
@@ -84,7 +84,7 @@ class MarkRubricCompletionGuardTest extends TestCase {
 			}
 		);
 
-		return new MarkRubricCompletionGuard(objectService: $objectService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new MarkRubricCompletionGuard(objectService: $objectService, logger: $this->createMock(type: LoggerInterface::class));
 	}//end makeGuard()
 
 	/**
@@ -204,9 +204,9 @@ class MarkRubricCompletionGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingAssignmentMalformedCriteriaAndNonCriteriaAllowTheReturn(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->expects(self::never())->method('find');
-		$bare = new MarkRubricCompletionGuard(objectService: $objectService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$bare = new MarkRubricCompletionGuard(objectService: $objectService, logger: $this->createMock(type: LoggerInterface::class));
 		self::assertTrue($bare->check(['id' => 'submission-1', 'rubricScores' => []], 'return', 'teacher')->isAllowed());
 
 		$assignment = ['id' => self::ASSIGNMENT_ID, 'rubricId' => self::RUBRIC_ID];

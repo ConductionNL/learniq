@@ -317,7 +317,7 @@ class PortalPermissionAnswerTest extends TestCase {
 	 */
 	public function testTheStoredAnswerBecomesADocumentOfTheChild(): void {
 		$kept      = [];
-		$documents = $this->createMock(originalClassName: PermissionAnswerDocument::class);
+		$documents = $this->createMock(type: PermissionAnswerDocument::class);
 		$documents->method('keep')->willReturnCallback(
 			static function (string $responseId, array $response, array $request) use (&$kept): bool {
 				$kept[] = ['responseId' => $responseId, 'response' => $response, 'request' => $request];
@@ -348,7 +348,7 @@ class PortalPermissionAnswerTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function testARefusedAnswerMakesNoDocument(): void {
-		$documents = $this->createMock(originalClassName: PermissionAnswerDocument::class);
+		$documents = $this->createMock(type: PermissionAnswerDocument::class);
 		$documents->expects($this->never())->method('keep');
 
 		$outcome = $this->answers(documents: $documents)->answer(

@@ -221,6 +221,7 @@ class HigherEducationExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-higher-education-set-is-one-consistent-institution
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-final-grade-is-what-the-engine-computes
 	 */
 	public function testEveryFinalGradeIsWhatTheEngineComputes(): void {
 		$engine = new GradeAggregationEngine();
@@ -286,6 +287,8 @@ class HigherEducationExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-binding-study-advice-follows-the-grades
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-advice-counts-the-passed-credits
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-negative-advice-follows-a-warning
 	 */
 	public function testTheBindingStudyAdviceCountsThePassedCredits(): void {
 		$courses  = self::by(rows: self::of(schema: 'course'), field: 'uuid');
@@ -337,6 +340,7 @@ class HigherEducationExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-higher-education-set-is-one-consistent-institution
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-absence-belongs-to-the-students-own-workgroup
 	 */
 	public function testEveryMarkBelongsToTheStudentsOwnWorkgroup(): void {
 		$sessions = self::by(rows: self::of(schema: 'session'), field: 'uuid');
@@ -459,6 +463,7 @@ class HigherEducationExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-higher-education-set-is-one-consistent-institution
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-peer-reviewer-never-reviews-their-own-group
 	 */
 	public function testPeerReviewsNeverReviewTheirOwnGroup(): void {
 		$submissions = self::by(rows: self::of(schema: 'submission'), field: 'uuid');
@@ -592,8 +597,8 @@ class HigherEducationExampleSetTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $appManager,
 				demoData: $demo,
-				loadedSets: $this->createMock(originalClassName: \OCA\Learniq\Service\LoadedExampleSets::class),
-				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
+				loadedSets: $this->createMock(type: \OCA\Learniq\Service\LoadedExampleSets::class),
+				files: $this->createMock(type: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class),

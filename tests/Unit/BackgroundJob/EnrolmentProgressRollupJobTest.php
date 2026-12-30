@@ -107,7 +107,7 @@ class EnrolmentProgressRollupJobTest extends TestCase {
 	 * @spec openspec/specs/enrolment/spec.md#requirement-enrolment-carries-a-declared-lesson-progress-roll-up
 	 */
 	public function testTheRollUpWritesAsTheSystem(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturn([['id' => 'enrolment-1', 'learnerId' => 'learner-1', 'courseId' => 'course-1']]);
 		$elevation = [];
 		$objectService->expects(self::once())->method('saveObject')->willReturnCallback(
@@ -120,16 +120,16 @@ class EnrolmentProgressRollupJobTest extends TestCase {
 				return $arguments['object'] ?? $arguments[0];
 			}
 		);
-		$evaluator = $this->createMock(originalClassName: EnrolmentProgressEvaluator::class);
+		$evaluator = $this->createMock(type: EnrolmentProgressEvaluator::class);
 		$evaluator->method('evaluate')->willReturn(
 			['progressPercent' => 100, 'completedLessonCount' => 1, 'totalPublishedLessonCount' => 1]
 		);
 		$job = new EnrolmentProgressRollupJob(
 			forwarding: new ActorForwarding(
-				time: $this->createMock(originalClassName: ITimeFactory::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				userManager: $this->createMock(originalClassName: IUserManager::class),
-				organisation: $this->createMock(originalClassName: OrganisationService::class)
+				time: $this->createMock(type: ITimeFactory::class),
+				userSession: $this->createMock(type: IUserSession::class),
+				userManager: $this->createMock(type: IUserManager::class),
+				organisation: $this->createMock(type: OrganisationService::class)
 			),
 			logger: new NullLogger(),
 			objectService: $objectService,

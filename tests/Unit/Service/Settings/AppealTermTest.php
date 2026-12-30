@@ -50,7 +50,7 @@ class AppealTermTest extends TestCase {
 	 */
 	#[DataProvider('storedValues')]
 	public function testAStoredValueReadsAsItsTermOrTheDefault(string $stored, int $expected): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->with('learniq', 'examBoardAppealDays', '')->willReturn($stored);
 
 		self::assertSame(expected: $expected, actual: (new AppealTerm(appConfig: $config))->days());

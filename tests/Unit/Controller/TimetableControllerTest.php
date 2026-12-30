@@ -597,6 +597,8 @@ class TimetableControllerTest extends TestCase {
 	 * The timetable never writes — saveObject is never called.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#scenario-viewing-the-extended-timetable-including-the-same-day-changes-list-still-creates-no-persisted-state
 	 */
 	public function testReadOnlyNeverWrites(): void {
 		$this->signInAs('alice');
@@ -977,7 +979,7 @@ class TimetableControllerTest extends TestCase {
 	public function testAMentorReadsTheGroupsSheMentors(): void {
 		$this->signInAs(uid: 'sanne');
 		$asked = [];
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'c-h4a', 'name' => 'H4a', 'mentorId' => 'sanne']);
 		$this->objectService->method('findAll')->willReturnCallback(
 			function (array $config) use (&$asked, $entity): array {

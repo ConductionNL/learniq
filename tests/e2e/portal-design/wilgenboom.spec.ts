@@ -292,6 +292,7 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 		)
 	})
 
+	// @e2e portal-contribution::seen-at-812
 	// Playwright needs the fixtures argument destructured; these tests read the shared signed-in page.
 	// eslint-disable-next-line no-empty-pattern
 	test('MyList: the absence reports', async ({}, info) => {

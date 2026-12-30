@@ -69,7 +69,7 @@ class PupilListServiceTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn((new DateTimeImmutable('2026-10-26T08:30:00+01:00'))->getTimestamp());
 
-		$schoolYear = $this->createMock(originalClassName: SchoolYearSoFar::class);
+		$schoolYear = $this->createMock(type: SchoolYearSoFar::class);
 		$schoolYear->method('start')->willReturn('08-01');
 		$schoolYear->method('schoolDaysUpTo')->with('2026-10-26')->willReturn(40);
 

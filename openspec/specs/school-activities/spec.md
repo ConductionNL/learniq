@@ -31,6 +31,8 @@ When an activity has `photosTaken: true`, every child on its staff roster SHALL 
 
 #### Scenario: The supervisor sees who may not be photographed
 
+<!-- @e2e exclude covered by SchoolActivityStaffTest::testTheRosterShowsPhotoConsent and ::testASignupWithoutGuardianHasNoPhotoConsent (phpunit) -->
+
 - **GIVEN** an activity with `photosTaken: true` and two confirmed children, one with photo consent on file and one without
 - **WHEN** staff open the roster in learniq
 - **THEN** the first child SHALL show photo consent yes
@@ -61,12 +63,16 @@ A holder of `activity.manage` MUST be able to create an activity with a title, a
 
 #### Scenario: A teacher creates the chess club
 
+<!-- @e2e exclude covered by SchoolActivityPlanningTest::testCreateSavesADraft (draft, authored by the teacher), ActivityDraftTest::testAFullBodyIsADraft (Schaakclub, club, 2026-09-07, capacity 20) and SchoolActivityPlanningControllerTest::testCreateIsAuthoredByTheSessionUser (phpunit) -->
+
 - **GIVEN** a teacher with `activity.manage`
 - **WHEN** they create "Schaakclub", kind club, for the school, starting 2026-09-07, capacity 20
 - **THEN** the activity is saved with status `draft` and the teacher as author
 - **AND** it shows on the Activities page as a draft
 
 #### Scenario: An activity without a capacity is refused
+
+<!-- @e2e exclude covered by SchoolActivityPlanningTest::testAnInvalidDraftSavesNothing, ActivityDraftTest::testABrokenBodyIsRefused with capacity zero and SchoolActivityPlanningControllerTest::testAnInvalidDraftIs400 (phpunit) -->
 
 - **GIVEN** a teacher with `activity.manage`
 - **WHEN** they create an activity with capacity 0
@@ -79,6 +85,8 @@ A holder of `activity.manage` MUST be able to close an activity. A closed activi
 
 #### Scenario: The chess club closes
 
+<!-- @e2e exclude covered by SchoolActivityPlanningTest::testCloseWritesClosed and SchoolActivityPlanningControllerTest::testCloseAnswers (phpunit) -->
+
 - **GIVEN** the open activity "Schaakclub"
 - **WHEN** a teacher chooses "Close for sign-up"
 - **THEN** the activity's status is `closed`
@@ -90,12 +98,16 @@ A holder of `activity.manage` MUST be able to replace an activity's supervisors.
 
 #### Scenario: A third supervisor confirms the first child waiting
 
+<!-- @e2e exclude covered by SchoolActivityPlanningTest::testAThirdSupervisorConfirmsTheChildrenWhoWaitedLongest (phpunit) -->
+
 - **GIVEN** "Schaakclub" with capacity 20, 8 children per supervisor, 2 supervisors, 16 children confirmed and 2 waiting
 - **WHEN** a teacher sets 3 supervisors
 - **THEN** both waiting children are confirmed, the one who signed up first before the other
 - **AND** the answer says 2 were promoted
 
 #### Scenario: One supervisor less keeps every place
+
+<!-- @e2e exclude covered by SchoolActivityPlanningTest::testOneSupervisorLessKeepsEveryPlace (phpunit) -->
 
 - **GIVEN** "Schaakclub" with 2 supervisors and 16 children confirmed
 - **WHEN** a teacher sets 1 supervisor
@@ -107,6 +119,8 @@ A holder of `activity.manage` MUST be able to replace an activity's supervisors.
 An activity whose `consentRequired` is true and whose `consentStatement` is empty MUST NOT open: the answer MUST be 422 `no_consent_statement` and the activity MUST stay a draft. A guardian cannot agree to a permission slip without its text. This is the rule portaliq's admin applied before the staff side moved to learniq.
 
 #### Scenario: A trip that needs consent has no text yet
+
+<!-- @e2e exclude covered by SchoolActivityStaffTest::testAnActivityNeedingConsentDoesNotOpenWithoutItsText (phpunit: no_consent_statement, the trip stays a draft) -->
 
 - **GIVEN** a draft trip with `consentRequired: true` and no `consentStatement`
 - **WHEN** a teacher opens it

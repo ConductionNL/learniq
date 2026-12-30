@@ -105,7 +105,7 @@ class HandInFormKeepsADraftTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFollowUpIsTranslatedButItsIdsStay(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
 
 		$out = (new PortalLabelTranslator(l10n: $l10n))->translate(

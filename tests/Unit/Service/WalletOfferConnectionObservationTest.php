@@ -66,27 +66,27 @@ class WalletOfferConnectionObservationTest extends TestCase {
 	 * @return WalletOfferDelegationService
 	 */
 	private function service(string $token, IResponse|Exception|null $answer, ?ConnectionReportService $reporter): WalletOfferDelegationService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($token);
 
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator = $this->createMock(type: IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://learniq.example' . $path);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		if ($answer instanceof Exception) {
 			$client->method('post')->willThrowException($answer);
 		} elseif ($answer instanceof IResponse) {
 			$client->method('post')->willReturn($answer);
 		}
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		return new WalletOfferDelegationService(
 			clientService: $clientService,
 			urlGenerator: $urlGenerator,
 			appConfig: $appConfig,
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(type: IAppManager::class),
 			logger: new NullLogger(),
 			connectionReports: $reporter,
 		);
@@ -99,7 +99,7 @@ class WalletOfferConnectionObservationTest extends TestCase {
 	 */
 	private function reporter(): ConnectionReportService {
 		$this->observed = [];
-		$reporter = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reporter = $this->createMock(type: ConnectionReportService::class);
 		$reporter->expects($this->never())->method('reportObservations');
 		$reporter->method('observe')->willReturnCallback(
 			function (string $key, string $status, string $reason): void {
@@ -118,7 +118,7 @@ class WalletOfferConnectionObservationTest extends TestCase {
 	 * @return IResponse
 	 */
 	private function response(string $body): IResponse {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getBody')->willReturn($body);
 
 		return $response;
@@ -188,6 +188,15 @@ class WalletOfferConnectionObservationTest extends TestCase {
 	}//end outcomes()
 
 	/**
+	 * The token and the answer alone, for the tests that read no outcome.
+	 *
+	 * @return array<string,array<int,mixed>>
+	 */
+	public static function outcomeAnswers(): array {
+		return array_map(static fn (array $row): array => array_slice(array: $row, offset: 0, length: 2), self::outcomes());
+	}//end outcomeAnswers()
+
+	/**
 	 * Each outcome records exactly one observation on the wallet connection.
 	 *
 	 * @param string   $token  The stored API token.
@@ -214,7 +223,7 @@ class WalletOfferConnectionObservationTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('outcomes')]
+	#[DataProvider('outcomeAnswers')]
 	public function testTheGuardAnswersTheSameWithoutAReporter(string $token, callable $answer): void {
 		$with = $this->service(token: $token, answer: $answer($this), reporter: $this->reporter())->offer(credential: $this->context());
 		$without = $this->service(token: $token, answer: $answer($this), reporter: null)->offer(credential: $this->context());

@@ -50,8 +50,8 @@ class RodSchoolAdviceComposerTest extends TestCase {
 	 * @return RodSchoolAdviceComposer
 	 */
 	private function composer(): RodSchoolAdviceComposer {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
-		$person = $this->createMock(originalClassName: RodPersonalNumberResolver::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
+		$person = $this->createMock(type: RodPersonalNumberResolver::class);
 		$person->method('forLearner')->willReturn(
 			[RodPersonalNumberResolver::NUMBER_KEY => '123456789', RodPersonalNumberResolver::TYPE_KEY => 'BSN']
 		);

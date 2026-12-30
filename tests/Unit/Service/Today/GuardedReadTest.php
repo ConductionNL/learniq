@@ -81,7 +81,7 @@ class GuardedReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testASuccessfulReadReturnsItsResult(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$result = $this->reader(logger: $logger)->read('leave requests', static fn (): array => ['count' => 3]);
@@ -95,7 +95,7 @@ class GuardedReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testANullReadIsNotLoggedAsAFailure(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$this->assertNull(actual: $this->reader(logger: $logger)->read('leave requests', static fn (): ?array => null));
@@ -108,7 +108,7 @@ class GuardedReadTest extends TestCase {
 	 */
 	public function testAFailingReadIsLoggedAndReadAsNull(): void {
 		$exception = new RuntimeException('register unavailable');
-		$logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger    = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with(
@@ -132,7 +132,7 @@ class GuardedReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnErrorIsCaughtLikeAnException(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$result = $this->reader(logger: $logger)->read(
