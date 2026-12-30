@@ -243,6 +243,28 @@ class SeedProfileServiceTest extends TestCase {
 	}//end testChoicesListNoneThenTheSetsByOrderThenTheGeneratedSet()
 
 	/**
+	 * The shipped Company set is offered with the number of objects its file holds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size
+	 */
+	public function testTheShippedCompanySetIsOfferedWithItsTrueSize(): void {
+		$shipped = __DIR__ . '/../../../lib/Settings/profiles/corporate.json';
+		copy($shipped, $this->appPath . '/lib/Settings/profiles/corporate.json');
+		$data  = json_decode((string)file_get_contents($shipped), true);
+		$count = 0;
+		foreach ($data['x-openregister']['seedData']['objects'] as $forSchema) {
+			$count += count($forSchema);
+		}
+
+		$choices = array_column($this->service()->listChoices(), null, 'id');
+
+		self::assertGreaterThan(0, $count);
+		self::assertSame($count, $choices['corporate']['objectCount']);
+	}//end testTheShippedCompanySetIsOfferedWithItsTrueSize()
+
+	/**
 	 * A malformed file is skipped and logged; the others stay reachable.
 	 *
 	 * @return void

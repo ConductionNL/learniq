@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -47,6 +48,33 @@ final class ObjectEventSubscription {
 	 * @var array<string, list<array<string,mixed>>>
 	 */
 	private static array $declared = [];
+
+	/**
+	 * Register a filtered listener in the register() phase, like OpenRegister.
+	 *
+	 * @param IRegistrationContext    $context   The registration context.
+	 * @param string                  $event     The event class.
+	 * @param string                  $listener  The listener class.
+	 * @param array<int,string>|null  $registers Register slugs, or null for all.
+	 * @param array<int,string>|null  $schemas   Schema slugs, or null for all.
+	 *
+	 * @return void
+	 */
+	public static function register(
+		IRegistrationContext $context,
+		string $event,
+		string $listener,
+		?array $registers = null,
+		?array $schemas = null,
+	): void {
+		if (isset(self::$proxied[$event]) === false) {
+			$context->registerEventListener($event, 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener');
+			self::$proxied[$event] = true;
+		}
+
+		self::$subscriptions[$event][] = $listener;
+		self::$declared[$event][] = ['listener' => $listener, 'registers' => $registers, 'schemas' => $schemas];
+	}//end register()
 
 	/**
 	 * Record a boot-phase listener and put the shared proxy on the dispatcher once per event.

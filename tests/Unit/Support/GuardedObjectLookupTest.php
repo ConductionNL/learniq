@@ -35,8 +35,8 @@ use RuntimeException;
 /**
  * Tests for GuardedObjectLookup.
  */
-#[CoversTrait(\OCA\Learniq\Support\GuardedObjectLookup::class)]
-#[UsesTrait(\OCA\Learniq\Support\FindOrNull::class)]
+#[CoversTrait(GuardedObjectLookup::class)]
+#[UsesTrait(FindOrNull::class)]
 class GuardedObjectLookupTest extends TestCase {
 
 	/**

@@ -350,6 +350,45 @@ class PointAwardTriggerHandlerTest extends TestCase {
 	}//end testRepublishDoesNotDuplicateAward()
 
 	/**
+	 * A PointRule edited after an award neither rewrites that award nor reprices it:
+	 * the existing award is left alone, and only a new award copies the edited points.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/engagement/spec.md#requirement-points-are-awarded-only-for-real-already-firing-events
+	 * @spec openspec/specs/engagement/spec.md#scenario-editing-a-pointrules-points-value-does-not-reprice-existing-awards
+	 */
+	public function testRuleEditDoesNotReprisePastAwards(): void {
+		$now = new DateTime('2026-07-15 10:00:00', new DateTimeZone('Europe/Amsterdam'));
+
+		// The rule was worth 10 when learner-1 earned it and is worth 15 now.
+		$this->rulesByKind['finalgrade-passed'] = [
+			['id' => 'rule-3', 'points' => 15, 'scope' => null],
+		];
+		$this->gradeEvaluatorResult = ['passed' => true];
+		$this->existingAwards[] = [
+			'learnerId'      => 'learner-1',
+			'pointRuleId'    => 'rule-3',
+			'sourceObjectId' => 'plan-1',
+			'points'         => 10,
+		];
+
+		$handler = $this->makeHandler(now: $now);
+
+		$first = ['id' => 'grade-entry-1', 'learnerId' => 'learner-1', 'curriculumPlanId' => 'plan-1', 'tenant_id' => 'tenant-a'];
+		$handler->handle(event: $this->makeEvent(schema: 'grade-entry', to: 'published', data: $first));
+		self::assertCount(expectedCount: 0, haystack: $this->savesFor(schema: 'point-award'));
+
+		$second = ['id' => 'grade-entry-2', 'learnerId' => 'learner-2', 'curriculumPlanId' => 'plan-1', 'tenant_id' => 'tenant-a'];
+		$handler->handle(event: $this->makeEvent(schema: 'grade-entry', to: 'published', data: $second));
+		$saves = $this->savesFor(schema: 'point-award');
+		self::assertCount(expectedCount: 1, haystack: $saves);
+		self::assertSame(expected: 'learner-2', actual: $saves[0]['object']['learnerId']);
+		self::assertSame(expected: 15.0, actual: $saves[0]['object']['points']);
+
+	}//end testRuleEditDoesNotReprisePastAwards()
+
+	/**
 	 * An event on an unrelated schema/transition is ignored entirely.
 	 *
 	 * @return void

@@ -53,7 +53,7 @@ class AssessmentScoringHandlerTest extends TestCase {
 	 * @return AssessmentScoringHandler
 	 */
 	public static function makeHandler(TestCase $test, ?array $assessment, array $items = []): AssessmentScoringHandler {
-		$objectService = \OCA\Learniq\Tests\Support\MockAccess::builder($test, ObjectService::class)->disableOriginalConstructor()->getMock();
+		$objectService = \OCA\Learniq\Tests\Support\TestDoubles::mock($test, ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			static function (array $config) use ($assessment, $items): array {
 				$uuid = ($config['ids'][0] ?? '');
@@ -73,7 +73,7 @@ class AssessmentScoringHandlerTest extends TestCase {
 			}
 		);
 
-		$logger = \OCA\Learniq\Tests\Support\MockAccess::builder($test, LoggerInterface::class)->getMock();
+		$logger = \OCA\Learniq\Tests\Support\TestDoubles::mock($test, LoggerInterface::class);
 
 		return new AssessmentScoringHandler($objectService, $logger);
 	}//end makeHandler()

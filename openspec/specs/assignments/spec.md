@@ -106,6 +106,7 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
 `GradeEntry`.
 
 #### Scenario: Marking a Submission emits a GradeEntry
+<!-- @e2e exclude covered by tests/unit-js/markingViewsRequests.test.mjs 'returning a marked submission saves it, files a concept grade, links it and returns it' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a teacher marking a Submission against its Rubric
 - **WHEN** the marking is saved
 - **THEN** a `GradeEntry` is emitted or updated for the `grading` spec, and this spec does not compute the
@@ -122,6 +123,7 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
   unchanged until the teacher marks the Submission themselves
 
 #### Scenario: A configured peer-review weight only suggests, never writes, a blended score
+<!-- @e2e exclude covered by tests/unit-js/markSubmissionBlendedSuggestion.test.mjs (node unit test, npm run test:js-unit) -->
 - **GIVEN** an Assignment with `peerReviewWeightPercent: 20` and a `PeerFeedbackSummary.averageScore` for a
   Submission the teacher is marking
 - **WHEN** the teacher opens `MarkSubmissionView`
@@ -160,6 +162,9 @@ endpoint; the late-window enforcement is an `x-openregister-lifecycle` guard. Tw
   `x-openregister-lifecycle` guard
 
 #### Scenario: MarkSubmissionView shows peer and self-assessment as read-only context
+
+<!-- @e2e exclude covered by tests/unit-js/markSubmissionContextReadOnly.test.mjs (the context panel holds no input; the grade field stays outside it) and tests/unit-js/rubricScreensShared.test.mjs (loadPeerFeedbackSummary and loadSelfAssessment read the first row, null when none, untouched when refused) (node --test) -->
+
 - **GIVEN** a teacher opening `MarkSubmissionView` for a Submission that has a `PeerFeedbackSummary` and a
   `submitted` `SelfAssessment`
 - **WHEN** the view renders
@@ -211,6 +216,7 @@ toggleable — an Assignment MAY enable self-assessment without peer review, or 
   self-assessment prompt occurs
 
 #### Scenario: An Assignment enables self-assessment without peer review
+<!-- @e2e exclude covered in part by tests/unit-js/selfAssessmentPrompt.test.mjs 'self-assessment without peer review asks after the hand-in by default' and 'each timing asks once, at its moment' (node unit test, npm run test:js-unit): the prompt follows selfAssessmentTiming; no code allocates a PeerReview on hand-in (PeerReviewAllocationService runs only when PeerReviewController is asked), so that half has nothing to assert. Same scenario as the one under the requirement 'A learner is prompted for the self-assessment an assignment enables'. -->
 - **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `peerReviewEnabled: false`
 - **WHEN** a learner submits their work
 - **THEN** they are prompted for a `SelfAssessment` per `selfAssessmentTiming`, and no `PeerReview` allocation
@@ -262,6 +268,8 @@ allocated one. The `submit` transition (`assigned → submitted`) MUST be guarde
 the linked Assignment's `Rubric`.
 
 #### Scenario: A reviewer completes an assigned PeerReview
+
+<!-- @e2e exclude covered by RubricScoresCompletionGuardTest::testCompleteCoverageAllowsSubmitForPeerReview (phpunit): a PeerReview that scores every criterion of the rubric passes the completion guard, so it may transition to submitted -->
 - **GIVEN** a `PeerReview` in `assigned` state for a reviewer
 - **WHEN** the reviewer scores every criterion of the linked Rubric and submits
 - **THEN** the `PeerReview` transitions to `submitted`
@@ -291,6 +299,7 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 `submit` transition MUST be guarded by the same `RubricScoresCompletionGuard` used by `PeerReview.submit`.
 
 #### Scenario: A learner completes a self-assessment before submitting
+<!-- @e2e exclude covered by tests/unit-js/markingViewsRequests.test.mjs 'a self-assessment is created, or updated, and then submitted' (node unit test, npm run test:js-unit) and RubricScoresCompletionGuardTest::testCompleteCoverageAndValidLearnerAllowsSubmitForSelfAssessment (phpunit) -->
 - **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `selfAssessmentTiming: before-submission`
 - **WHEN** the learner scores their own draft Submission against the Rubric and submits the `SelfAssessment`
 - **THEN** it transitions to `submitted`, independently of the Submission's own `draft → submitted` transition
@@ -388,6 +397,8 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: A teacher allocates reviewers
 
+<!-- @e2e exclude covered in part by tests/unit-js/peerReviewAllocation.test.mjs ('a teacher sees the button on a round-robin or random assignment') (node: the section is visible and offers allocation on a round-robin or random assignment). Not asserted: the click, the endpoint call and the created count shown afterwards -->
+
 
 - **GIVEN** an assignment with `peerReviewEnabled: true` and `peerReviewAllocationStrategy: round-robin`
 - **WHEN** a teacher chooses "Allocate reviewers"
@@ -396,12 +407,16 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: Manual allocation offers no button
 
+<!-- @e2e exclude covered in part by tests/unit-js/peerReviewAllocation.test.mjs ('manual allocation shows the section without a button') (node: the section is visible and allocation is not offered). Not asserted: the wording that reviewers are added by hand -->
+
 
 - **GIVEN** an assignment with `peerReviewAllocationStrategy: manual`
 - **WHEN** a teacher opens it
 - **THEN** the section says reviewers are added by hand and shows no allocate button
 
 #### Scenario: Pupils and assignments without peer review show nothing
+
+<!-- @e2e exclude covered by tests/unit-js/peerReviewAllocation.test.mjs ('pupils and assignments without peer review show nothing') (node: a student-only user, a disabled assignment and an empty assignment all give an invisible section) -->
 
 
 - **GIVEN** a user with only the `student` view, or an assignment with `peerReviewEnabled: false`
@@ -415,6 +430,7 @@ MUST read and write with `_rbac: false` (its caller has authorized the teacher),
 submissions in `submitted`, `late` or `returned` as work to review and as the reviewer pool.
 
 #### Scenario: A cohort teacher's allocation creates the reviews
+@e2e exclude covered by tests/Unit/PeerReview/PeerReviewAllocationServiceTest.php::testReadsNestTheSchemaAndRunAsTheSystem (phpunit: five handed-in submissions with two reviewers each save ten PeerReview rows, every write and read runs with `_rbac: false`, and each read names its register and schema inside `filters`).
 
 - **GIVEN** five handed-in submissions and a caller in `instructors` only
 - **WHEN** allocation runs with round-robin and two reviewers per submission
@@ -422,6 +438,8 @@ submissions in `submitted`, `late` or `returned` as work to review and as the re
   under `filters`
 
 #### Scenario: Drafts are neither reviewed nor reviewers
+
+<!-- @e2e exclude covered by tests/Unit/PeerReview/PeerReviewAllocationServiceTest.php::testDraftsAreNeitherReviewedNorReviewers (phpunit: with a draft, a late and a returned submission among five, four are processed, eight reviews are created and the draft's learner neither is reviewed nor reviews) -->
 
 - **GIVEN** four handed-in submissions and one draft
 - **WHEN** allocation runs
@@ -432,6 +450,7 @@ submissions in `submitted`, `late` or `returned` as work to review and as the re
 Every Submission MUST carry `learnerRefs`: the LearnerProfile UUID of each learner in `learnerIds` who has a profile, found on `ncUserId`. The server MUST derive the list on every create and update and MUST ignore a `learnerRefs` value sent by the client. A learner without a profile MUST add no entry. The stamp MUST NOT block the write: when a lookup fails on create the list is empty, and on an update that keeps the same learners the stored list is kept.
 
 #### Scenario: A pupil's upload reaches the portal
+@e2e exclude partly covered by tests/Unit/Listener/SubmissionLearnerRefsStampTest.php::testASoloSubmissionGetsTheLearnersProfileStamped (phpunit: a submission for `pupil-1` is stored with `learnerRefs` holding that pupil's profile id, and its profile lookup runs as the system, with `_rbac` false). The portal collection that shows it to the pupil is not driven there.
 
 - **GIVEN** pupil `leerling-001` with LearnerProfile `lp-001`
 - **WHEN** a Submission is created with `learnerIds: ["leerling-001"]`
@@ -448,7 +467,7 @@ Every Submission MUST carry `learnerRefs`: the LearnerProfile UUID of each learn
 
 #### Scenario: A forged learnerRefs is replaced
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SubmissionLearnerRefsStampTest::testForgedLearnerRefsAreReplaced (phpunit) -->
 
 - **GIVEN** a client sends `learnerRefs: ["lp-002"]` with `learnerIds: ["leerling-001"]`
 - **WHEN** the Submission is created
@@ -456,7 +475,7 @@ Every Submission MUST carry `learnerRefs`: the LearnerProfile UUID of each learn
 
 #### Scenario: A failed lookup never blocks the upload
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by SubmissionLearnerRefsStampTest::testAFailedLookupOnCreateStampsAnEmptyList (phpunit) -->
 
 - **GIVEN** the profile lookup fails
 - **WHEN** a Submission is created
@@ -720,7 +739,7 @@ On upgrade, every existing Submission MUST get the values the write-path stamps 
 
 #### Scenario: A second run changes nothing
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by BackfillSubmissionLearnerRefsTest::testASecondRunSavesNothing (phpunit) -->
 
 - **GIVEN** the repair step has run
 - **WHEN** it runs again
@@ -728,7 +747,7 @@ On upgrade, every existing Submission MUST get the values the write-path stamps 
 
 #### Scenario: A failed lookup leaves the row as it was
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by BackfillSubmissionLearnerRefsTest::testAFailedLookupLeavesTheRowAsItWas (phpunit) -->
 
 - **GIVEN** a Submission with stored `learnerRefs`, and a profile lookup that fails
 - **WHEN** the repair step runs
@@ -845,6 +864,8 @@ When every allocated mark on a submission is `submitted`, the marking screen MUS
 
 #### Scenario: Two markers agree a grade
 
+<!-- @e2e exclude covered by tests/unit-js/markingViewsRequests.test.mjs ("a final grade is saved without rubric scores and with who set it and by which rule", and "returning a marked submission saves it, files a concept grade, links it and returns it") (node --test) and SubmissionMarkReaderTest::testTheMarksOfASubmission (phpunit) for the marks read side by side -->
+
 - **GIVEN** a submission with marks of 7,4 from j.devries and 7,0 from a.bakker, both submitted, and the rule agreed by hand
 - **WHEN** the coordinator opens the marking screen, reads both marks side by side, enters 7,2 and saves
 - **THEN** the submission is returned to the learner with grade 7,2
@@ -878,6 +899,7 @@ The learner who handed in a Submission MUST be able to read its `PeerFeedbackSum
 - **THEN** no summary is returned
 
 #### Scenario: Nothing released yet
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testIgnoresNonReleasedTransitions (phpunit): a review that is not released writes no summary -->
 - **GIVEN** Fenna's Submission whose PeerReviews are all `assigned` or `submitted`
 - **WHEN** Fenna opens her submission
 - **THEN** no summary is shown
@@ -888,11 +910,15 @@ An `Assignment` MUST carry a title, instructions, the course or group it belongs
 
 #### Scenario: A learner sees a published assignment with its date
 
+<!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'an assignment carries its instructions and hand-in date' and 'a draft is read by the teacher groups only' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a teacher creates the assignment "Betoog schrijven" with instructions and a hand-in date of 14 March
 - **WHEN** the teacher publishes it and a learner of the group opens it
 - **THEN** the learner reads the instructions and the hand-in date
 
 #### Scenario: A draft assignment stays with the teacher
+
+<!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'a draft is read by the teacher groups only' (node unit test, npm run test:js-unit): the register's read rule lists draft for the teacher groups only -->
 
 - **GIVEN** the assignment "Betoog schrijven" in `draft`
 - **WHEN** a learner lists assignments
@@ -924,6 +950,8 @@ On the hand-in screen, a learner MUST be able to pick the file for their submiss
 `SubmissionWindowGuard` MUST refuse both `submit` and `submitLate` after the deadline of an assignment that does not allow late submission. The refusal MUST say that the deadline has passed and late work is not accepted.
 
 #### Scenario: A learner tries to hand in after the deadline
+
+<!-- @e2e exclude covered by SubmissionWindowGuardTest::testALateHandInIsRefusedWithTheReason (phpunit): both transitions are refused with the exact sentence, so the draft cannot move -->
 
 - **GIVEN** an assignment whose deadline has passed and that does not accept late work
 - **WHEN** the learner tries to hand in their draft

@@ -681,16 +681,22 @@ all parsing/generation to `CoursePackageImportService`/`CoursePackageExportServi
 The system MUST offer a share export, separate from the regular export, that refuses with the full list of reasons unless all of these hold: the course has a `license` that is an open Creative Commons licence or CC0; the course has an `author`; no lesson has its own non-open `license`; no material has a non-empty `license` outside the open set; the exporting user confirmed `noPupilData`; the exporting user confirmed `rightsCleared`. A lesson without its own licence MUST be judged by the course licence.
 
 #### Scenario: A course with no licence is refused
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testMissingLicenceAndAuthorAreNamed (phpunit: no licence names `licence-missing` with the course id and name) and CourseSharingControllerTest::testARefusalCarriesTheBlockers (phpunit: a blocked share answers 422 and carries the blockers) -->
 - **GIVEN** a course with an author and no `license`
 - **WHEN** a teacher requests a share export with both confirmations
 - **THEN** the response is 422 and `blockers` holds `licence-missing`
 
 #### Scenario: All rights reserved is refused
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testAllRightsReservedIsRefused (phpunit: `all-rights-reserved` gives exactly `licence-not-open`) -->
 - **GIVEN** a course with `license: "all-rights-reserved"`
 - **WHEN** a share export is requested
 - **THEN** `blockers` holds `licence-not-open`
 
 #### Scenario: A publisher-licensed material blocks the course
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testClosedLessonAndMaterialLicencesAreNamed (phpunit: a material licensed `© Uitgeverij Voorbeeld` gives `material-licence-not-open` with that material's id) -->
 - **GIVEN** an openly licensed course with one material whose `license` is `© Uitgeverij Voorbeeld`
 - **WHEN** a share export is requested
 - **THEN** `blockers` holds `material-licence-not-open` naming that material
@@ -742,13 +748,14 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 - **THEN** the response outcome is `not_configured`, the card list is empty, and no request left the server
 
 #### Scenario: A teacher finds a shared course
+<!-- @e2e exclude covered by CourseStoreRegistryObjectTest::testASharedHavoCourseCardShowsTitleLineAndAuthor (the registry object carries the card's title, line and author; the search itself is the store plane) (phpunit) -->
 - **GIVEN** a configured registry holding a shared package "Betoog schrijven, havo 4" licensed CC BY-SA 4.0
 - **WHEN** the teacher searches "betoog"
 - **THEN** a card shows the title, `Nederlandse taal · havo · CC-BY-SA-4.0` under it, and the author
 
 #### Scenario: An anonymous request is refused
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by StoreControllerTest::testAnonymousCallsAreRefused (search, install and publish answer 401 and reach no service) (phpunit) -->
 
 - **GIVEN** no session
 - **WHEN** `GET /api/store/items` is called
@@ -758,13 +765,14 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 `POST /api/store/items/{slug}/install` MUST require the `course-package.import` action, MUST refuse a malformed slug with 400 and an unresolvable one with 404, and MUST import the resolved package through `CoursePackageImportService` as learniq JSON. The import MUST create new objects and MUST carry the course `license`, `author`, `subject`, `educationalLevels`, `language`, `level` and `description` onto the new course when their values are valid. The response MUST list each imported resource with status `installed`, `degraded` or `refused`.
 
 #### Scenario: A shared course is installed as a copy
+@e2e exclude partly covered by tests/Unit/Service/CourseStore/CourseStoreInstallerTest.php::testThePackageIsImportedAsACopy (phpunit: the package is imported from a temporary file under the installer's own user and tenant, the file is gone afterwards, and the entries become installed, degraded or refused components) and tests/Unit/Service/CoursePackage/LearniqJsonCourseImporterTest.php::testBareCourseSucceeds (the imported course keeps its licence and gets a new object). That the author is kept, the course lands as a draft with a new code and its lessons are copied is not asserted by name.
 - **GIVEN** a resolvable shared package whose course is licensed CC BY-SA 4.0 by "Sectie Nederlands, OSG De Vaart"
 - **WHEN** an administrator installs it
 - **THEN** a new draft course exists with that licence and author, a new course code, and its own lessons
 
 #### Scenario: A package without a package body is refused
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by CourseStoreInstallerTest::testRefusedPackagesNameTheReason (the failure names the reason and nothing is imported) (phpunit) -->
 
 - **GIVEN** a registry object with no `package`
 - **WHEN** it is installed
@@ -781,6 +789,9 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 - **THEN** the outcome is `not_configured` and no request is made
 
 #### Scenario: A private registry address is refused
+
+<!-- @e2e exclude covered in part by StoreControllerTest::testEveryPlaneOutcomeMapsToAStatus ('store_unreachable' answers 502, phpunit) and StoreControllerTest::testASearchFailureIsUnreachable (a failing plane is a generic unreachable outcome without the upstream detail, phpunit); the address check itself (`SecurityService::assertSafeFetchUrl()` refusing `http://192.168.1.10`) is OpenRegister's, and learniq has no test that hands it a private address -->
+
 - **GIVEN** `registry_url` is `http://192.168.1.10`
 - **WHEN** the teacher publishes
 - **THEN** the outcome is `store_unreachable` and no request is made
@@ -807,13 +818,14 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 `Course` and `Lesson` MUST declare four optional properties: `license` (one of `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `all-rights-reserved`), `author` (the name to credit), `subject` (the subject name as the Onderwijsbegrippenkader (OBK) gives it) and `educationalLevels` (an array of `po`, `so`, `vmbo`, `havo`, `vwo`, `mbo-1`, `mbo-2`, `mbo-3`, `mbo-4`, `hbo`, `wo`, `adult-education`, `professional-training`). None of them MAY be required, and `license` MUST have no default.
 
 #### Scenario: A teacher marks a course as openly licensed
+<!-- @e2e exclude covered by tests/unit-js/courseLicenceMetadata.test.mjs 'a course takes a licence, author, subject and levels' (node unit test, npm run test:js-unit); the four properties and their values are the register's, which the node test pins; the form is generated from them -->
 - **GIVEN** a `Course` in draft
 - **WHEN** the teacher sets `license: "CC-BY-SA-4.0"`, `author: "Sectie wiskunde, OSG De Vaart"`, `subject: "Rekenen/wiskunde"` and `educationalLevels: ["havo", "vwo"]`
 - **THEN** the course validates and all four values persist
 
 #### Scenario: An existing course without metadata stays valid
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by CourseSharingMetadataRegisterTest::testACourseAndALessonWithoutTheFourFieldsStayValid (phpunit, reads the shipped register schema) -->
 
 - **GIVEN** a `Course` stored before this change
 - **WHEN** it is read and saved again
@@ -830,6 +842,7 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 `license` and `educationalLevels.items` MUST declare `x-enum-labels` for every value, and every label MUST have an English key and a Dutch value in the catalogue.
 
 #### Scenario: A Dutch teacher picks a licence
+<!-- @e2e exclude covered by tests/unit-js/courseLicenceMetadata.test.mjs 'every licence value has a label, and the Dutch one reads for all-rights-reserved' (node unit test, npm run test:js-unit); the label and its Dutch catalogue value are what the test pins; the form shows the translated label -->
 - **GIVEN** a Dutch-language user opens the course form
 - **WHEN** the licence field renders
 - **THEN** `all-rights-reserved` shows as "Alle rechten voorbehouden"
@@ -914,6 +927,7 @@ The lesson MUST NOT be saved while any draft is pending, and the draft marker MU
 the addition MUST be saved with the next "Save lesson". No assist result MUST change `Lesson.lifecycle`.
 
 #### Scenario: A teacher keeps an AI outline
+<!-- @e2e exclude covered by tests/unit-js/lessonAssist.test.mjs 'drafts are marked, can be kept, and never reach OpenRegister with the marker' and tests/unit-js/lessonAssistPanel.test.mjs 'an outline posts the picked goals plus the typed one, and becomes a draft' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** hermiq returns an outline for the goal "De leerling kan breuken vergelijken en ordenen"
 - **WHEN** the draft block appears at the end of the lesson labelled as an AI draft with its model service
@@ -922,6 +936,7 @@ the addition MUST be saved with the next "Save lesson". No assist result MUST ch
 - **AND** "Save lesson" writes it to `Lesson.blocks` without any draft marker
 
 #### Scenario: A pending draft blocks the save
+<!-- @e2e exclude covered by tests/unit-js/courseLessonRequests.test.mjs 'a pending AI draft blocks the save: nothing is sent and the composer asks to keep or discard it' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a lesson with one AI draft block not yet kept or discarded
 - **WHEN** the teacher chooses "Save lesson"
@@ -929,6 +944,7 @@ the addition MUST be saved with the next "Save lesson". No assist result MUST ch
 - **AND** the composer asks the teacher to keep or discard the AI drafts first
 
 #### Scenario: A teacher adds a suggested goal
+<!-- @e2e exclude covered by tests/unit-js/courseLessonRequests.test.mjs 'an added suggested goal is saved in competencyIds, and the lifecycle is not sent' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** goal suggestions list a goal the lesson does not yet link
 - **WHEN** the teacher adds it and saves the lesson
@@ -939,6 +955,7 @@ the addition MUST be saved with the next "Save lesson". No assist result MUST ch
 Installing from the course marketplace MUST require the ADR-023 action `course-store.install`, seeded `["admin", "instructors", "team-leads"]`, and MUST NOT require `course-package.import`, which stays the right to import Canvas and Moodle packages. The seed MUST name only groups that may create the objects an install writes (course, lesson, material). FEATURES tier: should (sharing, D27).
 
 #### Scenario: A teacher installs a shared course
+<!-- @e2e exclude covered by StoreAccessServiceTest::testATeacherInstallsButDoesNotPublish and StoreControllerTest::testInstallReturnsTheReport (phpunit) -->
 - **GIVEN** a user in the `instructors` group only, and a configured registry holding "Betoog schrijven, havo 4"
 - **WHEN** the user installs it from the Marketplace
 - **THEN** the install passes the action check and the course is imported as the user's own copy
@@ -972,7 +989,7 @@ An upgrade MUST apply the store defaults to an existing matrix exactly once: it 
 
 #### Scenario: An untouched instance upgrades
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by ApplyStoreRightsDefaultsTest::testAnUntouchedInstanceGetsBothDefaults (both rows written, other rows untouched, marker set) (phpunit) -->
 
 - **GIVEN** a matrix where `course-package.share` is `["admin"]` and `course-store.install` is absent
 - **WHEN** the upgrade runs
@@ -980,7 +997,7 @@ An upgrade MUST apply the store defaults to an existing matrix exactly once: it 
 
 #### Scenario: An administrator's choice survives
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by ApplyStoreRightsDefaultsTest::testTheStepRunsOnlyOnce (with the marker set nothing is written) (phpunit) -->
 
 - **GIVEN** the step ran once, and the administrator then set `course-package.share` back to `["admin"]`
 - **WHEN** a later upgrade runs
@@ -988,7 +1005,7 @@ An upgrade MUST apply the store defaults to an existing matrix exactly once: it 
 
 #### Scenario: A customised row is left alone
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by ApplyStoreRightsDefaultsTest::testACustomisedShareRowIsLeftAlone (the customised share row stays, the install row is still added) (phpunit) -->
 
 - **GIVEN** a matrix where `course-package.share` is `["admin", "coordinators"]`
 - **WHEN** the upgrade runs for the first time
@@ -1022,7 +1039,7 @@ The Learniq admin settings page MUST offer a "Marketplace" section with the regi
 
 #### Scenario: A non-administrator cannot read the connection
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by StoreRegistrySettingsControllerTest::testBothMethodsAreAdminOnly (both methods carry no NoAdminRequired attribute, so Nextcloud refuses a non-admin before the controller runs) (phpunit) -->
 
 - **GIVEN** a teacher
 - **WHEN** they call `GET /api/admin/store-registry`
@@ -1060,7 +1077,7 @@ Learniq MUST publish a shared course only through OpenRegister's `GenericStoreSe
 
 #### Scenario: The plane refuses a user the matrix admitted
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by StoreControllerTest::testThePlaneRefusesBeforeAnythingIsBuilt (403 forbidden, no package built, nothing published) (phpunit) -->
 
 - **GIVEN** the matrix entry for `course-package.share` is an empty list, so the plane names nobody
 - **WHEN** an administrator publishes
@@ -1079,7 +1096,7 @@ Learniq MUST probe the installed OpenRegister before it uses the publish path: `
 
 #### Scenario: An older OpenRegister
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by StoreControllerTest::testAnOpenRegisterWithoutThePublishPathIsNotImplemented (501 publish_not_supported and no gate or package build) (phpunit) -->
 
 - **GIVEN** an OpenRegister whose `StoreDescriptor` has no `publishFields`
 - **WHEN** a user searches the store
@@ -1098,7 +1115,7 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 
 #### Scenario: A guardian asks for a note by id
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by TeacherNoteLearnerAccessTest::testALearnerAndAGuardianCannotReachATeacherNote (phpunit) -->
 
 - **GIVEN** a guardian in the `guardians` group who knows a note's id
 - **WHEN** the guardian requests it
@@ -1114,7 +1131,7 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 
 #### Scenario: A stale client saves a note inside a lesson
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by TeacherNoteLearnerAccessTest::testTheLessonALearnerReadsCannotHoldANote (phpunit: the lesson schema's block type enum no longer lists teacherNote, so OpenRegister refuses it) -->
 
 - **GIVEN** a lesson body with a `teacherNote` block
 - **WHEN** it is saved to the objects API
@@ -1148,7 +1165,7 @@ An upgrade MUST move every `teacherNote` block of every lesson into a `LessonTea
 
 #### Scenario: An imported lesson from before this change
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by MoveTeacherNotesOutOfLessonsTest::testANoteMovesAndTheLessonIsStripped (note N is created after block A, the lesson keeps A and B) (phpunit) -->
 
 - **GIVEN** a lesson with blocks A, a note N, and B
 - **WHEN** the upgrade runs
@@ -1156,7 +1173,7 @@ An upgrade MUST move every `teacherNote` block of every lesson into a `LessonTea
 
 #### Scenario: The upgrade runs again after a partial failure
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by MoveTeacherNotesOutOfLessonsTest::testARerunCreatesNothingTwice (an existing note is not created again, the lesson is saved without N) (phpunit) -->
 
 - **GIVEN** the note for N was created but the lesson save failed
 - **WHEN** the upgrade runs again
@@ -1309,19 +1326,35 @@ and a truncated deck MUST say so there too. The lesson MUST be created as for a 
 - **THEN** the answer is 503 with `reason: reader-unavailable`
 - **AND** no lesson exists and the row stays `detected`
 
-### Requirement: A teacher note block is shown to staff in the composer and never rendered by the lesson player
+### Requirement: A teacher note is shown to staff in the composer and never rendered by the lesson player
 
-<!-- @e2e exclude Covered by tests/unit-js/lessonOnboarding.test.mjs ("teacherNote keeps its text when serialised", "the player's block list leaves teacher notes out") and LessonOnboardingRegisterTest (teacherNote is a block type). -->
+<!-- @e2e exclude Covered by tests/unit-js/teacherNotes.test.mjs ("notes leave the lesson blocks with their anchor and position", "merge puts each note back after its block, in position order", "the serialiser never sends a note inside a lesson, whatever it is given") and tests/unit-js/lessonOnboarding.test.mjs ("the player's block list leaves teacher notes out and keeps the order"). -->
 
-`Lesson.blocks[].type` MUST accept `teacherNote`, whose payload is `text`. `LessonComposer` MUST render a
-`teacherNote` block with a label saying learners do not see it in the lesson player, MUST let a teacher add
-one, and MUST keep its `text` on save. `LessonPlayer` MUST NOT render a `teacherNote` block.
+A teacher note is not a lesson block. It is kept as a `LessonTeacherNote` object (staff-only, see "Teacher notes live in a store only staff can read"), tied to its lesson by `lessonId` and to the block it follows by `afterBlockId`. `Lesson.blocks[].type` MUST NOT accept `teacherNote`. `LessonComposer` MUST load the lesson's notes and show each one inline after the block it follows, with a label saying learners do not see it in the lesson player, MUST let a teacher add one, and MUST save the notes to `LessonTeacherNote` separately from the lesson's blocks. `LessonPlayer` MUST NOT render a note.
 
 #### Scenario: Notes stay out of the player
 
-- **GIVEN** a lesson with a `richText` block and a `teacherNote` block
+<!-- @e2e exclude The player's block list is a pure function; proven by tests/unit-js/lessonOnboarding.test.mjs ("the player's block list leaves teacher notes out and keeps the order"). -->
+
+- **GIVEN** a lesson with a `richText` block and a teacher note that follows it
 - **WHEN** a learner opens it in the lesson player
 - **THEN** only the `richText` block renders
+
+#### Scenario: A note is shown after the block it follows
+
+<!-- @e2e exclude Placement is a pure merge of blocks and notes; proven by tests/unit-js/teacherNotes.test.mjs ("merge puts each note back after its block, in position order"). -->
+
+- **GIVEN** a lesson with two blocks and a note whose `afterBlockId` is the first block
+- **WHEN** a teacher opens the lesson in `LessonComposer`
+- **THEN** the note is shown between the two blocks
+
+#### Scenario: A note is never saved inside the lesson
+
+<!-- @e2e exclude The save payload is built by a pure function; proven by tests/unit-js/teacherNotes.test.mjs ("the serialiser never sends a note inside a lesson, whatever it is given") and tests/unit-js/lessonOnboarding.test.mjs ("a teacher note is not a lesson block any more (teacher-notes-protection)"). -->
+
+- **GIVEN** a teacher who added a note in `LessonComposer`
+- **WHEN** the teacher saves the lesson
+- **THEN** the lesson's blocks hold no note and the note is stored as a `LessonTeacherNote`
 
 ### Requirement: LessonPlayer delegates the LTI launch to integriq through a typed event
 
@@ -1404,12 +1437,14 @@ A course MAY list what a participant brings; a participant's next course day and
 A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the catalogue. The `publish` transition (`draft` to `published`) MUST pass `CoursePublishGuard`. A published course MAY be archived, and an archived course MAY return to `draft`.
 
 #### Scenario: A new course stays out of sight until it is published
+<!-- @e2e exclude covered by tests/unit-js/courseLifecycleRegister.test.mjs 'a new course starts in draft' and 'a signed-in user reads a course only once it is published' (node unit test, npm run test:js-unit); the catalogue list and the read rule are the register's, which the node test pins -->
 
 - **GIVEN** a teacher creates the course "Excel basis"
 - **WHEN** a learner opens the catalogue
 - **THEN** "Excel basis" is not listed and the course is in `draft`
 
 #### Scenario: Publishing makes the course available
+<!-- @e2e exclude covered by tests/unit-js/courseLifecycleRegister.test.mjs 'publishing moves draft to published through CoursePublishGuard' (node unit test, npm run test:js-unit); the guard's own logic is covered by its PHPUnit test -->
 
 - **GIVEN** the course "Excel basis" in `draft` that passes `CoursePublishGuard`
 - **WHEN** the teacher publishes it
@@ -1420,6 +1455,7 @@ A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the ca
 A `Course` MUST be able to carry `name_nl` next to `name`, and a `language`. The course settings form MUST offer both names, and both MUST be stored on the course.
 
 #### Scenario: A teacher gives a course its Dutch name
+<!-- @e2e exclude covered by tests/unit-js/courseLifecycleRegister.test.mjs 'a course keeps a Dutch name next to its name' (node unit test, npm run test:js-unit); the settings form is generated from the schema's properties, so the stored properties are what the test pins -->
 
 - **GIVEN** a course with `name` "Working at height"
 - **WHEN** the teacher enters "Werken op hoogte" as the Dutch name and saves
@@ -1509,6 +1545,8 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 
 #### Scenario: A zip that is not a SCORM package
 
+<!-- @e2e exclude covered in part by ScormCourseImporterTest::testAZipWithoutAScormManifestIsNotScorm and CoursePackageImportServiceTest::testATooShortFileIsUnrecognised (phpunit: a zip without a SCORM manifest is not taken as SCORM, and an unrecognised file fails with a message); the message naming all three accepted formats is not asserted -->
+
 - **GIVEN** a zip without `imsmanifest.xml` and without a Common Cartridge or Moodle signature
 - **WHEN** it is uploaded
 - **THEN** the import is refused with a message that names the accepted formats
@@ -1538,7 +1576,7 @@ The import report MUST list a SCORM 2004 SCO as reduced with the reason "SCORM 2
 
 #### Scenario: A zip entry tries to escape the folder
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by ScormCourseImporterTest::testAnEscapingEntryIsDroppedAndNotWritten (the entry is not written anywhere and the report lists it as dropped) (phpunit) -->
 
 - **GIVEN** a SCORM zip with an entry `../../config.php`
 - **WHEN** it is imported

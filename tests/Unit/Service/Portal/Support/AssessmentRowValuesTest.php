@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * AssessmentRowValues.
  */
-#[CoversTrait(\OCA\Learniq\Service\Portal\Support\AssessmentRowValues::class)]
+#[CoversTrait(AssessmentRowValues::class)]
 #[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class AssessmentRowValuesTest extends TestCase {
 

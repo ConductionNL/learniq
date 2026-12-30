@@ -188,13 +188,13 @@ class WalletOfferConnectionObservationTest extends TestCase {
 	}//end outcomes()
 
 	/**
-	 * The first 2 argument(s) of each case of outcomes(), for the tests that need no more.
+	 * The token and the answer alone, for the tests that read no outcome.
 	 *
-	 * @return array<string, array<int, mixed>>
+	 * @return array<string,array<int,mixed>>
 	 */
-	public static function outcomesFirst2(): array {
-		return array_map(static fn (array $case): array => array_slice($case, 0, 2), self::outcomes());
-	}//end outcomesFirst2()
+	public static function outcomeAnswers(): array {
+		return array_map(static fn (array $row): array => array_slice(array: $row, offset: 0, length: 2), self::outcomes());
+	}//end outcomeAnswers()
 
 	/**
 	 * Each outcome records exactly one observation on the wallet connection.
@@ -223,7 +223,7 @@ class WalletOfferConnectionObservationTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('outcomesFirst2')]
+	#[DataProvider('outcomeAnswers')]
 	public function testTheGuardAnswersTheSameWithoutAReporter(string $token, callable $answer): void {
 		$with = $this->service(token: $token, answer: $answer($this), reporter: $this->reporter())->offer(credential: $this->context());
 		$without = $this->service(token: $token, answer: $answer($this), reporter: null)->offer(credential: $this->context());

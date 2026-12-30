@@ -75,6 +75,7 @@ The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the a
 - **GIVEN** the `ExchangeJobs` page and integriq installed
 - **WHEN** a user navigates directly to `#/data-exchange/jobs`
 - **THEN** the `ExchangeJobs` index page renders integriq's jobs for learniq, read only, without a fatal error
+- @e2e tests/e2e/spec-coverage/data-exchange.spec.ts ('/index.php/apps/learniq/data-exchange/jobs renders without a fatal error')
 
 #### Scenario: Mapping profiles are not a learniq page
 <!-- @e2e exclude An absence in the built manifest, with no DOM to assert; tests/validate-manifest.js builds the pages. -->
@@ -385,7 +386,7 @@ or complete for this school's record, and a human confirms it once.
 - **WHEN** they attempt the `accept` or `reject` transition on an `OsoImportDossier`
 - **THEN** the corresponding guard denies the transition
 
-<!-- @e2e exclude Role-gate logic verified by PHPUnit OsoImportAcceptGuardTest::testDeniesNonCoordinator and
+<!-- @e2e exclude Role-gate logic verified by PHPUnit OsoImportAcceptGuardTest::testUnauthorisedActorIsDenied and
      OsoImportRejectGuardTest::testDeniesNonCoordinator, mirroring MunicipalityFeedbackGuardTest's coverage
      shape; no scholiq DOM surface for either guard. -->
 
@@ -418,10 +419,15 @@ already use (`scholiqField` names the learniq side, `targetField` the external s
 
 The `target` property of `DataExchangeJob` and of `DataMappingProfile` MUST name, in its description, every connection learniq defines: `bron-rod`, `oso` (with its inbound direction), `leerplicht`, `surfconext`, `hr`, `swv`, `timetable-import`, `migration-import`, `lvs-results`, `uwlr`, `edu-v`, `basispoort` and `entree-content`, and the `DataExchangeJob` description MUST also name `ooapi-catalog`. Each description MUST have an English and a Dutch catalogue entry.
 
+<!-- @e2e exclude The DataExchangeJob and DataMappingProfile schemas left the learniq register when the exchanges moved to integriq (learniq#1157), so there is no `target` field in learniq to read. No learniq test covers it now. No DOM surface. -->
+
 #### Scenario: A coordinator reads which connections exist
+<!-- @e2e exclude The DataExchangeJob and DataMappingProfile schemas, and with them the target field this scenario reads, left the learniq register when the exchanges moved to integriq (learniq#1157). No learniq register or test carries the field now. No DOM surface. -->
 - **GIVEN** the shipped register
 - **WHEN** the `target` field of a new data exchange job is shown
 - **THEN** its help text names lvs-results, the inbound oso direction, uwlr, edu-v, basispoort, entree-content and migration-import
+
+<!-- @e2e exclude `DataExchangeJob` and `DataMappingProfile` left the learniq register when the exchanges moved to integriq (learniq#1157), so there is no `target` field of a data exchange job here to read; the `target` fields left are the enum of `ExchangePartnerApproval` and `TeldatumCheck`. No learniq test covers this scenario now. No DOM surface. -->
 
 ### Requirement: Register tests find seed rows by identity and assert floors
 
@@ -536,6 +542,7 @@ The Uitwisselingen panel under "Geavanceerd" MUST show integriq's jobs and rejec
 - WHEN an administrator opens "Uitwisselingen" under "Geavanceerd"
 - THEN two rows show, without an add or edit action
 - AND the panel reads "Alleen lezen"
+- @e2e tests/e2e/spec-coverage/data-exchange.spec.ts ('the exchange jobs page offers no add action'), with DataExchangeToIntegriqRegisterTest::testTheStatusPanelReadsIntegriq (phpunit: integriq's jobs filtered to ownerApp learniq, no add and no edit action)
 
 ### Requirement: Existing exchange rows are moved to integriq, or archived
 A repair step MUST archive every row of the four retired schemas to app data, and when integriq is installed MUST send each job (with its rejections) and each customised mapping profile to integriq, once. It MUST NOT delete the old rows.
@@ -861,6 +868,8 @@ The `BackfillLvsResultLearnerRef` repair step MUST stamp `learnerRef` on every e
 A user who holds `exchange.request` MUST be able to choose a target (`bron-rod`, `oso`, `leerplicht`, `swv`, `uwlr`, `edu-v`, `basispoort` or `hr`) and, where it applies, a learner or a cohort on the data exchange request page, and send the request. Learniq MUST ask integriq for an export job for that target with the target's mapping, and MUST answer with the job id. The jobs page MUST list the job. A user without the right, or an unknown target, MUST be refused.
 
 #### Scenario: An administrator sends pupil data to ROD
+
+<!-- @e2e exclude covered by ExchangeControllersTest::testACohortIsSentToRod (phpunit) -->
 
 - **GIVEN** integriq is installed with the ROD target configured, and an administrator who holds `exchange.request`
 - **WHEN** they open the data exchange request page, choose `bron-rod` and a cohort, and send

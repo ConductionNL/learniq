@@ -106,13 +106,13 @@ class CallerActionCheckGoldenTest extends TestCase {
 	}//end controllers()
 
 	/**
-	 * The first 1 argument(s) of each case of controllers(), for the tests that need no more.
+	 * The controller classes alone, for the tests that need no action.
 	 *
-	 * @return array<string, array<int, mixed>>
+	 * @return array<string,array<int,mixed>>
 	 */
-	public static function controllersFirst1(): array {
-		return array_map(static fn (array $case): array => array_slice($case, 0, 1), self::controllers());
-	}//end controllersFirst1()
+	public static function controllerClasses(): array {
+		return array_map(static fn (array $row): array => array_slice(array: $row, offset: 0, length: 1), self::controllers());
+	}//end controllerClasses()
 
 	/**
 	 * No user is 401, without asking the matrix.
@@ -121,7 +121,7 @@ class CallerActionCheckGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('controllersFirst1')]
+	#[DataProvider('controllerClasses')]
 	public function testNoUserIsUnauthenticated(string $class): void {
 		$response = self::check(controller: $this->controller(class: $class, user: null, refusal: null));
 

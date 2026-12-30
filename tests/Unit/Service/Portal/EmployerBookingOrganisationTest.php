@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 #[UsesClass(\OCA\Learniq\Service\Portal\PortalAnswers::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingInput::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingClock::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingRefusals::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingStatusNote::class)]
 class EmployerBookingOrganisationTest extends TestCase {

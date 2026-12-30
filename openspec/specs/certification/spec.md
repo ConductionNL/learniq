@@ -39,9 +39,13 @@ rotation is blocked within the 24-hour throttle window; and a `tenantId` that do
 server-resolved bound tenant is rejected (403) before any key-management call is made.
 
 #### Scenario: Credential issued with verifiable URL
+
 - **GIVEN** a learner who completes a course or exam with a defined certificate template
 - **WHEN** the credential is issued
-- **THEN** an EDCI / Europass credential and an Open Badges 3.0 badge are produced, each with a verifiable URL
+- **THEN** an Open Badges 3.0 badge and an EDCI / Europass credential are produced
+- **AND** the credential has one `verificationUrl`, and the Open Badges payload's `id` is that URL
+- **AND** the Europass form is identified by `urn:uuid:<credential id>` and carries no URL of its own
+<!-- @e2e exclude Backend payloads without a DOM surface; covered by CredentialSigningServiceTest::testTheOb3PayloadIsIdentifiedByTheCredentialsVerificationUrl and EdciPayloadBuilderTest::testTheEuropassFormIsIdentifiedByAUrnUuidAndCarriesNoUrl (phpunit) -->
 
 #### Scenario: Key rotation is throttled, confirmed, and never leaks private key material
 <!-- @e2e exclude Admin-only cryptographic operation; no scholiq DOM surface — covered by KeyAdminControllerTest. -->
@@ -54,14 +58,29 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 - **AND** in no successful or unsuccessful response does the JSON body ever contain the private key
 
 ### Requirement: Detect expiries on a daily schedule
-The system MUST detect expiries on a daily schedule and dispatch tiered notifications.
+The system MUST detect expiries on a daily schedule and dispatch notifications to the learner,
+at 30 days before the expiry and on the expiry itself.
+
+Planned, not built: reminders at 90 and 60 days, and reminders to managers and compliance officers.
+They are not part of this requirement until the register sends them.
+
+The tiers are declared as `x-openregister-notifications` on `Credential`, not written as a service: `expiringIn90Days`,
+`expiringIn60Days` and `expiringSoon` (30 days) are `calculatedChange` notices on `daysUntilExpiry`, each firing when the
+days left cross its boundary. Each reaches the learner (`learnerUserId`), the learner's manager (`learnerManagerUserId`)
+and the `compliance-officers` group. `learnerManagerUserId` is a materialised calculation that reads
+`LearnerProfile.managerId` through the `learner` reference, because a notification recipient reads a field of the
+credential itself.
 
 #### Scenario: Daily expiry detection dispatches tiered notifications
+
+<!-- @e2e exclude Scheduled detection and delivery run inside OpenRegister, with no page to drive; the declared tiers and recipients are covered by tests/Unit/Register/CredentialExpiryTiersTest.php (PHPUnit). -->
 
 
 - **GIVEN** certifications carrying expiry dates
 - **WHEN** the daily expiry-detection schedule runs
-- **THEN** expiries are detected and tiered notifications are dispatched at 90/60/30 days to learners, managers, and compliance officers
+- **THEN** the learner is notified when the credential comes within 30 days of expiring, and again when it expires
+- **AND** no other tier and no other recipient is notified
+<!-- @e2e exclude Scheduled backend notification without a DOM surface; covered by CredentialExpiryNotificationsTest (phpunit) -->
 
 ### Requirement: Auto-enrol on renewal or content-version change
 
@@ -81,7 +100,7 @@ a named, open gap, not a silent omission.
 
 #### Scenario: Auto-enrol on credential expiry
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by CredentialRenewalListenerTest::testExpiredCredentialCreatesAndLinksRenewalEnrolment (a credential-renewal Enrolment is created for the same learner and course and the credential's renewalEnrolmentId is set) (phpunit) -->
 
 - **GIVEN** a previously certified learner whose `Credential` transitions `issued` → `expired`
 - **WHEN** the `expire` transition is applied
@@ -302,6 +321,8 @@ A reissue MUST NOT change a credential's `id`, `learnerId`, `courseId`, `issuedA
 
 #### Scenario: The certificate's history shows the reissue
 
+<!-- @e2e exclude covered by CredentialReissueServiceTest::testAReissueKeepsWhoAndWhenAndRecordsWhy (phpunit: the reissue writes who and why and never the issue date) and CredentialReissueServiceTest::testTheCredentialPagesReadAsRecorded -->
+
 - **GIVEN** a certificate issued on 12 June 2026 and reissued on 20 September 2026 by Sanne Jansen with the reason "tekst van de cursus aangepast"
 - **WHEN** an HR officer opens the certificate
 - **THEN** it still shows 12 June 2026 as the issue date
@@ -338,6 +359,8 @@ The learner a credential belongs to, and staff who may read the credential, MUST
 
 #### Scenario: A learner saves a certificate to their Europass profile
 
+<!-- @e2e exclude covered by CredentialEuropassControllerTest::testTheLearnerAndStaffDownload (phpunit: a JSON-LD file named after the course and date, holding the signed form) and ::testALearnerDownloadsTheirOwnCredential -->
+
 - **GIVEN** learner f.elamrani with an issued certificate for "Minor duurzame bedrijfsvoering"
 - **WHEN** f.elamrani opens the certificate and chooses "Download for Europass"
 - **THEN** a file named after the course and the issue date downloads
@@ -356,6 +379,8 @@ The learner a credential belongs to, and staff who may read the credential, MUST
 Users in `hr` or `compliance-officers` MUST be able to create the Europass form for a credential issued before this change, once, from the credential page. A revoked credential MUST be refused.
 
 #### Scenario: An HR officer backfills an old certificate
+
+<!-- @e2e exclude covered by CredentialEuropassControllerTest::testStaffBackfillOnceAndNeverForARevokedCredential (phpunit: HR creates the form once, after which the download is served) -->
 
 - **GIVEN** a certificate issued last year with an empty `edciPayload`
 - **WHEN** an HR officer opens it and chooses "Create Europass version"
@@ -420,6 +445,7 @@ A `Credential` with an `expiresAt` MUST compute `daysUntilExpiry` and `expirySta
 The `revoke` transition of a `Credential` (`issued` to `revoked`) MUST require a non-empty `revocationReason` and MUST store it on the credential.
 
 #### Scenario: An HR officer revokes with a reason
+<!-- @e2e exclude covered by CredentialRevokeReasonTest::testAnHrOfficerRevokesWithAReason, which reads the revoke transition and its reason field from the shipped schema (phpunit) -->
 
 <!-- @e2e exclude covered by credentialRevokeTransition.test.mjs (node test runner) -->
 
@@ -428,6 +454,7 @@ The `revoke` transition of a `Credential` (`issued` to `revoked`) MUST require a
 - **THEN** the certificate is `revoked` and carries that reason
 
 #### Scenario: A revoke without a reason is refused
+<!-- @e2e exclude covered by CredentialRevokeReasonTest::testARevokeWithoutAReasonIsRefused, which asserts the reason is a required input of the revoke transition from `issued` (phpunit) -->
 
 <!-- @e2e exclude covered by credentialRevokeTransition.test.mjs (node test runner) -->
 
@@ -477,7 +504,7 @@ Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /a
 
 #### Scenario: Guessing ids is slowed down
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testGuessingIdsAnswers404EachTimeAndCountsEveryGuess (phpunit: three unknown ids each answer 404 and each registers one throttle attempt) -->
 
 - **GIVEN** an anonymous caller
 - **WHEN** the caller requests ids that do not exist, one after another
@@ -485,7 +512,7 @@ Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /a
 
 #### Scenario: An unknown id reveals no name
 
-@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testGuessingIdsAnswers404EachTimeAndCountsEveryGuess and testVerifyReturns404ForUnknownCredential (phpunit: the 404 body is exactly valid false and not_found) -->
 
 - **GIVEN** an anonymous caller
 - **WHEN** the caller requests an id that does not exist
@@ -497,7 +524,7 @@ An administrator SHALL be able to rotate the school's credential signing key. Ro
 
 #### Scenario: A certificate from before the rotation
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by KeyManagementServiceTest::testACertificateFromBeforeTheRotationStillVerifies (phpunit) -->
 
 - **GIVEN** a certificate signed in 2025 with the key that was active then
 - **WHEN** the administrator rotates the key and an employer checks the certificate afterwards
@@ -505,7 +532,7 @@ An administrator SHALL be able to rotate the school's credential signing key. Ro
 
 #### Scenario: A certificate after the rotation
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by KeyManagementServiceTest::testACertificateFromAfterTheRotationNamesTheNewKey (phpunit) -->
 
 - **GIVEN** a rotated key
 - **WHEN** a new certificate is issued
@@ -604,6 +631,8 @@ The system MUST let hr and compliance-officers upload a CSV of existing certific
 - **AND** after "Overnemen" 3 certificates exist with `source: migrated`
 
 #### Scenario: A row with an unknown learner
+
+<!-- @e2e exclude covered by tests/Unit/Service/CredentialMigrationRunTest.php::testARowWithAnUnknownLearnerIsRefusedAndTheOthersAreStillWritten (phpunit; the refusal reason is the service's English text, shown translated by the page) -->
 
 - **GIVEN** a CSV row with an email nobody at the organisation has
 - **WHEN** it is uploaded
@@ -727,6 +756,8 @@ A `Course` MUST be able to carry a `certificateTemplateSlug` that names a filinq
 
 #### Scenario: A teacher sets the template
 
+<!-- @e2e exclude the course form is rendered from the register schema; covered by CourseCertificateTemplateRegisterTest::testATeacherSetsTheTemplate (phpunit) -->
+
 - **GIVEN** a course without a certificate template
 - **WHEN** a teacher sets "Certificaatsjabloon" to `vca-basis` and saves
 - **THEN** the course stores `certificateTemplateSlug: vca-basis`
@@ -775,6 +806,8 @@ When a `Credential` is issued for a course with a `certificateTemplateSlug`, the
 The system MUST offer "PDF downloaden" on the certificate when `pdfRenderStatus` is `rendered`. The download MUST be allowed for the holder, hr and compliance-officers, and MUST be refused for anyone else.
 
 #### Scenario: The holder downloads
+
+<!-- @e2e exclude covered by CredentialControllerTest::testTheHolderDownloads (phpunit) -->
 
 - **GIVEN** a rendered certificate held by Tom
 - **WHEN** Tom chooses "PDF downloaden"

@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * SavedObjectChange.
  */
-#[CoversTrait(\OCA\Learniq\Listener\Support\SavedObjectChange::class)]
+#[CoversTrait(SavedObjectChange::class)]
 class SavedObjectChangeTest extends TestCase {
 
 	/**

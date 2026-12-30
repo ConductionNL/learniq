@@ -201,6 +201,7 @@ class TrainingExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-training-institute-set-is-one-consistent-institute
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-mark-belongs-to-an-enrolled-participant-and-the-trainer-on-duty
 	 */
 	public function testEveryMarkBelongsToAnEnrolledParticipantAndTheTrainerOnDuty(): void {
 		$sessions = self::by(self::of('session'), 'uuid');
@@ -236,6 +237,7 @@ class TrainingExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-training-institute-set-is-one-consistent-institute
+	 * @spec openspec/specs/example-sets/spec.md#scenario-nobody-is-in-two-places-at-once
 	 */
 	public function testNoTrainerOrRoomIsInTwoPlacesAtOnce(): void {
 		$teacher = [];
@@ -282,6 +284,7 @@ class TrainingExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-certificates-evaluations-and-waiting-lists-agree-with-what-happened
+	 * @spec openspec/specs/example-sets/spec.md#scenario-no-certificate-without-the-full-edition-and-a-passed-test
 	 */
 	public function testCertificatesFollowAttendanceAndTests(): void {
 		$enrolments = self::by(self::of('enrolment'), 'uuid');
@@ -455,6 +458,7 @@ class TrainingExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-certificates-evaluations-and-waiting-lists-agree-with-what-happened
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-quality-score-counts-the-evaluations
 	 */
 	public function testEvaluationsAddUpToTheQualityScores(): void {
 		$responded = [];

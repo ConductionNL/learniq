@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue::class)]
 #[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
 #[UsesClass(\OCA\Learniq\Support\RowId::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class ConformanceEvidenceTest extends TestCase {
 
 	/**

@@ -186,6 +186,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-vocational-college-set-is-one-consistent-college
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-placement-day-carries-no-lesson
 	 */
 	public function testLessonsNeverFallOnClosedOrPlacementDays(): void {
 		$closed = [];
@@ -235,6 +236,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-vocational-college-set-is-one-consistent-college
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-absence-belongs-to-the-lessons-own-teacher
 	 */
 	public function testEveryMarkIsMadeByTheTeacherOfThatLesson(): void {
 		$sessions  = self::by(self::of('session'), 'uuid');

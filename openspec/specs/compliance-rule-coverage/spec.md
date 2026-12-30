@@ -164,6 +164,8 @@ For a mandatory `Enrolment` with a `dueDate`, the system SHALL notify the learne
 The system MUST answer, for a published regulation and a caller with the `regulation.assign` action, the regulation's course name and the audiences its learners fall into per kind (section, team, HR function). With a chosen audience it MUST also answer the number of learners in it, how many are already enrolled in every course of the regulation, how many would be enrolled, and the first 50 learners with their outcome. The preview MUST NOT write anything. The action MUST be checked before the regulation is read.
 
 #### Scenario: Preview the language section
+
+<!-- @e2e exclude covered by RegulationAssignByAudienceTest::testThePreviewCountsTheAudienceAndWritesNothing (phpunit: section Talen answers 3 in total, 1 already enrolled, 2 to enrol with a row per person, and nothing is saved) -->
 - **GIVEN** the published regulation Meldcode with course "Meldcode in de praktijk (MC-2026)" and three staff in section Talen, one of them already enrolled
 - **WHEN** the compliance officer previews the assignment for section Talen
 - **THEN** the answer says 3 in total, 1 already enrolled and 2 to enrol, with a row per staff member

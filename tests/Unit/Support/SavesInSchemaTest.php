@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for SavesInSchema.
  */
-#[CoversTrait(\OCA\Learniq\Support\SavesInSchema::class)]
+#[CoversTrait(SavesInSchema::class)]
 class SavesInSchemaTest extends TestCase {
 
 	/**

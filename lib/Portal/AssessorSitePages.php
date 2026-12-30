@@ -385,7 +385,7 @@ class AssessorSitePages {
 		$collection['fields'] = array_values(
 			array_unique(array_merge(['portfolioTitle', 'learnerName'], $collection['fields']))
 		);
-		$collection['label'] = 'Shared with me';
+		$collection['label'] = 'Shared with you';
 		$collection['columns'] = [
 			['field' => 'learnerName', 'label' => 'Candidate'],
 			['field' => 'portfolioTitle', 'label' => 'Portfolio'],

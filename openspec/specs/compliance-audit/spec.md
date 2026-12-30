@@ -39,9 +39,14 @@ The system MUST capture attestations with timestamp, IP, employee ID, regulation
 
 #### Scenario: Attestation captured with provenance
 
+<!-- @e2e exclude partly built: once signed the evidence fields, actorIp among them, are frozen (AttestationFreezeListenerTest::testEveryEvidenceFieldIsFrozen, phpunit), but nothing in lib/ writes actorIp at signing yet, tracked in learniq#3705 -->
+
 - **GIVEN** a learner completing a mandatory compliance lesson
 - **WHEN** the attestation is signed
 - **THEN** the signed record carries timestamp, actor IP, employee/learner ID, regulation code, and score
+- **AND** the actor IP is the address of the signing request, stamped on the server, and an address the client sent is replaced
+
+@e2e exclude no screen shows the stamped address; AttestationActorIpStampTest (testSigningReplacesAClientSentIpWithTheRequestsAddress, testAnAttestationCreatedSignedIsStamped, testADraftIsNotStamped, testAWriteOnAnAlreadySignedAttestationIsNotRestamped) (phpunit)
 
 ### Requirement: Maintain an append-only signed evidence log
 The system MUST maintain an append-only digitally signed evidence log; any mutation attempt MUST raise an alert.
@@ -63,6 +68,9 @@ An entry that cannot be attributed to a tenant (its object no longer exists, lie
 `AuditPackExportController::export()` MUST have a controller-level automated test asserting the pack holds only the caller's tenant's entries, with an audit-trail double that drops unknown filters as the real mapper does, and that a date range with no matching entries produces a header-only ZIP rather than an error.
 
 #### Scenario: Audit pack exported for a regulation
+<!-- @e2e exclude covered by AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (audit trail as ndjson and csv, manifest, signature-verification report, verwerkingsregister and external training in each pack) and AuditPackContentTest::testABrokenChainHidesTheKeyFingerprint (phpunit) -->
+
+<!-- @e2e exclude a streamed ZIP; covered by AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (phpunit: the recorded files of the pack) and AuditPackExportControllerTest::testExternalTrainingEvidenceReachesThePack -->
 
 - **GIVEN** a regulation slug and a date range
 - **WHEN** an authorized officer requests the audit pack
@@ -96,6 +104,9 @@ An entry that cannot be attributed to a tenant (its object no longer exists, lie
 A learner MUST count as covered for a Regulation when they have a signed Attestation, OR a valid Credential, OR a `verified` ExternalTrainingRecord with a matching `regulationSlug` whose `validUntil` (when set) has not passed. The coverage view MUST show which evidence class covers each learner. `submitted` and `rejected` records MUST NOT affect coverage.
 
 #### Scenario: Verified classroom training turns coverage green
+<!-- @e2e exclude covered by ExternalTrainingServiceTest::testVerifiedExternalRecordCovers and ::testVerifiedExternalRecordWithoutExpiryCovers (phpunit) -->
+
+<!-- @e2e exclude coverage is computed server-side; covered by ExternalTrainingServiceTest::testVerifiedExternalRecordWithoutExpiryCovers (phpunit). The evidence-class label in the coverage view has no test yet. -->
 
 - **GIVEN** a Regulation `NIS2` whose coverage shows a board member as uncovered
 - **AND** a `verified` ExternalTrainingRecord for that learner with `regulationSlug: NIS2` and no `validUntil`
@@ -139,6 +150,7 @@ round-trips; and a malformed write is rejected without corrupting the stored mat
 The system MUST refuse any update that changes an evidence field of an `Attestation` in state `signed` or `revoked`. The refusal MUST apply to every user, administrators included. The evidence fields are `learnerId`, `lessonId`, `courseId`, `regulationSlug`, `actorIp`, `employeeId`, `score`, `xapiStatementId`, `signature`, `signingKeyId`, `signedAt` and `tenant_id`. An attestation in state `drafted` MUST stay editable for hr and compliance-officers.
 
 #### Scenario: A compliance officer edits a signed attestation
+<!-- @e2e exclude an update listener, no screen of its own; covered by AttestationFreezeListenerTest::testAnEditOfASignedScoreIsRefused (phpunit: the save is stopped with the 'cannot be changed' message, so nothing is written) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer saves it with a different `score`
@@ -146,12 +158,14 @@ The system MUST refuse any update that changes an evidence field of an `Attestat
 - **AND** the stored attestation keeps its original `score` and `signature`
 
 #### Scenario: An administrator edits a signed attestation
+<!-- @e2e exclude an update listener that reads no user, so it refuses administrators too; covered by AttestationFreezeListenerTest::testEveryEvidenceFieldIsFrozen (phpunit, learnerId among the fields) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a Nextcloud administrator saves it with a different `learnerId`
 - **THEN** the save is refused
 
 #### Scenario: A drafted attestation is corrected
+<!-- @e2e exclude an update listener, no screen of its own; covered by AttestationFreezeListenerTest::testADraftedAttestationStaysEditable (phpunit: a courseId change on a drafted attestation passes) -->
 
 - **GIVEN** an attestation in state `drafted`
 - **WHEN** an hr user changes its `courseId`
@@ -162,6 +176,7 @@ The system MUST refuse any update that changes an evidence field of an `Attestat
 The `revoke` transition MUST require a non-empty `revocationReason` and MUST stay available to hr and compliance-officers. It MUST write only `lifecycle` and `revocationReason`. The signing transition MUST stamp `signedAt`.
 
 #### Scenario: Revoke with a reason
+<!-- @e2e exclude a lifecycle guard and an update listener, no screen of their own; covered by AttestationRevocationGuardTest::testRevokeWithAReasonIsAllowed and ::testTheRegisterWiresTheGuardAndTheInput, and by AttestationFreezeListenerTest::testRevokingWithAReasonPasses and ::testRevokingCannotChangeEvidence (phpunit) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer runs `revoke` with the reason "Signed for the wrong course"
@@ -169,6 +184,7 @@ The `revoke` transition MUST require a non-empty `revocationReason` and MUST sta
 - **AND** its evidence fields and signature are unchanged
 
 #### Scenario: Revoke without a reason
+<!-- @e2e exclude a lifecycle guard, no screen of its own; covered by AttestationRevocationGuardTest::testRevokeWithoutAReasonIsRefused (phpunit: a missing, empty, blank or non-string reason is refused with the guard's message) -->
 
 - **GIVEN** an attestation in state `signed`
 - **WHEN** a compliance officer runs `revoke` without a reason

@@ -321,6 +321,17 @@ class HourWeekSubmissionStamp implements IEventListener {
 	}//end refuse()
 
 	/**
+	 * The object being written: the new state on an update.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write event.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function entityOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ObjectEntity {
+		return (new WrittenObject())->entityOf(event: $event);
+	}//end entityOf()
+
+	/**
 	 * Whether the entity being written is a week of BPV hours.
 	 *
 	 * @param ObjectEntity $entity The entity.
@@ -335,17 +346,6 @@ class HourWeekSubmissionStamp implements IEventListener {
 			return false;
 		}
 	}//end isWeek()
-
-	/**
-	 * The object being written: the new state on an update.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write event.
-	 *
-	 * @return ObjectEntity
-	 */
-	private function entityOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ObjectEntity {
-		return (new WrittenObject())->entityOf(event: $event);
-	}//end entityOf()
 
 	/**
 	 * A string value, trimmed, or '' for anything else.

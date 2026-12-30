@@ -12,11 +12,15 @@ learniq SHALL install and run as a Nextcloud app on a server the school or compa
 
 #### Scenario: An installation with no route to vendor services
 
+<!-- @e2e exclude covered in part by tests/Unit/Platform/RunsWithoutOutsideServicesTest.php::testTheInstallStepsTakeNoHttpClient and tests/Unit/Platform/AppInfoPropertiesTest.php::testNoVendorHostOutsideADocblock (phpunit): the install steps and the classes they use take no HTTP client, and no code under lib/ names a vendor host; enabling on a server without a route out and creating courses, enrolments and grades in the browser are not run here -->
+
 - **GIVEN** a Nextcloud server with OpenRegister and OpenConnector and no route to any Conduction service
 - **WHEN** an administrator installs and enables learniq
 - **THEN** the app enables, its pages load, and courses, enrolments and grades can be created and read
 
 #### Scenario: An outside exchange is not configured
+
+<!-- @e2e exclude covered by tests/Unit/Platform/RunsWithoutOutsideServicesTest.php::testAnEnrolmentNeedsNoExchange and ::testNoEnrolmentListenerReachesAnExchange (phpunit): an enrolment requires only its learner, course, tenant and source, its lifecycle, triggers and calculations name no exchange, and no listener that handles an enrolment reaches the integriq exchange client or an HTTP client -->
 
 - **GIVEN** no DUO or Studielink connection is configured
 - **WHEN** a coordinator enrols a learner by hand
@@ -47,6 +51,7 @@ The repository SHALL be public and SHALL carry the EUPL-1.2 licence text in `LIC
 Every page, lifecycle transition and background job of learniq SHALL work when no AI provider is configured and hermiq is not installed. An AI-assisted option SHALL be offered only when hermiq is installed and enabled. When it is absent, a feature that has a manual path SHALL keep that path, and the AI processing disclosure SHALL say that no AI processing takes place instead of failing.
 
 #### Scenario: A school without hermiq
+<!-- @e2e exclude covered in part by tests/Unit/Platform/RunsWithoutAiTest.php::testAManuallyProctoredAssessmentPublishesWithoutHermiq and ::testTheDisclosureAnswersAnEmptyListWithoutHermiq (phpunit): with hermiq absent a manually proctored assessment passes the publish guard and the AI disclosure answers an empty list; building and marking in the browser, and that no screen asks for an AI provider, are not run here -->
 
 - **GIVEN** an instance where hermiq is not installed
 - **WHEN** a teacher builds, publishes and marks an assessment with manual proctoring

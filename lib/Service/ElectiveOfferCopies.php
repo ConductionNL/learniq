@@ -37,8 +37,8 @@ namespace OCA\Learniq\Service;
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\ElectiveServiceInterface;
+use OCA\Learniq\Support\MomentOrNull;
 use OCP\L10N\IFactory;
-use Throwable;
 
 /**
  * Computes an offer's next-lesson copies.
@@ -46,6 +46,7 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  */
 class ElectiveOfferCopies {
+	use MomentOrNull;
 
 	/**
 	 * The copy fields, in the order they are written.
@@ -179,38 +180,4 @@ class ElectiveOfferCopies {
 
 		return $next;
 	}//end nextLesson()
-
-	/**
-	 * A moment, or null when the value is not one.
-	 *
-	 * @param string $value An ISO 8601 date-time.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private function moment(string $value): ?DateTimeImmutable {
-		if ($value === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $exception) {
-			return null;
-		}
-	}//end moment()
-
-	/**
-	 * A string, or null when it is empty.
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return string|null
-	 */
-	private function orNull(string $value): ?string {
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end orNull()
 }//end class

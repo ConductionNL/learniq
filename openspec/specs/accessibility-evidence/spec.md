@@ -11,6 +11,8 @@ The system MUST let an accessibility owner record for each WCAG 2.1 A and AA suc
 
 #### Scenario: An owner records results
 
+<!-- @e2e exclude covered by conformance.test.mjs 'the saved payload holds the schema fields only, and a limitation only for a failure' (1.4.3 pass with axe and manual and a report link) and 'the latest record of a criterion wins' (node test) -->
+
 - **GIVEN** an accessibility owner on the conformance page
 - **WHEN** the owner sets 1.4.3 to pass with the method axe and manual and a link to the report
 - **THEN** the row shows pass with the date and the link
@@ -46,6 +48,8 @@ The public accessibility statement page MUST offer a download of the conformance
 
 #### Scenario: A procurement officer asks for evidence
 
+<!-- @e2e exclude a public file download; covered by AccessibilityEvidenceControllerTest::testAVisitorDownloadsTheCsv (phpunit) -->
+
 - **GIVEN** an anonymous visitor on the public statement page
 - **WHEN** the visitor chooses Download evidence as CSV
 - **THEN** a CSV with one row per criterion, its result, method, evidence reference and date is downloaded
@@ -55,6 +59,8 @@ The public accessibility statement page MUST offer a download of the conformance
 Learniq MUST ship a conformance record for its own screens with a result for every WCAG 2.1 level A and AA criterion. Each criterion MUST read `pass` or `not-applicable`, with the method and an evidence reference, so the published statement can say the product is fully compliant.
 
 #### Scenario: A procurement officer reads learniq's conformance
+
+<!-- @e2e exclude the shipped record; covered by OwnConformanceRecordTest::testEveryCriterionPassesWithItsEvidence and ::testOnlyTheAuditsNotApplicableCriteriaAreNotAPass (phpunit) -->
 
 - **GIVEN** a fresh learniq install
 - **WHEN** a procurement officer opens the conformance table
@@ -67,11 +73,15 @@ A Material of kind `video` MAY name a WebVTT captions file (`captionsUrl`) and i
 
 #### Scenario: A learner who cannot hear the video reads its captions
 
+<!-- @e2e tests/e2e/lesson-video-captions.spec.ts ('a captioned video plays with its captions on; an uncaptioned one has no track'), with captionTrack.test.mjs for the language and label -->
+
 - **GIVEN** a lesson with a media block whose video material names `captionsUrl` `https://media.example.org/les1.nl.vtt` and no language
 - **WHEN** the learner opens the lesson in the lesson player
 - **THEN** the video carries a captions track with that source, language `nl` and the label "Captions (nl)", switched on by default
 
 #### Scenario: A video without a captions file
+
+<!-- @e2e tests/e2e/lesson-video-captions.spec.ts ('a captioned video plays with its captions on; an uncaptioned one has no track') -->
 
 - **GIVEN** a video material without `captionsUrl`
 - **WHEN** the learner opens its lesson
@@ -83,11 +93,15 @@ A Material MAY name a transcript (`transcriptUrl`): a text version of what is sa
 
 #### Scenario: A learner who cannot see the video opens the described version
 
+<!-- @e2e exclude covered by mediaAlternatives.test.mjs 'a video with both gets the transcript first, then the described version' (node test) -->
+
 - **GIVEN** a lesson with a media block whose video material names `transcriptUrl` `https://media.example.org/les1.html` and `describedVersionUrl` `https://media.example.org/les1.ad.mp4`
 - **WHEN** the learner opens the lesson in the lesson player
 - **THEN** under the video are the links "Transcript" and "Version with audio description" to those addresses, in that order
 
 #### Scenario: A video without alternatives
+
+<!-- @e2e exclude covered by mediaAlternatives.test.mjs 'no alternatives, no links' (node test) -->
 
 - **GIVEN** a video material without `transcriptUrl` and `describedVersionUrl`
 - **WHEN** the learner opens its lesson

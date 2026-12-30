@@ -86,6 +86,7 @@ class SegmentFeatureFlagsRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md#requirement-learniqsettings-knows-six-organisation-kinds
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-a-training-institute-can-record-its-kind
 	 */
 	public function testEverySegmentHasATranslatedLabel(): void {
 		$segment = $this->config['components']['schemas']['LearniqSettings']['properties']['segment'];
@@ -102,6 +103,8 @@ class SegmentFeatureFlagsRegisterTest extends TestCase {
 			self::assertArrayHasKey($label, $nl, 'nl catalogue lacks the label for ' . $code);
 			self::assertNotSame($label, $nl[$label], 'nl label for ' . $code . ' is untranslated');
 		}
+
+		self::assertSame('Opleidingsinstituut', $nl['Training institute']);
 
 	}//end testEverySegmentHasATranslatedLabel()
 

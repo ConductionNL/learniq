@@ -136,6 +136,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame([], $reflection->getInterfaceNames());
 		$this->assertFalse($reflection->getParentClass());
+		$this->assertSame(0, $reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0);
 		$constructor = $reflection->getConstructor();
 		$this->assertNotNull($constructor);
 		$this->assertSame(0, $constructor->getNumberOfRequiredParameters());
@@ -147,14 +148,36 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testClassIsPlainAndDependencyFree()
 
 	/**
+	 * The provider builds on its own and its source imports nothing from portaliq.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-provider-constructs-standalone
+	 */
+	public function testProviderConstructsStandaloneWithoutPortaliqSymbols(): void {
+		$provider = new PortalContributionProvider();
+		$this->assertInstanceOf(PortalContributionProvider::class, $provider);
+
+		$reflection = new \ReflectionClass(PortalContributionProvider::class);
+		$this->assertSame([], $reflection->getInterfaceNames());
+		$this->assertFalse($reflection->getParentClass());
+
+		$source = (string)file_get_contents((string)$reflection->getFileName());
+		$this->assertSame(0, preg_match('/^use\s+OCA\\\\?Portaliq\\\\/mi', $source));
+		$this->assertStringNotContainsString('OCA\\Portaliq', $source);
+	}//end testProviderConstructsStandaloneWithoutPortaliqSymbols()
+
+	/**
 	 * getAudiences() (v2) returns exactly ['student','parent','praktijkopleider',
-	 * 'external-assessor'] and getAudience() (v1 fallback) is one of them. The `parent`
+	 * 'external-assessor','employer','participant'] and getAudience() (v1 fallback) is one of them. The `parent`
 	 * audience is re-enabled now that portaliq ships the reverse / scope-value `via` join
 	 * (match: 'scopeField'); `praktijkopleider` is the bpv-praktijkovereenkomst change's third
 	 * audience; `external-assessor` is the eportfolio change's fourth audience; `employer`
 	 * (a client company of a training institute) is employer-portal-audience's fifth.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-audience-methods-agree-and-unserved-audiences-get-null
 	 */
 	public function testAudienceContract(): void {
 		$this->assertSame(
@@ -172,6 +195,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * else (and an empty subject) is null.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-audience-methods-agree-and-unserved-audiences-get-null
 	 */
 	public function testGetContributionReturnsNullForUnservedSubjects(): void {
 		$teacher = self::STUDENT_SUBJECT;

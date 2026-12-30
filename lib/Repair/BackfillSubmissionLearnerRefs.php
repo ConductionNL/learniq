@@ -22,14 +22,12 @@ declare(strict_types=1);
 namespace OCA\Learniq\Repair;
 
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
+use OCA\Learniq\Repair\Support\RepairRowSave;
 use OCA\Learniq\Repair\Support\RepairRowWalk;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stamps on every existing Submission what the write-path stamps store today:
@@ -48,7 +46,6 @@ use Throwable;
  */
 class BackfillSubmissionLearnerRefs implements IRepairStep {
 
-	private const LEARNIQ_REGISTER = 'learniq';
 	private const SUBMISSION_SCHEMA = 'submission';
 
 	/**
@@ -57,6 +54,13 @@ class BackfillSubmissionLearnerRefs implements IRepairStep {
 	 * @var RepairRowWalk
 	 */
 	private readonly RepairRowWalk $rows;
+
+	/**
+	 * Saves the derived `learnerRefs` and `learnerRef` over one row.
+	 *
+	 * @var RepairRowSave
+	 */
+	private readonly RepairRowSave $save;
 
 	/**
 	 * Constructor.
@@ -68,11 +72,18 @@ class BackfillSubmissionLearnerRefs implements IRepairStep {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		ObjectService $objectService,
 		private readonly LearnerRefResolverInterface $learnerRefs,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
 		$this->rows = new RepairRowWalk(objectService: $objectService, logger: $logger, label: 'BackfillSubmissionLearnerRefs');
+		$this->save = new RepairRowSave(
+			objectService: $objectService,
+			logger: $logger,
+			label: 'BackfillSubmissionLearnerRefs',
+			schema: self::SUBMISSION_SCHEMA,
+			noun: 'submission'
+		);
 	}//end __construct()
 
 	/**
@@ -127,34 +138,21 @@ class BackfillSubmissionLearnerRefs implements IRepairStep {
 			return null;
 		}
 
-		try {
-			$derived = $this->derive(learnerIds: $learnerIds, cache: $cache);
-			if ($derived === $this->stored(row: $row)) {
+		return $this->save->stamp(
+			row: $row,
+			derive: function () use ($learnerIds, $row, &$cache): array|string|null {
+				$derived = $this->derive(learnerIds: $learnerIds, cache: $cache);
+				if ($derived !== $this->stored(row: $row)) {
+					return $derived;
+				}
+
 				if ($derived['learnerRefs'] === []) {
 					return 'noProfile';
 				}
 
 				return null;
 			}
-
-			$this->objectService->saveObject(
-				object: array_merge($row, $derived),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::SUBMISSION_SCHEMA),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[BackfillSubmissionLearnerRefs] Could not stamp submission {id}: {msg}',
-				['id' => $uuid, 'msg' => $exception->getMessage()]
-			);
-			return 'failed';
-		}//end try
-
-		return 'stamped';
+		);
 	}//end stampRow()
 
 	/**

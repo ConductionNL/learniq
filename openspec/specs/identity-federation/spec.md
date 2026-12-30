@@ -22,6 +22,7 @@ it MUST get the same generic OpenRegister index+detail surface every other schem
 no bespoke PHP CRUD controller and no custom Vue view.
 
 #### Scenario: A role mapping names both the external value and the target role
+<!-- @e2e exclude backend mapping logic with no DOM surface; covered by SsoAttributeMappingRegisterTest::testRoleMappingCarriesRoleValue (phpunit) -->
 
 - **GIVEN** a `SsoAttributeMapping` with `learniqField: role`
 - **WHEN** it is created
@@ -32,6 +33,7 @@ no bespoke PHP CRUD controller and no custom Vue view.
      SsoAttributeMappingRegisterTest::testRoleMappingCarriesRoleValue. -->
 
 #### Scenario: Only active mappings are eligible for application
+<!-- @e2e exclude backend mapping logic with no DOM surface; covered by SsoAttributeMappingApplierTest::testArchivedMappingIsIgnored (phpunit) -->
 
 - **GIVEN** an `SsoAttributeMapping` in `archived` state
 - **WHEN** attribute mappings are loaded for application
@@ -52,6 +54,7 @@ explicit, named follow-up once `user_saml`/`user_oidc`'s real provisioning event
 a checkout that has them installed.
 
 #### Scenario: Attribute mappings compute a field-update array without writing anything
+<!-- @e2e exclude backend mapping logic with no DOM surface; covered by SsoAttributeMappingApplierTest::testComputesFieldUpdateFromMatchingAttribute (phpunit) -->
 
 - **GIVEN** an active `saml` mapping `{externalAttribute: "eckId", learniqField: "eckId"}` and an attribute
   bag `{"eckId": "ABC123"}`
@@ -63,6 +66,7 @@ a checkout that has them installed.
      service is never called from a listener in this change. -->
 
 #### Scenario: Multiple role mappings accumulate into one roles array
+<!-- @e2e exclude backend mapping logic with no DOM surface; covered by SsoAttributeMappingApplierTest::testAccumulatesMultipleRoleMatches (phpunit) -->
 
 - **GIVEN** two active `learniqField: role` mappings whose `externalAttribute`/`externalValue` both match the
   supplied attribute bag
@@ -73,6 +77,7 @@ a checkout that has them installed.
      SsoAttributeMappingApplierTest::testAccumulatesMultipleRoleMatches; no DOM surface. -->
 
 #### Scenario: An attribute with no matching mapping is silently ignored
+<!-- @e2e exclude backend mapping logic with no DOM surface; covered by SsoAttributeMappingApplierTest::testUnmappedAttributeIsIgnored (phpunit) -->
 
 - **GIVEN** an attribute bag containing a key no active `SsoAttributeMapping` names
 - **WHEN** `apply()` is called

@@ -137,13 +137,13 @@ class LearnerRefStampCarryOverTest extends TestCase {
 	}//end stamps()
 
 	/**
-	 * The first 1 argument(s) of each case of stamps(), for the tests that need no more.
+	 * The schema slugs alone, for the tests that need no stamp class.
 	 *
-	 * @return array<string, array<int, mixed>>
+	 * @return array<string,array<int,mixed>>
 	 */
-	public static function stampsFirst1(): array {
-		return array_map(static fn (array $case): array => array_slice($case, 0, 1), self::stamps());
-	}//end stampsFirst1()
+	public static function stampSlugs(): array {
+		return array_map(static fn (array $row): array => array_slice(array: $row, offset: 0, length: 1), self::stamps());
+	}//end stampSlugs()
 
 	/**
 	 * A failed lookup on update logs the value it keeps.
@@ -195,7 +195,7 @@ class LearnerRefStampCarryOverTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('stampsFirst1')]
+	#[DataProvider('stampSlugs')]
 	public function testAnEmptyStoredValueIsNotKept(string $slug): void {
 		foreach (['', 42] as $storedRef) {
 			$event = new ObjectUpdatingEvent(
@@ -215,7 +215,7 @@ class LearnerRefStampCarryOverTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('stampsFirst1')]
+	#[DataProvider('stampSlugs')]
 	public function testANonStringLearnerIdIsReadAsEmpty(string $slug): void {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make(['id' => 'x-1', 'learnerId' => 7], $slug));
 		$this->stamp(slug: $slug, answer: 'lp-9')->handle($event);

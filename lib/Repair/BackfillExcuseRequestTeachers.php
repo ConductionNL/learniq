@@ -22,14 +22,12 @@ declare(strict_types=1);
 namespace OCA\Learniq\Repair;
 
 use OCA\Learniq\Kernel\Contracts\PupilGroupTeachersInterface;
+use OCA\Learniq\Repair\Support\RepairRowSave;
 use OCA\Learniq\Repair\Support\RepairRowWalk;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stamps on every existing ExcuseRequest what ExcuseRequestOwnerStamp stores
@@ -46,7 +44,6 @@ use Throwable;
  */
 class BackfillExcuseRequestTeachers implements IRepairStep {
 
-	private const LEARNIQ_REGISTER = 'learniq';
 	private const EXCUSE_SCHEMA = 'excuse-request';
 
 	/**
@@ -55,6 +52,13 @@ class BackfillExcuseRequestTeachers implements IRepairStep {
 	 * @var RepairRowWalk
 	 */
 	private readonly RepairRowWalk $rows;
+
+	/**
+	 * Saves the derived `teacherIds` over one row.
+	 *
+	 * @var RepairRowSave
+	 */
+	private readonly RepairRowSave $save;
 
 	/**
 	 * Constructor.
@@ -66,11 +70,18 @@ class BackfillExcuseRequestTeachers implements IRepairStep {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		ObjectService $objectService,
 		private readonly PupilGroupTeachersInterface $groupTeachers,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
 		$this->rows = new RepairRowWalk(objectService: $objectService, logger: $logger, label: 'BackfillExcuseRequestTeachers');
+		$this->save = new RepairRowSave(
+			objectService: $objectService,
+			logger: $logger,
+			label: 'BackfillExcuseRequestTeachers',
+			schema: self::EXCUSE_SCHEMA,
+			noun: 'absence report'
+		);
 	}//end __construct()
 
 	/**
@@ -125,57 +136,41 @@ class BackfillExcuseRequestTeachers implements IRepairStep {
 			return null;
 		}
 
-		try {
-			if (array_key_exists($learnerId, $cache) === false) {
-				$cache[$learnerId] = $this->groupTeachers->forLearner(learnerId: $learnerId);
+		return $this->save->stamp(
+			row: $this->withoutMetadata(row: $row),
+			derive: function () use ($learnerId, $row, &$cache): ?array {
+				if (array_key_exists($learnerId, $cache) === false) {
+					$cache[$learnerId] = $this->groupTeachers->forLearner(learnerId: $learnerId);
+				}
+
+				$derived = $cache[$learnerId];
+				if ($this->sameSet(left: $derived, right: $this->stored(row: $row)) === true) {
+					return null;
+				}
+
+				return ['teacherIds' => $derived];
 			}
-
-			$derived = $cache[$learnerId];
-			if ($this->sameSet(left: $derived, right: $this->stored(row: $row)) === true) {
-				return null;
-			}
-
-			$this->save(row: $row, uuid: $uuid, teacherIds: $derived);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[BackfillExcuseRequestTeachers] Could not stamp absence report {id}: {msg}',
-				['id' => $uuid, 'msg' => $exception->getMessage()]
-			);
-			return 'failed';
-		}//end try
-
-		return 'stamped';
+		);
 	}//end stampRow()
 
 	/**
-	 * Save the row with its derived teachers.
+	 * The row without OpenRegister's `@self` block.
 	 *
-	 * The row as read carries OpenRegister's `@self` block. Saving it back
-	 * makes OpenRegister check the acting user may use the row's folder,
-	 * which a session-less step never may (a portal report with an
-	 * attachment then fails with "Access to folder denied"). The stored
-	 * metadata stays on the object either way.
+	 * The row as read carries that block. Saving it back makes OpenRegister
+	 * check the acting user may use the row's folder, which a session-less
+	 * step never may (a portal report with an attachment then fails with
+	 * "Access to folder denied"). The stored metadata stays on the object
+	 * either way.
 	 *
-	 * @param array<string, mixed> $row        The ExcuseRequest.
-	 * @param string               $uuid       Its uuid.
-	 * @param array<int, string>   $teacherIds The derived teacher ids.
+	 * @param array<string, mixed> $row The ExcuseRequest.
 	 *
-	 * @return void
+	 * @return array<string, mixed>
 	 */
-	private function save(array $row, string $uuid, array $teacherIds): void {
-		$object = array_merge($row, ['teacherIds' => $teacherIds]);
-		unset($object['@self']);
+	private function withoutMetadata(array $row): array {
+		unset($row['@self']);
 
-		$this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::EXCUSE_SCHEMA),
-				uuid: $uuid
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end save()
+		return $row;
+	}//end withoutMetadata()
 
 	/**
 	 * The teacher ids the row carries now, as non-empty strings.

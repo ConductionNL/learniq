@@ -53,7 +53,7 @@ final class RowValuesHost {
 /**
  * Tests for RowValues.
  */
-#[CoversTrait(\OCA\Learniq\Service\Today\RowValues::class)]
+#[CoversTrait(RowValues::class)]
 class RowValuesTest extends TestCase {
 
 	/**

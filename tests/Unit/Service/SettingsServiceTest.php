@@ -203,6 +203,8 @@ class SettingsServiceTest extends TestCase {
 	/**
 	 * Every managed key is read from learniq's config, plus the metadata.
 	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-reading-current-settings
+	 *
 	 * @return void
 	 */
 	public function testGetSettingsReadsEveryKeyAndTheMetadata(): void {
@@ -221,6 +223,8 @@ class SettingsServiceTest extends TestCase {
 	/**
 	 * A non-admin and an anonymous caller are not admin.
 	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-reading-current-settings
+	 *
 	 * @return void
 	 */
 	public function testNonAdminsAndAnonymousAreNotAdmin(): void {
@@ -232,6 +236,8 @@ class SettingsServiceTest extends TestCase {
 	/**
 	 * Only managed keys that were sent are written, as strings; the answer is
 	 * the settings as they now stand.
+	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-persisting-a-changed-setting
 	 *
 	 * @return void
 	 */

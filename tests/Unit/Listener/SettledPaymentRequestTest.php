@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the SettledPaymentRequest trait.
  */
-#[CoversTrait(\OCA\Learniq\Listener\SettledPaymentRequest::class)]
+#[CoversTrait(SettledPaymentRequest::class)]
 class SettledPaymentRequestTest extends TestCase {
 
 	/**

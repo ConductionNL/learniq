@@ -179,6 +179,7 @@ if (class_exists(\Symfony\Component\HttpFoundation\HeaderUtils::class) === false
 require_once __DIR__ . '/Support/OrEntityFactory.php';
 require_once __DIR__ . '/Support/GuardVerdicts.php';
 require_once __DIR__ . '/Support/RegisterFaithfulStore.php';
+require_once __DIR__ . '/Support/TestDoubles.php';
 require_once __DIR__ . '/Support/CapturingLogger.php';
 require_once __DIR__ . '/Support/ContractImplementations.php';
 require_once __DIR__ . '/Support/MockAccess.php';
@@ -191,6 +192,7 @@ require_once __DIR__ . '/Support/OrReadVerdict.php';
 require_once __DIR__ . '/Support/RegisterSchemaPayloads.php';
 require_once __DIR__ . '/Support/PassedArguments.php';
 require_once __DIR__ . '/Support/GoldenFile.php';
+require_once __DIR__ . '/Support/OrFilterMatch.php';
 
 // Integriq's connection-registry event (adopt-connection-registry).
 // ConnectionReportService sends it by string class name behind class_exists

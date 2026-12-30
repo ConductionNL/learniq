@@ -109,7 +109,7 @@ final class PortalFakeRegister {
 	 * @return ObjectService
 	 */
 	public function objectService(TestCase $test): ObjectService {
-		$service = \OCA\Learniq\Tests\Support\MockAccess::builder($test, ObjectService::class)->disableOriginalConstructor()->getMock();
+		$service = \OCA\Learniq\Tests\Support\TestDoubles::mock($test, ObjectService::class);
 
 		$service->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ObjectEntity {
@@ -165,7 +165,7 @@ final class PortalFakeRegister {
 	 * @return TransitionEngine
 	 */
 	public function transitionEngine(TestCase $test): TransitionEngine {
-		$engine = \OCA\Learniq\Tests\Support\MockAccess::builder($test, TransitionEngine::class)->disableOriginalConstructor()->getMock();
+		$engine = \OCA\Learniq\Tests\Support\TestDoubles::mock($test, TransitionEngine::class);
 		$engine->method('transition')->willReturnCallback(
 			function (string $objectId, string $action, array $data = []): ObjectEntity {
 				$this->transitions[] = ['id' => $objectId, 'action' => $action, 'as' => $this->actingAs];
