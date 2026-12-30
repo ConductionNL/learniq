@@ -78,7 +78,7 @@ class FilteredRegisterRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRowsAreReadWithoutRightsAndKeptOnlyWhenEveryFilterMatchesExactly(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(
 				['filters' => ['register' => 'learniq', 'schema' => 'keuzedeel-choice', 'status' => 'open'], 'limit' => 5000, 'ids' => ['a', 'b']],
@@ -115,7 +115,7 @@ class FilteredRegisterRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoIdsMeansNoIdsKeyAndAFilterMatchesByType(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
 			->with(['filters' => ['register' => 'learniq', 'schema' => 'x', 'n' => 1], 'limit' => 5000], false, false)
 			->willReturn([['n' => 1], ['n' => '1']]);
@@ -129,7 +129,7 @@ class FilteredRegisterRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testFilledValuesKeepsNonEmptyStringsInRowOrder(): void {
-		$objects = $this->createStub(originalClassName: ObjectService::class);
+		$objects = $this->createStub(ObjectService::class);
 
 		self::assertSame(
 			expected: ['x', 'z'],

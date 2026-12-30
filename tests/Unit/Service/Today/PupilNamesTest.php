@@ -39,7 +39,7 @@ class PupilNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUsableIdReadsNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(ObjectService::class);
 		$objects->expects(self::never())->method('findAll');
 
 		$names = new PupilNames(objectService: $objects);
@@ -55,7 +55,7 @@ class PupilNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNamesOfKeepsOnlyTheFourFieldsOfTheAskedIds(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(ObjectService::class);
 		$objects->expects(self::once())
 			->method('findAll')
 			->with(['filters' => ['register' => 'learniq', 'schema' => 'learner-profile'], 'ids' => ['p1', 'p2'], 'limit' => 2])
@@ -87,7 +87,7 @@ class PupilNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheIdFallsBackToTheSelfBlock(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(ObjectService::class);
 		$objects->method('findAll')->willReturn([['@self' => ['id' => 'x'], 'fullName' => 'Xena']]);
 
 		$result = (new PupilNames(objectService: $objects))->pupilNamesOf(ids: ['x']);
@@ -113,7 +113,7 @@ class PupilNamesTest extends TestCase {
 			}
 		};
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(ObjectService::class);
 		$objects->method('findAll')->willReturn(
 			[
 				['ncUserId' => 'eva', 'fullName' => 'Eva First'],

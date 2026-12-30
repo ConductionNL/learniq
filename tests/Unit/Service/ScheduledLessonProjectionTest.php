@@ -42,7 +42,7 @@ class ScheduledLessonProjectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testALessonShowsWithItsGroupRoomAndScheduledState(): void {
-		$projector = new TimetableProjector(logger: new NullLogger(), noteReader: $this->createMock(originalClassName: LessonNoteReader::class));
+		$projector = new TimetableProjector(logger: new NullLogger(), noteReader: $this->createMock(LessonNoteReader::class));
 		$lesson = [
 			'id' => 'lesson-1',
 			'title' => 'Wiskunde 3HV-B',

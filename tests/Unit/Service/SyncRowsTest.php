@@ -54,7 +54,7 @@ class SyncRowsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects = $this->createMock(ObjectService::class);
 		$this->rows    = new SyncRows(objectService: $this->objects);
 	}//end setUp()
 
@@ -103,7 +103,7 @@ class SyncRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllReadsEveryRowUpToTheLimit(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['@self' => ['id' => 'u2'], 'name' => 'two']);
 		$this->objects->expects($this->once())->method('findAll')->with(
 			['filters' => ['register' => 'learniq', 'schema' => 'cohort'], 'limit' => 5000],
@@ -124,7 +124,7 @@ class SyncRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveWritesAsTheSystemAndMergesTheSavedRow(): void {
-		$saved = $this->createMock(originalClassName: ObjectEntity::class);
+		$saved = $this->createMock(ObjectEntity::class);
 		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'u9'], 'name' => 'saved']);
 
 		$this->objects->expects($this->once())->method('saveObject')->with(
@@ -145,7 +145,7 @@ class SyncRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveWithoutAnIdCreates(): void {
-		$saved = $this->createMock(originalClassName: ObjectEntity::class);
+		$saved = $this->createMock(ObjectEntity::class);
 		$saved->method('jsonSerialize')->willReturn(['name' => 'n']);
 
 		$this->objects->expects($this->once())->method('saveObject')->with(
