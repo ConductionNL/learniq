@@ -101,33 +101,38 @@ test.describe('course-evaluation — quality report and improvement actions', ()
 			(route) => route.fulfill({ json: { results: [] } }),
 		)
 		const engineBodies: Record<string, unknown>[] = []
-		await page.route('**/apps/openregister/api/reports/generate', (route) => {
-			const body = route.request().postDataJSON()
-			engineBodies.push(body)
-			if (body.format === 'json') {
-				return route.fulfill({
-					json: {
-						table: {
-							rows: [['2025-2026', 'P1', null, 7.5, 12, 20, 0.6]],
+		// OpenRegister answers on /api/ and its versioned alias /api/v1/ alike.
+		await page.route(
+			/\/apps\/openregister\/api\/(v1\/)?reports\/generate$/,
+			(route) => {
+				const body = route.request().postDataJSON()
+				engineBodies.push(body)
+				if (body.format === 'json') {
+					return route.fulfill({
+						json: {
+							table: {
+								rows: [['2025-2026', 'P1', null, 7.5, 12, 20, 0.6]],
+							},
 						},
+					})
+				}
+				return route.fulfill({
+					status: 200,
+					contentType: 'text/csv',
+					headers: {
+						'Content-Disposition':
+							'attachment; filename="course-quality-e2e.csv"',
 					},
+					body: 'Period,Average score\n2025-2026 P1,7.5\n',
 				})
-			}
-			return route.fulfill({
-				status: 200,
-				contentType: 'text/csv',
-				headers: {
-					'Content-Disposition':
-						'attachment; filename="course-quality-e2e.csv"',
-				},
-				body: 'Period,Average score\n2025-2026 P1,7.5\n',
-			})
-		})
+			},
+		)
 
 		await page.goto(CourseQualityReport)
 		await expect(page.locator('#learniq-app')).not.toBeEmpty({ timeout: 20_000 })
 		await page.getByRole('combobox', { name: 'Course' }).click()
-		await page.getByRole('option', { name: 'E2E course' }).click()
+		// NcSelect splits an option's text for highlighting; its title keeps the label.
+		await page.getByRole('listbox').getByTitle('E2E course').click()
 
 		const button = page.getByRole('button', { name: 'Download CSV' })
 		await expect(button).toBeVisible({ timeout: 20_000 })
