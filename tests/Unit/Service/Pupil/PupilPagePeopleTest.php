@@ -91,8 +91,8 @@ final class PupilPagePeopleTest extends TestCase {
 	 * @return void
 	 */
 	public function testGuardianProfilesReadsEachReferenceOnce(): void {
-		$this->reader->expects($this->exactly(2))->method('profileById')
-			->willReturnCallback(callback: static fn (string $profileId): ?array => $profileId === 'g1' ? ['id' => 'g1', 'fullName' => 'Anna de Boer'] : null);
+		$this->reader->expects($this->exactly(count: 2))->method('profileById')
+			->willReturnMap(valueMap: [['g1', ['id' => 'g1', 'fullName' => 'Anna de Boer']], ['gone', null]]);
 
 		$profiles = $this->people()->guardianProfiles(profile: ['guardianRefs' => ['g1', 'g1', 7, 'gone']]);
 
