@@ -339,6 +339,7 @@ export default {
 		 * trend narrows on the screen with no new engine call.
 		 *
 		 * @return {void}
+		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
 		 */
 		onTeacherChange() {
 			// No-op: trendRows and freeTextAnswers filter by the selection.
