@@ -206,7 +206,11 @@ class EnrolmentPrerequisiteListener implements IEventListener {
 	 */
 	private function prerequisitesOf(array $course): array {
 		$prereqIds = ($course['prerequisiteCourseIds'] ?? []);
-		return (is_array($prereqIds) === true ? $prereqIds : []);
+		if (is_array($prereqIds) === false) {
+			return [];
+		}
+
+		return $prereqIds;
 
 	}//end prerequisitesOf()
 

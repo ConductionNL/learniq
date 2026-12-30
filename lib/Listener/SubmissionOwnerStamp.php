@@ -207,11 +207,27 @@ class SubmissionOwnerStamp implements IEventListener {
 			return ['stamp' => [], 'refuse' => 'submission-tenant-mismatch'];
 		}
 
-		$tenant = ($assignmentTenant !== '' ? $assignmentTenant : $profileTenant);
+		$tenant = self::stampTenant(assignmentTenant: $assignmentTenant, profileTenant: $profileTenant);
 		$learnerRef = (string)$profile['id'];
 		$stamp = ['learnerIds' => [(string)$profile['ncUserId']], 'learnerRefs' => [$learnerRef], 'learnerRef' => $learnerRef, 'tenant_id' => $tenant];
 		return ['stamp' => $stamp];
 	}//end portalStamp()
+
+	/**
+	 * The tenant to stamp: the assignment's, or the learner profile's when the assignment has none.
+	 *
+	 * @param string $assignmentTenant The assignment's tenant id, or ''.
+	 * @param string $profileTenant    The learner profile's tenant id, or ''.
+	 *
+	 * @return string
+	 */
+	private static function stampTenant(string $assignmentTenant, string $profileTenant): string {
+		if ($assignmentTenant === '') {
+			return $profileTenant;
+		}
+
+		return $assignmentTenant;
+	}//end stampTenant()
 
 	/**
 	 * Whether two tenant ids are both set and differ.
