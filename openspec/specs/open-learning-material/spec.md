@@ -138,12 +138,14 @@ state whether adding makes a link or a copy before the teacher confirms.
 - **AND** choosing Toevoegen als koppeling on a CC BY 4.0 record puts the new Material in the media block
 
 #### Scenario: Options stay visible while a filter is on
+<!-- @e2e exclude covered in part by tests/unit-js/openMaterialFilterRows.test.mjs (node test: with a filter on the other levels and KlasCement list with their counts, and a licence taken out keeps its row and can be put back); that the panel draws the rows and the result total changes from 210 to 201 are not asserted -->
 - **GIVEN** a teacher at a VO school whose search for "betoog" shows level VO ticked and KlasCement unticked
 - **WHEN** she looks at the filters
 - **THEN** the other levels and KlasCement show with their counts and can be ticked
 - **AND** unticking CC BY-NC-ND 3.0 takes 210 results to 201, and its row stays so she can tick it again
 
 #### Scenario: Edurep does not answer
+<!-- @e2e exclude covered in part by tests/unit-js/openMaterialSourceDown.test.mjs (node test: a timeout sets the panel down, which says Edurep does not answer and offers Try again and Search your own files); that the panel is drawn in a browser and that already added materials stay usable are not asserted -->
 - **GIVEN** the integriq source returns a timeout
 - **WHEN** the teacher searches
 - **THEN** the panel shows "Edurep antwoordt niet" with Opnieuw proberen and Zoek in eigen bestanden

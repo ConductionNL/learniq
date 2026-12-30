@@ -529,11 +529,15 @@ The gradebook of a group MUST show one row per learner and one column per compon
 
 #### Scenario: The gradebook of a class
 
+<!-- @e2e exclude covered in part by tests/unit-js/cohortGradebookScenarios.test.mjs (node test: the grid is one row per learner and one averaged column per component); that the matrix renders the grid in a browser is not asserted -->
+
 - **GIVEN** a group of 24 learners whose plan has four components
 - **WHEN** the teacher opens the group's gradebook
 - **THEN** a grid of 24 rows and four columns shows the marks, with an average under each column
 
 #### Scenario: An empty group
+
+<!-- @e2e exclude covered in part by tests/unit-js/cohortGradebookScenarios.test.mjs (node test: no learners give no rows and the view sets the text "No learners in this group."); the rendered page is not asserted -->
 
 - **GIVEN** a group with no learners
 - **WHEN** the teacher opens its gradebook
