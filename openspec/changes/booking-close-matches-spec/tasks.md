@@ -1,0 +1,3 @@
+- [x] Decide: automatic close through a scheduled transition (Ruben, 28 Dec 2026)
+- [x] Declare `firesAt` on `close-booking` and move `bookingAutoClosed` to the transition
+- [x] Reword the requirement and link the scenario to its test
