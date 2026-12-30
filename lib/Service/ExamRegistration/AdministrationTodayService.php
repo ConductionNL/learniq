@@ -155,23 +155,13 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 	 * @return list<array<string, mixed>>
 	 */
 	private function issuedExpiring(string $today, string $before): array {
-		$day    = new DateTimeZone('UTC');
-		$range  = [
-			'gte' => (new DateTimeImmutable($today, $day))->modify('-1 day')->format('Y-m-d'),
-			'lt' => (new DateTimeImmutable($before, $day))->modify('+1 day')->format('Y-m-d'),
-		];
-		$rows   = [];
-		$offset = 0;
+		$range   = self::expiryRange(today: $today, before: $before);
+		$filters = ['register' => 'learniq', 'schema' => 'credential', 'lifecycle' => 'issued', 'expiresAt' => $range];
+		$rows    = [];
+		$offset  = 0;
 		do {
-			$objects = $this->objectService->findAll(
-				config: [
-					'filters' => ['register' => 'learniq', 'schema' => 'credential', 'lifecycle' => 'issued', 'expiresAt' => $range],
-					'limit' => 500,
-					'offset' => $offset,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$config  = ['filters' => $filters, 'limit' => 500, 'offset' => $offset];
+			$objects = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
 			$page    = array_map(static fn (mixed $object): array => (new SerialisedRow())->asArray(object: $object), $objects);
 			$rows    = array_merge($rows, $page);
 			$offset += 500;
@@ -180,6 +170,23 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 
 		return array_values(array_filter($rows, static fn (array $row): bool => ($row['lifecycle'] ?? null) === 'issued'));
 	}//end issuedExpiring()
+
+	/**
+	 * The expiry range the store narrows on: one day wider on each side of the period, so no time zone drops a row.
+	 *
+	 * @param string $today  Today (Y-m-d).
+	 * @param string $before The end of the period (Y-m-d), not included.
+	 *
+	 * @return array{gte: string, lt: string}
+	 */
+	private static function expiryRange(string $today, string $before): array {
+		$day = new DateTimeZone('UTC');
+
+		return [
+			'gte' => (new DateTimeImmutable($today, $day))->modify('-1 day')->format('Y-m-d'),
+			'lt'  => (new DateTimeImmutable($before, $day))->modify('+1 day')->format('Y-m-d'),
+		];
+	}//end expiryRange()
 
 	/**
 	 * One expiring certificate as the list reads it.
