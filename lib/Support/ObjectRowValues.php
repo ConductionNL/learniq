@@ -54,11 +54,12 @@ trait ObjectRowValues {
 	 * @return string
 	 */
 	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
+		$text = '';
+		if (is_string($value) === true) {
+			$text = $value;
 		}
 
-		return $value;
+		return $text;
 	}//end text()
 
 	/**
