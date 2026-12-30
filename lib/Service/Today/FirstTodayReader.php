@@ -32,6 +32,7 @@ use DateTimeImmutable;
 use OCA\Learniq\Service\Attendance\RollCallAccess;
 use OCA\Learniq\Service\Attendance\RollCallException;
 use OCA\Learniq\Service\Attendance\RollCallReader;
+use OCA\Learniq\Service\Attendance\RollCallSessionMarks;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
@@ -41,6 +42,8 @@ use OCP\IUserManager;
  * Reads the rows the First today rules count.
  *
  * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-each-role-tile-counts-what-that-role-acts-on-and-opens-the-list-it-counts
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) One read per First today rule, so each tile reads only what it counts.
  */
 class FirstTodayReader {
 
@@ -59,6 +62,11 @@ class FirstTodayReader {
 	 * @var int
 	 */
 	private const MAX_ROWS = 500;
+
+	/**
+	 * Group ids per IN filter.
+	 */
+	private const MAX_IN_VALUES = 50;
 
 	/**
 	 * Constructor.
@@ -96,23 +104,6 @@ class FirstTodayReader {
 	}//end contextFor()
 
 	/**
-	 * The cohort's sessions, with the cancelled ones when asked for.
-	 *
-	 * @param array<string, mixed> $scope The `cohort`, the `context` and `withCancelled`.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
-	 */
-	private function sessionsOf(array $scope): array {
-		if ($scope['withCancelled'] === true) {
-			return $this->lessonsWithCancelledOfCohort(cohort: $scope['cohort'], context: $scope['context']);
-		}
-
-		return $this->lessonsOfCohort(cohort: $scope['cohort'], context: $scope['context']);
-	}//end sessionsOf()
-
-	/**
 	 * Today's groups with their lessons, saved marks per lesson and absence reports.
 	 *
 	 * With `$own` only the groups the caller teaches; otherwise every group
@@ -122,6 +113,8 @@ class FirstTodayReader {
 	 * @param TodayContext $context       The caller and now.
 	 * @param bool         $own           Only the groups she teaches.
 	 * @param bool         $withCancelled Also the cancelled lessons (Today in my mentor group).
+	 * @param bool         $withMarks     Also the saved marks and the reports (false: `records`, `tallies`, `marks` and
+	 *                                    `reportRows` stay empty and nothing of them is read).
 	 *
 	 * @return list<array<string, mixed>> Each `{cohort, sessions, records, tallies, marks, reports, reportRows}`:
 	 *                                    `marks` per lesson the saved marks by pupil, `reportRows`
@@ -129,117 +122,185 @@ class FirstTodayReader {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
-	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled): array {
-		$today  = $context->today();
-		$groups = [];
-		foreach ($this->cohortsOf(context: $context, own: $own) as $cohort) {
-			$sessions = $this->sessionsOf(scope: compact('cohort', 'context', 'withCancelled'));
-
-			$facts      = $this->sessionFacts(sessions: $sessions);
-			$reports    = $this->reportsOfCohort(cohort: $cohort, date: $today);
-			$groups[]   = [
-				'cohort' => $cohort,
-				'sessions' => $sessions,
-				'records' => $facts['records'],
-				'tallies' => $facts['tallies'],
-				'marks' => $facts['marks'],
-				'reports' => count($reports),
-				'reportRows' => $reports,
-			];
-		}//end foreach
-
-		return $groups;
-	}//end groupsToday()
-
-	/**
-	 * The reports that cover the date, for the pupils of a cohort, keyed by pupil.
-	 *
-	 * @param array<string, mixed> $cohort The cohort.
-	 * @param string               $date   The date, Y-m-d.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private function reportsOfCohort(array $cohort, string $date): array {
-		$learnerIds = array_values(
-			array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
-		);
-
-		return $this->reader->reportsOn(learnerIds: $learnerIds, date: $date);
-	}//end reportsOfCohort()
-
-	/**
-	 * The cohorts the caller may open, only those she teaches with `$own`; none when she may open no register.
-	 *
-	 * @param TodayContext $context The caller and now.
-	 * @param bool         $own     Only the groups she teaches.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function cohortsOf(TodayContext $context, bool $own): array {
+	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled, bool $withMarks): array {
 		try {
 			$cohorts = $this->access->cohortsFor(user: $context->user);
 		} catch (RollCallException) {
 			return [];
 		}
 
-		if ($own === false) {
-			return $cohorts;
+		$uid  = $context->uid();
+		$open = [];
+		foreach ($cohorts as $cohort) {
+			if ($own === true && in_array($uid, $this->reader->teachersOf(cohort: $cohort), true) === false) {
+				continue;
+			}
+
+			$open[] = $cohort;
 		}
 
-		$uid = $context->uid();
-		return array_values(array_filter($cohorts, fn (array $cohort): bool => in_array($uid, $this->reader->teachersOf(cohort: $cohort), true) === true));
-	}//end cohortsOf()
+		return $this->groupsOf(context: $context, open: $open, with: ['cancelled' => $withCancelled, 'marks' => $withMarks]);
+	}//end groupsToday()
 
 	/**
-	 * A cohort's lessons today, with the cancelled ones on request.
+	 * Today's groups of the caller's own mentor group(s): only the cohorts she mentors are read, not every group she may open.
 	 *
-	 * @param array<string, mixed> $cohort  The cohort.
-	 * @param TodayContext         $context The caller and now.
+	 * @param TodayContext $context The caller and now.
+	 *
+	 * @return list<array<string, mixed>> The same shape as groupsToday(), cancelled lessons included.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 */
+	public function mentorGroupsToday(TodayContext $context): array {
+		try {
+			$cohorts = $this->access->cohortsFor(user: $context->user);
+		} catch (RollCallException) {
+			return [];
+		}
+
+		$uid  = $context->uid();
+		$open = array_values(array_filter($cohorts, static fn (array $cohort): bool => ($cohort['mentorId'] ?? null) === $uid));
+
+		return $this->groupsOf(context: $context, open: $open, with: ['cancelled' => true, 'marks' => true]);
+	}//end mentorGroupsToday()
+
+	/**
+	 * The lessons, marks and reports of the given cohorts today.
+	 *
+	 * @param TodayContext                $context The caller and now.
+	 * @param list<array<string, mixed>>  $open    The cohorts to read.
+	 * @param array{cancelled: bool, marks: bool} $with Whether to keep cancelled lessons and to read marks and reports.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function lessonsOfCohort(array $cohort, TodayContext $context): array {
-		$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
+	private function groupsOf(TodayContext $context, array $open, array $with): array {
+		$withCancelled = $with['cancelled'];
+		$withMarks     = $with['marks'];
+		$today         = $context->today();
 
-		return $this->reader->sessionsOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone());
-	}//end lessonsOfCohort()
+		// One lesson read for every group and one report read for all their pupils, not one of each per group.
+		$cohortIds = array_map(static fn (array $cohort): string => (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')), $open);
+		$sessionsBy = $this->reader->sessionsWithCancelledOnMany(cohortIds: $cohortIds, date: $today, zone: $context->zone());
+		$learnersBy = array_map(
+			static fn (array $cohort): array => array_values(
+				array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
+			),
+			$open
+		);
+		$allLearners = array_values(array_unique(array_merge([], ...$learnersBy)));
+		$allReports  = match (true) {
+			$withMarks === false, $allLearners === [] => [],
+			default => $this->reader->reportsOn(learnerIds: $allLearners, date: $today),
+		};
+
+		$sessionsOf = $this->keptSessions(open: $open, sessionsBy: $sessionsBy, cohortIds: $cohortIds, withCancelled: $withCancelled);
+
+		// One mark read for every lesson of every group, not one per lesson.
+		$allMarks = match ($withMarks) {
+			false => [],
+			default => (new RollCallSessionMarks(objectService: $this->objectService))->marksOf(
+				sessionIds: array_map(
+					static fn (array $session): string => (string)($session['id'] ?? ($session['uuid'] ?? '')),
+					array_merge([], ...$sessionsOf)
+				)
+			),
+		};
+
+		$groups = [];
+		foreach ($open as $index => $cohort) {
+			// A report is keyed by its pupil, so a group's reports are the ones of its own pupils.
+			$reports  = array_intersect_key($allReports, array_flip($learnersBy[$index]));
+			$groups[] = ['cohort' => $cohort, 'sessions' => $sessionsOf[$index]]
+				+ $this->markFacts(sessions: $sessionsOf[$index], allMarks: $allMarks, withMarks: $withMarks)
+				+ ['reports' => count($reports), 'reportRows' => $reports];
+		}
+
+		return $groups;
+	}//end groupsOf()
 
 	/**
-	 * A cohort's lessons today including the cancelled ones.
+	 * Each group's lessons out of the one batched read, without the cancelled ones unless asked for.
 	 *
-	 * @param array<string, mixed> $cohort  The cohort.
-	 * @param TodayContext         $context The caller and now.
+	 * @param list<array<string, mixed>>                $open          The cohorts.
+	 * @param array<string, list<array<string, mixed>>> $sessionsBy    The lessons by cohort id.
+	 * @param list<string>                              $cohortIds     The cohort ids, in the order of `$open`.
+	 * @param bool                                      $withCancelled Keep the cancelled lessons.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return array<int, list<array<string, mixed>>>
 	 */
-	private function lessonsWithCancelledOfCohort(array $cohort, TodayContext $context): array {
-		$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
+	private function keptSessions(array $open, array $sessionsBy, array $cohortIds, bool $withCancelled): array {
+		$sessionsOf = [];
+		foreach (array_keys($open) as $index) {
+			$sessions = ($sessionsBy[$cohortIds[$index]] ?? []);
+			if ($withCancelled === false) {
+				$sessions = array_values(array_filter($sessions, static fn (array $row): bool => ($row['lifecycle'] ?? null) !== 'cancelled'));
+			}
 
-		return $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $context->today(), zone: $context->zone());
-	}//end lessonsWithCancelledOfCohort()
+			$sessionsOf[$index] = $sessions;
+		}
+
+		return $sessionsOf;
+	}//end keptSessions()
 
 	/**
-	 * Per lesson the number of saved marks, their tally and the marks themselves.
+	 * The mark counts, tallies and marks per lesson of one group; empty when marks are not read.
 	 *
-	 * @param list<array<string, mixed>> $sessions The cohort's lessons today.
+	 * @param list<array<string, mixed>>                $sessions  The group's lessons.
+	 * @param array<string, array<array-key, array<string, mixed>>> $allMarks  The marks by lesson id.
+	 * @param bool                                      $withMarks Whether marks were read.
 	 *
-	 * @return array{records: array<string, int>, tallies: array<string, mixed>, marks: array<string, mixed>}
+	 * @return array{records: array<string, int>, tallies: array<string, mixed>, marks: array<string, array<array-key, array<string, mixed>>>}
 	 */
-	private function sessionFacts(array $sessions): array {
-		$records        = [];
-		$tallies        = [];
-		$marksBySession = [];
+	private function markFacts(array $sessions, array $allMarks, bool $withMarks): array {
+		$facts = ['records' => [], 'tallies' => [], 'marks' => []];
+		if ($withMarks === false) {
+			return $facts;
+		}
+
 		foreach ($sessions as $session) {
 			$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-			$marks     = $this->reader->recordsOf(sessionId: $sessionId);
+			$marks     = ($allMarks[$sessionId] ?? []);
 
-			$records[$sessionId]        = count($marks);
-			$tallies[$sessionId]        = (new LessonFacts())->tally(marks: $marks);
-			$marksBySession[$sessionId] = $marks;
+			$facts['records'][$sessionId] = count($marks);
+			$facts['tallies'][$sessionId] = (new LessonFacts())->tally(marks: $marks);
+			$facts['marks'][$sessionId]   = $marks;
 		}
 
-		return ['records' => $records, 'tallies' => $tallies, 'marks' => $marksBySession];
-	}//end sessionFacts()
+		return $facts;
+	}//end markFacts()
+
+	/**
+	 * Today's lessons per group the caller may open, cancelled ones included, without the marks and absence reports.
+	 *
+	 * For a count that only looks at the lessons themselves: groupsToday() also reads
+	 * every lesson's marks and every group's reports, which such a count never uses.
+	 *
+	 * @param TodayContext $context The caller and now.
+	 *
+	 * @return list<array{cohort: array<string, mixed>, sessions: list<array<string, mixed>>}>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-team-leaders-today-counts-her-pupils-in-four-tiles
+	 */
+	public function sessionsTodayWithCancelled(TodayContext $context): array {
+		try {
+			$cohorts = $this->access->cohortsFor(user: $context->user);
+		} catch (RollCallException) {
+			return [];
+		}
+
+		$ids = array_map(static fn (array $cohort): string => (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')), $cohorts);
+		$byCohort = $this->reader->sessionsWithCancelledOnMany(cohortIds: $ids, date: $context->today(), zone: $context->zone());
+
+		$groups = [];
+		foreach ($cohorts as $index => $cohort) {
+			$groups[] = [
+				'cohort'   => $cohort,
+				'sessions' => ($byCohort[$ids[$index]] ?? []),
+			];
+		}
+
+		return $groups;
+	}//end sessionsTodayWithCancelled()
 
 	/**
 	 * Today's groups the caller may open that have a cancelled lesson today, each with its subject teachers.
@@ -252,7 +313,8 @@ class FirstTodayReader {
 	 */
 	public function droppedGroupsToday(TodayContext $context): array {
 		$groups = [];
-		foreach ($this->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
+		$ids = [];
+		foreach ($this->groupsToday(context: $context, own: false, withCancelled: true, withMarks: false) as $group) {
 			$cancelled = array_filter(
 				(array)$group['sessions'],
 				static fn (mixed $session): bool => (((array)$session)['lifecycle'] ?? null) === 'cancelled'
@@ -263,8 +325,14 @@ class FirstTodayReader {
 
 			$cohort = (array)$group['cohort'];
 			$group['sessions'] = array_values($cancelled);
-			$group['subjectTeachers'] = $this->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
+			$ids[] = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
 			$groups[] = $group;
+		}
+
+		$teachers = $this->subjectTeachersOfGroups(cohortIds: $ids);
+		foreach ($groups as $index => $group) {
+			$cohort = (array)$group['cohort'];
+			$groups[$index]['subjectTeachers'] = ($teachers[(string)($cohort['id'] ?? ($cohort['uuid'] ?? ''))] ?? []);
 		}
 
 		return $groups;
@@ -281,17 +349,35 @@ class FirstTodayReader {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
 	 */
 	public function subjectTeachersOf(string $cohortId): array {
+		return ($this->subjectTeachersOfGroups(cohortIds: [$cohortId])[$cohortId] ?? []);
+	}//end subjectTeachersOf()
+
+	/**
+	 * The teachers of each course of several groups, from one chunked read of their subject teacher assignments
+	 * with the caller's own rights: `cohortId => courseId => uids`. A group without assignments has no entry.
+	 *
+	 * @param list<string> $cohortIds The groups.
+	 *
+	 * @return array<string, array<string, list<string>>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
+	 */
+	public function subjectTeachersOfGroups(array $cohortIds): array {
+		$wanted = array_values(array_unique(array_filter($cohortIds, static fn (string $id): bool => $id !== '')));
 		$teachers = [];
-		foreach ($this->rows(schema: 'subjectteacherassignment', filters: ['cohortId' => $cohortId]) as $assignment) {
-			$courseId = (string)($assignment['courseId'] ?? '');
-			$uid = (string)($assignment['teacherId'] ?? '');
-			if (($assignment['cohortId'] ?? null) === $cohortId && $courseId !== '' && $uid !== '') {
-				$teachers[$courseId][] = $uid;
+		foreach (array_chunk($wanted, self::MAX_IN_VALUES) as $chunk) {
+			foreach ($this->rows(schema: 'subjectteacherassignment', filters: ['cohortId' => $chunk]) as $assignment) {
+				$cohortId = (string)($assignment['cohortId'] ?? '');
+				$courseId = (string)($assignment['courseId'] ?? '');
+				$uid = (string)($assignment['teacherId'] ?? '');
+				if (in_array($cohortId, $chunk, true) === true && $courseId !== '' && $uid !== '') {
+					$teachers[$cohortId][$courseId][] = $uid;
+				}
 			}
 		}
 
 		return $teachers;
-	}//end subjectTeachersOf()
+	}//end subjectTeachersOfGroups()
 
 	/**
 	 * The pupils' profiles, keyed by user id, read with the caller's own rights.

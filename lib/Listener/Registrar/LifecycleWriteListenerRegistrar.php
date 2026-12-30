@@ -44,6 +44,15 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @spec openspec/specs/certification/spec.md#requirement-offertowallet-transition-pushes-an-issued-credential-to-the-eudi-wallet
  */
 class LifecycleWriteListenerRegistrar {
+	use RegistersEventListeners;
+
+	/**
+	 * The transition handlers registered below return early unless the
+	 * transitioned object is in register `learniq`, so each is narrowed to
+	 * it (learniq#3608).
+	 */
+	private const LEARNIQ = ['learniq'];
+
 	/**
 	 * Register every self-loop transition writer.
 	 *
@@ -55,23 +64,23 @@ class LifecycleWriteListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		// Credential.offerToWallet and Credential.recordWalletClaim (issued -> issued).
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: CredentialWalletTransitionListener::class
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, CredentialWalletTransitionListener::class, self::LEARNIQ]]
 		);
 
 		// ReportCard.renderToPdf (finalised) and ReportCard.rerenderToPdf
 		// (published-to-parents), both self-loops.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: ReportCardPdfTransitionListener::class
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, ReportCardPdfTransitionListener::class, self::LEARNIQ]]
 		);
 
 		// AttendanceFlag.recordMunicipalityFeedback (reported -> reported):
 		// stamps municipalityFeedback.recordedBy/receivedAt.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: MunicipalityFeedbackStampListener::class
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, MunicipalityFeedbackStampListener::class, self::LEARNIQ]]
 		);
 
 		// The learner field on ExternalTrainingRecord, ExemptionCase and

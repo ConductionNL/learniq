@@ -46,15 +46,15 @@ class LessonNoteReaderTest extends TestCase {
 	private function reader(array $notes, array $groups = [], bool $fails = false, bool $admin = false): LessonNoteReader {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
-			static function (array $config, bool $_rbac = true) use ($notes, $fails): array {
+			static function (array $config, bool $_rbac = true, bool $_multitenancy = true) use ($notes, $fails): array {
 				if ($fails === true) {
 					throw new RuntimeException('down');
 				}
 
 				// Notes are read without the caller's RBAC: the reader filters.
 				self::assertFalse($_rbac);
-				$cohort = $config['filters']['cohortId'];
-				return OrEntityFactory::makeMany(array_values(array_filter($notes, static fn (array $n): bool => $n['cohortId'] === $cohort)), 'lesson-note');
+				$cohorts = (array)$config['filters']['cohortId'];
+				return OrEntityFactory::makeMany(array_values(array_filter($notes, static fn (array $n): bool => in_array($n['cohortId'], $cohorts, true))), 'lesson-note');
 			}
 		);
 		$groupManager = $this->createMock(IGroupManager::class);

@@ -59,7 +59,7 @@ class NextMarkEffectTest extends TestCase {
 
 		self::assertSame(expected: 5.4, actual: $fenna->average());
 		self::assertSame(expected: 6.2, actual: $fenna->averageWith(mark: 7.0, weight: 2.0));
-		self::assertGreaterThanOrEqual(expected: 5.5, actual: $fenna->averageWith(mark: 7.0, weight: 2.0));
+		self::assertGreaterThanOrEqual(minimum: 5.5, actual: $fenna->averageWith(mark: 7.0, weight: 2.0));
 		// The forecast reads the stored sums and never changes them.
 		self::assertSame(expected: 5.4, actual: $fenna->average());
 	}//end testAPossibleNextMarkShowsTheAverageItWouldBecome()

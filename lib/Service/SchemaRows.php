@@ -107,11 +107,34 @@ final class SchemaRows {
 	 * @return array<int, mixed>
 	 */
 	private function found(string $schema, array $filters): array {
-		return $this->objectService->findAll(
-			[
-				'filters' => array_merge($filters, ['register' => self::REGISTER, 'schema' => $schema]),
-				'limit' => $this->limit,
-			]
-		);
+		$rows   = [];
+		$offset = 0;
+		$where  = array_merge($filters, ['register' => self::REGISTER, 'schema' => $schema]);
+		// Page until a short page, so a schema past one page is read whole instead of cut at the limit.
+		do {
+			$page     = $this->objectService->findAll($this->pageConfig(where: $where, offset: $offset));
+			$rows     = array_merge($rows, array_values($page));
+			$offset  += $this->limit;
+			$pageSize = count($page);
+		} while ($pageSize >= $this->limit && $this->limit > 0);
+
+		return $rows;
 	}//end found()
+
+	/**
+	 * The findAll() config of one page; the first page carries no offset.
+	 *
+	 * @param array<string, mixed> $where  Register, schema and property filters.
+	 * @param int                  $offset Rows to skip.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pageConfig(array $where, int $offset): array {
+		$config = ['filters' => $where, 'limit' => $this->limit];
+		if ($offset > 0) {
+			$config['offset'] = $offset;
+		}
+
+		return $config;
+	}//end pageConfig()
 }//end class
