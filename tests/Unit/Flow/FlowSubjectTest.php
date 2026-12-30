@@ -76,8 +76,8 @@ class FlowSubjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheActorIsTheSignedInUser(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->assertSame(expected: $user, actual: (new FlowSubject())->actor(session: $session));
@@ -89,7 +89,7 @@ class FlowSubjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testNobodySignedInIsRefused(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		$this->expectException(exception: RuntimeException::class);

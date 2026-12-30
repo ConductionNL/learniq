@@ -44,24 +44,29 @@ configurable per-round), and a booking window (`bookingOpensAt`/`bookingClosesAt
   starts 2 minutes later (the round's `bufferMinutes`, which defaults to 0)
 - @e2e exclude covered by ConferenceSlotSlicerTest::testATenMinuteSlotWithATwoMinuteBufferLeavesTwoMinutes (phpunit)
 
-### Requirement: A booking window closes at its time, and a coordinator closes the round
+### Requirement: A booking window closes by itself at its time
 
 A new booking MUST be refused once `ConferenceRound.bookingClosesAt` has passed, through the
-`isBookingClosed` calculation and the booking check in `ConferenceSlotBookingStamp`, with no PHP
-TimedJob involved. The round's state does not move by itself: a declared `scheduled`-type
-`x-openregister-notifications` rule, `bookingAutoClosed`, tells the `coordinators` group that the window
-has passed, and the round moves from `booking-open` to `booking-closed` when a coordinator runs the
-`close-booking` transition (the `generate` step that follows is the coordinator's anyway). This matches
-the `attendance` spec's "declared calculation trigger, not a TimedJob" posture.
+`isBookingClosed` calculation and the booking check in `ConferenceSlotBookingStamp`. The round MUST also
+move from `booking-open` to `booking-closed` by itself at that moment: the `close-booking` transition
+declares `firesAt: "bookingClosesAt"`, so OpenRegister's timer sweep runs it on the system path, with no PHP
+TimedJob. A declared `transition`-type `x-openregister-notifications` rule, `bookingAutoClosed`, tells the
+`coordinators` group that the window has closed. A coordinator can still run `close-booking` earlier.
 
 #### Scenario: Booking closes at the declared close time
 
 - **GIVEN** a `ConferenceRound` in `booking-open` whose `bookingClosesAt` has passed
 - **WHEN** a guardian tries to book a free time of that round
 - **THEN** the booking is refused with `slot-round-closed`
-- **AND** the declared `bookingAutoClosed` scheduled trigger notifies the `coordinators` group to close the window
-- **AND** the round stays in `booking-open` until a coordinator runs `close-booking`
 - @e2e exclude covered by ConferenceSlotBookingStampTest::testATimeOutsideTheChildsOfferOrAClosedOrPlannedRoundIsRefused (phpunit)
+
+#### Scenario: Booking closes automatically at the declared close time
+
+- **GIVEN** a `ConferenceRound` in `booking-open` with `bookingClosesAt` in the past
+- **WHEN** the declared time passes
+- **THEN** the round moves to `booking-closed` without a coordinator, because `close-booking` declares `firesAt: "bookingClosesAt"`
+- **AND** the declared `bookingAutoClosed` rule notifies the `coordinators` group on that transition
+- @e2e exclude no screen: the move is made by the timer sweep; the declaration is asserted by ConferenceRoundBookingCloseRegisterTest (phpunit)
 
 ### Requirement: Digital invitations are a declared transition notification to the round's invited learners
 
@@ -242,10 +247,10 @@ A `ConferenceRound` MUST carry `bookingMode`, `direct` or `preference`. A new ro
 When a round with direct booking moves to `booking-open` (`open-booking`, or `create-free-slots` once open), every submitted or locked `TeacherAvailability` of the round MUST be cut into `free` slots of the round's `slotDurationMinutes` with `bufferMinutes` between them. A free slot MUST carry the pupils who may book it (`eligibleLearnerRefs`: the invited pupils of the teacher's own groups, or every invited pupil when the teacher teaches none of the round's groups), the teacher's name and a label in the school's time zone. A time that overlaps a slot the teacher already holds in the round MUST be skipped. A group of the round that cannot be read MUST NOT open a teacher's times to every invited pupil: when the teacher teaches none of the groups that can be read, no slot is written for that teacher and the failure is logged.
 
 #### Scenario: The teacher creates free times
+<!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testEveningAvailabilityIsCutIntoTenMinuteTimesWithFiveMinutesBetween (phpunit) -->
 - **GIVEN** a direct round for Groep 7 and the group teacher's availability from 18:00 to 20:00
 - **WHEN** booking opens
 - **THEN** free slots of 10 minutes with 5 minutes between them exist for the group's pupils
-- @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A group that cannot be read opens nothing
 <!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testAnUnreadableGroupRefusesInsteadOfOpeningToEveryInvitedPupil (phpunit) -->

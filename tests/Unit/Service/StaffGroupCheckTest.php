@@ -37,7 +37,7 @@ class StaffGroupCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAdminIsStaffWithoutAskingTheGroups(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->with('root')->willReturn(true);
 		$groups->expects($this->never())->method('isInGroup');
 
@@ -51,7 +51,7 @@ class StaffGroupCheckTest extends TestCase {
 	 */
 	public function testMemberOfALaterStaffGroupIsStaff(): void {
 		$asked = [];
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
 		$groups->method('isInGroup')->willReturnCallback(
 			static function (string $uid, string $group) use (&$asked): bool {
@@ -72,7 +72,7 @@ class StaffGroupCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testOutsiderIsNotStaff(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
 		$groups->method('isInGroup')->willReturn(false);
 
@@ -85,7 +85,7 @@ class StaffGroupCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoStaffGroupsMeansOnlyAdminsAreStaff(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
 
 		$this->assertFalse(condition: (new StaffGroupCheck(groupManager: $groups, staffGroups: []))->isStaff(uid: 'anna'));

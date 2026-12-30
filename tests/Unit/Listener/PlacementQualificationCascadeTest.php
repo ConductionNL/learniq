@@ -30,6 +30,7 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
@@ -227,9 +228,15 @@ class PlacementQualificationCascadeTest extends TestCase {
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new IntegrityListenerRegistrar())->register(context: $context);
 
-		// The transition half is plain; created and updated are filtered boot listeners.
+		// Transition handlers narrowed to register learniq are filtered subscriptions (learniq#3608).
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$pairs[] = ObjectTransitionedEvent::class . ' => ' . $entry['listener'];
+		}
+
+		// The transition half is a filtered subscription; created and updated are filtered boot listeners.
 		self::assertContains(needle: ObjectTransitionedEvent::class.' => '.PlacementQualificationCascade::class, haystack: $pairs);
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
 			self::assertContains(needle: $event.' => '.PlacementQualificationCascade::class, haystack: array_map(static fn (array $row): string => $row[0] . ' => ' . $row[1], BootListenerRegistrar::filteredTable()));

@@ -24,6 +24,7 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Service\ComplianceRollupService;
+use OCA\Learniq\Service\ComplianceSnapshot;
 use OCA\Learniq\Service\ExternalTrainingService;
 use OCA\Learniq\Service\RegulationAudienceResolver;
 use OCA\OpenRegister\Service\ObjectService;
@@ -36,6 +37,7 @@ use ReflectionMethod;
  * The keys a learner is known by and the expiry rule of a credential.
  */
 #[CoversClass(ComplianceRollupService::class)]
+#[CoversClass(ComplianceSnapshot::class)]
 final class ComplianceRollupServiceKeysTest extends TestCase {
 
 	/**
@@ -96,12 +98,31 @@ final class ComplianceRollupServiceKeysTest extends TestCase {
 	public function testOwnedByMatchesLearnerRefOrLearnerIdExactly(): void {
 		$keys = ['p-1', 'anna'];
 
-		$this->assertTrue($this->callPrivate('ownedBy', [['learnerRef' => 'p-1'], $keys]));
-		$this->assertTrue($this->callPrivate('ownedBy', [['learnerId' => 'anna'], $keys]));
-		$this->assertFalse($this->callPrivate('ownedBy', [['learnerRef' => 'p-2'], $keys]));
-		$this->assertFalse($this->callPrivate('ownedBy', [['learnerRef' => ''], ['']]));
-		$this->assertFalse($this->callPrivate('ownedBy', [['learnerRef' => 7], $keys]));
+		$this->assertTrue($this->owns(row: ['learnerRef' => 'p-1'], keys: $keys));
+		$this->assertTrue($this->owns(row: ['learnerId' => 'anna'], keys: $keys));
+		$this->assertFalse($this->owns(row: ['learnerRef' => 'p-2'], keys: $keys));
+		$this->assertFalse($this->owns(row: ['learnerRef' => ''], keys: ['']));
+		$this->assertFalse($this->owns(row: ['learnerRef' => 7], keys: ['7']));
 	}//end testOwnedByMatchesLearnerRefOrLearnerIdExactly()
+
+	/**
+	 * Whether the roll-up's snapshot finds the record for a learner with these keys.
+	 *
+	 * @param array<string, mixed> $row  The record.
+	 * @param array<int, string>   $keys The learner's keys.
+	 *
+	 * @return bool
+	 */
+	private function owns(array $row, array $keys): bool {
+		$snapshot = new ComplianceSnapshot(
+			population: ['regulations' => [], 'exemptions' => []],
+			enrolments: [$row],
+			credentials: [],
+			now: new DateTimeImmutable('2026-12-28', new DateTimeZone('UTC'))
+		);
+
+		return $snapshot->enrolmentsOf(keys: $keys) !== [];
+	}//end owns()
 
 	/**
 	 * A credential is expired by its lifecycle or by a past date; a revoked one never counts as expired.

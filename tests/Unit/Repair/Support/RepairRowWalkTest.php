@@ -31,6 +31,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\Learniq\Repair\Support\RepairRowWalk::class)]
 #[UsesClass(\OCA\Learniq\Repair\Support\RepairTally::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class RepairRowWalkTest extends TestCase {
 
 	/**

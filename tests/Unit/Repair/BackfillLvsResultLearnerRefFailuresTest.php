@@ -36,6 +36,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Learniq\Repair\Support\RepairRowWalk::class)]
 #[UsesClass(\OCA\Learniq\Repair\Support\RepairTally::class)]
 #[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Repair\Support\RepairRowSave::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class BackfillLvsResultLearnerRefFailuresTest extends TestCase {
 
 	/**

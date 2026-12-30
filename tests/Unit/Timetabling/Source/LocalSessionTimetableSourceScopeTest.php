@@ -81,7 +81,7 @@ class LocalSessionTimetableSourceScopeTest extends TestCase {
 
 		self::assertSame([['id' => 's-1', 'cohortId' => 'c-1', 'source' => 'learniq']], $rows);
 		self::assertSame(
-			[['filters' => ['register' => 'learniq', 'schema' => 'session', 'cohortId' => 'c-1'], 'sort' => ['startsAt' => 'ASC']]],
+			[['filters' => ['register' => 'learniq', 'schema' => 'session', 'cohortId' => 'c-1', 'endsAt' => ['gte' => '2026-01-01'], 'startsAt' => ['lt' => '2026-12-31']], 'sort' => ['startsAt' => 'ASC']]],
 			$this->asked
 		);
 	}//end testARepeatedCohortIsReadOnce()

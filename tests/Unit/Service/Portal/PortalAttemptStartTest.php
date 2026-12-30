@@ -43,7 +43,7 @@ class PortalAttemptStartTest extends TestCase {
 			profileRef: 'profile-1',
 			ncUserId: 'sam',
 			tenantId: 'tenant-1',
-			user: $this->createMock(originalClassName: IUser::class)
+			user: $this->createMock(type: IUser::class)
 		);
 		$start   = new PortalAttemptStart();
 

@@ -38,13 +38,13 @@ class PortalInviteEmployerCommandTest extends TestCase {
 	 */
 	private function tester(?array $answer): CommandTester {
 		$tenant = new PortalTenant('esdoorn', 'tenant-uuid');
-		$tenants = $this->createMock(originalClassName: PortalTenantsInterface::class);
+		$tenants = $this->createMock(type: PortalTenantsInterface::class);
 		$tenants->method('bySlug')->willReturnCallback(static fn (string $slug): ?PortalTenant => match ($slug) {
 				'esdoorn' => $tenant,
 				default => null,
 			});
 
-		$invitations = $this->createMock(originalClassName: EmployerPortalInvitationInterface::class);
+		$invitations = $this->createMock(type: EmployerPortalInvitationInterface::class);
 		if ($answer === null) {
 			$invitations->expects($this->never())->method('invite');
 		} else {
@@ -61,8 +61,8 @@ class PortalInviteEmployerCommandTest extends TestCase {
 	 */
 	public function testTheCommandIsNamedAndTakesItsArguments(): void {
 		$command = new PortalInviteEmployerCommand(
-			$this->createMock(originalClassName: EmployerPortalInvitationInterface::class),
-			$this->createMock(originalClassName: PortalTenantsInterface::class)
+			$this->createMock(type: EmployerPortalInvitationInterface::class),
+			$this->createMock(type: PortalTenantsInterface::class)
 		);
 
 		$this->assertSame('learniq:portal:invite-employer', $command->getName());

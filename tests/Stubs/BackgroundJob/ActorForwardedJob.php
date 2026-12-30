@@ -13,7 +13,8 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCA\OpenRegister\BackgroundJob\Support\OrganisationDriftLog;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -41,22 +42,51 @@ abstract class ActorForwardedJob {
 	protected ITimeFactory $time;
 
 	/**
-	 * @param ITimeFactory        $time         Clock.
-	 * @param IUserSession        $userSession  Actor forwarding.
-	 * @param IUserManager        $userManager  Actor forwarding.
-	 * @param OrganisationService $organisation Tenant context.
-	 * @param LoggerInterface     $logger       Logger.
-	 * @param DeferredEntryStore|null $entryStore Store of oversized entries (canonical since openregister#4707).
+	 * The session, as canonical keeps it.
+	 *
+	 * @var IUserSession
 	 */
-	public function __construct(
-		ITimeFactory $time,
-		private readonly IUserSession $userSession,
-		private readonly IUserManager $userManager,
-		private readonly OrganisationService $organisation,
-		protected readonly LoggerInterface $logger,
-		private readonly ?DeferredEntryStore $entryStore = null,
-	) {
-		$this->time = $time;
+	private readonly IUserSession $userSession;
+
+	/**
+	 * The user manager, as canonical keeps it.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $userManager;
+
+	/**
+	 * The drift log built from the organisation and the logger, as canonical keeps it.
+	 *
+	 * @var OrganisationDriftLog
+	 */
+	private readonly OrganisationDriftLog $drift;
+
+	/**
+	 * The logger, protected like canonical.
+	 *
+	 * @var LoggerInterface
+	 */
+	protected readonly LoggerInterface $logger;
+
+	/**
+	 * The store of oversized entries (canonical since openregister#4707).
+	 *
+	 * @var DeferredEntryStore|null
+	 */
+	private readonly ?DeferredEntryStore $entryStore;
+
+	/**
+	 * @param ITimeFactory            $time  Clock.
+	 * @param ActorForwardingServices $actor Session, user manager, organisation, logger and entry store.
+	 */
+	public function __construct(ITimeFactory $time, ActorForwardingServices $actor) {
+		$this->time       = $time;
+		$this->userSession = $actor->userSession;
+		$this->userManager = $actor->userManager;
+		$this->drift       = new OrganisationDriftLog(organisation: $actor->organisation, logger: $actor->logger);
+		$this->logger      = $actor->logger;
+		$this->entryStore  = $actor->entryStore;
 	}//end __construct()
 
 	/**

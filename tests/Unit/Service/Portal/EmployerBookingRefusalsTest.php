@@ -52,7 +52,7 @@ class EmployerBookingRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->projection = $this->createMock(originalClassName: EmployerBookingProjection::class);
+		$this->projection = $this->createMock(type: EmployerBookingProjection::class);
 	}//end setUp()
 
 	/**

@@ -7,6 +7,9 @@
  * sections. Only for a plan that names an active template and has no
  * sections of its own yet.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * @category Service
  * @package  OCA\Learniq\Service
  *
@@ -19,8 +22,6 @@
  * @spec openspec/specs/learning-plan/spec.md
  */
 
-// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
-// SPDX-License-Identifier: EUPL-1.2
 declare(strict_types=1);
 
 namespace OCA\Learniq\Service;

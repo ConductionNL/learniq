@@ -112,6 +112,17 @@ class SegmentService implements SegmentServiceInterface {
 	];
 
 	/**
+	 * The settings rows this request already read, or null before the first read.
+	 *
+	 * The page, the Today counts and the menus each ask for the segment, and
+	 * every ask read the same rows again. A failed read is not kept, so the
+	 * next ask tries again; setSegment() forgets the rows it changed.
+	 *
+	 * @var array<int,mixed>|null
+	 */
+	private ?array $rowsRead = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService   $objectService OR object service for the singleton read.
@@ -279,15 +290,15 @@ class SegmentService implements SegmentServiceInterface {
 
 		$data = ['segment' => $segment, 'setBy' => $actor, 'setAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)];
 
-		$current = $this->currentRow();
 		$this->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::SETTINGS_SCHEMA),
-				uuid: $current['uuid'] ?? null
+				uuid: ($this->currentRow()['uuid'] ?? null)
 			),
 			_rbac: false
 		);
+		$this->rowsRead = null;
 	}//end setSegment()
 
 	/**
@@ -322,17 +333,13 @@ class SegmentService implements SegmentServiceInterface {
 	 * @return array<int,mixed>|null
 	 */
 	private function settingsRows(): ?array {
+		if ($this->rowsRead !== null) {
+			return $this->rowsRead;
+		}
+
 		try {
-			return $this->objectService->findAll(
-				[
-					'filters' => [
-						'register' => self::LEARNIQ_REGISTER,
-						'schema'   => self::SETTINGS_SCHEMA,
-					],
-					'limit'    => self::MAX_ROWS,
-				],
-				_rbac: false
-			);
+			$this->rowsRead = $this->objectService->findAll(self::settingsQuery(), _rbac: false);
+			return $this->rowsRead;
 		} catch (Throwable $e) {
 			$this->logger->info(
 				'[SegmentService] LearniqSettings read failed ({message}); defaulting to "{default}".',
@@ -341,6 +348,21 @@ class SegmentService implements SegmentServiceInterface {
 			return null;
 		}
 	}//end settingsRows()
+
+	/**
+	 * The query that reads every LearniqSettings row.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function settingsQuery(): array {
+		return [
+			'filters' => [
+				'register' => self::LEARNIQ_REGISTER,
+				'schema'   => self::SETTINGS_SCHEMA,
+			],
+			'limit'   => self::MAX_ROWS,
+		];
+	}//end settingsQuery()
 
 	/**
 	 * The serialised rows that name one of the known segments, in order.

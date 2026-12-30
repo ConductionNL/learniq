@@ -27,57 +27,66 @@ use OCA\Learniq\Listener\PicksFields;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The fields a recompute handler copies from a computed result into its stored row.
+ * Tests for PicksFields::pick().
  */
-final class PicksFieldsTest extends TestCase {
+class PicksFieldsTest extends TestCase {
 
 	/**
-	 * Pick the keys from a row through the trait.
+	 * Run the trait's private static pick() on a throwaway host class.
 	 *
 	 * @param array<string,mixed> $row  The row.
 	 * @param list<string>        $keys The keys.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function picked(array $row, array $keys): array {
-		$picker = new class {
+	private function pick(array $row, array $keys): array {
+		$host = new class {
 			use PicksFields;
 
 			/**
+			 * Expose the trait method.
+			 *
 			 * @param array<string,mixed> $row  The row.
 			 * @param list<string>        $keys The keys.
 			 *
 			 * @return array<string,mixed>
 			 */
-			public static function of(array $row, array $keys): array {
+			public static function run(array $row, array $keys): array {
 				return self::pick(row: $row, keys: $keys);
 			}
 		};
 
-		return $picker::of(row: $row, keys: $keys);
-	}//end picked()
+		return $host::run(row: $row, keys: $keys);
+	}//end pick()
 
 	/**
-	 * Only the listed keys are copied, with their values unchanged, in the order of the keys.
+	 * Only the named keys are copied, in the order of the keys.
 	 *
 	 * @return void
 	 */
-	public function testOnlyTheListedKeysAreCopiedInTheOrderOfTheKeys(): void {
-		$row = ['pValue' => 0.62, 'itemId' => 'q-7', 'discrimination' => 0.31, 'sampleSize' => 40, 'internal' => 'kept out'];
+	public function testPicksNamedKeysInKeyOrder(): void {
+		$row    = ['a' => 1, 'b' => 2, 'c' => 3];
+		$picked = $this->pick(row: $row, keys: ['c', 'a']);
 
-		$picked = self::picked(row: $row, keys: ['sampleSize', 'pValue', 'discrimination']);
-
-		self::assertSame(expected: ['sampleSize' => 40, 'pValue' => 0.62, 'discrimination' => 0.31], actual: $picked);
-		self::assertSame(expected: ['sampleSize', 'pValue', 'discrimination'], actual: array_keys($picked));
-	}//end testOnlyTheListedKeysAreCopiedInTheOrderOfTheKeys()
+		self::assertSame(expected: ['c' => 3, 'a' => 1], actual: $picked);
+		self::assertSame(expected: ['c', 'a'], actual: array_keys(array: $picked));
+	}//end testPicksNamedKeysInKeyOrder()
 
 	/**
-	 * A null value is copied as null, and no keys give an empty row.
+	 * No keys gives an empty result.
 	 *
 	 * @return void
 	 */
-	public function testANullValueIsCopiedAndNoKeysGiveAnEmptyRow(): void {
-		self::assertSame(expected: ['pValue' => null], actual: self::picked(row: ['pValue' => null, 'itemId' => 'q-1'], keys: ['pValue']));
-		self::assertSame(expected: [], actual: self::picked(row: ['pValue' => 0.5], keys: []));
-	}//end testANullValueIsCopiedAndNoKeysGiveAnEmptyRow()
+	public function testNoKeysPicksNothing(): void {
+		self::assertSame(expected: [], actual: $this->pick(row: ['a' => 1], keys: []));
+	}//end testNoKeysPicksNothing()
+
+	/**
+	 * A null value is copied as null, not dropped.
+	 *
+	 * @return void
+	 */
+	public function testNullValueIsKept(): void {
+		self::assertSame(expected: ['a' => null], actual: $this->pick(row: ['a' => null], keys: ['a']));
+	}//end testNullValueIsKept()
 }//end class
