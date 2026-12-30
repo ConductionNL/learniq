@@ -126,19 +126,33 @@ final class TodayCountFacts {
 
 		unset($mine['']);
 		foreach ($submissions as $submission) {
-			$assignmentId = (string)($submission['assignmentId'] ?? '');
-			if (isset($mine[$assignmentId]) === false
-				|| in_array(($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === false
-				|| (string)($submission['gradeEntryId'] ?? '') !== ''
-			) {
-				continue;
+			if (self::waitsForGrade(submission: $submission, mine: $mine) === true) {
+				$mine[(string)$submission['assignmentId']]++;
 			}
-
-			$mine[$assignmentId]++;
 		}
 
 		return ['count' => array_sum($mine), 'assignments' => count(array_filter($mine))];
 	}//end submissionsToMark()
+
+	/**
+	 * Whether a submission is handed in, has no grade yet and belongs to one of the counted assignments.
+	 *
+	 * @param array<string, mixed> $submission The submission.
+	 * @param array<string, int>   $mine       The counted assignments by id.
+	 *
+	 * @return bool
+	 */
+	private static function waitsForGrade(array $submission, array $mine): bool {
+		if (isset($mine[(string)($submission['assignmentId'] ?? '')]) === false) {
+			return false;
+		}
+
+		if (in_array(($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === false) {
+			return false;
+		}
+
+		return (string)($submission['gradeEntryId'] ?? '') === '';
+	}//end waitsForGrade()
 
 	/**
 	 * The caller's conference times: chosen by a guardian, and of those waiting for her confirmation.
@@ -267,35 +281,52 @@ final class TodayCountFacts {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-team-leaders-today-counts-her-pupils-in-four-tiles
 	 */
 	public function unexcusedHours(array $records, array $learnerIds, DateTimeImmutable $now): array {
-		$monday   = $now->modify('monday this week')->setTime(0, 0);
-		$before   = $monday->modify('-7 days');
-		$thisWeek = 0.0;
-		$lastWeek = 0.0;
+		$monday = $now->modify('monday this week')->setTime(0, 0);
+		$window = [$monday->modify('-7 days'), $now];
+		$weeks  = ['count' => 0.0, 'lastWeek' => 0.0];
 		foreach ($records as $record) {
-			if (($record['status'] ?? '') !== 'absent-unexcused' || isset($learnerIds[(string)($record['learnerId'] ?? '')]) === false) {
+			$missed = self::missedIn(record: $record, learnerIds: $learnerIds, window: $window);
+			if ($missed === null) {
 				continue;
 			}
 
-			$markedAt = self::moment(value: $record['markedAt'] ?? null);
-			if ($markedAt === null || $markedAt > $now || $markedAt < $before) {
-				continue;
+			$week = 'lastWeek';
+			if ($missed['markedAt'] >= $monday) {
+				$week = 'count';
 			}
 
-			$hours = 1.0;
-			if (is_numeric($record['lesuren'] ?? null) === true) {
-				$hours = (float)$record['lesuren'];
-			}
+			$weeks[$week] += $missed['hours'];
+		}
 
-			if ($markedAt >= $monday) {
-				$thisWeek += $hours;
-				continue;
-			}
-
-			$lastWeek += $hours;
-		}//end foreach
-
-		return ['count' => (int)round($thisWeek), 'lastWeek' => (int)round($lastWeek)];
+		return ['count' => (int)round($weeks['count']), 'lastWeek' => (int)round($weeks['lastWeek'])];
 	}//end unexcusedHours()
+
+	/**
+	 * When and for how many hours a record marks a counted pupil absent without notice inside the window; null when it does not.
+	 *
+	 * @param array<string, mixed>                              $record     The attendance record.
+	 * @param array<string, true>                               $learnerIds The pupils counted, by id.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $window     The earliest and the latest moment counted.
+	 *
+	 * @return array{markedAt: DateTimeImmutable, hours: float}|null
+	 */
+	private static function missedIn(array $record, array $learnerIds, array $window): ?array {
+		if (($record['status'] ?? '') !== 'absent-unexcused' || isset($learnerIds[(string)($record['learnerId'] ?? '')]) === false) {
+			return null;
+		}
+
+		$markedAt = self::moment(value: ($record['markedAt'] ?? null));
+		if ($markedAt === null || $markedAt > $window[1] || $markedAt < $window[0]) {
+			return null;
+		}
+
+		$hours = 1.0;
+		if (is_numeric($record['lesuren'] ?? null) === true) {
+			$hours = (float)$record['lesuren'];
+		}
+
+		return ['markedAt' => $markedAt, 'hours' => $hours];
+	}//end missedIn()
 
 	/**
 	 * Lessons of today that were cancelled, over the given groups.
