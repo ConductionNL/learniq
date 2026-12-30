@@ -298,31 +298,47 @@ class RollCallReader {
 			return [];
 		}
 
-		$byProfile = [];
-		foreach ($this->profilesOf(learnerIds: $learnerIds) as $learnerId => $profile) {
-			$profileId = $this->idOf(row: $profile);
-			if ($profileId !== '') {
-				$byProfile[$profileId] = (string)$learnerId;
-			}
-		}
-
+		$byProfile = $this->learnersByProfile(learnerIds: $learnerIds);
 		if ($byProfile === []) {
 			return [];
 		}
 
-		$leave = [];
+		$leave   = [];
 		$filters = ['learnerRef' => array_keys($byProfile), 'lifecycle' => 'allowed'];
 		foreach ($this->rows(schema: 'leave-request', filters: $filters, limit: self::MAX_ROWS) as $row) {
 			$learnerId = ($byProfile[(string)($row['learnerRef'] ?? '')] ?? null);
-			if ($learnerId === null || ($row['lifecycle'] ?? null) !== 'allowed' || (new AbsenceReportsOnDay())->spans(row: $row, date: $date) === false) {
-				continue;
+			if ($learnerId !== null && self::coversDay(row: $row, date: $date) === true) {
+				$leave[$learnerId] ??= (new AbsenceReportsOnDay())->leaveAsReport(row: $row, learnerId: $learnerId);
 			}
-
-			$leave[$learnerId] ??= (new AbsenceReportsOnDay())->leaveAsReport(row: $row, learnerId: $learnerId);
 		}
 
 		return $leave;
 	}//end allowedLeaveOn()
+
+	/**
+	 * The pupils' user ids keyed by the id of their profile; pupils without a profile are left out.
+	 *
+	 * @param array<int, string> $learnerIds The pupils.
+	 *
+	 * @return array<string, string>
+	 */
+	private function learnersByProfile(array $learnerIds): array {
+		$profileIds = array_map(fn (array $profile): string => $this->idOf(row: $profile), $this->profilesOf(learnerIds: $learnerIds));
+
+		return array_map('strval', array_flip(array_filter($profileIds, static fn (string $id): bool => $id !== '')));
+	}//end learnersByProfile()
+
+	/**
+	 * Whether a leave request is allowed and spans the day.
+	 *
+	 * @param array<string, mixed> $row  The leave request.
+	 * @param string               $date The day, `Y-m-d`.
+	 *
+	 * @return bool
+	 */
+	private static function coversDay(array $row, string $date): bool {
+		return ($row['lifecycle'] ?? null) === 'allowed' && (new AbsenceReportsOnDay())->spans(row: $row, date: $date) === true;
+	}//end coversDay()
 
 	/**
 	 * The reports of a day with allowed leave added; an approved report of a pupil stays.
