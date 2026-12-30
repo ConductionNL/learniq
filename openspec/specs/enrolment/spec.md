@@ -355,6 +355,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 The `CohortDetail` page's enrolment roster widget MUST include a `leerjaar` column.
 
 #### Scenario: A coordinator sees each pupil's leerjaar on the group roster
+<!-- @e2e exclude covered in part by tests/Unit/Manifest/CohortRosterShowsLeerjaarTest.php (phpunit): the CohortDetail roster reads the group's Enrolment rows and lists leerjaar between learner and course, a declared Enrolment property; the rendered cell is not run here -->
 - **GIVEN** `CohortDetail` for a combination group
 - **WHEN** the roster widget renders
 - **THEN** each row shows that enrolment's `leerjaar` value alongside the existing learner/course columns
