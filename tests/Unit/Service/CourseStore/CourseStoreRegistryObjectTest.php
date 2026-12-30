@@ -101,6 +101,26 @@ class CourseStoreRegistryObjectTest extends TestCase {
 	}//end testEveryCardPropertyIsAString()
 
 	/**
+	 * A shared havo course shows its title, the subject, level and licence line, and its author on the card.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md
+	 */
+	public function testASharedHavoCourseCardShowsTitleLineAndAuthor(): void {
+		$package                                  = $this->package();
+		$package['sharing']['educationalLevels'] = ['havo'];
+
+		$object = (new CourseStoreRegistryObject())->build($package);
+
+		self::assertSame('Betoog schrijven, havo 4', $object['title']);
+		self::assertSame('Nederlandse taal · havo · CC-BY-SA-4.0', $object['cardLine']);
+		self::assertSame('Sectie Nederlands, OSG De Vaart', $object['author']);
+		self::assertSame($object['cardLine'], $object[CourseStoreDescriptor::CARD_FIELDS['typeName']]);
+		self::assertSame($object['author'], $object[CourseStoreDescriptor::CARD_FIELDS['publisher']]);
+	}//end testASharedHavoCourseCardShowsTitleLineAndAuthor()
+
+	/**
 	 * The slug is readable, differs per content and matches the store pattern.
 	 *
 	 * @return void
