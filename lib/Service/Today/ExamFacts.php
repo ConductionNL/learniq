@@ -65,16 +65,13 @@ final class ExamFacts {
 	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#T3
 	 */
 	public function objectionPastHalf(array $objections, DateTimeImmutable $now): array {
-		$due = [];
-		foreach ($objections as $objection) {
-			if (in_array(($objection['lifecycle'] ?? ''), self::UNDECIDED, true) === false) {
-				continue;
-			}
-
-			if (self::pastHalf(objection: $objection, now: $now) === true) {
-				$due[] = $objection;
-			}
-		}
+		$due = array_values(
+			array_filter(
+				$objections,
+				static fn (array $objection): bool => in_array(($objection['lifecycle'] ?? ''), self::UNDECIDED, true) === true
+					&& self::pastHalf(objection: $objection, now: $now) === true
+			)
+		);
 
 		usort($due, static fn (array $one, array $two): int => strcmp((string)$one['decideBy'], (string)$two['decideBy']));
 
@@ -129,19 +126,32 @@ final class ExamFacts {
 
 		$rows = [];
 		foreach ($counts as $sittingId => $count) {
-			$sitting = ($sittings[$sittingId] ?? []);
-			$rows[] = [
-				'sittingId' => (string)$sittingId,
-				'title' => ($titles[(string)($sitting['assessmentId'] ?? '')] ?? ''),
-				'startsAt' => (string)($sitting['startsAt'] ?? ''),
-				'results' => $count,
-			];
+			$shown  = ['count' => $count, 'titles' => $titles];
+			$rows[] = self::sittingRow(sitting: ($sittings[$sittingId] ?? []), sittingId: (string)$sittingId, shown: $shown);
 		}
 
 		usort($rows, static fn (array $one, array $two): int => strcmp($one['startsAt'], $two['startsAt']));
 
 		return $rows;
 	}//end resultsPerSitting()
+
+	/**
+	 * One sitting's row of results to establish.
+	 *
+	 * @param array<string, mixed>                             $sitting   The exam sitting, empty when unknown.
+	 * @param string                                           $sittingId The sitting's id.
+	 * @param array{count: int, titles: array<string, string>} $shown     How many results wait and the exam titles by id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function sittingRow(array $sitting, string $sittingId, array $shown): array {
+		return [
+			'sittingId' => $sittingId,
+			'title'     => ($shown['titles'][(string)($sitting['assessmentId'] ?? '')] ?? ''),
+			'startsAt'  => (string)($sitting['startsAt'] ?? ''),
+			'results'   => $shown['count'],
+		];
+	}//end sittingRow()
 
 	/**
 	 * How many results per sitting are not established yet.
@@ -205,23 +215,17 @@ final class ExamFacts {
 	 */
 	public function agenda(array $open): array {
 		$counts = [
-			'objections' => count(
-				array_filter(
-					($open['objections'] ?? []),
-					static fn (array $row): bool => in_array(($row['lifecycle'] ?? ''), self::UNDECIDED, true)
-				)
+			'objections' => self::countOf(
+				rows: ($open['objections'] ?? []),
+				matches: static fn (array $row): bool => in_array(($row['lifecycle'] ?? ''), self::UNDECIDED, true)
 			),
-			'results' => count(
-				array_filter(
-					($open['results'] ?? []),
-					static fn (array $row): bool => ($row['examSittingId'] ?? '') !== '' && self::unestablished(result: $row)
-				)
+			'results'    => self::countOf(
+				rows: ($open['results'] ?? []),
+				matches: static fn (array $row): bool => ($row['examSittingId'] ?? '') !== '' && self::unestablished(result: $row)
 			),
-			'exemptions' => count(
-				array_filter(
-					($open['exemptions'] ?? []),
-					static fn (array $row): bool => in_array(($row['lifecycle'] ?? ''), ['submitted', 'in-assessment'], true)
-				)
+			'exemptions' => self::countOf(
+				rows: ($open['exemptions'] ?? []),
+				matches: static fn (array $row): bool => in_array(($row['lifecycle'] ?? ''), ['submitted', 'in-assessment'], true)
 			),
 		];
 
@@ -234,6 +238,18 @@ final class ExamFacts {
 
 		return $items;
 	}//end agenda()
+
+	/**
+	 * How many rows match.
+	 *
+	 * @param list<array<string, mixed>>           $rows    The rows.
+	 * @param callable(array<string, mixed>): bool $matches Whether a row counts.
+	 *
+	 * @return int
+	 */
+	private static function countOf(array $rows, callable $matches): int {
+		return count(array_filter($rows, $matches));
+	}//end countOf()
 
 	/**
 	 * Whether an objection is past midway between its `submittedAt` and its `decideBy`.
