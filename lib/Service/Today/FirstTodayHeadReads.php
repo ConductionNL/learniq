@@ -147,14 +147,10 @@ class FirstTodayHeadReads {
 				$groups     = $this->probe->groups(context: $context, own: false);
 				$pupils     = (new MentorGroupFacts())->pupils(groups: $groups);
 				$learnerIds = array_map('strval', array_keys($pupils));
-				$programmes = [];
-				foreach ($this->reader->rows(schema: 'programme') as $programme) {
-					$programmes[(string)($programme['id'] ?? ($programme['uuid'] ?? ''))] = $programme;
-				}
 
 				return (new YearOverview(l10n: $l10n))->rows(
 					groups: $groups,
-					programmes: $programmes,
+					programmes: $this->programmesById(),
 					unexcused: $this->reader->unexcusedOf(learnerIds: $learnerIds),
 					finalGrades: $this->gradesOf(learnerIds: $learnerIds, filters: ['current' => true]),
 					fails: $this->gradesOf(learnerIds: $learnerIds, filters: ['passed' => false]),
@@ -163,6 +159,20 @@ class FirstTodayHeadReads {
 			}
 		);
 	}//end perYearFor()
+
+	/**
+	 * Every programme, keyed by its id (or uuid).
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function programmesById(): array {
+		$programmes = [];
+		foreach ($this->reader->rows(schema: 'programme') as $programme) {
+			$programmes[(string)($programme['id'] ?? ($programme['uuid'] ?? ''))] = $programme;
+		}
+
+		return $programmes;
+	}//end programmesById()
 
 	/**
 	 * The final grades of the given pupils that match the filters. The year
