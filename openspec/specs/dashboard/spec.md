@@ -241,6 +241,7 @@ same manifest file. These entries render the SAME operational dashboard content
 explicitly out of scope for this requirement — see the change's proposal.md).
 
 #### Scenario: An instructor sees the Mentor entry point
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleEntryPoints.test.mjs 'an instructor is shown the Mentor entry and neither of the other two' and 'each entry opens the page the Teaching entry opens' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `instructor`
 - **WHEN** they open the navigation
@@ -248,6 +249,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
   entry routes to
 
 #### Scenario: A coordinator sees the IB-er entry point, and an administration-manager sees the Director entry point
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleEntryPoints.test.mjs 'a coordinator is shown the IB-er entry and an administration manager the Director entry' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `coordinator`
 - **WHEN** they open the navigation
@@ -257,6 +259,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
 - **THEN** a **Director** nav entry is shown
 
 #### Scenario: An admin sees all three new entries
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleEntryPoints.test.mjs 'an administrator is shown all three entries' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the navigation
