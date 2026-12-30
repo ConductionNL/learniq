@@ -85,12 +85,8 @@ final class RepairRowSave {
 
 			$this->save(object: array_merge($row, $fields), uuid: $uuid);
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[' . $this->label . '] Could not stamp ' . $this->noun . ' {id}: {msg}',
-				['id' => $uuid, 'msg' => $exception->getMessage()]
-			);
-			return 'failed';
-		}//end try
+			return $this->failed(uuid: $uuid, exception: $exception);
+		}
 
 		return 'stamped';
 	}//end stamp()
@@ -108,4 +104,21 @@ final class RepairRowSave {
 		$options = new ObjectSaveOptions(target: $target, uuid: $uuid);
 		$this->objectService->saveObject(object: $object, options: $options, _rbac: false, _multitenancy: false);
 	}//end save()
+
+	/**
+	 * Log a row that could not be stamped, and name its outcome.
+	 *
+	 * @param string    $uuid      The row's uuid.
+	 * @param Throwable $exception Why it failed.
+	 *
+	 * @return string `failed`.
+	 */
+	private function failed(string $uuid, Throwable $exception): string {
+		$this->logger->warning(
+			'[' . $this->label . '] Could not stamp ' . $this->noun . ' {id}: {msg}',
+			['id' => $uuid, 'msg' => $exception->getMessage()]
+		);
+
+		return 'failed';
+	}//end failed()
 }//end class
