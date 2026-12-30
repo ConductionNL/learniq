@@ -37,6 +37,7 @@ namespace OCA\Learniq\Service;
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\ElectiveServiceInterface;
+use OCA\Learniq\Support\MomentOrNull;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -50,6 +51,7 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
  */
 class ElectiveLessonRows {
+	use MomentOrNull;
 
 	/**
 	 * The schema of a lesson row.
@@ -456,38 +458,4 @@ class ElectiveLessonRows {
 	private function idOf(array $row): string {
 		return (string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? '')));
 	}//end idOf()
-
-	/**
-	 * A moment, or null when the value is not one.
-	 *
-	 * @param string $value An ISO 8601 date-time.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private function moment(string $value): ?DateTimeImmutable {
-		if ($value === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $exception) {
-			return null;
-		}
-	}//end moment()
-
-	/**
-	 * A string, or null when it is empty.
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return string|null
-	 */
-	private function orNull(string $value): ?string {
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end orNull()
 }//end class

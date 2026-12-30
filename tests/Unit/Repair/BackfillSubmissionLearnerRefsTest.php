@@ -224,7 +224,7 @@ class BackfillSubmissionLearnerRefsTest extends TestCase {
 	 * @spec openspec/specs/assignments/spec.md#requirement-existing-submissions-are-back-filled
 	 */
 	public function testTheStepRunsOnUpgrade(): void {
-		$info = simplexml_load_file(dirname(__DIR__, 3) . '/appinfo/info.xml');
+		$info = simplexml_load_string((string) file_get_contents(dirname(__DIR__, 3) . '/appinfo/info.xml'));
 		$steps = array_map('strval', iterator_to_array($info->{'repair-steps'}->{'post-migration'}->step, false));
 
 		self::assertContains(BackfillSubmissionLearnerRefs::class, $steps);
