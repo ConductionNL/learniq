@@ -91,7 +91,6 @@ class RepairRowSaveTest extends TestCase {
 
 		$outcome = $this->save->stamp(
 			row: ['id' => 'u1', 'learnerId' => 'alice', 'learnerRef' => null],
-			uuid: 'u1',
 			derive: static fn (): array => ['learnerRef' => 'p1']
 		);
 
@@ -113,7 +112,7 @@ class RepairRowSaveTest extends TestCase {
 	public function testOutcomeKeyIsCountedWithoutSaving(): void {
 		$this->objectService->expects($this->never())->method('saveObject');
 
-		$outcome = $this->save->stamp(row: ['id' => 'u1'], uuid: 'u1', derive: static fn (): string => 'noProfile');
+		$outcome = $this->save->stamp(row: ['id' => 'u1'], derive: static fn (): string => 'noProfile');
 
 		$this->assertSame('noProfile', $outcome);
 	}//end testOutcomeKeyIsCountedWithoutSaving()
@@ -126,7 +125,7 @@ class RepairRowSaveTest extends TestCase {
 	public function testNullDeriveLeavesTheRowUncounted(): void {
 		$this->objectService->expects($this->never())->method('saveObject');
 
-		$this->assertNull($this->save->stamp(row: ['id' => 'u1'], uuid: 'u1', derive: static fn (): ?array => null));
+		$this->assertNull($this->save->stamp(row: ['id' => 'u1'], derive: static fn (): ?array => null));
 	}//end testNullDeriveLeavesTheRowUncounted()
 
 	/**
@@ -139,7 +138,7 @@ class RepairRowSaveTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('[BackfillExample] Could not stamp grade {id}: {msg}', ['id' => 'u1', 'msg' => 'disk full']);
 
-		$outcome = $this->save->stamp(row: ['id' => 'u1'], uuid: 'u1', derive: static fn (): array => ['learnerRef' => 'p1']);
+		$outcome = $this->save->stamp(row: ['id' => 'u1'], derive: static fn (): array => ['learnerRef' => 'p1']);
 
 		$this->assertSame('failed', $outcome);
 	}//end testFailingSaveIsLoggedAndCountsAsFailed()
@@ -155,7 +154,6 @@ class RepairRowSaveTest extends TestCase {
 
 		$outcome = $this->save->stamp(
 			row: ['id' => 'u1'],
-			uuid: 'u1',
 			derive: static function (): array {
 				throw new RuntimeException('lookup down');
 			}
@@ -163,4 +161,24 @@ class RepairRowSaveTest extends TestCase {
 
 		$this->assertSame('failed', $outcome);
 	}//end testFailingDeriveIsLoggedAndCountsAsFailed()
+	/**
+	 * A row without an `id` is saved under its `uuid`.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutIdIsSavedUnderItsUuid(): void {
+		$saved = [];
+		$this->objectService->expects($this->once())->method('saveObject')
+			->willReturnCallback(
+				function (...$args) use (&$saved) {
+					$saved = $args;
+					return $this->createMock(ObjectEntity::class);
+				}
+			);
+
+		$outcome = $this->save->stamp(row: ['uuid' => 'u2'], derive: static fn (): array => ['learnerRef' => 'p1']);
+
+		$this->assertSame('stamped', $outcome);
+		$this->assertSame('u2', $saved[1]->uuid);
+	}//end testARowWithoutIdIsSavedUnderItsUuid()
 }//end class
