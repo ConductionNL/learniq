@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Controller;
 
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use OCA\Learniq\Controller\AssignableRegulation;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Support\FindOrNull;
@@ -30,8 +32,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,8 +40,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/parity/capabilities.json#comp-assign-from-hr-roles
  */
-#[CoversClass(AssignableRegulation::class)]
-#[UsesClass(FindOrNull::class)]
+#[CoversTrait(AssignableRegulation::class)]
+#[UsesTrait(FindOrNull::class)]
 class AssignableRegulationTest extends TestCase {
 
 	private IUserSession&MockObject $session;
