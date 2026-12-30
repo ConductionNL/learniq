@@ -419,6 +419,8 @@ already use (`scholiqField` names the learniq side, `targetField` the external s
 
 The `target` property of `DataExchangeJob` and of `DataMappingProfile` MUST name, in its description, every connection learniq defines: `bron-rod`, `oso` (with its inbound direction), `leerplicht`, `surfconext`, `hr`, `swv`, `timetable-import`, `migration-import`, `lvs-results`, `uwlr`, `edu-v`, `basispoort` and `entree-content`, and the `DataExchangeJob` description MUST also name `ooapi-catalog`. Each description MUST have an English and a Dutch catalogue entry.
 
+<!-- @e2e exclude The DataExchangeJob and DataMappingProfile schemas left the learniq register when the exchanges moved to integriq (learniq#1157), so there is no `target` field in learniq to read. No learniq test covers it now. No DOM surface. -->
+
 #### Scenario: A coordinator reads which connections exist
 <!-- @e2e exclude The DataExchangeJob and DataMappingProfile schemas, and with them the target field this scenario reads, left the learniq register when the exchanges moved to integriq (learniq#1157). No learniq register or test carries the field now. No DOM surface. -->
 - **GIVEN** the shipped register

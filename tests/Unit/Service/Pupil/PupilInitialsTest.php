@@ -88,4 +88,16 @@ class PupilInitialsTest extends TestCase {
 
 		$this->assertSame('ÉÖ', $initials);
 	}//end testAccentedLettersAreKeptWhole()
+
+	/**
+	 * Spaces and tabs around or between the name parts do not count.
+	 *
+	 * @return void
+	 */
+	public function testSurroundingWhitespaceIsIgnored(): void {
+		$initials = new PupilInitials();
+
+		$this->assertSame('ES', $initials->initials(profile: ['givenName' => ' Eva ', 'familyName' => '  Smit  '], name: ''));
+		$this->assertSame('PG', $initials->initials(profile: [], name: "  Priya \t Ganpat  "));
+	}//end testSurroundingWhitespaceIsIgnored()
 }//end class
