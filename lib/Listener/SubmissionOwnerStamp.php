@@ -202,19 +202,29 @@ class SubmissionOwnerStamp implements IEventListener {
 		}
 
 		$profileTenant = (string)($profile['tenant_id'] ?? '');
-		$tenant = (string)($assignment['tenant_id'] ?? '');
-		if ($tenant !== '' && $profileTenant !== '' && $tenant !== $profileTenant) {
+		$assignmentTenant = (string)($assignment['tenant_id'] ?? '');
+		if ($this->tenantsClash(first: $assignmentTenant, second: $profileTenant) === true) {
 			return ['stamp' => [], 'refuse' => 'submission-tenant-mismatch'];
 		}
 
-		if ($tenant === '') {
-			$tenant = $profileTenant;
-		}
-
+		$tenant = ($assignmentTenant !== '' ? $assignmentTenant : $profileTenant);
 		$learnerRef = (string)$profile['id'];
 		$stamp = ['learnerIds' => [(string)$profile['ncUserId']], 'learnerRefs' => [$learnerRef], 'learnerRef' => $learnerRef, 'tenant_id' => $tenant];
 		return ['stamp' => $stamp];
 	}//end portalStamp()
+
+	/**
+	 * Whether two tenant ids are both set and differ.
+	 *
+	 * @param string $first  One tenant id, '' when unset.
+	 * @param string $second The other tenant id, '' when unset.
+	 *
+	 * @return bool
+	 */
+	private function tenantsClash(string $first, string $second): bool {
+		return $first !== '' && $second !== '' && $first !== $second;
+
+	}//end tenantsClash()
 
 	/**
 	 * The learnerRef for a non-portal write: the profile of `learnerIds[0]`, or
