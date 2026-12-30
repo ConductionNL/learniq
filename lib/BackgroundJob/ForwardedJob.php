@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ActorForwardedJob;
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -40,10 +41,12 @@ abstract class ForwardedJob extends ActorForwardedJob {
 	public function __construct(ActorForwarding $forwarding, LoggerInterface $logger) {
 		parent::__construct(
 			time: $forwarding->time,
-			userSession: $forwarding->userSession,
-			userManager: $forwarding->userManager,
-			organisation: $forwarding->organisation,
-			logger: $logger
+			actor: new ActorForwardingServices(
+				userSession: $forwarding->userSession,
+				userManager: $forwarding->userManager,
+				organisation: $forwarding->organisation,
+				logger: $logger,
+			),
 		);
 	}//end __construct()
 }//end class

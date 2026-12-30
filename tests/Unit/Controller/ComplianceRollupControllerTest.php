@@ -55,6 +55,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
 #[UsesClass(\OCA\Learniq\Service\RegulationAssignmentService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingService::class)]
 class ComplianceRollupControllerTest extends TestCase {
 
 	/**
@@ -106,7 +107,9 @@ class ComplianceRollupControllerTest extends TestCase {
 		);
 
 		$training = $this->createMock(ExternalTrainingService::class);
-		$training->method('isLearnerCovered')->willReturnCallback(static fn (string $learnerId): bool => $learnerId === 'ann');
+		$training->method('coveredPairs')->willReturn(
+			[ExternalTrainingService::pairKey(learnerId: 'ann', regulationSlug: 'AVG') => true, ExternalTrainingService::pairKey(learnerId: 'ann', regulationSlug: 'MELDCODE') => true]
+		);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('officer');

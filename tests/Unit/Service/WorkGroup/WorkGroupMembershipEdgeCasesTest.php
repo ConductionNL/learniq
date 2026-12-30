@@ -48,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 #[UsesClass(\OCA\Learniq\Service\Portal\PortalLearner::class)]
 #[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
 #[UsesTrait(\OCA\Learniq\Support\FindOrNull::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\SystemRowRead::class)]
 class WorkGroupMembershipEdgeCasesTest extends TestCase {
 
 	/**

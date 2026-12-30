@@ -64,6 +64,11 @@ class ExternalTrainingService implements ExternalTrainingServiceInterface {
 	private const SCHEMA = 'external-training-record';
 
 	/**
+	 * Separates the learner id and the regulation slug in a coveredPairs() key.
+	 */
+	public const PAIR_SEPARATOR = "\x1F";
+
+	/**
 	 * Turns one OpenRegister result into a plain array.
 	 *
 	 * @var ObjectRow
@@ -326,6 +331,42 @@ class ExternalTrainingService implements ExternalTrainingServiceInterface {
 
 		return $ncUserId;
 	}//end profileUserId()
+
+	/**
+	 * Every learner/regulation pair that counts as covered at an instant, read once: the same
+	 * rules as isLearnerCovered(), applied to three paged reads instead of three reads per pair.
+	 * Keys come from pairKey().
+	 *
+	 * @param DateTimeInterface                $now         Evaluation instant.
+	 * @param list<array<string, mixed>>|null $credentials Every credential, when the caller read them already;
+	 *                                                     null reads them here.
+	 *
+	 * @return array<string, true>
+	 *
+	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
+	 */
+	public function coveredPairs(DateTimeInterface $now, ?array $credentials=null): array {
+		return (new CoverageEvidence(
+			objectService: $this->objectService,
+			expired: fn (mixed $value): bool => $this->isExpired(value: $value, now: $now),
+			credentials: $credentials
+		))->coveredPairs();
+	}//end coveredPairs()
+
+	/**
+	 * The key of a learner/regulation pair in coveredPairs().
+	 *
+	 * @param string $learnerId      The learner id (profile uuid or Nextcloud user id).
+	 * @param string $regulationSlug The regulation slug.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
+	 */
+	public static function pairKey(string $learnerId, string $regulationSlug): string {
+		return $learnerId . self::PAIR_SEPARATOR . $regulationSlug;
+	}//end pairKey()
+
 
 	/**
 	 * Whether a signed Attestation exists for the learner + regulation.

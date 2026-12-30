@@ -45,9 +45,9 @@ test('KlasCement lists with its count while it is not ticked', () => {
 
 test('a licence taken out of the list keeps its row, and clicking the row puts it back', () => {
 	const all = ['CC-BY-4.0', 'CC-BY-NC-ND-3.0']
+	let chosen = toggledValues(all, ['CC-BY-NC-ND-3.0'])
 	const row = () => facetRows(FACETS, 'licenses', chosen).find((r) => r.value === 'CC-BY-NC-ND-3.0')
 
-	let chosen = toggledValues(all, ['CC-BY-NC-ND-3.0'])
 	assert.deepEqual(chosen, ['CC-BY-4.0'])
 	assert.equal(row().count, 9)
 

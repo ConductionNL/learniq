@@ -6,6 +6,9 @@
  * A new learning plan that names a template starts from it. Only on create,
  * so an edit never overwrites what a coordinator has filled in.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * @category Listener
  * @package  OCA\Learniq\Listener
  *
@@ -18,8 +21,6 @@
  * @spec openspec/specs/learning-plan/spec.md
  */
 
-// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
-// SPDX-License-Identifier: EUPL-1.2
 declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
