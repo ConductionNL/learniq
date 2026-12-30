@@ -43,11 +43,11 @@ class ResultLinesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reads = $this->createMock(originalClassName: EnrolmentReads::class);
+		$this->reads = $this->createMock(type: EnrolmentReads::class);
 		$this->reads->method('name')->willReturnCallback(
 			static fn (string $schema, string $id): string => ($schema . ':' . $id)
 		);
-		$this->l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->l10n = $this->createMock(type: IL10N::class);
 		$this->l10n->method('t')->willReturnArgument(0);
 	}
 
