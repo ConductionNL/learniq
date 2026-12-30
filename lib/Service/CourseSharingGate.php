@@ -65,6 +65,11 @@ class CourseSharingGate {
 	public const RIGHTS_NOT_CONFIRMED = 'rights-not-confirmed';
 
 	/**
+	 * The row key that names a row, per closed-licence reason; 'name' when not listed.
+	 */
+	private const NAME_KEYS = [self::MATERIAL_LICENCE_NOT_OPEN => 'title'];
+
+	/**
 	 * Check a course, its lessons and materials, and the two confirmations.
 	 *
 	 * @param array<string, mixed>             $course        The course object.
@@ -81,9 +86,12 @@ class CourseSharingGate {
 		$blockers = $this->checkCourse(course: $course);
 		$blockers = array_merge(
 			$blockers,
-			$this->closedLicenceBlockers(rows: $lessons, code: self::LESSON_LICENCE_NOT_OPEN, nameKey: 'name'),
-			$this->closedLicenceBlockers(rows: $materials, code: self::MATERIAL_LICENCE_NOT_OPEN, nameKey: 'title'),
-			$this->unconfirmedBlockers(course: $course, noPupilData: $noPupilData, rightsCleared: $rightsCleared)
+			$this->closedLicenceBlockers(rows: $lessons, code: self::LESSON_LICENCE_NOT_OPEN),
+			$this->closedLicenceBlockers(rows: $materials, code: self::MATERIAL_LICENCE_NOT_OPEN),
+			$this->unconfirmedBlockers(
+				course: $course,
+				confirmed: [self::PUPIL_DATA_NOT_CONFIRMED => $noPupilData, self::RIGHTS_NOT_CONFIRMED => $rightsCleared]
+			)
 		);
 
 		return $blockers;
@@ -135,13 +143,13 @@ class CourseSharingGate {
 	/**
 	 * One blocker for each row whose own licence is set and not open.
 	 *
-	 * @param array<int, array<string, mixed>> $rows    The lessons or materials.
-	 * @param string                           $code    The reason code for a closed licence.
-	 * @param string                           $nameKey The row key that names it.
+	 * @param array<int, array<string, mixed>> $rows The lessons or materials.
+	 * @param string                           $code The reason code for a closed licence.
 	 *
 	 * @return array<int, array{code: string, id: string, name: string}> The reasons.
 	 */
-	private function closedLicenceBlockers(array $rows, string $code, string $nameKey): array {
+	private function closedLicenceBlockers(array $rows, string $code): array {
+		$nameKey  = (self::NAME_KEYS[$code] ?? 'name');
 		$blockers = [];
 		foreach ($rows as $row) {
 			$own = $this->text(value: ($row['license'] ?? null));
@@ -157,20 +165,17 @@ class CourseSharingGate {
 	/**
 	 * One blocker for each confirmation the user did not give.
 	 *
-	 * @param array<string, mixed> $course        The course object.
-	 * @param bool                 $noPupilData   The user confirmed the package holds no pupil data.
-	 * @param bool                 $rightsCleared The user confirmed the school may share everything in it.
+	 * @param array<string, mixed> $course    The course object.
+	 * @param array<string, bool>  $confirmed Per reason code whether the user gave that confirmation.
 	 *
 	 * @return array<int, array{code: string, id: string, name: string}> The reasons.
 	 */
-	private function unconfirmedBlockers(array $course, bool $noPupilData, bool $rightsCleared): array {
+	private function unconfirmedBlockers(array $course, array $confirmed): array {
 		$blockers = [];
-		if ($noPupilData === false) {
-			$blockers[] = $this->blocker(code: self::PUPIL_DATA_NOT_CONFIRMED, row: $course, nameKey: 'name');
-		}
-
-		if ($rightsCleared === false) {
-			$blockers[] = $this->blocker(code: self::RIGHTS_NOT_CONFIRMED, row: $course, nameKey: 'name');
+		foreach ($confirmed as $code => $given) {
+			if ($given === false) {
+				$blockers[] = $this->blocker(code: $code, row: $course, nameKey: 'name');
+			}
 		}
 
 		return $blockers;
