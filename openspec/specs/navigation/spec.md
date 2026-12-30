@@ -268,7 +268,7 @@ The main sidebar SHALL show, for each primary role, exactly the items its board 
 
 #### Scenario: A teacher's sidebar holds ten items in three blocks
 
-<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit; the teacher's main list is the ten entries in that order, built with buildManifest) -->
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a teacher\'s sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items' and 'each role sees its own menu' (node unit tests, npm run test:js-unit; the first pins the ten entries under the Onderwijs and Leerlingen captions in the table's order, built with buildManifest) -->
 - GIVEN the effective manifest computed by `buildManifest()` for a teacher
 - WHEN the main sidebar items (not footer, not settings) are counted
 - THEN there are exactly 10, in the blocks and order of the table's teacher row
