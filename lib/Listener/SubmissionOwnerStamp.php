@@ -207,7 +207,11 @@ class SubmissionOwnerStamp implements IEventListener {
 			return ['stamp' => [], 'refuse' => 'submission-tenant-mismatch'];
 		}
 
-		$tenant = ($assignmentTenant !== '' ? $assignmentTenant : $profileTenant);
+		$tenant = $profileTenant;
+		if ($assignmentTenant !== '') {
+			$tenant = $assignmentTenant;
+		}
+
 		$learnerRef = (string)$profile['id'];
 		$stamp = ['learnerIds' => [(string)$profile['ncUserId']], 'learnerRefs' => [$learnerRef], 'learnerRef' => $learnerRef, 'tenant_id' => $tenant];
 		return ['stamp' => $stamp];
