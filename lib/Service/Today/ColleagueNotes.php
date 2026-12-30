@@ -80,31 +80,29 @@ final class ColleagueNotes {
 		$window = [$today->modify('-' . self::DAYS . ' days')->format('Y-m-d'), $today->format('Y-m-d')];
 		$rows   = [];
 		foreach ($notes as $note) {
-			if ($this->shown(note: $note, staffRef: $staffRef, window: $window) === false) {
+			if (self::inWindow(note: $note, window: $window) === false || $this->shown(note: $note, staffRef: $staffRef) === false) {
 				continue;
 			}
 
 			$author = (string)($note['authorId'] ?? '');
 			$title  = self::titleOf(author: $author, authorNames: $authorNames, subjectNames: $subjectNames);
-			$rows[] = self::rowOf(note: $note, title: $title, about: ($pupilNames[(string)($note['learnerId'] ?? '')] ?? ''));
+			$rows[] = self::rowOf(note: $note, heading: ['title' => $title, 'about' => ($pupilNames[(string)($note['learnerId'] ?? '')] ?? '')]);
 		}
 
 		return $rows;
 	}//end rows()
 
 	/**
-	 * Whether a note is on her Today: someone else wrote it, it is dated in the window and she may read it.
+	 * Whether a note dated in the window is on her Today: someone else wrote it and she may read it.
 	 *
 	 * @param array<string, mixed> $note     The note.
 	 * @param string               $staffRef The mentor.
-	 * @param array{0: string, 1: string} $window   The first and last date, as Y-m-d.
 	 *
 	 * @return bool
 	 */
-	private function shown(array $note, string $staffRef, array $window): bool {
+	private function shown(array $note, string $staffRef): bool {
 		$author = (string)($note['authorId'] ?? '');
-		$date   = substr((string)($note['date'] ?? ''), 0, 10);
-		if ($author === '' || $author === $staffRef || $date < $window[0] || $date > $window[1]) {
+		if ($author === '' || $author === $staffRef) {
 			return false;
 		}
 
@@ -112,20 +110,33 @@ final class ColleagueNotes {
 	}//end shown()
 
 	/**
+	 * Whether a note is dated in the window.
+	 *
+	 * @param array<string, mixed>        $note   The note.
+	 * @param array{0: string, 1: string} $window The first and last date, as Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private static function inWindow(array $note, array $window): bool {
+		$date = substr((string)($note['date'] ?? ''), 0, 10);
+
+		return $date >= $window[0] && $date <= $window[1];
+	}//end inWindow()
+
+	/**
 	 * One note's row.
 	 *
-	 * @param array<string, mixed> $note  The note.
-	 * @param string               $title The colleague and their subject.
-	 * @param string               $about The pupil's name.
+	 * @param array<string, mixed>               $note    The note.
+	 * @param array{title: string, about: string} $heading The colleague and their subject, and the pupil's name.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function rowOf(array $note, string $title, string $about): array {
+	private static function rowOf(array $note, array $heading): array {
 		return [
 			'threadId' => self::idOf(row: $note),
 			'kind'     => 'colleague',
-			'title'    => $title,
-			'about'    => $about,
+			'title'    => $heading['title'],
+			'about'    => $heading['about'],
 			'line'     => (new ParentMessages())->line(body: (string)($note['body'] ?? '')),
 			'sentAt'   => substr((string)($note['date'] ?? ''), 0, 10),
 			'fromMe'   => false,

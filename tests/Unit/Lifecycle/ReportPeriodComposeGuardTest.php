@@ -31,9 +31,9 @@ class ReportPeriodComposeGuardTest extends TestCase {
 	 */
 	public function testALockedPeriodMayBeComposed(): void {
 		$period = ['id' => 'rp1', 'isLocked' => false, 'lockDate' => '2026-01-01'];
-		$locks = $this->createMock(originalClassName: ReportPeriodLocksInterface::class);
+		$locks = $this->createMock(type: ReportPeriodLocksInterface::class);
 		$locks->expects($this->once())->method('isLocked')->with($period)->willReturn(true);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('info');
 
 		$result = (new ReportPeriodComposeGuard($locks, $logger))->check($period, 'compose', 'teacher');
@@ -49,9 +49,9 @@ class ReportPeriodComposeGuardTest extends TestCase {
 	 */
 	public function testAnUnlockedPeriodIsRefusedAndLogged(): void {
 		$period = ['uuid' => 'rp2', 'lockDate' => '2099-01-01'];
-		$locks = $this->createMock(originalClassName: ReportPeriodLocksInterface::class);
+		$locks = $this->createMock(type: ReportPeriodLocksInterface::class);
 		$locks->method('isLocked')->willReturn(false);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with($this->stringContains('not yet locked'), ['id' => 'rp2']);
 
 		$result = (new ReportPeriodComposeGuard($locks, $logger))->check($period, 'compose', 'teacher');

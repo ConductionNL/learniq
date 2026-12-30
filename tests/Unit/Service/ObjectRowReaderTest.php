@@ -38,7 +38,7 @@ class ObjectRowReaderTest extends TestCase {
 	 * @return ObjectRowReader
 	 */
 	private function reader(): ObjectRowReader {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
 
 		return new ObjectRowReader($this->objects);
 	}//end reader()

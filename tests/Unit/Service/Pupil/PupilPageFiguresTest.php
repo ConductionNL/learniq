@@ -31,7 +31,7 @@ class PupilPageFiguresTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function words(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf($text, $parameters)
 		);
@@ -48,12 +48,12 @@ class PupilPageFiguresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAttendanceWeeksAreEmptyWithoutTheSchoolYear(): void {
-		$reader = $this->createMock(originalClassName: PupilPageReader::class);
+		$reader = $this->createMock(type: PupilPageReader::class);
 		$reader->expects($this->never())->method('ofPupil');
 
 		$figures = new PupilPageFigures(
 			reader: $reader,
-			work: $this->createMock(originalClassName: PupilWorkReader::class),
+			work: $this->createMock(type: PupilWorkReader::class),
 			l10n: $this->words(),
 		);
 
@@ -69,7 +69,7 @@ class PupilPageFiguresTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFiguresCountHerLateMarksAndReadHerGrades(): void {
-		$reader = $this->createMock(originalClassName: PupilPageReader::class);
+		$reader = $this->createMock(type: PupilPageReader::class);
 		$reader->method('ofPupil')->willReturnCallback(
 			static fn (string $schema, string $learnerId): array => match ($schema) {
 				'grade-entry' => [
@@ -81,7 +81,7 @@ class PupilPageFiguresTest extends TestCase {
 		);
 		$reader->method('nonNumericScaleIds')->willReturn([]);
 
-		$work = $this->createMock(originalClassName: PupilWorkReader::class);
+		$work = $this->createMock(type: PupilWorkReader::class);
 		$work->expects($this->once())->method('lateMarksOf')->with('anna')->willReturn(
 			[
 				['date' => '2026-12-01T08:30:00+01:00'],

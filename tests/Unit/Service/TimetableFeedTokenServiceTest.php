@@ -51,7 +51,7 @@ class TimetableFeedTokenServiceTest extends TestCase {
 		}
 
 		$this->stored = [];
-		$config = $this->createMock(originalClassName: IUserConfig::class);
+		$config = $this->createMock(type: IUserConfig::class);
 		$config->method('setValueString')->willReturnCallback(
 			function (string $uid, string $app, string $key, string $value, bool $lazy=false, int $flags=0): bool {
 				$this->stored[$uid] = $value;
@@ -75,7 +75,7 @@ class TimetableFeedTokenServiceTest extends TestCase {
 			}
 		);
 
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(type: ISecureRandom::class);
 		$random->method('generate')->willReturn($token);
 
 		return new TimetableFeedTokenService($config, $random);

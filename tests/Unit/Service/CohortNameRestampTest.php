@@ -59,8 +59,8 @@ class CohortNameRestampTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
-		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectService::class);
+		$this->logger        = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -99,7 +99,7 @@ class CohortNameRestampTest extends TestCase {
 			->willReturnCallback(
 				function (array $object, ObjectSaveOptions $options) use (&$saved) {
 					$saved[$options->uuid] = $object;
-					return $this->createMock(originalClassName: \OCA\OpenRegister\Db\ObjectEntity::class);
+					return $this->createMock(type: \OCA\OpenRegister\Db\ObjectEntity::class);
 				}
 			);
 
@@ -153,7 +153,7 @@ class CohortNameRestampTest extends TestCase {
 			->willReturnCallback(
 				function (array $object, ObjectSaveOptions $options) use (&$saved) {
 					$saved = [$object, $options->uuid];
-					return $this->createMock(originalClassName: \OCA\OpenRegister\Db\ObjectEntity::class);
+					return $this->createMock(type: \OCA\OpenRegister\Db\ObjectEntity::class);
 				}
 			);
 
@@ -205,7 +205,7 @@ class CohortNameRestampTest extends TestCase {
 						throw new RuntimeException('locked');
 					}
 
-					return $this->createMock(originalClassName: \OCA\OpenRegister\Db\ObjectEntity::class);
+					return $this->createMock(type: \OCA\OpenRegister\Db\ObjectEntity::class);
 				}
 			);
 		$this->logger->expects($this->once())

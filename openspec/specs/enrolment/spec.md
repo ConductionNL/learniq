@@ -355,6 +355,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 The `CohortDetail` page's enrolment roster widget MUST include a `leerjaar` column.
 
 #### Scenario: A coordinator sees each pupil's leerjaar on the group roster
+<!-- @e2e exclude covered in part by tests/Unit/Manifest/CohortRosterShowsLeerjaarTest.php (phpunit): the CohortDetail roster reads the group's Enrolment rows and lists leerjaar between learner and course, a declared Enrolment property; the rendered cell is not run here -->
 - **GIVEN** `CohortDetail` for a combination group
 - **WHEN** the roster widget renders
 - **THEN** each row shows that enrolment's `leerjaar` value alongside the existing learner/course columns
@@ -722,6 +723,8 @@ Staff who may create enrolments MUST be able to enrol one learner in one course 
 
 #### Scenario: A team lead enrols one employee
 
+<!-- @e2e exclude covered in part by tests/Unit/Register/EnrolmentTeamLeadEnrolsTest.php (phpunit): team-leads may create an Enrolment, it must name learnerId and courseId, starts pending, and the learner may read it; that the learner's page renders the course is not run here -->
+
 - **GIVEN** a published course and a learner with no enrolment for it
 - **WHEN** a team lead creates an enrolment for that learner and course
 - **THEN** an `Enrolment` in `pending` exists naming the learner and the course
@@ -732,6 +735,8 @@ Staff who may create enrolments MUST be able to enrol one learner in one course 
 The admissions review board MUST let a coordinator decide each pending application: place it, put it on the waiting list, or reject it. Each decision MUST run as a lifecycle transition through `AdmissionsDecisionGuard`, so the capacity and reason rules hold whoever decides.
 
 #### Scenario: A coordinator places an applicant from the board
+
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testCapacityNotReachedAllowsPlacement (the guard lets an application of a round with free places move to placed; the move itself is the lifecycle engine's) (phpunit) -->
 
 - **GIVEN** an application in `intake-completed` in a round with free places
 - **WHEN** the coordinator chooses to place it on the review board

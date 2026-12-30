@@ -73,19 +73,16 @@ class BulkEnrolService implements BulkEnrolServiceInterface {
 	 */
 	#[\Override]
 	public function enrol(array $course, array $cohort): array {
-		$outcome = ['enrolled' => 0, 'skipped' => 0, 'refused' => []];
+		$outcome  = ['enrolled' => 0, 'skipped' => 0, 'refused' => []];
+		$template = $this->enrolmentTemplate(course: $course, cohort: $cohort);
 		foreach ($this->learnerIdsOf(cohort: $cohort) as $learnerId) {
-			if ($this->hasOpenEnrolment(courseId: (string)$course['id'], learnerId: $learnerId) === true) {
-				$outcome['skipped']++;
+			$result = $this->enrolOne(template: $template, learnerId: $learnerId);
+			if ($result === 'refused') {
+				$outcome['refused'][] = $learnerId;
 				continue;
 			}
 
-			if ($this->enrolOne(course: $course, cohort: $cohort, learnerId: $learnerId) === true) {
-				$outcome['enrolled']++;
-				continue;
-			}
-
-			$outcome['refused'][] = $learnerId;
+			$outcome[$result]++;
 		}
 
 		return $outcome;
@@ -108,31 +105,45 @@ class BulkEnrolService implements BulkEnrolServiceInterface {
 	}//end learnerIdsOf()
 
 	/**
-	 * Enrol one learner; false when the store refuses.
+	 * The enrolment fields every learner of this bulk run shares.
 	 *
-	 * @param array<string, mixed> $course    The course.
-	 * @param array<string, mixed> $cohort    The group.
-	 * @param string               $learnerId The learner.
+	 * @param array<string, mixed> $course The course.
+	 * @param array<string, mixed> $cohort The group.
 	 *
-	 * @return bool Whether the enrolment was saved.
+	 * @return array{courseId: string, cohortId: string, source: string, tenant_id: string}
 	 */
-	private function enrolOne(array $course, array $cohort, string $learnerId): bool {
+	private function enrolmentTemplate(array $course, array $cohort): array {
+		return [
+			'courseId'  => (string)$course['id'],
+			'cohortId'  => (string)$cohort['id'],
+			'source'    => 'bulk',
+			'tenant_id' => (string)($course['tenant_id'] ?? ''),
+		];
+	}//end enrolmentTemplate()
+
+	/**
+	 * Enrol one learner unless an open enrolment exists.
+	 *
+	 * @param array{courseId: string, cohortId: string, source: string, tenant_id: string} $template  The shared enrolment fields.
+	 * @param string                                                                         $learnerId The learner.
+	 *
+	 * @return string 'skipped' when already enrolled, 'refused' when the store refuses, otherwise 'enrolled'.
+	 */
+	private function enrolOne(array $template, string $learnerId): string {
+		if ($this->hasOpenEnrolment(courseId: $template['courseId'], learnerId: $learnerId) === true) {
+			return 'skipped';
+		}
+
 		try {
 			$this->objectService->saveObject(
-				object: [
-					'learnerId' => $learnerId,
-					'courseId'  => (string)$course['id'],
-					'cohortId'  => (string)$cohort['id'],
-					'source'    => 'bulk',
-					'tenant_id' => (string)($course['tenant_id'] ?? ''),
-				],
+				object: ['learnerId' => $learnerId] + $template,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'enrolment'))
 			);
 		} catch (Throwable $exception) {
-			return false;
+			return 'refused';
 		}
 
-		return true;
+		return 'enrolled';
 	}//end enrolOne()
 
 	/**

@@ -39,7 +39,7 @@ class PortalForwardFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnswersABareBadGateway(): void {
-		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger   = $this->createMock(type: LoggerInterface::class);
 		$response = (new PortalForwardFailure(logger: $logger, message: 'forward failed: {msg}'))
 			->response(exception: new Exception('database password is hunter2'));
 
@@ -55,7 +55,7 @@ class PortalForwardFailureTest extends TestCase {
 	 */
 	public function testLogsTheFailureOnce(): void {
 		$exception = new Exception('boom');
-		$logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger    = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(matcher: $this->once())
 			->method(constraint: 'error')
 			->with('forward failed: {msg}', ['msg' => 'boom', 'exception' => $exception]);
