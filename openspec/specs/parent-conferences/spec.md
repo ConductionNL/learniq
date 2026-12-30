@@ -247,10 +247,10 @@ A `ConferenceRound` MUST carry `bookingMode`, `direct` or `preference`. A new ro
 When a round with direct booking moves to `booking-open` (`open-booking`, or `create-free-slots` once open), every submitted or locked `TeacherAvailability` of the round MUST be cut into `free` slots of the round's `slotDurationMinutes` with `bufferMinutes` between them. A free slot MUST carry the pupils who may book it (`eligibleLearnerRefs`: the invited pupils of the teacher's own groups, or every invited pupil when the teacher teaches none of the round's groups), the teacher's name and a label in the school's time zone. A time that overlaps a slot the teacher already holds in the round MUST be skipped. A group of the round that cannot be read MUST NOT open a teacher's times to every invited pupil: when the teacher teaches none of the groups that can be read, no slot is written for that teacher and the failure is logged.
 
 #### Scenario: The teacher creates free times
+<!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testEveningAvailabilityIsCutIntoTenMinuteTimesWithFiveMinutesBetween (phpunit) -->
 - **GIVEN** a direct round for Groep 7 and the group teacher's availability from 18:00 to 20:00
 - **WHEN** booking opens
 - **THEN** free slots of 10 minutes with 5 minutes between them exist for the group's pupils
-- @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A group that cannot be read opens nothing
 <!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testAnUnreadableGroupRefusesInsteadOfOpeningToEveryInvitedPupil (phpunit) -->
