@@ -172,55 +172,46 @@ class CollaborationListenerRegistrar {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
 	 */
 	private function registerEvaluationListeners(IRegistrationContext $context): void {
-		// ADR-031 legitimate exception (eportfolio): PortfolioShare `grant` transition
-		// (draft -> active) -> native NC Files read-only share creation for
-		// sharedWithKind=teacher, via OCP\Share\IManager. The same class is ALSO
-		// referenced as the transition's `requires:` guard in learniq_register.json
-		// (self-grant block) — this registration only wires its IEventListener half;
-		// praktijkopleider/external-assessor visibility is served declaratively by
-		// PortalContributionProvider, not by this listener.
-		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, PortfolioShareGrantHandler::class, self::LEARNIQ]]);
-
-		// ADR-031 legitimate exception (engagement-gamification): Enrolment
-		// `completed` / Submission `submitted` (isLate:false) / GradeEntry
-		// `published` (GradeFormulaEvaluator passed:true) -> idempotency-keyed
-		// PointAward creation bridge. Mirrors GradeRollupHandler/
-		// BsaProgressFlagHandler's event-to-object-write shape exactly; no
-		// invented event sources (see design.md "Event -> points mechanics").
-		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, PointAwardTriggerHandler::class, self::LEARNIQ]]);
-
-		// ADR-031 legitimate exception (course-evaluation): EvaluationCampaign
-		// `open` transition -> one EvaluationInvitation per learner in scope
-		// (resolved from courseIds/cohortIds via the referenced
-		// Cohort.learnerIds) provisioning bridge. Idempotency-keyed so a
-		// duplicate/replayed open event does not create duplicate invitations.
 		$this->registerEventListeners(
 			context: $context,
-			listeners: [[ObjectTransitionedEvent::class, EvaluationInvitationProvisioningHandler::class, self::LEARNIQ]]
+			listeners: [
+				// ADR-031 legitimate exception (eportfolio): PortfolioShare `grant` transition
+				// (draft -> active) -> native NC Files read-only share creation for
+				// sharedWithKind=teacher, via OCP\Share\IManager. The same class is ALSO
+				// referenced as the transition's `requires:` guard in learniq_register.json
+				// (self-grant block) — this registration only wires its IEventListener half;
+				// praktijkopleider/external-assessor visibility is served declaratively by
+				// PortalContributionProvider, not by this listener.
+				[ObjectTransitionedEvent::class, PortfolioShareGrantHandler::class, self::LEARNIQ],
+				// ADR-031 legitimate exception (engagement-gamification): Enrolment
+				// `completed` / Submission `submitted` (isLate:false) / GradeEntry
+				// `published` (GradeFormulaEvaluator passed:true) -> idempotency-keyed
+				// PointAward creation bridge. Mirrors GradeRollupHandler/
+				// BsaProgressFlagHandler's event-to-object-write shape exactly; no
+				// invented event sources (see design.md "Event -> points mechanics").
+				[ObjectTransitionedEvent::class, PointAwardTriggerHandler::class, self::LEARNIQ],
+				// ADR-031 legitimate exception (course-evaluation): EvaluationCampaign
+				// `open` transition -> one EvaluationInvitation per learner in scope
+				// (resolved from courseIds/cohortIds via the referenced
+				// Cohort.learnerIds) provisioning bridge. Idempotency-keyed so a
+				// duplicate/replayed open event does not create duplicate invitations.
+				[ObjectTransitionedEvent::class, EvaluationInvitationProvisioningHandler::class, self::LEARNIQ],
+				// ADR-031 legitimate exception (course-evaluation): CourseEvaluationResponse
+				// `submit` transition -> the caller's own EvaluationInvitation flip
+				// (hasResponded:true, respondedAt:now). Re-resolves the SAME
+				// session-caller identity CourseEvaluationEligibilityGuard used —
+				// the response itself carries no identity field to read from — and
+				// never writes a field referencing the response back onto the
+				// invitation (design.md Decision 2's anonymity mechanism, second half).
+				[ObjectTransitionedEvent::class, CourseEvaluationResponseSubmittedHandler::class, self::LEARNIQ],
+				// ADR-031 legitimate exception (course-evaluation): CourseEvaluationResponse
+				// `submit` transition -> CourseQualityScore find-or-create + recompute
+				// bridge, mirroring GradeRollupHandler/FinalGrade's shape exactly.
+				// Averaging (CourseQualityScoreEvaluator) is beyond this register's
+				// proven declarative count/count_distinct aggregation metrics; NOT a
+				// TimedJob (ADR-022).
+				[ObjectTransitionedEvent::class, CourseQualityScoreRollupHandler::class, self::LEARNIQ],
+			]
 		);
-
-		// ADR-031 legitimate exception (course-evaluation): CourseEvaluationResponse
-		// `submit` transition -> the caller's own EvaluationInvitation flip
-		// (hasResponded:true, respondedAt:now). Re-resolves the SAME
-		// session-caller identity CourseEvaluationEligibilityGuard used —
-		// the response itself carries no identity field to read from — and
-		// never writes a field referencing the response back onto the
-		// invitation (design.md Decision 2's anonymity mechanism, second half).
-		$this->registerEventListeners(
-			context: $context,
-			listeners: [[ObjectTransitionedEvent::class, CourseEvaluationResponseSubmittedHandler::class, self::LEARNIQ]]
-		);
-
-		// ADR-031 legitimate exception (course-evaluation): CourseEvaluationResponse
-		// `submit` transition -> CourseQualityScore find-or-create + recompute
-		// bridge, mirroring GradeRollupHandler/FinalGrade's shape exactly.
-		// Averaging (CourseQualityScoreEvaluator) is beyond this register's
-		// proven declarative count/count_distinct aggregation metrics; NOT a
-		// TimedJob (ADR-022).
-		$this->registerEventListeners(
-			context: $context,
-			listeners: [[ObjectTransitionedEvent::class, CourseQualityScoreRollupHandler::class, self::LEARNIQ]]
-		);
-
 	}//end registerEvaluationListeners()
 }//end class
