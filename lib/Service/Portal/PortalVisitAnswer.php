@@ -96,8 +96,20 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 			return $refusal;
 		}
 
+		return $this->store(answer: $answer);
+	}//end answer()
+
+	/**
+	 * Check the visit and store the trainer's answer; a downstream failure answers 502.
+	 *
+	 * @param array{trainerRef: string, visitId: string, outcome: string, response: string} $answer The portal answer.
+	 *
+	 * @return PortalOutcome
+	 */
+	private function store(array $answer): PortalOutcome {
+		$visitId = $answer['visitId'];
 		try {
-			$checked = $this->checkedVisit(visitId: $visitId, trainerRef: $trainerRef);
+			$checked = $this->checkedVisit(visitId: $visitId, trainerRef: $answer['trainerRef']);
 			if ($checked instanceof PortalOutcome) {
 				return $checked;
 			}
@@ -117,7 +129,7 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 		}//end try
 
 		return self::stored(saved: $saved, visitId: $visitId);
-	}//end answer()
+	}//end store()
 
 	/**
 	 * The 200 answer for a stored visit: its id, lifecycle and planned moment.
@@ -194,18 +206,30 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 			return new PortalOutcome(status: 403, body: ['error' => 'unknown_trainer'], reason: 'unknown-trainer');
 		}
 
-		$placementId = $this->text(value: ($visit['bpvPlacementId'] ?? null));
-		$placement   = null;
-		if ($placementId !== '') {
-			$placement = $this->row(schema: self::PLACEMENT_SCHEMA, id: $placementId);
-		}
-
-		if ($placement === null || (string)($placement['practicalTrainerId'] ?? '') !== $trainerRef) {
+		if ($this->isHerStudent(visit: $visit, trainerRef: $trainerRef) === false) {
 			return new PortalOutcome(status: 403, body: ['error' => 'not_your_student'], reason: 'not-your-student');
 		}
 
 		return $visit;
 	}//end checkedVisit()
+
+	/**
+	 * Whether the visit's placement names the trainer as its practical trainer.
+	 *
+	 * @param array<string, mixed> $visit      The visit.
+	 * @param string               $trainerRef The trainer.
+	 *
+	 * @return bool
+	 */
+	private function isHerStudent(array $visit, string $trainerRef): bool {
+		$placementId = $this->text(value: ($visit['bpvPlacementId'] ?? null));
+		if ($placementId === '') {
+			return false;
+		}
+
+		$placement = $this->row(schema: self::PLACEMENT_SCHEMA, id: $placementId);
+		return $placement !== null && (string)($placement['practicalTrainerId'] ?? '') === $trainerRef;
+	}//end isHerStudent()
 
 	/**
 	 * The visit as it is stored after her answer.
