@@ -394,6 +394,7 @@ The school MUST be able to keep `school-event` records (title, start, end, kind,
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A trip for another group stays off Vera's page
+<!-- @e2e exclude covered by ParentRecordPageTest::testTheCalendarJoinsTheChildsSchool (the school-event source declares recordGroupsField cohortIds, so an event narrows to the child's groups) (phpunit) and portaliq tests/record-page.spec.mjs (the portal drops an event of another group, node unit test) -->
 - GIVEN a school event for Groep 4 only
 - WHEN Fatima opens Vera (Groep 7)
 - THEN the event is not on Vera's page
