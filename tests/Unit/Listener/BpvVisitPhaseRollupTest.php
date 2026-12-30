@@ -62,27 +62,35 @@ class BpvVisitPhaseRollupTest extends TestCase {
 
 	public function testUpdatedVisitResavesItsPlacementWithoutTheStampedFields(): void {
 		$this->schemas->method('guardSchemaSlug')->willReturn('bpv-visit');
+		// The listener swallows throwables, so capture here and assert after handle().
+		$read  = null;
+		$saved = null;
 		$this->objects->expects($this->once())->method('findAll')->willReturnCallback(
-			function (array $config): array {
-				$this->assertSame(['p-1'], $config['ids']);
-				$this->assertSame('bpv-placement', $config['filters']['schema']);
+			function (array $config) use (&$read): array {
+				$read = $config;
 				return [OrEntityFactory::make(['company' => 'Acme', 'phase' => 'running', 'phaseDueAt' => '2026-01-01', 'lateLabel' => 'late'], 'bpv-placement', 'learniq', 'p-1')];
 			}
 		);
 		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options) {
-				$this->assertSame('Acme', $object['company']);
-				foreach (['phase', 'phaseDueAt', 'lateLabel', '@self', 'id'] as $stamped) {
-					$this->assertArrayNotHasKey($stamped, $object);
-				}
-				$this->assertSame('p-1', $options->uuid);
-				$this->assertSame('bpv-placement', $options->target->schema);
+			function (array $object, ObjectSaveOptions $options) use (&$saved) {
+				$saved = [$object, $options];
 				return OrEntityFactory::make($object, 'bpv-placement');
 			}
 		);
+		$this->logger->expects($this->never())->method('warning');
 		$visit = OrEntityFactory::make(['bpvPlacementId' => ' p-1 '], 'bpv-visit', 'learniq', 'v-1');
 
 		$this->listener->handle(new ObjectUpdatedEvent($visit, $visit));
+
+		$this->assertSame(['p-1'], $read['ids']);
+		$this->assertSame('bpv-placement', $read['filters']['schema']);
+		$this->assertSame('Acme', $saved[0]['company']);
+		foreach (['phase', 'phaseDueAt', 'lateLabel', '@self', 'id'] as $stamped) {
+			$this->assertArrayNotHasKey($stamped, $saved[0]);
+		}
+
+		$this->assertSame('p-1', $saved[1]->uuid);
+		$this->assertSame('bpv-placement', $saved[1]->target->schema);
 	}//end testUpdatedVisitResavesItsPlacementWithoutTheStampedFields()
 
 	public function testCreatedVisitResavesItsPlacementToo(): void {
