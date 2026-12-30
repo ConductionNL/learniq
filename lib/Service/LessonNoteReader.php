@@ -298,8 +298,27 @@ class LessonNoteReader {
 			return [];
 		}
 
+		$notes = [];
+		foreach ($this->cohortRows(wanted: $wanted) as $row) {
+			$note = $this->asArray(row: $row);
+			if (is_array($note) === true && in_array((string)($note['cohortId'] ?? ''), $wanted, true) === true) {
+				$notes[] = $note;
+			}
+		}
+
+		return $notes;
+	}//end notesOfCohorts()
+
+	/**
+	 * The note rows of the given cohorts, in one chunked read; none (logged) when they cannot be read.
+	 *
+	 * @param list<string> $wanted The cohort ids.
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function cohortRows(array $wanted): array {
 		try {
-			$rows = (new RollCallPagedRows(objectService: $this->objectService, cap: self::MAX_ROWS))->read(
+			return (new RollCallPagedRows(objectService: $this->objectService, cap: self::MAX_ROWS))->read(
 				scope: ['register' => self::REGISTER, 'schema' => self::SCHEMA],
 				field: 'cohortId',
 				values: $wanted,
@@ -310,17 +329,7 @@ class LessonNoteReader {
 			$this->logger->warning('[LessonNoteReader] Notes of cohorts not readable: {msg}', ['msg' => $exception->getMessage()]);
 			return [];
 		}
-
-		$notes = [];
-		foreach ($rows as $row) {
-			$note = $this->asArray(row: $row);
-			if (is_array($note) === true && in_array((string)($note['cohortId'] ?? ''), $wanted, true) === true) {
-				$notes[] = $note;
-			}
-		}
-
-		return $notes;
-	}//end notesOfCohorts()
+	}//end cohortRows()
 
 	/**
 	 * A row as an array when it serialises to one; otherwise the row itself.
