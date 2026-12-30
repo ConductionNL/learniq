@@ -51,6 +51,7 @@ The system SHALL surface EU AI Act AI-feature governance from the Nextcloud **Ad
 - **AND** no local AI-features table is rendered and the page does not error
 
 #### Scenario: Settings still shows the AVG Art. 30 AI processing block
+<!-- @e2e exclude covered by tests/unit-js/aiProcessingSettingsBlock.test.mjs 'the settings page still lists the AI-assisted learning processing block' (node unit test, npm run test:js-unit) and AiFeatureGovernanceIsDelegatedTest::testTheProcessingDeclarationIsRetained (phpunit) -->
 - **GIVEN** the Scholiq Admin Settings page is open
 - **WHEN** the AVG Art. 30 processing register is rendered
 - **THEN** the `scholiq-ai-features` AI-assisted learning processing block remains visible
