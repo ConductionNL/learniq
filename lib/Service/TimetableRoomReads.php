@@ -92,15 +92,32 @@ final class TimetableRoomReads {
 		$wanted = array_flip($roomIds);
 		$rooms  = [];
 		foreach ($this->read(roomIds: $roomIds) as $room) {
-			foreach ([($room['id'] ?? null), ($room['uuid'] ?? null)] as $key) {
-				if (is_string($key) === true && isset($wanted[$key]) === true) {
-					$rooms[$key] ??= $room;
-				}
+			foreach (self::askedKeys(room: $room, wanted: $wanted) as $key) {
+				$rooms[$key] ??= $room;
 			}
 		}
 
 		return $rooms;
 	}//end batch()
+
+	/**
+	 * The room's id and uuid that were asked for.
+	 *
+	 * @param array<string,mixed> $room   The room.
+	 * @param array<string,int>   $wanted The asked ids, as keys.
+	 *
+	 * @return list<string>
+	 */
+	private static function askedKeys(array $room, array $wanted): array {
+		$asked = [];
+		foreach ([($room['id'] ?? null), ($room['uuid'] ?? null)] as $key) {
+			if (is_string($key) === true && isset($wanted[$key]) === true) {
+				$asked[] = $key;
+			}
+		}
+
+		return $asked;
+	}//end askedKeys()
 
 	/**
 	 * The rooms OpenRegister returns for the ids, as arrays.
