@@ -145,13 +145,27 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 
 		return [
 			'sessions' => $this->forTheGrid(sessions: $sessions),
-			'changes' => $this->projector->todaysChanges(
-				rawSessions: $this->mergeById(first: $rawSessions, second: $read['changed']),
-				roomCache: $this->preloadMissingRooms(sessions: $read['changed'], roomCache: $roomCache)
-			),
+			'changes' => $this->todaysChanges(read: $read, roomCache: $roomCache),
 			'source' => $read['source'],
 		];
 	}//end forUser()
+
+	/**
+	 * Today's changes: the caller's lessons and their changed lessons, each once, with the rooms of both.
+	 *
+	 * @param array<string,mixed> $read      What rawSessions() read: `sessions` and `changed`.
+	 * @param array<string,mixed> $roomCache The rooms of the lessons.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+	 */
+	private function todaysChanges(array $read, array $roomCache): array {
+		return $this->projector->todaysChanges(
+			rawSessions: $this->mergeById(first: $read['sessions'], second: $read['changed']),
+			roomCache: $this->preloadMissingRooms(sessions: $read['changed'], roomCache: $roomCache)
+		);
+	}//end todaysChanges()
 
 	/**
 	 * The projected lessons as the week grid shows them (board vaartveld/LqBoard):
@@ -188,37 +202,43 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 	 */
 	private function rawSessions(array $caller, array $window): array {
 		[$from, $to] = $window;
-		$uid         = (string)$caller['uid'];
-		$groups      = $caller;
 		$source      = $this->sources->current();
+		$query       = $caller + ['from' => $from, 'to' => $to];
 
 		// With planninq a teacher can have lessons of their own, and with
 		// learniq's own sessions a substitute has the lessons they cover
 		// (learniq#1134): both come from sessionsForTeacher(), so a caller
 		// without cohorts is still asked for them.
-		$cohortSessions = $source->sessionsForCohorts(
-			cohortIds: $groups['cohortIds'],
-			from: $from,
-			to: $this->cohortWindowEnd(source: $source, windowTo: $to)
-		);
-		$teacherSessions = $source->sessionsForTeacher(userId: $uid, from: $from, to: $to);
-
-		// Electives: a course the caller is enrolled in without a cohort (an
-		// approved subject choice) brings that course's lessons, whichever
-		// cohort holds them (timetabling-student-choice-placement D1, D3).
-		if ($groups['electiveCourseIds'] !== []) {
-			$cohortSessions = array_merge(
-				$cohortSessions,
-				$source->sessionsForCourses(courseIds: $groups['electiveCourseIds'], from: $from, to: $to)
-			);
-		}
+		$cohortEnd       = $this->cohortWindowEnd(source: $source, windowTo: $to);
+		$cohortSessions  = $source->sessionsForCohorts(cohortIds: $caller['cohortIds'], from: $from, to: $cohortEnd);
+		$teacherSessions = $source->sessionsForTeacher(userId: (string)$caller['uid'], from: $from, to: $to);
+		$cohortSessions  = array_merge($cohortSessions, $this->electiveSessions(source: $source, query: $query));
 
 		return [
 			'source' => $source->name(),
 			'sessions' => $this->mergeById(first: $cohortSessions, second: $teacherSessions),
-			'changed' => $this->changedSessions(source: $source, cohortIds: $groups['cohortIds']),
+			'changed' => $this->changedSessions(source: $source, cohortIds: $caller['cohortIds']),
 		];
 	}//end rawSessions()
+
+	/**
+	 * Electives: a course the caller is enrolled in without a cohort (an approved subject choice) brings that
+	 * course's lessons, whichever cohort holds them (timetabling-student-choice-placement D1, D3). No courses, no read.
+	 *
+	 * @param TimetableSource      $source The current timetable source.
+	 * @param array<string, mixed> $query  The caller's `electiveCourseIds` and the window's `from` and `to`.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+	 */
+	private function electiveSessions(TimetableSource $source, array $query): array {
+		if ($query['electiveCourseIds'] === []) {
+			return [];
+		}
+
+		return $source->sessionsForCourses(courseIds: $query['electiveCourseIds'], from: $query['from'], to: $query['to']);
+	}//end electiveSessions()
 
 	/**
 	 * The end of the cohort read. Today's `changes` list carries a lesson
