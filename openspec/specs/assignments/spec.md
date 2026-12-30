@@ -216,6 +216,8 @@ toggleable — an Assignment MAY enable self-assessment without peer review, or 
   self-assessment prompt occurs
 
 #### Scenario: An Assignment enables self-assessment without peer review
+
+<!-- @e2e exclude Node test tests/unit-js/selfAssessmentPrompt.test.mjs. -->
 - **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `peerReviewEnabled: false`
 - **WHEN** a learner submits their work
 - **THEN** they are prompted for a `SelfAssessment` per `selfAssessmentTiming`, and no `PeerReview` allocation
