@@ -67,7 +67,7 @@ class LocalSessionTimetableSourceTest extends TestCase {
 	 */
 	public function testKeepsOnlyTheAskedCoursesSessionsInAskedOrder(): void {
 		$asked = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$asked): array {
 				$asked[] = $config['filters']['courseId'];

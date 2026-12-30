@@ -198,8 +198,8 @@ class ExternalTrainingControllerCrossTenantTest extends TestCase {
 				CredentialSigningService::class => ($signing ?? $this->createMock(CredentialSigningService::class)),
 				CallerTenantResolver::class => new CallerTenantResolver($config, $objectService),
 				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer(
-					trainingService: ($training ?? $this->createMock(originalClassName: ExternalTrainingService::class)),
-					signingService: ($signing ?? $this->createMock(originalClassName: CredentialSigningService::class)),
+					trainingService: ($training ?? $this->createMock(type: ExternalTrainingService::class)),
+					signingService: ($signing ?? $this->createMock(type: CredentialSigningService::class)),
 					objectService: $objectService
 				),
 				// requireAction() returns void on success: the authorised case.

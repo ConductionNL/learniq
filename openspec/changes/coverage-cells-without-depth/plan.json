@@ -1,0 +1,14 @@
+{
+  "change": "coverage-cells-without-depth",
+  "project": "learniq",
+  "repo": "ConductionNL/learniq",
+  "base_branch": "main",
+  "tracking_issue": 3946,
+  "feature_branch": "feature/3946/coverage-cells-without-depth",
+  "created": "2026-12-28",
+  "tasks": [
+    { "id": 1, "title": "Amend the requirement sentence to match the scenario", "status": "done" },
+    { "id": 2, "title": "Drop the depth from the matrix cells", "status": "done" },
+    { "id": 3, "title": "Update the matrix test to the scenario and link the scenario to it", "status": "done" }
+  ]
+}

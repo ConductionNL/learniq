@@ -145,9 +145,11 @@ class EnrolmentProgressEvaluatorTest extends TestCase {
 	 * A retake counts only the completions of this enrolment: a row tied to
 	 * an earlier enrolment never counts, a row with no enrolment counts only
 	 * when it was completed after this enrolment started, and a lesson counts
-	 * once (learniq#945).
+	 * once (learniq#945). The earlier enrolment's rows are read, never changed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/progress-tracking/spec.md#scenario-a-retake-starts-with-no-lessons-completed
 	 */
 	public function testARetakeCountsOnlyThisEnrolmentsCompletions(): void {
 		$rows = [

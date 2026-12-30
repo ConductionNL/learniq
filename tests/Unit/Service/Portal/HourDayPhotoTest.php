@@ -88,8 +88,8 @@ class HourDayPhotoTest extends TestCase {
 	 */
 	private function photos(?ObjectService $objects = null, ?FileService $files = null): HourDayPhoto {
 		return new HourDayPhoto(
-			objectService: ($objects ?? $this->createMock(originalClassName: ObjectService::class)),
-			fileService: ($files ?? $this->createMock(originalClassName: FileService::class)),
+			objectService: ($objects ?? $this->createMock(type: ObjectService::class)),
+			fileService: ($files ?? $this->createMock(type: FileService::class)),
 			logger: new NullLogger()
 		);
 	}//end photos()
@@ -152,7 +152,7 @@ class HourDayPhotoTest extends TestCase {
 	public function testAKeptPhotoIsNamedOnItsDayLine(): void {
 		$days = [['date' => '2026-10-05', 'hours' => 8], ['date' => '2026-10-06', 'hours' => 8]];
 		$week = (new ObjectEntity())->hydrateObject(object: ['@self' => ['uuid' => 'w-1'], 'isoWeek' => '2026-W41', 'days' => $days]);
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturn($week);
 		$saved = [];
 		$objects->method('saveObject')->willReturnCallback(
@@ -161,10 +161,10 @@ class HourDayPhotoTest extends TestCase {
 				return $week;
 			}
 		);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn(42);
 		$kept  = null;
-		$files = $this->createMock(originalClassName: FileService::class);
+		$files = $this->createMock(type: FileService::class);
 		$files->method('saveFile')->willReturnCallback(
 			static function (ObjectEntity $objectEntity, mixed $upload = null) use (&$kept, $file): File {
 				$kept = $upload;
@@ -189,7 +189,7 @@ class HourDayPhotoTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteWithoutAPhotoOrAFailedKeepStaysTheDaysAnswer(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willThrowException(new RuntimeException('down'));
 		$photos  = $this->photos(objects: $objects);
 		$photo   = $photos->photoOf(uploaded: $this->upload());
@@ -203,10 +203,10 @@ class HourDayPhotoTest extends TestCase {
 			actual: $photos->keep(written: $written, photo: $photo, date: '2026-10-05')->body
 		);
 
-		$missing = $this->createMock(originalClassName: ObjectService::class);
+		$missing = $this->createMock(type: ObjectService::class);
 		$missing->method('find')->willReturn(null);
 		$missing->expects(self::never())->method('saveObject');
-		$files = $this->createMock(originalClassName: FileService::class);
+		$files = $this->createMock(type: FileService::class);
 		$files->expects(self::never())->method('saveFile');
 		$gone = $this->photos(objects: $missing, files: $files);
 		self::assertSame(

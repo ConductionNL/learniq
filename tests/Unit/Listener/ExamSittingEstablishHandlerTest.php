@@ -126,10 +126,10 @@ class ExamSittingEstablishHandlerTest extends TestCase {
 	 * @return ObjectTransitionedEvent
 	 */
 	private function established(array $fields, string $to = 'established', string $schema = 'exam-sitting'): ObjectTransitionedEvent {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 's-1', 'tenant_id' => 'school-1', 'lifecycle' => $to] + $fields);
 
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($entity);
 		$event->method('getRegister')->willReturn('learniq');
 		$event->method('getSchema')->willReturn($schema);
@@ -146,7 +146,7 @@ class ExamSittingEstablishHandlerTest extends TestCase {
 	 * @return ExamSittingEstablishHandler
 	 */
 	private function handler(array $entries): ExamSittingEstablishHandler {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($entries): array {
 				$this->queries[] = $config['filters'];

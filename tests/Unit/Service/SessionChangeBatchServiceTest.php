@@ -306,6 +306,30 @@ class SessionChangeBatchServiceTest extends TestCase {
 	}//end testMissingReasonIsRefused()
 
 	/**
+	 * Scenario: A coordinator cancels three weeks of a lesson. The coordinator
+	 * takes the lesson and the next two Tuesdays from its series, applies a
+	 * cancel for teacher absence, and gets all three back as changed.
+	 *
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-coordinator-cancels-three-weeks-of-a-lesson
+	 *
+	 * @return void
+	 */
+	public function testCancellingThreeWeeksOfALessonChangesAllThree(): void {
+		$service = $this->service();
+		$series  = $this->series->series('s1', '2026-03-20');
+		$ids     = array_column($series, 'id');
+		self::assertSame(['s1', 's2', 's3'], $ids);
+
+		$batch = $service->apply(['kind' => 'cancel', 'sessionIds' => $ids, 'changeReasonKind' => 'teacher-absence'], 'coordinator-1');
+
+		self::assertSame([['s1', 'cancel'], ['s2', 'cancel'], ['s3', 'cancel']], $this->transitions);
+		self::assertSame(3, $batch['appliedCount']);
+		self::assertSame(['s1', 's2', 's3'], array_column($batch['results'], 'sessionId'));
+		self::assertSame(['applied', 'applied', 'applied'], array_column($batch['results'], 'outcome'));
+		self::assertSame('teacher-absence', $batch['changeReasonKind']);
+	}//end testCancellingThreeWeeksOfALessonChangesAllThree()
+
+	/**
 	 * The series holds the same group, course, weekday and time, from the
 	 * lesson on, up to the until date.
 	 *

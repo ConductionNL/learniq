@@ -49,17 +49,17 @@ class TodayFirstControllerTest extends TestCase {
 		array $params=[],
 		?MentorSignalsService $signals=null
 	): TodayFirstController|TodayHeadController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$l10n->method('n')->willReturnArgument(1);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
 		if ($service instanceof FirstTodayHeadReads) {
@@ -71,7 +71,7 @@ class TodayFirstControllerTest extends TestCase {
 			userSession: $session,
 			firstToday: $service,
 			l10n: $l10n,
-			signals: $signals ?? $this->createMock(originalClassName: MentorSignalsService::class)
+			signals: $signals ?? $this->createMock(type: MentorSignalsService::class)
 		);
 	}//end controller()
 
@@ -81,7 +81,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowAnswersTheCardForTheViewAsked(): void {
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->expects(self::once())->method('cardFor')
 			->with(self::isInstanceOf(className: IUser::class), 'mentor')
 			->willReturn(['role' => 'mentor', 'rule' => 'unauthorised-absence', 'count' => 1]);
@@ -98,7 +98,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowAddsWhatTheCardSaysAndOpens(): void {
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->method('cardFor')->willReturnOnConsecutiveCalls(
 			['role' => 'mentor', 'rule' => 'unauthorised-absence', 'count' => 2],
 			['role' => 'mentor', 'rule' => null, 'count' => 0]
@@ -120,7 +120,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringViewIsTheDefault(): void {
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->expects(self::once())->method('cardFor')->with(self::anything(), '')->willReturn(['role' => null, 'rule' => null, 'count' => 0]);
 
 		self::assertSame(expected: 200, actual: $this->controller(service: $service, params: ['view' => ['x']])->show()->getStatus());
@@ -132,7 +132,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedOutIsRefused(): void {
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->expects(self::never())->method('cardFor');
 
 		self::assertSame(expected: 401, actual: $this->controller(service: $service, signedIn: false)->show()->getStatus());
@@ -144,7 +144,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadAnswers503(): void {
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->method('cardFor')->willReturn(null);
 
 		$response = $this->controller(service: $service)->show();
@@ -160,7 +160,7 @@ class TodayFirstControllerTest extends TestCase {
 	 */
 	public function testCountsAnswersTheTilesForTheViewAsked(): void {
 		$tiles = ['role' => 'mentor', 'tiles' => [['id' => 'conference-times', 'count' => 1, 'chosen' => 16, 'total' => 27]]];
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->expects(self::once())->method('tilesFor')->with(self::isInstanceOf(className: IUser::class), 'mentor')->willReturn($tiles);
 
 		$response = $this->controller(service: $service, params: ['view' => 'mentor'])->counts();
@@ -175,7 +175,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountsReadsAViewThatIsNoStringAsTheDefault(): void {
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->expects(self::once())->method('tilesFor')->with(self::anything(), '')->willReturn(['role' => null, 'tiles' => []]);
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $this->controller(service: $service, params: ['view' => ['x']])->counts()->getStatus());
@@ -187,7 +187,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountsRefusesWithoutASignedInUser(): void {
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->expects(self::never())->method('tilesFor');
 
 		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $service, signedIn: false)->counts()->getStatus());
@@ -199,7 +199,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountsAnswers503WhenTheReadFailed(): void {
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->method('tilesFor')->willReturn(null);
 
 		$response = $this->controller(service: $service)->counts();
@@ -215,18 +215,18 @@ class TodayFirstControllerTest extends TestCase {
 	 */
 	public function testBpvHoursAnswersTheCompaniesOr401Or503(): void {
 		$companies = ['companies' => [['company' => 'Van Dijk Machinebouw', 'students' => 2, 'weeks' => 2, 'hours' => 56.0]]];
-		$service = $this->createMock(originalClassName: FirstTodayHeadReads::class);
+		$service = $this->createMock(type: FirstTodayHeadReads::class);
 		$service->expects(self::once())->method('hoursPerCompanyFor')->with(self::isInstanceOf(className: IUser::class))->willReturn($companies);
 
 		$response = $this->controller(service: $service)->bpvHours();
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		self::assertSame(expected: $companies, actual: $response->getData());
 
-		$none = $this->createMock(originalClassName: FirstTodayHeadReads::class);
+		$none = $this->createMock(type: FirstTodayHeadReads::class);
 		$none->expects(self::never())->method('hoursPerCompanyFor');
 		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $none, signedIn: false)->bpvHours()->getStatus());
 
-		$failed = $this->createMock(originalClassName: FirstTodayHeadReads::class);
+		$failed = $this->createMock(type: FirstTodayHeadReads::class);
 		$failed->method('hoursPerCompanyFor')->willReturn(null);
 		$response = $this->controller(service: $failed)->bpvHours();
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
@@ -239,7 +239,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testExamCommitteeAnswersTheListsWithTheAgendaInWords(): void {
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(type: FirstTodayService::class);
 		$service->expects(self::once())->method('examCommitteeFor')->willReturn(
 			['sittings' => [], 'agenda' => [['key' => 'objections', 'count' => 1], ['key' => 'exemptions', 'count' => 2]]]
 		);
@@ -254,11 +254,11 @@ class TodayFirstControllerTest extends TestCase {
 			actual: $response->getData()['agenda']
 		);
 
-		$none = $this->createMock(originalClassName: FirstTodayService::class);
+		$none = $this->createMock(type: FirstTodayService::class);
 		$none->expects(self::never())->method('examCommitteeFor');
 		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $none, signedIn: false)->examCommittee()->getStatus());
 
-		$failed = $this->createMock(originalClassName: FirstTodayService::class);
+		$failed = $this->createMock(type: FirstTodayService::class);
 		$failed->method('examCommitteeFor')->willReturn(null);
 		$response = $this->controller(service: $failed)->examCommittee();
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
@@ -297,7 +297,7 @@ class TodayFirstControllerTest extends TestCase {
 	public function testAWordedListAnswersTheReadOr401Or503(string $endpoint, string $read, string $failed): void {
 		$rows    = ['rows' => [['id' => $endpoint]], 'total' => 1];
 		$class   = (in_array($read, ['droppedFor', 'toReportFor', 'perYearFor', 'groupDayFor'], true) === true) ? FirstTodayHeadReads::class : FirstTodayService::class;
-		$service = $this->createMock(originalClassName: $class);
+		$service = $this->createMock(type: $class);
 		$service->expects(self::exactly(count: 2))->method($read)
 			->with(self::isInstanceOf(className: IUser::class), self::isInstanceOf(className: IL10N::class))
 			->willReturnOnConsecutiveCalls($rows, null);
@@ -311,7 +311,7 @@ class TodayFirstControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
 		self::assertSame(expected: ['error' => $failed], actual: $response->getData());
 
-		$none = $this->createMock(originalClassName: $class);
+		$none = $this->createMock(type: $class);
 		$none->expects(self::never())->method($read);
 		$response = $this->controller(service: $none, signedIn: false)->$endpoint();
 		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
@@ -324,12 +324,12 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignalsAnswerTheMentorsRowsOrA503(): void {
-		$signals = $this->createMock(originalClassName: MentorSignalsService::class);
+		$signals = $this->createMock(type: MentorSignalsService::class);
 		$signals->expects(self::exactly(count: 2))->method('signalsFor')->willReturnOnConsecutiveCalls(
 			['rows' => [['learnerId' => 'fenna', 'kind' => 'grades']], 'groupName' => '3HV-B'],
 			null
 		);
-		$controller = $this->controller(service: $this->createMock(originalClassName: FirstTodayService::class), signals: $signals);
+		$controller = $this->controller(service: $this->createMock(type: FirstTodayService::class), signals: $signals);
 
 		$first = $controller->signals();
 		self::assertSame(expected: 200, actual: $first->getStatus());

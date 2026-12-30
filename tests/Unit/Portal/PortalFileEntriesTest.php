@@ -32,7 +32,7 @@ class PortalFileEntriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecordWithoutAnIdHasNoFiles(): void {
-		$files = $this->createMock(originalClassName: FileService::class);
+		$files = $this->createMock(type: FileService::class);
 		$files->expects($this->never())->method('getFiles');
 		$logger = new CapturingLogger();
 
@@ -48,7 +48,7 @@ class PortalFileEntriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingListingIsLoggedAndEmpty(): void {
-		$files = $this->createMock(originalClassName: FileService::class);
+		$files = $this->createMock(type: FileService::class);
 		$files->expects($this->once())->method('getFiles')->with('rc-1')->willThrowException(new RuntimeException('folder gone'));
 		$logger = new CapturingLogger();
 

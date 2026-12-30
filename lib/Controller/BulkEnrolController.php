@@ -29,7 +29,7 @@ namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\BulkEnrolServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Support\ReadableObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -37,7 +37,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Throwable;
 
 /**
  * POST /api/enrolments/bulk.
@@ -45,8 +44,7 @@ use Throwable;
  * @spec openspec/specs/enrolment/spec.md#requirement-bulk-enrolment-via-cohort-role-department-or-csv
  */
 class BulkEnrolController extends Controller {
-
-	private const REGISTER = 'learniq';
+	use ReadableObject;
 
 	/**
 	 * Constructor.
@@ -88,28 +86,6 @@ class BulkEnrolController extends Controller {
 
 		return new JSONResponse(data: $this->bulkEnrol->enrol(course: $course, cohort: $cohort));
 	}//end enrol()
-
-	/**
-	 * An object the caller may read, as an array, or null.
-	 *
-	 * @param string $id     The uuid.
-	 * @param string $schema The schema slug.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function readable(string $id, string $schema): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		try {
-			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema));
-		} catch (Throwable $exception) {
-			return null;
-		}
-
-		return $object?->jsonSerialize();
-	}//end readable()
 
 	/**
 	 * A string request parameter, or ''.

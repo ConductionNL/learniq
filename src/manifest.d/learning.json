@@ -10651,13 +10651,277 @@
 		{
 			"id": "LearningDashboard",
 			"route": "/learning",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Learning",
-			"component": "LearningDashboard",
 			"config": {
-				"register": "learniq"
+				"register": "learniq",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"widgets": [
+					{
+						"id": "kpi-courses",
+						"title": "Courses",
+						"type": "stat",
+						"content": {
+							"label": "Courses",
+							"variant": "primary",
+							"clickRoute": {
+								"path": "/courses"
+							},
+							"source": {
+								"register": "learniq",
+								"schema": "course",
+								"metric": "count"
+							}
+						}
+					},
+					{
+						"id": "manage-courses",
+						"title": "Courses",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "Course",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "name",
+									"label": "Name"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status"
+								},
+								{
+									"key": "lessonCount",
+									"label": "Lessons"
+								}
+							],
+							"rowRoute": "CourseDetail",
+							"viewAllRoute": {
+								"name": "Courses"
+							},
+							"hideHeader": true,
+							"emptyText": "No courses yet"
+						}
+					},
+					{
+						"id": "manage-curriculum",
+						"title": "Curriculum",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "Programme",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "name",
+									"label": "Name"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status"
+								}
+							],
+							"rowRoute": "ProgrammeDetail",
+							"viewAllRoute": {
+								"name": "Programmes"
+							},
+							"hideHeader": true,
+							"emptyText": "No programmes yet"
+						}
+					},
+					{
+						"id": "manage-assignments",
+						"title": "Assignments",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "Assignment",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "name",
+									"label": "Name"
+								},
+								{
+									"key": "dueDate",
+									"label": "Due date",
+									"formatter": "date"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status"
+								}
+							],
+							"rowRoute": "AssignmentDetail",
+							"viewAllRoute": {
+								"name": "Assignments"
+							},
+							"hideHeader": true,
+							"emptyText": "No assignments yet"
+						}
+					},
+					{
+						"id": "manage-assessments",
+						"title": "Assessments",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "exam",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "name",
+									"label": "Name"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status"
+								}
+							],
+							"rowRoute": "AssessmentDetail",
+							"viewAllRoute": {
+								"name": "Assessments"
+							},
+							"hideHeader": true,
+							"emptyText": "No assessments yet"
+						}
+					},
+					{
+						"id": "manage-learning-plans",
+						"title": "Learning plans",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "learning-plan",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "learnerId",
+									"label": "Learner",
+									"widget": "learnerName"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status"
+								}
+							],
+							"rowRoute": "LearningPlanDetail",
+							"viewAllRoute": {
+								"name": "LearningPlans"
+							},
+							"hideHeader": true,
+							"emptyText": "No learning plans yet"
+						}
+					},
+					{
+						"id": "manage-grades",
+						"title": "Grades",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "grade-entry",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "learnerId",
+									"label": "Learner",
+									"widget": "learnerName"
+								},
+								{
+									"key": "value",
+									"label": "Grade",
+									"widget": "number"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status"
+								}
+							],
+							"rowRoute": "GradeEntryDetail",
+							"viewAllRoute": {
+								"name": "GradeEntries"
+							},
+							"hideHeader": true,
+							"emptyText": "No grades yet"
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "kpi-courses",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 2,
+						"widgetId": "manage-courses",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 3,
+						"widgetId": "manage-curriculum",
+						"gridX": 6,
+						"gridY": 2,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 4,
+						"widgetId": "manage-assignments",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 5,
+						"widgetId": "manage-assessments",
+						"gridX": 6,
+						"gridY": 6,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 6,
+						"widgetId": "manage-learning-plans",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 7,
+						"widgetId": "manage-grades",
+						"gridX": 6,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 4
+					}
+				]
 			},
-			"_note": "nav-restructure-dashboards: GroupLearning's navigable landing dashboard — a bespoke domain overview with no generic index/detail/dashboard analogue. The nav icon + group association live on the GroupLearning menu entry (base manifest + this fragment's menu route), not on the page (icon/group are not valid v2 page props)."
+			"_note": "declarative-pages (learniq#4154): GroupLearning landing dashboard, declared as a dashboard page. The course count is a stat widget; each sub-area list is an object-table that opens the record and links View all to its index page. The assessments list reads the exam schema, as its index page does (the old component asked for Assessment)."
 		},
 		{
 			"id": "Timetables",

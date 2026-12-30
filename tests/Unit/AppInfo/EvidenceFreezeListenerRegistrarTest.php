@@ -31,7 +31,7 @@ final class EvidenceFreezeListenerRegistrarTest extends TestCase {
 	 */
 	public function testEveryDeleteGuardAlsoHearsAMove(): void {
 		$recorded = [];
-		$context  = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context  = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener, int $priority = 0) use (&$recorded): void {
 				$recorded[$event][] = $listener;

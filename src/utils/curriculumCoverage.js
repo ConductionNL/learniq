@@ -383,7 +383,9 @@ function cellText(run, cell) {
 	const key = cell.column.key
 	const year = key.startsWith('y:') ? key.slice(2) : null
 	const applies = year === null || run.inYear.get(year)?.has(cell.node.id)
-	return applies ? statusLabel(run.detail.get(cell.node.id), run.wording) : ''
+	return applies
+		? coverageWord(run.detail.get(cell.node.id), run.wording.labels)
+		: ''
 }
 
 /**
@@ -431,21 +433,21 @@ function matrixRun(input, selected) {
 		columns: matrixColumns(yearLabels(selected), input.labels),
 		detail: goalDetails(total),
 		inYear: yearGoals(selected),
-		wording: { labels: input.labels, levelLabels: input.levelLabels },
+		wording: { labels: input.labels },
 	}
 }
 
 /**
  * The CnDataMatrix columns and rows for one framework and subject selection:
  * goals as rows under their domains, years as columns. A cell is filled only
- * in the years the goal applies to; a domain row is a read-only heading.
+ * in the years the goal applies to, with the status word and no depth; a
+ * domain row is a read-only heading.
  *
  * @param {object} input The input.
  * @param {object[]} input.goals Competency rows of the framework.
  * @param {object[]} input.coverageRows CurriculumCoverage rows of the framework.
  * @param {{subjectScope: string, subjectId: string|null}} input.selection Subject selection.
  * @param {object} input.labels Translated labels (see statusLabel, plus allYears).
- * @param {object} [input.levelLabels] levelId to label.
  * @return {{columns: object[], rows: object[], total: object|null}} Matrix input plus the selection's total row.
  * @spec openspec/specs/competency/spec.md#requirement-a-coverage-matrix-shows-goals-by-year-with-planned-and-assessed-marked
  */

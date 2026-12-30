@@ -63,6 +63,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Learniq\Service\Today\YearOverview::class)]
 #[UsesClass(\OCA\Learniq\Service\Today\GroupDayToday::class)]
 #[UsesClass(\OCA\Learniq\Service\Today\LessonFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\LessonRowFields::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceFinder::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceReportRule::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayHeadReads::class)]
@@ -100,12 +101,12 @@ class FirstTodayServiceTest extends TestCase {
 	 * @return FirstTodayService
 	 */
 	private function service(string $role, string $segment, string $time='08:40', ?LoggerInterface $logger=null): FirstTodayService {
-		$roles = $this->createMock(originalClassName: DashboardRoleServiceInterface::class);
+		$roles = $this->createMock(type: DashboardRoleServiceInterface::class);
 		$roles->method('resolvePrimaryRole')->willReturn($role);
-		$segments = $this->createMock(originalClassName: SegmentServiceInterface::class);
+		$segments = $this->createMock(type: SegmentServiceInterface::class);
 		$segments->method('currentSegment')->willReturn($segment);
-		$this->reader = $this->createMock(originalClassName: FirstTodayReader::class);
-		$this->names = $this->createMock(originalClassName: FirstTodayPupilNames::class);
+		$this->reader = $this->createMock(type: FirstTodayReader::class);
+		$this->names = $this->createMock(type: FirstTodayPupilNames::class);
 		$this->reader->method('contextFor')->willReturnCallback(
 			static fn (IUser $user): TodayContext => new TodayContext(
 				user: $user,
@@ -124,7 +125,7 @@ class FirstTodayServiceTest extends TestCase {
 	 * @return IUser
 	 */
 	private function daan(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('daan');
 		return $user;
 	}//end daan()
@@ -362,7 +363,7 @@ class FirstTodayServiceTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, array $parameters=[]): string {
 				foreach (array_values($parameters) as $index => $value) {

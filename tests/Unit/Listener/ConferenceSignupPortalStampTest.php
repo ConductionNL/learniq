@@ -50,8 +50,8 @@ use RuntimeException;
 #[UsesClass(\OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar::class)]
 #[UsesClass(\OCA\Learniq\Service\ConferenceBookingMode::class)]
 #[UsesClass(\OCA\Learniq\Support\TextValue::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class ConferenceSignupPortalStampTest extends TestCase {
 
 	private const TENANT = '00000000-0000-4000-8000-000000000000';
@@ -246,7 +246,7 @@ class ConferenceSignupPortalStampTest extends TestCase {
 	 */
 	public function testAFailingLookupRefusesTheBookingAndLogs(): void {
 		$this->profileFailure = new RuntimeException('register offline');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'Could not check a portal signup'),
 			['msg' => 'register offline']

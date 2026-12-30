@@ -76,6 +76,35 @@ class AssignmentGradePlan {
 	}//end planOf()
 
 	/**
+	 * Who and what a submission's grade is for: its learner, the curriculum
+	 * plan and component of its assignment, the course and the grade scale.
+	 *
+	 * @param array<string, mixed> $submission The submission.
+	 * @param array<string, mixed> $assignment Its assignment.
+	 *
+	 * @return array{learnerId: string, curriculumPlanId: mixed, componentId: string, courseId: string, gradeScaleId: mixed}|null Null when the
+	 *     submission names no learner or the assignment is not linked to a plan component.
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
+	 */
+	public function targetOf(array $submission, array $assignment): ?array {
+		$learnerId = (string)(($submission['learnerIds'] ?? [])[0] ?? '');
+		$component = (string)($assignment['curriculumPlanComponentId'] ?? '');
+		$plan      = $this->planOf(assignment: $assignment);
+		if ($learnerId === '' || $plan === null || $component === '') {
+			return null;
+		}
+
+		return [
+			'learnerId'        => $learnerId,
+			'curriculumPlanId' => $plan['id'],
+			'componentId'      => $component,
+			'courseId'         => (string)($assignment['courseId'] ?? ''),
+			'gradeScaleId'     => $plan['gradeScaleId'],
+		];
+	}//end targetOf()
+
+	/**
 	 * Read one object with the caller's rights, or null.
 	 *
 	 * @param string $schema The schema slug.

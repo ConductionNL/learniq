@@ -380,7 +380,7 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 	public function testAnExistingArchiveIsKept(): void {
 		$this->givenRows();
 		$this->files['retired-data-exchange.json'] = 'earlier';
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('info');
 
 		$this->step(integriqThere: false)->run($output);
@@ -403,7 +403,7 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 		$this->appDataBroken = true;
 
 		$logs = [];
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger = $this->createMock(type: \Psr\Log\LoggerInterface::class);
 		foreach (['warning', 'info'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string $message) use (&$logs, $level): void {
@@ -425,7 +425,7 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 		$this->integriq->method('requestMapping')->willReturn('map');
 
 		$warnings = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('warning')->willReturnCallback(
 			static function (string $message) use (&$warnings): void {
 				$warnings[] = $message;

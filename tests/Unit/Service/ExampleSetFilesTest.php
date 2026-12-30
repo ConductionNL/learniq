@@ -67,9 +67,9 @@ final class ExampleSetFilesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(originalClassName: ObjectService::class);
-		$this->fileService = $this->createMock(originalClassName: FileService::class);
-		$this->logger      = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objects     = $this->createMock(type: ObjectService::class);
+		$this->fileService = $this->createMock(type: FileService::class);
+		$this->logger      = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -104,7 +104,7 @@ final class ExampleSetFilesTest extends TestCase {
 	 * @return File
 	 */
 	private function node(string $name, int $id = 0): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getName')->willReturn($name);
 		$file->method('getId')->willReturn($id);
 		return $file;

@@ -82,11 +82,11 @@ class PortalPokSignatureControllerTest extends TestCase {
 	 */
 	private function controller(string $jwt, array $params, ?PortalOutcome $outcome = null, bool $throws = false): PortalPokSignatureController {
 		$this->calls = [];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn($jwt);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $params[$key] ?? $default);
 
-		$signatures = $this->createMock(originalClassName: PortalPokSigning::class);
+		$signatures = $this->createMock(type: PortalPokSigning::class);
 		$signatures->method('sign')->willReturnCallback(
 			function (string $trainerRef, string $trust, array $body) use ($outcome, $throws): PortalOutcome {
 				$this->calls[] = ['trainerRef' => $trainerRef, 'trust' => $trust, 'body' => $body];
