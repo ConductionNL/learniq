@@ -109,4 +109,18 @@ class SystemRowReadTest extends TestCase {
 
 		$this->assertNull((new SystemRowRead(objects: $objects))->byId(schema: 'cohort', id: 'c1'));
 	}//end testAMissingObjectReadsAsNull()
+	/**
+	 * rowById reads the same object but leaves a missing id missing, and a
+	 * blank uuid reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testRowByIdLeavesTheIdAsStored(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('find')->willReturn($this->entity(row: ['name' => 'Year 1']));
+		$read = new SystemRowRead(objects: $objects);
+
+		$this->assertSame(['name' => 'Year 1'], $read->rowById(schema: 'cohort', id: 'c1'));
+		$this->assertNull($read->rowById(schema: 'cohort', id: ''));
+	}//end testRowByIdLeavesTheIdAsStored()
 }//end class
