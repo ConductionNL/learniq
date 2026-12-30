@@ -27,6 +27,7 @@ use OCA\Learniq\Service\CsvCellSanitizer;
 use OCA\Learniq\Service\ExternalTrainingCsvBuilder;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * Only records inside the date window are exported, their cells are sanitised and the header always leads.
  */
 #[CoversClass(ExternalTrainingCsvBuilder::class)]
+#[UsesClass(CsvCellSanitizer::class)]
 class ExternalTrainingCsvBuilderTest extends TestCase {
 
 	private const HEADER = 'learner_id,title,provider,kind,regulation_slug,completed_at,valid_until,verified_by,verified_at,credential_id,evidence_files';
