@@ -733,6 +733,8 @@ The admissions review board MUST let a coordinator decide each pending applicati
 
 #### Scenario: A coordinator places an applicant from the board
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testCapacityNotReachedAllowsPlacement (the guard lets an application of a round with free places move to placed; the move itself is the lifecycle engine's) (phpunit) -->
+
 - **GIVEN** an application in `intake-completed` in a round with free places
 - **WHEN** the coordinator chooses to place it on the review board
 - **THEN** the application moves to `placed`

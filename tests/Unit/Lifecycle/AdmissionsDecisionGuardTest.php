@@ -399,6 +399,8 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 * A round under capacity allows placement.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-coordinator-places-an-applicant-from-the-board
 	 */
 	public function testCapacityNotReachedAllowsPlacement(): void {
 		$this->wireRound(['kind' => 'generic', 'capacity' => 2]);
