@@ -723,6 +723,8 @@ Staff who may create enrolments MUST be able to enrol one learner in one course 
 
 #### Scenario: A team lead enrols one employee
 
+<!-- @e2e exclude covered in part by tests/Unit/Register/EnrolmentTeamLeadEnrolsTest.php (phpunit): team-leads may create an Enrolment, it must name learnerId and courseId, starts pending, and the learner may read it; that the learner's page renders the course is not run here -->
+
 - **GIVEN** a published course and a learner with no enrolment for it
 - **WHEN** a team lead creates an enrolment for that learner and course
 - **THEN** an `Enrolment` in `pending` exists naming the learner and the course
