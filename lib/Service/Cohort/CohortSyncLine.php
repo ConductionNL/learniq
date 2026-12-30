@@ -58,15 +58,7 @@ class CohortSyncLine {
 	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
 	 */
 	public function lastRun(array $cohorts): ?array {
-		$synced = [];
-		foreach ($cohorts as $cohort) {
-			$moment = $this->momentOf(value: ($cohort['syncedAt'] ?? null));
-			$source = trim((string)($cohort['externalSource'] ?? ''));
-			if ($moment !== null && $source !== '') {
-				$synced[] = ['source' => $source, 'at' => $moment, 'minute' => $moment->format('YmdHi'), 'changes' => max(0, (int)($cohort['syncChanges'] ?? 0))];
-			}
-		}
-
+		$synced = $this->syncedRows(cohorts: $cohorts);
 		if ($synced === []) {
 			return null;
 		}
@@ -82,6 +74,29 @@ class CohortSyncLine {
 
 		return ['source' => $last['source'], 'at' => $last['at'], 'changes' => $changes];
 	}//end lastRun()
+
+	/**
+	 * The cohorts a source has synced, with the moment, its minute and the changes written.
+	 *
+	 * @param list<array<string, mixed>> $cohorts The cohorts.
+	 *
+	 * @return list<array{source: string, at: DateTimeImmutable, minute: string, changes: int}>
+	 */
+	private function syncedRows(array $cohorts): array {
+		$synced = [];
+		foreach ($cohorts as $cohort) {
+			$moment = $this->momentOf(value: ($cohort['syncedAt'] ?? null));
+			$source = trim((string)($cohort['externalSource'] ?? ''));
+			if ($moment === null || $source === '') {
+				continue;
+			}
+
+			$changes  = max(0, (int)($cohort['syncChanges'] ?? 0));
+			$synced[] = ['source' => $source, 'at' => $moment, 'minute' => $moment->format('YmdHi'), 'changes' => $changes];
+		}
+
+		return $synced;
+	}//end syncedRows()
 
 	/**
 	 * The source's name as the school reads it.
