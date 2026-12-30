@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
 #[UsesClass(\OCA\Learniq\Service\Today\LessonsToday::class)]
 #[UsesClass(\OCA\Learniq\Service\Today\LessonFacts::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayPupilNames::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 #[UsesClass(\OCA\Learniq\Service\Attendance\RollCallPagedRows::class)]
