@@ -10,5 +10,5 @@ The score trend of the course quality report SHALL be produced by the report tem
 
 #### Scenario: A teacher narrows the trend
 - **GIVEN** the quality scores of a course with scores for two teachers
-- **WHEN** the template renders with the `teacher` parameter
-- **THEN** only that teacher's scores are listed
+- **WHEN** the template renders for the course and a teacher is chosen on the screen
+- **THEN** only that teacher's rows are listed, narrowed on the screen from the one engine answer

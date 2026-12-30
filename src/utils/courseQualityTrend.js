@@ -21,17 +21,13 @@ export const TREND_COLUMNS = [
 ]
 
 /**
- * The body of `POST /api/reports/generate` for one course and, optionally, one teacher.
+ * The body of `POST /api/reports/generate` for one course (every teacher's rows).
  *
  * @param {string} courseId The course.
- * @param {string} [teacherId] The teacher, or empty for every teacher.
  * @return {object} The request body.
  */
-export function trendRequest(courseId, teacherId = '') {
+export function trendRequest(courseId) {
 	const parameters = { course: courseId }
-	if (teacherId) {
-		parameters.teacher = teacherId
-	}
 	return {
 		templateId: 'course-quality',
 		format: 'json',
@@ -56,6 +52,7 @@ export function trendRows(section) {
 	return rows
 		.filter((cells) => Array.isArray(cells) && cells.length === TREND_COLUMNS.length)
 		.map((cells) => Object.fromEntries(TREND_COLUMNS.map((name, index) => [name, cells[index]])))
+		.sort((a, b) => `${a.academicYear}${a.period}`.localeCompare(`${b.academicYear}${b.period}`))
 }
 
 /**

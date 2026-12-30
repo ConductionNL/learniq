@@ -246,11 +246,6 @@
                         "name": "course",
                         "type": "string",
                         "required": true
-                    },
-                    {
-                        "name": "teacher",
-                        "type": "string",
-                        "required": false
                     }
                 ],
                 "dataSource": {
@@ -259,9 +254,6 @@
                     "filters": {
                         "courseId": {
                             "$param": "course"
-                        },
-                        "teacherId": {
-                            "$param": "teacher"
                         }
                     }
                 },

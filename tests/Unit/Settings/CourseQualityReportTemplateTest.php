@@ -51,26 +51,27 @@ class CourseQualityReportTemplateTest extends TestCase {
 	}//end template()
 
 	/**
-	 * The template reads the quality scores of one course and optionally one teacher.
+	 * The template reads the quality scores of one course, every teacher's rows, and declares no optional parameter.
 	 *
 	 * @return void
 	 */
-	public function testItReadsTheScoresOfOneCourseAndOptionallyOneTeacher(): void {
+	public function testItReadsTheScoresOfOneCourseWithNoOptionalParameter(): void {
 		$template = $this->template();
 
 		$this->assertSame('report-templates', $template['@self']['schema']);
 		$this->assertSame('learniq', $template['app']);
 		$this->assertSame('course-quality-score', $template['dataSource']['schema']);
 		$this->assertSame(['$param' => 'course'], $template['dataSource']['filters']['courseId']);
-		$this->assertSame(['$param' => 'teacher'], $template['dataSource']['filters']['teacherId']);
+		// An optional parameter used in a filter makes the engine refuse a render that omits it.
+		$this->assertSame(['courseId'], array_keys($template['dataSource']['filters']));
 
 		$required = [];
 		foreach ($template['parameters'] as $parameter) {
 			$required[$parameter['name']] = $parameter['required'];
 		}
 
-		$this->assertSame(['course' => true, 'teacher' => false], $required);
-	}//end testItReadsTheScoresOfOneCourseAndOptionallyOneTeacher()
+		$this->assertSame(['course' => true], $required);
+	}//end testItReadsTheScoresOfOneCourseWithNoOptionalParameter()
 
 	/**
 	 * The trend lists the old report's five figures, oldest period first.

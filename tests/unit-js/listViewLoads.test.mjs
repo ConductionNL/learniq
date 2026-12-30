@@ -208,7 +208,7 @@ test('the quality report reads the trend from the engine and the responses from 
 	assert.deepEqual(ctx.responses, [{ id: 'q1' }])
 	assert.equal(ctx.loadingReport, false)
 
-	postAnswer = new Error('offline')
+	answers[responses] = new Error('offline')
 	const failed = view(quality, { selectedCourseId: 'a b/c', scores: ['kept'] })
 	await failed.loadReport()
 	assert.deepEqual(failed.scores, ['kept'])
@@ -216,17 +216,15 @@ test('the quality report reads the trend from the engine and the responses from 
 	assert.equal(errors[0][0], '[CourseQualityReport] loadReport error')
 })
 
-test('choosing a teacher asks the engine for that teacher, and clearing it asks nothing', async () => {
-	postAnswer = { table: { rows: [['2025-2026', 'P2', 't-1', 8, 5, 10, 0.5]] } }
-	const ctx = view(quality, { selectedCourseId: 'c-1', selectedTeacherId: 't-1', teacherScores: ['old'] })
-	await ctx.onTeacherChange()
-	assert.deepEqual(posts[0][1].parameters, { course: 'c-1', teacher: 't-1' })
-	assert.equal(ctx.teacherScores[0].teacherId, 't-1')
-
-	ctx.selectedTeacherId = ''
-	await ctx.onTeacherChange()
-	assert.deepEqual(ctx.teacherScores, [])
-	assert.equal(posts.length, 1)
+test('a failed trend leaves the free-text answers readable', async () => {
+	const responses = `${API}/course-evaluation-response?courseId=c-1&_limit=200`
+	answers[responses] = response(200, { objects: [{ id: 'q1' }] })
+	postAnswer = new Error('engine refused')
+	const ctx = view(quality, { selectedCourseId: 'c-1' })
+	await ctx.readCourseReport()
+	assert.deepEqual(ctx.responses, [{ id: 'q1' }])
+	assert.deepEqual(ctx.scores, [])
+	assert.equal(errors[0][0], '[CourseQualityReport] trend error')
 })
 
 test('the risk dashboard reads the progress flags and reports a failed read', async () => {

@@ -179,7 +179,6 @@ export default {
 			selectedCourseId: '',
 			selectedTeacherId: '',
 			scores: [],
-			teacherScores: [],
 			responses: [],
 		}
 	},
@@ -226,10 +225,7 @@ export default {
 		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
 		 */
 		trendRows() {
-			if (this.selectedTeacherId) {
-				return this.teacherScores
-			}
-			return rowsForTeacher(this.scores, '')
+			return rowsForTeacher(this.scores, this.selectedTeacherId)
 		},
 
 		/**
@@ -339,41 +335,26 @@ export default {
 		},
 
 		/**
-		 * Handle a teacher change: ask the engine for that teacher's trend
-		 * (the answers are filtered client-side from the fetched responses).
+		 * Handle a teacher change: the course's rows are already loaded, so the
+		 * trend narrows on the screen with no new engine call.
 		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+		 * @return {void}
 		 */
-		async onTeacherChange() {
-			if (!this.selectedTeacherId) {
-				this.teacherScores = []
-				return
-			}
-			this.loadingReport = true
-			try {
-				this.teacherScores = await this.readTrend(this.selectedTeacherId)
-			} catch (err) {
-				// eslint-disable-next-line no-console
-				console.error('[CourseQualityReport] teacher trend error', err)
-				this.teacherScores = []
-			} finally {
-				this.loadingReport = false
-			}
+		onTeacherChange() {
+			// No-op: trendRows and freeTextAnswers filter by the selection.
 		},
 
 		/**
 		 * Render the course-quality template through the report engine and
 		 * read its trend rows; the reader's rights decide which scores count.
 		 *
-		 * @param {string} teacherId The teacher, or empty for the whole course.
 		 * @return {Promise<object[]>}
 		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
 		 */
-		async readTrend(teacherId) {
+		async readTrend() {
 			const response = await axios.post(
 				generateUrl('/apps/openregister/api/reports/generate'),
-				trendRequest(this.selectedCourseId, teacherId),
+				trendRequest(this.selectedCourseId),
 			)
 			return trendRows(response.data)
 		},
@@ -388,7 +369,6 @@ export default {
 		async loadReport() {
 			if (!this.selectedCourseId) {
 				this.scores = []
-				this.teacherScores = []
 				this.responses = []
 				return
 			}
@@ -418,8 +398,15 @@ export default {
 					`/apps/openregister/api/objects/learniq/course-evaluation-response?courseId=${courseId}&_limit=200`,
 				),
 			])
-			this.scores = await this.readTrend('')
 			this.responses = await listOrEmpty(responsesResp)
+			try {
+				this.scores = await this.readTrend()
+			} catch (err) {
+				// A failed trend still leaves the free-text answers readable.
+				// eslint-disable-next-line no-console
+				console.error('[CourseQualityReport] trend error', err)
+				this.scores = []
+			}
 		},
 
 		/**
