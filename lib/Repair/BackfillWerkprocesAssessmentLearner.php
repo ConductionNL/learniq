@@ -134,11 +134,10 @@ class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 			return null;
 		}
 
-		[$placementId, $uuid] = $candidate;
+		[$placementId] = $candidate;
 
 		return $this->save->stamp(
 			row: $row,
-			uuid: $uuid,
 			derive: function () use ($placementId, &$cache): array|string {
 				if (array_key_exists($placementId, $cache) === false) {
 					$cache[$placementId] = $this->stamp->learnerOfPlacement(placementId: $placementId);

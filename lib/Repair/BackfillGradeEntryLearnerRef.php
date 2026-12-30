@@ -135,11 +135,10 @@ class BackfillGradeEntryLearnerRef implements IRepairStep {
 			return null;
 		}
 
-		[$learnerId, $uuid] = $candidate;
+		[$learnerId] = $candidate;
 
 		return $this->save->stamp(
 			row: $row,
-			uuid: $uuid,
 			derive: function () use ($learnerId, &$cache): array|string {
 				if (array_key_exists($learnerId, $cache) === false) {
 					$cache[$learnerId] = $this->learnerRefs->resolve(learnerId: $learnerId);

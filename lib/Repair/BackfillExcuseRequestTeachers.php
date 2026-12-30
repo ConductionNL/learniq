@@ -138,7 +138,6 @@ class BackfillExcuseRequestTeachers implements IRepairStep {
 
 		return $this->save->stamp(
 			row: $this->withoutMetadata(row: $row),
-			uuid: $uuid,
 			derive: function () use ($learnerId, $row, &$cache): ?array {
 				if (array_key_exists($learnerId, $cache) === false) {
 					$cache[$learnerId] = $this->groupTeachers->forLearner(learnerId: $learnerId);

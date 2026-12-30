@@ -66,40 +66,59 @@ final class RepairRowSave {
 	 *
 	 * The derive closure returns the fields to save over the row, an outcome
 	 * key to count without saving (such as `noProfile`), or null to leave the
-	 * row uncounted.
+	 * row uncounted. The row is saved under its uuid (`id`, else `uuid`).
 	 *
-	 * @param array<string,mixed> $row    The stored row.
-	 * @param string              $uuid   The row's uuid.
+	 * @param array<string,mixed>                          $row    The stored row.
 	 * @param Closure(): (array<string,mixed>|string|null) $derive Derives the fields.
 	 *
 	 * @return string|null `stamped`, `failed`, the derive's outcome key, or null.
 	 *
 	 * @spec exclude Repair plumbing, not a behavioural requirement.
 	 */
-	public function stamp(array $row, string $uuid, Closure $derive): ?string {
+	public function stamp(array $row, Closure $derive): ?string {
+		$uuid = (string)($row['id'] ?? ($row['uuid'] ?? ''));
 		try {
 			$fields = $derive();
 			if (is_array($fields) === false) {
 				return $fields;
 			}
 
-			$this->objectService->saveObject(
-				object: array_merge($row, $fields),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: $this->schema),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->save(object: array_merge($row, $fields), uuid: $uuid);
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[' . $this->label . '] Could not stamp ' . $this->noun . ' {id}: {msg}',
-				['id' => $uuid, 'msg' => $exception->getMessage()]
-			);
-			return 'failed';
-		}//end try
+			return $this->failed(uuid: $uuid, exception: $exception);
+		}
 
 		return 'stamped';
 	}//end stamp()
+
+	/**
+	 * Save one row of the schema under its uuid, outside the caller's RBAC.
+	 *
+	 * @param array<string,mixed> $object The row to save.
+	 * @param string              $uuid   The row's uuid.
+	 *
+	 * @return void
+	 */
+	private function save(array $object, string $uuid): void {
+		$target  = new ObjectFindTarget(register: self::REGISTER, schema: $this->schema);
+		$options = new ObjectSaveOptions(target: $target, uuid: $uuid);
+		$this->objectService->saveObject(object: $object, options: $options, _rbac: false, _multitenancy: false);
+	}//end save()
+
+	/**
+	 * Log a row that could not be stamped, and name its outcome.
+	 *
+	 * @param string    $uuid      The row's uuid.
+	 * @param Throwable $exception Why it failed.
+	 *
+	 * @return string `failed`.
+	 */
+	private function failed(string $uuid, Throwable $exception): string {
+		$this->logger->warning(
+			'[' . $this->label . '] Could not stamp ' . $this->noun . ' {id}: {msg}',
+			['id' => $uuid, 'msg' => $exception->getMessage()]
+		);
+
+		return 'failed';
+	}//end failed()
 }//end class

@@ -37,6 +37,7 @@ namespace OCA\Learniq\Service;
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\SubstitutionCandidateServiceInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableSourceResolverInterface;
+use OCA\Learniq\Support\MomentOrNull;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
 use Throwable;
@@ -47,6 +48,7 @@ use Throwable;
  * @spec openspec/specs/timetabling/spec.md#requirement-the-substitution-dialog-offers-standby-teachers-first
  */
 class SubstitutionCandidateService implements SubstitutionCandidateServiceInterface {
+	use MomentOrNull;
 
 	private const REGISTER = 'learniq';
 
@@ -327,16 +329,7 @@ class SubstitutionCandidateService implements SubstitutionCandidateServiceInterf
 	 * @return DateTimeImmutable|null
 	 */
 	private function time(array $row, string $field): ?DateTimeImmutable {
-		$value = (string)($row[$field] ?? '');
-		if ($value === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $exception) {
-			return null;
-		}
+		return $this->moment(value: (string)($row[$field] ?? ''));
 	}//end time()
 
 	/**

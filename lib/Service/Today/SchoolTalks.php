@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Today;
 
 use DateTimeImmutable;
-use IntlDateFormatter;
 use OCP\IL10N;
 
 /**
@@ -37,6 +36,7 @@ use OCP\IL10N;
  * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-the-mentor-talks-over-the-school
  */
 final class SchoolTalks {
+	use TodayDayText;
 	use TodayMoment;
 
 	/**
@@ -137,7 +137,7 @@ final class SchoolTalks {
 
 		$closes = (new MentorTalks(l10n: $this->l10n))->openUntil(rounds: $rounds, now: $now);
 		if ($closes !== null && $count < $total) {
-			$closing[] = $this->l10n->t('Choosing is possible until %s.', [$this->format(day: $closes, pattern: 'EEEE d MMMM')]);
+			$closing[] = $this->l10n->t('Choosing is possible until %s.', [$this->dayText(day: $closes)]);
 		}
 
 		return implode(' ', $closing);
@@ -245,11 +245,11 @@ final class SchoolTalks {
 		}
 
 		$months = array_unique(array_map(static fn (DateTimeImmutable $day): string => $day->format('Y-m'), $days));
-		$parts  = array_map(fn (DateTimeImmutable $day): string => $this->format(day: $day, pattern: 'd MMMM'), $days);
+		$parts  = array_map(fn (DateTimeImmutable $day): string => $this->dayInPattern(day: $day, pattern: 'd MMMM'), $days);
 		if (count($months) === 1) {
 			// One month: only the last day carries its name ("13 en 15 oktober").
 			$parts = array_map(static fn (DateTimeImmutable $day): string => $day->format('j'), $days);
-			$parts[count($parts) - 1] = $this->format(day: $days[count($days) - 1], pattern: 'd MMMM');
+			$parts[count($parts) - 1] = $this->dayInPattern(day: $days[count($days) - 1], pattern: 'd MMMM');
 		}
 
 		$last = array_pop($parts);
@@ -260,30 +260,6 @@ final class SchoolTalks {
 		return $this->l10n->t('%1$s and %2$s', [implode(', ', $parts), $last]);
 	}//end daysText()
 
-	/**
-	 * A day in the reader's language.
-	 *
-	 * @param DateTimeImmutable $day     The day.
-	 * @param string            $pattern The ICU pattern.
-	 *
-	 * @return string
-	 */
-	private function format(DateTimeImmutable $day, string $pattern): string {
-		$formatter = new IntlDateFormatter(
-			$this->l10n->getLanguageCode(),
-			IntlDateFormatter::FULL,
-			IntlDateFormatter::NONE,
-			$day->getTimezone(),
-			IntlDateFormatter::GREGORIAN,
-			$pattern
-		);
-		$text      = $formatter->format($day);
-		if (is_string($text) === false) {
-			return $day->format('Y-m-d');
-		}
-
-		return $text;
-	}//end format()
 
 	/**
 	 * The id of a group's cohort.

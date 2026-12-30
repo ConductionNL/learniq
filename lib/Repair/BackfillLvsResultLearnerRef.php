@@ -139,12 +139,11 @@ class BackfillLvsResultLearnerRef implements IRepairStep {
 			return null;
 		}
 
-		[$learnerId, $uuid, $tenantId] = $candidate;
+		[$learnerId, , $tenantId] = $candidate;
 		$key = $tenantId . '|' . $learnerId;
 
 		return $this->save->stamp(
 			row: $row,
-			uuid: $uuid,
 			derive: function () use ($key, $learnerId, $tenantId, &$cache): array|string {
 				if (array_key_exists($key, $cache) === false) {
 					$cache[$key] = $this->lookup(learnerId: $learnerId, tenantId: $tenantId);

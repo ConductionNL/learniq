@@ -140,7 +140,6 @@ class BackfillSubmissionLearnerRefs implements IRepairStep {
 
 		return $this->save->stamp(
 			row: $row,
-			uuid: $uuid,
 			derive: function () use ($learnerIds, $row, &$cache): array|string|null {
 				$derived = $this->derive(learnerIds: $learnerIds, cache: $cache);
 				if ($derived !== $this->stored(row: $row)) {
