@@ -34,9 +34,8 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Programme;
 
 use OCA\Learniq\Kernel\Contracts\ProgrammeProgressInterface;
-use OCA\Learniq\Support\FindOrNull;
 use OCA\Learniq\Support\SerialisedRow;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Support\SystemRowRead;
 use OCA\OpenRegister\Service\ObjectService;
 
 /**
@@ -54,7 +53,6 @@ use OCA\OpenRegister\Service\ObjectService;
  * }
  */
 class ProgrammeProgress implements ProgrammeProgressInterface {
-	use FindOrNull;
 
 	/**
 	 * The register every row lives in.
@@ -202,17 +200,7 @@ class ProgrammeProgress implements ProgrammeProgressInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function read(string $schema, string $id): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$find = fn () => $this->objects->find(
-			id: $id,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema, render: false),
-			_rbac: false,
-			_multitenancy: false
-		);
-		return $this->findRowOrNull(find: $find);
+		return (new SystemRowRead(objects: $this->objects))->rowById(schema: $schema, id: $id);
 	}//end read()
 
 	/**

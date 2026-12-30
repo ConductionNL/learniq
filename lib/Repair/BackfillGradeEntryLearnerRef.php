@@ -23,14 +23,12 @@ namespace OCA\Learniq\Repair;
 
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Repair\Support\MissingLearnerRef;
+use OCA\Learniq\Repair\Support\RepairRowSave;
 use OCA\Learniq\Repair\Support\RepairRowWalk;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stamps `learnerRef` on every existing GradeEntry that has a `learnerId` and
@@ -46,7 +44,6 @@ use Throwable;
  */
 class BackfillGradeEntryLearnerRef implements IRepairStep {
 
-	private const LEARNIQ_REGISTER = 'learniq';
 	private const GRADE_ENTRY_SCHEMA = 'grade-entry';
 
 	/**
@@ -55,6 +52,13 @@ class BackfillGradeEntryLearnerRef implements IRepairStep {
 	 * @var RepairRowWalk
 	 */
 	private readonly RepairRowWalk $rows;
+
+	/**
+	 * Saves the derived `learnerRef` over one row.
+	 *
+	 * @var RepairRowSave
+	 */
+	private readonly RepairRowSave $save;
 
 	/**
 	 * Constructor.
@@ -66,11 +70,18 @@ class BackfillGradeEntryLearnerRef implements IRepairStep {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		ObjectService $objectService,
 		private readonly LearnerRefResolverInterface $learnerRefs,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
 		$this->rows = new RepairRowWalk(objectService: $objectService, logger: $logger, label: 'BackfillGradeEntryLearnerRef');
+		$this->save = new RepairRowSave(
+			objectService: $objectService,
+			logger: $logger,
+			label: 'BackfillGradeEntryLearnerRef',
+			schema: self::GRADE_ENTRY_SCHEMA,
+			noun: 'grade'
+		);
 	}//end __construct()
 
 	/**
@@ -124,33 +135,21 @@ class BackfillGradeEntryLearnerRef implements IRepairStep {
 			return null;
 		}
 
-		[$learnerId, $uuid] = $candidate;
-		try {
-			if (array_key_exists($learnerId, $cache) === false) {
-				$cache[$learnerId] = $this->learnerRefs->resolve(learnerId: $learnerId);
+		[$learnerId] = $candidate;
+
+		return $this->save->stamp(
+			row: $row,
+			derive: function () use ($learnerId, &$cache): array|string {
+				if (array_key_exists($learnerId, $cache) === false) {
+					$cache[$learnerId] = $this->learnerRefs->resolve(learnerId: $learnerId);
+				}
+
+				if ($cache[$learnerId] === null) {
+					return 'noProfile';
+				}
+
+				return ['learnerRef' => $cache[$learnerId]];
 			}
-
-			if ($cache[$learnerId] === null) {
-				return 'noProfile';
-			}
-
-			$this->objectService->saveObject(
-				object: array_merge($row, ['learnerRef' => $cache[$learnerId]]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[BackfillGradeEntryLearnerRef] Could not stamp grade {id}: {msg}',
-				['id' => $uuid, 'msg' => $exception->getMessage()]
-			);
-			return 'failed';
-		}//end try
-
-		return 'stamped';
+		);
 	}//end stampRow()
 }//end class

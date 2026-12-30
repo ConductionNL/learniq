@@ -35,14 +35,12 @@ use OCA\OpenRegister\Service\ObjectService;
  */
 class FirstTodayPupilNames {
 
-	use PlainRows;
-
 	/**
-	 * The register every read targets.
+	 * The reader that does the work, so this class and PupilNames never carry the same code twice.
 	 *
-	 * @var string
+	 * @var PupilNames
 	 */
-	private const REGISTER = 'learniq';
+	private readonly PupilNames $pupilNames;
 
 	/**
 	 * Constructor.
@@ -52,8 +50,9 @@ class FirstTodayPupilNames {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		ObjectService $objectService,
 	) {
+		$this->pupilNames = new PupilNames(objectService: $objectService);
 	}//end __construct()
 
 	/**
@@ -72,45 +71,7 @@ class FirstTodayPupilNames {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
 	 */
 	public function pupilNamesOf(array $ids): array {
-		$ids = array_values(array_unique(array_filter($ids, static fn ($id): bool => is_string($id) === true && $id !== '')));
-		if ($ids === []) {
-			return [];
-		}
-
-		$found = $this->objectService->findAll(
-			config: [
-				'filters' => ['register' => self::REGISTER, 'schema' => 'learner-profile'],
-				'ids'     => $ids,
-				'limit'   => count($ids),
-			],
-			_rbac: false
-		);
-
-		$names = [];
-		foreach ($found as $object) {
-			$row = $object;
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$row = $object->jsonSerialize();
-			}
-
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			$id = (string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? '')));
-			if ($id === '' || in_array($id, $ids, true) === false) {
-				continue;
-			}
-
-			$names[$id] = [
-				'fullName'   => (string)($row['fullName'] ?? ''),
-				'givenName'  => (string)($row['givenName'] ?? ''),
-				'familyName' => (string)($row['familyName'] ?? ''),
-				'groupLabel' => (string)($row['groupLabel'] ?? ''),
-			];
-		}
-
-		return $names;
+		return $this->pupilNames->pupilNamesOf(ids: $ids);
 	}//end pupilNamesOf()
 
 	/**
@@ -128,36 +89,6 @@ class FirstTodayPupilNames {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
 	 */
 	public function pupilNamesByUser(array $userIds): array {
-		$userIds = array_values(array_unique(array_filter($userIds, static fn ($id): bool => is_string($id) === true && $id !== '')));
-		if ($userIds === []) {
-			return [];
-		}
-
-		$found = $this->objectService->findAll(
-			config: [
-				'filters' => ['register' => self::REGISTER, 'schema' => 'learner-profile', 'ncUserId' => $userIds],
-				'limit'   => count($userIds),
-			],
-			_rbac: false
-		);
-
-		$names = [];
-		foreach ($found as $object) {
-			$row    = ($this->plainRow(object: $object) ?? []);
-			$userId = (string)($row['ncUserId'] ?? '');
-
-			if ($userId === '' || in_array($userId, $userIds, true) === false || isset($names[$userId]) === true) {
-				continue;
-			}
-
-			$names[$userId] = [
-				'fullName'   => (string)($row['fullName'] ?? ''),
-				'givenName'  => (string)($row['givenName'] ?? ''),
-				'familyName' => (string)($row['familyName'] ?? ''),
-				'groupLabel' => (string)($row['groupLabel'] ?? ''),
-			];
-		}
-
-		return $names;
+		return $this->pupilNames->pupilNamesByUser(userIds: $userIds);
 	}//end pupilNamesByUser()
 }//end class

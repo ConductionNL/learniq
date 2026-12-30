@@ -50,6 +50,7 @@ namespace OCA\Learniq\Listener;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Kernel\Contracts\WerkprocesLearnerStampInterface;
 use OCA\Learniq\Support\SerialisedRow;
+use OCA\Learniq\Support\TextValue;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -111,7 +112,7 @@ class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesLear
 		}
 
 		$payload = array_merge(($entity->getObject() ?? []), $event->getModifiedData());
-		$placementId = $this->text(value: ($payload['bpvPlacementId'] ?? null));
+		$placementId = (new TextValue())->trimmedOrEmpty(value: ($payload['bpvPlacementId'] ?? null));
 
 		try {
 			$learnerId = $this->learnerOfPlacement(placementId: $placementId);
@@ -162,7 +163,7 @@ class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesLear
 				continue;
 			}
 
-			$learnerId = $this->text(value: ($row['learnerId'] ?? null));
+			$learnerId = (new TextValue())->trimmedOrEmpty(value: ($row['learnerId'] ?? null));
 			if ($learnerId === '') {
 				return null;
 			}
@@ -188,11 +189,11 @@ class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesLear
 		}
 
 		$old = ($event->getOldObject()?->getObject() ?? []);
-		if ($this->text(value: ($old['bpvPlacementId'] ?? null)) !== $placementId) {
+		if ((new TextValue())->trimmedOrEmpty(value: ($old['bpvPlacementId'] ?? null)) !== $placementId) {
 			return null;
 		}
 
-		$stored = $this->text(value: ($old['learnerId'] ?? null));
+		$stored = (new TextValue())->trimmedOrEmpty(value: ($old['learnerId'] ?? null));
 		if ($stored === '') {
 			return null;
 		}
@@ -226,7 +227,6 @@ class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesLear
 			return false;
 		}
 	}//end isAssessment()
-
 	/**
 	 * The object being written: the new state on an update.
 	 *
@@ -237,19 +237,4 @@ class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesLear
 	private function entityOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ObjectEntity {
 		return (new WrittenObject())->entityOf(event: $event);
 	}//end entityOf()
-
-	/**
-	 * A string value, trimmed, or '' for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
 }//end class
