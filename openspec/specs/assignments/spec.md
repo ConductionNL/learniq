@@ -216,6 +216,7 @@ toggleable — an Assignment MAY enable self-assessment without peer review, or 
   self-assessment prompt occurs
 
 #### Scenario: An Assignment enables self-assessment without peer review
+<!-- @e2e exclude covered in part by tests/unit-js/selfAssessmentPrompt.test.mjs 'self-assessment without peer review asks after the hand-in by default' and 'each timing asks once, at its moment' (node unit test, npm run test:js-unit): the prompt follows selfAssessmentTiming; no code allocates a PeerReview on hand-in (PeerReviewAllocationService runs only when PeerReviewController is asked), so that half has nothing to assert. Same scenario as the one under the requirement 'A learner is prompted for the self-assessment an assignment enables'. -->
 - **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `peerReviewEnabled: false`
 - **WHEN** a learner submits their work
 - **THEN** they are prompted for a `SelfAssessment` per `selfAssessmentTiming`, and no `PeerReview` allocation
