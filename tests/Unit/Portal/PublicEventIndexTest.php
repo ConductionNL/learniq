@@ -31,7 +31,7 @@ class PublicEventIndexTest extends TestCase {
 	 * @return PublicEventIndex
 	 */
 	private function indexOver(array $events): PublicEventIndex {
-		$reads = $this->createMock(originalClassName: PublicIndexReads::class);
+		$reads = $this->createMock(type: PublicIndexReads::class);
 		$reads->method('rows')->willReturnCallback(
 			static fn (string $schema): array => match ($schema) {
 				'school-event' => $events,

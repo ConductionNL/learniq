@@ -32,8 +32,8 @@ class CourseDayPlacesTest extends TestCase {
 	 */
 	private function places(): CourseDayPlaces {
 		return new CourseDayPlaces(
-			objectService: $this->createMock(originalClassName: ObjectService::class),
-			time: $this->createMock(originalClassName: ITimeFactory::class)
+			objectService: $this->createMock(type: ObjectService::class),
+			time: $this->createMock(type: ITimeFactory::class)
 		);
 	}//end places()
 

@@ -40,7 +40,7 @@ class HrFieldOwnershipGuardTest extends TestCase {
 	 * @return HrFieldOwnershipGuard
 	 */
 	private function guard(?string $uid='teacher', string $feed='hr-feed', ?string $schema='learner-profile'): HrFieldOwnershipGuard {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		if ($schema === null) {
 			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no mapper'));
 		} else {
@@ -49,13 +49,13 @@ class HrFieldOwnershipGuardTest extends TestCase {
 
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn($feed);
 
 		return new HrFieldOwnershipGuard($resolver, $session, $config);

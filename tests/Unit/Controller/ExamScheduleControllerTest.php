@@ -56,9 +56,9 @@ class ExamScheduleControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->overview = $this->createMock(originalClassName: ExamSittingOverviewInterface::class);
-		$this->session  = $this->createMock(originalClassName: IUserSession::class);
-		$this->groups   = $this->createMock(originalClassName: IGroupManager::class);
+		$this->overview = $this->createMock(type: ExamSittingOverviewInterface::class);
+		$this->session  = $this->createMock(type: IUserSession::class);
+		$this->groups   = $this->createMock(type: IGroupManager::class);
 		$this->session->method('getUser')->willReturn(null);
 	}//end setUp()
 
@@ -69,7 +69,7 @@ class ExamScheduleControllerTest extends TestCase {
 	 */
 	private function controller(): ExamScheduleController {
 		return new ExamScheduleController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			overview: $this->overview,
 			userSession: $this->session,
 			groupManager: $this->groups
@@ -84,9 +84,9 @@ class ExamScheduleControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->session = $session;
 	}//end signIn()
@@ -148,13 +148,13 @@ class ExamScheduleControllerTest extends TestCase {
 	public function testEveryPlannerGroupLetsAMemberThrough(): void {
 		foreach (['instructors', 'hr', 'compliance-officers', 'team-leads'] as $group) {
 			$this->signIn(uid: 'anna');
-			$groups = $this->createMock(originalClassName: IGroupManager::class);
+			$groups = $this->createMock(type: IGroupManager::class);
 			$groups->method('isAdmin')->willReturn(false);
 			$groups->method('isInGroup')->willReturnCallback(
 				static fn (string $uid, string $name): bool => $uid === 'anna' && $name === $group
 			);
 			$this->groups = $groups;
-			$this->overview = $this->createMock(originalClassName: ExamSittingOverviewInterface::class);
+			$this->overview = $this->createMock(type: ExamSittingOverviewInterface::class);
 			$this->overview->method('overview')->willReturn(['ok' => true]);
 
 			$response = $this->controller()->overview(id: 's1');
