@@ -1134,6 +1134,7 @@ The pupil's grades page MUST offer "Cijfers per vak", which opens her subject pa
 
 #### Scenario: A support lesson of another subject stays off the page
 
+<!-- @e2e exclude covered by StudentSubjectPageTest::testHerSupportLessonsAreNarrowedOnTheSubject (the block narrows the offers on the page's courseId) (phpunit) and portaliq tests/record-page.spec.mjs (the portal does the narrowing, node unit test) -->
 - **GIVEN** an open offer for her group whose `courseId` names Economie
 - **WHEN** Fenna opens Wiskunde A
 - **THEN** that offer is not listed under Steunlessen
