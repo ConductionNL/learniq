@@ -42,7 +42,7 @@ class SubjectChoiceConsentStampTest extends TestCase {
 	 * @return SubjectChoiceConsentStamp
 	 */
 	private function stamp(?string $uid='guardian', ?string $schema='subject-choice'): SubjectChoiceConsentStamp {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		if ($schema === null) {
 			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no mapper'));
 		} else {
@@ -51,11 +51,11 @@ class SubjectChoiceConsentStampTest extends TestCase {
 
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SubjectChoiceConsentStamp($resolver, $session);

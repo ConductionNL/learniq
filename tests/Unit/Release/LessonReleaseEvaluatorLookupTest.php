@@ -51,7 +51,7 @@ class LessonReleaseEvaluatorLookupTest extends TestCase {
 	 * @return LessonReleaseEvaluator
 	 */
 	private function evaluatorReturning(array $rows, ?array &$query): LessonReleaseEvaluator {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			static function (array $config) use ($rows, &$query): array {
 				$query = $config;

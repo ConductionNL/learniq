@@ -43,24 +43,24 @@ class StandbySlotDefaultsStampTest extends TestCase {
 	 * @return StandbySlotDefaultsStamp
 	 */
 	private function stamp(?string $schema='standby-slot', bool $signedIn=true): StandbySlotDefaultsStamp {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		if ($schema === null) {
 			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no mapper'));
 		} else {
 			$resolver->method('guardSchemaSlug')->willReturn($schema);
 		}
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn((new DateTimeImmutable('2026-12-15T12:00:00+00:00'))->getTimestamp());
 
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$tenants = $this->createMock(originalClassName: CallerTenantResolverInterface::class);
+		$tenants = $this->createMock(type: CallerTenantResolverInterface::class);
 		$tenants->method('resolve')->willReturn('tenant-1');
 
 		return new StandbySlotDefaultsStamp($resolver, new SchoolYearClock(new SchoolYear(), $time), $session, $tenants);

@@ -109,14 +109,13 @@ final class PupilNotes {
 	 * @return array{id: string, author: string, initials: string, line: string, body: string, date: string}
 	 */
 	private function rowOf(array $note, array $context): array {
-		$authorId = (string)($note['authorId'] ?? '');
-		$name     = ($context['names'][$authorId] ?? $authorId);
+		$name = self::nameOf(note: $note, context: $context);
 
 		return [
 			'id'       => (string)($note['id'] ?? ($note['uuid'] ?? '')),
 			'author'   => $name,
 			'initials' => $this->initialsOf(name: $name),
-			'line'     => $this->lineOf(note: $note, name: $name, context: $context),
+			'line'     => $this->lineOf(note: $note, context: $context),
 			'body'     => trim((string)($note['body'] ?? '')),
 			'date'     => (string)($note['date'] ?? ''),
 		];
@@ -126,14 +125,13 @@ final class PupilNotes {
 	 * The line under a note: who wrote it (the reader's own say "You"), then the short day.
 	 *
 	 * @param array<string, mixed> $note    The note.
-	 * @param string               $name    The author's name.
-	 * @param array<string, mixed> $context `readerId`, `subjects`, `l10n` and `zone` as notesOf() takes them.
+	 * @param array<string, mixed> $context `readerId`, `names`, `subjects`, `l10n` and `zone` as notesOf() takes them.
 	 *
 	 * @return string
 	 */
-	private function lineOf(array $note, string $name, array $context): string {
+	private function lineOf(array $note, array $context): string {
 		$authorId = (string)($note['authorId'] ?? '');
-		$line     = $this->authorOf(name: $name, subject: ($context['subjects'][$authorId] ?? ''));
+		$line     = $this->authorOf(name: self::nameOf(note: $note, context: $context), subject: ($context['subjects'][$authorId] ?? ''));
 		if ($authorId === $context['readerId']) {
 			$line = $context['l10n']->t('You');
 		}
@@ -145,6 +143,20 @@ final class PupilNotes {
 
 		return $line;
 	}//end lineOf()
+
+	/**
+	 * The name of a note's author, or the author's user id when the name is not known.
+	 *
+	 * @param array<string, mixed> $note    The note.
+	 * @param array<string, mixed> $context `names` as notesOf() takes them.
+	 *
+	 * @return string
+	 */
+	private static function nameOf(array $note, array $context): string {
+		$authorId = (string)($note['authorId'] ?? '');
+
+		return (string)($context['names'][$authorId] ?? $authorId);
+	}//end nameOf()
 
 	/**
 	 * Whether the reader sees the note on the card: the team's notes and her own, never an empty one.

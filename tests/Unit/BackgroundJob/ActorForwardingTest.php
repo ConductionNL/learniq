@@ -39,10 +39,10 @@ class ActorForwardingTest extends TestCase {
 	 * @return array{0: ActorForwarding, 1: ITimeFactory, 2: IUserSession, 3: IUserManager, 4: OrganisationService}
 	 */
 	private function forwarding(): array {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$organisation = $this->createMock(originalClassName: OrganisationService::class);
+		$time = $this->createMock(type: ITimeFactory::class);
+		$userSession = $this->createMock(type: IUserSession::class);
+		$userManager = $this->createMock(type: IUserManager::class);
+		$organisation = $this->createMock(type: OrganisationService::class);
 
 		return [
 			new ActorForwarding(time: $time, userSession: $userSession, userManager: $userManager, organisation: $organisation),
@@ -76,6 +76,6 @@ class ActorForwardingTest extends TestCase {
 		[$forwarding] = $this->forwarding();
 
 		$this->expectException(exception: Error::class);
-		$forwarding->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$forwarding->userSession = $this->createMock(type: IUserSession::class);
 	}//end testServicesCannotBeSwappedAfterwards()
 }//end class
