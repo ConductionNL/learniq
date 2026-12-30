@@ -67,7 +67,7 @@ class PackageContextTest extends TestCase {
 	public function testContextIsReadOnly(): void {
 		$context = new PackageContext(dir: '/tmp/pkg', importedBy: 'alice', tenantId: 'tenant-1');
 
-		$this->expectException(\Error::class);
+		$this->expectException(exception: \Error::class);
 		$context->tenantId = 'other';
 	}//end testContextIsReadOnly()
 }//end class
