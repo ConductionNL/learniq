@@ -590,7 +590,7 @@ model"; PO methodetoetsen scored per subject per block).
 
 ### Requirement: ItemBankDetail exposes a QTI export action
 
-`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 3.0 export package via the
+`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 2.1 export package via the
 already-built `GET /api/assessment/qti-export` route (finding 6.3 — the backend existed with no UI trigger).
 
 #### Scenario: A coordinator exports an item bank as QTI
@@ -599,7 +599,7 @@ already-built `GET /api/assessment/qti-export` route (finding 6.3 — the backen
 
 - **GIVEN** an `ItemBank` with items
 - **WHEN** a coordinator clicks the "Export QTI package" action on `ItemBankDetail`
-- **THEN** a QTI 3.0 ZIP download begins, sourced from the existing `/api/assessment/qti-export` endpoint
+- **THEN** a QTI 2.1 ZIP download begins (`item-bank_<id>_qti21.zip`), sourced from the existing `/api/assessment/qti-export` endpoint
 
 ### Requirement: AssessmentDetail surfaces exam accommodations
 

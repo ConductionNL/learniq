@@ -51,17 +51,17 @@ class GuardianDocumentsReadTest extends TestCase {
 	 * @return GuardianDocuments
 	 */
 	private function documents(array $rowsBySchema): GuardianDocuments {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
 		$this->objects->method('findAll')->willReturnCallback(
 			static fn (array $config): array => ($rowsBySchema[$config['filters']['schema']] ?? [])
 		);
 
-		$files = $this->createMock(originalClassName: PortalFileEntries::class);
+		$files = $this->createMock(type: PortalFileEntries::class);
 		$files->method('forRecord')->willReturnCallback(
 			static fn (string $schema, array $row): array => [['schema' => $schema, 'id' => $row['id']]]
 		);
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		return new GuardianDocuments($this->objects, $files, $this->logger);
 	}//end documents()
@@ -151,10 +151,10 @@ class GuardianDocumentsReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableRegisterGivesNoPapers(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('down'));
-		$files = $this->createMock(originalClassName: PortalFileEntries::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$files = $this->createMock(type: PortalFileEntries::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$context = ['schema' => 'school-document', 'reason' => 'down'];
 		$logger->expects($this->once())->method('warning')->with($this->stringContains('could not be read'), $context);
 

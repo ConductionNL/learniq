@@ -41,11 +41,11 @@ class RegulationAssignPreviewTest extends TestCase {
 	 * @return RegulationAssignPreview
 	 */
 	private function preview(array $courses, array $learners): RegulationAssignPreview {
-		$this->assignment = $this->createMock(originalClassName: RegulationAssignmentService::class);
+		$this->assignment = $this->createMock(type: RegulationAssignmentService::class);
 		$this->assignment->method('publishedCourses')->willReturn($courses);
 		$this->assignment->method('learnersInScope')->willReturn($learners);
 
-		$audience = $this->createMock(originalClassName: RegulationAudienceResolver::class);
+		$audience = $this->createMock(type: RegulationAudienceResolver::class);
 		$audience->method('audienceValues')->willReturnCallback(
 			static fn (string $kind, array $profile): array => match ($kind) {
 				'team' => ($profile['teams'] ?? []),
