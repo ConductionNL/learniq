@@ -232,6 +232,71 @@
         "objects": [
             {
                 "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "course-quality"
+                },
+                "$comment": "The course quality report as a report template, a seed object of OpenRegister's report-templates schema (POST /api/reports/generate). The score trend of one course, and optionally one teacher, is computed by the engine. Deliberate differences are named in openspec/changes/course-quality-report-template/proposal.md.",
+                "name": "Course quality report",
+                "slug": "course-quality",
+                "app": "learniq",
+                "description": "The evaluation score trend of a course: average score, responses, invitations and response rate per academic year and period. The rights of whoever renders the report decide which scores are listed.",
+                "parameters": [
+                    {
+                        "name": "course",
+                        "type": "string",
+                        "required": true
+                    },
+                    {
+                        "name": "teacher",
+                        "type": "string",
+                        "required": false
+                    }
+                ],
+                "dataSource": {
+                    "register": "learniq",
+                    "schema": "course-quality-score",
+                    "filters": {
+                        "courseId": {
+                            "$param": "course"
+                        },
+                        "teacherId": {
+                            "$param": "teacher"
+                        }
+                    }
+                },
+                "dateField": "lastRecomputedAt",
+                "sections": [
+                    {
+                        "key": "trend",
+                        "title": "Score trend",
+                        "type": "rows",
+                        "columns": [
+                            "academicYear",
+                            "period",
+                            "averageOverallScore",
+                            "responseCount",
+                            "invitationCount",
+                            "responseRate"
+                        ],
+                        "sort": {
+                            "field": "academicYear",
+                            "direction": "asc"
+                        },
+                        "limit": 1000
+                    }
+                ],
+                "formats": [
+                    "json",
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf"
+                ]
+            },
+            {
+                "@self": {
                     "register": "learniq",
                     "schema": "regulation",
                     "slug": "AVG"
