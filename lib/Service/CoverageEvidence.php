@@ -74,18 +74,30 @@ final class CoverageEvidence {
 			$evidence[] = [$row, ($row['lifecycle'] ?? '') === 'signed'];
 		}
 
-		// A caller that read every credential already hands them in, so they are not read twice.
-		foreach (($this->credentials ?? $this->allRows(schema: 'credential', filters: [])) as $row) {
-			$open       = in_array(($row['lifecycle'] ?? ''), ['revoked', 'expired'], true) === false;
-			$evidence[] = [$row, $open === true && ($this->expired)($row['expiresAt'] ?? null) === false];
-		}
-
+		$evidence = array_merge($evidence, $this->credentialEvidence());
 		foreach ($this->allRows(schema: 'external-training-record', filters: ['lifecycle' => 'verified']) as $row) {
 			$evidence[] = [$row, ($row['lifecycle'] ?? '') === 'verified' && ($this->expired)($row['validUntil'] ?? null) === false];
 		}
 
 		return self::pairsOf(evidence: $evidence);
 	}//end coveredPairs()
+
+	/**
+	 * Every credential with whether it counts: not revoked, not expired by lifecycle or by date.
+	 *
+	 * A caller that read every credential already hands them in, so they are not read twice.
+	 *
+	 * @return list<array{0: array<string, mixed>, 1: bool}>
+	 */
+	private function credentialEvidence(): array {
+		$evidence = [];
+		foreach (($this->credentials ?? $this->allRows(schema: 'credential', filters: [])) as $row) {
+			$open       = in_array(($row['lifecycle'] ?? ''), ['revoked', 'expired'], true) === false;
+			$evidence[] = [$row, $open === true && ($this->expired)($row['expiresAt'] ?? null) === false];
+		}
+
+		return $evidence;
+	}//end credentialEvidence()
 
 	/**
 	 * The pairs of the valid evidence rows that name both a learner and a regulation.
@@ -118,14 +130,9 @@ final class CoverageEvidence {
 	private function allRows(string $schema, array $filters): array {
 		$rows   = [];
 		$offset = 0;
+		$where  = array_merge(['register' => 'learniq', 'schema' => $schema], $filters);
 		do {
-			$objects = $this->objectService->findAll(
-				[
-					'filters' => array_merge(['register' => 'learniq', 'schema' => $schema], $filters),
-					'limit' => self::PAGE,
-					'offset' => $offset,
-				]
-			);
+			$objects = $this->objectService->findAll(['filters' => $where, 'limit' => self::PAGE, 'offset' => $offset]);
 			$page    = array_map(static fn (mixed $row): array => (new ObjectRow())->asArray(object: $row), $objects);
 			$rows    = array_merge($rows, $page);
 			$offset += self::PAGE;
