@@ -74,37 +74,66 @@ class BulkEnrolService implements BulkEnrolServiceInterface {
 	#[\Override]
 	public function enrol(array $course, array $cohort): array {
 		$outcome = ['enrolled' => 0, 'skipped' => 0, 'refused' => []];
-		$learnerIds = array_filter(
-			(array)($cohort['learnerIds'] ?? []),
-			static fn (mixed $id): bool => is_string($id) === true && $id !== ''
-		);
-		$learnerIds = array_values(array_unique($learnerIds));
-
-		foreach ($learnerIds as $learnerId) {
+		foreach ($this->learnerIdsOf(cohort: $cohort) as $learnerId) {
 			if ($this->hasOpenEnrolment(courseId: (string)$course['id'], learnerId: $learnerId) === true) {
 				$outcome['skipped']++;
 				continue;
 			}
 
-			try {
-				$this->objectService->saveObject(
-					object: [
-						'learnerId' => $learnerId,
-						'courseId' => (string)$course['id'],
-						'cohortId' => (string)$cohort['id'],
-						'source' => 'bulk',
-						'tenant_id' => (string)($course['tenant_id'] ?? ''),
-					],
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'enrolment'))
-				);
+			if ($this->enrolOne(course: $course, cohort: $cohort, learnerId: $learnerId) === true) {
 				$outcome['enrolled']++;
-			} catch (Throwable $exception) {
-				$outcome['refused'][] = $learnerId;
+				continue;
 			}
-		}//end foreach
+
+			$outcome['refused'][] = $learnerId;
+		}
 
 		return $outcome;
 	}//end enrol()
+
+	/**
+	 * The group's learner ids: strings only, no blanks, each once.
+	 *
+	 * @param array<string, mixed> $cohort The group.
+	 *
+	 * @return list<string>
+	 */
+	private function learnerIdsOf(array $cohort): array {
+		$learnerIds = array_filter(
+			(array)($cohort['learnerIds'] ?? []),
+			static fn (mixed $id): bool => is_string($id) === true && $id !== ''
+		);
+
+		return array_values(array_unique($learnerIds));
+	}//end learnerIdsOf()
+
+	/**
+	 * Enrol one learner; false when the store refuses.
+	 *
+	 * @param array<string, mixed> $course    The course.
+	 * @param array<string, mixed> $cohort    The group.
+	 * @param string               $learnerId The learner.
+	 *
+	 * @return bool Whether the enrolment was saved.
+	 */
+	private function enrolOne(array $course, array $cohort, string $learnerId): bool {
+		try {
+			$this->objectService->saveObject(
+				object: [
+					'learnerId' => $learnerId,
+					'courseId'  => (string)$course['id'],
+					'cohortId'  => (string)$cohort['id'],
+					'source'    => 'bulk',
+					'tenant_id' => (string)($course['tenant_id'] ?? ''),
+				],
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'enrolment'))
+			);
+		} catch (Throwable $exception) {
+			return false;
+		}
+
+		return true;
+	}//end enrolOne()
 
 	/**
 	 * Whether the learner already holds an open enrolment for the course.
