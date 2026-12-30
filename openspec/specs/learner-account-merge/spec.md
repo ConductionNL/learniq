@@ -75,6 +75,7 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 `LearnerProfileDetail` MUST offer "Merge into another account" to users in `hr` and `compliance-officers` on a profile in state `active`, and to nobody else. The action MUST ask for the surviving profile through a picker limited to other active profiles, MUST ask for confirmation naming both profiles, and MUST then run the `merge` transition with `mergedInto` set to the chosen profile. The page MUST NOT offer `delete`.
 
 #### Scenario: Merge two accounts of one pupil
+<!-- @e2e tests/e2e/learner-merge.spec.ts "hr merges a duplicate into the other account" -->
 
 - **GIVEN** two active profiles of one pupil with no open enrolment in the same course, and a user in `hr`
 - **WHEN** the user opens the duplicate, chooses "Merge into another account", picks the other profile and confirms
@@ -88,6 +89,7 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 - **THEN** the header offers no merge
 
 #### Scenario: The picker leaves out the profile itself and inactive ones
+<!-- @e2e tests/e2e/learner-merge.spec.ts "the picker offers another active profile and neither the profile itself nor a merged one" -->
 
 - **GIVEN** an active profile A, an active profile B and a merged profile C
 - **WHEN** a user in `hr` starts the merge on A
@@ -98,6 +100,7 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 When `LearnerMergeGuard` refuses, the page MUST show the guard's reason and both profiles MUST stay as they were.
 
 #### Scenario: Two open seats in one course
+<!-- @e2e tests/e2e/learner-merge.spec.ts "a pair with an open seat in one course is refused with the reason" -->
 
 - **GIVEN** two active profiles that both hold an open enrolment in one course
 - **WHEN** a user in `hr` merges one into the other
@@ -109,6 +112,7 @@ When `LearnerMergeGuard` refuses, the page MUST show the guard's reason and both
 A profile in state `merged` MUST show "Merged into" with a link to the surviving profile, and MUST offer no lifecycle action.
 
 #### Scenario: Open an old account
+<!-- @e2e tests/e2e/learner-merge.spec.ts "an old merged account says Merged into and links to the survivor" -->
 
 - **GIVEN** a profile merged into another
 - **WHEN** a user in `hr` opens it

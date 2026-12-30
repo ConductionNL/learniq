@@ -556,6 +556,7 @@ class PageControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-stored-preferences-travel-with-the-page
 	 */
 	public function testIndexCarriesTheBootReads(): void {
 		$user = $this->createMock(type: IUser::class);
