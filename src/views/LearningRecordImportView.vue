@@ -354,33 +354,27 @@ export default {
 }
 
 /* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
-.learning-record-import__summary--success::before {
-	content: '';
-	position: absolute;
-	inset-inline-start: 0;
-	inset-block: var(--border-radius, 4px);
-	border-inline-start: 4px solid var(--color-success);
-	pointer-events: none;
-}
-
-/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
-.learning-record-import__summary--warning::before {
-	content: '';
-	position: absolute;
-	inset-inline-start: 0;
-	inset-block: var(--border-radius, 4px);
-	border-inline-start: 4px solid var(--color-warning);
-	pointer-events: none;
-}
-
-/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.learning-record-import__summary--success::before,
+.learning-record-import__summary--warning::before,
 .learning-record-import__summary--error::before {
-	content: '';
-	position: absolute;
-	inset-inline-start: 0;
 	inset-block: var(--border-radius, 4px);
-	border-inline-start: 4px solid var(--color-error);
+	inset-inline-start: 0;
+	position: absolute;
+	content: '';
 	pointer-events: none;
+	border-inline-start: 4px solid;
+}
+
+.learning-record-import__summary--success::before {
+	border-inline-start-color: var(--color-success);
+}
+
+.learning-record-import__summary--warning::before {
+	border-inline-start-color: var(--color-warning);
+}
+
+.learning-record-import__summary--error::before {
+	border-inline-start-color: var(--color-error);
 }
 
 .learning-record-import__summary-status {
