@@ -51,10 +51,10 @@ class CheckInMessagesTest extends TestCase {
 	 * @return CheckInMessages
 	 */
 	private function messages(): CheckInMessages {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
 
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('getUserLanguage')->willReturn('nl');
 		$factory->method('get')->willReturnCallback(
 			function (string $app, ?string $lang = null) use ($l10n): IL10N {
@@ -92,7 +92,7 @@ class CheckInMessagesTest extends TestCase {
 	 */
 	#[DataProvider('reasons')]
 	public function testEachReasonHasItsOwnTranslatedText(string $reason, string $expected): void {
-		$message = $this->messages()->message(reason: $reason, user: $this->createMock(originalClassName: IUser::class));
+		$message = $this->messages()->message(reason: $reason, user: $this->createMock(type: IUser::class));
 
 		self::assertSame(expected: 'nl:' . $expected, actual: $message);
 		self::assertSame(expected: [['learniq', 'nl']], actual: $this->requests);
@@ -116,10 +116,10 @@ class CheckInMessagesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoAccountAsksTheLanguageForNoUser(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->expects(self::once())->method('getUserLanguage')->with(null)->willReturn('de');
 		$factory->expects(self::once())->method('get')->with('learniq', 'de')->willReturn($l10n);
 

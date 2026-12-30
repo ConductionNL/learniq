@@ -44,7 +44,7 @@ final class ServiceRegistrarTest extends TestCase {
 	 * @return IRegistrationContext
 	 */
 	private function recordingContext(array &$aliases): IRegistrationContext {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
 			function (string $alias, string $target) use (&$aliases, $context): IRegistrationContext {
 				$aliases[$alias] = $target;

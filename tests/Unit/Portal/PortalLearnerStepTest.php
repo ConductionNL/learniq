@@ -44,7 +44,7 @@ class PortalLearnerStepTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunReturnsTheOutcomeOfTheRunClosure(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$learner = new PortalLearner(profileRef: 'p-1', ncUserId: 'u-1', tenantId: 't-1', user: $user);
 		$seen = null;
 		$outcome = new PortalOutcome(status: 200, body: ['ok' => true]);
@@ -66,7 +66,7 @@ class PortalLearnerStepTest extends TestCase {
 	 * @return void
 	 */
 	public function testMessageReturnsTheTextOfTheMessageClosure(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn(value: 'u-7');
 		$step = new PortalLearnerStep(
 			run: static fn (PortalLearner $learner): PortalOutcome => new PortalOutcome(status: 500, body: []),
