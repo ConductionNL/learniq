@@ -321,6 +321,8 @@ class CompetencyAttainmentRollupHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/competency/spec.md#scenario-a-teachers-mark-lands-on-an-outcome
+	 *
+	 * @spec openspec/specs/competency/spec.md#scenario-a-published-gradeentry-from-a-competency-aligned-assignment-creates-or-updates-a-competencyattainment
 	 */
 	public function testAssignmentSubmissionPathCreatesAttainment(): void {
 		$handler = $this->makeHandler();
@@ -427,6 +429,8 @@ class CompetencyAttainmentRollupHandlerTest extends TestCase {
 	 * CompetencyAttainment, mapping `competent` onto the framework's highest level.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/competency/spec.md#scenario-a-confirmed-werkprocesassessment-updates-its-generalized-competencys-attainment-directly
 	 */
 	public function testWerkprocesConfirmedCompetentMapsToHighestLevel(): void {
 		$handler = $this->makeHandler();
