@@ -1195,13 +1195,13 @@ The student audience MUST declare `studentSessions`, the `session` rows of the c
 - GIVEN a session for a cohort Noa is not enrolled in
 - WHEN she opens "Rooster"
 - THEN that session is not there
-- @e2e exclude server scope; pinned by a PortalContributionProviderTest on the enrolment join written with the build
+- @e2e exclude server scope; covered by tests/Unit/Portal/StudentTimetableTest.php::testSessionsAreReadThroughHerActiveEnrolments (phpunit: the collection reads sessions only through the pupil's own enrolments, joined on her claim and the cohort)
 
 #### Scenario: A withdrawn enrolment stops the timetable
 - GIVEN Noa's enrolment in a cohort is `withdrawn`
 - WHEN she opens "Rooster"
 - THEN no session of that cohort shows
-- @e2e exclude enforced by portaliq's `via.when` (REQ-SMO-023); covered by a portaliq reader test and a PortalContributionProviderTest on the declared `when`
+- @e2e exclude enforced by portaliq's `via.when` (REQ-SMO-023); the declared `when` (active enrolments only) is covered by tests/Unit/Portal/StudentTimetableTest.php::testSessionsAreReadThroughHerActiveEnrolments
 
 ### Requirement: NEW: A pupil sees the work she has to hand in
 
@@ -1223,6 +1223,7 @@ The student audience MUST declare `studentHomework`, the published assignments w
 `studentGrades` MUST project `courseName`, `methodName`, `methodBlock` and `weight`. A grade line MUST read the subject and test, the value, and "telt N keer mee" when the weight is not one.
 
 #### Scenario: A double-weight grade
+<!-- @e2e exclude covered by tests/Unit/Portal/StudentGradeLineTest.php::testGradesProjectSubjectTestChapterAndWeight and ::testChapterAndWeightHaveTheirOwnLabels (phpunit: studentGrades projects subject, test, chapter, weight and the weight's own column label; the rendered line is portaliq's) -->
 - GIVEN a published grade 7,2 for wiskunde, hoofdstuk 2, weight 2
 - WHEN Noa opens "Overzicht"
 - THEN she reads "Wiskunde" with "Hoofdstuk 2", 7,2 and "Telt mee" with the weight 2 in that column
