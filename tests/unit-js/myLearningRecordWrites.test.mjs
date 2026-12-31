@@ -235,6 +235,7 @@ test('a revoke posts the transition, reloads the shares and reports a refusal', 
 	}
 })
 
+// @spec openspec/specs/portable-learning-record/spec.md#scenario-a-learner-takes-their-record-to-a-new-school
 test('Scenario "A learner takes their record to a new school": the page names where the signed bundle is in her Files', async () => {
 	const vm = screen({ record: {}, periodFrom: '2026-01-01' })
 	const generated = { id: 'e4', lifecycle: 'generated', bundleRef: 'Leerdossier/leerdossier-2026.json' }

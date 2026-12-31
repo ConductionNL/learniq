@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
+// @spec openspec/specs/ai-translated-catalogue/spec.md#scenario-checkl10n-js-passes-with-the-sidecar
 test('check:l10n-js passes with the sidecar and writes no ai-translated.js', () => {
 	assert.ok(existsSync(join(root, 'l10n', 'ai-translated.json')), 'the sidecar exists')
 	const run = spawnSync(process.execPath, ['scripts/build-l10n-js.js', '--check'], { cwd: root, encoding: 'utf8' })

@@ -60,6 +60,7 @@ test('a concern from a pupil\'s page speaks to staff; otherwise the role decides
 	assert.equal(concernAudience('  ', 'teacher'), 'learner')
 })
 
+// @spec openspec/specs/confidential-counsel/spec.md#scenario-a-staff-report-from-the-pupils-page-names-the-pupil
 test('a concern carries topic, words and the wish to talk; date and pupil only when given', () => {
 	assert.deepEqual(
 		concernReportBody({ topic: 'bullying', description: '  Uitgescholden in de groepsapp. ', happenedOn: '', wantsConversation: true, learnerId: '' }),

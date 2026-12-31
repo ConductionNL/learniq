@@ -91,6 +91,7 @@ test('a card notes each licence restriction', () => {
 	assert.equal(note({ license: 'CC-BY-4.0', decision: {} }), 'Only at the source')
 })
 
+// @spec openspec/specs/open-learning-material/spec.md#scenario-a-schooltv-video-opens-at-the-source
 test('a Schooltv card speaks of Schooltv terms and plays at schooltv.nl', () => {
 	const vm = instanceOf(card, { record: { collection: 'Schooltv', license: 'CC-BY-4.0', decision: { mode: 'link' } } })
 	assert.equal(vm.badge, 'Schooltv terms')

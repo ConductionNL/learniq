@@ -321,6 +321,7 @@ class ConditionalReadEntriesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/rbac-groups/spec.md#scenario-a-learner-reads-the-catalogue-and-is-refused-another-learners-own-record-both-halves-on-the-same-actor
+	 * @spec openspec/specs/rbac-groups/spec.md#scenario-a-learner-reads-the-catalogue-and-is-refused-another-learners-own-record--both-halves-on-the-same-actor
 	 */
 	public function testALearnerReadsTheCatalogueAndIsRefusedAnotherLearnersRecord(): void {
 		$course = ['id' => 'c-1', 'title' => 'Rekenen 1', 'lifecycle' => 'published', 'tenant_id' => 'school'];

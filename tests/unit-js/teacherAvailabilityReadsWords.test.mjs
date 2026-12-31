@@ -26,6 +26,7 @@ const PAGES = readJson('../../src/manifest.d/guardian-meetings.json').pages
 const page = (id) => PAGES.find((p) => p.id === id)
 const AMSTERDAM = { locale: 'nl-NL', timeZone: 'Europe/Amsterdam' }
 
+// @spec openspec/specs/parent-conferences/spec.md#scenario-a-coordinator-opens-a-teachers-availability
 test('a block reads as a day and two times in Dutch', () => {
 	assert.equal(
 		formatTimeBlocks(

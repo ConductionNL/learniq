@@ -110,6 +110,7 @@ test('the room is the Room name, else a location that is no online link', () => 
 	assert.equal(roomName({}), '')
 })
 
+// @spec openspec/specs/personal-timetable/spec.md#scenario-week-41-for-sanne-kramer
 test('isoWeek numbers the week by ISO 8601', () => {
 	assert.equal(isoWeek(new Date(2026, 9, 5)), 41)
 	assert.equal(isoWeek(new Date(2026, 9, 9)), 41)
@@ -165,6 +166,7 @@ test('the week reads as its working days in words, the month named once when the
 	assert.equal(weekRangeWords(new Date(Number.NaN), 'nl', t), '')
 })
 
+// @spec openspec/specs/personal-timetable/spec.md#scenario-a-school-opens-on-the-week-as-lesson-hours
 test('a school opens its timetable on the lesson hours, any other segment on the week list', () => {
 	assert.equal(defaultTimetableMode('vo'), 'grid')
 	assert.equal(defaultTimetableMode('po'), 'grid')

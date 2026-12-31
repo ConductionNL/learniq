@@ -79,6 +79,7 @@ for (const [pageId, schema] of [
 	})
 }
 
+// @spec openspec/specs/parent-conferences/spec.md#scenario-the-school-calendar-reads-dates
 test('the school calendar reads its dates as dates', () => {
 	const columns = Object.fromEntries(
 		page('SchoolEvents').config.columns.map((c) => [c.key, c]),
@@ -157,6 +158,7 @@ test('the schemas a Related panel names read as words, in Dutch too', () => {
 	}
 })
 
+// @spec openspec/specs/parent-conferences/spec.md#scenario-a-rounds-status-reads-as-a-word
 test('a round\'s status reads as a word: booking-closed reads "Boeken gesloten" in the round list', () => {
 	const columns = page('ConferenceRounds').config.columns
 	assert.ok(columns.some((c) => (typeof c === 'string' ? c : c.key) === 'lifecycle'), 'the round list shows its status')

@@ -69,6 +69,7 @@ test('the language names a catalogue that exists', () => {
 	assert.ok(existsSync(resolve(root, `l10n/source/${sidecar.language}.json`)))
 })
 
+// @spec openspec/specs/ai-translated-catalogue/spec.md#scenario-the-seeded-sidecar-has-the-right-shape
 test('keys is a non-empty array of non-empty strings, unique and sorted by code point', () => {
 	assert.ok(Array.isArray(sidecar.keys))
 	assert.ok(
@@ -89,6 +90,7 @@ test('keys is a non-empty array of non-empty strings, unique and sorted by code 
 	)
 })
 
+// @spec openspec/specs/ai-translated-catalogue/spec.md#scenario-a-renamed-catalogue-key-fails-the-test
 test('every listed key exists in the catalogue of that language', () => {
 	const catalogue = readJson(`l10n/source/${sidecar.language}.json`).translations
 	const missing = sidecar.keys.filter((key) => !(key in catalogue))

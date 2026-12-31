@@ -68,6 +68,7 @@ test('the payload trims, nulls empty fields, leaves out empty notes and adds the
 	)
 })
 
+// @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-verdicts-are-not-editable
 test('the payload never carries a composed fact', () => {
 	const payload = disclosureTextPayload(
 		{ introduction: 'x', contact: 'y', featureNotes: {}, verified: true, policyCompliant: true, lifecycle: 'approved' },

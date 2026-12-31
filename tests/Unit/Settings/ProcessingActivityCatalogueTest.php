@@ -161,6 +161,8 @@ class ProcessingActivityCatalogueTest extends TestCase {
 	 * its own for processing-activity reviews.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-review-reminders-come-from-the-platform
 	 */
 	public function testOwnerReviewFieldsPresentAndNoLearniqNotificationRule(): void {
 		$schemas = $this->config['components']['schemas'] ?? [];

@@ -2244,6 +2244,7 @@ test('Report a concern is an action on the pupil page, the same form pre-filled 
 	assert.deepEqual(Object.keys(ACTION_OVERLAYS[0]).sort(), ['configAppend', 'id'])
 })
 
+// @spec openspec/specs/confidential-counsel/spec.md#scenario-a-pupils-own-report-asks-no-pupil
 test('the pupil field on a concern report is optional and opens nothing to anyone else', () => {
 	const schema = schemaOf('concern-report')
 	const field = schema.properties.learnerId

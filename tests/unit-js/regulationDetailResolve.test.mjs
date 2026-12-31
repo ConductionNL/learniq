@@ -64,6 +64,7 @@ beforeEach(() => {
 
 afterEach(() => mock.restoreAll())
 
+// @spec openspec/specs/realtime-updates/spec.md#scenario-regulation-detail-refreshes-when-the-regulation-changes-elsewhere
 test('a slug the matcher knows shows the regulation with its schema and subscribes to it', async () => {
 	store = fakeStore({
 		registerObjectType: undefined,
@@ -158,6 +159,7 @@ test('an object without an id or push key shows without a subscription', async (
 	assert.equal(log.some((l) => l[0] === 'subscribe'), false)
 })
 
+// @spec openspec/specs/realtime-updates/spec.md#scenario-subscription-is-re-scoped-on-slug-change-and-released-on-unmount
 test('a subscription released while it was made is dropped, one in flight is not repeated, a failed one is reset', async () => {
 	let release
 	store = fakeStore({ subscribe: () => new Promise((r) => (release = r)), unsubscribe: undefined })
