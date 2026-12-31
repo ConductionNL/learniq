@@ -351,9 +351,13 @@ const LearniqDashboards = lazyComponent(
 	() => import('./views/LearniqDashboards.vue'),
 	'LearniqDashboards',
 )
-const LearniqLearnerHome = lazyComponent(
-	() => import('./views/LearniqLearnerHome.vue'),
-	'LearniqLearnerHome',
+const MyMandatoryTrainingWidget = lazyComponent(
+	() => import('./views/widgets/MyMandatoryTrainingWidget.vue'),
+	'MyMandatoryTrainingWidget',
+)
+const MyProgrammeProgressWidget = lazyComponent(
+	() => import('./views/widgets/MyProgrammeProgressWidget.vue'),
+	'MyProgrammeProgressWidget',
 )
 const LessonComposer = lazyComponent(
 	() => import('./views/LessonComposer.vue'),
@@ -735,7 +739,20 @@ export default {
 	LearniqAiProcessingDisclosure: page(LearniqAiProcessingDisclosure),
 	LearniqCompliance: page(LearniqCompliance),
 	LearniqDashboards: page(LearniqDashboards),
-	LearniqLearnerHome: page(LearniqLearnerHome),
+	// The learner home's two cards (learniq#4154). Each reads its own endpoint
+	// (mandatory obligations, programme progress), which no built-in widget does.
+	// @custom-widget-ratchet exclude the learner home became a declared page; its two cards read endpoints no built-in expresses
+	MyMandatoryTrainingWidget: {
+		kind: 'widget',
+		component: MyMandatoryTrainingWidget,
+		_note: 'The signed-in learner\'s mandatory training obligations with their deadlines.',
+	},
+	// @custom-widget-ratchet exclude the learner home became a declared page; its two cards read endpoints no built-in expresses
+	MyProgrammeProgressWidget: {
+		kind: 'widget',
+		component: MyProgrammeProgressWidget,
+		_note: 'Progress through each programme the learner is enrolled in; mandatory courses counted, optional ones apart.',
+	},
 	SelfAssessmentView: page(SelfAssessmentView),
 	SkillsGapDashboard: page(SkillsGapDashboard),
 	SubjectChoicePicker: page(SubjectChoicePicker),
