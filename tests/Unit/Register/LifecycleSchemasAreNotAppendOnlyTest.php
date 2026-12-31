@@ -137,6 +137,7 @@ class LifecycleSchemasAreNotAppendOnlyTest extends TestCase {
 	 * @param string $to     The state it lands in.
 	 *
 	 * @return void
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-an-open-incident-moves-to-in-handling
 	 */
 	#[DataProvider('transitions')]
 	public function testTheTransitionRuns(string $schema, string $name, string $from, string $to): void {
