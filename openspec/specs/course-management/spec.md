@@ -120,6 +120,8 @@ same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups
 
 #### Scenario: A cmi5 lesson gracefully degrades until the sibling ingest change ships
 
+<!-- @e2e exclude covered by tests/unit-js/lessonPlayerLaunch.test.mjs 'a cmi5 package launches, is unavailable without a package or service, and reports a refusal' (node unit test, npm run test:js-unit): a 404 or 503 from the cmi5 launch sets the player unavailable with launching false, which is the state that renders the 'cmi5 playback is not yet available for this lesson' empty state, not a spinner or an error -->
+
 - **GIVEN** a `Lesson` with `contentType: "cmi5"` and the launch endpoint answers 503 (no cmi5 launch key
   provisioned yet) or 404
 - **WHEN** a learner opens the lesson
