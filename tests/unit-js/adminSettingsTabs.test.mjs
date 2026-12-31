@@ -51,6 +51,7 @@ function windowAt(search, hash) {
 	}
 }
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-page-opens-on-general
 test('the strip opens on General and ends on Action rights, as LqSettings and LqAdminPermissions draw', () => {
 	const ids = vm().tabs.map((tab) => tab.id)
 	assert.equal(ids[0], 'general')
@@ -99,6 +100,7 @@ test('the path under the title names the open tab, and General when none is open
 	assert.equal(AdminRoot.computed.breadcrumbs.call(open)[0].href, '/nc/settings/admin')
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-an-old-link-still-opens-its-tab
 test('an old ?tab= or #section- link names its tab; a fragment tab or an unknown id leaves the address', () => {
 	assert.equal(legacyTab('?tab=lti', '#section-lti', IDS), 'lti')
 	assert.equal(legacyTab('tab=data-exchange', '', IDS), 'data-exchange')

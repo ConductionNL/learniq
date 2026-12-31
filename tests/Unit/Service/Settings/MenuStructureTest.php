@@ -134,6 +134,8 @@ final class MenuStructureTest extends TestCase {
 	 * An unset key, an empty string and a typing mistake all read as simple.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/navigation/spec.md#scenario-a-stored-value-that-is-not-a-structure
 	 */
 	public function testAnythingThatIsNotFullReadsAsSimple(): void {
 		foreach (['', 'simple', 'Simple', 'ful', 'uitgebreid', 'yes', '1'] as $stored) {
@@ -149,6 +151,8 @@ final class MenuStructureTest extends TestCase {
 	 * The word full, however an operator types it into occ, brings the full one back.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/navigation/spec.md#scenario-an-administrator-brings-the-full-menu-back
 	 */
 	public function testTheWordFullBringsTheFullStructureBack(): void {
 		foreach (['full', 'FULL', ' full '] as $stored) {
@@ -194,6 +198,8 @@ final class MenuStructureTest extends TestCase {
 	 * A container that cannot resolve anything still gets a page, on the default.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/navigation/spec.md#scenario-the-start-page-survives-a-setting-it-cannot-read
 	 */
 	public function testAFailingContainerFallsBackToTheSimpleStructure(): void {
 		$container = $this->createMock(ContainerInterface::class);

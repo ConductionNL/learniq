@@ -1900,6 +1900,7 @@ test('an overlay leaves the page it was given untouched', () => {
 	assert.deepEqual(page.config.headerActions, [{ id: 'a' }])
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-a-save-the-server-did-not-keep-is-not-reported-as-saved
 test('the admin section reads the stored structure and refuses a save that stored nothing', async () => {
 	const calls = []
 	const http = {
@@ -2314,6 +2315,7 @@ function foldoutOf(role) {
 	].map(label)
 }
 
+// @spec openspec/specs/navigation/spec.md#scenario-features--roadmap-renders-in-the-foldout
 test('the foldout groups as the board draws it: roadmap and marketplace under About the app', () => {
 	const fold = foldoutOf('admin')
 	const about = fold.indexOf('#About the app')
@@ -2345,6 +2347,7 @@ test('Exchanges is one admin-only foldout entry that opens the jobs and links th
 	)
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-a-learner-has-no-leerlingen-group
 test('learners and guardians get no Learners caption', () => {
 	for (const role of ['learner', 'guardian']) {
 		const captions = shown(build(SIMPLE, role)).filter(isCaption).map((item) => item.id)
