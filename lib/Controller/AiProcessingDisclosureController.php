@@ -94,6 +94,13 @@ class AiProcessingDisclosureController extends Controller {
 	private const SOVEREIGNTY_POLICY_SCHEMA = 'sovereignty-policy';
 
 	/**
+	 * Slug of the school's own disclosure text schema in the learniq register.
+	 *
+	 * @var string
+	 */
+	private const DISCLOSURE_TEXT_SCHEMA = 'ai-disclosure-text';
+
+	/**
 	 * Schema key (register JSON `components.schemas` key) carrying the
 	 * `scholiq-ai-features` AVG Art. 30 processing-activity annotation.
 	 */
@@ -130,7 +137,7 @@ class AiProcessingDisclosureController extends Controller {
 	 * `SovereigntyPolicy` write path and this app's `visibleIf` navigation
 	 * gate; this endpoint itself only requires an authenticated session.
 	 *
-	 * @return JSONResponse `{sovereigntyPolicy, hermiqInstalled, features: [...]}`.
+	 * @return JSONResponse `{sovereigntyPolicy, disclosureText, hermiqInstalled, features: [...]}`.
 	 *
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-the-disclosure-page-lists-every-hermiq-governed-feature-with-its-locality-verdict
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-an-unverified-locality-never-renders-as-compliant
@@ -147,16 +154,26 @@ class AiProcessingDisclosureController extends Controller {
 		$verdict['aiProcessingActivity'] = $this->loadAiProcessingActivity();
 		$hermiqInstalled = $this->appManager->isInstalled(self::HERMIQ_APP_ID);
 
+		$text     = $this->loadDisclosureText();
 		$features = [];
 		if ($hermiqInstalled === true) {
 			$features = array_map(
-				static fn (array $feature): array => self::disclosedFeature(feature: $feature, verdict: $verdict),
+				static fn (array $feature): array => self::disclosedFeature(
+					feature: $feature,
+					verdict: $verdict,
+					note: $text['featureNotes'][(string) ($feature['slug'] ?? '')] ?? null
+				),
 				$this->fetchHermiqFeatures()
 			);
 		}
 
 		return new JSONResponse(
-			data: ['sovereigntyPolicy' => $this->loadSovereigntyPolicy(), 'hermiqInstalled' => $hermiqInstalled, 'features' => $features]
+			data: [
+				'sovereigntyPolicy' => $this->loadSovereigntyPolicy(),
+				'disclosureText'    => $text,
+				'hermiqInstalled'   => $hermiqInstalled,
+				'features'          => $features,
+			]
 		);
 	}//end index()
 
@@ -166,10 +183,11 @@ class AiProcessingDisclosureController extends Controller {
 	 *
 	 * @param array<string,mixed> $feature The Hermiq agentaifeature row.
 	 * @param array<string,mixed> $verdict The locality verdict, policy compliance and processing activity.
+	 * @param string|null         $note    The school's explanation of this feature, if it wrote one.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function disclosedFeature(array $feature, array $verdict): array {
+	private static function disclosedFeature(array $feature, array $verdict, ?string $note=null): array {
 		return [
 			'slug' => $feature['slug'] ?? '',
 			'name' => $feature['name'] ?? '',
@@ -180,6 +198,7 @@ class AiProcessingDisclosureController extends Controller {
 			'verified' => $verdict['verified'],
 			'evidence' => $verdict['evidence'],
 			'policyCompliant' => $verdict['policyCompliant'],
+			'note' => $note,
 		];
 	}//end disclosedFeature()
 
@@ -235,6 +254,56 @@ class AiProcessingDisclosureController extends Controller {
 			'setAt' => $row['setAt'] ?? null,
 		];
 	}//end loadSovereigntyPolicy()
+
+	/**
+	 * The school's own disclosure text: an introduction, a contact for questions
+	 * and an explanation per feature slug. Empty values read as null, and a
+	 * failed read gives the empty text rather than an error.
+	 *
+	 * @return array{id: string|null, introduction: string|null, contact: string|null, featureNotes: array<string, string>}
+	 */
+	private function loadDisclosureText(): array {
+		$existing = $this->readRows(
+			config: ['filters' => ['register' => self::LEARNIQ_REGISTER, 'schema' => self::DISCLOSURE_TEXT_SCHEMA], 'limit' => 1],
+			failure: '[AiProcessingDisclosureController] AiDisclosureText read failed ({message}); '
+			. 'returning an empty text.'
+		);
+		$row = [];
+		if (empty($existing) === false) {
+			$row = self::asArray(row: $existing[0]) ?? [];
+		}
+
+		$notes = [];
+		if (is_array($row['featureNotes'] ?? null) === true) {
+			foreach ($row['featureNotes'] as $slug => $note) {
+				if (is_string($note) === true && trim($note) !== '') {
+					$notes[(string) $slug] = $note;
+				}
+			}
+		}
+
+		return [
+			'id' => $row['id'] ?? ($row['uuid'] ?? null),
+			'introduction' => self::textOrNull(value: $row['introduction'] ?? null),
+			'contact' => self::textOrNull(value: $row['contact'] ?? null),
+			'featureNotes' => $notes,
+		];
+	}//end loadDisclosureText()
+
+	/**
+	 * A string that holds text, else null.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return string|null The text, or null when it is empty or not a string.
+	 */
+	private static function textOrNull(mixed $value): ?string {
+		if (is_string($value) === true && trim($value) !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end textOrNull()
 
 	/**
 	 * The rows a findAll returns, or none (logged) when the read fails.

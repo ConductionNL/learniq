@@ -93,6 +93,10 @@ class AiProcessingDisclosureGoldenTest extends TestCase {
 					$rows = $features;
 				}
 
+				if ($config['filters']['schema'] === 'ai-disclosure-text') {
+					$rows = [];
+				}
+
 				if ($rows === 'throw') {
 					throw new RuntimeException('register down');
 				}

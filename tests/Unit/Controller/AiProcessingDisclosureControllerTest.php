@@ -128,6 +128,83 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 	}//end testComposesHermiqFeatureAvgCarrierAndLocalityVerdict()
 
 	/**
+	 * The school's own text comes back with the composed facts: the
+	 * introduction and contact as `disclosureText`, and each feature carries
+	 * the explanation the school wrote for its slug as `note`, so a page can
+	 * show it beside the feature without reading a second record. Empty notes
+	 * and empty fields read as null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-an-admin-explains-a-feature-in-the-schools-own-words
+	 */
+	public function testTheSchoolsTextAndFeatureNotesComeWithTheFacts(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('isInstalled')->with('hermiq')->willReturn(true);
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			function (array $config) {
+				$schema = ($config['filters']['schema'] ?? null);
+				if ($schema === 'agentaifeature') {
+					return [
+						['slug' => 'assessment-ai-proctor-review', 'name' => 'Proctor review', 'lifecycle' => 'enabled'],
+						['slug' => 'tutor-chat', 'name' => 'Tutor chat', 'lifecycle' => 'enabled'],
+						['slug' => 'essay-feedback', 'name' => 'Essay feedback', 'lifecycle' => 'disabled'],
+					];
+				}
+
+				if ($schema === 'ai-disclosure-text') {
+					return [
+						[
+							'id' => 'text-1',
+							'introduction' => 'We use AI only where it helps you learn.',
+							'contact' => '   ',
+							'featureNotes' => [
+								'assessment-ai-proctor-review' => 'A teacher checks every flag.',
+								'tutor-chat' => '',
+							],
+						],
+					];
+				}
+
+				return [];
+			}
+		);
+
+		$classifier = $this->createMock(AiLocalityClassifier::class);
+		$classifier->method('classifyActiveProvider')->willReturn(
+			['locality' => 'eu', 'verified' => true, 'evidence' => 'mistral, eu-hosted']
+		);
+
+		$policyService = $this->createMock(SovereigntyPolicyService::class);
+		$policyService->method('currentPolicy')->willReturn('eu-hosted-allowed');
+		$policyService->method('isCompliant')->willReturn(true);
+
+		$data = $this->buildController(
+			appManager: $appManager,
+			objectService: $objectService,
+			classifier: $classifier,
+			policyService: $policyService
+		)->index()->getData();
+
+		self::assertSame(
+			[
+				'id' => 'text-1',
+				'introduction' => 'We use AI only where it helps you learn.',
+				'contact' => null,
+				'featureNotes' => ['assessment-ai-proctor-review' => 'A teacher checks every flag.'],
+			],
+			$data['disclosureText']
+		);
+		self::assertSame(
+			['A teacher checks every flag.', null, null],
+			array_column($data['features'], 'note')
+		);
+
+	}//end testTheSchoolsTextAndFeatureNotesComeWithTheFacts()
+
+	/**
 	 * An unverified locality is surfaced as `verified: false` — never masked
 	 * as compliant regardless of the school's policy tier — so the frontend
 	 * badge logic has the raw signal it needs to never render green.

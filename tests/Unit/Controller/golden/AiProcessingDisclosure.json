@@ -9,10 +9,23 @@
                 "setBy": null,
                 "setAt": null
             },
+            "disclosureText": {
+                "id": null,
+                "introduction": null,
+                "contact": null,
+                "featureNotes": []
+            },
             "hermiqInstalled": true,
             "features": []
         },
         "reads": [
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "ai-disclosure-text"
+                },
+                "limit": 1
+            },
             {
                 "filters": {
                     "register": "hermiq",
@@ -54,6 +67,12 @@
                 "setBy": "admin",
                 "setAt": "2026-01-01"
             },
+            "disclosureText": {
+                "id": null,
+                "introduction": null,
+                "contact": null,
+                "featureNotes": []
+            },
             "hermiqInstalled": true,
             "features": [
                 {
@@ -73,7 +92,8 @@
                     "locality": "eu",
                     "verified": true,
                     "evidence": "because",
-                    "policyCompliant": true
+                    "policyCompliant": true,
+                    "note": null
                 },
                 {
                     "slug": "summary",
@@ -92,7 +112,8 @@
                     "locality": "eu",
                     "verified": true,
                     "evidence": "because",
-                    "policyCompliant": true
+                    "policyCompliant": true,
+                    "note": null
                 },
                 {
                     "slug": "",
@@ -111,11 +132,19 @@
                     "locality": "eu",
                     "verified": true,
                     "evidence": "because",
-                    "policyCompliant": true
+                    "policyCompliant": true,
+                    "note": null
                 }
             ]
         },
         "reads": [
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "ai-disclosure-text"
+                },
+                "limit": 1
+            },
             {
                 "filters": {
                     "register": "hermiq",
@@ -142,10 +171,23 @@
                 "setBy": "admin",
                 "setAt": "2026-01-01"
             },
+            "disclosureText": {
+                "id": null,
+                "introduction": null,
+                "contact": null,
+                "featureNotes": []
+            },
             "hermiqInstalled": false,
             "features": []
         },
         "reads": [
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "ai-disclosure-text"
+                },
+                "limit": 1
+            },
             {
                 "filters": {
                     "register": "learniq",
@@ -166,6 +208,12 @@
                 "setBy": null,
                 "setAt": null
             },
+            "disclosureText": {
+                "id": null,
+                "introduction": null,
+                "contact": null,
+                "featureNotes": []
+            },
             "hermiqInstalled": true,
             "features": [
                 {
@@ -185,7 +233,8 @@
                     "locality": "eu",
                     "verified": true,
                     "evidence": "because",
-                    "policyCompliant": true
+                    "policyCompliant": true,
+                    "note": null
                 },
                 {
                     "slug": "summary",
@@ -204,7 +253,8 @@
                     "locality": "eu",
                     "verified": true,
                     "evidence": "because",
-                    "policyCompliant": true
+                    "policyCompliant": true,
+                    "note": null
                 },
                 {
                     "slug": "",
@@ -223,11 +273,19 @@
                     "locality": "eu",
                     "verified": true,
                     "evidence": "because",
-                    "policyCompliant": true
+                    "policyCompliant": true,
+                    "note": null
                 }
             ]
         },
         "reads": [
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "ai-disclosure-text"
+                },
+                "limit": 1
+            },
             {
                 "filters": {
                     "register": "hermiq",
@@ -254,6 +312,12 @@
                 "setBy": "dpo",
                 "setAt": null
             },
+            "disclosureText": {
+                "id": null,
+                "introduction": null,
+                "contact": null,
+                "featureNotes": []
+            },
             "hermiqInstalled": true,
             "features": [
                 {
@@ -273,7 +337,8 @@
                     "locality": "eu",
                     "verified": true,
                     "evidence": "because",
-                    "policyCompliant": false
+                    "policyCompliant": false,
+                    "note": null
                 },
                 {
                     "slug": "summary",
@@ -292,7 +357,8 @@
                     "locality": "eu",
                     "verified": true,
                     "evidence": "because",
-                    "policyCompliant": false
+                    "policyCompliant": false,
+                    "note": null
                 },
                 {
                     "slug": "",
@@ -311,11 +377,19 @@
                     "locality": "eu",
                     "verified": true,
                     "evidence": "because",
-                    "policyCompliant": false
+                    "policyCompliant": false,
+                    "note": null
                 }
             ]
         },
         "reads": [
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "ai-disclosure-text"
+                },
+                "limit": 1
+            },
             {
                 "filters": {
                     "register": "hermiq",
@@ -342,10 +416,23 @@
                 "setBy": null,
                 "setAt": null
             },
+            "disclosureText": {
+                "id": null,
+                "introduction": null,
+                "contact": null,
+                "featureNotes": []
+            },
             "hermiqInstalled": true,
             "features": []
         },
         "reads": [
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "ai-disclosure-text"
+                },
+                "limit": 1
+            },
             {
                 "filters": {
                     "register": "hermiq",
