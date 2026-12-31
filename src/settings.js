@@ -25,7 +25,7 @@ app.mixin({ methods: { t, n } })
 // first and let strings fall back to their English source on a miss.
 // (src/main.js already booted this way; this entry point did not.)
 try {
-	const result = loadTranslations('learniq', () => {})
+	const result = loadTranslations('learniq')
 	if (result && typeof result.then === 'function') {
 		result.then(
 			() => {},
