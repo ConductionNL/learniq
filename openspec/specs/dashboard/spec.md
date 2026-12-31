@@ -184,6 +184,8 @@ every feature the app ships regardless of which delegated roles are or are not y
 `tests/validate-menu-role-gates.js` (`npm run check:menu-role-gates`, rule 8) fails when a menu gate leaves `admin` out.
 
 #### Scenario: Admin sees the Compliance item
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleMenus.test.mjs (node unit test, npm run test:js-unit): the built menu shows the entry to the admin role -->
+
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Compliance menu item is visible under Insight
@@ -191,6 +193,8 @@ every feature the app ships regardless of which delegated roles are or are not y
   external-training coverage data
 
 #### Scenario: Admin sees Book Conference Slots
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleMenus.test.mjs (node unit test, npm run test:js-unit): the built menu shows the entry to the admin role -->
+
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Book Conference Slots menu item is visible under Conferences

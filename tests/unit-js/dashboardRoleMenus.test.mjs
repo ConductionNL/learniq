@@ -27,6 +27,7 @@ const FRAGMENTS = readdirSync(dir)
 
 /** The dashboard views the role resolver grants each role. */
 const VIEWS = {
+	admin: ['teacher', 'student'],
 	instructor: ['teacher', 'student'],
 	coordinator: ['teacher', 'student'],
 	guardian: ['student'],
@@ -123,4 +124,14 @@ test('a learner sees exactly the six learner entries of the role-gated menu', ()
 		['CatalogueMenu', 'CheckInMenu', 'MyElectivesMenu', 'MyEvaluationsMenu', 'MyWorkGroupsMenu', 'TimetablesMenu'],
 	)
 	assertMenu('learner', ['MyTimetableMenu'], ['BookConferenceSlotsMenu', 'Courses', ...ADMIN_ONLY])
+})
+
+// @spec openspec/specs/dashboard/spec.md#scenario-admin-sees-the-compliance-item
+test('an admin sees the Compliance entry', () => {
+	assertMenu('admin', ['GroupCompliance'], [])
+})
+
+// @spec openspec/specs/dashboard/spec.md#scenario-admin-sees-book-conference-slots
+test('an admin sees Book a conversation under the parent conferences group', () => {
+	assertMenu('admin', ['BookConferenceSlotsMenu'], [])
 })
