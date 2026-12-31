@@ -402,6 +402,8 @@ test.describe('po: teacher and parent flows', () => {
 		await pickChild(form, CHILD.name)
 		await form.getByLabel('Wat de leerkracht vooraf moet weten').fill(note)
 		await shot(parent, 'd0-booking-form')
+		// The form asks for no time: checked before sending, while the form is surely on the page.
+		await expect(form.getByLabel(/tijd/i)).toHaveCount(0)
 		await form
 			.getByRole('button', { name: 'Voorkeur versturen', exact: true })
 			.click()
@@ -419,14 +421,11 @@ test.describe('po: teacher and parent flows', () => {
 				{ timeout: 15_000 },
 			)
 			.toEqual(['submitted'])
-		// The school plans the time: the stored request names no time, and the form asked for none.
+		// The school plans the time: the stored request names no time.
 		const sent = (
 			await portalRows('conference-signup', 'parentConferenceSignups')
 		).filter((row) => row.conferenceRoundId === round.id)
 		expect(sent.map((row) => row.slotId ?? null)).toEqual([null])
-		await expect(
-			form.getByRole('combobox', { name: /tijd/i }),
-		).toHaveCount(0)
 		await expect(
 			parent.getByRole('cell', { name: note, exact: true }),
 		).toBeVisible({ timeout: 15_000 })
