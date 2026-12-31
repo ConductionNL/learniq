@@ -308,6 +308,7 @@ class AttendanceSummaryServiceTest extends TestCase {
 	 * A recount counts the whole year again and replaces stale numbers on the existing row.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-approving-an-absence-report-moves-the-day-to-with-permission
 	 */
 	public function testARecountReplacesTheStoredNumbers(): void {
 		// The excuse was approved: the record is excused now.
