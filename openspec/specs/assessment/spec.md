@@ -952,6 +952,7 @@ A write to `proctoring-session` by a user outside `instructors` and `compliance-
 - **WHEN** the user chooses Annul
 - **THEN** the flag is `annulled`, `reviewedBy` is that user and `reviewedAt` is the server time
 - **AND** the linked `AssessmentResult` is unchanged
+- @e2e exclude covered in part by PHPUnit `ProctoringFlagReviewGuardTest::testStaffDecideAndTheServerStampsWhoDecided`: a compliance officer's annul is stored as `annulled`, with `reviewedBy` the caller and `reviewedAt` the server time over a forged body; the linked `AssessmentResult` is not touched by the guard and is not asserted there
 
 #### Scenario: A decision is not changed afterwards
 
