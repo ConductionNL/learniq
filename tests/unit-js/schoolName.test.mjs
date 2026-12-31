@@ -33,6 +33,7 @@ test('a role without a text line has no line', () => {
 	assert.equal(roleLine({ hr: 1 }, 'hr'), '')
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-one-school
 test('the HR line names the school on every dashboard page, in Dutch', () => {
 	const nl = JSON.parse(read('l10n/source/nl.json')).translations
 	const pages = JSON.parse(read('src/manifest.d/dashboard.json')).pages.filter(

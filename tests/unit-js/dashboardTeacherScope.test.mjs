@@ -45,6 +45,7 @@ function dashboard(activeRole, answers = {}) {
 	return instanceOf(component, { activeRole })
 }
 
+// @spec openspec/specs/dashboard/spec.md#scenario-the-teacher-of-groep-7-sees-groep-7
 test('a group teacher gets the cohorts they teach and the courses those cohorts and programmes run', async () => {
 	const vm = dashboard('teacher', {
 		Cohort: { data: { results: [
