@@ -196,6 +196,8 @@ The screen's address MUST show, without a signed-in user, the day's lessons in i
 
 #### Scenario: The hall screen shows a cancelled lesson
 
+<!-- @e2e exclude covered by DisplayScreenPublicControllerTest::testCancelledLessonIsMarked (phpunit: the 4 havo lesson Wiskunde B at 10:15 comes back from the screen's token address marked cancelled, with group and room) -->
+
 - **GIVEN** the screen "Aula gebouw A" and the lesson "Wiskunde B, 4 havo" at 10:15 cancelled this morning
 - **WHEN** the screen's browser opens its address
 - **THEN** the list shows the 10:15 lesson for 4 havo marked cancelled
