@@ -133,10 +133,6 @@ test.describe('merge a duplicate learner account', () => {
 
 	// @e2e openspec/specs/learner-account-merge/spec.md#scenario-a-teacher-does-not-see-the-action
 	test('an instructor is not offered the merge', async ({ browser }) => {
-		test.fixme(
-			true,
-			'Found live 17 Nov: the page offers "Merge into another account" to an instructor; the manifest action has no role gate. Who may merge is a decision, so this stays a known failure.',
-		)
 		const page = await signInAs(browser, teacher)
 		await page.goto(`/index.php/apps/learniq/learner-profiles/${ids.B}`)
 		await expect(
