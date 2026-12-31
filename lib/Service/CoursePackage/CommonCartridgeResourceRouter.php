@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\CoursePackage;
 
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Maps a single Common Cartridge resource onto Learniq objects + a report entry.
@@ -248,11 +249,16 @@ class CommonCartridgeResourceRouter {
 	 *
 	 * @return void
 	 *
-	 * @throws \Throwable When the Lesson cannot be saved.
+	 * @throws \Throwable When the shown object got no id or the Lesson cannot be saved.
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
 	 */
 	private function createSlotLesson(ResourceSlot $slot, array $owner): void {
+		if ($owner['uuid'] === null || $owner['uuid'] === '') {
+			// A Lesson that points at nothing is never saved: the resource is reported dropped instead.
+			throw new RuntimeException((self::DISCARD_LABELS[$owner['schema']] ?? $owner['schema']).' could not be created, so no Lesson shows it');
+		}
+
 		$lesson = ['courseId' => $slot->courseId, 'title' => $slot->lessonTitle ?? $slot->resource['title'], 'order' => $slot->lessonOrder ?? 0];
 		$lesson += ['contentType' => $owner['contentType'], 'contentRef' => (string) $owner['uuid']];
 		try {
