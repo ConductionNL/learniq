@@ -117,6 +117,7 @@ class AbsentTodayTest extends TestCase {
 	 * A report today by a parent, an unreported absence in her lesson, and a report for another teacher's hour.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-3hv-b-on-monday
 	 */
 	public function testSheSeesWhoMissesHerLessonsAndWhy(): void {
 		$group = self::group(
