@@ -56,6 +56,7 @@ class SubjectStandingTest extends TestCase {
 	 * The board's numbers: 26,0 over 5, a 6,0 needed, 5,0/6,0/7,0 give 5,1/5,5/5,9.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/grading/spec.md#scenario-wiskunde-a-under-55
 	 */
 	public function testTheBoardsWiskundeA(): void {
 		$standing = (new SubjectStanding())->fieldsOf(breakdown: self::BREAKDOWN, plan: self::PLAN, dueAt: '2026-11-10T08:30:00+01:00');

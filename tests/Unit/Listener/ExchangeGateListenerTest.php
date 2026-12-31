@@ -145,6 +145,7 @@ class ExchangeGateListenerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-a-succeeded-swv-exchange-routes-its-support-request
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-supportrequest-tracks-the-routed-job-through-to-decision
 	 */
 	public function testTheSwvHandOffSucceeded(): void {
 		$state = 'submitted';

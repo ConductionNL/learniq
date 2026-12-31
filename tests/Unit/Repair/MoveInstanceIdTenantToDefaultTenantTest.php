@@ -155,6 +155,7 @@ class MoveInstanceIdTenantToDefaultTenantTest extends TestCase {
 	 * Only instance-id rows move, to the default tenant, with RBAC and multitenancy off.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/tenancy/spec.md#scenario-an-old-row-is-moved-once
 	 */
 	public function testOnlyInstanceIdRowsMove(): void {
 		$this->rows = [
@@ -196,6 +197,7 @@ class MoveInstanceIdTenantToDefaultTenantTest extends TestCase {
 	 * A second run finds nothing to move.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/tenancy/spec.md#scenario-an-old-row-is-moved-once
 	 */
 	public function testASecondRunMovesNothing(): void {
 		$this->rows = ['signature' => [['id' => 's-1', 'tenant_id' => self::INSTANCE]]];

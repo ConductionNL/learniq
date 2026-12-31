@@ -119,6 +119,7 @@ class SupportRequestAndVisitReportRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-tlv-application-is-made-for-a-support-request-and-points-back-to-it
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-tlv-application-without-a-support-request-is-refused
 	 */
 	public function testATlvApplicationWithoutASupportRequestIsRefused(): void {
 		$payload = ['arrangementType' => 'Plaatsing in het speciaal basisonderwijs', 'tenant_id' => self::TENANT];

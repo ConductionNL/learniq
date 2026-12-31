@@ -92,6 +92,7 @@ class ParticipantSitePagesTest extends TestCase {
 	 * and every field a block reads is projected.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-participant-with-an-open-offer
 	 */
 	public function testTheOverviewShowsTheNextCourseDayFirst(): void {
 		$manifest = self::manifest();

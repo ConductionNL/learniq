@@ -105,6 +105,7 @@ class EdciPayloadBuilderTest extends TestCase {
 	 * The Europass form is identified by `urn:uuid:<credential id>` and carries no verification URL of its own.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-credential-issued-with-verifiable-url
 	 */
 	public function testTheEuropassFormIsIdentifiedByAUrnUuidAndCarriesNoUrl(): void {
 		$payload = (new EdciPayloadBuilder())->build(

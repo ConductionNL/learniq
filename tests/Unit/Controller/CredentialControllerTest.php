@@ -131,6 +131,7 @@ class CredentialControllerTest extends TestCase {
 	 * The holder receives the PDF, named after the course and the issue date.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-the-holder-downloads
 	 */
 	public function testTheHolderDownloads(): void {
 		$response = $this->controller(userId: 'tom')->pdf(id: 'cred-1');

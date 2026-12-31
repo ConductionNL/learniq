@@ -66,6 +66,7 @@ class AttendanceSummaryCalculatorTest extends TestCase {
 	 * Days, permission and lateness of a primary school pupil.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-primary-school-pupils-year-adds-up
 	 */
 	public function testCountsDaysPermissionAndLateness(): void {
 		$sessions = AttendanceSummaryCalculator::sessionDays(

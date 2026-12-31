@@ -132,6 +132,7 @@ class LearningPlanEvaluationHandlerTest extends TestCase {
 	 * Outcomes update the goals of an entity plan, and the next review date is set.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-coordinator-records-the-evaluation
 	 */
 	public function testOutcomesAndNextReviewAreSaved(): void {
 		$plan = $this->createMock(ObjectEntity::class);
