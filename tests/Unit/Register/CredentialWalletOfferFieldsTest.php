@@ -66,12 +66,12 @@ class CredentialWalletOfferFieldsTest extends TestCase {
 		$schema = self::credential();
 
 		foreach (self::WALLET_FIELDS as $field) {
-			$this->assertArrayHasKey($field, $schema['properties'], $field.' is declared');
-			$this->assertTrue($schema['properties'][$field]['nullable'], $field.' is nullable');
-			$this->assertNotContains($field, $schema['required'], $field.' is not required');
+			$this->assertArrayHasKey(key: $field, array: $schema['properties'], message: $field.' is declared');
+			$this->assertTrue(condition: $schema['properties'][$field]['nullable'], message: $field.' is nullable');
+			$this->assertNotContains(needle: $field, haystack: $schema['required'], message: $field.' is not required');
 		}
 
-		$this->assertNull($schema['properties']['walletOfferStatus']['default']);
+		$this->assertNull(actual: $schema['properties']['walletOfferStatus']['default']);
 	}//end testAWalletFieldIsNullableWithANullDefaultAndNeverRequired()
 
 	/**
@@ -84,11 +84,11 @@ class CredentialWalletOfferFieldsTest extends TestCase {
 	public function testTheWalletStatusIsAnEnumAndTheTimestampsAreDateTimes(): void {
 		$properties = self::credential()['properties'];
 
-		$this->assertSame(['offered', 'claimed', 'revoked'], $properties['walletOfferStatus']['enum']);
-		$this->assertSame('date-time', $properties['walletOfferedAt']['format']);
-		$this->assertSame('date-time', $properties['walletClaimedAt']['format']);
-		$this->assertSame('string', $properties['walletAttestationRef']['type']);
-		$this->assertSame('string', $properties['walletOfferError']['type']);
+		$this->assertSame(expected: ['offered', 'claimed', 'revoked'], actual: $properties['walletOfferStatus']['enum']);
+		$this->assertSame(expected: 'date-time', actual: $properties['walletOfferedAt']['format']);
+		$this->assertSame(expected: 'date-time', actual: $properties['walletClaimedAt']['format']);
+		$this->assertSame(expected: 'string', actual: $properties['walletAttestationRef']['type']);
+		$this->assertSame(expected: 'string', actual: $properties['walletOfferError']['type']);
 	}//end testTheWalletStatusIsAnEnumAndTheTimestampsAreDateTimes()
 
 	/**
@@ -101,8 +101,8 @@ class CredentialWalletOfferFieldsTest extends TestCase {
 	public function testTheLifecycleIsNotAWalletState(): void {
 		$lifecycle = self::credential()['properties']['lifecycle'];
 
-		$this->assertSame(['issued', 'revoked', 'expired'], $lifecycle['enum']);
-		$this->assertSame('issued', $lifecycle['default']);
+		$this->assertSame(expected: ['issued', 'revoked', 'expired'], actual: $lifecycle['enum']);
+		$this->assertSame(expected: 'issued', actual: $lifecycle['default']);
 	}//end testTheLifecycleIsNotAWalletState()
 
 	/**
@@ -115,8 +115,8 @@ class CredentialWalletOfferFieldsTest extends TestCase {
 	public function testOfferToWalletIsASelfLoopOnIssuedThatRequiresTheDelegationService(): void {
 		$transition = self::credential()['x-openregister-lifecycle']['transitions']['offerToWallet'];
 
-		$this->assertSame(['issued'], $transition['from']);
-		$this->assertSame('issued', $transition['to']);
-		$this->assertSame('OCA\Learniq\Service\WalletOfferDelegationService', $transition['requires']);
+		$this->assertSame(expected: ['issued'], actual: $transition['from']);
+		$this->assertSame(expected: 'issued', actual: $transition['to']);
+		$this->assertSame(expected: 'OCA\Learniq\Service\WalletOfferDelegationService', actual: $transition['requires']);
 	}//end testOfferToWalletIsASelfLoopOnIssuedThatRequiresTheDelegationService()
 }//end class
