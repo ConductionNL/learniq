@@ -28,6 +28,7 @@ test('staff and the exam board may withdraw an exemption request, a learner may 
 	assert.equal(canWithdrawExemption(['student']), false)
 })
 
+// @spec openspec/specs/exam-board/spec.md#scenario-only-the-exam-board-gets-the-decision-forms
 test('the decision section gates its decision forms on the exam board, not on isAdmin', () => {
 	const source = readFileSync(new URL('../../src/components/sections/ExamCaseDecisions.vue', import.meta.url), 'utf8')
 	assert.doesNotMatch(source, /isAdmin/)

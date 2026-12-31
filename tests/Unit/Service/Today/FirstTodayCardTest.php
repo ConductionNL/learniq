@@ -198,6 +198,7 @@ class FirstTodayCardTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/exam-board/spec.md#scenario-engels-spreken
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-fourteen-results
 	 */
 	public function testTheExamCommitteeCardsNameTheTermAndTheSittings(): void {
 		$responded = $this->card()->describe(

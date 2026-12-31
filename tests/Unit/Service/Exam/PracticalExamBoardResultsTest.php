@@ -106,6 +106,14 @@ class PracticalExamBoardResultsTest extends TestCase {
 		return new PracticalExamBoardResults(objectService: $objects);
 	}
 
+	/**
+	 * Only the assessment both assessors signed reaches the board, with both signatures and each one's assurance level.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/exam-board/spec.md#scenario-one-signature-is-not-enough
+	 * @spec openspec/specs/exam-board/spec.md#scenario-both-have-signed
+	 */
 	public function testOnlyTheAssessmentBothAssessorsSignedReachesTheBoard(): void {
 		$results = $this->service()->forSitting(sittingId: self::SITTING);
 
