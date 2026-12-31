@@ -1557,6 +1557,7 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 - **WHEN** a teacher uploads it on the import screen and chooses "Pakket importeren"
 - **THEN** the course has one new lesson with `contentType: scorm12` and a `contentRef` that points at the unpacked `index.html`
 - **AND** the import report lists the SCO as imported
+<!-- @e2e exclude covered in part by ScormCourseImporterTest::testASingleScoPackageBecomesOneScorm12Lesson (phpunit): the zip becomes one scorm12 lesson pointing at the unpacked index.html and the report lists the SCO as imported; the upload screen and the "Pakket importeren" button need a browser -->
 
 #### Scenario: A package with three SCOs
 
