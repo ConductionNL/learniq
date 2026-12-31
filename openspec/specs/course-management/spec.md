@@ -101,6 +101,8 @@ statement whose actor cannot be authenticated MUST NOT be stored. The SCORM 1.2 
 same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups.
 
 #### Scenario: Run cmi5/xAPI content with SCORM fallback
+
+<!-- @e2e exclude covered by tests/unit-js/lessonPlayerLaunch.test.mjs 'a cmi5 package launches, is unavailable without a package or service, and reports a refusal' (the cmi5 launch against the LRS; node unit test, npm run test:js-unit) and tests/unit-js/scorm12Runtime.test.mjs (the SCORM 1.2 shim and the statement it posts); SCORM 2004 is a follow-up and has no test -->
 - **GIVEN** a lesson backed by a content package
 - **WHEN** a learner launches the lesson
 - **THEN** the system runs cmi5 + xAPI content natively
@@ -120,7 +122,7 @@ same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups
 
 #### Scenario: A cmi5 lesson gracefully degrades until the sibling ingest change ships
 
-<!-- @e2e exclude covered by tests/unit-js/lessonPlayerLaunch.test.mjs 'a cmi5 package launches, is unavailable without a package or service, and reports a refusal' (node unit test, npm run test:js-unit): a 404 or 503 from the cmi5 launch sets the player unavailable with launching false, which is the state that renders the 'cmi5 playback is not yet available for this lesson' empty state, not a spinner or an error -->
+<!-- @e2e exclude covered by tests/unit-js/lessonPlayerLaunch.test.mjs 'a cmi5 package launches, is unavailable without a package or service, and reports a refusal' (a 404 and a 503 both set cmi5.available to false and end the launching state; seen failing with the 503 no longer treated as unavailable; the template shows the empty state when cmi5.available is false, its wording is not asserted) -->
 
 - **GIVEN** a `Lesson` with `contentType: "cmi5"` and the launch endpoint answers 503 (no cmi5 launch key
   provisioned yet) or 404
@@ -866,6 +868,8 @@ MUST leave the lesson and the actions unchanged.
 
 #### Scenario: A teacher without hermiq sees no assist actions
 
+<!-- @e2e exclude covered in part by tests/unit-js/lessonAssist.test.mjs 'isHermiqEnabled reads the enabled-apps web roots' (node unit test, npm run test:js-unit: without hermiq among the enabled apps the assist is off). Not asserted: the composer hiding its panel and block action, or that no request is sent -->
+
 - **GIVEN** a Nextcloud instance where the hermiq app is not enabled
 - **WHEN** a teacher opens `LessonComposer` for a lesson
 - **THEN** no assist panel and no "rewrite simpler" block action render
@@ -880,6 +884,8 @@ MUST leave the lesson and the actions unchanged.
 - **AND** no block is added to the lesson
 
 #### Scenario: The model gives no usable answer
+
+<!-- @e2e exclude covered in part by tests/unit-js/lessonAssist.test.mjs 'every answer falls into one outcome class' and 'each outcome carries its reason, and only ok carries the answer' (node unit test, npm run test:js-unit: a `provider-error` answer is classed `retry` with that reason and carries no data). Not asserted: the panel's note and the actions staying available -->
 
 - **GIVEN** hermiq's feature is enabled and the model call fails
 - **WHEN** the teacher runs "Draft an outline"
@@ -1030,11 +1036,15 @@ The app MUST provide initial state `storeAccess` as `{install, publish}` for the
 The Learniq admin settings page MUST offer a "Marketplace" section with the registry address, the register and the token. `GET /api/admin/store-registry` and `PUT /api/admin/store-registry` MUST be admin-only. The GET MUST return the address, the register and whether a token is set, and MUST NOT return the token. The PUT MUST accept an empty address (which disconnects the store) or an absolute `http` or `https` URL without user credentials, a register that is empty or a lowercase slug, and a token that is kept when omitted, replaced when given, and removed when `clearToken` is true. The token MUST be stored as a sensitive app config value under `registry_token`; the address and register under `registry_url` and `registry_register`, the keys the store plane reads.
 
 #### Scenario: An administrator connects a registry
+
+<!-- @e2e exclude covered in part by StoreRegistrySettingsControllerTest::testConnectingStoresTheTokenAsSensitive and ::testShowNeverReturnsTheToken (phpunit: saving stores the address, the register and the token, the token as sensitive, and the answer says a token is set without returning it). Not asserted: the admin settings section showing "A token is set" -->
 - **GIVEN** an administrator on the Learniq admin settings page
 - **WHEN** they enter `https://store.example.nl`, register `learniq` and token `YOUR_TOKEN_HERE`, and save
 - **THEN** the three keys are stored, the token as sensitive, and the section shows "A token is set" without the value
 
 #### Scenario: A malformed address is refused
+
+<!-- @e2e exclude covered by StoreRegistrySettingsControllerTest::testMalformedInputIsRefused (phpunit: ftp, no scheme, credentials in the address, no host and a bad register each answer 400 and store nothing) -->
 - **GIVEN** an administrator
 - **WHEN** they save the address `ftp://store.example.nl` or `https://user:CHANGE_ME@store.example.nl`
 - **THEN** the response is 400 and nothing is stored
@@ -1124,6 +1134,8 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 - **THEN** no read rule admits the guardian
 
 #### Scenario: A teacher reads the notes of a lesson
+
+<!-- @e2e exclude covered in part by TeacherNoteLearnerAccessTest::testTeachersReadAndWriteNotes (phpunit: the teacher groups the register names can read and write a note). Not asserted: the composer listing them -->
 - **GIVEN** a teacher in `instructors`
 - **WHEN** the composer lists the lesson's notes
 - **THEN** the notes are returned
@@ -1143,11 +1155,15 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 `LessonComposer` MUST load the lesson's `LessonTeacherNote` objects and show each at its place among the blocks: after the block named by `afterBlockId`, or first when that is empty or no longer exists, ordered by `position`. On save it MUST write the lesson's blocks without any note, then create each new note, update each changed note, and delete each note the teacher removed, matched by `blockId`. A failed note write MUST report that the lesson was saved but a note was not.
 
 #### Scenario: A teacher adds a note after the second block
+
+<!-- @e2e exclude covered in part by tests/unit-js/teacherNotes.test.mjs 'notes leave the lesson blocks with their anchor and position', 'the serialiser never sends a note inside a lesson, whatever it is given' and 'diff creates new notes, updates changed ones and removes deleted ones by blockId' (node unit test, npm run test:js-unit: the notes leave the blocks with their anchor, the serialiser never sends one inside a lesson, and the note is created with its `afterBlockId`). Not asserted: the composer's save against the live objects API -->
 - **GIVEN** a lesson with blocks A and B
 - **WHEN** the teacher adds a note after B and saves
 - **THEN** the lesson's `blocks` are A and B only, and one `LessonTeacherNote` exists with `afterBlockId` B
 
 #### Scenario: A teacher deletes a note
+
+<!-- @e2e exclude covered in part by tests/unit-js/teacherNotes.test.mjs 'diff creates new notes, updates changed ones and removes deleted ones by blockId' (node unit test, npm run test:js-unit: a note the teacher removed is in the diff's delete list). Not asserted: the composer's save against the live objects API -->
 - **GIVEN** a lesson with one stored note
 - **WHEN** the teacher removes it in the composer and saves
 - **THEN** that `LessonTeacherNote` is deleted
@@ -1263,6 +1279,8 @@ a row that belongs to another teacher (404) or that is not `detected` (409). Dis
 `dismissed` without reading the file.
 
 #### Scenario: A teacher dismisses a file
+
+<!-- @e2e exclude covered by tests/unit-js/lessonOnboarding.test.mjs ('dismissing sends only the lifecycle, and the lifecycle can take it', node test): the request carries only `lifecycle: dismissed` and the row schema's `dismiss` transition ends in `dismissed`; not asserted here: that the page's button sends it, or that the file is left unread. -->
 
 - **GIVEN** a detected row for `Rooster.docx`
 - **WHEN** the teacher chooses "Dismiss"

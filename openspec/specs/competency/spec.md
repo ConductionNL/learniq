@@ -354,6 +354,8 @@ what learners have mastered.
 
 #### Scenario: The report is a menu entry, not a card
 
+<!-- @e2e exclude covered by tests/unit-js/curriculumCoverageMenuEntry.test.mjs 'the Curriculum coverage report has a menu entry that routes to its page' and 'no card of the Reports page opens the Curriculum coverage report' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the merged manifest
 - **WHEN** the Learning menu and the Reports page are read
 - **THEN** a "Curriculum coverage" entry routes to `CurriculumCoverageMatrix`, and no Reports card does
@@ -421,7 +423,7 @@ Course`, default `null`. learniq models a subject as a `Course` row, the same re
 mean the goal is cross-subject or not yet linked.
 
 #### Scenario: A rekenen-wiskunde goal is linked to the school's rekenen course
-@e2e exclude covered in part by tests/unit-js/competencySubjectLink.test.mjs (node test: Competency.subjectId is a nullable UUID reference to Course in the register, and the Competency detail page has a Related panel); that OpenRegister stores the value and the panel resolves the course at runtime is not asserted
+@e2e tests/e2e/competency-subject-link.spec.ts
 
 
 - **GIVEN** a `Course` row named "Rekenen-wiskunde" standing for the subject
