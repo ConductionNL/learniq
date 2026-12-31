@@ -262,6 +262,8 @@ The staff list of pupils of a group MUST offer the columns its school kind decla
 - **THEN** Lina's Vandaag reads "Tandarts tot 11.30", Hamza's "Ziek gemeld", and the view "Afwezig vandaag" reads 2
 
 #### Scenario: The mentor's list of a vo school reads as board vaartveld/LqList
+
+<!-- @e2e exclude covered in part by PupilListTest::testVerasRowCarriesWhatThePrimaryListShows, ::testThreeInsufficientGradesAreASignal, ::testTheSavedViewsCount and ::testPresentThisYearIsAShareOfTheSchoolDaysHeld, PupilListHeadingTest::testTheMentorClass (phpunit) and tests/unit-js/pupilListCells.test.mjs 'the signal pill names the signal, and insufficient grades their count', 'the mentor talk reads its day and time, or that no time is chosen yet' and 'under present this year: days absent and times late, nothing when neither' (node unit test, npm run test:js-unit). Not asserted: the page as drawn, with no Add, import or delete -->
 - **GIVEN** the vo segment and Sanne, mentor of H4b, whose pupil Lisa has three insufficient grades, was absent one day and late twice, and booked no mentor talk
 - **WHEN** Sanne opens the list of her group
 - **THEN** the page is titled "Leerlingen" and offers "Mentorklas", "Al mijn klassen", "Met een signaal", "Afwezig vandaag" and "Nog geen gesprek", each with its count, and no Add, import or delete
