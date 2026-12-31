@@ -160,6 +160,32 @@ class StudentTimetableTest extends TestCase {
 	}//end testTheTimetableBlocksReadProjectedFields()
 
 	/**
+	 * Today's lessons with a cancellation: a cancelled lesson stays on the
+	 * overview, marked as cancelled through the block's own `cancelledWhen`,
+	 * because nothing on the collection or the join filters on the session's
+	 * lifecycle.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-todays-lessons-with-a-cancellation
+	 *
+	 * @return void
+	 */
+	public function testACancelledLessonStaysOnTodaysTimetableMarkedCancelled(): void {
+		$sessions = self::sessions();
+		$pages = array_column(self::manifest()['pages'], null, 'id');
+		$today = array_values(array_filter($pages['studentOverview']['blocks'], static fn (array $b): bool => $b['type'] === 'calendar'))[0];
+		$source = $today['sources'][0];
+
+		self::assertSame(['field' => 'lifecycle', 'in' => ['cancelled']], $source['cancelledWhen']);
+		self::assertContains('cancelled', self::schema(slug: 'session')['properties']['lifecycle']['enum']);
+		self::assertContains('lifecycle', $sessions['fields']);
+		// The only lifecycle condition is on the enrolment, never on the session.
+		self::assertSame('enrolment', $sessions['via']['schema']);
+		self::assertSame(['active'], $sessions['via']['when']['in']);
+		self::assertArrayNotHasKey('filter', $sessions);
+		self::assertArrayNotHasKey('when', $sessions);
+	}//end testACancelledLessonStaysOnTodaysTimetableMarkedCancelled()
+
+	/**
 	 * The vo example set gives Fenna de Jong the Monday of the board: seven
 	 * lessons through her active 3HV-B enrolment, the economics room change and
 	 * the cancelled last hour. Her completed 3HV-A enrolment adds nothing.
