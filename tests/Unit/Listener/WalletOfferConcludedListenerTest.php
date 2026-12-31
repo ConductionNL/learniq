@@ -109,6 +109,26 @@ class WalletOfferConcludedListenerTest extends TestCase {
 	}//end testClaimedEventTriggersRecordWalletClaim()
 
 	/**
+	 * A Credential read back without an `id` is transitioned by its `uuid`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-a-claimed-wallet-offer-updates-the-credentials-wallet-offer-status
+	 */
+	public function testACredentialWithOnlyAUuidIsTransitionedByItsUuid(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn([['uuid' => 'credential-3', 'walletAttestationRef' => 'offer-uuid-3']]);
+
+		$transitionEngine = $this->createMock(TransitionEngine::class);
+		$transitionEngine->expects($this->once())
+			->method('transition')
+			->with('credential-3', 'recordWalletClaim');
+
+		$listener = new WalletOfferConcludedListener($objectService, $transitionEngine, new NullLogger());
+		$listener->handle(new FakeWalletOfferConcludedEvent('offer-uuid-3', 'claimed'));
+	}//end testACredentialWithOnlyAUuidIsTransitionedByItsUuid()
+
+	/**
 	 * A non-claimed status (e.g. an intermediate/unknown status) is ignored
 	 * — no transition is triggered.
 	 *

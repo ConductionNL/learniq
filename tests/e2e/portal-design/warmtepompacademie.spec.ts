@@ -111,6 +111,7 @@ const FOOTER = [
 ]
 
 test.describe('warmtepompacademie: the website', () => {
+	// @e2e portal-contribution::the-academys-next-course-days
 	test('Home', async ({ page }, info) => {
 		await openSitePage(page, PORTAL, '/')
 		// The course days come from the live index: once the F-gassen day has
@@ -190,6 +191,7 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 		browser,
 	}, info) => {
 		// @e2e portal-contribution::linda-sees-the-f-gassen-certificates-first
+		// @e2e portal-contribution::the-overview-asks-for-youssefs-birth-date
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
 		const page = await signInAs(
 			browser,
@@ -308,6 +310,7 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 })
 
 test.describe('warmtepompacademie: Mijn academie (Tom Verbeek, participant)', () => {
+	// @e2e portal-contribution::tom-on-monday-5-october-2026
 	test('MobileHome: his next course day and his certificate', async ({
 		browser,
 	}, info) => {

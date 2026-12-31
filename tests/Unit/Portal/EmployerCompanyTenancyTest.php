@@ -29,6 +29,8 @@ use OCA\Learniq\Portal\PortalTenant;
 use OCA\Learniq\Portal\PortalTenants;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -36,12 +38,11 @@ use RuntimeException;
 
 /**
  * The company lies in the portal's organisation, or the check refuses.
- *
- * @covers \OCA\Learniq\Portal\EmployerCompanyTenancy
- * @covers \OCA\Learniq\Portal\PortalTenants
- * @covers \OCA\Learniq\Portal\PortalTenant
- * @covers \OCA\Learniq\Portal\ReadsOrganisationTenant
  */
+#[CoversClass(\OCA\Learniq\Portal\EmployerCompanyTenancy::class)]
+#[CoversClass(\OCA\Learniq\Portal\PortalTenants::class)]
+#[CoversClass(\OCA\Learniq\Portal\PortalTenant::class)]
+#[CoversTrait(\OCA\Learniq\Portal\ReadsOrganisationTenant::class)]
 class EmployerCompanyTenancyTest extends TestCase {
 
 	/**
@@ -150,12 +151,12 @@ class EmployerCompanyTenancyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingStoreRefuses(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('down'));
 		$tenancy = new EmployerCompanyTenancy(objectService: $objects, tenants: $this->tenants(), logger: new NullLogger());
 		self::assertSame(expected: EmployerCompanyTenancy::UNREADABLE, actual: $tenancy->verdict(organisationRef: 'co-a', organisation: 'school-a'));
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no openregister'));
 		$missing = new EmployerCompanyTenancy(
 			objectService: $objects,
@@ -174,7 +175,7 @@ class EmployerCompanyTenancyTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheRowWithTheAskedUuidCounts(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturn([OrEntityFactory::make(
 			data: ['id' => 'co-a', '@self' => ['organisation' => 'uuid-a']],
 			schema: 'client-organisation'
@@ -200,13 +201,13 @@ class EmployerCompanyTenancyTest extends TestCase {
 				return 'co-a';
 			}
 		};
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturn([$scalar, 'co-a', ['id' => 'co-a', '@self' => ['organisation' => 'uuid-a']]]);
 		$tenancy = new EmployerCompanyTenancy(objectService: $objects, tenants: $this->tenants(), logger: new NullLogger());
 
 		self::assertSame(expected: EmployerCompanyTenancy::HOLDS, actual: $tenancy->verdict(organisationRef: 'co-a', organisation: 'school-a'));
 
-		$only = $this->createMock(originalClassName: ObjectService::class);
+		$only = $this->createMock(type: ObjectService::class);
 		$only->method('findAll')->willReturn([$scalar]);
 		$none = new EmployerCompanyTenancy(objectService: $only, tenants: $this->tenants(), logger: new NullLogger());
 		self::assertSame(expected: EmployerCompanyTenancy::COMPANY_UNKNOWN, actual: $none->verdict(organisationRef: 'co-a', organisation: 'school-a'));
@@ -242,7 +243,7 @@ class EmployerCompanyTenancyTest extends TestCase {
 			'co-b' => ['id' => 'co-b', 'name' => 'Ander BV', '@self' => ['organisation' => 'uuid-b']],
 			'co-none' => ['id' => 'co-none', 'name' => 'Los BV'],
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$rows = [
 			'client-organisation' => $companies,
 			'vestiging' => [
@@ -305,7 +306,7 @@ class EmployerCompanyTenancyTest extends TestCase {
 				return new FakeOrganisationEntity(slug: $known[$slug][0], uuid: $known[$slug][1]);
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(PortalTenants::ORGANISATION_MAPPER)->willReturn($mapper);
 
 		return new PortalTenants(container: $container, logger: new NullLogger());
@@ -338,7 +339,7 @@ class EmployerCompanyTenancyTest extends TestCase {
 				return false;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(PortalTenants::ORGANISATION_MAPPER)->willReturn($mapper);
 		$tenants = new PortalTenants(container: $container, logger: new NullLogger());
 

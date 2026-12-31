@@ -29,14 +29,15 @@ use OCA\Learniq\Service\ReadableCopies;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Fenna's draft of "Leesverslag inleveren" for Nederlands.
- *
- * @covers \OCA\Learniq\Service\ReadableCopies
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\ReadableCopies::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class HandInsOnTheHomeworkPageTest extends TestCase {
 
 	private const NEDERLANDS = 'ee020005-0000-4000-8000-000000000004';
@@ -54,12 +55,12 @@ class HandInsOnTheHomeworkPageTest extends TestCase {
 			'course'     => [['id' => self::NEDERLANDS, 'name' => 'Nederlands']],
 			'assignment' => [['id' => self::LEESVERSLAG, 'title' => 'Leesverslag inleveren', 'courseId' => self::NEDERLANDS]],
 		];
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			static fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $store->findAll($config, $_rbac, $_multitenancy)
 		);
 
-		return new ReadableCopies(objectService: $objectService, users: $this->createMock(originalClassName: IUserManager::class));
+		return new ReadableCopies(objectService: $objectService, users: $this->createMock(type: IUserManager::class));
 	}//end copies()
 
 	/**

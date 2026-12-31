@@ -26,13 +26,13 @@ use OCA\Learniq\Listener\Support\SavedObjectChange;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SavedObjectChange.
- *
- * @covers \OCA\Learniq\Listener\Support\SavedObjectChange
  */
+#[CoversTrait(SavedObjectChange::class)]
 class SavedObjectChangeTest extends TestCase {
 
 	/**

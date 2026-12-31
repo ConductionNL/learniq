@@ -15,6 +15,7 @@ use DateTimeZone;
 use OCA\Learniq\Service\LessonNoteReader;
 use OCA\Learniq\Service\TimetableProjector;
 use OCA\Learniq\Tests\Support\CapturingLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,9 +23,8 @@ use PHPUnit\Framework\TestCase;
  * golden/TimetableProjectorWindow.json, case by case. With RECORD_GOLDEN=1
  * the file is written instead of compared. The default window depends on the
  * clock, so it is checked against the current week instead.
- *
- * @covers \OCA\Learniq\Service\TimetableProjector
  */
+#[CoversClass(\OCA\Learniq\Service\TimetableProjector::class)]
 class TimetableProjectorWindowGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/TimetableProjectorWindow.json';
@@ -36,7 +36,7 @@ class TimetableProjectorWindowGoldenTest extends TestCase {
 	 */
 	public function testWindowsMatchGolden(): void {
 		$logger = new CapturingLogger();
-		$projector = new TimetableProjector(logger: $logger, noteReader: $this->createMock(originalClassName: LessonNoteReader::class));
+		$projector = new TimetableProjector(logger: $logger, noteReader: $this->createMock(type: LessonNoteReader::class));
 
 		$actual = [];
 		foreach ([['2026-11-02T08:00:00+01:00', '2026-11-03'], ['2026-11-02', null], ['2026-11-02', ''], ['2026-11-02', '  '], ['2026-11-02', 'nonsense']] as [$from, $to]) {
@@ -79,7 +79,7 @@ class TimetableProjectorWindowGoldenTest extends TestCase {
 	 */
 	public function testTheDefaultWindowIsThisWeek(): void {
 		$logger = new CapturingLogger();
-		$projector = new TimetableProjector(logger: $logger, noteReader: $this->createMock(originalClassName: LessonNoteReader::class));
+		$projector = new TimetableProjector(logger: $logger, noteReader: $this->createMock(type: LessonNoteReader::class));
 		$monday = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('monday this week')->setTime(0, 0, 0);
 		$week = [$monday->format(DateTimeInterface::ATOM), $monday->modify('+7 days')->format(DateTimeInterface::ATOM)];
 
@@ -123,7 +123,7 @@ class TimetableProjectorWindowGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTodaysChangesAreOrderedByWhenTheyChanged(): void {
-		$projector = new TimetableProjector(logger: new CapturingLogger(), noteReader: $this->createMock(originalClassName: LessonNoteReader::class));
+		$projector = new TimetableProjector(logger: new CapturingLogger(), noteReader: $this->createMock(type: LessonNoteReader::class));
 		$today = gmdate('Y-m-d');
 		$sessions = [
 			['id' => 'late', 'changedAt' => $today . 'T15:00:00+00:00', 'startsAt' => '2027-01-04T09:00:00+00:00'],

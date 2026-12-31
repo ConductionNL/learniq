@@ -21,6 +21,8 @@ use OCA\Learniq\Service\Portal\PortalPermissionAnswer;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -29,13 +31,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * A guardian answers for her own child only, before the deadline, at or above
  * the school's assurance floor; one answer per child per request.
- *
- * @covers \OCA\Learniq\Service\Portal\PortalPermissionAnswer
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
- * @uses   \OCA\Learniq\Support\SerialisedRow
- * @uses   \OCA\Learniq\Support\TextValue
- * @uses   \OCA\Learniq\Service\Portal\PermissionAnswerStore
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalPermissionAnswer::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PermissionAnswerStore::class)]
 class PortalPermissionAnswerTest extends TestCase {
 
 	private const GUARDIAN = 'ee050010-0000-4000-8000-000000000001';
@@ -316,7 +317,7 @@ class PortalPermissionAnswerTest extends TestCase {
 	 */
 	public function testTheStoredAnswerBecomesADocumentOfTheChild(): void {
 		$kept      = [];
-		$documents = $this->createMock(originalClassName: PermissionAnswerDocument::class);
+		$documents = $this->createMock(type: PermissionAnswerDocument::class);
 		$documents->method('keep')->willReturnCallback(
 			static function (string $responseId, array $response, array $request) use (&$kept): bool {
 				$kept[] = ['responseId' => $responseId, 'response' => $response, 'request' => $request];
@@ -347,7 +348,7 @@ class PortalPermissionAnswerTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function testARefusedAnswerMakesNoDocument(): void {
-		$documents = $this->createMock(originalClassName: PermissionAnswerDocument::class);
+		$documents = $this->createMock(type: PermissionAnswerDocument::class);
 		$documents->expects($this->never())->method('keep');
 
 		$outcome = $this->answers(documents: $documents)->answer(

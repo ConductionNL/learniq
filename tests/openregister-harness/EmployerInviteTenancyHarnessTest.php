@@ -76,6 +76,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -91,9 +92,8 @@ foreach (ClassLoader::getRegisteredLoaders() as $loader) {
 
 /**
  * Another organisation's company answers like an unknown one, whatever OpenRegister's read rule returns.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class EmployerInviteTenancyHarnessTest extends TestCase {
 
 	/**
@@ -116,32 +116,32 @@ class EmployerInviteTenancyHarnessTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('hr-home');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn(['hr']);
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(type: RegisterMapper::class);
 		$registerMapper->method('getAllRegisterIdsWithSchema')->willReturn([]);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$conditionMatcher = $this->createMock(originalClassName: ConditionMatcher::class);
+		$userManager = $this->createMock(type: IUserManager::class);
+		$conditionMatcher = $this->createMock(type: ConditionMatcher::class);
 		$conditionMatcher->method('resolveDynamicValue')->willReturnCallback(
 			static fn (mixed $value): mixed => match ($value) {
 				'$organisation' => 'org-home',
 				default => $value,
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 
 		$permissionHandler = new PermissionHandler(
 			caller: new PermissionCallerServices(userSession: $userSession, userManager: $userManager, groupManager: $groupManager, appConfig: $appConfig),
 			data: new PermissionDataServices(
-				schemaMapper: $this->createMock(originalClassName: SchemaMapper::class),
-				objectEntityMapper: $this->createMock(originalClassName: MagicMapper::class),
+				schemaMapper: $this->createMock(type: SchemaMapper::class),
+				objectEntityMapper: $this->createMock(type: MagicMapper::class),
 				container: $container,
 				logger: $logger
 			),
@@ -263,7 +263,7 @@ class EmployerInviteTenancyHarnessTest extends TestCase {
 	 * @return EmployerPortalInvitation
 	 */
 	private function invitation(): EmployerPortalInvitation {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config=[], bool $_rbac=true, bool $_multitenancy=true): array {
 				$this->reads[] = [$_rbac, $_multitenancy];
@@ -277,7 +277,7 @@ class EmployerInviteTenancyHarnessTest extends TestCase {
 
 		return new EmployerPortalInvitation(
 			objectService: $objects,
-			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			dispatcher: $this->createMock(type: IEventDispatcher::class),
 			logger: new NullLogger(),
 			provisionEventClass: HarnessProvisionEvent::class,
 			claimEventClass: HarnessClaimEvent::class
@@ -368,26 +368,26 @@ class EmployerInviteTenancyHarnessTest extends TestCase {
 	 * @return MagicSearchHandler
 	 */
 	private function searchHandler(): MagicSearchHandler {
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(type: IDBConnection::class);
 		$connection->method('quote')->willReturnCallback(static fn ($value): string => "'" . str_replace("'", "''", (string)$value) . "'");
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
+		$queryBuilder = $this->createMock(type: IQueryBuilder::class);
 		$queryBuilder->method('getConnection')->willReturn($connection);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
-		$organisation = $this->createMock(originalClassName: MagicOrganizationHandler::class);
+		$organisation = $this->createMock(type: MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-home']]);
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		return new MagicSearchHandler(
 			$db,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(type: LoggerInterface::class),
 			$this->rbac,
 			$organisation,
-			$this->createMock(originalClassName: SchemaTypeConverter::class),
-			$this->createMock(originalClassName: DateTimeNormalizer::class),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+			$this->createMock(type: SchemaTypeConverter::class),
+			$this->createMock(type: DateTimeNormalizer::class),
+			relatedRows: $this->createMock(type: RelatedRowQueryApplier::class)
 		);
 	}//end searchHandler()
 }//end class

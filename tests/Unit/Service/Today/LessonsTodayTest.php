@@ -202,6 +202,23 @@ class LessonsTodayTest extends TestCase {
 	}//end testACancelledLessonIsNotNext()
 
 	/**
+	 * A cancelled lesson does not name its test and stays cancelled.
+	 *
+	 * @return void
+	 */
+	public function testACancelledLessonDoesNotNameItsTest(): void {
+		$cancelled = self::lesson(id: 's5', hour: 5, start: '12:40', end: '13:30', title: 'Nederlands', courseId: 'nl');
+		$cancelled['lifecycle'] = 'cancelled';
+		$group = self::group(sessions: [$cancelled]);
+
+		$rows = (new LessonsToday(l10n: $this->l10n()))->rows(groups: [$group], uid: 'pieter', now: self::at('08:00'), tests: ['s5' => 'SO spelling']);
+		$row  = $rows[array_key_last($rows)];
+
+		self::assertSame('cancelled', $row['state']);
+		self::assertStringNotContainsString('SO spelling', $row['line']);
+	}//end testACancelledLessonDoesNotNameItsTest()
+
+	/**
 	 * A group without subject teacher assignments is taught whole by its teachers; a cover is the substitute's.
 	 *
 	 * @return void

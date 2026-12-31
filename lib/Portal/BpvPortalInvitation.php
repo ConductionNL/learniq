@@ -39,7 +39,6 @@ use OCA\Learniq\Kernel\Contracts\BpvPortalInvitationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
-use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -50,6 +49,8 @@ use Throwable;
  * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
  */
 class BpvPortalInvitation implements BpvPortalInvitationInterface {
+
+	use PortalInvitationReplies;
 
 	/**
 	 * Portaliq's provision event (portal-identity-space REQ-PIS-001/003).
@@ -378,28 +379,4 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 			);
 		}
 	}//end remember()
-
-	/**
-	 * Dispatch one typed event.
-	 *
-	 * @param object $event The event.
-	 *
-	 * @return void
-	 */
-	private function dispatch(object $event): void {
-		if ($event instanceof Event === true) {
-			$this->dispatcher->dispatchTyped($event);
-		}
-	}//end dispatch()
-
-	/**
-	 * A refusal answer.
-	 *
-	 * @param string $reason The refusal reason.
-	 *
-	 * @return array{status: string, reason: string}
-	 */
-	private static function refused(string $reason): array {
-		return ['status' => 'refused', 'reason' => $reason];
-	}//end refused()
 }//end class

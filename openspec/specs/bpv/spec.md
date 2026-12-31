@@ -195,6 +195,7 @@ idiom) — the former emitting the `GradeEntry` as before, the latter creating o
 `lib/Portal/PortalContributionProvider.php` MUST add a `praktijkopleider` audience to `getAudiences()`, scoped by a **direct** match (`praktijkopleiderId == subject.subjectRef` on `BpvPlacement`/`WerkprocesAssessment`/`PokSignature`) — never a reverse join — and MUST return `null` for any subject whose audience it does not recognise (fail-closed, matching the existing `student`/`parent` branches).
 
 #### Scenario: A praktijkopleider sees only their own placements, field-projected
+<!-- @e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testPraktijkopleiderManifestShape (phpunit): the collection is scoped to the subject and its fields exclude schoolCoachId, trainingCompanyVerification and leerbedrijfVerification.raw. The test names the scope field practicalTrainerId, the scenario text says praktijkopleiderId -->
 - **GIVEN** a portal subject with `audience: "praktijkopleider"` and `subjectRef` equal to a `Praktijkopleider` object UUID
 - **WHEN** `getContribution()` is called
 - **THEN** the returned manifest's `bpvPlacements` collection is scoped by `praktijkopleiderId == subjectRef`, and its `fields` whitelist excludes `schoolCoachId` and `leerbedrijfVerification.raw`
@@ -203,6 +204,7 @@ idiom) — the former emitting the `GradeEntry` as before, the latter creating o
 The `createWerkprocesAssessment` and `signPraktijkovereenkomst` portal actions MUST be `type: "create"` with `scopeField` stamped server-side from `subject.subjectRef` (never accepted from the request body), a strict field whitelist that excludes any grade/status/staff-decision field, and `minTrust: "substantial"`.
 
 #### Scenario: A werkproces assessment is created with a server-stamped assessor
+<!-- @e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testPraktijkopleiderActionsAreDirectScopeStampedAndWhitelisted (phpunit) -->
 - **GIVEN** a praktijkopleider portal subject submitting `createWerkprocesAssessment`
 - **WHEN** the action runs
 - **THEN** `assessorId` is stamped from `subject.subjectRef` server-side, the whitelisted fields are limited to placement/kwalificatiedossier/beoordeling data, and the action requires `minTrust: "substantial"`
@@ -219,16 +221,25 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 `BpvPlacement` MUST declare an `authorization` block. Read MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads`, `coordinators` and `administration-managers`, to the user whose id is in `schoolCoachId`, and to the user whose id is in `learnerId`. Create and update MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads` and `coordinators`. The block MUST NOT grant delete.
 
 #### Scenario: A coordinator-only stagecoördinator sees the placements
+
+<!-- @e2e exclude covered in part by tests/Unit/Register/BpvAccessBlocksTest.php::testACoordinatorReadsPlacementsAndStaffWriteThem (phpunit: the register grants the coordinators group read, create and update, and no delete). Not asserted: that the index lists the tenant's placements in a browser -->
+
 - **GIVEN** a user in the `coordinators` group and in no other learniq group
 - **WHEN** they open the BPV placements index
 - **THEN** the placements of their tenant are listed
 
 #### Scenario: The named coach reads their own placement
+
+<!-- @e2e exclude covered by tests/Unit/Register/BpvAccessBlocksTest.php::testTheNamedCoachAndTheLearnerReadOnlyTheirOwnPlacement (phpunit: the register matches schoolCoachId to the user, so a placement naming another coach is not matched). Not asserted: the read itself, which OpenRegister enforces -->
+
 - **GIVEN** a `BpvPlacement` whose `schoolCoachId` is user `coach-01`, who is in none of the listed groups
 - **WHEN** `coach-01` reads that placement
 - **THEN** the read succeeds, and a placement naming another coach stays hidden from them
 
 #### Scenario: A learner reads their own placement only
+
+<!-- @e2e exclude covered by tests/Unit/Register/BpvAccessBlocksTest.php::testTheNamedCoachAndTheLearnerReadOnlyTheirOwnPlacement (phpunit: the register matches learnerId to the user and grants no learner group). Not asserted: the list result, which OpenRegister enforces -->
+
 - **GIVEN** two placements, one with `learnerId` `leerling-01` and one for another learner
 - **WHEN** `leerling-01` lists placements
 - **THEN** only their own placement is returned
@@ -237,11 +248,15 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 `Praktijkopleider` MUST declare an `authorization` block. Read MUST be granted to `instructors`, `hr`, `compliance-officers`, `team-leads`, `coordinators` and `administration-managers`; create and update to `instructors`, `hr`, `compliance-officers`, `team-leads` and `coordinators`. It MUST NOT carry a self-match entry, because a praktijkopleider has no Nextcloud account.
 
 #### Scenario: A coordinator registers a workplace supervisor
+
+<!-- @e2e exclude covered in part by tests/Unit/Register/BpvAccessBlocksTest.php::testOnlyStaffReadAndRegisterSupervisorsAndNoLearnerSeesContactDetails (phpunit: the register grants the coordinators group create and read on Praktijkopleider). Not asserted: the create and read-back through OpenRegister -->
 - **GIVEN** a user in the `coordinators` group
 - **WHEN** they create a `Praktijkopleider` for a leerbedrijf
 - **THEN** the object is created and they can read it back
 
 #### Scenario: A learner cannot read supervisor contact details
+
+<!-- @e2e exclude covered by tests/Unit/Register/BpvAccessBlocksTest.php::testOnlyStaffReadAndRegisterSupervisorsAndNoLearnerSeesContactDetails and ::testASupervisorCarriesNoSelfMatchBecauseTheyHaveNoAccount (phpunit: only the staff groups can read, with no self-match rule). Not asserted: the empty list OpenRegister returns -->
 - **GIVEN** a user in no staff group
 - **WHEN** they list `Praktijkopleider` objects
 - **THEN** no object is returned
@@ -286,6 +301,7 @@ A student's realised BPV hours MUST be stored per ISO week on a `BpvHourWeek` re
 - @e2e tests/e2e/pupil-flows.spec.ts
 
 #### Scenario: The trainer approves it unchanged
+<!-- @e2e exclude covered by PortalHourWeekApprovalTest::testAPlainApprovalKeepsBothNumbers (phpunit): hoursApproved 32, approvedBy her record, lifecycle approved -->
 - GIVEN that week is waiting for Karin
 - WHEN she approves it
 - THEN `hoursApproved` is 32, `approvedBy` is her praktijkopleider record, `approvedAt` is set and `lifecycle` is `approved`
@@ -338,6 +354,7 @@ A placement MUST carry `hoursWaitingTotal` (the hours submitted on its weeks tha
 A `Praktijkopleider` MUST record the supervisor's given and family name, email, phone, training company name and Chamber of Commerce (KvK) number, and whether they are active. A placement MUST name its supervisor. The BPV staff groups MUST be able to read supervisors, and the other groups MUST NOT.
 
 #### Scenario: A coordinator records a supervisor
+<!-- @e2e tests/e2e/bpv-coordinator-placement.spec.ts ("linked to the placement, the placement page names Anja Visser") -->
 
 - **GIVEN** a work placement at "Bakkerij De Korenschoof"
 - **WHEN** a coordinator adds the supervisor Anja Visser with her email and the company's KvK number, and links her to the placement
@@ -548,6 +565,7 @@ learniq MUST keep a `bpv-visit` per planned company visit with its kind, the pro
 The BPV-begeleider view of Today MUST show her First today (a student without a company in a running period, a visit due this week without a date, hours waiting more than seven days), her visits of the week as day columns, hours waiting per company oldest first with a reminder action, and her students per phase with a link to the board. It MUST count only placements where she is the school coach.
 
 #### Scenario: Daan has no placement
+<!-- @e2e exclude partly covered by tests/Unit/Service/Today/ProgrammeFactsTest.php::testAStudentWithoutACompanyWhileThePeriodRuns (phpunit): the fact that Daan has no company while his period runs is pinned, the card sentence itself is not driven -->
 - **GIVEN** Daan Smits's BPV period started and he has no company
 - **WHEN** Ruud Hermans opens Today as BPV-begeleider
 - **THEN** the card reads "Daan Smits (MT2A) heeft nog geen BPV-plek"
@@ -590,6 +608,7 @@ When a praktijkopleider returns a week, she MUST name one of its days and write 
 A week of BPV hours waiting for the workplace trainer MUST show the student's name and the week's working days in words, next to the hours. The server MUST write both from the week, and from its placement when the week names no student, and replace any value a client sends.
 
 #### Scenario: Petra's weeks to approve
+<!-- @e2e tests/e2e/portal-design/esdoornveen.spec.ts ("Petra's overview names the student and the days of the waiting week"); also phpunit ReadableCopyStampTest::testAWeekOfHoursNamesItsStudentAndDays -->
 - **GIVEN** Milan sent his hours for ISO week 2026-W40
 - **WHEN** Petra opens her overview
 - **THEN** the waiting week reads "Milan de Groot" and "28 september tot en met 2 oktober"
@@ -600,6 +619,7 @@ A week of BPV hours waiting for the workplace trainer MUST show the student's na
 A coordinator MUST be able to create a `BpvPlacement` that names the learner (`learnerId` and `learnerRef`), the training company by name and KvK number, the workplace supervisor (`practicalTrainerId`), the school coach and the period. The placement MUST start as `proposed`. While the student is still looking for a company the placement MAY be saved without the company and its KvK number; the `checkLeerbedrijf` transition MUST be refused until it names both, and the refusal MUST name what is missing. The learner's placement and the supervisor's placements MUST each list it.
 
 #### Scenario: A coordinator places a learner at a company
+<!-- @e2e exclude not driven: no test creates a placement as a coordinator and reads it back on the supervisor's page; tests/Unit/Bpv/PlacementPhaseTest.php 'testAKvkNumberCountsAsACompany' only covers how a company and KvK number are read once stored -->
 
 - **GIVEN** a learner "Milan" and a workplace supervisor at "Bakker Techniek BV", KvK 12345678
 - **WHEN** a coordinator creates a placement for Milan at Bakker Techniek BV with that supervisor, his school coach and the period September to January

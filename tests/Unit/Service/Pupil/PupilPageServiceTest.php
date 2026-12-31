@@ -32,20 +32,20 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\PupilPageService
- * @uses   \OCA\Learniq\Service\Pupil\PupilPage
- * @uses   \OCA\Learniq\Service\Pupil\NextStep
- * @uses   \OCA\Learniq\Service\Attendance\RollCallException
- * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
- * @uses   \OCA\Learniq\Service\Pupil\PupilList
- * @uses   \OCA\Learniq\Service\Pupil\PupilNotes
- * @uses   \OCA\Learniq\Support\SchoolYear
- * @uses   \OCA\Learniq\Service\Pupil\PupilAttendanceWeeks
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilPageService::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilPage::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\NextStep::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallException::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilFigures::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilList::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilNotes::class)]
+#[UsesClass(\OCA\Learniq\Support\SchoolYear::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\PupilAttendanceWeeks::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilInitials::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilPageFigures::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilPagePeople::class)]

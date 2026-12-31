@@ -11,15 +11,15 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\OwnTimetableCohorts;
 use OCA\Learniq\Service\TimetableDirectory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A user's own cohorts: listed as teacher or learner, or enrolled.
  *
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-user-opens-another-timetable-the-school-allows
- *
- * @covers \OCA\Learniq\Service\OwnTimetableCohorts
  */
+#[CoversClass(\OCA\Learniq\Service\OwnTimetableCohorts::class)]
 class OwnTimetableCohortsTest extends TestCase {
 
 	/**
@@ -31,7 +31,7 @@ class OwnTimetableCohortsTest extends TestCase {
 	 * @return OwnTimetableCohorts
 	 */
 	private function service(array $cohorts, array $enrolments=[]): OwnTimetableCohorts {
-		$directory = $this->createMock(originalClassName: TimetableDirectory::class);
+		$directory = $this->createMock(type: TimetableDirectory::class);
 		$directory->method('cohorts')->willReturn($cohorts);
 		$directory->method('enrolmentsOf')->willReturn($enrolments);
 		$directory->method('idOf')->willReturnCallback(

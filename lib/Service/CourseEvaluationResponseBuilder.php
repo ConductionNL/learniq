@@ -85,11 +85,7 @@ class CourseEvaluationResponseBuilder {
 	 */
 	private function answerFor(string $kind, mixed $value): ?array {
 		if ($kind === 'likert-5') {
-			if (is_numeric($value) === false || (float)$value !== (float)(int)$value || (int)$value < 1 || (int)$value > 5) {
-				return null;
-			}
-
-			return ['ratingValue' => (int)$value];
+			return $this->ratingAnswer(value: $value);
 		}
 
 		if ($kind === 'free-text' && is_string($value) === true && trim($value) !== '') {
@@ -98,6 +94,21 @@ class CourseEvaluationResponseBuilder {
 
 		return null;
 	}//end answerFor()
+
+	/**
+	 * The rating answer for a whole number from 1 to 5, or null.
+	 *
+	 * @param mixed $value The given value.
+	 *
+	 * @return array<string, int>|null
+	 */
+	private function ratingAnswer(mixed $value): ?array {
+		if (is_numeric($value) === false || (float)$value !== (float)(int)$value || (int)$value < 1 || (int)$value > 5) {
+			return null;
+		}
+
+		return ['ratingValue' => (int)$value];
+	}//end ratingAnswer()
 
 	/**
 	 * The response object: the invitation's scope and the answers, and no

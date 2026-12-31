@@ -25,26 +25,26 @@ use OCA\Learniq\Service\Today\FirstTodayProbe;
 use OCA\Learniq\Service\Today\FirstTodayService;
 use OCA\Learniq\Service\Today\TodayTiles;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\Today\TodayTiles
- * @covers \OCA\Learniq\Service\Today\FirstTodayService
- * @uses   \OCA\Learniq\Service\Today\FirstTodayProbe
- * @uses   \OCA\Learniq\Service\Today\RegisterFacts
- * @uses   \OCA\Learniq\Service\Today\AttendanceFacts
- * @uses   \OCA\Learniq\Service\Today\PlacementFacts
- * @uses   \OCA\Learniq\Service\Today\ExamFacts
- * @uses   \OCA\Learniq\Service\Today\TodayCountFacts
- * @uses   \OCA\Learniq\Service\Today\FirstTodayRules
- * @uses   \OCA\Learniq\Service\Today\FollowUpFacts
- * @uses   \OCA\Learniq\Service\Today\TodayContext
- * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
- * @uses   \OCA\Learniq\Service\Today\MentorSignals
- */
+#[CoversClass(\OCA\Learniq\Service\Today\TodayTiles::class)]
+#[CoversClass(\OCA\Learniq\Service\Today\FirstTodayService::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FirstTodayProbe::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\RegisterFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\AttendanceFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\PlacementFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\ExamFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayCountFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FirstTodayRules::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FollowUpFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorGroupFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\MentorSignals::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayHeadReads::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 class TodayTilesTest extends TestCase {
@@ -76,11 +76,11 @@ class TodayTilesTest extends TestCase {
 	 * @return FirstTodayService
 	 */
 	private function service(string $role, string $segment, string $time='09:05'): FirstTodayService {
-		$roles = $this->createMock(originalClassName: DashboardRoleServiceInterface::class);
+		$roles = $this->createMock(type: DashboardRoleServiceInterface::class);
 		$roles->method('resolvePrimaryRole')->willReturn($role);
-		$segments = $this->createMock(originalClassName: SegmentServiceInterface::class);
+		$segments = $this->createMock(type: SegmentServiceInterface::class);
 		$segments->method('currentSegment')->willReturn($segment);
-		$this->reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$this->reader = $this->createMock(type: FirstTodayReader::class);
 		$this->reader->method('contextFor')->willReturnCallback(
 			static fn (IUser $user): TodayContext => new TodayContext(
 				user: $user,
@@ -88,7 +88,7 @@ class TodayTilesTest extends TestCase {
 			)
 		);
 
-		$this->names = $this->createMock(originalClassName: FirstTodayPupilNames::class);
+		$this->names = $this->createMock(type: FirstTodayPupilNames::class);
 
 		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, names: $this->names, logger: new NullLogger());
 	}//end service()
@@ -99,7 +99,7 @@ class TodayTilesTest extends TestCase {
 	 * @return IUser
 	 */
 	private function daan(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('daan');
 		return $user;
 	}//end daan()
@@ -168,8 +168,8 @@ class TodayTilesTest extends TestCase {
 	 */
 	public function testTheHeadCountsTheSchool(): void {
 		$service = $this->service(role: 'administration-manager', segment: 'po');
-		// Read once for the registers, once with the cancelled lessons for the cancelled-lessons tile.
-		$this->reader->expects(self::exactly(2))->method('groupsToday')->with(self::anything(), false)->willReturn(
+		// Groups with marks and reports are read once; the cancelled-lessons tile reads only the lessons.
+		$this->reader->expects(self::once())->method('groupsToday')->with(self::anything(), false)->willReturn(
 			[
 				[
 					'cohort' => ['id' => 'h4b', 'programmeYear' => 4, 'learnerIds' => ['yusuf']],
@@ -179,10 +179,16 @@ class TodayTilesTest extends TestCase {
 				],
 				[
 					'cohort' => ['id' => 'h5a', 'programmeYear' => 5, 'learnerIds' => []],
-					'sessions' => [['id' => 'b', 'lifecycle' => 'cancelled']],
+					'sessions' => [['id' => 'b']],
 					'records' => ['b' => 0],
 					'reports' => 0,
 				],
+			]
+		);
+		$this->reader->expects(self::once())->method('sessionsTodayWithCancelled')->willReturn(
+			[
+				['cohort' => ['id' => 'h4b'], 'sessions' => [['id' => 'a']]],
+				['cohort' => ['id' => 'h5a'], 'sessions' => [['id' => 'b', 'lifecycle' => 'cancelled']]],
 			]
 		);
 		$this->reader->method('rows')->willReturnCallback(
@@ -215,6 +221,9 @@ class TodayTilesTest extends TestCase {
 	 */
 	public function testTheHeadOfASecondarySchoolCountsTheTeamLeadersTiles(): void {
 		$service = $this->service(role: 'team-lead', segment: 'vo', time: '10:15');
+		$this->reader->method('sessionsTodayWithCancelled')->willReturn(
+			[['cohort' => ['id' => 'h4b'], 'sessions' => [['id' => 'a'], ['id' => 'b', 'lifecycle' => 'cancelled']]]]
+		);
 		$this->reader->method('groupsToday')->willReturn(
 			[
 				[
@@ -421,7 +430,7 @@ class TodayTilesTest extends TestCase {
 	 * @return TodayTiles
 	 */
 	private function tiles(): TodayTiles {
-		$reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$reader = $this->createMock(type: FirstTodayReader::class);
 		$reader->expects(self::never())->method('rows');
 
 		return new TodayTiles(reader: $reader, probe: new FirstTodayProbe(reader: $reader));

@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Today;
 
 use DateTimeImmutable;
-use IntlDateFormatter;
 use OCP\IL10N;
 
 /**
@@ -37,6 +36,8 @@ use OCP\IL10N;
  * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-her-mentor-talks-of-next-week-per-day
  */
 final class MentorTalks {
+	use TodayDayText;
+	use TodayMoment;
 
 	/**
 	 * Times a day lists by name; the rest of the day is one line.
@@ -129,37 +130,18 @@ final class MentorTalks {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-her-mentor-talks-of-next-week-per-day
 	 */
 	public function card(array $groups, array $rounds, array $slots, array $profiles, DateTimeImmutable $now): array {
-		$facts    = new MentorGroupFacts();
-		$roundIds = [];
-		foreach ($rounds as $round) {
-			$roundIds[self::idOf(row: $round)] = $round;
-		}
-
-		$talks   = array_values(
-			array_filter($slots, static fn (array $slot): bool => isset($roundIds[(string)($slot['conferenceRoundId'] ?? '')]) === true)
-		);
+		$facts   = new MentorGroupFacts();
+		$talks   = $this->talksOf(rounds: $rounds, slots: $slots);
 		$planned = $facts->talksPlanned(groups: $groups, slots: $talks, from: $now->format('Y-m-d'));
 		$week    = $this->nextWeek(slots: $talks, now: $now);
 		$room    = self::roomOf(slots: $week);
 		$days    = $this->days(slots: $week, profiles: $profiles, pupils: $facts->pupils(groups: $groups), now: $now);
 		$closes  = $this->openUntil(rounds: $rounds, now: $now);
 
-		$line = $this->l10n->t('%1$s of %2$s planned', [(string)$planned['count'], (string)$planned['total']]);
-		if ($room !== '') {
-			$line .= ' · '.$room;
-		}
+		$count = $this->l10n->t('%1$s of %2$s planned', [(string)$planned['count'], (string)$planned['total']]);
+		$line  = implode(' · ', array_filter([$count, $room], static fn (string $part): bool => $part !== ''));
 
-		$pending = [];
-		if ($planned['open'] > 0 && $closes !== null) {
-			$pending[] = [
-				'label' => $this->l10n->n(
-					'%n pupil has not chosen a time yet. Choosing is possible until %1$s.',
-					'%n pupils have not chosen a time yet. Choosing is possible until %1$s.',
-					$planned['open'],
-					[$this->dayText(day: $closes)]
-				),
-			];
-		}
+		$pending = $this->pendingNotice(open: (int)$planned['open'], closes: $closes);
 
 		return [
 			'groups' => $days,
@@ -174,6 +156,49 @@ final class MentorTalks {
 	}//end card()
 
 	/**
+	 * The slots that belong to one of her rounds.
+	 *
+	 * @param list<array<string, mixed>> $rounds Her talk rounds.
+	 * @param list<array<string, mixed>> $slots  Her conference slots.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function talksOf(array $rounds, array $slots): array {
+		$roundIds = array_flip(array_map(static fn (array $round): string => self::idOf(row: $round), $rounds));
+
+		return array_values(
+			array_filter($slots, static fn (array $slot): bool => isset($roundIds[(string)($slot['conferenceRoundId'] ?? '')]) === true)
+		);
+
+	}//end talksOf()
+
+	/**
+	 * The "has not chosen yet" notice, empty when nobody is open or no round is open for booking.
+	 *
+	 * @param int                    $open   Pupils without a chosen time.
+	 * @param DateTimeImmutable|null $closes When choosing closes.
+	 *
+	 * @return list<array{label: string}>
+	 */
+	private function pendingNotice(int $open, ?DateTimeImmutable $closes): array {
+		if ($open <= 0 || $closes === null) {
+			return [];
+		}
+
+		return [
+			[
+				'label' => $this->l10n->n(
+					'%n pupil has not chosen a time yet. Choosing is possible until %1$s.',
+					'%n pupils have not chosen a time yet. Choosing is possible until %1$s.',
+					$open,
+					[$this->dayText(day: $closes)]
+				),
+			],
+		];
+
+	}//end pendingNotice()
+
+	/**
 	 * The last moment of the first of her rounds that is still open for booking, or null.
 	 *
 	 * @param list<array<string, mixed>> $rounds Her talk rounds.
@@ -184,24 +209,38 @@ final class MentorTalks {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentor-reminds-the-pupils-who-chose-no-time-yet
 	 */
 	public function openUntil(array $rounds, DateTimeImmutable $now): ?DateTimeImmutable {
-		$until = null;
-		foreach ($rounds as $round) {
-			if (($round['lifecycle'] ?? '') !== 'booking-open') {
-				continue;
-			}
-
-			$closes = self::moment(value: (string)($round['bookingClosesAt'] ?? ''), now: $now);
-			if ($closes === null || $closes <= $now) {
-				continue;
-			}
-
-			if ($until === null || $closes < $until) {
-				$until = $closes;
-			}
+		$closing = array_values(
+			array_filter(
+				array_map(fn (array $round): ?DateTimeImmutable => $this->closesLater(round: $round, now: $now), $rounds)
+			)
+		);
+		if ($closing === []) {
+			return null;
 		}
 
-		return $until;
+		return min($closing);
 	}//end openUntil()
+
+	/**
+	 * When an open booking round closes, if that moment is still ahead.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 * @param DateTimeImmutable    $now   Now.
+	 *
+	 * @return DateTimeImmutable|null The closing moment, or null for a round that is not open or already closed.
+	 */
+	private function closesLater(array $round, DateTimeImmutable $now): ?DateTimeImmutable {
+		if (($round['lifecycle'] ?? '') !== 'booking-open') {
+			return null;
+		}
+
+		$closes = self::moment(value: (string)($round['bookingClosesAt'] ?? ''), now: $now);
+		if ($closes === null || $closes <= $now) {
+			return null;
+		}
+
+		return $closes;
+	}//end closesLater()
 
 	/**
 	 * Her talk slots in the week after this one, earliest first.
@@ -367,50 +406,7 @@ final class MentorTalks {
 		return in_array((string)($slot['lifecycle'] ?? ''), self::CHOSEN, true) === true;
 	}//end chosen()
 
-	/**
-	 * An ISO moment in the time zone of now, or null.
-	 *
-	 * @param string            $value The ISO 8601 text.
-	 * @param DateTimeImmutable $now   Now.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private static function moment(string $value, DateTimeImmutable $now): ?DateTimeImmutable {
-		if (trim($value) === '') {
-			return null;
-		}
 
-		try {
-			return (new DateTimeImmutable($value, $now->getTimezone()))->setTimezone($now->getTimezone());
-		} catch (\Exception) {
-			return null;
-		}
-	}//end moment()
-
-	/**
-	 * "dinsdag 13 oktober" in the reader's language.
-	 *
-	 * @param DateTimeImmutable $day The day.
-	 *
-	 * @return string
-	 */
-	private function dayText(DateTimeImmutable $day): string {
-		$formatter = new IntlDateFormatter(
-			$this->l10n->getLanguageCode(),
-			IntlDateFormatter::FULL,
-			IntlDateFormatter::NONE,
-			$day->getTimezone(),
-			IntlDateFormatter::GREGORIAN,
-			'EEEE d MMMM'
-		);
-		$text      = $formatter->format($day);
-
-		if (is_string($text) === false) {
-			return $day->format('Y-m-d');
-		}
-
-		return $text;
-	}//end dayText()
 
 	/**
 	 * The text with a capital first letter, as a heading.

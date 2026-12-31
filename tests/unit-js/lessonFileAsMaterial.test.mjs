@@ -26,6 +26,8 @@ class FilePickerClosed extends Error {}
 
 const builder = {
 	setMultiSelect: () => builder,
+	allowDirectories: () => builder,
+	addButton: () => builder,
 	build: () => ({
 		pickNodes: async () => {
 			if (picked instanceof Error) throw picked
@@ -38,7 +40,7 @@ const builder = {
 globalThis.window ??= { OC: { appswebroots: {} } }
 
 const component = await loadSfc('src/views/LessonComposer.vue', {
-	'@nextcloud/dialogs': { getFilePickerBuilder: () => builder },
+	'@nextcloud/dialogs': { FilePickerClosed, getFilePickerBuilder: () => builder },
 	'@nextcloud/router': { generateUrl: (path) => `/nc${path}` },
 })
 

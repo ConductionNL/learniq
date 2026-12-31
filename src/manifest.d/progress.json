@@ -2770,6 +2770,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
 										}
 									}
 								},
@@ -2790,6 +2798,14 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
 											]
 										}
 									}
@@ -2812,6 +2828,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
 										}
 									}
 								},
@@ -2832,6 +2856,14 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
 											]
 										}
 									}
@@ -2854,6 +2886,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
 										}
 									}
 								},
@@ -2875,6 +2915,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
 										}
 									}
 								},
@@ -2883,28 +2931,68 @@
 									"label": "Portfolios",
 									"route": "Portfolios",
 									"order": 60,
-									"icon": "BriefcaseOutline"
+									"icon": "BriefcaseOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "PortfolioTemplatesMenu",
 									"label": "Portfolio templates",
 									"route": "PortfolioTemplates",
 									"order": 70,
-									"icon": "FileReplaceOutline"
+									"icon": "FileReplaceOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "PortfolioEntriesMenu",
 									"label": "Portfolio entries",
 									"route": "PortfolioEntries",
 									"order": 80,
-									"icon": "BriefcaseOutline"
+									"icon": "BriefcaseOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "PortfolioSharesMenu",
 									"label": "Portfolio shares",
 									"route": "PortfolioShares",
 									"order": 90,
-									"icon": "BriefcaseOutline"
+									"icon": "BriefcaseOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "ExternalAssessorsMenu",
@@ -2912,7 +3000,17 @@
 									"route": "ExternalAssessors",
 									"order": 100,
 									"icon": "AccountBox",
-									"description": "Assessors outside the organisation"
+									"description": "Assessors outside the organisation",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "EvaluationCampaignsMenu",
@@ -2922,6 +3020,15 @@
 									"icon": "ClipboardOutline",
 									"description": "Course-evaluation campaigns",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"team-lead",
+												"administration-manager",
+												"admin"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -2940,6 +3047,15 @@
 									"icon": "ChartBoxOutline",
 									"description": "Course-quality scores",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"team-lead",
+												"administration-manager",
+												"admin"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -2958,6 +3074,13 @@
 									"icon": "CommentOutline",
 									"description": "Course-evaluation responses",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"admin",
+												"coordinator",
+												"instructor"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -2976,6 +3099,15 @@
 									"icon": "Check",
 									"description": "Actions raised from evaluations",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"team-lead",
+												"administration-manager",
+												"admin"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -2994,6 +3126,15 @@
 									"icon": "AccountArrowRightOutline",
 									"description": "The live engagement leaderboard",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"team-lead",
+												"administration-manager",
+												"admin"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -3012,6 +3153,12 @@
 									"icon": "Eye",
 									"description": "How engagement points are earned",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"admin",
+												"coordinator"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -3030,6 +3177,12 @@
 									"icon": "ClipboardOutline",
 									"description": "Engagement levels and thresholds",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"admin",
+												"coordinator"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -3048,6 +3201,12 @@
 									"icon": "AccountArrowRightOutline",
 									"description": "Leaderboard definitions",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"admin",
+												"coordinator"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -3066,6 +3225,12 @@
 									"icon": "History",
 									"description": "Points awarded to learners",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"admin",
+												"coordinator"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -3084,6 +3249,15 @@
 									"icon": "ChartLine",
 									"description": "Per-learner engagement records",
 									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"team-lead",
+												"administration-manager",
+												"admin"
+											]
+										},
 										"workspace.segment": {
 											"in": [
 												"mbo",
@@ -3100,21 +3274,51 @@
 									"route": "GroupTrendHeatmap",
 									"order": 210,
 									"icon": "AccountGroupOutline",
-									"description": "Progress trends across a group"
+									"description": "Progress trends across a group",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"admin",
+												"instructor"
+											]
+										}
+									}
 								},
 								{
 									"id": "LessonCompletionsMenu",
 									"label": "Lesson completions",
 									"route": "LessonCompletions",
 									"order": 220,
-									"icon": "Check"
+									"icon": "Check",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"team-lead",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "EngagementScoresMenu",
 									"label": "Engagement scores",
 									"route": "EngagementScores",
 									"order": 230,
-									"icon": "ChartLine"
+									"icon": "ChartLine",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"team-lead",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "EngagementRiskThresholdsMenu",
@@ -3122,7 +3326,15 @@
 									"route": "EngagementRiskThresholds",
 									"order": 240,
 									"icon": "Eye",
-									"description": "Thresholds that raise a risk flag"
+									"description": "Thresholds that raise a risk flag",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"admin",
+												"coordinator"
+											]
+										}
+									}
 								},
 								{
 									"id": "EngagementRiskFlagsMenu",
@@ -3130,14 +3342,36 @@
 									"route": "EngagementRiskFlags",
 									"order": 250,
 									"icon": "Lock",
-									"description": "Raised engagement-risk flags"
+									"description": "Raised engagement-risk flags",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"team-lead",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "SkillsGapDashboardMenu",
 									"label": "Skills gap dashboard",
 									"route": "SkillsGapDashboard",
 									"order": 260,
-									"icon": "ViewDashboardOutline"
+									"icon": "ViewDashboardOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"team-lead",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "CompetencyFrameworksMenu",
@@ -3145,14 +3379,34 @@
 									"route": "CompetencyFrameworks",
 									"order": 270,
 									"icon": "Folder",
-									"description": "Competency frameworks"
+									"description": "Competency frameworks",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "CompetenciesMenu",
 									"label": "Competencies",
 									"route": "Competencies",
 									"order": 280,
-									"icon": "MedalOutline"
+									"icon": "MedalOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "CompetencyAttainmentsMenu",
@@ -3160,7 +3414,17 @@
 									"route": "CompetencyAttainments",
 									"order": 290,
 									"icon": "BriefcaseOutline",
-									"description": "Competencies a learner has attained"
+									"description": "Competencies a learner has attained",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "BsaRiskDashboardMenu",
@@ -3179,6 +3443,14 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"team-lead",
+												"compliance-officer",
+												"admin"
 											]
 										}
 									}
@@ -3201,6 +3473,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"team-lead",
+												"compliance-officer",
+												"admin"
+											]
 										}
 									}
 								},
@@ -3222,6 +3502,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"team-lead",
+												"compliance-officer",
+												"admin"
+											]
 										}
 									}
 								},
@@ -3242,6 +3530,14 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"team-lead",
+												"compliance-officer",
+												"admin"
 											]
 										}
 									}

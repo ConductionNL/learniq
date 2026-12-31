@@ -87,11 +87,11 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 	 * @return ElectiveOfferCopiesStamp
 	 */
 	private function stamp(?array $stored=null, bool $differ=true, bool $throws=false): ElectiveOfferCopiesStamp {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturnCallback(static fn ($entity) => $entity->getSchema());
-		$electives = $this->createMock(originalClassName: ElectiveServiceInterface::class);
+		$electives = $this->createMock(type: ElectiveServiceInterface::class);
 		$electives->method('offer')->willReturnCallback(static fn (string $id): ?array => ['offer-1' => $stored][$id] ?? null);
-		$copies = $this->createMock(originalClassName: ElectiveOfferCopies::class);
+		$copies = $this->createMock(type: ElectiveOfferCopies::class);
 		$copies->method('copies')->willReturnCallback(
 			function (array $offer): array {
 				$this->asked[] = $offer;
@@ -99,7 +99,7 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 			}
 		);
 		$copies->method('differ')->willReturn($differ);
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true) use ($throws) {
 				$register = $options->target->register;
@@ -114,7 +114,7 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 			}
 		);
 
-		$lessonRows = $this->createMock(originalClassName: ElectiveLessonRows::class);
+		$lessonRows = $this->createMock(type: ElectiveLessonRows::class);
 		$lessonRows->method('sync')->willReturnCallback(
 			function (array $offer) use ($throws): int {
 				if ($throws === true) {
@@ -234,7 +234,7 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableCopiesOrSchemaLeaveTheWriteAlone(): void {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturnCallback(
 			static function ($entity): string {
 				if ($entity->getSchema() === 'broken') {
@@ -244,11 +244,11 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 				return $entity->getSchema();
 			}
 		);
-		$copies = $this->createMock(originalClassName: ElectiveOfferCopies::class);
+		$copies = $this->createMock(type: ElectiveOfferCopies::class);
 		$copies->method('copies')->willThrowException(new RuntimeException('calendar offline'));
-		$electives = $this->createMock(originalClassName: ElectiveServiceInterface::class);
+		$electives = $this->createMock(type: ElectiveServiceInterface::class);
 		$electives->expects($this->never())->method('offer');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with($this->stringContains('next lesson of an offer'), ['msg' => 'calendar offline']);
@@ -256,8 +256,8 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 			schemas: $resolver,
 			electives: $electives,
 			copies: $copies,
-			lessonRows: $this->createMock(originalClassName: ElectiveLessonRows::class),
-			objects: $this->createMock(originalClassName: ObjectService::class),
+			lessonRows: $this->createMock(type: ElectiveLessonRows::class),
+			objects: $this->createMock(type: ObjectService::class),
 			logger: $logger
 		);
 

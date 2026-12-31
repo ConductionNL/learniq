@@ -31,6 +31,8 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,11 +41,10 @@ use Psr\Log\NullLogger;
 
 /**
  * Tests for TimetableDayNoticeHandler: one message per group per day, on the first changed lesson.
- *
- * @covers \OCA\Learniq\Listener\TimetableDayNoticeHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\TimetableDayNotice
  */
+#[CoversClass(\OCA\Learniq\Listener\TimetableDayNoticeHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\TimetableDayNotice::class)]
 class TimetableDayNoticeHandlerTest extends TestCase {
 
 	/**
@@ -80,7 +81,7 @@ class TimetableDayNoticeHandlerTest extends TestCase {
 			['id' => 'les-7', 'cohortId' => '3hv-b', 'title' => 'Lichamelijke opvoeding', 'lessonHour' => 7, 'startsAt' => '2026-10-05T14:30:00+02:00', 'lifecycle' => 'cancelled', 'changeReasonKind' => 'teacher-absence'],
 			['id' => 'les-dinsdag', 'cohortId' => '3hv-b', 'title' => 'Economie', 'lessonHour' => 1, 'startsAt' => '2026-10-06T08:30:00+02:00', 'lifecycle' => 'cancelled'],
 		];
-		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+		$this->objectService = $this->createMock(type: ObjectService::class);
 		$this->objectService->method('findAll')->willReturnCallback(fn (): array => $this->stored);
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (array $object): ObjectEntity {
@@ -199,7 +200,7 @@ class TimetableDayNoticeHandlerTest extends TestCase {
 		$handler->handle(event: new ObjectUpdatedEvent(OrEntityFactory::make(data: $this->stored[0], schema: 'session', register: 'opencatalogi')));
 		$handler->handle(event: new Event());
 
-		$other = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$other = $this->createMock(type: ObjectTransitionedEvent::class);
 		$other->method('getRegister')->willReturn(TransitionScope::LEARNIQ_REGISTER_ID);
 		$other->method('getSchema')->willReturn(TransitionScope::schemaId('cohort'));
 		$other->expects($this->never())->method('getObject');
@@ -217,9 +218,9 @@ class TimetableDayNoticeHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingWriteIsLogged(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willThrowException(new RuntimeException(message: 'database gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'[TimetableDayNoticeHandler] Could not write the day message of group {cohort} on {day}: {msg}',
 			['cohort' => '3hv-b', 'day' => '2026-10-05', 'msg' => 'database gone']

@@ -36,7 +36,7 @@ class AbsenceToReportTest extends TestCase {
 			'Mentor %1$s · %2$s'       => 'Mentor %1$s · %2$s',
 			'A pupil'                  => 'Een leerling',
 		];
-		$l10n  = $this->createMock(originalClassName: IL10N::class);
+		$l10n  = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, array $parameters=[]) use ($dutch): string {
 				$text = ($dutch[$text] ?? $text);
@@ -148,6 +148,28 @@ class AbsenceToReportTest extends TestCase {
 		);
 		self::assertSame(expected: 'Kevin de Groot', actual: $answer['rows'][0]['name']);
 	}//end testTheBoardsThreePupilsMostHoursFirst()
+
+	/**
+	 * A pupil with several flags shows the one with the most lesson hours, whatever the order.
+	 *
+	 * @return void
+	 */
+	public function testTheFlagWithTheMostHoursOfAPupilWins(): void {
+		$answer = (new AbsenceToReport(l10n: $this->l10n()))->rows(
+			flags: [
+				self::flag(id: 'f-low', learner: 'milan', hours: 16.0),
+				self::flag(id: 'f-high', learner: 'milan', hours: 20.0),
+				self::flag(id: 'f-mid', learner: 'milan', hours: 18.0),
+			],
+			pupils: [],
+			staff: [],
+			zone: new DateTimeZone('Europe/Amsterdam')
+		);
+
+		self::assertSame(expected: 1, actual: $answer['pupils']);
+		self::assertSame(expected: 'f-high', actual: $answer['rows'][0]['id']);
+		self::assertSame(expected: 20, actual: $answer['rows'][0]['count']);
+	}//end testTheFlagWithTheMostHoursOfAPupilWins()
 
 	/**
 	 * Which flags the school must still report.

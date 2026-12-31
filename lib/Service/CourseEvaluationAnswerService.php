@@ -138,32 +138,62 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 
 		$open = [];
 		foreach ($rows as $row) {
-			$invitation = self::toArray(value: $row);
-			if (($invitation['learnerId'] ?? null) !== $learnerId || ($invitation['hasResponded'] ?? false) === true) {
-				continue;
+			$entry = $this->openEntry(invitation: self::toArray(value: $row), learnerId: $learnerId, now: $now);
+			if ($entry !== null) {
+				$open[] = $entry;
 			}
-
-			$campaign = $this->read(schema: 'evaluation-campaign', id: (string)($invitation['campaignId'] ?? ''));
-			if ($campaign === null || self::isOpen(campaign: $campaign, now: $now) === false) {
-				continue;
-			}
-
-			$course = $this->read(schema: 'course', id: (string)($invitation['courseId'] ?? ''));
-			$open[] = [
-				'invitationId' => (string)($invitation['id'] ?? ''),
-				'campaignName' => (string)($campaign['name'] ?? ''),
-				'courseName' => (string)($course['name'] ?? ''),
-				'closesAt' => (string)($campaign['closesAt'] ?? ''),
-				'instrumentKind' => (string)($campaign['instrumentKind'] ?? 'built-in'),
-				'externalFormUrl' => ($campaign['externalFormUrl'] ?? null),
-				'questions' => array_values((array)($campaign['questions'] ?? [])),
-			];
 		}
 
 		usort($open, static fn (array $left, array $right): int => strcmp($left['closesAt'], $right['closesAt']));
 
 		return $open;
 	}//end openInvitations()
+
+	/**
+	 * The answerable entry of one invitation, or null when it is someone else's,
+	 * already answered, or its campaign is missing or not open.
+	 *
+	 * @param array<string, mixed> $invitation The invitation.
+	 * @param string               $learnerId  The caller's user id.
+	 * @param DateTimeImmutable    $now        The moment to judge closing dates by.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/course-evaluation-answering/spec.md#scenario-a-learner-answers-an-invitation
+	 */
+	private function openEntry(array $invitation, string $learnerId, DateTimeImmutable $now): ?array {
+		if (($invitation['learnerId'] ?? null) !== $learnerId || ($invitation['hasResponded'] ?? false) === true) {
+			return null;
+		}
+
+		$campaign = $this->read(schema: 'evaluation-campaign', id: (string)($invitation['campaignId'] ?? ''));
+		if ($campaign === null || self::isOpen(campaign: $campaign, now: $now) === false) {
+			return null;
+		}
+
+		return $this->entryOf(invitation: $invitation, campaign: $campaign);
+	}//end openEntry()
+
+	/**
+	 * The answerable entry for an invitation and its open campaign.
+	 *
+	 * @param array<string, mixed> $invitation The invitation.
+	 * @param array<string, mixed> $campaign   Its open campaign.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function entryOf(array $invitation, array $campaign): array {
+		$course = $this->read(schema: 'course', id: (string)($invitation['courseId'] ?? ''));
+		return [
+			'invitationId' => (string)($invitation['id'] ?? ''),
+			'campaignName' => (string)($campaign['name'] ?? ''),
+			'courseName' => (string)($course['name'] ?? ''),
+			'closesAt' => (string)($campaign['closesAt'] ?? ''),
+			'instrumentKind' => (string)($campaign['instrumentKind'] ?? 'built-in'),
+			'externalFormUrl' => ($campaign['externalFormUrl'] ?? null),
+			'questions' => array_values((array)($campaign['questions'] ?? [])),
+		];
+	}//end entryOf()
 
 	/**
 	 * Store the caller's answers to one invitation and submit them.
@@ -339,7 +369,19 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 	 * @spec openspec/specs/course-evaluation-answering/spec.md#scenario-an-uninvited-user-is-refused
 	 */
 	private static function refusal(string $learnerId, ?array $invitation, ?array $campaign, DateTimeImmutable $now): ?array {
-		if ($invitation === null || $learnerId === '' || ($invitation['learnerId'] ?? null) !== $learnerId) {
+		return (self::invitationRefusal(learnerId: $learnerId, invitation: $invitation) ?? self::campaignRefusal(campaign: $campaign, now: $now));
+	}//end refusal()
+
+	/**
+	 * Why the invitation does not allow an answer: not the caller's (404) or already answered (409), or null.
+	 *
+	 * @param string     $learnerId  The caller.
+	 * @param array|null $invitation The invitation, or null.
+	 *
+	 * @return array{status: int, error: string}|null
+	 */
+	private static function invitationRefusal(string $learnerId, ?array $invitation): ?array {
+		if (self::isInvited(learnerId: $learnerId, invitation: $invitation) === false) {
 			return ['status' => 404, 'error' => 'Invitation not found'];
 		}
 
@@ -347,7 +389,43 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 			return ['status' => 409, 'error' => 'You already answered this evaluation.'];
 		}
 
-		if ($campaign === null || self::isOpen(campaign: $campaign, now: $now) === false) {
+		return null;
+	}//end invitationRefusal()
+
+	/**
+	 * Whether the invitation is the caller's own.
+	 *
+	 * @param string     $learnerId  The caller.
+	 * @param array|null $invitation The invitation, or null.
+	 *
+	 * @return bool
+	 */
+	private static function isInvited(string $learnerId, ?array $invitation): bool {
+		return ($invitation !== null && $learnerId !== '' && ($invitation['learnerId'] ?? null) === $learnerId);
+	}//end isInvited()
+
+	/**
+	 * Whether there is no campaign or it no longer takes answers.
+	 *
+	 * @param array|null        $campaign The campaign, or null.
+	 * @param DateTimeImmutable $now      The moment to judge closing dates by.
+	 *
+	 * @return bool
+	 */
+	private static function isClosed(?array $campaign, DateTimeImmutable $now): bool {
+		return ($campaign === null || self::isOpen(campaign: $campaign, now: $now) === false);
+	}//end isClosed()
+
+	/**
+	 * Why the campaign does not allow an answer: closed (409) or answered in an external form (422), or null.
+	 *
+	 * @param array|null        $campaign The campaign, or null.
+	 * @param DateTimeImmutable $now      The moment to judge closing dates by.
+	 *
+	 * @return array{status: int, error: string}|null
+	 */
+	private static function campaignRefusal(?array $campaign, DateTimeImmutable $now): ?array {
+		if (self::isClosed(campaign: $campaign, now: $now) === true) {
 			return ['status' => 409, 'error' => 'This evaluation is closed.'];
 		}
 
@@ -356,7 +434,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 		}
 
 		return null;
-	}//end refusal()
+	}//end campaignRefusal()
 
 	/**
 	 * The draft-response store, over the same object access.

@@ -32,6 +32,7 @@ if (class_exists('\\OCA\\Planninq\\Event\\TimetableSessionsQueryEvent') === fals
 	require_once __DIR__ . '/../../Stubs/Planninq/Event/TimetableSessionsQueryEvent.php';
 }
 
+use OCA\Learniq\Tests\Support\OrFilterMatch;
 use Generator;
 use OCA\Learniq\Controller\TimetableFeedAddressController;
 use OCA\Learniq\Controller\TimetableFeedController;
@@ -192,7 +193,7 @@ class TimetableFeedControllerTest extends TestCase {
 						$rows,
 						static function (array $row) use ($filters): bool {
 							foreach ($filters as $key => $value) {
-								if (($row[$key] ?? null) !== $value) {
+								if (OrFilterMatch::matches(row: $row, key: $key, value: $value) === false) {
 									return false;
 								}
 							}
@@ -434,6 +435,29 @@ class TimetableFeedControllerTest extends TestCase {
 		// The free-text reason can name a person; it never leaves the app.
 		$this->assertStringNotContainsString('Mr Tom', $response->render());
 	}//end testFeedServesTheOwnersLessonsAsICalendar()
+
+	/**
+	 * The feed reaches DAYS_BACK (14) days before today and DAYS_AHEAD (84)
+	 * days after: last week's lesson is in it, one three weeks back and one
+	 * four months ahead are not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-calendar-subscription-feed
+	 */
+	public function testFeedWindowReachesTwoWeeksBackAndTwelveWeeksAhead(): void {
+		$this->data['session'][] = ['id' => 's-last-week', 'cohortId' => 'cohort-1', 'title' => 'Last week', 'startsAt' => '2025-12-29T09:00:00+00:00', 'endsAt' => '2025-12-29T10:00:00+00:00', 'lifecycle' => 'scheduled'];
+		$this->data['session'][] = ['id' => 's-december', 'cohortId' => 'cohort-1', 'title' => 'Too old', 'startsAt' => '2025-12-15T09:00:00+00:00', 'endsAt' => '2025-12-15T10:00:00+00:00', 'lifecycle' => 'scheduled'];
+		$this->data['session'][] = ['id' => 's-may', 'cohortId' => 'cohort-1', 'title' => 'Too far', 'startsAt' => '2026-05-04T09:00:00+00:00', 'endsAt' => '2026-05-04T10:00:00+00:00', 'lifecycle' => 'scheduled'];
+		$controller = $this->controller();
+		$token = $this->subscribe($controller, 'alice');
+
+		$events = $this->events($controller->feed($token));
+
+		$this->assertArrayHasKey('s-last-week@learniq', $events);
+		$this->assertArrayNotHasKey('s-december@learniq', $events);
+		$this->assertArrayNotHasKey('s-may@learniq', $events);
+	}//end testFeedWindowReachesTwoWeeksBackAndTwelveWeeksAhead()
 
 	/**
 	 * The read runs as the token's owner and the request is anonymous again afterwards.

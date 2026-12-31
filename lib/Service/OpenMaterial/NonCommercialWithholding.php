@@ -201,10 +201,7 @@ class NonCommercialWithholding {
 	 * @spec openspec/specs/open-learning-material/spec.md#scenario-non-commercial-material-is-flagged-in-a-paid-course
 	 */
 	private function rows(string $schema, array $config): array {
-		$config['filters'] = array_merge(
-			($config['filters'] ?? []),
-			['register' => AppIdentity::APP_ID, 'schema' => $schema]
-		);
+		$config['filters'] = array_merge(($config['filters'] ?? []), ['register' => AppIdentity::APP_ID, 'schema' => $schema]);
 		$rows = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
 
 		$out = [];

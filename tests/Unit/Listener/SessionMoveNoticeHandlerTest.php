@@ -32,6 +32,8 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCP\EventDispatcher\Event;
@@ -41,10 +43,9 @@ use RuntimeException;
 
 /**
  * Tests for SessionMoveNoticeHandler: one lesson moved to another room or time.
- *
- * @covers \OCA\Learniq\Listener\SessionMoveNoticeHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
  */
+#[CoversClass(\OCA\Learniq\Listener\SessionMoveNoticeHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class SessionMoveNoticeHandlerTest extends TestCase {
 
 	private const ROOM_214 = 'room-2-14';
@@ -71,7 +72,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->saved = [];
-		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+		$this->objectService = $this->createMock(type: ObjectService::class);
 		$this->objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 				$schema = $options?->schema;
@@ -102,7 +103,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 * @return SessionMoveNoticeHandler
 	 */
 	private function handler(?LoggerInterface $logger=null): SessionMoveNoticeHandler {
-		$notices = $this->createMock(originalClassName: SessionChangeNoticeHandlerInterface::class);
+		$notices = $this->createMock(type: SessionChangeNoticeHandlerInterface::class);
 		$notices->method('affectedPeople')->willReturn(['learnerIds' => ['fenna', 'daan'], 'parentIds' => ['parent-fenna']]);
 
 		return new SessionMoveNoticeHandler(
@@ -350,9 +351,9 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingSaveIsLoggedAndSwallowed(): void {
-		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+		$this->objectService = $this->createMock(type: ObjectService::class);
 		$this->objectService->method('saveObject')->willThrowException(new RuntimeException('db down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'Could not write the move notice'),
 			['id' => 'session-1', 'msg' => 'db down']

@@ -189,10 +189,7 @@ class SubmissionOwnerStamp implements IEventListener {
 				$assignment = $this->assignment(id: (string)($payload['assignmentId'] ?? ''));
 			}
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[SubmissionOwnerStamp] Could not check a portal hand-in: {msg}',
-				['msg' => $exception->getMessage()]
-			);
+			$this->logger->warning('[SubmissionOwnerStamp] Could not check a portal hand-in: {msg}', ['msg' => $exception->getMessage()]);
 			return ['stamp' => [], 'refuse' => 'submission-lookup-failed'];
 		}
 
@@ -205,24 +202,45 @@ class SubmissionOwnerStamp implements IEventListener {
 		}
 
 		$profileTenant = (string)($profile['tenant_id'] ?? '');
-		$tenant = (string)($assignment['tenant_id'] ?? '');
-		if ($tenant !== '' && $profileTenant !== '' && $tenant !== $profileTenant) {
+		$assignmentTenant = (string)($assignment['tenant_id'] ?? '');
+		if ($this->tenantsClash(first: $assignmentTenant, second: $profileTenant) === true) {
 			return ['stamp' => [], 'refuse' => 'submission-tenant-mismatch'];
 		}
 
-		if ($tenant === '') {
-			$tenant = $profileTenant;
+		$tenant = self::stampTenant(assignmentTenant: $assignmentTenant, profileTenant: $profileTenant);
+		$learnerRef = (string)$profile['id'];
+		$stamp = ['learnerIds' => [(string)$profile['ncUserId']], 'learnerRefs' => [$learnerRef], 'learnerRef' => $learnerRef, 'tenant_id' => $tenant];
+		return ['stamp' => $stamp];
+	}//end portalStamp()
+
+	/**
+	 * The tenant to stamp: the assignment's, or the learner profile's when the assignment has none.
+	 *
+	 * @param string $assignmentTenant The assignment's tenant id, or ''.
+	 * @param string $profileTenant    The learner profile's tenant id, or ''.
+	 *
+	 * @return string
+	 */
+	private static function stampTenant(string $assignmentTenant, string $profileTenant): string {
+		if ($assignmentTenant === '') {
+			return $profileTenant;
 		}
 
-		return [
-			'stamp' => [
-				'learnerIds' => [(string)$profile['ncUserId']],
-				'learnerRefs' => [(string)$profile['id']],
-				'learnerRef' => (string)$profile['id'],
-				'tenant_id' => $tenant,
-			],
-		];
-	}//end portalStamp()
+		return $assignmentTenant;
+	}//end stampTenant()
+
+	/**
+	 * Whether two tenant ids are both set and differ.
+	 *
+	 * @param string $first  One tenant id, '' when unset.
+	 * @param string $second The other tenant id, '' when unset.
+	 *
+	 * @return bool
+	 */
+	private function tenantsClash(string $first, string $second): bool {
+		return $first !== '' && $second !== '' && $first !== $second;
+
+	}//end tenantsClash()
 
 	/**
 	 * The learnerRef for a non-portal write: the profile of `learnerIds[0]`, or

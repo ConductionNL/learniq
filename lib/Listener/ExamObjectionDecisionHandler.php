@@ -131,15 +131,8 @@ class ExamObjectionDecisionHandler implements IEventListener {
 	private function changeResult(array $objection): void {
 		$objectionId  = (string) ($objection['id'] ?? ($objection['uuid'] ?? ''));
 		$gradeEntryId = (string) ($objection['gradeEntryId'] ?? '');
-		$entity       = null;
-		if ($gradeEntryId !== '') {
-			$entity = $this->objectService->find(
-				id: $gradeEntryId,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::GRADE_ENTRY_SCHEMA)
-			);
-		}
-
-		if ($entity === null) {
+		$entry        = $this->findEntry(gradeEntryId: $gradeEntryId);
+		if ($entry === null) {
 			$this->logger->warning(
 				'[ExamObjectionDecisionHandler] ExamObjection {id}: the contested grade entry {entry} was not found; the result is unchanged.',
 				['id' => $objectionId, 'entry' => $gradeEntryId]
@@ -147,13 +140,9 @@ class ExamObjectionDecisionHandler implements IEventListener {
 			return;
 		}
 
-		$entry = $entity->jsonSerialize();
 		if (($entry['lifecycle'] ?? null) === 'published') {
 			$this->transitionEngine->transition($gradeEntryId, 'revise');
-			$entry = $this->objectService->find(
-				id: $gradeEntryId,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::GRADE_ENTRY_SCHEMA)
-			)?->jsonSerialize() ?? $entry;
+			$entry = ($this->findEntry(gradeEntryId: $gradeEntryId) ?? $entry);
 		}
 
 		$this->objectService->saveObject(
@@ -167,4 +156,22 @@ class ExamObjectionDecisionHandler implements IEventListener {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::OBJECTION_SCHEMA))
 		);
 	}//end changeResult()
+
+	/**
+	 * Read a grade entry as an array.
+	 *
+	 * @param string $gradeEntryId The grade entry's id, possibly empty.
+	 *
+	 * @return array<string, mixed>|null The entry, or null when there is none.
+	 */
+	private function findEntry(string $gradeEntryId): ?array {
+		if ($gradeEntryId === '') {
+			return null;
+		}
+
+		return $this->objectService->find(
+			id: $gradeEntryId,
+			options: new ObjectFindOptions(register: self::REGISTER, schema: self::GRADE_ENTRY_SCHEMA)
+		)?->jsonSerialize();
+	}//end findEntry()
 }//end class

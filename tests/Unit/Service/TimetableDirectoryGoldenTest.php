@@ -16,6 +16,7 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Timetabling\Source\TimetableSource;
 use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -23,13 +24,22 @@ use RuntimeException;
  * Pins lessonsOf() for cohorts, teachers and rooms, roomsOfCohorts() and
  * labels() against golden/TimetableDirectory.json, with every source call
  * in the order it was made.
- *
- * @covers \OCA\Learniq\Service\TimetableDirectory
  */
+#[CoversClass(\OCA\Learniq\Service\TimetableDirectory::class)]
 class TimetableDirectoryGoldenTest extends TestCase {
 	use GoldenFile;
 
 	private const GOLDEN = __DIR__ . '/golden/TimetableDirectory.json';
+
+	/**
+	 * Start of the fixed window every lessonsOf() lookup asks for.
+	 */
+	private const FROM = '2026-11-02T00:00:00+00:00';
+
+	/**
+	 * End of the fixed window every lessonsOf() lookup asks for.
+	 */
+	private const TO = '2026-11-09T00:00:00+00:00';
 
 	/**
 	 * Source calls, in order.
@@ -52,7 +62,7 @@ class TimetableDirectoryGoldenTest extends TestCase {
 		];
 		foreach ($lookups as [$kind, $id]) {
 			$this->calls = [];
-			$lessons = $directory->lessonsOf(kind: $kind, id: $id, from: '2026-11-02T00:00:00+00:00', to: '2026-11-09T00:00:00+00:00');
+			$lessons = $directory->lessonsOf(kind: $kind, id: $id, from: self::FROM, to: self::TO);
 			$actual['lessonsOf ' . $kind . ' ' . $id] = ['lessons' => $lessons, 'calls' => $this->calls];
 		}
 
@@ -163,7 +173,7 @@ class TimetableDirectoryGoldenTest extends TestCase {
 	 * @return array<int|string,mixed>
 	 */
 	private function windowOf(?string $from, ?string $to): array {
-		if (str_starts_with((string)$from, '2026-11-02') === true) {
+		if ($from === self::FROM && $to === self::TO) {
 			return [$from, $to];
 		}
 

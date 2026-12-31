@@ -25,13 +25,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\Listener\ExamObjectionDecisionHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- */
+#[CoversClass(\OCA\Learniq\Listener\ExamObjectionDecisionHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class ExamObjectionDecisionHandlerTest extends TestCase {
 
 	/**
@@ -66,6 +66,17 @@ class ExamObjectionDecisionHandlerTest extends TestCase {
 		self::assertSame(expected: 'obj-1', actual: $this->saved[0]['object']['examObjectionId']);
 		self::assertSame(expected: 'ge-1', actual: $this->saved[1]['object']['resultingGradeEntryId']);
 	}//end testAChangedResultGoesThroughReviseAndRepublish()
+
+	/**
+	 * The new value is written onto the entry as read after `revise`, not onto the published copy.
+	 *
+	 * @return void
+	 */
+	public function testTheNewValueIsSavedOnTheRevisedEntry(): void {
+		$this->handler(entryLifecycle: 'published')->handle($this->decided(fields: ['decisionOutcome' => 'result-changed', 'newValue' => 8]));
+
+		self::assertSame(expected: 'revised', actual: $this->saved[0]['object']['lifecycle']);
+	}//end testTheNewValueIsSavedOnTheRevisedEntry()
 
 	/**
 	 * An entry already being revised is not revised again.
@@ -108,10 +119,10 @@ class ExamObjectionDecisionHandlerTest extends TestCase {
 	 * @return ObjectTransitionedEvent
 	 */
 	private function decided(array $fields): ObjectTransitionedEvent {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'obj-1', 'gradeEntryId' => 'ge-1', 'lifecycle' => 'decided'] + $fields);
 
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($entity);
 		$event->method('getRegister')->willReturn('learniq');
 		$event->method('getSchema')->willReturn('exam-objection');
@@ -128,7 +139,7 @@ class ExamObjectionDecisionHandlerTest extends TestCase {
 	 * @return ExamObjectionDecisionHandler
 	 */
 	private function handler(?string $entryLifecycle): ExamObjectionDecisionHandler {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$state   = $entryLifecycle;
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null) use (&$state): ?ObjectEntity {
@@ -148,7 +159,7 @@ class ExamObjectionDecisionHandlerTest extends TestCase {
 				return OrEntityFactory::make((array) $object, $schema);
 			}
 		);
-		$engine = $this->createMock(originalClassName: TransitionEngine::class);
+		$engine = $this->createMock(type: TransitionEngine::class);
 		$engine->method('transition')->willReturnCallback(
 			function (string $objectId, string $action) use (&$state): ObjectEntity {
 				$this->steps[] = 'transition ' . $objectId . ' ' . $action;

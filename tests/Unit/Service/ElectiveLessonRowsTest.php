@@ -103,7 +103,7 @@ class ElectiveLessonRowsTest extends TestCase {
 	 * @return ElectiveLessonRows
 	 */
 	private function rows(): ElectiveLessonRows {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$schema = $config['filters']['schema'] ?? '';
@@ -153,14 +153,14 @@ class ElectiveLessonRowsTest extends TestCase {
 				return true;
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => 'nl:' . vsprintf($text, $parameters)
 		);
 		$l10n->method('n')->willReturnCallback(
 			static fn (string $one, string $many, int $count): string => 'nl:' . str_replace('%n', (string)$count, ($count === 1 ? $one : $many))
 		);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 		$factory->method('findGenericLanguage')->willReturn('nl');
 		$electives = new ElectiveService(objectService: $objects);

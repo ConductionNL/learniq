@@ -795,7 +795,7 @@ test.describe.serial("esdoornveen: today's hours on his overview (Milan)", () =>
 		}
 	})
 
-	// @e2e openspec/specs/portal-contribution/spec.md
+	// @e2e openspec/specs/portal-contribution/spec.md#scenario-todays-hours-not-yet-written
 	test("a workday asks for today's hours, another day and a written day do not", async ({
 		browser,
 	}, info) => {

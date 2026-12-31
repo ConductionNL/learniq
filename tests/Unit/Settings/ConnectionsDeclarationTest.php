@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Settings;
 
 use OCA\Learniq\Service\ConnectionReportService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,9 +40,8 @@ use PHPUnit\Framework\TestCase;
  * `adapter.simulatedValues`, `reportedOnly`). That schema is not a dependency
  * of this repo, so the rules are restated here. The file was also validated
  * against the schema itself with Ajv when it was written.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**
@@ -207,7 +207,7 @@ class ConnectionsDeclarationTest extends TestCase {
 
 			$this->assertMatchesRegularExpression(pattern: '/^[a-z0-9]+(-[a-z0-9]+)*$/', string: $key);
 			$this->assertNotSame(expected: '', actual: trim((string)($connection['title'] ?? '')), message: $key . ' has no title');
-			$this->assertGreaterThan(expected: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
+			$this->assertGreaterThan(minimum: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
 			$previousOrder = $connection['order'];
 		}
 	}//end testEveryEntryHasTheShapeIntegriqValidates()

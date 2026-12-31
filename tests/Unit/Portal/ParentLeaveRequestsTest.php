@@ -27,25 +27,26 @@ use OCA\Learniq\Portal\ParentLeaveRequests;
 use OCA\Learniq\Portal\ParentPortalCollections;
 use OCA\Learniq\Portal\PortalContributionProvider;
 use OCA\Learniq\Portal\PortalValueLabels;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A guardian asks leave for her own child, reads the decision and sees what still waits.
- *
- * @covers \OCA\Learniq\Portal\ParentLeaveRequests
- * @uses   \OCA\Learniq\Portal\ExcuseAttachmentField
- * @uses   \OCA\Learniq\Portal\ExcuseRecoveryAction
- * @uses   \OCA\Learniq\Portal\ParentApplication
- * @uses   \OCA\Learniq\Portal\ParentDocumentsPage
- * @uses   \OCA\Learniq\Portal\ParentInboxCollections
- * @uses   \OCA\Learniq\Portal\ParentPermissionSlips
- * @uses   \OCA\Learniq\Portal\ParentPortalCollections
- * @uses   \OCA\Learniq\Portal\ParentRecordPage
- * @uses   \OCA\Learniq\Portal\ParentSitePages
- * @uses   \OCA\Learniq\Portal\PortalContributionProvider
- * @uses   \OCA\Learniq\Portal\PortalFieldWords
- * @uses   \OCA\Learniq\Portal\PortalLabelTranslator
  */
+#[CoversClass(\OCA\Learniq\Portal\ParentLeaveRequests::class)]
+#[UsesClass(\OCA\Learniq\Portal\ExcuseAttachmentField::class)]
+#[UsesClass(\OCA\Learniq\Portal\ExcuseRecoveryAction::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentApplication::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentDocumentsPage::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentInboxCollections::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentPermissionSlips::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentPortalCollections::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentRecordPage::class)]
+#[UsesClass(\OCA\Learniq\Portal\ParentSitePages::class)]
+#[UsesClass(\OCA\Learniq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Learniq\Portal\PortalFieldWords::class)]
+#[UsesClass(\OCA\Learniq\Portal\PortalLabelTranslator::class)]
 class ParentLeaveRequestsTest extends TestCase {
 
 	/**

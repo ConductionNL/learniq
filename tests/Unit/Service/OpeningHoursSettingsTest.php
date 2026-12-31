@@ -25,11 +25,10 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\OpeningHoursSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\OpeningHoursSettings
- */
+#[CoversClass(\OCA\Learniq\Service\OpeningHoursSettings::class)]
 class OpeningHoursSettingsTest extends TestCase {
 
 	/**
@@ -48,4 +47,20 @@ class OpeningHoursSettingsTest extends TestCase {
 		self::assertSame('Unknown weekday: funday.', $settings->validate(value: ['weekdays' => ['funday' => null]]));
 		self::assertSame($settings->defaults(), $settings->get());
 	}//end testAValueWithoutWeekdaysOrWithAnUnknownDayIsRefused()
+
+	/**
+	 * A closed day (null) is stored, equal or reversed times are refused.
+	 *
+	 * @return void
+	 */
+	public function testAClosedDayPassesAndEqualTimesAreRefused(): void {
+		$config   = $this->createMock(IAppConfig::class);
+		$settings = new OpeningHoursSettings(appConfig: $config);
+		$refusal  = 'Opening hours read like 08:00 to 17:00, and closing comes after opening.';
+
+		self::assertNull($settings->validate(value: ['weekdays' => ['monday' => null, 'tuesday' => ['opens' => '08:00', 'closes' => '17:00']]]));
+		self::assertSame($refusal, $settings->validate(value: ['weekdays' => ['monday' => ['opens' => '08:00', 'closes' => '08:00']]]));
+		self::assertSame($refusal, $settings->validate(value: ['weekdays' => ['monday' => ['opens' => '17:00', 'closes' => '08:00']]]));
+		self::assertSame($refusal, $settings->validate(value: ['weekdays' => ['monday' => []]]));
+	}//end testAClosedDayPassesAndEqualTimesAreRefused()
 }//end class

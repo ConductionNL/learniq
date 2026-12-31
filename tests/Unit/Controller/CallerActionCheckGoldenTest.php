@@ -19,6 +19,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -105,14 +106,22 @@ class CallerActionCheckGoldenTest extends TestCase {
 	}//end controllers()
 
 	/**
+	 * The controller classes alone, for the tests that need no action.
+	 *
+	 * @return array<string,array<int,mixed>>
+	 */
+	public static function controllerClasses(): array {
+		return array_map(static fn (array $row): array => array_slice(array: $row, offset: 0, length: 1), self::controllers());
+	}//end controllerClasses()
+
+	/**
 	 * No user is 401, without asking the matrix.
 	 *
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllers
 	 */
+	#[DataProvider('controllerClasses')]
 	public function testNoUserIsUnauthenticated(string $class): void {
 		$response = self::check(controller: $this->controller(class: $class, user: null, refusal: null));
 
@@ -128,9 +137,8 @@ class CallerActionCheckGoldenTest extends TestCase {
 	 * @param string $action Its action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllers
 	 */
+	#[DataProvider('controllers')]
 	public function testARefusedUserIsForbidden(string $class, string $action): void {
 		$response = self::check(controller: $this->controller(class: $class, user: $this->createMock(IUser::class), refusal: 'Not for you'));
 
@@ -146,9 +154,8 @@ class CallerActionCheckGoldenTest extends TestCase {
 	 * @param string $action Its action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllers
 	 */
+	#[DataProvider('controllers')]
 	public function testAnAllowedUserPasses(string $class, string $action): void {
 		$response = self::check(controller: $this->controller(class: $class, user: $this->createMock(IUser::class), refusal: null));
 

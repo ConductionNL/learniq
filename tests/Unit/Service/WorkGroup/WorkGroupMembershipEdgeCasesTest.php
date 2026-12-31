@@ -34,18 +34,21 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The open/closed rule, the overview and the repeated join, over the real reader.
- *
- * @covers \OCA\Learniq\Service\WorkGroup\WorkGroupMembershipService
- * @uses   \OCA\Learniq\Service\WorkGroup\WorkGroupReader
- * @uses   \OCA\Learniq\Service\Portal\PortalLearner
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
- * @uses   \OCA\Learniq\Support\FindOrNull
  */
+#[CoversClass(\OCA\Learniq\Service\WorkGroup\WorkGroupMembershipService::class)]
+#[UsesClass(\OCA\Learniq\Service\WorkGroup\WorkGroupReader::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalLearner::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
+#[UsesTrait(\OCA\Learniq\Support\FindOrNull::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\SystemRowRead::class)]
 class WorkGroupMembershipEdgeCasesTest extends TestCase {
 
 	/**

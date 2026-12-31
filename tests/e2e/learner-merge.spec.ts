@@ -9,6 +9,8 @@
  *   @e2e openspec/specs/learner-account-merge/spec.md#scenario-merge-two-accounts-of-one-pupil
  *   @e2e openspec/specs/learner-account-merge/spec.md#scenario-two-open-seats-in-one-course
  *   @e2e openspec/specs/learner-account-merge/spec.md#scenario-a-teacher-does-not-see-the-action
+ *   @e2e openspec/specs/learner-account-merge/spec.md#scenario-the-picker-leaves-out-the-profile-itself-and-inactive-ones
+ *   @e2e openspec/specs/learner-account-merge/spec.md#scenario-open-an-old-account
  */
 import type { Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
@@ -68,13 +70,21 @@ test.describe('merge a duplicate learner account', () => {
 		teacher = await fx.user('teacher', ['instructors'])
 		const [course] = await fx.find('course', {})
 		expect(course, 'a seeded course').toBeTruthy()
-		for (const key of ['A', 'B', 'C', 'D']) {
+		for (const key of ['A', 'B', 'C', 'D', 'E', 'F']) {
 			ids[key] = await fx.object('learner-profile', {
 				ncUserId: `merge-${key.toLowerCase()}-${fx.run}`,
 				givenName: `Merge${key}`,
 				familyName: fx.run,
 			})
 		}
+		// G was merged into E, so it is no longer an active profile.
+		ids.G = await fx.object('learner-profile', {
+			ncUserId: `merge-g-${fx.run}`,
+			givenName: 'MergeG',
+			familyName: fx.run,
+			lifecycle: 'merged',
+			mergedInto: ids.E,
+		})
 		// C and D both hold an open seat in the same course.
 		for (const key of ['C', 'D']) {
 			await fx.object('enrolment', {
@@ -140,6 +150,58 @@ test.describe('merge a duplicate learner account', () => {
 			await more.click()
 		}
 		await expect(page.getByRole('menuitem', { name: MERGE })).toHaveCount(0)
+		await page.context().close()
+	})
+
+	// @e2e openspec/specs/learner-account-merge/spec.md#scenario-the-picker-leaves-out-the-profile-itself-and-inactive-ones
+	test('the picker offers another active profile and neither the profile itself nor a merged one', async ({
+		browser,
+	}) => {
+		test.setTimeout(180_000)
+		const page = await signInAs(browser, hr)
+		await openActions(page, ids.E)
+		await page.getByRole('menuitem', { name: MERGE }).click()
+		await page
+			.getByRole('dialog', { name: 'Are you sure?' })
+			.getByRole('button', { name: MERGE })
+			.click()
+		const dialog = page.locator(
+			'[data-testid-modal="cn-transition-input-dialog"]',
+		)
+		await expect(dialog).toBeVisible()
+		await dialog.getByRole('combobox').first().click()
+		await page.keyboard.type(fx.run)
+		await expect(
+			page.getByRole('option', { name: new RegExp(name('F')) }).first(),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('option', { name: new RegExp(name('E')) }),
+		).toHaveCount(0)
+		await expect(
+			page.getByRole('option', { name: new RegExp(name('G')) }),
+		).toHaveCount(0)
+		await page.context().close()
+	})
+
+	// @e2e openspec/specs/learner-account-merge/spec.md#scenario-open-an-old-account
+	test('an old merged account says Merged into and links to the survivor', async ({
+		browser,
+	}) => {
+		test.setTimeout(180_000)
+		const page = await signInAs(browser, hr)
+		await page.goto(`/index.php/apps/learniq/learner-profiles/${ids.G}`)
+		const main = page.getByRole('main')
+		await expect(main.getByText('Merged into').first()).toBeVisible({
+			timeout: 60_000,
+		})
+		const survivor = main
+			.getByRole('link', { name: new RegExp(name('E')) })
+			.first()
+		await expect(survivor).toBeVisible()
+		await expect(survivor).toHaveAttribute(
+			'href',
+			new RegExp(`learner-profiles/${ids.E}`),
+		)
 		await page.context().close()
 	})
 })

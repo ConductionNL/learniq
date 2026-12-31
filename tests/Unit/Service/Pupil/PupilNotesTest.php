@@ -16,11 +16,10 @@ namespace OCA\Learniq\Tests\Unit\Service\Pupil;
 use DateTimeZone;
 use OCA\Learniq\Service\Pupil\PupilNotes;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\PupilNotes
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilNotes::class)]
 class PupilNotesTest extends TestCase {
 
 	/**
@@ -29,7 +28,7 @@ class PupilNotesTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function words(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, array $parameters=[]): string {
 				if ($text === 'You') {

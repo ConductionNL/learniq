@@ -18,11 +18,10 @@ namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
 use OCA\Learniq\Lifecycle\ExamObjectionDecisionGuard;
 use OCA\Learniq\Tests\Support\GuardVerdicts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Lifecycle\ExamObjectionDecisionGuard
- */
+#[CoversClass(\OCA\Learniq\Lifecycle\ExamObjectionDecisionGuard::class)]
 class ExamObjectionDecisionGuardTest extends TestCase {
 
 	use GuardVerdicts;

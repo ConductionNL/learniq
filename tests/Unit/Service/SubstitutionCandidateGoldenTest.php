@@ -17,6 +17,8 @@ use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -25,10 +27,9 @@ use RuntimeException;
  * list against golden/SubstitutionCandidates.json, case by case: the list,
  * the timetable window asked for, and the schemas read. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\SubstitutionCandidateService
- * @uses   \OCA\Learniq\Service\StandbyCalendar
  */
+#[CoversClass(\OCA\Learniq\Service\SubstitutionCandidateService::class)]
+#[UsesClass(\OCA\Learniq\Service\StandbyCalendar::class)]
 class SubstitutionCandidateGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/SubstitutionCandidates.json';
@@ -129,7 +130,7 @@ class SubstitutionCandidateGoldenTest extends TestCase {
 				['teacherIds' => ['nobody']],
 			],
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use ($rows): array {
 				$schema = $config['filters']['schema'];
@@ -146,7 +147,7 @@ class SubstitutionCandidateGoldenTest extends TestCase {
 			['id' => 'l-7', 'cohortId' => 'c-x', 'startsAt' => '2026-09-29T08:30:00+02:00', 'endsAt' => '2026-09-29T09:10:00+02:00', 'teacherUserId' => 'planner'],
 			['id' => 'l-8', 'startsAt' => '2026-09-29T08:30:00+02:00', 'endsAt' => '2026-09-29T09:10:00+02:00'],
 		];
-		$source = $this->createMock(originalClassName: TimetableSource::class);
+		$source = $this->createMock(type: TimetableSource::class);
 		$source->method('sessionsForCohorts')->willReturnCallback(
 			function (array $cohortIds, ?string $from, ?string $to) use ($lessons, $timetableDown): array {
 				$this->asked[] = [$cohortIds, $from, $to];
@@ -157,17 +158,17 @@ class SubstitutionCandidateGoldenTest extends TestCase {
 				return $lessons;
 			}
 		);
-		$sources = $this->createMock(originalClassName: TimetableSourceResolver::class);
+		$sources = $this->createMock(type: TimetableSourceResolver::class);
 		$sources->method('current')->willReturn($source);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			function (string $uid): ?IUser {
 				if ($uid === 'ghost') {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(type: IUser::class);
 				$user->method('getDisplayName')->willReturn(strtoupper($uid));
 				return $user;
 			}

@@ -30,12 +30,12 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Learniq\Controller\StoreRegistrySettingsController
- */
+#[CoversClass(\OCA\Learniq\Controller\StoreRegistrySettingsController::class)]
 class StoreRegistrySettingsControllerTest extends TestCase {
 
 	/**
@@ -163,18 +163,21 @@ class StoreRegistrySettingsControllerTest extends TestCase {
 			'not http'           => [['url' => 'ftp://store.example.nl']],
 			'no scheme'          => [['url' => 'store.example.nl']],
 			'credentials in url' => [['url' => 'https://user:CHANGE_ME@store.example.nl']],
+			'user only in url'   => [['url' => 'https://user@store.example.nl']],
+			'password only'      => [['url' => 'https://:CHANGE_ME@store.example.nl']],
+			'no host'            => [['url' => 'https:/path/only']],
 			'register capitals'  => [['url' => 'https://store.example.nl', 'register' => 'Learniq']],
 			'register path'      => [['url' => 'https://store.example.nl', 'register' => '../other']],
 		];
 	}//end malformed()
 
 	/**
-	 * @dataProvider malformed
 	 *
 	 * @param array<string, string> $params The request.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('malformed')]
 	public function testMalformedInputIsRefused(array $params): void {
 		$response = $this->controller([...$params, 'token' => 'YOUR_TOKEN_HERE'])->update();
 

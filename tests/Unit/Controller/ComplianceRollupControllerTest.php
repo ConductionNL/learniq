@@ -39,21 +39,23 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Controller\ComplianceRollupController
- * @uses \OCA\Learniq\Service\ComplianceRollupService
- * @uses \OCA\Learniq\Service\ComplianceSnapshot
- * @uses \OCA\Learniq\Service\RegulationCoverageService
- * @uses \OCA\Learniq\Service\RegulationAudienceResolver
- * @uses \OCA\Learniq\Service\RunningExemptions
- * @uses \OCA\Learniq\Controller\AssignableRegulation
- * @uses \OCA\Learniq\Support\FindOrNull
- * @uses \OCA\Learniq\Service\SchemaRows
- * @uses \OCA\Learniq\Service\RegulationAssignmentService
- */
+#[CoversClass(\OCA\Learniq\Controller\ComplianceRollupController::class)]
+#[UsesClass(\OCA\Learniq\Service\ComplianceRollupService::class)]
+#[UsesClass(\OCA\Learniq\Service\ComplianceSnapshot::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationCoverageService::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
+#[UsesTrait(\OCA\Learniq\Controller\AssignableRegulation::class)]
+#[UsesTrait(\OCA\Learniq\Support\FindOrNull::class)]
+#[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationAssignmentService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingService::class)]
 class ComplianceRollupControllerTest extends TestCase {
 
 	/**
@@ -105,7 +107,9 @@ class ComplianceRollupControllerTest extends TestCase {
 		);
 
 		$training = $this->createMock(ExternalTrainingService::class);
-		$training->method('isLearnerCovered')->willReturnCallback(static fn (string $learnerId): bool => $learnerId === 'ann');
+		$training->method('coveredPairs')->willReturn(
+			[ExternalTrainingService::pairKey(learnerId: 'ann', regulationSlug: 'AVG') => true, ExternalTrainingService::pairKey(learnerId: 'ann', regulationSlug: 'MELDCODE') => true]
+		);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('officer');
@@ -125,11 +129,11 @@ class ComplianceRollupControllerTest extends TestCase {
 		$rollup = new ComplianceRollupService($objectService, new RegulationAudienceResolver(), $training);
 
 		return new ComplianceRollupController(
-			$this->createMock(originalClassName: IRequest::class),
+			$this->createMock(type: IRequest::class),
 			$session,
 			$actionAuth,
 			$rollup,
-			$assignment ?? $this->createMock(originalClassName: RegulationAssignmentService::class),
+			$assignment ?? $this->createMock(type: RegulationAssignmentService::class),
 			$objectService,
 			new RegulationCoverageService(rollup: $rollup, audience: new RegulationAudienceResolver())
 		);
@@ -198,7 +202,7 @@ class ComplianceRollupControllerTest extends TestCase {
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-an-assignment-can-be-narrowed-to-one-audience
 	 */
 	public function testTheAssignmentFollowsTheChosenAudience(): void {
-		$assignment = $this->createPartialMock(originalClassName: RegulationAssignmentService::class, methods: ['assign']);
+		$assignment = $this->createPartialMock(type: RegulationAssignmentService::class, methods: ['assign']);
 		$assignment->expects(self::once())->method('assign')
 			->with(self::anything(), ['kind' => 'hr-function', 'value' => 'Docent Frans'], '2026-12-01')
 			->willReturn(['created' => 1, 'skipped' => 0, 'inScope' => 1, 'courses' => 1]);
@@ -206,7 +210,7 @@ class ComplianceRollupControllerTest extends TestCase {
 			->assignRegulation(id: 'reg-mc', audienceKind: 'hr-function', audience: ' Docent Frans ', dueDate: '2026-12-01');
 		self::assertSame(expected: Http::STATUS_OK, actual: $assigned->getStatus());
 
-		$never = $this->createPartialMock(originalClassName: RegulationAssignmentService::class, methods: ['assign']);
+		$never = $this->createPartialMock(type: RegulationAssignmentService::class, methods: ['assign']);
 		$never->expects(self::never())->method('assign');
 		$refused = $this->controller(assignment: $never);
 		foreach ([['school', 'x', ''], ['team', '', ''], ['', '', '1-12-2026'], ['', '', '2026-02-30']] as [$kind, $audience, $due]) {

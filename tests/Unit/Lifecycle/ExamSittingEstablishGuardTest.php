@@ -21,13 +21,13 @@ use OCA\Learniq\Tests\Support\GuardVerdicts;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\Lifecycle\ExamSittingEstablishGuard
- * @uses   \OCA\Learniq\Lifecycle\ActorGroups
- */
+#[CoversClass(\OCA\Learniq\Lifecycle\ExamSittingEstablishGuard::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\ActorGroups::class)]
 class ExamSittingEstablishGuardTest extends TestCase {
 
 	use GuardVerdicts;
@@ -72,12 +72,12 @@ class ExamSittingEstablishGuardTest extends TestCase {
 	 * @return ExamSittingEstablishGuard
 	 */
 	private function guard(array $groups): ExamSittingEstablishGuard {
-		$user        = $this->createMock(originalClassName: IUser::class);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$user        = $this->createMock(type: IUser::class);
+		$userManager = $this->createMock(type: IUserManager::class);
 		$userManager->method('get')->willReturnCallback(
 			static fn (string $uid): ?IUser => ['actor-1' => $user][$uid] ?? null
 		);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
 		return new ExamSittingEstablishGuard(groupManager: $groupManager, userManager: $userManager, logger: new NullLogger());

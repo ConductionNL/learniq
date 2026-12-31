@@ -32,6 +32,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroup;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +41,11 @@ use RuntimeException;
 
 /**
  * Edges of one promotion run.
- *
- * @covers \OCA\Learniq\Service\RolloverExecutionService
- * @uses   \OCA\Learniq\Service\RolloverService
- * @uses   \OCA\Learniq\Service\NextProgrammeYear
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\RolloverExecutionService::class)]
+#[UsesClass(\OCA\Learniq\Service\RolloverService::class)]
+#[UsesClass(\OCA\Learniq\Service\NextProgrammeYear::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class RolloverExecutionServiceTest extends TestCase {
 
 	/**
@@ -88,7 +89,7 @@ class RolloverExecutionServiceTest extends TestCase {
 	 * @return RolloverExecutionService
 	 */
 	private function service(): RolloverExecutionService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 				foreach (($this->rows[(string)$options?->schema] ?? []) as $row) {
@@ -125,9 +126,9 @@ class RolloverExecutionServiceTest extends TestCase {
 				return OrEntityFactory::make(array_merge(['id' => 'saved-' . count($this->saves)], $object), (string)$options->target->schema);
 			}
 		);
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->integriq = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$this->groups = $this->createMock(type: IGroupManager::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->integriq = $this->createMock(type: IntegriqExchangeClient::class);
 
 		return new RolloverExecutionService(
 			objectService: $objects,
@@ -185,7 +186,7 @@ class RolloverExecutionServiceTest extends TestCase {
 			],
 		];
 		$service = $this->service();
-		$this->groups->method('get')->willReturn(value: $this->createMock(originalClassName: IGroup::class));
+		$this->groups->method('get')->willReturn(value: $this->createMock(type: IGroup::class));
 		$this->groups->expects($this->never())->method('createGroup');
 		$this->logger->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'Synced cohort group'),

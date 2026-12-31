@@ -82,10 +82,7 @@ class FrozenAttestationLines {
 			$frozen[] = $attestation;
 		}
 
-		usort(
-			$frozen,
-			static fn (array $a, array $b): int => strcmp((string)($a['signedAt'] ?? ''), (string)($b['signedAt'] ?? ''))
-		);
+		usort($frozen, static fn (array $a, array $b): int => strcmp((string)($a['signedAt'] ?? ''), (string)($b['signedAt'] ?? '')));
 
 		return array_map(fn (array $attestation): string => $this->lineOf(attestation: $attestation), $frozen);
 	}//end lines()

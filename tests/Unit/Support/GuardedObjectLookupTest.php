@@ -27,15 +27,16 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for GuardedObjectLookup.
- *
- * @covers \OCA\Learniq\Support\GuardedObjectLookup
- * @uses   \OCA\Learniq\Support\FindOrNull
  */
+#[CoversTrait(GuardedObjectLookup::class)]
+#[UsesTrait(FindOrNull::class)]
 class GuardedObjectLookupTest extends TestCase {
 
 	/**

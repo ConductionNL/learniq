@@ -23,14 +23,15 @@ namespace OCA\Learniq\Tests\Unit\Repair\Support;
 use JsonSerializable;
 use OCA\Learniq\Repair\Support\RepairRowWalk;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Repair\Support\RepairRowWalk
- * @uses   \OCA\Learniq\Repair\Support\RepairTally
- */
+#[CoversClass(\OCA\Learniq\Repair\Support\RepairRowWalk::class)]
+#[UsesClass(\OCA\Learniq\Repair\Support\RepairTally::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class RepairRowWalkTest extends TestCase {
 
 	/**

@@ -102,6 +102,14 @@ test.describe('exam schedule', () => {
 		const placed = await fx.object('exam-sitting', { ...sitting, headcount: 28 })
 		const stored = await fx.read('exam-sitting', placed)
 		expect(stored.clashWarnings.join(' ')).toContain(`Dutch ${fx.run}`)
+
+		// @e2e exam-schedule::a-planner-places-an-exam-in-a-test-week
+		// The stored sitting is shown in the period overview.
+		const listed = await api.get(
+			`${OR}/learniq/exam-sitting?examPeriodId=${periodId}&_limit=50`,
+		)
+		expect(listed.ok()).toBe(true)
+		expect(JSON.stringify(await listed.json())).toContain(placed)
 	})
 
 	test('approved extra time lengthens the end, a requested one does not', async () => {
@@ -198,6 +206,21 @@ test.describe('exam schedule', () => {
 		).json()
 		expect(overview.invigilators.open).toBe(1)
 		expect(overview.invigilators.confirmed).toEqual([])
+
+		// @e2e exam-schedule::an-invigilator-is-assigned-and-confirms
+		// The place reopened by the decline is assigned again and this time confirmed.
+		const secondId = await fx.object('invigilator-assignment', {
+			examSittingId: sittingId,
+			invigilatorId: invigilator.id,
+		})
+		const confirm = await own.post(`${OR}/${secondId}/transition`, {
+			data: { action: 'confirm' },
+		})
+		expect(confirm.ok()).toBe(true)
+		const confirmed = await (
+			await api.get(`${APP}/api/exam-sittings/${sittingId}/overview`)
+		).json()
+		expect(confirmed.invigilators.confirmed).toContain(invigilator.id)
 		await own.dispose()
 	})
 })

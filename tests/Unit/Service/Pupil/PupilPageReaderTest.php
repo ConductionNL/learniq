@@ -19,14 +19,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries and the filtering, over a store that ignores the filters.
- *
- * @covers \OCA\Learniq\Service\Pupil\PupilPageReader
- * @uses   \OCA\Learniq\Service\Pupil\SupportLessonFollowed
  */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilPageReader::class)]
+#[UsesClass(\OCA\Learniq\Service\Pupil\SupportLessonFollowed::class)]
 class PupilPageReaderTest extends TestCase {
 
 	/**
@@ -66,7 +67,7 @@ class PupilPageReaderTest extends TestCase {
 				$this->finds[] = [(string)$id, $options->schema];
 				foreach ($rows as $row) {
 					if (is_array($row) === true && (string)($row['id'] ?? '') === (string)$id) {
-						$entity = $this->createMock(originalClassName: ObjectEntity::class);
+						$entity = $this->createMock(type: ObjectEntity::class);
 						$entity->method('jsonSerialize')->willReturn($row);
 						return $entity;
 					}
@@ -233,7 +234,7 @@ class PupilPageReaderTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			function (string|int $id): ObjectEntity {
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($id === 'off-empty' ? [] : ['id' => 'off-other', 'name' => 'Duits']);
 				return $entity;
 			}

@@ -142,15 +142,18 @@ class TimetableImportController extends Controller {
 			);
 		}
 
-		$scope = [];
-		foreach (self::SCOPE_KEYS as $key) {
-			$value = $this->request->getParam($key);
-			if ($value !== null && $value !== '') {
-				$scope[$key] = $value;
-			}
-		}
+		return $this->deliver();
+	}//end create()
 
-		$job = ['id' => $this->secureRandom->generate(32, ISecureRandom::CHAR_ALPHANUMERIC), 'scope' => $scope, 'tenant_id' => ''];
+	/**
+	 * Hand a new import job to planninq and scan the result for conflicts.
+	 *
+	 * @return JSONResponse 201 with the job's state, or 409 when planninq refuses it.
+	 *
+	 * @spec openspec/specs/timetable-source/spec.md#requirement-conflict-detection-runs-on-the-adapters-lessons-req-004
+	 */
+	private function deliver(): JSONResponse {
+		$job = ['id' => $this->secureRandom->generate(32, ISecureRandom::CHAR_ALPHANUMERIC), 'scope' => $this->scopeFromRequest(), 'tenant_id' => ''];
 
 		try {
 			$outcome = $this->planninq->deliver(job: $job, profile: null);
@@ -169,5 +172,22 @@ class TimetableImportController extends Controller {
 			data: ['correlationId' => $job['id'], 'state' => $outcome['state'], 'result' => ($outcome['fields']['result'] ?? null)],
 			statusCode: Http::STATUS_CREATED
 		);
-	}//end create()
+	}//end deliver()
+
+	/**
+	 * The import scope the caller sent: every scope key with a non-empty value.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function scopeFromRequest(): array {
+		$scope = [];
+		foreach (self::SCOPE_KEYS as $key) {
+			$value = $this->request->getParam($key);
+			if ($value !== null && $value !== '') {
+				$scope[$key] = $value;
+			}
+		}
+
+		return $scope;
+	}//end scopeFromRequest()
 }//end class

@@ -25,15 +25,15 @@ use OCA\Learniq\Service\XapiEnrolmentCompletion;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The edges of the final-lesson and enrolment lookups.
- *
- * @covers \OCA\Learniq\Service\XapiEnrolmentCompletion
  */
+#[CoversClass(\OCA\Learniq\Service\XapiEnrolmentCompletion::class)]
 class XapiEnrolmentCompletionTest extends TestCase {
 
 	/**
@@ -87,9 +87,15 @@ class XapiEnrolmentCompletionTest extends TestCase {
 					return [OrEntityFactory::make(self::LESSON, 'lesson')];
 				}
 
+				self::assertSame('c-1', $config['filters']['courseId']);
 				if ($config['filters']['schema'] === 'lesson') {
+					self::assertSame('published', $config['filters']['lifecycle']);
 					return $published;
 				}
+
+				self::assertSame('active', $config['filters']['lifecycle']);
+				self::assertSame('learner-1', $config['filters']['learnerId']);
+				self::assertSame(1, $config['limit']);
 
 				return $enrolments;
 			}

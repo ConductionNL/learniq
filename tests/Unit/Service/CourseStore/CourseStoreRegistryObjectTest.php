@@ -25,13 +25,13 @@ namespace OCA\Learniq\Tests\Unit\Service\CourseStore;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CourseStore\CourseStoreDescriptor;
 use OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\CourseStore\CourseStoreDescriptor
- * @covers \OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject
- * @uses \OCA\Learniq\Support\TextValue
- */
+#[CoversClass(\OCA\Learniq\Service\CourseStore\CourseStoreDescriptor::class)]
+#[CoversClass(\OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class CourseStoreRegistryObjectTest extends TestCase {
 
 	/**
@@ -99,6 +99,26 @@ class CourseStoreRegistryObjectTest extends TestCase {
 		self::assertSame(2, $object['lessonCount']);
 		self::assertSame($this->package(), $object['package']);
 	}//end testEveryCardPropertyIsAString()
+
+	/**
+	 * A shared havo course shows its title, the subject, level and licence line, and its author on the card.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md
+	 */
+	public function testASharedHavoCourseCardShowsTitleLineAndAuthor(): void {
+		$package                                  = $this->package();
+		$package['sharing']['educationalLevels'] = ['havo'];
+
+		$object = (new CourseStoreRegistryObject())->build($package);
+
+		self::assertSame('Betoog schrijven, havo 4', $object['title']);
+		self::assertSame('Nederlandse taal · havo · CC-BY-SA-4.0', $object['cardLine']);
+		self::assertSame('Sectie Nederlands, OSG De Vaart', $object['author']);
+		self::assertSame($object['cardLine'], $object[CourseStoreDescriptor::CARD_FIELDS['typeName']]);
+		self::assertSame($object['author'], $object[CourseStoreDescriptor::CARD_FIELDS['publisher']]);
+	}//end testASharedHavoCourseCardShowsTitleLineAndAuthor()
 
 	/**
 	 * The slug is readable, differs per content and matches the store pattern.

@@ -15,11 +15,10 @@ namespace OCA\Learniq\Tests\Unit\Service\Pupil;
 
 use DateTimeImmutable;
 use OCA\Learniq\Service\Pupil\NextStep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Pupil\NextStep
- */
+#[CoversClass(\OCA\Learniq\Service\Pupil\NextStep::class)]
 class NextStepTest extends TestCase {
 
 	/**

@@ -52,7 +52,15 @@ final class ExtractionTarget {
 
 		$resolvedParent = realpath($parentDir);
 
-		return $resolvedParent !== false && str_starts_with($resolvedParent, $targetDirReal) === true;
+		if ($resolvedParent === false) {
+			return false;
+		}
+
+		// A bare prefix would let `/data/pack-evil` pass for `/data/pack`: compare whole path segments.
+		$targetPrefix = (rtrim($targetDirReal, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR);
+
+		return $resolvedParent === rtrim($targetDirReal, DIRECTORY_SEPARATOR)
+			|| str_starts_with($resolvedParent, $targetPrefix) === true;
 	}//end parentInside()
 
 	/**

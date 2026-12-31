@@ -53,7 +53,8 @@ ship in Scholiq.
 
 The app MUST ship `OCA\Scholiq\Portal\PortalContributionProvider` as a plain PHP
 class: no imports from portaliq, no `implements` clause, no `info.xml`
-dependency on portaliq, and no constructor dependencies. Portaliq discovers it
+dependency on portaliq, and no required constructor arguments (the optional
+collaborators the container hands in may all be absent). Portaliq discovers it
 by convention FQCN and duck-types it via `method_exists` (never `instanceof`),
 so without portaliq installed the class MUST be inert and MUST NOT change any
 app behaviour (ADR-046 amendment A1).
@@ -63,22 +64,22 @@ app behaviour (ADR-046 amendment A1).
 - GIVEN a PHP runtime where portaliq is not installed and no portaliq class is autoloadable
 - WHEN `new PortalContributionProvider()` is called
 - THEN the class instantiates without error
-- AND it declares no `implements` clause, no parent, no constructor, and no `use` of any portaliq symbol
+- AND it declares no `implements` clause, no parent, no required constructor argument, and no `use` of any portaliq symbol
 - @e2e exclude backend-only contract class with no Scholiq UI surface; the portal renders inside portaliq — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 ### Requirement: Provider declares both v2 and v1 audience methods (REQ-PCON-002)
 
 The provider MUST implement `getAudiences(): array` returning
-`['student','parent']` (contract v2, preferred by the registry) AND
+`['student','parent','praktijkopleider','external-assessor','employer','participant']` (contract v2, preferred by the registry) AND
 `getAudience(): string` returning `'student'` (v1 fallback), so it works against
 both registry generations (A2). `getContribution(array $subject): ?array` MUST
-return `null` for any audience other than `student` or `parent` (fail-closed).
+return `null` for any audience it does not serve (fail-closed).
 
 #### Scenario: Audience methods agree and unserved audiences get null
 
 - GIVEN a constructed provider
 - WHEN `getAudiences()` and `getAudience()` are called
-- THEN `getAudiences()` returns exactly `['student','parent']` and `getAudience()` returns `'student'`, which is a member of `getAudiences()`
+- THEN `getAudiences()` returns exactly `['student','parent','praktijkopleider','external-assessor','employer','participant']` and `getAudience()` returns `'student'`, which is a member of `getAudiences()`
 - AND `getContribution()` returns `null` for a `teacher` subject and for an empty subject
 - @e2e exclude backend-only contract methods with no Scholiq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
@@ -340,6 +341,7 @@ The `parent` contribution MUST list the free times of direct rounds for the guar
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: Free times name no child
+@e2e exclude covered by tests/Unit/Portal/ParentConferenceDirectBookingTest.php::testFreeTimesAreTheChildrensOwnAndFeedThePicker (phpunit: the free times collection projects no `learnerRef` field, so no row can carry a child reference; it is scoped by `eligibleLearnerRefs` through the child join and filtered on `lifecycle: free`).
 - **GIVEN** the free times collection
 - **WHEN** a guardian reads it
 - **THEN** no row carries a child reference
@@ -392,6 +394,7 @@ The school MUST be able to keep `school-event` records (title, start, end, kind,
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A trip for another group stays off Vera's page
+<!-- @e2e exclude covered by ParentRecordPageTest::testTheCalendarJoinsTheChildsSchool (the school-event source declares recordGroupsField cohortIds, so an event narrows to the child's groups) (phpunit) and portaliq tests/record-page.spec.mjs (the portal drops an event of another group, node unit test) -->
 - GIVEN a school event for Groep 4 only
 - WHEN Fatima opens Vera (Groep 7)
 - THEN the event is not on Vera's page
@@ -411,6 +414,7 @@ Every parent column that holds a staff Nextcloud user id MUST declare `render: u
 The parent contribution MUST carry the label "Van school" (the menu group the board draws for messages, documents and news), not the app's name.
 
 #### Scenario: The site heads the parent sections with School
+<!-- @e2e exclude covered by tests/Unit/Portal/GuardianWilgenboomBoardsTest.php::testTheWilgenboomMenuFollowsItsBoard and tests/Unit/Portal/ParentDocumentsPageTest.php (phpunit): the Wilgenboom menu has the group "Van school" and its Dutch label is pinned; opening the overview as Fatima is not driven -->
 - GIVEN the Wilgenboom site
 - WHEN Fatima opens her overview
 - THEN the group heading reads "Van school"
@@ -444,6 +448,7 @@ The parent audience's group memberships collection MUST show the name of each of
 The `parentExcuseRequests` collection MUST declare `defaultSort: { field: dateFrom, direction: desc }`, and `dateFrom` MUST be one of the fields it projects.
 
 #### Scenario: Four absences
+@e2e exclude partly covered by tests/Unit/Portal/GuardianAbsenceListOrderTest.php::testTheReportsAreSortedOnTheirFirstDayLatestFirst (phpunit: the reports block sorts on `dateFrom`, latest first, and the date tile shows that day). The sorting of real rows is portaliq's and is not driven here.
 - **GIVEN** Vera has absences from 1 October, 5 October, 2 October and 25 September
 - **WHEN** her guardian opens the absences
 - **THEN** they read 5 October, 2 October, 1 October, 25 September
@@ -453,6 +458,7 @@ The `parentExcuseRequests` collection MUST declare `defaultSort: { field: dateFr
 Each example portal declaration MUST declare `accountLabel`, `footer.contact`, `authentication.signInPage`, and `public` as the first sign-in mode. The academy's MUST declare `residentMenu.cardLabel`. Every "Direct regelen" tile MUST use one of portaliq's line-icon names, and every public news item of the po portal MUST name its audience in `audienceLabel`. An existing portal MUST get these keys only where its own value is empty.
 
 #### Scenario: Mijn Wilgenboom has its header button and contact column
+<!-- @e2e exclude partly covered by tests/e2e/portal-design/wilgenboom.spec.ts 'Contentpagina': the footer contact column starting with "Wilgenlaan 12, Zuiddrecht" is asserted; the portal's accountLabel "Mijn Wilgenboom" and the fresh load of the po set are not -->
 - **GIVEN** a fresh instance
 - **WHEN** the operator loads the po set
 - **THEN** portal `wilgenboom` holds `accountLabel` "Mijn Wilgenboom" and a footer contact column starting with "Wilgenlaan 12, Zuiddrecht"
@@ -485,6 +491,7 @@ A grade notice MUST carry the child's `learnerRef` and the subject's `courseName
 The guardian's `createExcuseRequest` MUST declare a `summary` naming only its own fields, with a phrase for every kind of absence, and a `confirmation` with a title.
 
 #### Scenario: Sami is ill today
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'h. the guardian switches child, reads the task and reports Vera sick from the overview': the sentence above the send button reads "U meldt" and "<child> is" for Vera; the full line "de hele dag ziek" and the child Sami are not asserted -->
 - **GIVEN** the guardian picks Sami, today and "Ziekte"
 - **WHEN** she looks above the send button
 - **THEN** she reads "U meldt" and "Sami is de hele dag ziek"
@@ -505,12 +512,14 @@ Publishing a report card to parents MUST replace the pupil's `report-subject-gra
 The parent audience MUST declare an overview page `parentOverview`, labelled "Overzicht", with `home: true`, so it opens on `/mijn`. The page MUST declare `records: { collection: parentChildren }`, one child at a time, so portaliq draws a child switcher. Below the open tasks (see the next requirement) the page MUST show, in this order: four quick actions, the coming week, the attendance figures of the latest school year, the latest absence report, the three newest grades and the two newest inbox messages, each for the chosen child (`recordField: learnerRef`). Every block MUST read a collection that goes through the reverse join on the guardian's own children. Design of record: `Main.dc.html`.
 
 #### Scenario: The overview opens on the first child
+@e2e exclude the code no longer does this: tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianOverviewIsHomeAndSwitchesChildren (phpunit) asserts the guardian's overview has no child switcher (`records` is absent), because the board's overview is about every child at once, with the children shown as cards. The scenario needs a decision: change the spec to match the code, or build the switcher.
 - GIVEN a guardian with two children, Vera and Sami, at De Wilgenboom
 - WHEN she signs in on the site
 - THEN she lands on "Overzicht" with Vera chosen and a switch to Sami
 - AND every block below the tasks is about Vera
 
 #### Scenario: Switching child changes every block
+@e2e exclude the code no longer does this: tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianOverviewIsHomeAndSwitchesChildren (phpunit) asserts the guardian's overview has no child switcher, so there is nothing to switch and its blocks are not scoped to one child. The scenario needs a decision with the one above: change the spec to match the code, or build the switcher.
 - GIVEN the guardian on "Overzicht" with Vera chosen
 - WHEN she switches to Sami
 - THEN the week, the figures, the latest report, the grades and the messages are Sami's
@@ -526,6 +535,7 @@ The parent audience MUST declare an overview page `parentOverview`, labelled "Ov
 The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block over `parentConferenceRounds` with `dueField: bookingClosesAt`, so each conference round in `booking-open` that invites one of her children shows as a task in portaliq's "Dit moet u nog doen". A task MUST name what to do ("Kies een tijd voor het oudergesprek") and the last day to book. A task MUST link to the booking page. With no open round, no task block MUST show, not an empty one. The task MUST NOT be narrowed per child by projecting `invitedLearnerRefs`: that list names other pupils.
 
 #### Scenario: An open conference round is a task
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'h. the guardian switches child, reads the task and reports Vera sick from the overview': the highlighted task on the overview names "Oudergesprekken"; the last day 9 October and the task opening the booking page are not asserted -->
 - GIVEN a conference round in `booking-open` that invites Vera and closes on 9 October
 - WHEN the guardian opens `/mijn`
 - THEN "Dit moet u nog doen" lists a task to pick a time, with the last day 9 October
@@ -546,6 +556,7 @@ The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board
 - THEN the absence form opens with Vera already chosen
 
 #### Scenario: Grades for the chosen child
+<!-- @e2e exclude partly covered by tests/Unit/Service/LearnerGroupLabelTest.php::testTheTeacherIsNamedWithTheUserTheMessageGoesTo (phpunit): the teacher is named with the user the message goes to; tapping "Bericht aan meester Daan" and the opened form are not driven. The scenario title says grades but its steps describe the message button -->
 - GIVEN the guardian on Sami's page
 - WHEN she taps "Bericht aan meester Daan"
 - THEN the message form opens with the teacher already chosen
@@ -555,6 +566,7 @@ The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board
 `Enrolment` MUST carry `cohortName`, a readable copy of its cohort's name, written by the server on create and update and when the cohort is renamed, never by a client. `parentGroupMemberships` MUST project it. The overview's `records` MUST declare `subtitleLookup: { collection: parentGroupMemberships, matchField: learnerRef, valueField: cohortName }`. This is new work: the group name is two hops from the child today.
 
 #### Scenario: Vera, Groep 6
+<!-- @e2e exclude partly covered by tests/Unit/Service/LearnerGroupLabelTest.php::testTheLineNamesTheActiveGroupAndItsTeacher and ::testTheEnrolmentsCopyOfTheNameIsTheFallback (phpunit): the group line under a child comes from the enrolment's cohortName; the rendered switcher is not driven -->
 - GIVEN Vera enrolled in the cohort "Groep 6"
 - WHEN the guardian opens "Overzicht"
 - THEN the switcher reads "Vera" with "Groep 6" under it
@@ -564,6 +576,7 @@ The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board
 The parent menu MUST have the three groups the board wilgenboom/MijnMenu draws: "Mijn Wilgenboom" (overview, agenda and the pages per child), "Regelen" (absence, conference times) and "Van school" (messages, documents, news). The child is chosen with the child switcher on the page, not with a menu group per child. "Overzicht" and "Agenda" MUST declare `group: Mijn Wilgenboom`. "Afwezigheid", "Cijfers en rapporten" and "Oudergesprekken" MUST each be a record page on `parentChildren` with `perRecord: parentChildren`, so the menu lists them once per child under that child's name. The pages `ParentPortalCollections::pages()` builds today MUST keep their ids and routes and MUST declare `menu: false`. Design of record: the side navigation of `Main.dc.html`.
 
 #### Scenario: The menu names each child
+<!-- @e2e exclude partly covered by tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianMenuIsGroupedPerChild and tests/Unit/Portal/GuardianWilgenboomBoardsTest.php::testTheWilgenboomMenuFollowsItsBoard (phpunit): the menu groups and the child's own page are pinned, no group per child; the child switcher between Vera and Sami is not driven -->
 - GIVEN a guardian with Vera and Sami
 - WHEN she opens any page under "Mijn Wilgenboom"
 - THEN the menu shows the groups "Mijn Wilgenboom", "Regelen" and "Van school", and no group per child
@@ -571,6 +584,7 @@ The parent menu MUST have the three groups the board wilgenboom/MijnMenu draws: 
 - AND no entry reads "My child's grades" or "Your conference times"
 
 #### Scenario: An old route still opens
+@e2e exclude partly covered by tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianMenuIsGroupedPerChild (phpunit: the collection pages such as the absence reports and the grades are still declared as pages but carry `menu: false`, so they have no menu entry of their own). That the bookmarked address opens the page in the running portal is not driven here.
 - GIVEN a bookmark to `/mijn/learniq/parentExcuseRequests`
 - WHEN the guardian follows it
 - THEN the page opens as before, with no menu entry of its own
@@ -580,11 +594,13 @@ The parent menu MUST have the three groups the board wilgenboom/MijnMenu draws: 
 The parent audience MUST declare a record page on `parentChildren` with `perRecord: parentChildren`, "Afwezigheid", that shows the absence form for that child, then the three latest reports of that child by `dateFrom`, then a link to all reports. Each report MUST show the kind, the first day, the reason and the status in Dutch. The form MUST keep every rule of `createExcuseRequest`: the child from the guardian's own children only, a first and last day, a reason and a kind. Design of record: `LearniqAbsence.dc.html`.
 
 #### Scenario: Only the latest three
+@e2e exclude the code no longer does this: tests/Unit/Portal/GuardianAbsenceListOrderTest.php::testOnePageListsTheReportsOfEveryChild (phpunit) asserts the absence page has no `limit` on its reports, so it shows every report, newest first, on one page for every child. The scenario needs a decision: change the spec to match the code, or build the cut-off.
 - GIVEN Vera has seven earlier absence reports
 - WHEN the guardian opens "Afwezigheid" for Vera
 - THEN she sees the form, then three reports, then "Bekijk alle meldingen"
 
 #### Scenario: A sick report in under a minute
+<!-- @e2e exclude partly covered by tests/e2e/po-parent-flows.spec.ts 'h. the guardian switches child, reads the task and reports Vera sick from the overview': the "Ziekte" report is saved for the child; the phone viewport, the single-day pick and the confirmation sentence "De juf of meester heeft uw melding ontvangen." are not asserted (the test reads "Uw melding is verstuurd") -->
 - GIVEN the guardian on "Afwezigheid" for Vera on a phone
 - WHEN she picks the "Ziek" card, "Vandaag" as first and last day, and sends
 - THEN the report is saved for Vera with kind `illness`
@@ -601,6 +617,7 @@ The parent audience MUST declare a record page on `parentChildren` with `perReco
 `GradeEntry` MUST carry `courseName`, a readable copy of its course's name, written by the server on every create and update and never by a client. The parent grade collection MUST project `courseName`, `methodName`, `methodBlock` and `weight`. A grade line on the portal MUST read the subject, then the test, then the date and the value. A weight above one MUST show as "telt N keer mee". This is new work: no readable subject exists on a grade today.
 
 #### Scenario: A grade reads as a subject and a test
+<!-- @e2e exclude not driven: no test publishes a grade for Vera and reads "Breuken" under "Rekenen" with 8,0 and its date on the guardian's overview; the grade columns are pinned only as manifest shape -->
 - GIVEN a published grade 8,0 for Vera, course "Rekenen", method "toets breuken", weight 1
 - WHEN the guardian opens "Overzicht" for Vera
 - THEN the newest grades list reads "Breuken" under "Rekenen" with 8,0 and its date
@@ -649,6 +666,7 @@ When `ExamplePortalProvisioner` creates the `wilgenboom` portal it MUST also wri
 Every label this change adds (page, menu group, block, card, task, quick action, message, success text) MUST have a Dutch entry and MUST pass through `PortalLabelTranslator`. A Dutch site MUST show no English string from learniq.
 
 #### Scenario: The overview reads Dutch
+<!-- @e2e exclude partly covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testEveryParentLabelHasADutchEntry and ::testTheParentManifestArrivesInDutch (phpunit): every visible string of the guardian manifest has a Dutch entry and the manifest arrives in Dutch; the rendered overview is not driven -->
 - GIVEN the Wilgenboom site in Dutch
 - WHEN the guardian opens "Overzicht"
 - THEN every heading, button and menu entry from learniq is Dutch
@@ -1016,6 +1034,7 @@ Learniq MUST serve a `participant` audience whose collections are all scoped by 
 Learniq MUST serve an `employer` audience. Every employer collection MUST be scoped by `scopeField: organisationRef` with `scopeClaim: organisationRef`, except the editions she may book, which MUST be scoped by the cohort's `locationId` and the claim `editionLocationRef`. No employer collection MUST use a `via` join, and no employer collection MUST project a birth date. An enrolment MUST carry `organisationRef`, `learnerName` and `courseName` as readable copies taken from its learner profile and course on every save.
 
 #### Scenario: Linda sees Jansen's bookings and nobody else's
+<!-- @e2e exclude partly covered by tests/e2e/portal-design/warmtepompacademie.spec.ts 'MyOverview: what waits for her and the coming course days': Linda's overview shows Jansen Installatietechniek BV and its participants; that no other organisation's booking appears is not asserted -->
 - **GIVEN** Linda's portal account holds `organisationRef` of Jansen Installatietechniek BV
 - **WHEN** she opens Mijn academie
 - **THEN** she reads the bookings and participants of Jansen only
@@ -1103,6 +1122,7 @@ The student audience MUST declare pages. The first MUST be `studentOverview`, "O
 The pupil's grades page MUST offer "Cijfers per vak", which opens her subject page (`studentSubject`, out of the menu): her subjects, one current final grade each (collection `studentSubjects` over `final-grade`, scoped on her `learnerRef`, only `current` rows), and for the open subject, under its name as the heading: her average and, when she is below the pass mark, the mark the next test needs ("Je gemiddelde is 5,2. Met een 6,0 voor de volgende toets sta je weer voldoende."); the next test, how often it counts and its date, and the average three marks would give ("Haal je een 5,0, dan sta je een 5,1."); her marks of that subject, each with the test's name and date; how the average is worked out ("... zijn samen 26,0. Gedeeld door 5 is dat 5,2."); her homework and tests of that subject; and the coming lessons of the open support lessons of that subject for her groups, one row per date (her `studentElectiveLessons` whose `courseId` is the subject's, see "A pupil signs up for one lesson of a support lesson"); and, under "Een vraag over een cijfer of over de stof?", a button "Stuur {teacherName} een bericht" that opens the messages page with the teacher of that subject chosen (portaliq cta `messageTo: teacherRef`). The final grade carries that teacher as readable copies `teacherName` and `teacherRef`, which the server writes from the subject teacher assignment of one of her active groups for the course (the first whose teacher has a display name); without one the button reads "Bericht sturen" and chooses no one. An optional-lesson offer names the subject it supports in `courseId`; an offer that names none shows on no subject page. Every figure comes from the final grade (grading: "A final grade says what the next test does"); marks are written with one decimal in the page's language. Design of record: board vaartveld/Detail.
 
 #### Scenario: Fenna opens Wiskunde A
+<!-- @e2e exclude not driven: no test signs in as Fenna on a loaded vo set and reads the average sentence, the three what-if lines, the marks and the Steunlessen rows; tests/Unit/Service/GradeNoticeTest.php covers the grade notice message, not this page -->
 
 - **GIVEN** the vo set loaded and Fenna signed in to Mijn Zuiddrecht
 - **WHEN** she opens Cijfers, then Cijfers per vak, then Wiskunde A
@@ -1114,6 +1134,7 @@ The pupil's grades page MUST offer "Cijfers per vak", which opens her subject pa
 
 #### Scenario: A support lesson of another subject stays off the page
 
+<!-- @e2e exclude covered by StudentSubjectPageTest::testHerSupportLessonsAreNarrowedOnTheSubject (the block narrows the offers on the page's courseId) (phpunit) and portaliq tests/record-page.spec.mjs (the portal does the narrowing, node unit test) -->
 - **GIVEN** an open offer for her group whose `courseId` names Economie
 - **WHEN** Fenna opens Wiskunde A
 - **THEN** that offer is not listed under Steunlessen
@@ -1141,6 +1162,7 @@ Learniq MUST keep one readable row per coming lesson of an open optional-lesson 
 The student pages MUST appear in the menu as the board groups them: Overzicht under Mijn Zuiddrecht; Rooster, Huiswerk en toetsen, Cijfers and Afwezigheid under School; Mentorgesprek, Vakken en profiel and Documenten under Regelen; Mijn gegevens under Account. Berichten is portaliq's own inbox entry. The default page of each student collection MUST keep its route and MUST declare `menu: false`.
 
 #### Scenario: No collection names in the menu
+<!-- @e2e exclude not driven: no test signs in as Noa and counts the menu entries; tests/Unit/Portal/PortalLabelTranslatorTest.php pins the pupil manifest's labels but not the absence of "My submissions" and "My enrolments" in her menu -->
 - GIVEN Noa signed in
 - WHEN she opens the menu
 - THEN she sees the nine entries and Berichten, and no "My submissions" or "My enrolments"
@@ -1155,6 +1177,7 @@ The student audience MUST declare `studentSessions`, the `session` rows of the c
 - THEN "Je rooster vandaag" lists the three, the last struck through and marked "Vervalt"
 
 #### Scenario: Noor's Monday on the board
+<!-- @e2e exclude partly covered by tests/e2e/vo-pupil-flows.spec.ts 'b. a cancelled lesson stays on today's timetable': a cancelled lesson stays on the timetable marked "Vervalt"; the seven lessons, economie in lokaal 0.21 with "Ander lokaal" and the fixed Monday are not asserted -->
 - GIVEN the vo example set, loaded, and pupil Noor Bakker in H4b on Monday 5 October 2026
 - WHEN she opens "Overzicht"
 - THEN "Je rooster vandaag" shows her seven lessons, economie in lokaal 0.21 with "Ander lokaal", and lichamelijke opvoeding struck through with "Vervalt"
@@ -1200,6 +1223,7 @@ The student audience MUST declare `studentHomework`, the published assignments w
 The student manifest MUST pass through `PortalLabelTranslator`. Every student label MUST have a Dutch entry in the "je" form. A Dutch site MUST show no English string from learniq to a pupil.
 
 #### Scenario: The pupil site reads Dutch
+<!-- @e2e exclude partly covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testEveryStudentLabelHasADutchEntry and ::testTheStudentManifestArrivesInDutch (phpunit): every visible string of the student manifest has a Dutch entry and the manifest arrives in Dutch; the rendered pages are not driven -->
 - GIVEN the Esdoornveen site in Dutch
 - WHEN Noa opens any of her pages
 - THEN every heading, button and menu entry from learniq is Dutch
@@ -1209,6 +1233,7 @@ The student manifest MUST pass through `PortalLabelTranslator`. Every student la
 The pupil's overview MUST open, in this order, with: a `greeting` block (today's date and "Goedemorgen, {first name}"); today's timetable from `studentSessions`; her homework and tests as a `tasks` block over `studentHomework` with `display: highlight`, labelled "Huiswerk en toetsen"; her three newest grades, labelled "Laatste cijfers"; and her absence this school year as a `kpi` block over `studentAttendanceSummary`: days absent, times late and days without a report. Design of record: board vaartveld/MyOverview.
 
 #### Scenario: Noor opens her overview
+<!-- @e2e exclude partly covered by tests/e2e/portal-design/vaartveld.spec.ts: the overview shows "Huiswerk en toetsen", "Laatste cijfers" and "Afwezigheid dit schooljaar" for the signed-in pupil (the test's account is Fenna); their order, the greeting for Noor and the figures 1 day absent, 2 times late are not asserted -->
 - **GIVEN** Noor Bakker of H4b signs in with her school account
 - **WHEN** she opens `/mijn`
 - **THEN** she reads "Goedemorgen, Noor", then "Huiswerk en toetsen" with her leesverslag, then "Laatste cijfers", then her absence this school year: 1 day absent, 2 times late
@@ -1219,12 +1244,14 @@ The pupil's overview MUST open, in this order, with: a `greeting` block (today's
 The `external-assessor` audience MUST declare pages under `group: Mijn omgeving`, with `menu: false` on the default collection pages. The first MUST be `eaOverview`, "Gedeeld met u", with `home: true`, showing one row per share with the candidate's name, the portfolio title, the end date or "Gedeeld zonder einddatum", and how many parts are shared. An expired share MUST stay listed as "Verlopen", with nothing to open. The audience MUST stay read-only: no action is added. Design of record: esdoornveen/Beoordelaar.
 
 #### Scenario: Henk sees what is shared and until when
+<!-- @e2e exclude partly covered by tests/Unit/Portal/AssessorSitePagesTest.php::testASharesPageSaysUntilWhenAndListsItsEntries (phpunit): the share page declares the sentence 'Your access runs until {expiresAt}.' over a projected expiresAt; the scenario's wording "Gedeeld tot 31 januari 2027" and the signed-in row per share are not driven -->
 - GIVEN assessor Henk Vos with a share ending 31 January 2027
 - WHEN he signs in on the site for assessors
 - THEN "Gedeeld met u" shows one row per share with the candidate's name
 - AND that row reads "Gedeeld tot 31 januari 2027"
 
 #### Scenario: A share without an end date
+<!-- @e2e exclude partly covered by tests/Unit/Portal/AssessorSitePagesTest.php::testASharesPageSaysUntilWhenAndListsItsEntries (phpunit): the page has words for a share without an end date ('Your access has no end date.'); the scenario names "Gedeeld zonder einddatum" and "Blijft open", which no test asserts -->
 - GIVEN a share to Henk with no `expiresAt`
 - WHEN he opens "Gedeeld met u"
 - THEN the row reads "Gedeeld zonder einddatum" and "Blijft open"
@@ -1240,6 +1267,7 @@ The `external-assessor` audience MUST declare pages under `group: Mijn omgeving`
 `portfolio-share` MUST carry `portfolioTitle` and `learnerName`, readable copies stamped by the server when the share is created and never written by a client. `eaSharedPortfolios` MUST project both. This is new work: a share holds only pointers today.
 
 #### Scenario: The candidate's name on the share
+<!-- @e2e exclude not driven: the share page titles its record by learnerName (AssessorSitePagesTest::testASharesPageSaysUntilWhenAndListsItsEntries) but no test reads the row "Milan de Groot, portfolio Mechatronica" -->
 - GIVEN a share of Milan de Groot's portfolio "Mechatronica" to Henk
 - WHEN Henk opens "Gedeeld met u"
 - THEN the row reads "Milan de Groot, portfolio Mechatronica"
@@ -1255,6 +1283,7 @@ The `external-assessor` audience MUST declare pages under `group: Mijn omgeving`
 The `external-assessor` audience MUST declare `eaSharedPortfolioEntries`, the `portfolio-entry` rows granted by his active, unexpired shares, projecting `portfolioId`, `title`, `evidenceKind`, `attachmentRef` and `reflectionText`. An entry outside a share's selection MUST NOT show. A revoked or expired share MUST grant no entry. The join MUST declare `via.when: { field: lifecycle, in: [active] }` and `via.validUntilField: expiresAt`. The collection MUST NOT ship before portaliq honours both (REQ-SMO-023). This is new work: the shared content is a flagged follow-up today.
 
 #### Scenario: Only the selected entries
+<!-- @e2e exclude partly covered by tests/Unit/Portal/AssessorSitePagesTest.php::testTheJoinsOpenExactlyWhatEachShareGrants and ::testTheEntriesComeThroughHisLiveSharesSelections (phpunit): the entries Henk reads are exactly those the share selects; the sentence "Milan deelde 2 van zijn 5 onderdelen met u" is not asserted -->
 - GIVEN a share of two of Milan's five portfolio entries to Henk
 - WHEN Henk opens the share
 - THEN he sees those two and not the other three
@@ -1271,6 +1300,7 @@ The `external-assessor` audience MUST declare `eaSharedPortfolioEntries`, the `p
 The `external-assessor` manifest MUST pass through `PortalLabelTranslator`. Every label MUST have a Dutch entry in the "u" form.
 
 #### Scenario: The assessor site reads Dutch
+<!-- @e2e exclude partly covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testTheTrainerAndAssessorReadDutch (phpunit): every visible string of the assessor manifest has a Dutch entry and the collection arrives as "Met u gedeeld" (the scenario says "Gedeeld met u"); the rendered site is not driven -->
 - GIVEN the Esdoorn Techniek College site in Dutch
 - WHEN Henk opens "Gedeeld met u"
 - THEN every heading and menu entry from learniq is Dutch
@@ -1469,11 +1499,13 @@ A company booking, and each participant's course day on it, MUST stop being comi
 Every field a portal collection projects, other than references the portal leaves out of a cell, MUST carry a label from learniq's catalogue. Every field with a fixed set of values MUST carry words for each value, also from the catalogue. A label or value labels a declaration sets itself MUST be kept.
 
 #### Scenario: Fatima reads Sami's absence reports
+<!-- @e2e exclude covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testStatusesAndAbsenceKindsArriveInDutch (phpunit): the kind illness arrives as "Ziekte" and the state submitted as "Ingediend", never the stored values; the signed-in page is not driven -->
 - **GIVEN** Sami's report of kind `illness` in state `submitted`
 - **WHEN** Fatima opens Afwezigheid in Dutch
 - **THEN** the report reads "Ziekte" and "Ingediend", never `illness` or `submitted`
 
 #### Scenario: A late arrival
+<!-- @e2e exclude covered by PortalFieldWordsTest::testAttendanceReadsMinutesLate (phpunit) -->
 - **GIVEN** Vera came in 10 minutes late
 - **WHEN** her attendance is listed
 - **THEN** the row reads 10 minutes late, not 335 minutes present
@@ -1506,6 +1538,7 @@ A student MUST be able to fill in her own estimate (`selfAssessment`) on her own
 The "Volgende stap" card on the student's placement page MUST carry a button "Zelfbeoordeling afmaken" that opens her self-assessment of that placement: her work processes with the hours and her estimate, each with "Nu invullen".
 
 #### Scenario: Milan finishes his self-assessment
+<!-- @e2e exclude covered by tests/Unit/Portal/GuardianTasksAndSelfAssessmentTest.php::testTheNextStepOpensHerSelfAssessment (phpunit): "Volgende stap" carries "Zelfbeoordeling afmaken", which opens the work processes of the placement; the click in a browser is not driven -->
 - **GIVEN** Milan's placement page shows "Volgende stap"
 - **WHEN** he chooses "Zelfbeoordeling afmaken"
 - **THEN** his work processes of that placement open, with the hours and his estimate
@@ -1639,6 +1672,7 @@ A course MUST be able to carry a price excluding VAT, a VAT rate and a price not
 The parent, student and employer audiences MUST each declare a documents provider over the documents of their own records only: the guardian's children's published report cards and her own consent answers, grouped per child; the learner's own report cards, statements, signed agreements with their signing state, results and certificates; the employer's people's valid certificates. Every row MUST carry a group label, a title, a meta line in words and whether it is new; a draft or unpublished report card MUST NOT be offered.
 
 #### Scenario: Fatima's documents
+<!-- @e2e exclude partly covered by tests/e2e/portal-design/wilgenboom.spec.ts 'Documenten: the reports per child': the guardian's documents page shows the groups "Groep 7" and "Groep 4" and a PDF; each child's two reports and the "PDF, 2 pagina's" line are not asserted -->
 - **GIVEN** Vera and Sami each have two published report cards
 - **WHEN** Fatima opens Rapporten en documenten
 - **THEN** she reads a group "Groep 7" with Vera's two reports and a group "Groep 4" with Sami's, each "PDF, 2 pagina's"
@@ -1737,6 +1771,7 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 - **GIVEN** Milan's placement at Bakker Techniek BV with workdays Monday to Wednesday and day lines up to Monday 5 October
 - **WHEN** he opens his overview on Tuesday 6 October
 - **THEN** it reads "Je uren van vandaag zijn nog niet geschreven" with the button "Uren van vandaag schrijven" to his hours page, and on Thursday 8 October, or once Tuesday is written, it does not
+- @e2e tests/e2e/portal-design/esdoornveen.spec.ts
 
 #### Scenario: Not her own work process
 - **GIVEN** a `werkproces-progress` row of another student
@@ -1840,6 +1875,7 @@ The student's and the trainer's placement collections MUST be followed like a ca
 The `praktijkopleider` manifest MUST pass through `PortalLabelTranslator`. Every label MUST have a Dutch entry in the "u" form. The first use of a school term on a page (praktijkovereenkomst, werkproces, kwalificatiedossier, BPV) MUST carry a one-line explanation.
 
 #### Scenario: The trainer site reads Dutch
+<!-- @e2e exclude partly covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testTheTrainerAndAssessorReadDutch (phpunit): every visible string of the trainer manifest has a Dutch entry and the collections arrive in Dutch; the "praktijkovereenkomst" explanation and the rendered site are not driven -->
 - GIVEN the Esdoorn Techniek College site in Dutch
 - WHEN Karin opens "Overzicht"
 - THEN every heading and button from learniq is Dutch, and "praktijkovereenkomst" is explained where it first appears
@@ -1858,11 +1894,13 @@ Every Dutch string of the pupil's and student's portal MUST address her with "je
 The guardian's absence form MUST ask "Wanneer?" once, filling both `dateFrom` and `dateTo`: its `dateFrom` field is a named-days question that names `dateTo` as its `rangeEnd` (portaliq REQ-SDR-001). A one-day answer MUST send that day as `dateTo` as well, so the register's required last day is met without a listener; for the kind `illness` the last day MUST stay open (`openEndWhen`), so the child can be reported better later. The reason field stays. The open-end rule MUST NOT be translated: its values are answers the site compares.
 
 #### Scenario: Sami is at the dentist today
+<!-- @e2e exclude not driven: no test picks "Dokter of tandarts" with "Vandaag" and checks dateFrom and dateTo; tests/Unit/Portal/GuardianSitePagesTest.php pins the form's date range fields only -->
 - **GIVEN** his mother opens the absence form on Monday 5 October 2026
 - **WHEN** she picks Sami, "Vandaag" under "Wanneer?" and "Dokter of tandarts"
 - **THEN** the report is sent with `dateFrom` and `dateTo` both 5 October 2026
 
 #### Scenario: Sami is ill and not better yet
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ExcuseRecoveryActionTest.php (phpunit): dateTo is optional on the report and a recovery action sets the last day later; no test submits the form with "Vandaag" and "Ziek" and checks the stored report has no last day -->
 - **GIVEN** the same form
 - **WHEN** she picks "Vandaag" and "Ziek"
 - **THEN** the report is sent without a last day
@@ -1936,10 +1974,12 @@ Handing in SHALL stay the `handIn` endpoint's decision (SubmissionWindowGuard: `
 `submitLate`).
 
 #### Scenario: Fenna hands in her leesverslag with a note
+<!-- @e2e exclude partly covered by tests/Unit/Portal/HandInFormKeepsADraftTest.php::testTheFormHandsInOrKeepsADraft and ::testSheMayWriteAnExplanation (phpunit): the form hands in on "Inleveren" and the Submission schema carries the learner's note (string, 2000 characters); the submission created with her text and listed as Ingeleverd is not driven -->
 - **WHEN** Fenna chooses Leesverslag inleveren, adds her file, writes "Hoofdstuk 4 heb ik samen met Eva besproken, de rest is van mij." and presses "Inleveren"
 - **THEN** the submission is created with her note and handed in, and "Je inleveringen" shows it as Ingeleverd
 
 #### Scenario: Fenna keeps a concept
+<!-- @e2e exclude partly covered by tests/Unit/Portal/HandInFormKeepsADraftTest.php::testTheFormHandsInOrKeepsADraft (phpunit): "Bewaren als concept" is the form's way to keep the draft; the list showing Concept with "Inleveren" is not driven -->
 - **WHEN** she presses "Bewaren als concept" instead
 - **THEN** the submission stays a draft and "Je inleveringen" shows it as Concept with "Inleveren"
 

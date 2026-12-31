@@ -43,13 +43,15 @@ export function rubricPicks(selectedLevels) {
 }
 
 /**
- * The selected levels, with their points, for the picks of CnChoiceMatrix.
- * A pick of a level the rubric no longer has is dropped.
+ * The selected levels, with their points and their criterion's weight, for
+ * the picks of CnChoiceMatrix. A pick of a level the rubric no longer has is
+ * dropped. A criterion without a positive weight counts once.
  *
  * @param {object|null} rubric A Rubric with `criteria`.
  * @param {Record<string, string>} picks criterionId to levelId.
- * @return {Record<string, {levelId: string, points: number}>}
+ * @return {Record<string, {levelId: string, points: number, weight: number}>}
  * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-28
+ * @spec openspec/specs/assignments/spec.md#scenario-a-criterion-with-twice-the-weight-counts-twice
  */
 export function levelsFromPicks(rubric, picks) {
 	const selected = {}
@@ -61,7 +63,20 @@ export function levelsFromPicks(rubric, picks) {
 			selected[criterion.criterionId] = {
 				levelId: level.levelId,
 				points: level.points,
+				weight: criterionWeight(criterion),
 			}
 	}
 	return selected
+}
+
+/**
+ * A criterion's weight: its own when it is a positive number, else 1.
+ *
+ * @param {object} criterion A rubric criterion.
+ * @return {number} The weight.
+ * @spec openspec/specs/assignments/spec.md#scenario-a-criterion-with-twice-the-weight-counts-twice
+ */
+export function criterionWeight(criterion) {
+	const weight = Number(criterion?.weight)
+	return Number.isFinite(weight) && weight > 0 ? weight : 1
 }

@@ -34,6 +34,7 @@ Manual and bulk enrolment of learners into courses, modules, and learning paths;
 The system MUST support bulk enrolment via cohort, role, department, or CSV upload.
 
 #### Scenario: Bulk-enrol a selected group of learners
+<!-- @e2e exclude Covered in part by PHPUnit tests/Unit/Service/Enrolment/BulkEnrolServiceTest.php::testAGroupIsEnrolledSkippingOpenEnrolments (a group's learners are enrolled once each, open enrolments are skipped, a refusal is named) and testTheEndpointEnrolsAndRefusesUnknownRecords (the endpoint answers the outcome). Not asserted: enrolling by role, department or CSV, and the single shared deadline, which the created enrolments do not carry. -->
 - **GIVEN** a manager with a cohort, role, department, or CSV of learners and a target course
 - **WHEN** they trigger a bulk enrolment
 - **THEN** the system enrols every selected learner into the course with a single shared deadline
@@ -324,7 +325,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 
 #### Scenario: A pre-existing Enrolment without these fields is unaffected
 
-@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testInschrijvingPropertiesAreAdditiveAndNullable (phpunit: the three fields are nullable with a null default and the required list is unchanged) -->
 
 - **GIVEN** a pre-existing `Enrolment` row with none of the three fields set
 - **WHEN** it is read
@@ -334,6 +335,9 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 `Enrolment` MUST declare `destinationSchoolId` (nullable `$ref School`) additively, captured alongside the existing `withdraw` transition and free-text `reason` field.
 
 #### Scenario: A leaver's destination school is recorded on withdrawal
+
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testDestinationSchoolIdIsAdditiveAlongsideReason (phpunit) -->
+
 - **GIVEN** an active `Enrolment` for a groep-8 leaver
 - **WHEN** the `withdraw` transition fires with `reason` set and `destinationSchoolId` set to the receiving school
 - **THEN** both persist on the withdrawn `Enrolment` object
@@ -351,6 +355,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 The `CohortDetail` page's enrolment roster widget MUST include a `leerjaar` column.
 
 #### Scenario: A coordinator sees each pupil's leerjaar on the group roster
+<!-- @e2e exclude covered in part by tests/Unit/Manifest/CohortRosterShowsLeerjaarTest.php (phpunit): the CohortDetail roster reads the group's Enrolment rows and lists leerjaar between learner and course, a declared Enrolment property; the rendered cell is not run here -->
 - **GIVEN** `CohortDetail` for a combination group
 - **WHEN** the roster widget renders
 - **THEN** each row shows that enrolment's `leerjaar` value alongside the existing learner/course columns
@@ -549,6 +554,7 @@ An account in the group `elective-integrations` MUST be able to create and withd
 A signed-in learner MUST be able to browse and search the catalogue and sign up for a course that is open or on request. Signing up MUST create one `Enrolment` for the caller only, with `source: self`: active at once for an open course, pending for a course on request. A prerequisite that is not met MUST refuse the sign-up with the message of the prerequisite check. A closed or unpublished course MUST be refused.
 
 #### Scenario: A learner signs up for an open course
+<!-- @e2e exclude covered by CatalogueSignUpServiceTest::testAnOpenCourseEnrolsTheCallerActive (phpunit) -->
 
 - **GIVEN** learner p.ganpat and the open course "Excel voor gevorderden"
 - **WHEN** p.ganpat opens the catalogue, searches "Excel", opens the course and chooses "Sign up"
@@ -568,6 +574,7 @@ A signed-in learner MUST be able to browse and search the catalogue and sign up 
 Signing up for an open or on-request programme MUST create one enrolment per course of the programme that the learner is not already enrolled in, each with `programmeId` set, without bypassing the prerequisite check.
 
 #### Scenario: A learner signs up for a track
+<!-- @e2e exclude covered by CatalogueSignUpServiceTest::testAProgrammeEnrolsEveryCourseNamingTheProgramme and testAProgrammeEnrolsEachPendingCourseOnceInOrder (phpunit) -->
 
 - **GIVEN** the open programme "Basis projectmanagement" with three courses
 - **WHEN** a learner chooses "Sign up" on the programme in the catalogue
@@ -588,6 +595,7 @@ A sign-up for a course on request MUST stay pending until a user in `instructors
 A learner MUST be able to withdraw an enrolment they signed up for themselves while it is pending or active with no progress. An enrolment made by staff, or one with progress, MUST NOT be withdrawn by the learner.
 
 #### Scenario: A learner changes their mind
+<!-- @e2e exclude covered by CatalogueSignUpServiceTest::testALearnerWithdrawsOnlyTheirOwnUntouchedSignUp (phpunit) -->
 
 - **GIVEN** p.ganpat's active self sign-up for "Excel voor gevorderden" with no progress
 - **WHEN** p.ganpat chooses "Withdraw" on the course in the catalogue
@@ -653,6 +661,7 @@ A learner of the cohort MUST be able to see the cohort's open work groups with t
 A learner MUST be a member of at most one work group per set of a cohort. Joining another group of the same set while sign-up is open MUST move the learner in one step.
 
 #### Scenario: A learner switches groups
+<!-- @e2e exclude covered by WorkGroupMembershipServiceTest::testALearnerSwitchesGroupsInOneStep (phpunit) -->
 
 - **GIVEN** s.dekker is in "Groep 4" and "Groep 5" has a free place
 - **WHEN** s.dekker chooses "Move here" on "Groep 5"
@@ -674,6 +683,9 @@ When an assignment has `groupSubmission` and names a work group set, the hand-in
 An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list MUST show that date and the number of days left, from the materialised `daysRemaining` calculation.
 
 #### Scenario: The learner reads the deadline of a mandatory course
+<!-- @e2e exclude the due date and days left come from the shipped `daysRemaining` calculation, covered by ExpiryAndDeadlineCalculationsTest::testTheLearnerReadsThirtyDaysLeftOnAMandatoryCourse (phpunit) -->
+
+<!-- @e2e exclude partly covered by ExpiryAndDeadlineCalculationsTest::testACourseCloseToItsDeadlineReadsAmber (phpunit, evaluates the shipped calculation: an active enrolment with a deadline in five days has `daysRemaining` 5 and one in 30 days reads green) and myMandatoryTrainingFetch.test.mjs (node: the widget reads the learner's open mandatory enrolments, soonest due first). That the widget draws the due date and the days left is not asserted; the widget template draws the due date and no days-left figure. -->
 
 - **GIVEN** an active enrolment for "Werken op hoogte" with `dueDate` 30 days from today
 - **WHEN** the learner opens "Mijn leren"
@@ -711,6 +723,8 @@ Staff who may create enrolments MUST be able to enrol one learner in one course 
 
 #### Scenario: A team lead enrols one employee
 
+<!-- @e2e exclude covered in part by tests/Unit/Register/EnrolmentTeamLeadEnrolsTest.php (phpunit): team-leads may create an Enrolment, it must name learnerId and courseId, starts pending, and the learner may read it; that the learner's page renders the course is not run here -->
+
 - **GIVEN** a published course and a learner with no enrolment for it
 - **WHEN** a team lead creates an enrolment for that learner and course
 - **THEN** an `Enrolment` in `pending` exists naming the learner and the course
@@ -721,6 +735,8 @@ Staff who may create enrolments MUST be able to enrol one learner in one course 
 The admissions review board MUST let a coordinator decide each pending application: place it, put it on the waiting list, or reject it. Each decision MUST run as a lifecycle transition through `AdmissionsDecisionGuard`, so the capacity and reason rules hold whoever decides.
 
 #### Scenario: A coordinator places an applicant from the board
+
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testCapacityNotReachedAllowsPlacement (the guard lets an application of a round with free places move to placed; the move itself is the lifecycle engine's) (phpunit) -->
 
 - **GIVEN** an application in `intake-completed` in a round with free places
 - **WHEN** the coordinator chooses to place it on the review board
@@ -764,7 +780,7 @@ When integriq hands learniq `class-roster` records, the system MUST upsert one `
 
 #### Scenario: A new class arrives
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by ClassRosterSyncTest::testANewClassArrives (cohort 3HV-B lands with its learners and externalSource magister) (phpunit) -->
 
 - **GIVEN** no cohort with external id `mag-3hvb-2026`
 - **WHEN** integriq hands over class 3HV-B with that id and 27 pupils
@@ -772,7 +788,7 @@ When integriq hands learniq `class-roster` records, the system MUST upsert one `
 
 #### Scenario: A pupil learniq does not know
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by ClassRosterSyncTest::testRefusalsNameTheFieldNotTheValue (ROSTER-UNKNOWN-PUPIL with offending field learnerIds) (phpunit) -->
 
 - **GIVEN** a class record with a member whose ECK iD matches no learner profile
 - **WHEN** the record is landed
@@ -784,7 +800,7 @@ When a synced cohort's members change, the system MUST give each new member the 
 
 #### Scenario: A pupil joins in November
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by ClassRosterSyncTest::testAPupilJoinsInNovember (the joiner gets an active roster-sync enrolment) (phpunit) -->
 
 - **GIVEN** synced cohort 3HV-B with a course enrolment for every member
 - **WHEN** the next sync adds Daan to 3HV-B
@@ -792,7 +808,7 @@ When a synced cohort's members change, the system MUST give each new member the 
 
 #### Scenario: A pupil moves to another class
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by ClassRosterSyncTest::testAPupilMovesToAnotherClass (the old enrolment is withdrawn with the leaver reason and nothing is deleted) (phpunit) -->
 
 - **GIVEN** Yara is a member of 3HV-B with an active enrolment for its course
 - **WHEN** the next sync moves her to 3HV-C
@@ -825,7 +841,7 @@ The groups page MUST show when classes were last synced, from which source and h
 
 #### Scenario: A morning sync
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+<!-- @e2e exclude covered by CohortSyncLineTest::testTheEndpointWordsTheLineOverTheCallersGroups (phpunit: the endpoint words "Updated from Magister at 07.00, 3 changes" over the caller's groups; the Dutch wording is the nl catalogue entry "Bijgewerkt uit %1$s om %2$s, %3$s wijzigingen") -->
 
 - **GIVEN** a sync from Magister at 07.00 that changed 3 memberships
 - **WHEN** a coordinator opens Groepen

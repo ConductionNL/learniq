@@ -14,6 +14,8 @@ use OCA\Learniq\Service\CoursePackage\CourseMetadataFilter;
 use OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Learniq\Tests\Support\LegacyObjectArgs;
@@ -23,10 +25,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Tests CoursePackageObjectWriter: the payload of every object a package
  * import creates in the `learniq` register, the UUID it reads back, and the
  * delete it forwards.
- *
- * @covers \OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter
- * @uses \OCA\Learniq\Service\CoursePackage\CourseMetadataFilter
  */
+#[CoversClass(\OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter::class)]
+#[UsesClass(\OCA\Learniq\Service\CoursePackage\CourseMetadataFilter::class)]
 class CoursePackageObjectWriterTest extends TestCase {
 
 	/**
@@ -264,9 +265,9 @@ class CoursePackageObjectWriterTest extends TestCase {
 	public function testCreateCourseTakesTheLevelOfTheInstanceSegment(): void {
 		$expected = ['po' => 'po', 'vo' => 'vo', 'mbo' => 'mbo', 'he' => 'hbo', 'corporate' => 'corporate', 'training' => 'corporate'];
 		foreach ($expected as $segment => $level) {
-			$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+			$this->objectService = $this->createMock(type: ObjectService::class);
 			$saved    = $this->expectSave(schema: 'course', uuid: 'course-uuid');
-			$segments = $this->createMock(originalClassName: SegmentServiceInterface::class);
+			$segments = $this->createMock(type: SegmentServiceInterface::class);
 			$segments->method('currentSegment')->willReturn(value: $segment);
 
 			$writer = new CoursePackageObjectWriter(objectService: $this->objectService, segments: $segments);

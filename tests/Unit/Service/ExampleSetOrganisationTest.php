@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,11 +38,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Resolving the instance's default organisation and giving it to a set's rows.
- *
- * @covers \OCA\Learniq\Service\ExampleSetOrganisation
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Organisation
  */
+#[CoversClass(\OCA\Learniq\Service\ExampleSetOrganisation::class)]
 class ExampleSetOrganisationTest extends TestCase {
 	use DelegatingDouble;
 

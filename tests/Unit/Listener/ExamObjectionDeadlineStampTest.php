@@ -23,13 +23,13 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Listener\ExamObjectionDeadlineStamp
- * @uses   \OCA\Learniq\Service\Exam\WorkingDays
- * @uses   \OCA\Learniq\Listener\Registrar\GradingListenerRegistrar
- */
+#[CoversClass(\OCA\Learniq\Listener\ExamObjectionDeadlineStamp::class)]
+#[UsesClass(\OCA\Learniq\Service\Exam\WorkingDays::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\GradingListenerRegistrar::class)]
 class ExamObjectionDeadlineStampTest extends TestCase {
 
 	/**
@@ -61,7 +61,7 @@ class ExamObjectionDeadlineStampTest extends TestCase {
 		$stamped = $event->getModifiedData();
 		self::assertSame(expected: 5, actual: $stamped['termWorkingDays']);
 		self::assertSame(expected: date('Y-m-d'), actual: substr($stamped['submittedAt'], 0, 10));
-		self::assertGreaterThan(expected: substr($stamped['submittedAt'], 0, 10), actual: $stamped['decideBy']);
+		self::assertGreaterThan(minimum: substr($stamped['submittedAt'], 0, 10), actual: $stamped['decideBy']);
 	}//end testTheTermComesFromTheSettingAndTheDateDefaultsToNow()
 
 	/**
@@ -71,11 +71,11 @@ class ExamObjectionDeadlineStampTest extends TestCase {
 	 */
 	public function testAnotherSchemaIsNotStamped(): void {
 		$event    = new ObjectCreatingEvent(OrEntityFactory::make(['name' => 'x'], 'exemption-case'));
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturn('exemption-case');
 
 		(
-			new ExamObjectionDeadlineStamp(schemaResolver: $resolver, appConfig: $this->createMock(originalClassName: IAppConfig::class))
+			new ExamObjectionDeadlineStamp(schemaResolver: $resolver, appConfig: $this->createMock(type: IAppConfig::class))
 		)->handle($event);
 
 		self::assertSame(expected: [], actual: $event->getModifiedData());
@@ -99,10 +99,10 @@ class ExamObjectionDeadlineStampTest extends TestCase {
 		$this->stamp(term: 10)->handle($stopped);
 		self::assertSame(expected: [], actual: $stopped->getModifiedData());
 
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willThrowException(new \RuntimeException('schema gone'));
 		$unknown = $this->create(data: []);
-		(new ExamObjectionDeadlineStamp(schemaResolver: $resolver, appConfig: $this->createMock(originalClassName: IAppConfig::class)))->handle($unknown);
+		(new ExamObjectionDeadlineStamp(schemaResolver: $resolver, appConfig: $this->createMock(type: IAppConfig::class)))->handle($unknown);
 		self::assertSame(expected: [], actual: $unknown->getModifiedData());
 	}//end testWritesTheStampDoesNotOwnAreLeftAlone()
 
@@ -126,7 +126,7 @@ class ExamObjectionDeadlineStampTest extends TestCase {
 	 */
 	public function testTheRegistrarWiresTheStamp(): void {
 		$wired   = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$wired): void {
 				$wired[] = [$event, $listener];
@@ -160,9 +160,9 @@ class ExamObjectionDeadlineStampTest extends TestCase {
 	 * @return ExamObjectionDeadlineStamp
 	 */
 	private function stamp(int $term): ExamObjectionDeadlineStamp {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturn('exam-objection');
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueInt')->with('learniq', 'exam_objection_term_working_days', 10)->willReturn($term);
 
 		return new ExamObjectionDeadlineStamp(schemaResolver: $resolver, appConfig: $config);

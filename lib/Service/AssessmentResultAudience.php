@@ -116,41 +116,37 @@ class AssessmentResultAudience implements AssessmentResultAudienceInterface {
 			return [];
 		}
 
-		$assessment = $this->objectService->find(
-			id: $assessmentId,
-			options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::ASSESSMENT_SCHEMA),
-			_rbac: false
-		);
+		$options = new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::ASSESSMENT_SCHEMA);
+		$assessment = $this->objectService->find(id: $assessmentId, options: $options, _rbac: false);
 		if ($assessment === null) {
 			return [];
 		}
 
-		$row = $assessment->jsonSerialize();
-		$cohortId = (string)($row['cohortId'] ?? '');
-		$courseId = (string)($row['courseId'] ?? '');
-		$cohorts = [];
+		return $this->collectTeachers(cohorts: $this->assessmentCohorts(assessment: $assessment->jsonSerialize()));
+	}//end courseTeachers()
+
+	/**
+	 * The Assessment's own cohort, or every cohort of its course when it names no cohort.
+	 *
+	 * @param array<string, mixed> $assessment The Assessment.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function assessmentCohorts(array $assessment): array {
+		$cohortId = (string)($assessment['cohortId'] ?? '');
 		if ($cohortId !== '') {
-			$cohort = $this->objectService->find(
-				id: $cohortId,
-				options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::COHORT_SCHEMA),
-				_rbac: false
-			);
-			$cohorts = array_filter([$cohort]);
-		} elseif ($courseId !== '') {
-			$cohorts = $this->objectService->findAll(
-				[
-					'filters' => [
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => self::COHORT_SCHEMA,
-						'courseId' => $courseId,
-					],
-				],
-				_rbac: false
-			);
+			$options = new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::COHORT_SCHEMA);
+			return array_filter([$this->objectService->find(id: $cohortId, options: $options, _rbac: false)]);
 		}
 
-		return $this->collectTeachers(cohorts: $cohorts);
-	}//end courseTeachers()
+		$courseId = (string)($assessment['courseId'] ?? '');
+		if ($courseId === '') {
+			return [];
+		}
+
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::COHORT_SCHEMA, 'courseId' => $courseId];
+		return $this->objectService->findAll(['filters' => $filters], _rbac: false);
+	}//end assessmentCohorts()
 
 	/**
 	 * The learner's manager from their LearnerProfile, or null.

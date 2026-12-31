@@ -26,15 +26,15 @@ use OCA\Learniq\Service\RodPersonalNumberResolver;
 use OCA\Learniq\Service\RodSchoolAdviceComposer;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The record a school advice becomes, around the gaps.
- *
- * @covers \OCA\Learniq\Service\RodSchoolAdviceComposer
  */
+#[CoversClass(\OCA\Learniq\Service\RodSchoolAdviceComposer::class)]
 class RodSchoolAdviceComposerTest extends TestCase {
 
 	/**
@@ -50,8 +50,8 @@ class RodSchoolAdviceComposerTest extends TestCase {
 	 * @return RodSchoolAdviceComposer
 	 */
 	private function composer(): RodSchoolAdviceComposer {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
-		$person = $this->createMock(originalClassName: RodPersonalNumberResolver::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
+		$person = $this->createMock(type: RodPersonalNumberResolver::class);
 		$person->method('forLearner')->willReturn(
 			[RodPersonalNumberResolver::NUMBER_KEY => '123456789', RodPersonalNumberResolver::TYPE_KEY => 'BSN']
 		);

@@ -370,26 +370,8 @@ class WalletOfferDelegationService implements LifecycleGuardInterface, WalletOff
 			return null;
 		}
 
-		$requestOptions = [
-			'json' => $requestBody,
-			'timeout' => 30,
-			'headers' => [
-				'Authorization' => 'Bearer ' . $apiToken,
-			],
-		];
-
 		try {
-			$client = $this->clientService->newClient();
-			$response = $client->post($url, $requestOptions);
-
-			$body = json_decode($response->getBody(), true);
-			if (is_array($body) === false) {
-				$this->logger->error('[WalletOfferDelegationService] OpenConnector returned non-JSON for createOffer.');
-				$this->observeConnection(status: 'error', reason: 'Integriq answered the last wallet offer without JSON.');
-				return null;
-			}
-
-			return $body;
+			return $this->postOffer(url: $url, requestBody: $requestBody, apiToken: $apiToken);
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				'[WalletOfferDelegationService] OpenConnector createOffer call failed: {msg}',
@@ -399,6 +381,39 @@ class WalletOfferDelegationService implements LifecycleGuardInterface, WalletOff
 			return null;
 		}//end try
 	}//end callOpenConnectorCreateOffer()
+
+	/**
+	 * Post the offer request and decode the answer.
+	 *
+	 * @param string              $url         The offer-creation endpoint.
+	 * @param array<string,mixed> $requestBody The `createOffer` request body.
+	 * @param string              $apiToken    The integriq API token.
+	 *
+	 * @return array<string,mixed>|null The decoded response body, or null when it is not JSON (logged).
+	 *
+	 * @throws Throwable When the call fails.
+	 */
+	private function postOffer(string $url, array $requestBody, string $apiToken): ?array {
+		$response = $this->clientService->newClient()->post(
+			$url,
+			[
+				'json' => $requestBody,
+				'timeout' => 30,
+				'headers' => [
+					'Authorization' => 'Bearer ' . $apiToken,
+				],
+			]
+		);
+
+		$body = json_decode($response->getBody(), true);
+		if (is_array($body) === false) {
+			$this->logger->error('[WalletOfferDelegationService] OpenConnector returned non-JSON for createOffer.');
+			$this->observeConnection(status: 'error', reason: 'Integriq answered the last wallet offer without JSON.');
+			return null;
+		}
+
+		return $body;
+	}//end postOffer()
 
 	/**
 	 * Record what this offer met on the EUDI wallet connection.

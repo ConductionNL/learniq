@@ -305,7 +305,7 @@ class LifecycleWriteActionsTest extends TestCase {
 			}//end foreach
 		}//end foreach
 
-		self::assertGreaterThan(expected: 0, actual: $checked);
+		self::assertGreaterThan(minimum: 0, actual: $checked);
 		self::assertSame(expected: [], actual: $missing, message: implode("\n", $missing));
 	}//end testEveryDeclaredTransitionInputIsAccepted()
 }//end class

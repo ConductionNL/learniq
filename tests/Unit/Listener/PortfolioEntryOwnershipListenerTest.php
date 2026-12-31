@@ -32,18 +32,19 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Who may write a portfolio entry, at its edges.
- *
- * @covers \OCA\Learniq\Listener\PortfolioEntryOwnershipListener
- * @uses   \OCA\Learniq\Listener\WrittenObject
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
+#[CoversClass(\OCA\Learniq\Listener\PortfolioEntryOwnershipListener::class)]
+#[UsesClass(\OCA\Learniq\Listener\WrittenObject::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class PortfolioEntryOwnershipListenerTest extends TestCase {
 
 	/**

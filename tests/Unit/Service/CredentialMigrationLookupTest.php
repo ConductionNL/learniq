@@ -24,15 +24,16 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CredentialMigrationLookup;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The course or regulation of a migrated certificate, and an earlier migration of it.
- *
- * @covers \OCA\Learniq\Service\CredentialMigrationLookup
- * @uses   \OCA\Learniq\Support\ResultArrays
- * @uses   \OCA\Learniq\Support\RowId
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialMigrationLookup::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
+#[UsesClass(\OCA\Learniq\Support\RowId::class)]
 final class CredentialMigrationLookupTest extends TestCase {
 
 	/**
@@ -50,7 +51,7 @@ final class CredentialMigrationLookupTest extends TestCase {
 	 * @return CredentialMigrationLookup
 	 */
 	private function lookup(array $answers): CredentialMigrationLookup {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config, bool $_rbac=true, bool $_multitenancy=true) use (&$answers): array {
 				$this->calls[] = ['config' => $config, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];

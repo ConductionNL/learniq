@@ -280,51 +280,74 @@ class StudentSelfBooking {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
 	public function electiveCollections(): array {
-		return [
-			[
-				'id' => 'studentElectiveOffers',
-				'register' => self::REGISTER,
-				'schema' => 'elective-offer',
-				'scopeField' => 'eligibleCohortIds',
-				'scopeClaim' => 'learnerRef',
-				'via' => self::OWN_GROUPS_VIA,
-				'filter' => ['lifecycle' => 'open'],
-				'label' => 'Support lessons',
-				'listable' => true,
-				'minTrust' => 'low',
-				'fields' => self::ELECTIVE_OFFER_FIELDS,
-				'columns' => self::ELECTIVE_OFFER_COLUMNS,
-				'rowActions' => ['signUpForElective'],
-			],
-			[
-				'id' => self::LESSONS_COLLECTION,
-				'register' => self::REGISTER,
-				'schema' => 'elective-lesson',
-				'scopeField' => 'eligibleCohortIds',
-				'scopeClaim' => 'learnerRef',
-				'via' => self::OWN_GROUPS_VIA,
-				'label' => 'Support lesson dates',
-				// Read on the page of the subject it supports, not as a list page of its own.
-				'listable' => false,
-				'minTrust' => 'low',
-				'fields' => self::ELECTIVE_LESSON_FIELDS,
-				'columns' => self::ELECTIVE_LESSON_COLUMNS,
-				'rowActions' => ['signUpForElectiveLesson'],
-			],
-			[
-				'id' => 'studentElectiveSignUps',
-				'register' => self::REGISTER,
-				'schema' => 'elective-sign-up',
-				'scopeField' => 'learnerRef',
-				'scopeClaim' => 'learnerRef',
-				'label' => 'My support lessons',
-				'listable' => true,
-				'minTrust' => 'low',
-				'fields' => self::ELECTIVE_SIGN_UP_FIELDS,
-				'columns' => self::ELECTIVE_SIGN_UP_COLUMNS,
-			],
-		];
+		return [$this->electiveOffers(), $this->electiveLessons(), $this->electiveSignUps()];
 	}//end electiveCollections()
+
+	/**
+	 * The open elective offers of her groups, each with a sign-up row action.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function electiveOffers(): array {
+		return [
+			'id' => 'studentElectiveOffers',
+			'register' => self::REGISTER,
+			'schema' => 'elective-offer',
+			'scopeField' => 'eligibleCohortIds',
+			'scopeClaim' => 'learnerRef',
+			'via' => self::OWN_GROUPS_VIA,
+			'filter' => ['lifecycle' => 'open'],
+			'label' => 'Support lessons',
+			'listable' => true,
+			'minTrust' => 'low',
+			'fields' => self::ELECTIVE_OFFER_FIELDS,
+			'columns' => self::ELECTIVE_OFFER_COLUMNS,
+			'rowActions' => ['signUpForElective'],
+		];
+	}//end electiveOffers()
+
+	/**
+	 * The dates of the elective lessons, read on the page of the subject they support.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function electiveLessons(): array {
+		return [
+			'id' => self::LESSONS_COLLECTION,
+			'register' => self::REGISTER,
+			'schema' => 'elective-lesson',
+			'scopeField' => 'eligibleCohortIds',
+			'scopeClaim' => 'learnerRef',
+			'via' => self::OWN_GROUPS_VIA,
+			'label' => 'Support lesson dates',
+			// Read on the page of the subject it supports, not as a list page of its own.
+			'listable' => false,
+			'minTrust' => 'low',
+			'fields' => self::ELECTIVE_LESSON_FIELDS,
+			'columns' => self::ELECTIVE_LESSON_COLUMNS,
+			'rowActions' => ['signUpForElectiveLesson'],
+		];
+	}//end electiveLessons()
+
+	/**
+	 * Her own elective sign-ups.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function electiveSignUps(): array {
+		return [
+			'id' => 'studentElectiveSignUps',
+			'register' => self::REGISTER,
+			'schema' => 'elective-sign-up',
+			'scopeField' => 'learnerRef',
+			'scopeClaim' => 'learnerRef',
+			'label' => 'My support lessons',
+			'listable' => true,
+			'minTrust' => 'low',
+			'fields' => self::ELECTIVE_SIGN_UP_FIELDS,
+			'columns' => self::ELECTIVE_SIGN_UP_COLUMNS,
+		];
+	}//end electiveSignUps()
 
 	/**
 	 * She signs up for the next lesson of an offer: a row action on the

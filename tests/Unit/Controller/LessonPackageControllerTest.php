@@ -33,12 +33,11 @@ use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Controller\LessonPackageController
- */
+#[CoversClass(\OCA\Learniq\Controller\LessonPackageController::class)]
 class LessonPackageControllerTest extends TestCase {
 
 	/**
@@ -62,16 +61,16 @@ class LessonPackageControllerTest extends TestCase {
 	 * @return LessonPackageController
 	 */
 	private function controller(bool $signedIn, ObjectService $objects, ScormPackageFiles $files): LessonPackageController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user    = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
 		return new LessonPackageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
 			objectService: $objects,
 			packageFiles: $files,
@@ -84,9 +83,9 @@ class LessonPackageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnonymousCallerIsRefused(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('find');
-		$files = $this->createMock(originalClassName: ScormPackageFiles::class);
+		$files = $this->createMock(type: ScormPackageFiles::class);
 		$files->expects($this->never())->method('read');
 
 		$response = $this->controller(signedIn: false, objects: $objects, files: $files)->file(lessonId: 'l-1', path: 'index.html');
@@ -102,7 +101,7 @@ class LessonPackageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFileIsServedWithPolicyHeaders(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->once())->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null) {
 				$this->assertSame(expected: 'l-1', actual: $id);
@@ -111,7 +110,7 @@ class LessonPackageControllerTest extends TestCase {
 				return OrEntityFactory::make(['id' => 'l-1', 'title' => 'Les'], 'lesson');
 			}
 		);
-		$files = $this->createMock(originalClassName: ScormPackageFiles::class);
+		$files = $this->createMock(type: ScormPackageFiles::class);
 		$files->expects($this->once())->method('read')
 			->with($this->callback(callback: static fn (array $lesson): bool => ($lesson['id'] ?? null) === 'l-1'), 'sco/index.html')
 			->willReturn(['content' => '<html></html>', 'mimeType' => 'text/html']);
@@ -134,16 +133,16 @@ class LessonPackageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableLessonOrMissingFileIs404(): void {
-		$throwing = $this->createMock(originalClassName: ObjectService::class);
+		$throwing = $this->createMock(type: ObjectService::class);
 		$throwing->method('find')->willThrowException(new RuntimeException('forbidden'));
-		$missing = $this->createMock(originalClassName: ObjectService::class);
+		$missing = $this->createMock(type: ObjectService::class);
 		$missing->method('find')->willReturn(null);
-		$found = $this->createMock(originalClassName: ObjectService::class);
+		$found = $this->createMock(type: ObjectService::class);
 		$found->method('find')->willReturn(OrEntityFactory::make(['id' => 'l-1'], 'lesson'));
 
-		$neverRead = $this->createMock(originalClassName: ScormPackageFiles::class);
+		$neverRead = $this->createMock(type: ScormPackageFiles::class);
 		$neverRead->expects($this->never())->method('read');
-		$noFile = $this->createMock(originalClassName: ScormPackageFiles::class);
+		$noFile = $this->createMock(type: ScormPackageFiles::class);
 		$noFile->expects($this->once())->method('read')->willReturn(null);
 
 		foreach ([[$throwing, $neverRead], [$missing, $neverRead], [$found, $noFile]] as [$objects, $files]) {

@@ -124,17 +124,7 @@ class ReportCardPdfAttacher implements ReportCardPdfAttacherInterface {
 				return null;
 			}
 
-			$name = $this->fileName(card: $card);
-			$this->fileService->saveFile(
-				objectEntity: $reportCard,
-				fileName: $name,
-				content: $pdf->getContent(),
-				share: false,
-				tags: [self::TAG]
-			);
-			$this->removeEarlierPdfs(reportCard: $reportCard, keep: $name);
-
-			return $name;
+			return $this->store(reportCard: $reportCard, card: $card, content: $pdf->getContent());
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[ReportCardPdfAttacher] Attaching the PDF to ReportCard {id} failed: {message}',
@@ -143,6 +133,31 @@ class ReportCardPdfAttacher implements ReportCardPdfAttacherInterface {
 			return null;
 		}//end try
 	}//end attach()
+
+	/**
+	 * Store the PDF on the card and remove the card's earlier PDFs.
+	 *
+	 * @param ObjectEntity         $reportCard The report card.
+	 * @param array<string, mixed> $card       Its object data.
+	 * @param string               $content    The PDF bytes.
+	 *
+	 * @return string The attached file's name.
+	 *
+	 * @spec openspec/specs/report-card/spec.md#requirement-the-rendered-pdf-is-a-file-on-the-report-card
+	 */
+	private function store(ObjectEntity $reportCard, array $card, string $content): string {
+		$name = $this->fileName(card: $card);
+		$this->fileService->saveFile(
+			objectEntity: $reportCard,
+			fileName: $name,
+			content: $content,
+			share: false,
+			tags: [self::TAG]
+		);
+		$this->removeEarlierPdfs(reportCard: $reportCard, keep: $name);
+
+		return $name;
+	}//end store()
 
 	/**
 	 * The file name: `Rapport {period} {learner}.pdf`.

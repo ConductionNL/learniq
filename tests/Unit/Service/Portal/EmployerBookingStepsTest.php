@@ -27,15 +27,15 @@ use OCA\Learniq\Service\Portal\EmployerBookingProjection;
 use OCA\Learniq\Service\Portal\EmployerBookingSteps;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The steps a booking shows, read and labelled.
- *
- * @covers \OCA\Learniq\Service\Portal\EmployerBookingSteps
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\EmployerBookingSteps::class)]
 class EmployerBookingStepsTest extends TestCase {
 
 	/**
@@ -47,7 +47,7 @@ class EmployerBookingStepsTest extends TestCase {
 	 * @return EmployerBookingSteps
 	 */
 	private function steps(array|null|RuntimeException $read, ?LoggerInterface $logger = null): EmployerBookingSteps {
-		$rows = $this->createMock(originalClassName: EmployerBookingProjection::class);
+		$rows = $this->createMock(type: EmployerBookingProjection::class);
 		$one = $rows->method('one')->with('course-booking', 'b-1');
 		if ($read instanceof RuntimeException) {
 			$one->willThrowException($read);
@@ -55,12 +55,12 @@ class EmployerBookingStepsTest extends TestCase {
 			$one->willReturn($read);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => 'NL:' . vsprintf($text, $parameters));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->with('learniq')->willReturn($l10n);
 
-		return new EmployerBookingSteps(rows: $rows, l10n: $factory, logger: ($logger ?? $this->createStub(originalClassName: LoggerInterface::class)));
+		return new EmployerBookingSteps(rows: $rows, l10n: $factory, logger: ($logger ?? $this->createStub(type: LoggerInterface::class)));
 	}//end steps()
 
 	/**
@@ -69,7 +69,7 @@ class EmployerBookingStepsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableBookingHasNoSteps(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[EmployerBookingSteps] Could not read a booking: {msg}', ['msg' => 'down']);
 
 		self::assertSame(expected: [], actual: $this->steps(read: new RuntimeException('down'), logger: $logger)->forBooking(bookingId: 'b-1'));

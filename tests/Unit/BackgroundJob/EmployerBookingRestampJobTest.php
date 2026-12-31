@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -41,12 +43,11 @@ require_once __DIR__ . '/../../Support/CapturingLogger.php';
 /**
  * The job re-derives every booking an entry touches: directly by booking ref,
  * or through a learner's enrolments.
- *
- * @covers \OCA\Learniq\BackgroundJob\EmployerBookingRestampJob
- * @uses   \OCA\Learniq\Service\Portal\BookingInvoiceRequest
- * @uses   \OCA\Learniq\BackgroundJob\ForwardedJob
- * @uses   \OCA\Learniq\BackgroundJob\ActorForwarding
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\EmployerBookingRestampJob::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\BookingInvoiceRequest::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ForwardedJob::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ActorForwarding::class)]
 class EmployerBookingRestampJobTest extends TestCase {
 
 	/**
@@ -120,14 +121,14 @@ class EmployerBookingRestampJobTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
 	 */
 	public function testAStoredBookingIsHandedToTheInvoiceRequest(): void {
-		$projection = $this->createMock(originalClassName: EmployerBookingProjection::class);
+		$projection = $this->createMock(type: EmployerBookingProjection::class);
 		$projection->method('project')->willReturnCallback(
 			static fn (string $bookingId): ?array => match ($bookingId) {
 				'b-1' => ['id' => 'b-1', 'lifecycle' => 'confirmed'],
 				default => null,
 			}
 		);
-		$invoices = $this->createMock(originalClassName: BookingInvoiceRequest::class);
+		$invoices = $this->createMock(type: BookingInvoiceRequest::class);
 		$invoices->expects(self::once())->method('requestFor')->with(['id' => 'b-1', 'lifecycle' => 'confirmed'])->willReturn('inv-1');
 
 		$this->runDeferred(

@@ -132,14 +132,9 @@ class StoreRegistrySettingsController extends Controller {
 	 */
 	private function validate(string $url, string $register): ?string {
 		if ($url !== '') {
-			$parts  = parse_url($url);
-			$scheme = strtolower((string)($parts['scheme'] ?? ''));
-			if ($parts === false || in_array($scheme, ['http', 'https'], true) === false || (string)($parts['host'] ?? '') === '') {
-				return $this->l10n->t('The registry address must be a full http or https address.');
-			}
-
-			if (isset($parts['user']) === true || isset($parts['pass']) === true) {
-				return $this->l10n->t('Put the token in the token field, not in the address.');
+			$refusal = $this->addressRefusal(url: $url);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 		}
 
@@ -150,6 +145,27 @@ class StoreRegistrySettingsController extends Controller {
 		return null;
 
 	}//end validate()
+
+	/**
+	 * Why a non-empty registry address cannot be saved, or null when it can.
+	 *
+	 * @param string $url The registry address.
+	 *
+	 * @return string|null
+	 */
+	private function addressRefusal(string $url): ?string {
+		$parts  = parse_url($url);
+		$scheme = strtolower((string)($parts['scheme'] ?? ''));
+		if ($parts === false || in_array($scheme, ['http', 'https'], true) === false || (string)($parts['host'] ?? '') === '') {
+			return $this->l10n->t('The registry address must be a full http or https address.');
+		}
+
+		if (isset($parts['user']) === true || isset($parts['pass']) === true) {
+			return $this->l10n->t('Put the token in the token field, not in the address.');
+		}
+
+		return null;
+	}//end addressRefusal()
 
 	/**
 	 * Keep, replace or remove the token as the request asks.

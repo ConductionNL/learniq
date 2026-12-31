@@ -260,11 +260,7 @@ class ApiContractMiddleware extends Middleware {
 			return null;
 		}
 
-		$problem = [
-			'type'   => 'about:blank',
-			'title'  => $this->titleOf(status: $status),
-			'status' => $status,
-		];
+		$problem = ['type' => 'about:blank', 'title' => $this->titleOf(status: $status), 'status' => $status];
 		if ($this->conflicts(problem: $problem, data: $data) === true) {
 			return null;
 		}

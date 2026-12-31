@@ -96,26 +96,76 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 			return $refusal;
 		}
 
+		return $this->store(answer: $answer);
+	}//end answer()
+
+	/**
+	 * Check the visit and store the trainer's answer; a downstream failure answers 502.
+	 *
+	 * @param array{trainerRef: string, visitId: string, outcome: string, response: string} $answer The portal answer.
+	 *
+	 * @return PortalOutcome
+	 */
+	private function store(array $answer): PortalOutcome {
+		$visitId = $answer['visitId'];
 		try {
-			$checked = $this->checkedVisit(visitId: $visitId, trainerRef: $trainerRef);
+			$checked = $this->checkedVisit(visitId: $visitId, trainerRef: $answer['trainerRef']);
 			if ($checked instanceof PortalOutcome) {
 				return $checked;
 			}
 
-			$saved = $this->objectService->saveObject(
-				object: self::answered(visit: $checked, answer: $answer),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::VISIT_SCHEMA), uuid: $visitId),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$saved = $this->saveAnswer(visit: $checked, answer: $answer);
 		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[PortalVisitAnswer] A visit answer could not be stored: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return new PortalOutcome(status: 502, body: ['error' => 'downstream_error'], reason: 'downstream');
-		}//end try
+			return $this->downstreamFailure(exception: $exception);
+		}
 
+		return self::stored(saved: $saved, visitId: $visitId);
+	}//end store()
+
+	/**
+	 * Save the answered visit, unscoped: the portal trainer is no Nextcloud user.
+	 *
+	 * @param array<string, mixed>                                                         $visit  The stored visit.
+	 * @param array{trainerRef: string, visitId: string, outcome: string, response: string} $answer The portal answer.
+	 *
+	 * @return mixed The saved visit as ObjectService returns it.
+	 */
+	private function saveAnswer(array $visit, array $answer): mixed {
+		return $this->objectService->saveObject(
+			object: self::answered(visit: $visit, answer: $answer),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::REGISTER, schema: self::VISIT_SCHEMA),
+				uuid: $answer['visitId']
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveAnswer()
+
+	/**
+	 * Log a failed store and answer 502.
+	 *
+	 * @param Throwable $exception What went wrong downstream.
+	 *
+	 * @return PortalOutcome
+	 */
+	private function downstreamFailure(Throwable $exception): PortalOutcome {
+		$this->logger->error(
+			'[PortalVisitAnswer] A visit answer could not be stored: {msg}',
+			['msg' => $exception->getMessage(), 'exception' => $exception]
+		);
+		return new PortalOutcome(status: 502, body: ['error' => 'downstream_error'], reason: 'downstream');
+	}//end downstreamFailure()
+
+	/**
+	 * The 200 answer for a stored visit: its id, lifecycle and planned moment.
+	 *
+	 * @param mixed  $saved   The saved visit as ObjectService returned it.
+	 * @param string $visitId The visit id the trainer sent, used when the row carries none.
+	 *
+	 * @return PortalOutcome
+	 */
+	private static function stored(mixed $saved, string $visitId): PortalOutcome {
 		$row = (new SerialisedRow())->asArray(object: $saved);
 
 		return new PortalOutcome(
@@ -126,7 +176,7 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 				'plannedAt' => ($row['plannedAt'] ?? null),
 			]
 		);
-	}//end answer()
+	}//end stored()
 
 	/**
 	 * Why the request is refused before any read, or null.
@@ -182,18 +232,30 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 			return new PortalOutcome(status: 403, body: ['error' => 'unknown_trainer'], reason: 'unknown-trainer');
 		}
 
-		$placementId = $this->text(value: ($visit['bpvPlacementId'] ?? null));
-		$placement   = null;
-		if ($placementId !== '') {
-			$placement = $this->row(schema: self::PLACEMENT_SCHEMA, id: $placementId);
-		}
-
-		if ($placement === null || (string)($placement['practicalTrainerId'] ?? '') !== $trainerRef) {
+		if ($this->isHerStudent(visit: $visit, trainerRef: $trainerRef) === false) {
 			return new PortalOutcome(status: 403, body: ['error' => 'not_your_student'], reason: 'not-your-student');
 		}
 
 		return $visit;
 	}//end checkedVisit()
+
+	/**
+	 * Whether the visit's placement names the trainer as its practical trainer.
+	 *
+	 * @param array<string, mixed> $visit      The visit.
+	 * @param string               $trainerRef The trainer.
+	 *
+	 * @return bool
+	 */
+	private function isHerStudent(array $visit, string $trainerRef): bool {
+		$placementId = $this->text(value: ($visit['bpvPlacementId'] ?? null));
+		if ($placementId === '') {
+			return false;
+		}
+
+		$placement = $this->row(schema: self::PLACEMENT_SCHEMA, id: $placementId);
+		return $placement !== null && (string)($placement['practicalTrainerId'] ?? '') === $trainerRef;
+	}//end isHerStudent()
 
 	/**
 	 * The visit as it is stored after her answer.

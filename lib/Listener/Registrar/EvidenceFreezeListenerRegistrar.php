@@ -57,34 +57,22 @@ class EvidenceFreezeListenerRegistrar {
 		// deletes. A pre-write veto, so deliberately NOT narrowed through
 		// ObjectEventSubscription: its shared proxy does not consult
 		// isPropagationStopped() between subscriptions.
-		$context->registerEventListener(
-			event: ObjectDeletingEvent::class,
-			listener: AssessmentResultIntegrityListener::class
-		);
+		$context->registerEventListener(event: ObjectDeletingEvent::class, listener: AssessmentResultIntegrityListener::class);
 		// A move out of the register takes the row away like a delete.
-		$context->registerEventListener(
-			event: ObjectLeavingEvent::class,
-			listener: AssessmentResultIntegrityListener::class
-		);
+		$context->registerEventListener(event: ObjectLeavingEvent::class, listener: AssessmentResultIntegrityListener::class);
 
 		// LvsResult freeze (lvs-score-freeze): replaces `appendOnly`, which
 		// refused `verify` and `archive` too (learniq#1124). Once verified,
 		// the score fields are fixed. A pre-write veto, registered directly
 		// for the same reason.
-		$context->registerEventListener(
-			event: ObjectLeavingEvent::class,
-			listener: LvsResultFreezeListener::class
-		);
+		$context->registerEventListener(event: ObjectLeavingEvent::class, listener: LvsResultFreezeListener::class);
 
 		// Attestation freeze (compliance-attestation-locked-after-signing):
 		// a signed attestation's evidence fields are fixed for every writer,
 		// admins included; only `revoke` may move it on, writing the lifecycle
 		// and its reason. A pre-write veto, registered directly for the same
 		// reason as the two above.
-		$context->registerEventListener(
-			event: ObjectLeavingEvent::class,
-			listener: AttestationFreezeListener::class
-		);
+		$context->registerEventListener(event: ObjectLeavingEvent::class, listener: AttestationFreezeListener::class);
 
 		// Proctoring flag review (proctoring-flag-review-page D2): a learner
 		// may append pending flags to their own session but only staff decide

@@ -38,17 +38,19 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * One document is rendered by filinq and kept on its learniq record.
- *
- * @covers \OCA\Learniq\Service\Portal\RecordPdf
- * @uses   \OCA\Learniq\Service\Portal\PdfTarget
- * @uses   \OCA\Learniq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\RecordPdf::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PdfTarget::class)]
+#[UsesClass(\OCA\Learniq\Support\FleetAppId::class)]
 class RecordPdfTest extends TestCase {
 
 	/**
@@ -92,21 +94,21 @@ class RecordPdfTest extends TestCase {
 	 * @return RecordPdf
 	 */
 	private function recordPdf(string $token='secret'): RecordPdf {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
-		$this->files   = $this->createMock(originalClassName: FileService::class);
-		$this->client  = $this->createMock(originalClassName: IClient::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
+		$this->files   = $this->createMock(type: FileService::class);
+		$this->client  = $this->createMock(type: IClient::class);
 		$this->logger  = new CapturingLogger();
 
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(type: IClientService::class);
 		$clients->method('newClient')->willReturn($this->client);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://school.example'.$url);
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'filinq');
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => match ([$app, $key]) {
 				['learniq', 'docudesk_api_token'] => $token,
@@ -133,7 +135,7 @@ class RecordPdfTest extends TestCase {
 	 * @return IResponse
 	 */
 	private function response(string $body): IResponse {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getBody')->willReturn($body);
 		return $response;
 	}//end response()
@@ -196,7 +198,7 @@ class RecordPdfTest extends TestCase {
 		$this->files->expects(self::once())->method('saveFile')->willReturnCallback(
 			function (ObjectEntity $objectEntity, mixed $upload=null) use (&$saved): File {
 				$saved = ['entity' => $objectEntity, 'upload' => $upload];
-				return $this->createMock(originalClassName: File::class);
+				return $this->createMock(type: File::class);
 			}
 		);
 
@@ -329,9 +331,8 @@ class RecordPdfTest extends TestCase {
 	 * @param string $body The answer's body.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider bodiesWithoutAPdf
 	 */
+	#[DataProvider('bodiesWithoutAPdf')]
 	public function testPdfFromFindsNoPdf(string $body): void {
 		self::assertNull(actual: RecordPdf::pdfFrom(body: $body));
 	}//end testPdfFromFindsNoPdf()

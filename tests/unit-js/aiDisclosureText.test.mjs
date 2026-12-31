@@ -82,3 +82,15 @@ test('a feature note is read by slug, null when there is none', () => {
 	assert.equal(featureNote(text, 'b'), null)
 	assert.equal(featureNote(null, 'a'), null)
 })
+
+// @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-an-admin-explains-a-feature-in-the-schools-own-words
+test('what an admin saves for a feature is what every reader sees beside it, with the contact at the top', () => {
+	const saved = disclosureTextPayload(
+		{ introduction: '', contact: ' dpo@school.example ', featureNotes: { 'assessment-ai-proctor-review': ' A person always decides. ' } },
+		'd1',
+	)
+	const reader = disclosureTextFromRecord({ id: 'd1', ...saved })
+	assert.equal(reader.contact, 'dpo@school.example')
+	assert.equal(featureNote(reader, 'assessment-ai-proctor-review'), 'A person always decides.')
+	assert.equal(featureNote(reader, 'another-feature'), null)
+})

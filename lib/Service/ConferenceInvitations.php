@@ -222,23 +222,50 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 			return null;
 		}
 
-		$object = array_merge(($row ?? []), (new ConferenceInvitationFields())->forRound(round: $round, learnerRef: $learnerRef), ['status' => $status]);
-		// A round that no longer lets pupils book takes it back from her task.
-		if (($object['pupilMayBook'] ?? false) === true && ($round['pupilMayBook'] ?? false) !== true) {
-			$object['pupilMayBook'] = false;
-		}
-
-		$uuid = self::uuidOf(row: $row);
-		if ($uuid !== null) {
-			$object = self::withNoticeAction(object: $object, uuid: $uuid);
-		}
-
+		$object = self::objectFor(round: $round, child: ['learnerRef' => $learnerRef, 'status' => $status, 'row' => $row]);
 		if ($row !== null && $object === $row) {
 			return null;
 		}
 
 		return ['uuid' => self::uuidOf(row: $row), 'object' => $object];
 	}//end writeFor()
+
+	/**
+	 * The invitation as it would be written: the row, the round's fields, the status and the task notice.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 * @param array<string, mixed> $child The child: `learnerRef`, the `status` for the round and her current `row` (or null).
+	 *
+	 * @return array<string, mixed> The invitation object.
+	 */
+	private static function objectFor(array $round, array $child): array {
+		$fields = (new ConferenceInvitationFields())->forRound(round: $round, learnerRef: $child['learnerRef']);
+		$object = array_merge(($child['row'] ?? []), $fields, ['status' => $child['status']]);
+		$object = self::withBookingFollowingRound(object: $object, round: $round);
+
+		$uuid = self::uuidOf(row: $child['row']);
+		if ($uuid !== null) {
+			$object = self::withNoticeAction(object: $object, uuid: $uuid);
+		}
+
+		return $object;
+	}//end objectFor()
+
+	/**
+	 * A round that no longer lets pupils book takes it back from her task.
+	 *
+	 * @param array<string, mixed> $object The invitation as it would be written.
+	 * @param array<string, mixed> $round  The round.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withBookingFollowingRound(array $object, array $round): array {
+		if (($object['pupilMayBook'] ?? false) === true && ($round['pupilMayBook'] ?? false) !== true) {
+			$object['pupilMayBook'] = false;
+		}
+
+		return $object;
+	}//end withBookingFollowingRound()
 
 	/**
 	 * A child's status in a round.

@@ -6,7 +6,7 @@
 		"adr": "ADR-037 modular manifest fragment — never edit src/manifest.json",
 		"description": "ExternalTraining only — Compliance itself stays inside GroupInsight/dashboard.json per Decision 1 (no cross-file children split); see design.md \"Why compliance.json is nearly empty today\".",
 		"menuNotes": {
-			"AbsenceReportsComplianceMenu": "Compliance officers read every absence report (ExcuseRequest grants compliance-officers), but the People group that holds AbsenceReportsMenu does not reach them. menu-layout.json relocates this entry into GroupCompliance. Only compliance-officer: the admin reaches the page under People, and hr has no read on ExcuseRequest.",
+			"AbsenceReportsComplianceMenu": "Compliance officers read every absence report (ExcuseRequest grants compliance-officers), but the People group that holds AbsenceReportsMenu does not reach them. menu-layout.json relocates this entry into GroupCompliance. Compliance-officer and admin (the dashboard spec lets no role gate leave the administrator out; the admin also reaches the page under People). hr has no read on ExcuseRequest.",
 			"ProctoringReviewComplianceMenu": "proctoring-flag-review-page: compliance officers decide proctoring flags (ProctoringSession grants compliance-officers read and update), but GroupLearning, which holds ProctoringReviewMenu, does not reach them. menu-layout.json relocates this entry into GroupCompliance."
 		}
 	},
@@ -80,6 +80,7 @@
 			"visibleIf": {
 				"user.primaryRole": {
 					"in": [
+						"admin",
 						"compliance-officer"
 					]
 				},
@@ -99,6 +100,7 @@
 			"visibleIf": {
 				"user.primaryRole": {
 					"in": [
+						"admin",
 						"compliance-officer"
 					]
 				}
@@ -729,6 +731,13 @@
 												"corporate",
 												"training"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"hr",
+												"admin"
+											]
 										}
 									}
 								},
@@ -745,6 +754,13 @@
 												"corporate",
 												"training"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"hr",
+												"admin"
+											]
 										}
 									}
 								},
@@ -753,21 +769,45 @@
 									"label": "Accessibility statement",
 									"route": "AccessibilityStatement",
 									"order": 30,
-									"icon": "InformationOutline"
+									"icon": "InformationOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "AccessibilityLimitationsMenu",
 									"label": "Accessibility limitations",
 									"route": "AccessibilityLimitations",
 									"order": 40,
-									"icon": "HumanWheelchair"
+									"icon": "HumanWheelchair",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "AccessibilityFeedbacksMenu",
 									"label": "Accessibility feedback",
 									"route": "AccessibilityFeedbacks",
 									"order": 50,
-									"icon": "CommentOutline"
+									"icon": "CommentOutline",
+									"visibleIf": {
+										"user.primaryRole": {
+											"in": [
+												"compliance-officer",
+												"admin"
+											]
+										}
+									}
 								},
 								{
 									"id": "AiProcessingDisclosureMenu",
@@ -798,6 +838,13 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
 										}
 									}
 								},
@@ -821,6 +868,13 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"administration-manager",
+												"admin"
 											]
 										}
 									}
@@ -893,6 +947,13 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"administration-manager",
+												"admin"
 											]
 										}
 									}

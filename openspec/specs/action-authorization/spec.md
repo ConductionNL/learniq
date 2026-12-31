@@ -31,7 +31,7 @@ Admin settings, Learniq SHALL show the matrix with one row per action, one colum
 
 #### Scenario: An administrator lets team leads run an action
 
-<!-- @e2e exclude covered by ActionMatrixGuardScenariosTest::testTickingTeamLeadsLetsThemRunTheAction, ActionMatrixControllerTest::testASavedMatrixTakesEffectOnTheNextGuardedCall (phpunit) -->
+<!-- @e2e exclude covered by ActionMatrixControllerTest::testASavedMatrixTakesEffectOnTheNextGuardedCall (before the save the guard refuses, after it the granted action opens and an ungranted one stays closed) (phpunit) -->
 
 - **GIVEN** `regulation.assign` allows `compliance-officers` and `hr`, as seeded
 - **WHEN** an administrator ticks `team-leads` for it and saves
@@ -39,7 +39,7 @@ Admin settings, Learniq SHALL show the matrix with one row per action, one colum
 
 #### Scenario: A malformed save keeps the old matrix
 
-<!-- @e2e exclude covered by ActionMatrixControllerTest::testAMalformedWriteIsRejectedAndChangesNothing (phpunit) -->
+<!-- @e2e exclude covered by ActionMatrixControllerTest::testAMalformedWriteIsRejectedAndChangesNothing (phpunit: a save without a seeded action, a non-list value or a non-string group answers 400 and the stored matrix is unchanged) -->
 
 - **GIVEN** a stored matrix
 - **WHEN** a save arrives without one of the seeded actions

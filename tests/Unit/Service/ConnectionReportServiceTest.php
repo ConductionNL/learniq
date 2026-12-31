@@ -37,6 +37,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,10 +47,9 @@ use RuntimeException;
 
 /**
  * Unit tests for ConnectionReportService.
- *
- * @covers \OCA\Learniq\Service\ConnectionReportService
- * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Learniq\Service\ConnectionReportService::class)]
+#[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
 class ConnectionReportServiceTest extends TestCase {
 
 	/**
@@ -124,7 +125,7 @@ class ConnectionReportServiceTest extends TestCase {
 		$this->writes = 0;
 		$this->sent = [];
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = '', bool $lazy = false): string => ($this->config[$app . '.' . $key] ?? $default)
 		);
@@ -138,17 +139,17 @@ class ConnectionReportServiceTest extends TestCase {
 		);
 
 		$this->planninq   = false;
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
 		$this->appManager->method('isEnabledForUser')->willReturnCallback(fn (string $app): bool => ($app === 'planninq' && $this->planninq));
 
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
 				$this->sent[] = $event;
 			}
 		);
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -159,7 +160,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return ConnectionReportService
 	 */
 	private function service(?IEventDispatcher $dispatcher = null): ConnectionReportService {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14 10:30:00', new DateTimeZone('UTC')));
 
 		return new ConnectionReportService(
@@ -327,7 +328,7 @@ class ConnectionReportServiceTest extends TestCase {
 		$this->logger->expects($this->never())->method('warning');
 		$this->logger->expects($this->never())->method('error');
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14 10:30:00', new DateTimeZone('UTC')));
 
 		$service = new class($this->appConfig, $this->dispatcher, $time, $this->logger, $this->appManager) extends ConnectionReportService {
@@ -387,7 +388,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->arrayHasKey(key: 'key'));
@@ -406,7 +407,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingConfigStoreNeverEscapesAnObservation(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willThrowException(new RuntimeException('database gone'));
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains(string: 'could not record'), $this->arrayHasKey(key: 'key'));
@@ -431,7 +432,7 @@ class ConnectionReportServiceTest extends TestCase {
 		$lti = array_values(array_filter($this->sent, static fn (object $sent): bool => $sent->key === 'lti'));
 		$this->assertSame(['configured'], array_map(static fn (object $sent): string => $sent->status, $lti));
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-09-14 10:30:00', new DateTimeZone('UTC')));
 		$without = new class($this->appConfig, $this->dispatcher, $time, $this->logger, $this->appManager) extends ConnectionReportService {
 
@@ -507,7 +508,7 @@ class ConnectionReportServiceTest extends TestCase {
 		}
 
 		$this->sent = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
 				if ($event->key === ConnectionReportService::REPORTED_KEYS[1]) {

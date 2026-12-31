@@ -33,16 +33,18 @@ use OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue;
 use OCA\Learniq\Service\CsvCellSanitizer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The conformance table and its export.
- *
- * @covers \OCA\Learniq\Service\Accessibility\ConformanceEvidence
- * @covers \OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue
- * @uses \OCA\Learniq\Service\CsvCellSanitizer
- * @uses \OCA\Learniq\Support\RowId
  */
+#[CoversClass(\OCA\Learniq\Service\Accessibility\ConformanceEvidence::class)]
+#[CoversClass(\OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue::class)]
+#[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
+#[UsesClass(\OCA\Learniq\Support\RowId::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class ConformanceEvidenceTest extends TestCase {
 
 	/**

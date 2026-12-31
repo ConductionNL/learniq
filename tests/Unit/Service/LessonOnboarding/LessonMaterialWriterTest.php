@@ -24,12 +24,11 @@ use OCA\Learniq\Service\CoursePackage\CoursePackageFileWriter;
 use OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter;
 use OCA\Learniq\Service\LessonOnboarding\LessonMaterialWriter;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\LessonOnboarding\LessonMaterialWriter
- */
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\LessonMaterialWriter::class)]
 class LessonMaterialWriterTest extends TestCase {
 
 	private const CONTEXT = ['userId' => 'docent', 'courseId' => 'c-1', 'lessonId' => 'l-1', 'tenantId' => 't-1'];

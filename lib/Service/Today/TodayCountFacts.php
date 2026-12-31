@@ -126,19 +126,33 @@ final class TodayCountFacts {
 
 		unset($mine['']);
 		foreach ($submissions as $submission) {
-			$assignmentId = (string)($submission['assignmentId'] ?? '');
-			if (isset($mine[$assignmentId]) === false
-				|| in_array(($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === false
-				|| (string)($submission['gradeEntryId'] ?? '') !== ''
-			) {
-				continue;
+			if (self::waitsForGrade(submission: $submission, mine: $mine) === true) {
+				$mine[(string)$submission['assignmentId']]++;
 			}
-
-			$mine[$assignmentId]++;
 		}
 
 		return ['count' => array_sum($mine), 'assignments' => count(array_filter($mine))];
 	}//end submissionsToMark()
+
+	/**
+	 * Whether a submission is handed in, has no grade yet and belongs to one of the counted assignments.
+	 *
+	 * @param array<string, mixed> $submission The submission.
+	 * @param array<string, int>   $mine       The counted assignments by id.
+	 *
+	 * @return bool
+	 */
+	private static function waitsForGrade(array $submission, array $mine): bool {
+		if (isset($mine[(string)($submission['assignmentId'] ?? '')]) === false) {
+			return false;
+		}
+
+		if (in_array(($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === false) {
+			return false;
+		}
+
+		return (string)($submission['gradeEntryId'] ?? '') === '';
+	}//end waitsForGrade()
 
 	/**
 	 * The caller's conference times: chosen by a guardian, and of those waiting for her confirmation.
@@ -191,25 +205,8 @@ final class TodayCountFacts {
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T2
 	 */
 	public function insufficientPerYear(array $finalGrades, array $cohorts): array {
-		$fails = [];
-		foreach ($finalGrades as $grade) {
-			$learnerId = (string)($grade['learnerId'] ?? '');
-			if ($learnerId !== '' && ($grade['passed'] ?? null) === false) {
-				$fails[$learnerId] = ($fails[$learnerId] ?? 0) + 1;
-			}
-		}
-
-		$yearOf = [];
-		foreach ($cohorts as $cohort) {
-			$year = $cohort['programmeYear'] ?? null;
-			if (is_int($year) === false) {
-				continue;
-			}
-
-			foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
-				$yearOf[(string)$learnerId] ??= $year;
-			}
-		}
+		$fails  = $this->failsPerLearner(finalGrades: $finalGrades);
+		$yearOf = $this->programmeYearOf(cohorts: $cohorts);
 
 		$perYear = [];
 		foreach ($fails as $learnerId => $count) {
@@ -227,6 +224,48 @@ final class TodayCountFacts {
 	}//end insufficientPerYear()
 
 	/**
+	 * Failed final grades per pupil.
+	 *
+	 * @param list<array<string, mixed>> $finalGrades Final grades.
+	 *
+	 * @return array<string, int>
+	 */
+	private function failsPerLearner(array $finalGrades): array {
+		$fails = [];
+		foreach ($finalGrades as $grade) {
+			$learnerId = (string)($grade['learnerId'] ?? '');
+			if ($learnerId !== '' && ($grade['passed'] ?? null) === false) {
+				$fails[$learnerId] = ($fails[$learnerId] ?? 0) + 1;
+			}
+		}
+
+		return $fails;
+	}//end failsPerLearner()
+
+	/**
+	 * The programme year of each pupil, from the first group that names one.
+	 *
+	 * @param list<array<string, mixed>> $cohorts The groups the caller may open.
+	 *
+	 * @return array<string, int>
+	 */
+	private function programmeYearOf(array $cohorts): array {
+		$yearOf = [];
+		foreach ($cohorts as $cohort) {
+			$year = ($cohort['programmeYear'] ?? null);
+			if (is_int($year) === false) {
+				continue;
+			}
+
+			foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
+				$yearOf[(string)$learnerId] ??= $year;
+			}
+		}
+
+		return $yearOf;
+	}//end programmeYearOf()
+
+	/**
 	 * Lesson hours missed without notice this week and last week, by the given pupils.
 	 *
 	 * A record counts with its `lesuren` (one when it has none) when it marks the pupil
@@ -242,35 +281,73 @@ final class TodayCountFacts {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-team-leaders-today-counts-her-pupils-in-four-tiles
 	 */
 	public function unexcusedHours(array $records, array $learnerIds, DateTimeImmutable $now): array {
-		$monday   = $now->modify('monday this week')->setTime(0, 0);
-		$before   = $monday->modify('-7 days');
-		$thisWeek = 0.0;
-		$lastWeek = 0.0;
+		$monday = $now->modify('monday this week')->setTime(0, 0);
+		$scope  = ['learnerIds' => $learnerIds, 'window' => [$monday->modify('-7 days'), $now]];
+		$weeks  = ['count' => 0.0, 'lastWeek' => 0.0];
 		foreach ($records as $record) {
-			if (($record['status'] ?? '') !== 'absent-unexcused' || isset($learnerIds[(string)($record['learnerId'] ?? '')]) === false) {
+			$missed = self::missedIn(record: $record, scope: $scope);
+			if ($missed === null) {
 				continue;
 			}
 
-			$markedAt = self::moment(value: $record['markedAt'] ?? null);
-			if ($markedAt === null || $markedAt > $now || $markedAt < $before) {
-				continue;
+			$week = 'lastWeek';
+			if ($missed['markedAt'] >= $monday) {
+				$week = 'count';
 			}
 
-			$hours = 1.0;
-			if (is_numeric($record['lesuren'] ?? null) === true) {
-				$hours = (float)$record['lesuren'];
-			}
+			$weeks[$week] += $missed['hours'];
+		}
 
-			if ($markedAt >= $monday) {
-				$thisWeek += $hours;
-				continue;
-			}
-
-			$lastWeek += $hours;
-		}//end foreach
-
-		return ['count' => (int)round($thisWeek), 'lastWeek' => (int)round($lastWeek)];
+		return ['count' => (int)round($weeks['count']), 'lastWeek' => (int)round($weeks['lastWeek'])];
 	}//end unexcusedHours()
+
+	/**
+	 * When and for how many hours a record marks a counted pupil absent without notice inside the window; null when it does not.
+	 *
+	 * @param array<string, mixed>                                                   $record The attendance record.
+	 * @param array{learnerIds: array<string, true>, window: list<DateTimeImmutable>} $scope  Pupils counted, by id; first and last moment.
+	 *
+	 * @return array{markedAt: DateTimeImmutable, hours: float}|null
+	 */
+	private static function missedIn(array $record, array $scope): ?array {
+		if (self::unexcusedFor(record: $record, learnerIds: $scope['learnerIds']) === false) {
+			return null;
+		}
+
+		$markedAt = self::moment(value: ($record['markedAt'] ?? null));
+		if ($markedAt === null || $markedAt > $scope['window'][1] || $markedAt < $scope['window'][0]) {
+			return null;
+		}
+
+		return ['markedAt' => $markedAt, 'hours' => self::hoursOf(record: $record)];
+	}//end missedIn()
+
+	/**
+	 * Whether a record marks one of the counted pupils absent without notice.
+	 *
+	 * @param array<string, mixed> $record     The attendance record.
+	 * @param array<string, true>  $learnerIds The pupils counted, by id.
+	 *
+	 * @return bool
+	 */
+	private static function unexcusedFor(array $record, array $learnerIds): bool {
+		return ($record['status'] ?? '') === 'absent-unexcused' && isset($learnerIds[(string)($record['learnerId'] ?? '')]) === true;
+	}//end unexcusedFor()
+
+	/**
+	 * The lesson hours a record counts: its `lesuren`, one when it has none.
+	 *
+	 * @param array<string, mixed> $record The attendance record.
+	 *
+	 * @return float
+	 */
+	private static function hoursOf(array $record): float {
+		if (is_numeric($record['lesuren'] ?? null) === true) {
+			return (float)$record['lesuren'];
+		}
+
+		return 1.0;
+	}//end hoursOf()
 
 	/**
 	 * Lessons of today that were cancelled, over the given groups.

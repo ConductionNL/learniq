@@ -77,37 +77,90 @@ final class ColleagueNotes {
 		array $authorNames,
 		array $subjectNames
 	): array {
-		$until = $today->format('Y-m-d');
-		$since = $today->modify('-' . self::DAYS . ' days')->format('Y-m-d');
-		$rows = [];
+		$window = [$today->modify('-' . self::DAYS . ' days')->format('Y-m-d'), $today->format('Y-m-d')];
+		$rows   = [];
 		foreach ($notes as $note) {
-			$author = (string)($note['authorId'] ?? '');
-			$date = substr((string)($note['date'] ?? ''), 0, 10);
-			if ($author === '' || $author === $staffRef || $date < $since || $date > $until
-				|| $this->readableBy(note: $note, staffRef: $staffRef) === false
-			) {
+			if (self::inWindow(note: $note, window: $window) === false || $this->shown(note: $note, staffRef: $staffRef) === false) {
 				continue;
 			}
 
-			$title = ($authorNames[$author] ?? $author);
-			if (($subjectNames[$author] ?? '') !== '') {
-				$title .= ', '.$subjectNames[$author];
-			}
-
-			$rows[] = [
-				'threadId' => self::idOf(row: $note),
-				'kind' => 'colleague',
-				'title' => $title,
-				'about' => ($pupilNames[(string)($note['learnerId'] ?? '')] ?? ''),
-				'line' => (new ParentMessages())->line(body: (string)($note['body'] ?? '')),
-				'sentAt' => $date,
-				'fromMe' => false,
-				'unread' => false,
-			];
+			$author = (string)($note['authorId'] ?? '');
+			$title  = self::titleOf(author: $author, authorNames: $authorNames, subjectNames: $subjectNames);
+			$rows[] = self::rowOf(note: $note, heading: ['title' => $title, 'about' => ($pupilNames[(string)($note['learnerId'] ?? '')] ?? '')]);
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * Whether a note dated in the window is on her Today: someone else wrote it and she may read it.
+	 *
+	 * @param array<string, mixed> $note     The note.
+	 * @param string               $staffRef The mentor.
+	 *
+	 * @return bool
+	 */
+	private function shown(array $note, string $staffRef): bool {
+		$author = (string)($note['authorId'] ?? '');
+		if ($author === '' || $author === $staffRef) {
+			return false;
+		}
+
+		return $this->readableBy(note: $note, staffRef: $staffRef);
+	}//end shown()
+
+	/**
+	 * Whether a note is dated in the window.
+	 *
+	 * @param array<string, mixed>        $note   The note.
+	 * @param array{0: string, 1: string} $window The first and last date, as Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private static function inWindow(array $note, array $window): bool {
+		$date = substr((string)($note['date'] ?? ''), 0, 10);
+
+		return $date >= $window[0] && $date <= $window[1];
+	}//end inWindow()
+
+	/**
+	 * One note's row.
+	 *
+	 * @param array<string, mixed>               $note    The note.
+	 * @param array{title: string, about: string} $heading The colleague and their subject, and the pupil's name.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rowOf(array $note, array $heading): array {
+		return [
+			'threadId' => self::idOf(row: $note),
+			'kind'     => 'colleague',
+			'title'    => $heading['title'],
+			'about'    => $heading['about'],
+			'line'     => (new ParentMessages())->line(body: (string)($note['body'] ?? '')),
+			'sentAt'   => substr((string)($note['date'] ?? ''), 0, 10),
+			'fromMe'   => false,
+			'unread'   => false,
+		];
+	}//end rowOf()
+
+	/**
+	 * The author's name, with the subject they teach her class when known.
+	 *
+	 * @param string                $author       The author's user id.
+	 * @param array<string, string> $authorNames  Author user id => name.
+	 * @param array<string, string> $subjectNames Author user id => subject.
+	 *
+	 * @return string "Sander Bos, Wiskunde A", or the name alone.
+	 */
+	private static function titleOf(string $author, array $authorNames, array $subjectNames): string {
+		$title = ($authorNames[$author] ?? $author);
+		if (($subjectNames[$author] ?? '') !== '') {
+			$title .= ', '.$subjectNames[$author];
+		}
+
+		return $title;
+	}//end titleOf()
 
 	/**
 	 * Whether the mentor may read the note on her Today.

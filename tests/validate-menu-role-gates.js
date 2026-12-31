@@ -239,6 +239,7 @@ function collectCards() {
 				cards.push({
 					file: path.relative(REPO_ROOT, file),
 					id: `${page.id} card ${card.id}`,
+					cardId: card.id,
 					visibleIf: card.visibleIf,
 				})
 			}
@@ -322,6 +323,7 @@ const relocated = relocatedIds()
 const ungated = []
 const badLiterals = []
 const badSegmentGates = []
+const missingAdmin = []
 let segmentGated = 0
 let chosenGated = 0
 
@@ -340,6 +342,12 @@ for (const node of nodes) {
 			badLiterals.push({ ...node, role })
 		}
 	}
+	// Rule 8 (dashboard spec, "Administrators MUST retain access to every
+	// role-gated menu item"): an `in` list that leaves out `admin` hides the
+	// entry from the one role every installation has. No exception.
+	if (named.length > 0 && !named.includes('admin')) {
+		missingAdmin.push(node)
+	}
 
 	if (Object.hasOwn(node.visibleIf, 'workspace.segment')) segmentGated++
 	if (Object.hasOwn(node.visibleIf, 'workspace.chosenSegment')) chosenGated++
@@ -356,6 +364,24 @@ for (const node of nodes) {
 			problem:
 				'segment gate on a group menu-layout.json relocates: the group dissolves and the gate never runs; gate its children and cards',
 		})
+	}
+}
+
+// Rule 7 (coordinator decision 2026-12-23): a card that stands for a menu item
+// (same id) carries that item's role gate, so a landing never shows a role the
+// page its menu hides from it. The menu gate is the authority.
+const menuRoleGate = new Map()
+for (const node of nodes) {
+	const gate = node.visibleIf && node.visibleIf['user.primaryRole']
+	if (gate) menuRoleGate.set(node.id, JSON.stringify(gate))
+}
+const cardGateDrift = []
+for (const card of cards) {
+	const menuGate = menuRoleGate.get(card.cardId)
+	if (menuGate === undefined) continue
+	const cardGate = card.visibleIf && card.visibleIf['user.primaryRole']
+	if (JSON.stringify(cardGate) !== menuGate) {
+		cardGateDrift.push({ ...card, menuGate })
 	}
 }
 
@@ -395,6 +421,19 @@ if (badLiterals.length > 0) {
 	console.error('')
 }
 
+if (missingAdmin.length > 0) {
+	console.error(
+		`FAIL: ${missingAdmin.length} role-gated menu node(s) leave "admin" out of user.primaryRole.in.`,
+	)
+	console.error(
+		'      The dashboard spec allows no exception: an administrator must reach every role-gated item.\n',
+	)
+	for (const n of missingAdmin) {
+		console.error(`        ${n.file}  ${n.id}`)
+	}
+	console.error('')
+}
+
 if (badSegmentGates.length > 0) {
 	console.error(
 		`FAIL: ${badSegmentGates.length} workspace.segment gate(s) break the segment rules.`,
@@ -409,7 +448,26 @@ if (badSegmentGates.length > 0) {
 	console.error('')
 }
 
-if (ungated.length > 0 || badLiterals.length > 0 || badSegmentGates.length > 0) {
+if (cardGateDrift.length > 0) {
+	console.error(
+		`FAIL: ${cardGateDrift.length} card(s) whose role gate differs from the menu item they stand for.`,
+	)
+	console.error(
+		"      A card shows a page to the roles its menu item hides it from. Copy the menu item's user.primaryRole gate.\n",
+	)
+	for (const n of cardGateDrift) {
+		console.error(`        ${n.file}  ${n.id}  ->  menu gate ${n.menuGate}`)
+	}
+	console.error('')
+}
+
+if (
+	ungated.length > 0
+	|| badLiterals.length > 0
+	|| badSegmentGates.length > 0
+	|| cardGateDrift.length > 0
+	|| missingAdmin.length > 0
+) {
 	process.exit(1)
 }
 

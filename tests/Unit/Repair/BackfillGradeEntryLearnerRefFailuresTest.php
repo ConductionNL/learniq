@@ -24,18 +24,20 @@ use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\Learniq\Repair\BackfillGradeEntryLearnerRef
- * @uses   \OCA\Learniq\Service\LearnerRefResolver
- * @uses   \OCA\Learniq\Repair\Support\MissingLearnerRef
- * @uses   \OCA\Learniq\Repair\Support\RepairRowWalk
- * @uses   \OCA\Learniq\Repair\Support\RepairTally
- * @uses   \OCA\Learniq\Support\SerialisedRow
- */
+#[CoversClass(\OCA\Learniq\Repair\BackfillGradeEntryLearnerRef::class)]
+#[UsesClass(\OCA\Learniq\Service\LearnerRefResolver::class)]
+#[UsesClass(\OCA\Learniq\Repair\Support\MissingLearnerRef::class)]
+#[UsesClass(\OCA\Learniq\Repair\Support\RepairRowWalk::class)]
+#[UsesClass(\OCA\Learniq\Repair\Support\RepairTally::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Repair\Support\RepairRowSave::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class BackfillGradeEntryLearnerRefFailuresTest extends TestCase {
 
 	/**

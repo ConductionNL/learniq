@@ -14,15 +14,15 @@ use OCA\Learniq\Listener\CompletedXapiStatement;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only the creation of a Learniq xAPI statement with a completion verb is a follow-up.
  *
  * @spec openspec/specs/progress-tracking/spec.md#requirement-the-follow-up-of-an-xapi-statement-runs-outside-the-save-that-records-it
- *
- * @covers \OCA\Learniq\Listener\CompletedXapiStatement
  */
+#[CoversClass(\OCA\Learniq\Listener\CompletedXapiStatement::class)]
 class CompletedXapiStatementTest extends TestCase {
 
 	private const COMPLETED = 'http://adlnet.gov/expapi/verbs/completed';
@@ -35,7 +35,7 @@ class CompletedXapiStatementTest extends TestCase {
 	 * @return ListenerSchemaResolverInterface
 	 */
 	private function resolver(string $slug): ListenerSchemaResolverInterface {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		$resolver->method('guardSchemaSlug')->willReturn($slug);
 
 		return $resolver;
@@ -100,7 +100,7 @@ class CompletedXapiStatementTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherEventIsIgnored(): void {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		$resolver->expects(self::never())->method('guardSchemaSlug');
 
 		self::assertNull(actual: (new CompletedXapiStatement())->fromEvent(event: new Event(), schemaResolver: $resolver));

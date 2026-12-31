@@ -94,10 +94,7 @@ class TimetableFeedAddressController extends Controller {
 			return $this->unauthenticated();
 		}
 
-		$url = $this->urls->linkToRouteAbsolute(
-			AppIdentity::APP_ID . '.timetableFeed.feed',
-			['token' => $this->tokens->issue(uid: $uid)]
-		);
+		$url = $this->urls->linkToRouteAbsolute(AppIdentity::APP_ID . '.timetableFeed.feed', ['token' => $this->tokens->issue(uid: $uid)]);
 
 		return new JSONResponse(
 			data: [

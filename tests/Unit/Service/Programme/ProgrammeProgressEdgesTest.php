@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  */
 #[CoversClass(ProgrammeProgress::class)]
 #[UsesClass(SerialisedRow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\SystemRowRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Support\FindOrNull::class)]
 class ProgrammeProgressEdgesTest extends TestCase {
 
 	/**

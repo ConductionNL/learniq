@@ -102,7 +102,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 		$periods = self::where(rows: ($objects['exam-period'] ?? []), field: 'name', value: 'Toetsweek 2');
 		self::assertCount(expectedCount: 1, haystack: $periods);
 		self::assertSame(expected: 'planning', actual: $periods[0]['lifecycle']);
-		self::assertLessThan(expected: $periods[0]['endsOn'], actual: $periods[0]['startsOn']);
+		self::assertLessThan(maximum: $periods[0]['endsOn'], actual: $periods[0]['startsOn']);
 		self::assertNotEmpty(actual: $periods[0]['cohortIds']);
 		self::assertNotEmpty(actual: $periods[0]['courseIds']);
 	}//end testTheToetsweekBoardHasAToetsweekInPlanning()
@@ -386,7 +386,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 		$later = self::where(rows: $exams, field: 'title', value: 'Toets hoofdstuk 3: erfelijkheid');
 		self::assertCount(expectedCount: 1, haystack: $later);
 		self::assertSame(expected: 'published', actual: $later[0]['lifecycle']);
-		self::assertGreaterThan(expected: new \DateTimeImmutable($today), actual: new \DateTimeImmutable($later[0]['availableFrom']));
+		self::assertGreaterThan(minimum: new \DateTimeImmutable($today), actual: new \DateTimeImmutable($later[0]['availableFrom']));
 		self::assertNotEmpty(actual: $later[0]['accessCode']);
 
 		$closed = self::where(rows: $exams, field: 'lifecycle', value: 'closed');

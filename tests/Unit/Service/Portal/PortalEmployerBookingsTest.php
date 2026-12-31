@@ -166,6 +166,35 @@ class PortalEmployerBookingsTest extends TestCase {
 	}//end testAPlaceGoesOnlyToHerOwnPeopleAndOnlyOnce()
 
 	/**
+	 * A named person is enrolled from HR, not mandatory, at the edition's location, on the booking.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
+	 */
+	public function testANamedPersonIsEnrolledFromHrOnTheEditionsLocation(): void {
+		$service = $this->bookings();
+		$id = $service->book(organisationRef: self::COMPANY, body: ['cohortId' => 'ed-1', 'participantCount' => 1])->body['bookingRef'];
+		$service->addParticipant(organisationRef: self::COMPANY, body: ['bookingRef' => $id, 'learnerRef' => 'lp-tom']);
+
+		$enrolment = $this->store->rows['enrolment'][0];
+		self::assertSame(
+			['tom', 'lp-tom', 'course-fgas', 'ed-1', 'loc-1', $id, self::COMPANY, 'hr', false],
+			[
+				$enrolment['learnerId'],
+				$enrolment['learnerRef'],
+				$enrolment['courseId'],
+				$enrolment['cohortId'],
+				$enrolment['locationId'],
+				$enrolment['bookingRef'],
+				$enrolment['organisationRef'],
+				$enrolment['source'],
+				$enrolment['mandatory'],
+			]
+		);
+	}//end testANamedPersonIsEnrolledFromHrOnTheEditionsLocation()
+
+	/**
 	 * A birth date for someone else's employee, one the institute already holds, or one that is no real date is refused.
 	 *
 	 * @return void

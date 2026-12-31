@@ -42,6 +42,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -51,14 +53,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for the curated agent tools.
- *
- * @covers \OCA\Learniq\Service\LearniqAgentTools
- * @uses   \OCA\Learniq\Mcp\LearniqScannableServices
- * @uses   \OCA\Learniq\Service\AgentToolAnswer
- * @uses   \OCA\Learniq\Service\AssignmentGradePlan
- * @uses   \OCA\Learniq\Service\CredentialLearner
- * @uses   \OCA\Learniq\Service\LearnerRefResolver
  */
+#[CoversClass(\OCA\Learniq\Service\LearniqAgentTools::class)]
+#[UsesClass(\OCA\Learniq\Mcp\LearniqScannableServices::class)]
+#[UsesClass(\OCA\Learniq\Service\AgentToolAnswer::class)]
+#[UsesClass(\OCA\Learniq\Service\AssignmentGradePlan::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialLearner::class)]
+#[UsesClass(\OCA\Learniq\Service\LearnerRefResolver::class)]
 class LearniqAgentToolsTest extends TestCase {
 
 	/**

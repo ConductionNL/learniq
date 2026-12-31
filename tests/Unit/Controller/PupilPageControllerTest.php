@@ -20,14 +20,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Controller\PupilPageController
- * @uses   \OCA\Learniq\Service\Attendance\RollCallException
- */
+#[CoversClass(\OCA\Learniq\Controller\PupilPageController::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallException::class)]
 class PupilPageControllerTest extends TestCase {
 
 	/**

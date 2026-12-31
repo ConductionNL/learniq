@@ -302,22 +302,38 @@ class LearnerDocuments {
 				states: self::OFFERED_AGREEMENT
 			);
 			foreach ($agreements as $agreement) {
-				$signatures = $this->matching(
-					rows: $this->read(schema: 'pok-signature', filters: ['subjectId' => (string)($agreement['id'] ?? '')]),
-					field: 'subjectId',
-					value: (string)($agreement['id'] ?? ''),
-					states: []
-				);
-				$status  = $this->signingState(agreement: $agreement, signatures: $signatures, l10n: $l10n);
-				$context = [trim((string)($placement['trainingCompanyName'] ?? ''))];
-				foreach ($this->files->forRecord(schema: 'praktijkovereenkomst', row: $agreement) as $entry) {
-					$entries[] = (new DocumentRow())->complete(entry: $entry, group: $l10n->t('Contracts'), status: $status, context: $context);
-				}
+				array_push($entries, ...$this->agreementEntries(agreement: $agreement, placement: $placement, l10n: $l10n));
 			}
-		}//end foreach
+		}
 
 		return $entries;
 	}//end agreements()
+
+	/**
+	 * The file entries of one agreement, with its signing state and the training company.
+	 *
+	 * @param array<string, mixed> $agreement The agreement.
+	 * @param array<string, mixed> $placement Its placement.
+	 * @param IL10N                $l10n      The words.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function agreementEntries(array $agreement, array $placement, IL10N $l10n): array {
+		$signatures = $this->matching(
+			rows: $this->read(schema: 'pok-signature', filters: ['subjectId' => (string)($agreement['id'] ?? '')]),
+			field: 'subjectId',
+			value: (string)($agreement['id'] ?? ''),
+			states: []
+		);
+		$status  = $this->signingState(agreement: $agreement, signatures: $signatures, l10n: $l10n);
+		$context = [trim((string)($placement['trainingCompanyName'] ?? ''))];
+		$entries = [];
+		foreach ($this->files->forRecord(schema: 'praktijkovereenkomst', row: $agreement) as $entry) {
+			$entries[] = (new DocumentRow())->complete(entry: $entry, group: $l10n->t('Contracts'), status: $status, context: $context);
+		}
+
+		return $entries;
+	}//end agreementEntries()
 
 	/**
 	 * The file entries of these records, each with the group set.

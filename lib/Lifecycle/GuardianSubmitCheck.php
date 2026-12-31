@@ -162,16 +162,9 @@ final class GuardianSubmitCheck {
 			$filters['tenant_id'] = $tenantId;
 		}
 
-		return [
-			'filters' => array_merge(
-				$filters,
-				[
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::LEARNER_PROFILE_SCHEMA,
-				]
-			),
-			'limit' => 1,
-		];
+		$schemaFilters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::LEARNER_PROFILE_SCHEMA];
+
+		return ['filters' => array_merge($filters, $schemaFilters), 'limit' => 1];
 	}//end profileQuery()
 
 	/**

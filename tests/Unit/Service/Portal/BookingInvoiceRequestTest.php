@@ -25,15 +25,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 // The unit bootstrap does not load every support helper.
 require_once __DIR__ . '/../../../Support/CapturingLogger.php';
 
-/**
- * @covers \OCA\Learniq\Service\Portal\BookingInvoiceRequest
- */
+#[CoversClass(\OCA\Learniq\Service\Portal\BookingInvoiceRequest::class)]
 class BookingInvoiceRequestTest extends TestCase {
 
 	/**
@@ -118,7 +117,7 @@ class BookingInvoiceRequestTest extends TestCase {
 				['id' => 'bk-paid', 'invoiceRef' => 'inv-1100', 'invoiceStatus' => 'paid', 'lifecycle' => 'confirmed'],
 			],
 		];
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (int|string $id, ?ObjectFindOptions $options=null) use ($rows): ?ObjectEntity {
 				foreach (($rows[(string)$options?->schema] ?? []) as $row) {
@@ -137,7 +136,7 @@ class BookingInvoiceRequestTest extends TestCase {
 			}
 		);
 
-		$shillinq = $this->createMock(originalClassName: ShillinqContributionClient::class);
+		$shillinq = $this->createMock(type: ShillinqContributionClient::class);
 		$shillinq->method('isAvailable')->willReturn($available);
 		$shillinq->method('raise')->willReturnCallback(
 			function (array $payload) use ($answer): array {
@@ -150,7 +149,7 @@ class BookingInvoiceRequestTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($administration);
 
 		return new BookingInvoiceRequest(
@@ -366,7 +365,7 @@ class BookingInvoiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedPaidSaveIsLoggedNotThrown(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('find')->willReturn(
 			OrEntityFactory::make(data: ['id' => 'bk-1122', 'invoiceStatus' => 'open'], schema: 'course-booking')
 		);
@@ -374,8 +373,8 @@ class BookingInvoiceRequestTest extends TestCase {
 		$logger  = new CapturingLogger();
 		$service = new BookingInvoiceRequest(
 			objectService: $objectService,
-			shillinq: $this->createMock(originalClassName: ShillinqContributionClient::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			shillinq: $this->createMock(type: ShillinqContributionClient::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			logger: $logger
 		);
 

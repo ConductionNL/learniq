@@ -35,6 +35,7 @@ namespace OCA\Learniq\Service;
 
 use OCA\Learniq\Kernel\Contracts\ReportCardGradeLinesInterface;
 use OCA\Learniq\Support\ObjectRow;
+use OCA\Learniq\Support\ObjectRowValues;
 use OCA\OpenRegister\Service\ObjectService;
 
 /**
@@ -43,6 +44,7 @@ use OCA\OpenRegister\Service\ObjectService;
  * @spec openspec/changes/portal-parent-report-card-grades/specs/report-card/spec.md#requirement-a-report-card-carries-its-subject-grades-in-readable-form
  */
 class ReportCardGradeLines implements ReportCardGradeLinesInterface {
+	use ObjectRowValues;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const COURSE_SCHEMA = 'course';
@@ -148,13 +150,7 @@ class ReportCardGradeLines implements ReportCardGradeLinesInterface {
 	 * @throws \Throwable When OpenRegister cannot be read.
 	 */
 	private function lookUp(string $schema, array $ids): void {
-		$missing = [];
-		foreach ($ids as $id) {
-			if ($id !== '' && array_key_exists($schema . ':' . $id, $this->names) === false) {
-				$missing[$id] = true;
-			}
-		}
-
+		$missing = $this->uncachedIds(schema: $schema, ids: $ids);
 		if (count($missing) === 0) {
 			return;
 		}
@@ -165,30 +161,62 @@ class ReportCardGradeLines implements ReportCardGradeLinesInterface {
 					'register' => self::LEARNIQ_REGISTER,
 					'schema' => $schema,
 				],
-				'ids' => array_keys($missing),
+				'ids' => $missing,
 				'limit' => count($missing),
 			],
 			_rbac: false,
 			_multitenancy: false
 		);
 
-		foreach (array_keys($missing) as $id) {
+		foreach ($missing as $id) {
 			$this->names[$schema . ':' . $id] = null;
 		}
 
-		foreach ($objects as $object) {
-			$row = $this->toRow(object: $object);
-			$id = $this->text(value: ($row['id'] ?? ($row['uuid'] ?? null)));
-			if (array_key_exists($id, $missing) === false) {
-				continue;
-			}
-
-			$name = trim($this->text(value: ($row['name'] ?? null)));
-			if ($name !== '') {
+		foreach ($this->namesById(objects: $objects) as $id => $name) {
+			if (in_array((string)$id, $missing, true) === true) {
 				$this->names[$schema . ':' . $id] = $name;
 			}
 		}
 	}//end lookUp()
+
+	/**
+	 * The distinct non-empty ids of this schema that are not cached yet.
+	 *
+	 * @param string             $schema The schema slug.
+	 * @param array<int, string> $ids    The uuids.
+	 *
+	 * @return array<int, string> The ids still to read.
+	 */
+	private function uncachedIds(string $schema, array $ids): array {
+		$missing = [];
+		foreach ($ids as $id) {
+			if ($id !== '' && array_key_exists($schema . ':' . $id, $this->names) === false) {
+				$missing[$id] = true;
+			}
+		}
+
+		return array_map('strval', array_keys($missing));
+	}//end uncachedIds()
+
+	/**
+	 * The trimmed, non-empty name of every read object, keyed by its id.
+	 *
+	 * @param iterable<mixed> $objects The rows found.
+	 *
+	 * @return array<string, string> The names by id.
+	 */
+	private function namesById(iterable $objects): array {
+		$names = [];
+		foreach ($objects as $object) {
+			$row = $this->toRow(object: $object);
+			$name = trim($this->text(value: ($row['name'] ?? null)));
+			if ($name !== '') {
+				$names[$this->text(value: ($row['id'] ?? ($row['uuid'] ?? null)))] = $name;
+			}
+		}
+
+		return $names;
+	}//end namesById()
 
 	/**
 	 * The cached name of an object, or null.
@@ -205,30 +233,4 @@ class ReportCardGradeLines implements ReportCardGradeLinesInterface {
 
 		return ($this->names[$schema . ':' . $id] ?? null);
 	}//end nameOf()
-
-	/**
-	 * An OpenRegister result as an array.
-	 *
-	 * @param mixed $object An array or a serialisable entity.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toRow(mixed $object): array {
-		return $this->objectRow->asArray(object: $object);
-	}//end toRow()
-
-	/**
-	 * A string value, or '' for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return $value;
-	}//end text()
 }//end class

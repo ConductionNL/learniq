@@ -20,15 +20,15 @@ use OCA\Learniq\Service\Today\FollowUpFacts;
 use OCA\Learniq\Service\Today\RegisterFacts;
 use OCA\Learniq\Service\Today\TodayContext;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Today\RegisterFacts
- * @covers \OCA\Learniq\Service\Today\AttendanceFacts
- * @covers \OCA\Learniq\Service\Today\FollowUpFacts
- * @uses   \OCA\Learniq\Service\Today\TodayContext
- * @uses   \OCA\Learniq\Service\Today\AbsenceToReport
- */
+#[CoversClass(\OCA\Learniq\Service\Today\RegisterFacts::class)]
+#[CoversClass(\OCA\Learniq\Service\Today\AttendanceFacts::class)]
+#[CoversClass(\OCA\Learniq\Service\Today\FollowUpFacts::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\TodayContext::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\AbsenceToReport::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceReportRule::class)]
 class FirstTodayFactsTest extends TestCase {
 
@@ -52,7 +52,7 @@ class FirstTodayFactsTest extends TestCase {
 	 * @return TodayContext
 	 */
 	private function context(string $uid, string $time): TodayContext {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return new TodayContext(user: $user, now: self::monday(time: $time));

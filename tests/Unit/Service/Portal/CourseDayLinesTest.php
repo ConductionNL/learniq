@@ -21,13 +21,13 @@ namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
 use DateTimeImmutable;
 use OCA\Learniq\Service\Portal\CourseDayLines;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for CourseDayLines::timeLabel().
- *
- * @covers \OCA\Learniq\Service\Portal\CourseDayLines
+ * Tests for CourseDayLines::timeLabel() and dayLabel().
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
 class CourseDayLinesTest extends TestCase {
 
 	/**
@@ -49,4 +49,21 @@ class CourseDayLinesTest extends TestCase {
 		self::assertNull($lines->timeLabel($sessions, null));
 		self::assertNull($lines->timeLabel([['startsAt' => '2026-11-16T08:30:00'], $sessions[2]], $firstDay));
 	}//end testTheTimeLineOfTheFirstDay()
+
+	/**
+	 * The day line names one day in full, two days of one month with the month once, and more days by month.
+	 *
+	 * @return void
+	 */
+	public function testTheDayLineReadsAsTheEmployerWouldSayIt(): void {
+		$lines = new CourseDayLines();
+		$day   = static fn (string $date): DateTimeImmutable => new DateTimeImmutable($date);
+
+		self::assertNull($lines->dayLabel([]));
+		self::assertSame('donderdag 8 oktober', $lines->dayLabel([$day('2026-10-08')]));
+		self::assertSame('dinsdag 20 en woensdag 21 oktober', $lines->dayLabel([$day('2026-10-20'), $day('2026-10-21')]));
+		self::assertSame('woensdag 28 oktober en maandag 2 november', $lines->dayLabel([$day('2026-10-28'), $day('2026-11-02')]));
+		self::assertSame('3, 4 en 10 november', $lines->dayLabel([$day('2026-11-03'), $day('2026-11-04'), $day('2026-11-10')]));
+		self::assertSame('29 en 30 oktober en 2 november', $lines->dayLabel([$day('2026-10-29'), $day('2026-10-30'), $day('2026-11-02')]));
+	}//end testTheDayLineReadsAsTheEmployerWouldSayIt()
 }//end class

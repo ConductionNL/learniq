@@ -39,6 +39,8 @@ use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -46,10 +48,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The repair step over an in-memory register and app data folder.
- *
- * @covers \OCA\Learniq\Repair\MigrateDataExchangeToIntegriq
- * @uses   \OCA\Learniq\Repair\LegacyExchangeTranslator
  */
+#[CoversClass(\OCA\Learniq\Repair\MigrateDataExchangeToIntegriq::class)]
+#[UsesClass(\OCA\Learniq\Repair\LegacyExchangeTranslator::class)]
 class MigrateDataExchangeToIntegriqTest extends TestCase {
 
 	/**
@@ -379,7 +380,7 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 	public function testAnExistingArchiveIsKept(): void {
 		$this->givenRows();
 		$this->files['retired-data-exchange.json'] = 'earlier';
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('info');
 
 		$this->step(integriqThere: false)->run($output);
@@ -402,7 +403,7 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 		$this->appDataBroken = true;
 
 		$logs = [];
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger = $this->createMock(type: \Psr\Log\LoggerInterface::class);
 		foreach (['warning', 'info'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string $message) use (&$logs, $level): void {
@@ -424,7 +425,7 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 		$this->integriq->method('requestMapping')->willReturn('map');
 
 		$warnings = [];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('warning')->willReturnCallback(
 			static function (string $message) use (&$warnings): void {
 				$warnings[] = $message;

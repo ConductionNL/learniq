@@ -22,12 +22,11 @@ namespace OCA\Learniq\Tests\Unit\Service\LessonOnboarding;
 
 use OCA\Learniq\Service\LessonOnboarding\DocumentImageLoader;
 use OCA\Learniq\Service\LessonOnboarding\DocxLessonReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-/**
- * @covers \OCA\Learniq\Service\LessonOnboarding\DocumentImageLoader
- */
+#[CoversClass(\OCA\Learniq\Service\LessonOnboarding\DocumentImageLoader::class)]
 class DocumentImageLoaderTest extends TestCase {
 
 	/**
@@ -83,6 +82,20 @@ class DocumentImageLoaderTest extends TestCase {
 		);
 		$loader->close();
 	}//end testUnloadableImagesAreNull()
+
+	/**
+	 * A picture of exactly the size limit loads, one byte more does not.
+	 *
+	 * @return void
+	 */
+	public function testThePictureSizeLimitIsInclusive(): void {
+		$limit  = DocxLessonReader::MAX_IMAGE_BYTES;
+		$loader = new DocumentImageLoader(self::zipBytes(['word/media/at.png' => str_repeat('x', $limit), 'word/media/over.png' => str_repeat('x', ($limit + 1))]));
+
+		self::assertSame($limit, strlen((string)($loader->load(['target' => 'word/media/at.png'])['bytes'] ?? '')));
+		self::assertNull($loader->load(['target' => 'word/media/over.png']));
+		$loader->close();
+	}//end testThePictureSizeLimitIsInclusive()
 
 	/**
 	 * Empty or non-zip content loads nothing.

@@ -207,23 +207,7 @@ function mainOf(manifest) {
  * manifest cannot see them, so they are named here and checked against the
  * component source in a test below.
  */
-const COMPONENT_LINKS = {
-	LearningDashboard: {
-		file: 'src/views/LearningDashboard.vue',
-		pages: [
-			'Courses',
-			'Programmes',
-			'Assignments',
-			'Assessments',
-			'LearningPlans',
-			'GradeEntries',
-		],
-	},
-	PeopleDashboard: {
-		file: 'src/views/PeopleDashboard.vue',
-		pages: ['LearnerProfiles', 'Enrolments', 'AttendanceRecords', 'Credentials'],
-	},
-}
+const COMPONENT_LINKS = {}
 
 /**
  * The route name behind a widget's `route`, which is a name or `{ name, query }`.
@@ -337,6 +321,13 @@ function reachable(manifest) {
 		for (const name of dashboardLinks(page)) {
 			reach.add(name)
 		}
+		// A declared list's "View all" opens its index page (PeopleDashboard).
+		for (const widget of page.config?.widgets || []) {
+			const viewAll = routeName(widget.content?.viewAllRoute)
+			if (widget.type === 'object-table' && viewAll) {
+				reach.add(viewAll)
+			}
+		}
 		for (const linked of COMPONENT_LINKS[route]?.pages || []) {
 			reach.add(linked)
 		}
@@ -441,6 +432,8 @@ const KNOWN_UNLINKED = {
 		'MyEvaluationsMenu',
 		'MyWorkGroupsMenu',
 		'PermissionRequestsMenu',
+		// The compliance copy of the proctoring page: admin is in every role gate (dashboard spec).
+		'ProctoringReviewComplianceMenu',
 		'ProctoringReviewMenu',
 		'RegulationExemptionsMenu',
 		'SchoolActivitiesMenu',
@@ -647,6 +640,7 @@ const SIMPLE_MAIN_BY_ROLE = {
 		'AttendanceSimple',
 		'GroupPeople',
 		'GroupCompliance',
+		'TeamLeadSignUpRequestsMenu',
 	],
 }
 
@@ -1135,6 +1129,47 @@ function todayCounts() {
 	return counts
 }
 
+/**
+ * The Today config a role is served: a view's `visibleIf` is a build-time gate
+ * (structureProfile.gateViewsOfPage), so it never reaches the library; a view
+ * the role fails is gone with the widgets only it placed (the BPV coach view
+ * for a team lead, decision 24 Dec 03:14Z on learniq#3596).
+ *
+ * @param {string} role The primary role.
+ * @return {object} The expected page config.
+ */
+function todayConfigFor(role) {
+	const config = structuredClone(TODAY.config)
+	const kept = []
+	const gone = []
+	for (const { visibleIf, ...view } of config.views) {
+		const roles = visibleIf?.['user.primaryRole']?.in
+		;(visibleIf === undefined || roles.includes(role) ? kept : gone).push(view)
+	}
+	const placed = new Set(kept.flatMap((view) => view.layout.map((item) => item.widgetId)))
+	const dropped = new Set(
+		gone.flatMap((view) => view.layout.map((item) => item.widgetId)).filter((id) => !placed.has(id)),
+	)
+	config.views = kept
+	config.widgets = config.widgets.filter((widget) => !dropped.has(widget.id))
+	return config
+}
+
+test('the BPV coach view is gated to the roles the BPV menu items are for', () => {
+	const bpv = TODAY.config.views.find((view) => view.id === 'bpv')
+	assert.deepEqual(bpv.visibleIf, {
+		'user.primaryRole': { in: ['instructor', 'coordinator', 'administration-manager', 'admin'] },
+	})
+	const lead = build(SIMPLE, 'team-lead').pages.find((page) => page.id === 'Dashboard')
+	assert.equal(lead.config.views.some((view) => view.id === 'bpv'), false)
+	assert.equal(lead.config.widgets.some((widget) => widget.id === 'bpv-visits-week'), false)
+	assert.ok(lead.config.widgets.some((widget) => widget.id === 'today-dashboards'), 'shared widgets stay')
+	const teacher = build(SIMPLE, 'instructor').pages.find((page) => page.id === 'Dashboard')
+	const own = teacher.config.views.find((view) => view.id === 'bpv')
+	assert.ok(own, 'an instructor keeps the coach view')
+	assert.equal(Object.hasOwn(own, 'visibleIf'), false, 'the gate never reaches the library')
+})
+
 test('the page at / is the Today dashboard for the teaching roles, in the simple structure only', () => {
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
@@ -1158,7 +1193,7 @@ test('the page at / is the Today dashboard for the teaching roles, in the simple
 			assert.equal(page.type, 'dashboard', role)
 			assert.equal(page.title, 'Today')
 			assert.equal(Object.hasOwn(page, 'component'), false)
-			assert.deepEqual(page.config, TODAY.config)
+			assert.deepEqual(page.config, todayConfigFor(role))
 		} else if (CONCERN_ROLES.includes(role)) {
 			// Pupils and guardians keep their role dashboard, with one button
 			// in its header: Report a concern (Ruben, 7 October 2026).
@@ -1587,7 +1622,7 @@ test('every widget type on Today is one the installed library build registers', 
 		`installed nextcloud-vue is ${pkg.version}`,
 	)
 	const range = readJson('package.json').dependencies['@conduction/nextcloud-vue']
-	const floor = range.match(/^\^2\.(\d+)\./)
+	const floor = range.match(/^\^?2\.(\d+)\./)
 	assert.ok(
 		floor && Number(floor[1]) >= 60,
 		`the declared range ${range} allows a build without these widgets`,
@@ -1737,7 +1772,7 @@ test('the Today page is a valid page of the installed manifest schema', () => {
 		route: '/',
 		type: TODAY.page.type,
 		title: TODAY.page.title,
-		config: TODAY.config,
+		config: todayConfigFor('instructor'),
 	}
 	// The control: the manifest itself is valid, so a failure below is the page.
 	assert.equal(validate(structuredClone(BASE)), true)
@@ -2451,5 +2486,104 @@ test('a learner and an admin reach the AI processing disclosure from the menu, i
 		// choice (aiDisclosureText.test.mjs).
 		assert.deepEqual(entries.learner, entries.admin)
 		assert.deepEqual(entries.learner, entries['compliance-officer'])
+	}
+})
+
+// @spec openspec/specs/dashboard/spec.md#scenario-no-new-top-level-menu-entry-is-added
+test('no menu entry is named for global search, in either profile and for any role', () => {
+	const namedForSearch = (item) =>
+		[item.id, item.route, item.label, item.name]
+			.filter((value) => typeof value === 'string')
+			.some((value) => /global[\s_-]?search/i.test(value))
+
+	for (const layout of [FULL, SIMPLE]) {
+		for (const role of ROLES) {
+			const manifest = build(layout, role)
+			const entries = flat(manifest.menu)
+			assert.ok(entries.length > 0, `${role} has a menu`)
+			assert.deepEqual(
+				entries.filter(namedForSearch).map((item) => item.id),
+				[],
+				`${role} has no menu entry named for global search`,
+			)
+			// The fast finder lives on the People dashboard page, not in the menu.
+			assert.ok(
+				!entries.some(
+					(item) => item.id === 'GroupPeople' && (item.children || []).some(namedForSearch),
+				),
+				'GroupPeople has no search child',
+			)
+		}
+	}
+})
+
+/**
+ * The main sidebar of a role as a reader sees it: Dutch labels in menu order,
+ * a caption written as `# <label>`, and whether an entry has sub-items.
+ *
+ * @param {string} role The primary role.
+ * @return {Array<{text: string, hasChildren: boolean}>} The entries.
+ */
+function dutchSidebar(role) {
+	const dutch = readJson('l10n/source/nl.json').translations
+	return shown(build(SIMPLE, role))
+		.filter((item) => sectionOf(item) === 'main')
+		.sort((a, b) => a.order - b.order)
+		.map((item) => ({
+			text: (isCaption(item) ? '# ' : '') + (dutch[item.label] || item.label),
+			hasChildren: Array.isArray(item.children) && item.children.length > 0,
+		}))
+}
+
+test('a teacher\'s sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items', () => {
+	const sidebar = dutchSidebar('instructor')
+	assert.deepEqual(sidebar.map((item) => item.text), [
+		'Vandaag', 'Mijn leren', 'Groepen',
+		'# Onderwijs', 'Mijn rooster', 'Lessen en opdrachten', 'Cijfers',
+		'# Leerlingen', 'Leerlingen', 'Aanwezigheid', 'Voortgang', 'Zorg en dossier',
+	])
+	assert.equal(sidebar.filter((item) => !item.text.startsWith('# ')).length, 10)
+	assert.deepEqual(sidebar.filter((item) => item.hasChildren), [], 'no entry shows a disclosure control')
+})
+
+test('a coordinator\'s Onderwijs block reads Mijn rooster, Roosters and Lessen en opdrachten', () => {
+	const texts = dutchSidebar('coordinator').map((item) => item.text)
+	const onderwijs = texts.slice(texts.indexOf('# Onderwijs') + 1, texts.indexOf('# Leerlingen'))
+	assert.deepEqual(onderwijs, ['Mijn rooster', 'Roosters', 'Lessen en opdrachten'])
+})
+
+test('the People dashboard is a declared page whose lists open the people leaves', () => {
+	const pages = build(FULL, 'admin').pages
+	const pageOf = (name) => pages.find((candidate) => candidate.id === name)
+	const people = pageOf('PeopleDashboard')
+	assert.equal(people.type, 'dashboard')
+	assert.equal(people.component, undefined)
+	const widgets = people.config.widgets
+	const placed = people.config.layout.map((item) => item.widgetId).sort()
+	assert.deepEqual(placed, widgets.map((widget) => widget.id).sort())
+	assert.equal(widgets.filter((widget) => widget.type === 'stat').length, 4)
+	assert.equal(widgets[0].type, 'GlobalSearchWidget')
+	const lists = widgets.filter((widget) => widget.type === 'object-table')
+	assert.deepEqual(
+		lists.map((list) => list.content.viewAllRoute.name),
+		['LearnerProfiles', 'Enrolments', 'AttendanceRecords', 'Credentials'],
+	)
+	for (const list of lists) {
+		const { source, columns, rowRoute, viewAllRoute } = list.content
+		const schema = schemaOf(source.schema)
+		for (const column of columns) {
+			assert.ok(Object.hasOwn(schema.properties, column.key), `${list.id}: no field ${column.key}`)
+		}
+		for (const relation of source.extend || []) {
+			assert.ok(Object.hasOwn(schema.properties, relation), `${list.id}: no relation ${relation}`)
+		}
+		const detail = pageOf(rowRoute)
+		assert.equal(detail.type, 'detail', list.id)
+		assert.equal(schemaOf(detail.config.schema).slug, schema.slug, list.id)
+		const index = pageOf(viewAllRoute.name)
+		assert.equal(index.type, 'index', list.id)
+		assert.equal(schemaOf(index.config.schema).slug, schema.slug, list.id)
+		assert.equal(list.content.hideHeader, true, list.id)
+		assert.ok(list.content.emptyText, list.id)
 	}
 })

@@ -29,18 +29,19 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Each case signs once and compares the outcome, the rows saved and the
  * signature lookups with the recording. Set GOLDEN_RECORD=1 to record.
- *
- * @covers \OCA\Learniq\Service\Signing\SigningService
- * @uses   \OCA\Learniq\Service\Signing\SignatureRequest
- * @uses   \OCA\Learniq\Exception\SigningRefusedException
  */
+#[CoversClass(\OCA\Learniq\Service\Signing\SigningService::class)]
+#[UsesClass(\OCA\Learniq\Service\Signing\SignatureRequest::class)]
+#[UsesClass(\OCA\Learniq\Exception\SigningRefusedException::class)]
 class SigningServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/signing-golden.json';

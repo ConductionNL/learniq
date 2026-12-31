@@ -28,19 +28,20 @@ use OCA\Learniq\Service\ExternalTrainingLearnerMatch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * One run: the check of every row, the write on commit, the summary and the run id.
- *
- * @covers \OCA\Learniq\Service\CredentialMigrationRun
- * @uses   \OCA\Learniq\Service\CredentialMigrationRow
- * @uses   \OCA\Learniq\Service\CredentialMigrationLookup
- * @uses   \OCA\Learniq\Support\ResultArrays
- * @uses   \OCA\Learniq\Support\RowId
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialMigrationRun::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialMigrationRow::class)]
+#[UsesClass(\OCA\Learniq\Service\CredentialMigrationLookup::class)]
+#[UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
+#[UsesClass(\OCA\Learniq\Support\RowId::class)]
 final class CredentialMigrationRunTest extends TestCase {
 
 	private const TENANT = 'tenant-1';
@@ -185,6 +186,69 @@ final class CredentialMigrationRunTest extends TestCase {
 	}//end testACommitWritesTheRecordWithTheRunStamp()
 
 	/**
+	 * A clean file of three rows previews as three ready rows with nothing stored, and a commit then stores all three.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-a-clean-file
+	 */
+	public function testACleanFileOfThreeRowsPreviewsReadyThenIsTakenOver(): void {
+		$rows = [
+			self::row(override: ['legacyNumber' => 'OLD-1']),
+			self::row(override: ['legacyNumber' => 'OLD-2']),
+			self::row(override: ['legacyNumber' => 'OLD-3']),
+		];
+
+		$preview = $this->migration()->migrate(rows: $rows, run: self::settings(commit: false));
+
+		$this->assertSame(expected: ['ready', 'ready', 'ready'], actual: array_column($preview['rows'], 'status'));
+		$this->assertSame(expected: 3, actual: $preview['summary']['ready']);
+		$this->assertSame(expected: [], actual: $this->saved);
+
+		$result = $this->migration()->migrate(rows: $rows, run: self::settings(commit: true));
+
+		$this->assertSame(expected: ['created', 'created', 'created'], actual: array_column($result['rows'], 'status'));
+		$this->assertCount(expectedCount: 3, haystack: $this->saved);
+		$this->assertSame(
+			expected: ['OLD-1', 'OLD-2', 'OLD-3'],
+			actual: array_map(callback: static fn (array $call): string => $call[0]['legacyNumber'], array: $this->saved)
+		);
+		$this->assertSame(
+			expected: ['migrated', 'migrated', 'migrated'],
+			actual: array_map(callback: static fn (array $call): string => $call[0]['source'], array: $this->saved)
+		);
+	}//end testACleanFileOfThreeRowsPreviewsReadyThenIsTakenOver()
+
+	/**
+	 * A row of a learner nobody has is refused with its reason, and the other rows of the file are still written on confirm.
+	 *
+	 * @return void
+	 */
+	public function testARowWithAnUnknownLearnerIsRefusedAndTheOthersAreStillWritten(): void {
+		$rows = [
+			self::row(override: ['legacyNumber' => 'OLD-1']),
+			self::row(override: ['learner' => 'nobody@example.test', 'legacyNumber' => 'OLD-2']),
+			self::row(override: ['legacyNumber' => 'OLD-3']),
+		];
+
+		$preview = $this->migration()->migrate(rows: $rows, run: self::settings(commit: false));
+
+		$this->assertSame(expected: ['ready', 'unmatched', 'ready'], actual: array_column($preview['rows'], 'status'));
+		$this->assertSame(
+			expected: 'No learner in your organisation has this reference.',
+			actual: $preview['rows'][1]['reason']
+		);
+
+		$result = $this->migration()->migrate(rows: $rows, run: self::settings(commit: true));
+
+		$this->assertSame(expected: ['created', 'unmatched', 'created'], actual: array_column($result['rows'], 'status'));
+		$this->assertSame(
+			expected: ['OLD-1', 'OLD-3'],
+			actual: array_map(callback: static fn (array $call): string => $call[0]['legacyNumber'], array: $this->saved)
+		);
+	}//end testARowWithAnUnknownLearnerIsRefusedAndTheOthersAreStillWritten()
+
+	/**
 	 * A row that is not an array is read as an empty row; unknown learners and targets are unmatched; none is written.
 	 *
 	 * @return void
@@ -241,6 +305,36 @@ final class CredentialMigrationRunTest extends TestCase {
 	}//end testEarlierMigrationsAndRepeatedRowsAreDuplicates()
 
 	/**
+	 * A file that was already taken over shows every row as already present on a second upload and writes nothing new.
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-the-same-file-twice
+	 *
+	 * @return void
+	 */
+	public function testTheSameFileTwiceWritesNothingNew(): void {
+		$rows = [
+			self::row(override: ['legacyNumber' => 'OLD-1']),
+			self::row(override: ['legacyNumber' => 'OLD-2']),
+			self::row(override: ['legacyNumber' => 'OLD-3']),
+		];
+
+		$first = $this->migration()->migrate(rows: $rows, run: self::settings(commit: true));
+		$this->assertSame(expected: ['created', 'created', 'created'], actual: array_column($first['rows'], 'status'));
+		$this->assertCount(expectedCount: 3, haystack: $this->saved);
+
+		$preview = $this->migration()->migrate(rows: $rows, run: self::settings(commit: false));
+		$this->assertSame(expected: ['duplicate', 'duplicate', 'duplicate'], actual: array_column($preview['rows'], 'status'));
+		$this->assertSame(expected: 'This certificate was migrated before.', actual: $preview['rows'][0]['reason']);
+		$this->assertSame(expected: 0, actual: $preview['summary']['ready']);
+
+		$second = $this->migration()->migrate(rows: $rows, run: self::settings(commit: true));
+		$this->assertSame(expected: ['duplicate', 'duplicate', 'duplicate'], actual: array_column($second['rows'], 'status'));
+		$this->assertSame(expected: 0, actual: $second['summary']['created']);
+		$this->assertSame(expected: 3, actual: $second['summary']['skipped']);
+		$this->assertCount(expectedCount: 3, haystack: $this->saved);
+	}//end testTheSameFileTwiceWritesNothingNew()
+
+	/**
 	 * Ready and created rows without an end date are counted; a skipped row without one is not.
 	 *
 	 * @return void
@@ -264,7 +358,7 @@ final class CredentialMigrationRunTest extends TestCase {
 	 */
 	public function testAFailedSaveIsAFailedRowAndLogged(): void {
 		$this->saveFails = true;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Learniq: a migrated certificate could not be saved',
 			['tenant' => self::TENANT, 'row' => 1, 'exception' => 'down']
@@ -287,7 +381,7 @@ final class CredentialMigrationRunTest extends TestCase {
 	 * @return CredentialMigrationRun
 	 */
 	private function migration(?LoggerInterface $logger=null): CredentialMigrationRun {
-		$match = $this->createMock(originalClassName: ExternalTrainingLearnerMatch::class);
+		$match = $this->createMock(type: ExternalTrainingLearnerMatch::class);
 		$match->method('match')->willReturnCallback(
 			static function (string $reference, string $tenantId): array {
 				if ($reference === 'p-100' && $tenantId === self::TENANT) {
@@ -298,7 +392,7 @@ final class CredentialMigrationRunTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$filters = $config['filters'];
@@ -333,7 +427,7 @@ final class CredentialMigrationRunTest extends TestCase {
 		return new CredentialMigrationRun(
 			objectService: $objects,
 			learnerMatch: $match,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end migration()
 }//end class

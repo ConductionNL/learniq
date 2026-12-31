@@ -81,6 +81,7 @@ Learniq SHALL render an `index` page at `/settings/integrations` over `integriq/
 - **THEN** the browser SHALL open integriq's Connections overview with `app=learniq` and `link=1`
 
 #### Scenario: A status renders as a word
+<!-- @e2e exclude covered by tests/unit-js/connectionRegistry.test.mjs 'renders a limited status as a word and colours it as a warning' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a row whose status is `limited`
 - **WHEN** the page renders it
@@ -91,6 +92,8 @@ Learniq SHALL render an `index` page at `/settings/integrations` over `integriq/
 Every connection learniq reports MUST carry, next to its status, a status message that says in words what the connection needs when it does not work, such as an app that is not installed or a setting that is not set. The Integrations page MUST show that message and the date of the last check, and link to the connection's settings.
 
 #### Scenario: The timetable connection names the missing app
+
+<!-- @e2e exclude covered by ConnectionReportServiceTest::testTheTimetableRowFollowsPlanninq (phpunit) -->
 
 - **GIVEN** integriq is installed and planninq is not
 - **WHEN** an admin opens the Integrations page after the daily connection report

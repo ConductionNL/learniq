@@ -28,14 +28,14 @@ use OCA\Learniq\Timetabling\Source\PlanninqTimetableSource;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Timetabling\Source\LocalSessionTimetableSource
- * @covers \OCA\Learniq\Timetabling\Source\PlanninqTimetableSource
- * @uses   \OCA\Learniq\Support\ObjectRow
- * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
- */
+#[CoversClass(\OCA\Learniq\Timetabling\Source\LocalSessionTimetableSource::class)]
+#[CoversClass(\OCA\Learniq\Timetabling\Source\PlanninqTimetableSource::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
+#[UsesClass(\OCA\Learniq\AppInfo\OpenRegisterAutoloader::class)]
 class TimetableSourceEdgesTest extends TestCase {
 
 	/**
@@ -54,7 +54,7 @@ class TimetableSourceEdgesTest extends TestCase {
 	}//end testEmptyScopeIdsAreNotQueried()
 
 	/**
-	 * A course read queries each distinct course once, by course, without RBAC, and drops another course's lesson.
+	 * A course read queries each distinct course once, by course and cut to the window, without RBAC, and drops another course's lesson.
 	 *
 	 * @return void
 	 */
@@ -80,7 +80,13 @@ class TimetableSourceEdgesTest extends TestCase {
 			[
 				[
 					[
-						'filters' => ['register' => 'learniq', 'schema' => 'session', 'courseId' => 'course-1'],
+						'filters' => [
+							'register' => 'learniq',
+							'schema' => 'session',
+							'courseId' => 'course-1',
+							'endsAt' => ['gte' => '2026-09-01'],
+							'startsAt' => ['lt' => '2026-09-30'],
+						],
 						'sort' => ['startsAt' => 'ASC'],
 					],
 					false,

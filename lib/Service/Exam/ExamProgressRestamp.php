@@ -39,6 +39,8 @@ use Throwable;
  */
 class ExamProgressRestamp {
 
+	use \OCA\Learniq\Support\FilteredRegisterRows;
+
 	/**
 	 * The learniq register slug.
 	 *
@@ -92,26 +94,7 @@ class ExamProgressRestamp {
 		}
 
 		try {
-			$profile = $this->first(schema: 'learner-profile', filters: ['ncUserId' => $learnerUserId]);
-			if ($profile === null) {
-				return false;
-			}
-
-			$copies = $this->copies(learnerUserId: $learnerUserId, now: $now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
-			if (self::differs(profile: $profile, copies: $copies) === false) {
-				return false;
-			}
-
-			$uuid   = (string) ($profile['id'] ?? ($profile['uuid'] ?? ''));
-			$object = array_merge($profile, $copies);
-			unset($object['@self'], $object['id']);
-			$this->objectService->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'learner-profile'), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
-			return true;
+			return $this->restampProfile(learnerUserId: $learnerUserId, now: $now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'[ExamProgressRestamp] The exam progress of {user} could not be written: {msg}',
@@ -120,6 +103,49 @@ class ExamProgressRestamp {
 			return false;
 		}//end try
 	}//end restamp()
+
+	/**
+	 * Write the exam progress copies onto the learner's profile when they changed.
+	 *
+	 * @param string            $learnerUserId The learner's Nextcloud user id.
+	 * @param DateTimeImmutable $now           The moment.
+	 *
+	 * @return bool Whether the profile was written.
+	 */
+	private function restampProfile(string $learnerUserId, DateTimeImmutable $now): bool {
+		$profile = $this->first(schema: 'learner-profile', filters: ['ncUserId' => $learnerUserId]);
+		if ($profile === null) {
+			return false;
+		}
+
+		$copies = $this->copies(learnerUserId: $learnerUserId, now: $now);
+		if (self::differs(profile: $profile, copies: $copies) === false) {
+			return false;
+		}
+
+		$this->writeProfile(profile: $profile, copies: $copies);
+		return true;
+	}//end restampProfile()
+
+	/**
+	 * Write the profile back with its derived copies.
+	 *
+	 * @param array<string, mixed> $profile The stored learner profile.
+	 * @param array<string, mixed> $copies  The freshly derived copies.
+	 *
+	 * @return void
+	 */
+	private function writeProfile(array $profile, array $copies): void {
+		$uuid   = (string) ($profile['id'] ?? ($profile['uuid'] ?? ''));
+		$object = array_merge($profile, $copies);
+		unset($object['@self'], $object['id']);
+		$this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'learner-profile'), uuid: $uuid),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end writeProfile()
 
 	/**
 	 * The derived copies for one student.
@@ -131,21 +157,13 @@ class ExamProgressRestamp {
 	 */
 	private function copies(string $learnerUserId, DateTimeImmutable $now): array {
 		$enrolments = $this->rows(schema: 'enrolment', filters: ['learnerId' => $learnerUserId]);
-		$plan       = [];
-		$cohortIds  = [];
-		foreach ($enrolments as $enrolment) {
-			if (in_array($enrolment['lifecycle'] ?? null, ['withdrawn', 'failed'], true) === true) {
-				continue;
-			}
-
-			if (is_string($enrolment['cohortId'] ?? null) === true && $enrolment['cohortId'] !== '') {
-				$cohortIds[] = $enrolment['cohortId'];
-			}
-
-			if ($plan === [] && is_string($enrolment['programmeId'] ?? null) === true && $enrolment['programmeId'] !== '') {
-				$plan = $this->planOf(programmeId: $enrolment['programmeId']);
-			}
-		}
+		$active     = array_filter(
+			$enrolments,
+			static fn (array $enrolment): bool => in_array($enrolment['lifecycle'] ?? null, ['withdrawn', 'failed'], true) === false
+		);
+		$cohortIds  = self::filledValues(rows: $active, key: 'cohortId');
+		$programmes = self::filledValues(rows: $active, key: 'programmeId');
+		$plan       = $this->firstPlan(programmeIds: $programmes);
 
 		$entries  = $this->rows(schema: 'grade-entry', filters: ['learnerId' => $learnerUserId]);
 		$sittings = $this->plannedSittings(cohortIds: $cohortIds);
@@ -182,6 +200,24 @@ class ExamProgressRestamp {
 
 		return $sittings;
 	}//end plannedSittings()
+
+	/**
+	 * The first non-empty curriculum plan among the programmes, in order, or an empty plan.
+	 *
+	 * @param list<string> $programmeIds The programmes of the active enrolments.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function firstPlan(array $programmeIds): array {
+		foreach ($programmeIds as $programmeId) {
+			$plan = $this->planOf(programmeId: $programmeId);
+			if ($plan !== []) {
+				return $plan;
+			}
+		}
+
+		return [];
+	}//end firstPlan()
 
 	/**
 	 * The curriculum plan of a programme.
@@ -251,41 +287,4 @@ class ExamProgressRestamp {
 
 		return null;
 	}//end first()
-
-	/**
-	 * The rows of a schema matching the filters, as arrays.
-	 *
-	 * @param string               $schema  The schema slug.
-	 * @param array<string, mixed> $filters The filters.
-	 * @param list<string>         $ids     Restrict to these ids.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function rows(string $schema, array $filters, array $ids = []): array {
-		$config = ['filters' => ['register' => self::REGISTER, 'schema' => $schema] + $filters, 'limit' => 5000];
-		if ($ids !== []) {
-			$config['ids'] = $ids;
-		}
-
-		$rows = [];
-		foreach ($this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $row) {
-			$data = $row;
-			if (is_array($row) === false) {
-				$data = (array) $row->jsonSerialize();
-			}
-
-			$matches = true;
-			foreach ($filters as $field => $value) {
-				if (($data[$field] ?? null) !== $value) {
-					$matches = false;
-				}
-			}
-
-			if ($matches === true) {
-				$rows[] = $data;
-			}
-		}
-
-		return $rows;
-	}//end rows()
 }//end class

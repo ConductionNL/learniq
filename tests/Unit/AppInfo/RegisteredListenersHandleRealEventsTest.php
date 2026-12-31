@@ -162,10 +162,14 @@ class RegisteredListenersHandleRealEventsTest extends TestCase {
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$pairs): void {
-				$pairs[] = [$event, $listener];
+				// OpenRegister's proxy stands in for the filtered listeners collected below.
+				if ($listener !== 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener') {
+					$pairs[] = [$event, $listener];
+				}
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		$wiring = new EventListenerWiring();
 		$wiring->registerAll(context: $context);
 		// The pre-write router stands in for these; each still has to handle the real event.

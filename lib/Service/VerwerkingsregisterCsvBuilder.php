@@ -89,24 +89,8 @@ class VerwerkingsregisterCsvBuilder {
 		$absoluteUrl = $this->urlGenerator->getAbsoluteURL($url)
 			. '?register=learniq&from=' . rawurlencode($dateFrom) . '&to=' . rawurlencode($dateTo);
 
-		// Forward the caller's session so OpenRegister applies its own RBAC
-		// (OR-PA-8). Learniq performs no access decision of its own here.
-		$cookieHeader = (string)$this->request->getHeader('Cookie');
-
 		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get(
-				$absoluteUrl,
-				[
-					'headers' => [
-						'Accept' => 'application/json',
-						'Cookie' => $cookieHeader,
-						'OCS-APIRequest' => 'true',
-						'requesttoken' => (string)$this->request->getHeader('requesttoken'),
-					],
-					'nextcloud' => ['allow_local_address' => true],
-				]
-			);
+			$body = $this->fetchLog(absoluteUrl: $absoluteUrl);
 		} catch (Throwable $e) {
 			return $this->warning(
 				reason: 'The OpenRegister AVG processing-log endpoint could not be reached (' . $e->getMessage() . '). '
@@ -114,7 +98,6 @@ class VerwerkingsregisterCsvBuilder {
 			);
 		}
 
-		$body = (string)$response->getBody();
 		$decoded = json_decode($body, true);
 		if (is_array($decoded) === false || isset($decoded['results']) === false) {
 			return $this->warning(
@@ -125,6 +108,35 @@ class VerwerkingsregisterCsvBuilder {
 
 		return $this->fromEntries(entries: (array)$decoded['results']);
 	}//end build()
+
+	/**
+	 * Read OpenRegister's processing log with the caller's own session.
+	 *
+	 * Forward the caller's session so OpenRegister applies its own RBAC
+	 * (OR-PA-8). Learniq performs no access decision of its own here.
+	 *
+	 * @param string $absoluteUrl The processing-log URL with its query.
+	 *
+	 * @return string The response body.
+	 *
+	 * @throws Throwable When the endpoint cannot be reached.
+	 */
+	private function fetchLog(string $absoluteUrl): string {
+		$response = $this->clientService->newClient()->get(
+			$absoluteUrl,
+			[
+				'headers' => [
+					'Accept' => 'application/json',
+					'Cookie' => (string)$this->request->getHeader('Cookie'),
+					'OCS-APIRequest' => 'true',
+					'requesttoken' => (string)$this->request->getHeader('requesttoken'),
+				],
+				'nextcloud' => ['allow_local_address' => true],
+			]
+		);
+
+		return (string)$response->getBody();
+	}//end fetchLog()
 
 	/**
 	 * Render the OpenRegister processing-log entries (platform output) as CSV.

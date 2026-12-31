@@ -19,13 +19,13 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads `sourceKind`, `methodName` and `methodBlock` of the GradeEntry schema.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class GradeEntryMethodTestMarkTest extends TestCase {
 
 	/**

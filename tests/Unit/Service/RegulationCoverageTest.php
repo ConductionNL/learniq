@@ -33,16 +33,17 @@ use OCA\Learniq\Service\RegulationAudienceResolver;
 use OCA\Learniq\Service\RegulationCoverageService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\RegulationCoverageService
- * @covers \OCA\Learniq\Service\ComplianceRollupService
- * @covers \OCA\Learniq\Service\ComplianceSnapshot
- * @uses \OCA\Learniq\Service\RegulationAudienceResolver
- * @uses \OCA\Learniq\Service\RunningExemptions
- * @uses \OCA\Learniq\Service\SchemaRows
- */
+#[CoversClass(\OCA\Learniq\Service\RegulationCoverageService::class)]
+#[CoversClass(\OCA\Learniq\Service\ComplianceRollupService::class)]
+#[CoversClass(\OCA\Learniq\Service\ComplianceSnapshot::class)]
+#[UsesClass(\OCA\Learniq\Service\RegulationAudienceResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\RunningExemptions::class)]
+#[UsesClass(\OCA\Learniq\Service\SchemaRows::class)]
+#[UsesClass(\OCA\Learniq\Service\ExternalTrainingService::class)]
 class RegulationCoverageTest extends TestCase {
 
 	/**
@@ -112,8 +113,8 @@ class RegulationCoverageTest extends TestCase {
 		);
 
 		$training = $this->createMock(ExternalTrainingService::class);
-		$training->method('isLearnerCovered')->willReturnCallback(
-			static fn (string $learnerId, string $regulationSlug): bool => in_array($learnerId . '|' . $regulationSlug, $covered, true)
+		$training->method('coveredPairs')->willReturn(
+			array_fill_keys(array_map(static fn (string $pair): string => ExternalTrainingService::pairKey(...explode('|', $pair, 2)), $covered), true)
 		);
 
 		return new ComplianceRollupService($objectService, new RegulationAudienceResolver(), $training);

@@ -153,19 +153,14 @@ final class MentorSignals {
 		$failing = [];
 		$values  = [];
 		foreach ($grades as $grade) {
-			$value = $grade['value'] ?? null;
-			if (($grade['learnerId'] ?? null) !== $learnerId || is_numeric($value) === false || ($grade['current'] ?? true) === false) {
+			if (self::countsFor(grade: $grade, learnerId: $learnerId) === false) {
 				continue;
 			}
 
-			$values[] = (float)$value;
-			$passMark = self::PASS_MARK;
-			if (is_numeric($grade['passMark'] ?? null) === true) {
-				$passMark = (float)$grade['passMark'];
-			}
-
-			if (($grade['passed'] ?? null) === false || (float)$value < $passMark) {
-				$failing[] = ['course' => (string)($grade['courseName'] ?? ''), 'value' => (float)$value];
+			$value = (float)$grade['value'];
+			$values[] = $value;
+			if (self::isFailing(grade: $grade, value: $value) === true) {
+				$failing[] = ['course' => (string)($grade['courseName'] ?? ''), 'value' => $value];
 			}
 		}
 
@@ -175,6 +170,37 @@ final class MentorSignals {
 
 		return ['kind' => 'grades', 'failing' => $failing, 'average' => round((float)array_sum($values) / (float)count($values), 1)];
 	}//end grades()
+
+	/**
+	 * Whether a grade is a current numeric final grade of the pupil.
+	 *
+	 * @param array<string, mixed> $grade     The final grade.
+	 * @param string               $learnerId The pupil.
+	 *
+	 * @return bool
+	 */
+	private static function countsFor(array $grade, string $learnerId): bool {
+		return ($grade['learnerId'] ?? null) === $learnerId
+			&& is_numeric($grade['value'] ?? null) === true
+			&& ($grade['current'] ?? true) !== false;
+	}//end countsFor()
+
+	/**
+	 * Whether a grade did not pass: marked so, or below its pass mark (the school's default without one).
+	 *
+	 * @param array<string, mixed> $grade The final grade.
+	 * @param float                $value Its value.
+	 *
+	 * @return bool
+	 */
+	private static function isFailing(array $grade, float $value): bool {
+		$passMark = self::PASS_MARK;
+		if (is_numeric($grade['passMark'] ?? null) === true) {
+			$passMark = (float)$grade['passMark'];
+		}
+
+		return ($grade['passed'] ?? null) === false || $value < $passMark;
+	}//end isFailing()
 
 	/**
 	 * The pupil reported ill for today, with the school days reported ill since the summer.
@@ -222,10 +248,30 @@ final class MentorSignals {
 	 */
 	private function care(string $learnerId, array $sources, string $uid, string $today): ?array {
 		$since  = (new DateTimeImmutable($today))->sub(new DateInterval('P'.self::NOTE_DAYS.'D'))->format('Y-m-d');
+		$newest = self::newestNote(
+			notes: $this->sourceRows(sources: $sources, key: 'notes'),
+			window: ['learnerId' => $learnerId, 'uid' => $uid, 'since' => $since, 'today' => $today]
+		);
+		if ($newest !== null) {
+			return ['kind' => 'care', 'authorId' => $newest['authorId']];
+		}
+
+		return $this->openSupportRequest(learnerId: $learnerId, requests: $this->sourceRows(sources: $sources, key: 'supportRequests'));
+	}//end care()
+
+	/**
+	 * The newest dossier note about the pupil that is new to the mentor.
+	 *
+	 * @param list<array<string, mixed>>                                         $notes  The dossier notes read.
+	 * @param array{learnerId: string, uid: string, since: string, today: string} $window The pupil, the mentor and the days that are new, `Y-m-d`.
+	 *
+	 * @return array{date: string, authorId: string}|null The date and author, or null when none.
+	 */
+	private static function newestNote(array $notes, array $window): ?array {
 		$newest = null;
-		foreach ($this->sourceRows(sources: $sources, key: 'notes') as $note) {
+		foreach ($notes as $note) {
 			$date = substr((string)($note['date'] ?? ''), 0, 10);
-			if (($note['learnerId'] ?? null) !== $learnerId || self::newBySomebodyElse(note: $note, uid: $uid, since: $since, today: $today) === false) {
+			if (self::isNewNoteAbout(note: $note, window: $window) === false) {
 				continue;
 			}
 
@@ -234,12 +280,21 @@ final class MentorSignals {
 			}
 		}
 
-		if ($newest !== null) {
-			return ['kind' => 'care', 'authorId' => $newest['authorId']];
-		}
+		return $newest;
+	}//end newestNote()
 
-		return $this->openSupportRequest(learnerId: $learnerId, requests: $this->sourceRows(sources: $sources, key: 'supportRequests'));
-	}//end care()
+	/**
+	 * Whether a dossier note is about the pupil and new to the mentor.
+	 *
+	 * @param array<string, mixed>                                                $note   The note.
+	 * @param array{learnerId: string, uid: string, since: string, today: string} $window The pupil, the mentor and the days that are new, `Y-m-d`.
+	 *
+	 * @return bool
+	 */
+	private static function isNewNoteAbout(array $note, array $window): bool {
+		return ($note['learnerId'] ?? null) === $window['learnerId']
+			&& self::newBySomebodyElse(note: $note, uid: $window['uid'], since: $window['since'], today: $window['today']) === true;
+	}//end isNewNoteAbout()
 
 	/**
 	 * Whether a dossier note is new to the mentor: written by somebody else from a day on to today.

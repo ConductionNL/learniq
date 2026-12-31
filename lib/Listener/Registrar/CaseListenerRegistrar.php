@@ -52,6 +52,15 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
  */
 class CaseListenerRegistrar {
+	use RegistersEventListeners;
+
+	/**
+	 * Every transition handler below returns early unless the transitioned
+	 * object is in register `learniq`, so each is narrowed to it: a transition
+	 * in another app's register no longer constructs them (learniq#3608).
+	 */
+	private const LEARNIQ = ['learniq'];
+
 	/**
 	 * Register every data-exchange/case-handling listener.
 	 *
@@ -80,29 +89,17 @@ class CaseListenerRegistrar {
 		// ADR-041: integriq asks learniq's gate before an exchange job owned by
 		// learniq runs, and tells learniq when the job ends. Registered by class
 		// name, so without integriq nothing is ever dispatched to them.
-		$context->registerEventListener(
-			event: ExchangeGateListener::GATE_EVENT,
-			listener: ExchangeGateListener::class
-		);
-		$context->registerEventListener(
-			event: ExchangeJobConcludedListener::CONCLUDED_EVENT,
-			listener: ExchangeJobConcludedListener::class
-		);
+		$context->registerEventListener(event: ExchangeGateListener::GATE_EVENT, listener: ExchangeGateListener::class);
+		$context->registerEventListener(event: ExchangeJobConcludedListener::CONCLUDED_EVENT, listener: ExchangeJobConcludedListener::class);
 
 		// Integriq exchange-import-landing: an import job's received records
 		// come back to learniq to land (LVS results, OSO dossiers, migrated
 		// pupils); learniq answers with what it took.
-		$context->registerEventListener(
-			event: ExchangeImportLandingListener::RECEIVED_EVENT,
-			listener: ExchangeImportLandingListener::class
-		);
+		$context->registerEventListener(event: ExchangeImportLandingListener::RECEIVED_EVENT, listener: ExchangeImportLandingListener::class);
 
 		// ADR-031 legitimate exception: SupportRequest `submit` -> ask integriq for
 		// the SWV exchange job and open the parents' DossierReview.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: SupportRequestSubmitHandler::class
-		);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, SupportRequestSubmitHandler::class, self::LEARNIQ]]);
 
 	}//end registerDataExchangeListeners()
 
@@ -122,29 +119,23 @@ class CaseListenerRegistrar {
 		// completed/failed. Event-driven (NOT IRegistrationContext::registerJob,
 		// per the fleet jobs-never-ran bug); execution is resumable so a failed
 		// plan retries without duplicating created cohorts or carried enrolments.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: RolloverExecutionHandler::class
-		);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, RolloverExecutionHandler::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception: LearnerProfile `merge` (active -> merged)
 		// -> move the merged account's enrolments, grades, attendance,
 		// credentials, portfolio entries and other learner-owned records to the
 		// surviving profile named in mergedInto (learniq#950). LearnerMergeGuard
 		// validated the target before the transition ran.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: LearnerMergeHandler::class
-		);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, LearnerMergeHandler::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception: BpvPlacement `checkLeerbedrijf` self-transition
 		// (→ sbb-verification-pending) → resolve the configured
 		// ProvidesLeerbedrijfVerification adapter (if any) and write the SBB
 		// erkend-leerbedrijf verification result back onto the placement.
 		// No provider configured is a no-op — Learniq ships no bundled SBB adapter.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: BpvLeerbedrijfVerificationHandler::class
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, BpvLeerbedrijfVerificationHandler::class, self::LEARNIQ]]
 		);
 
 		// ADR-031 legitimate exception: FraudCase `decided` (verdict: fraud-proven)
@@ -152,10 +143,7 @@ class CaseListenerRegistrar {
 		// linked GradeEntry; a published entry is left untouched (defensive —
 		// FraudCaseBlockGuard should have prevented that state), per
 		// exam-board-case-handling design §4.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: FraudCaseDecisionHandler::class
-		);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, FraudCaseDecisionHandler::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception: GradeEntry.published → BsaTrajectory
 		// at-risk check → BsaProgressFlag creation bridge (bsa-study-progress-guard).
@@ -166,10 +154,7 @@ class CaseListenerRegistrar {
 		// BsaProgressFlag (open) when the learner falls below interimNormEcts
 		// once the interim-check window has opened. NOT a TimedJob (ADR-022);
 		// never auto-acts against the learner.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: BsaProgressFlagHandler::class
-		);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, BsaProgressFlagHandler::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception: WerkprocesAssessment creation ->
 		// server-side competencyId resolution bridge, and GradeEntry.published /
@@ -179,14 +164,12 @@ class CaseListenerRegistrar {
 		// WerkprocesGradeEmitHandler's cross-schema write-bridge shape; never a
 		// TimedJob (ADR-022).
 		//
-		// Only the ObjectCreatedEvent half is narrowed, and it is subscribed
-		// from boot() (see BootListenerRegistrar). The ObjectTransitionedEvent
-		// half stays a plain registration — it already only fires on a lifecycle
-		// transition, and it reads the event's own getRegister()/getSchema(),
-		// not the written object's.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: CompetencyAttainmentRollupHandler::class
+		// The ObjectCreatedEvent half is subscribed from boot() (see
+		// BootListenerRegistrar). The ObjectTransitionedEvent half is narrowed
+		// to register learniq, which its guard requires too (learniq#3608).
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, CompetencyAttainmentRollupHandler::class, self::LEARNIQ]]
 		);
 
 	}//end registerCaseAndProgressListeners()

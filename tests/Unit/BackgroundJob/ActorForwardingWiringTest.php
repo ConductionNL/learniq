@@ -35,7 +35,9 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -45,20 +47,19 @@ use ReflectionProperty;
 /**
  * Builds each job from its constructor signature and reads back what the
  * OpenRegister base received.
- *
- * @covers \OCA\Learniq\BackgroundJob\ForwardedJob
- * @covers \OCA\Learniq\BackgroundJob\AttendanceSummaryRecomputeJob
- * @covers \OCA\Learniq\BackgroundJob\CohortNameRestampJob
- * @covers \OCA\Learniq\BackgroundJob\CompetencyAttainmentRollupJob
- * @covers \OCA\Learniq\BackgroundJob\EmployerBookingRestampJob
- * @covers \OCA\Learniq\BackgroundJob\EngagementSignalJob
- * @covers \OCA\Learniq\BackgroundJob\EnrolmentProgressRollupJob
- * @covers \OCA\Learniq\BackgroundJob\LearnerEngagementRollupJob
- * @covers \OCA\Learniq\BackgroundJob\LearnerGroupLabelRestampJob
- * @covers \OCA\Learniq\BackgroundJob\SchoolAdviesVoorlopigRodJob
- * @covers \OCA\Learniq\BackgroundJob\XapiStatementFollowUpJob
- * @uses   \OCA\Learniq\BackgroundJob\ActorForwarding
  */
+#[CoversClass(\OCA\Learniq\BackgroundJob\ForwardedJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\AttendanceSummaryRecomputeJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\CohortNameRestampJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\CompetencyAttainmentRollupJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\EmployerBookingRestampJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\EngagementSignalJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\EnrolmentProgressRollupJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\LearnerEngagementRollupJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\LearnerGroupLabelRestampJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\SchoolAdviesVoorlopigRodJob::class)]
+#[CoversClass(\OCA\Learniq\BackgroundJob\XapiStatementFollowUpJob::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ActorForwarding::class)]
 class ActorForwardingWiringTest extends TestCase {
 
 	/**
@@ -106,8 +107,9 @@ class ActorForwardingWiringTest extends TestCase {
 		self::assertSame($shared[ITimeFactory::class], $this->baseValue(job: $instance, property: 'time'));
 		self::assertSame($shared[IUserSession::class], $this->baseValue(job: $instance, property: 'userSession'));
 		self::assertSame($shared[IUserManager::class], $this->baseValue(job: $instance, property: 'userManager'));
-		self::assertSame($shared[OrganisationService::class], $this->baseValue(job: $instance, property: 'organisation'));
+		self::assertSame($shared[OrganisationService::class], $this->driftValue(job: $instance, property: 'organisation'));
 		self::assertSame($shared[LoggerInterface::class], $this->baseValue(job: $instance, property: 'logger'));
+		self::assertSame($shared[LoggerInterface::class], $this->driftValue(job: $instance, property: 'logger'));
 	}//end testTheBaseGetsTheForwardingCollaborators()
 
 	/**
@@ -152,4 +154,18 @@ class ActorForwardingWiringTest extends TestCase {
 	private function baseValue(object $job, string $property): mixed {
 		return (new ReflectionProperty(ActorForwardedJob::class, $property))->getValue($job);
 	}//end baseValue()
+
+	/**
+	 * A property of the drift log OpenRegister's base builds from the organisation and logger.
+	 *
+	 * @param object $job      The job.
+	 * @param string $property The drift log property.
+	 *
+	 * @return mixed
+	 */
+	private function driftValue(object $job, string $property): mixed {
+		$drift = $this->baseValue(job: $job, property: 'drift');
+
+		return (new ReflectionProperty($drift::class, $property))->getValue($drift);
+	}//end driftValue()
 }//end class

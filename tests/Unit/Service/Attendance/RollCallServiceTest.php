@@ -260,6 +260,18 @@ class RollCallServiceTest extends TestCase {
 	}//end testATeacherOpensTodaysRegisterOfTheirGroup()
 
 	/**
+	 * An earlier day's register still names today, so the page can offer the way back.
+	 *
+	 * @return void
+	 */
+	public function testAnEarlierDaysRegisterStillNamesToday(): void {
+		$register = $this->service()->open(user: $this->user('juf-7'), cohortId: null, date: '2026-09-30', sessionId: null);
+
+		self::assertSame('2026-09-30', $register['date']);
+		self::assertSame('2026-10-02', $register['today']);
+	}//end testAnEarlierDaysRegisterStillNamesToday()
+
+	/**
 	 * A duo-partner listed only in teacherAssignments opens the group too.
 	 *
 	 * @return void

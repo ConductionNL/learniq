@@ -23,13 +23,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\Listener\ExamSittingEstablishHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- */
+#[CoversClass(\OCA\Learniq\Listener\ExamSittingEstablishHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class ExamSittingEstablishHandlerTest extends TestCase {
 
 	/**
@@ -126,10 +126,10 @@ class ExamSittingEstablishHandlerTest extends TestCase {
 	 * @return ObjectTransitionedEvent
 	 */
 	private function established(array $fields, string $to = 'established', string $schema = 'exam-sitting'): ObjectTransitionedEvent {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 's-1', 'tenant_id' => 'school-1', 'lifecycle' => $to] + $fields);
 
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($entity);
 		$event->method('getRegister')->willReturn('learniq');
 		$event->method('getSchema')->willReturn($schema);
@@ -146,7 +146,7 @@ class ExamSittingEstablishHandlerTest extends TestCase {
 	 * @return ExamSittingEstablishHandler
 	 */
 	private function handler(array $entries): ExamSittingEstablishHandler {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($entries): array {
 				$this->queries[] = $config['filters'];

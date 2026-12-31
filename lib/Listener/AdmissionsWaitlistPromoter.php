@@ -144,6 +144,37 @@ class AdmissionsWaitlistPromoter implements IEventListener {
 			return;
 		}
 
+		$waitlisted = $this->waitlistedOldestFirst(roundId: $roundId, tenantId: $tenantId);
+		if (count($waitlisted) === 0) {
+			return;
+		}
+
+		$oldest = $waitlisted[0];
+		$oldestId = (string)($oldest['id'] ?? ($oldest['uuid'] ?? ''));
+
+		if ($oldestId === '') {
+			$this->logger->warning('[AdmissionsWaitlistPromoter] Oldest waitlisted Application has no id; skipping promotion.');
+			return;
+		}
+
+		$this->transitionEngine->transition((string)$oldestId, 'promote');
+
+		$this->logger->info(
+			'[AdmissionsWaitlistPromoter] Promoted oldest waitlisted Application {id} for round {round}.',
+			['id' => $oldestId, 'round' => $roundId]
+		);
+
+	}//end promoteOldestWaitlisted()
+
+	/**
+	 * The waitlisted Applications of a round (and tenant, when known), oldest submittedAt first.
+	 *
+	 * @param string $roundId  The admissions round.
+	 * @param string $tenantId The tenant, or '' for any.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function waitlistedOldestFirst(string $roundId, string $tenantId): array {
 		$filters = [
 			'admissionsRoundId' => $roundId,
 			'lifecycle' => 'waitlisted',
@@ -164,33 +195,15 @@ class AdmissionsWaitlistPromoter implements IEventListener {
 				'limit' => 2000,
 			]
 		);
-		$waitlisted = array_map(fn (mixed $row): array => $this->normalise(row: $row), $waitlisted);
-
-		if (count($waitlisted) === 0) {
-			return;
-		}
+		$waitlisted = array_values(array_map(fn (mixed $row): array => $this->normalise(row: $row), $waitlisted));
 
 		usort(
 			$waitlisted,
 			static fn (array $a, array $b): int => strcmp((string)($a['submittedAt'] ?? ''), (string)($b['submittedAt'] ?? ''))
 		);
 
-		$oldest = $waitlisted[0];
-		$oldestId = (string)($oldest['id'] ?? ($oldest['uuid'] ?? ''));
-
-		if ($oldestId === '') {
-			$this->logger->warning('[AdmissionsWaitlistPromoter] Oldest waitlisted Application has no id; skipping promotion.');
-			return;
-		}
-
-		$this->transitionEngine->transition((string)$oldestId, 'promote');
-
-		$this->logger->info(
-			'[AdmissionsWaitlistPromoter] Promoted oldest waitlisted Application {id} for round {round}.',
-			['id' => $oldestId, 'round' => $roundId]
-		);
-
-	}//end promoteOldestWaitlisted()
+		return $waitlisted;
+	}//end waitlistedOldestFirst()
 
 	/**
 	 * Normalise an ObjectService row to a plain array.

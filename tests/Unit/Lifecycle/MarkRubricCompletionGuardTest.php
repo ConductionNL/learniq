@@ -27,15 +27,15 @@ use OCA\Learniq\Lifecycle\MarkRubricCompletionGuard;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for MarkRubricCompletionGuard (Submission.return).
- *
- * @covers \OCA\Learniq\Lifecycle\MarkRubricCompletionGuard
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\MarkRubricCompletionGuard::class)]
 class MarkRubricCompletionGuardTest extends TestCase {
 
 	private const ASSIGNMENT_ID = 'assignment-1';
@@ -64,7 +64,7 @@ class MarkRubricCompletionGuardTest extends TestCase {
 	 * @return MarkRubricCompletionGuard
 	 */
 	private function makeGuard(?array $assignment, ?array $rubric, bool $throws=false): MarkRubricCompletionGuard {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null) use ($assignment, $rubric, $throws) {
 				$schema = $options?->schema;
@@ -84,7 +84,7 @@ class MarkRubricCompletionGuardTest extends TestCase {
 			}
 		);
 
-		return new MarkRubricCompletionGuard(objectService: $objectService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new MarkRubricCompletionGuard(objectService: $objectService, logger: $this->createMock(type: LoggerInterface::class));
 	}//end makeGuard()
 
 	/**
@@ -204,9 +204,9 @@ class MarkRubricCompletionGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingAssignmentMalformedCriteriaAndNonCriteriaAllowTheReturn(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->expects(self::never())->method('find');
-		$bare = new MarkRubricCompletionGuard(objectService: $objectService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$bare = new MarkRubricCompletionGuard(objectService: $objectService, logger: $this->createMock(type: LoggerInterface::class));
 		self::assertTrue($bare->check(['id' => 'submission-1', 'rubricScores' => []], 'return', 'teacher')->isAllowed());
 
 		$assignment = ['id' => self::ASSIGNMENT_ID, 'rubricId' => self::RUBRIC_ID];

@@ -30,6 +30,7 @@ if (class_exists('\\OCA\\Planninq\\Event\\TimetableSessionsQueryEvent') === fals
 	require_once __DIR__ . '/../../Stubs/Planninq/Event/TimetableSessionsQueryEvent.php';
 }
 
+use OCA\Learniq\Tests\Support\OrFilterMatch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Controller\TimetableController;
@@ -258,7 +259,7 @@ class TimetableControllerTest extends TestCase {
 							$sessions,
 							static function (array $s) use ($filters): bool {
 								foreach ($filters as $key => $value) {
-									if (($s[$key] ?? null) !== $value) {
+									if (OrFilterMatch::matches(row: $s, key: $key, value: $value) === false) {
 										return false;
 									}
 								}
@@ -270,8 +271,20 @@ class TimetableControllerTest extends TestCase {
 				}
 
 				if ($schema === 'lesson-note') {
-					$cohort = $filters['cohortId'] ?? null;
-					return array_values(array_filter($this->notes, static fn (array $n): bool => ($n['cohortId'] ?? null) === $cohort));
+					return array_values(
+						array_filter(
+							$this->notes,
+							static function (array $n) use ($filters): bool {
+								foreach ($filters as $key => $value) {
+									if (OrFilterMatch::matches(row: $n, key: $key, value: $value) === false) {
+										return false;
+									}
+								}
+
+								return true;
+							}
+						)
+					);
 				}
 
 				if ($schema === 'room') {
@@ -597,6 +610,8 @@ class TimetableControllerTest extends TestCase {
 	 * The timetable never writes — saveObject is never called.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#scenario-viewing-the-extended-timetable-including-the-same-day-changes-list-still-creates-no-persisted-state
 	 */
 	public function testReadOnlyNeverWrites(): void {
 		$this->signInAs('alice');
@@ -720,6 +735,22 @@ class TimetableControllerTest extends TestCase {
 		$this->assertSame(['s-1'], array_column($out['sessions'], 'id'));
 		$this->assertSame(56 * 24 * 3600, (strtotime($out['to']) - strtotime($out['from'])));
 	}//end testCohortTimetableWithoutPlanninqReadsSessions()
+
+	/**
+	 * Blank edges read like none (eight weeks); one given edge keeps the one-week default for the other.
+	 *
+	 * @return void
+	 */
+	public function testCohortWindowDefaultsOnlyWhenNoEdgeIsGiven(): void {
+		$this->signInAs('jan');
+		$this->objectService->method('find')->willReturn($this->createMock(ObjectEntity::class));
+		$this->wireFindAll(cohorts: [], enrolments: [], sessions: []);
+		$span = static fn (array $out): int => (strtotime($out['to']) - strtotime($out['from']));
+
+		self::assertSame(56 * 24 * 3600, $span($this->controller()->cohort('c-1', '', '  ')->getData()));
+		self::assertSame(7 * 24 * 3600, $span($this->controller()->cohort('c-1', '2027-03-01T00:00:00+00:00', null)->getData()));
+		self::assertSame('2027-03-08T00:00:00+00:00', $this->controller()->cohort('c-1', null, '2027-03-08T00:00:00+00:00')->getData()['to']);
+	}//end testCohortWindowDefaultsOnlyWhenNoEdgeIsGiven()
 
 	/**
 	 * A cohort the caller cannot read is a 403, and no lesson is read.
@@ -961,7 +992,7 @@ class TimetableControllerTest extends TestCase {
 	public function testAMentorReadsTheGroupsSheMentors(): void {
 		$this->signInAs(uid: 'sanne');
 		$asked = [];
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'c-h4a', 'name' => 'H4a', 'mentorId' => 'sanne']);
 		$this->objectService->method('findAll')->willReturnCallback(
 			function (array $config) use (&$asked, $entity): array {

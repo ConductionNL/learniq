@@ -157,25 +157,37 @@ class LessonReleaseController extends Controller {
 			);
 		}
 
-		$result = $this->releaseEvaluator->evaluate(
-			item: $item,
-			itemSchema: $itemSchema,
-			learnerId: $user->getUID(),
-			enrolment: $enrolment
+		return new JSONResponse(
+			data: $this->statusData(
+				subject: ['item' => $item, 'schema' => $itemSchema, 'id' => $itemId],
+				caller: ['learnerId' => $user->getUID(), 'enrolment' => $enrolment]
+			)
 		);
 
-		$data = [
-			'available' => $result['available'],
-			'reason' => $result['reason'],
-			'availableAt' => $result['availableAt'],
-		];
-		if ($itemSchema === self::ASSESSMENT_SCHEMA) {
-			$data = array_merge($data, $this->accessFacts->assessmentAccess(assessmentId: $itemId, item: $item));
+	}//end resolveStatus()
+
+	/**
+	 * The release decision for the caller, with an assessment's access facts added.
+	 *
+	 * @param array<string, mixed> $subject `item` (the Lesson or Assessment), `schema` ('lesson' or 'exam') and `id` (its UUID).
+	 * @param array<string, mixed> $caller  `learnerId` (the caller's user id) and `enrolment` (their own Enrolment, or `[]`).
+	 *
+	 * @return array<string, mixed> The status body: available, reason, availableAt and, for an assessment, its access facts.
+	 */
+	private function statusData(array $subject, array $caller): array {
+		$result = $this->releaseEvaluator->evaluate(
+			item: $subject['item'],
+			itemSchema: $subject['schema'],
+			learnerId: $caller['learnerId'],
+			enrolment: $caller['enrolment']
+		);
+		$data = ['available' => $result['available'], 'reason' => $result['reason'], 'availableAt' => $result['availableAt']];
+		if ($subject['schema'] === self::ASSESSMENT_SCHEMA) {
+			$data = array_merge($data, $this->accessFacts->assessmentAccess(assessmentId: $subject['id'], item: $subject['item']));
 		}
 
-		return new JSONResponse(data: $data);
-
-	}//end resolveStatus()
+		return $data;
+	}//end statusData()
 
 
 	/**
@@ -232,17 +244,8 @@ class LessonReleaseController extends Controller {
 	 * @return array<string, mixed>
 	 */
 	private function resolveEnrolment(string $learnerId, string $courseId): array {
-		$enrolments = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::ENROLMENT_SCHEMA,
-					'learnerId' => $learnerId,
-					'courseId' => $courseId,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters    = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::ENROLMENT_SCHEMA, 'learnerId' => $learnerId, 'courseId' => $courseId];
+		$enrolments = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		if (empty($enrolments) === true) {
 			return [];

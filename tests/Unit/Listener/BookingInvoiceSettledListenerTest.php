@@ -19,11 +19,10 @@ use OCA\Learniq\Service\Portal\BookingInvoiceRequest;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Listener\BookingInvoiceSettledListener
- */
+#[CoversClass(\OCA\Learniq\Listener\BookingInvoiceSettledListener::class)]
 class BookingInvoiceSettledListenerTest extends TestCase {
 
 	/**
@@ -53,7 +52,7 @@ class BookingInvoiceSettledListenerTest extends TestCase {
 	 */
 	public function testTheSettledEdgeOfABookingInvoiceMarksItPaid(): void {
 		$marked = [];
-		$bookings = $this->createMock(originalClassName: BookingInvoiceRequest::class);
+		$bookings = $this->createMock(type: BookingInvoiceRequest::class);
 		$bookings->method('markPaid')->willReturnCallback(
 			function (array $request) use (&$marked): bool {
 				$marked[] = $request['subject']['id'] . '@' . $request['settledAt'];
@@ -78,7 +77,7 @@ class BookingInvoiceSettledListenerTest extends TestCase {
 	 */
 	public function testAnUpdateWithoutAStoredSideIsTheSettledEdge(): void {
 		$marked = [];
-		$bookings = $this->createMock(originalClassName: BookingInvoiceRequest::class);
+		$bookings = $this->createMock(type: BookingInvoiceRequest::class);
 		$bookings->method('markPaid')->willReturnCallback(
 			function (array $request) use (&$marked): bool {
 				$marked[] = $request['settledAt'];

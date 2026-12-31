@@ -34,7 +34,10 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
@@ -46,13 +49,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * instantiate() per scenario against
  * tests/Unit/Service/Course/golden/CourseTemplateInstantiate.json. With
  * RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\Course\CourseTemplateService
- * @covers \OCA\Learniq\Service\Course\CourseTemplateBuild
- * @covers \OCA\Learniq\Service\Course\ListOfArrays
- * @uses   \OCA\Learniq\Service\Course\CourseTemplateObjects
- * @uses   \OCA\Learniq\Exception\CourseTemplateRefusedException
  */
+#[CoversClass(\OCA\Learniq\Service\Course\CourseTemplateService::class)]
+#[CoversClass(\OCA\Learniq\Service\Course\CourseTemplateBuild::class)]
+#[CoversTrait(\OCA\Learniq\Service\Course\ListOfArrays::class)]
+#[UsesClass(\OCA\Learniq\Service\Course\CourseTemplateObjects::class)]
+#[UsesClass(\OCA\Learniq\Exception\CourseTemplateRefusedException::class)]
 class CourseTemplateInstantiateGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/CourseTemplateInstantiate.json';

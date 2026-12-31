@@ -33,6 +33,7 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventListener;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -136,15 +137,23 @@ class LearnerRefStampCarryOverTest extends TestCase {
 	}//end stamps()
 
 	/**
+	 * The schema slugs alone, for the tests that need no stamp class.
+	 *
+	 * @return array<string,array<int,mixed>>
+	 */
+	public static function stampSlugs(): array {
+		return array_map(static fn (array $row): array => array_slice(array: $row, offset: 0, length: 1), self::stamps());
+	}//end stampSlugs()
+
+	/**
 	 * A failed lookup on update logs the value it keeps.
 	 *
 	 * @param string $slug The schema slug.
 	 * @param string $label The class name in the warning.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider stamps
 	 */
+	#[DataProvider('stamps')]
 	public function testAFailedLookupLogsTheKeptValue(string $slug, string $label): void {
 		$event = new ObjectUpdatingEvent(
 			OrEntityFactory::make(['id' => 'x-1', 'learnerId' => 'pupil-1'], $slug),
@@ -166,9 +175,8 @@ class LearnerRefStampCarryOverTest extends TestCase {
 	 * @param string $label The class name in the warning.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider stamps
 	 */
+	#[DataProvider('stamps')]
 	public function testAFailedLookupOnCreateLogsNull(string $slug, string $label): void {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make(['id' => 'x-1', 'learnerId' => 'pupil-1'], $slug));
 		$this->stamp(slug: $slug, answer: null)->handle($event);
@@ -186,9 +194,8 @@ class LearnerRefStampCarryOverTest extends TestCase {
 	 * @param string $slug The schema slug.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider stamps
 	 */
+	#[DataProvider('stampSlugs')]
 	public function testAnEmptyStoredValueIsNotKept(string $slug): void {
 		foreach (['', 42] as $storedRef) {
 			$event = new ObjectUpdatingEvent(
@@ -207,9 +214,8 @@ class LearnerRefStampCarryOverTest extends TestCase {
 	 * @param string $slug The schema slug.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider stamps
 	 */
+	#[DataProvider('stampSlugs')]
 	public function testANonStringLearnerIdIsReadAsEmpty(string $slug): void {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make(['id' => 'x-1', 'learnerId' => 7], $slug));
 		$this->stamp(slug: $slug, answer: 'lp-9')->handle($event);

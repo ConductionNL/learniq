@@ -15,15 +15,15 @@ use OCA\Learniq\Service\PointEngagementEvaluator;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins evaluate() for award and level sets that reach every branch, on a
  * fixed clock, against golden/PointEngagement.json, case by case: the result
  * and the reads. With RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\PointEngagementEvaluator
  */
+#[CoversClass(\OCA\Learniq\Service\PointEngagementEvaluator::class)]
 class PointEngagementEvaluatorGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/PointEngagement.json';
@@ -117,7 +117,7 @@ class PointEngagementEvaluatorGoldenTest extends TestCase {
 	 * @return PointEngagementEvaluator
 	 */
 	private function evaluator(array $awards, array $levels, array &$reads): PointEngagementEvaluator {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use ($awards, $levels, &$reads): array {
 				$reads[] = $config;
@@ -128,7 +128,7 @@ class PointEngagementEvaluatorGoldenTest extends TestCase {
 				return OrEntityFactory::makeMany(rows: $levels, schema: 'engagement-level');
 			}
 		);
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(type: ITimeFactory::class);
 		$clock->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime('2026-11-03 10:00:00', new DateTimeZone('UTC')));
 
 		return new PointEngagementEvaluator(objectService: $objects, timeFactory: $clock);

@@ -171,7 +171,7 @@ class SubjectStandingReaderTest extends TestCase {
 	 * @return ObjectService
 	 */
 	private function looseObjects(array $store): ObjectService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static fn (array $config): array => ($store[$config['filters']['schema']] ?? [])
 		);
@@ -190,7 +190,7 @@ class SubjectStandingReaderTest extends TestCase {
 	 * @return ObjectService
 	 */
 	private function failingObjects(): ObjectService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('database gone'));
 		$objects->expects($this->never())->method('saveObject');
 		return $objects;
@@ -204,7 +204,7 @@ class SubjectStandingReaderTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function warnedOnce(string $prefix): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringStartsWith(prefix: $prefix),
 			['error' => 'database gone']
@@ -302,7 +302,7 @@ class SubjectStandingReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testRetireOthersWithoutACourseReadsNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('findAll');
 		$objects->expects($this->never())->method('saveObject');
 		$reader = new SubjectStandingReader(objectService: $objects);
@@ -355,7 +355,7 @@ class SubjectStandingReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testComponentLabelOfUnusableIdsReadsNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('findAll');
 		$reader = new SubjectStandingReader(objectService: $objects);
 
@@ -370,7 +370,7 @@ class SubjectStandingReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testFieldsWithoutAPlanIdReadNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('findAll');
 
 		$fields = (new SubjectStandingReader(objectService: $objects))->fields(finalGrade: [], cohortId: null);

@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Attendance;
 
 use OCA\Learniq\Service\Attendance\RollCallMarks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for RollCallMarks.
- *
- * @covers \OCA\Learniq\Service\Attendance\RollCallMarks
  */
+#[CoversClass(\OCA\Learniq\Service\Attendance\RollCallMarks::class)]
 class RollCallMarksTest extends TestCase {
 
 	/**
@@ -68,6 +68,7 @@ class RollCallMarksTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/attendance/spec.md#scenario-an-excused-absence
+	 * @spec openspec/specs/attendance/spec.md#scenario-a-parents-approved-sick-report-shows-up
 	 */
 	public function testAnApprovedNoteReadsAsAnExcusedAbsence(): void {
 		$marks = new RollCallMarks();

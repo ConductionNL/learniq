@@ -28,13 +28,13 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MentorTalksController.
- *
- * @covers \OCA\Learniq\Controller\MentorTalksController
  */
+#[CoversClass(\OCA\Learniq\Controller\MentorTalksController::class)]
 class MentorTalksControllerTest extends TestCase {
 
 	/**
@@ -48,27 +48,27 @@ class MentorTalksControllerTest extends TestCase {
 	 * @return MentorTalksController
 	 */
 	private function controller(?array $card=null, ?array $result=null, bool $signedIn=true, ?array $school=null): MentorTalksController {
-		$user    = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user    = $this->createMock(type: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$signedInUser = null;
 		if ($signedIn === true) {
 			$signedInUser = $user;
 		}
 
 		$session->method('getUser')->willReturn($signedInUser);
-		$talks = $this->createMock(originalClassName: MentorTalksService::class);
+		$talks = $this->createMock(type: MentorTalksService::class);
 		$talks->method('talksFor')->willReturn($card);
 		$talks->method('schoolFor')->with($user, self::isInstanceOf(className: IL10N::class))->willReturn($school);
 		$talks->method('remind')->willReturn(($result ?? ['status' => 503, 'reminded' => 0, 'skipped' => 0]));
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 		$l10n->method('n')->willReturnCallback(
 			static fn (string $singular, string $plural, int $count): string => str_replace(search: '%n', replace: (string)$count, subject: $plural)
 		);
 
 		return new MentorTalksController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			talks: $talks,
 			userSession: $session,
 			l10n: $l10n

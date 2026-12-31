@@ -95,11 +95,7 @@ class EmployerBookingSteps implements EmployerBookingStepsInterface {
 	 */
 	public function stepsOf(array $booking, ?IL10N $l10n): array {
 		$note = (string)($booking['statusNote'] ?? '');
-		$places = (int)($booking['participantCount'] ?? 0);
-		$placesText = $this->text(l10n: $l10n, text: '%s places', parameters: [$places]);
-		if ($places === 1) {
-			$placesText = $this->text(l10n: $l10n, text: '%s place', parameters: [$places]);
-		}
+		$placesText = $this->placesText(places: (int)($booking['participantCount'] ?? 0), l10n: $l10n);
 
 		$stage = $this->stage(booking: $booking);
 		$confirmedText = $note;
@@ -132,6 +128,24 @@ class EmployerBookingSteps implements EmployerBookingStepsInterface {
 
 		return $out;
 	}//end stepsOf()
+
+	/**
+	 * "1 place" or "n places".
+	 *
+	 * @param int        $places The booked places.
+	 * @param IL10N|null $l10n   The language, or null for English.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 */
+	private function placesText(int $places, ?IL10N $l10n): string {
+		if ($places === 1) {
+			return $this->text(l10n: $l10n, text: '%s place', parameters: [$places]);
+		}
+
+		return $this->text(l10n: $l10n, text: '%s places', parameters: [$places]);
+	}//end placesText()
 
 	/**
 	 * Which step a booking is at: 1 waiting for the planner, 2 waiting for

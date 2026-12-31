@@ -41,7 +41,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Portal;
 
 use OCA\Learniq\Kernel\Contracts\PortalHourWeekApprovalInterface;
-use OCA\Learniq\Service\HourDayLines;
 use OCA\Learniq\Service\HourReturnSubject;
 use OCA\Learniq\Support\SerialisedRow;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -124,39 +123,18 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 		}
 
 		try {
-			$checked = $this->checkedWeek(weekId: $weekId, trainerRef: $trainerRef);
-			if ($checked['refusal'] !== null) {
-				return $checked['refusal'];
-			}
-
-			$return = $this->returnOf(week: $checked['week'], body: $body);
-			if ($return instanceof PortalOutcome) {
-				return $return;
-			}
-
-			$saved = $this->objectService->saveObject(
-				object: $this->stamped(
-					week: $checked['week'],
-					trainerRef: $trainerRef,
-					// The trainer as she signs the message: her record and her placement's company.
-					trainer: ($checked['trainer'] + ['trainingCompanyName' => (string)($checked['placement']['trainingCompanyName'] ?? '')]),
-					assurance: $assurance,
-					body: $body,
-					return: $return
-				),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::WEEK_SCHEMA)),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$row = $this->approveChecked(request: ['trainerRef' => $trainerRef, 'weekId' => $weekId, 'assurance' => $assurance], body: $body);
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				'[PortalHourWeekApproval] A week of hours could not be approved: {msg}',
 				['msg' => $exception->getMessage(), 'exception' => $exception]
 			);
 			return new PortalOutcome(status: 502, body: ['error' => 'downstream_error'], reason: 'downstream');
-		}//end try
+		}
 
-		$row = $this->toRow(object: $saved);
+		if ($row instanceof PortalOutcome) {
+			return $row;
+		}
 
 		return new PortalOutcome(
 			status: 200,
@@ -168,6 +146,61 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 			]
 		);
 	}//end approve()
+
+	/**
+	 * Check the week against the trainer and store it approved, or returned with the days to correct.
+	 *
+	 * @param array<string, string> $request trainerRef, weekId and assurance.
+	 * @param array<string, mixed>  $body    What the form sent.
+	 *
+	 * @return PortalOutcome|array<string, mixed> The refusal, or the stored week as a row.
+	 *
+	 * @throws Throwable When OpenRegister cannot be read or written.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
+	 */
+	private function approveChecked(array $request, array $body): PortalOutcome|array {
+		$checked = $this->checkedWeek(weekId: $request['weekId'], trainerRef: $request['trainerRef']);
+		if ($checked['refusal'] !== null) {
+			return $checked['refusal'];
+		}
+
+		$return = (new PortalHourWeekReturn())->returnFor(week: $checked['week'], body: $body);
+		if ($return instanceof PortalOutcome) {
+			return $return;
+		}
+
+		$saved = $this->saveStamped(checked: $checked, job: $request + ['body' => $body, 'return' => $return]);
+		return $this->toRow(object: $saved);
+	}//end approveChecked()
+
+	/**
+	 * Store the checked week stamped with the trainer's approval (or return).
+	 *
+	 * @param array<string, mixed> $checked The week, the trainer and the placement.
+	 * @param array<string, mixed> $job     trainerRef, assurance, the form body and the return (or null).
+	 *
+	 * @return mixed The saved object.
+	 *
+	 * @throws Throwable When OpenRegister cannot be written.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
+	 */
+	private function saveStamped(array $checked, array $job): mixed {
+		// The trainer as she signs the message: her record and her placement's company.
+		$trainer = $checked['trainer'] + ['trainingCompanyName' => (string)($checked['placement']['trainingCompanyName'] ?? '')];
+		$object = $this->stamped(
+			week: $checked['week'],
+			trainerRef: $job['trainerRef'],
+			trainer: $trainer,
+			assurance: $job['assurance'],
+			body: $job['body'],
+			return: $job['return']
+		);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::WEEK_SCHEMA));
+
+		return $this->objectService->saveObject(object: $object, options: $options, _rbac: false, _multitenancy: false);
+	}//end saveStamped()
 
 	/**
 	 * Why the request is refused before any read: assurance below the floor, or an incomplete request.
@@ -333,99 +366,6 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 
 		return 'approved';
 	}//end lifecycleOf()
-
-	/**
-	 * The return the trainer asks for, null when she approves, or the refusal.
-	 *
-	 * She returns a week by sending `outcome: returned`, or by approving no
-	 * hours of a week that has day lines. A week with day lines is returned
-	 * about one of its days (`returnedDate`) with a question; the question is
-	 * written on that day line. A week without day lines needs the question
-	 * only. Approving no hours of a week without day lines stays the plain
-	 * rejection it was.
-	 *
-	 * @param array<string, mixed> $week The stored week.
-	 * @param array<string, mixed> $body What the form sent.
-	 *
-	 * @return array{days: array<int, array<string, mixed>>|null, question: string, date: string}|PortalOutcome|null
-	 *
-	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
-	 */
-	private function returnOf(array $week, array $body): array|PortalOutcome|null {
-		$days = ($week['days'] ?? null);
-		$hasDays = is_array($days) === true && $days !== [];
-		if ($this->returnAsked(body: $body, hasDays: $hasDays) === false) {
-			return null;
-		}
-
-		$question = $this->text(value: ($body['question'] ?? null));
-		$date = $this->text(value: ($body['returnedDate'] ?? null));
-		if (self::returnIncomplete(question: $question, date: $date, hasDays: $hasDays) === true) {
-			return new PortalOutcome(
-				status: 422,
-				body: ['error' => 'return_needs_day_and_question', 'message' => 'Name the day you have a question about, and write your question.'],
-				reason: 'return-incomplete'
-			);
-		}
-
-		if ($hasDays === false) {
-			return ['days' => null, 'question' => $question, 'date' => ''];
-		}
-
-		return self::returnedDays(days: $days, date: $date, question: $question);
-	}//end returnOf()
-
-	/**
-	 * Whether the trainer returns the week: she asked to, or she approves no
-	 * hours of a week that has day lines.
-	 *
-	 * @param array<string, mixed> $body    What the form sent.
-	 * @param bool                 $hasDays Whether the week has day lines.
-	 *
-	 * @return bool
-	 */
-	private function returnAsked(array $body, bool $hasDays): bool {
-		$asked = $this->text(value: ($body['outcome'] ?? null)) === 'returned';
-		$none = is_numeric(($body['hoursApproved'] ?? null)) === true && (float)$body['hoursApproved'] <= 0.0;
-
-		return $asked === true || ($none === true && $hasDays === true);
-	}//end returnAsked()
-
-	/**
-	 * Whether a return lacks its question, or the day of a week with day lines.
-	 *
-	 * @param string $question The question.
-	 * @param string $date     The day the question is about.
-	 * @param bool   $hasDays  Whether the week has day lines.
-	 *
-	 * @return bool
-	 */
-	private static function returnIncomplete(string $question, string $date, bool $hasDays): bool {
-		return $question === '' || ($hasDays === true && $date === '');
-	}//end returnIncomplete()
-
-	/**
-	 * The return of a week with day lines: the lines with the question on the
-	 * named day, or the refusal when no line holds that day.
-	 *
-	 * @param array<int|string, mixed> $days     The day lines.
-	 * @param string                   $date     The day the question is about.
-	 * @param string                   $question The question.
-	 *
-	 * @return array{days: array<int, array<string, mixed>>, question: string, date: string}|PortalOutcome
-	 */
-	private static function returnedDays(array $days, string $date, string $question): array|PortalOutcome {
-		$lines = (new HourDayLines())->withQuestion(days: $days, date: $date, question: $question);
-		if ($lines === null) {
-			return new PortalOutcome(
-				status: 422,
-				body: ['error' => 'returned_day_unknown', 'message' => 'The day you named is not one of the days of this week.'],
-				reason: 'return-day-unknown'
-			);
-		}
-
-		return ['days' => $lines, 'question' => $question, 'date' => $date];
-	}//end returnedDays()
 
 	/**
 	 * The school's floor for the assurance of an approval.

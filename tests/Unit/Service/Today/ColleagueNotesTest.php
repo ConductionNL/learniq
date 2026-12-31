@@ -25,12 +25,12 @@ namespace OCA\Learniq\Tests\Unit\Service\Today;
 
 use DateTimeImmutable;
 use OCA\Learniq\Service\Today\ColleagueNotes;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Today\ColleagueNotes
- * @uses   \OCA\Learniq\Service\Today\ParentMessages
- */
+#[CoversClass(\OCA\Learniq\Service\Today\ColleagueNotes::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\ParentMessages::class)]
 final class ColleagueNotesTest extends TestCase {
 
 	private const MENTOR = 'mentor-1';

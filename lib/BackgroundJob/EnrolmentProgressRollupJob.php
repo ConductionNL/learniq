@@ -101,53 +101,53 @@ class EnrolmentProgressRollupJob extends ForwardedJob {
 		foreach ($context->getEntries() as $entry) {
 			$learnerId = (string)($entry['learnerId'] ?? '');
 			$courseId = (string)($entry['courseId'] ?? '');
-
 			if ($learnerId === '' || $courseId === '') {
 				continue;
 			}
 
 			try {
-				$enrolment = $this->resolveEnrolment(
-					learnerId: $learnerId,
-					courseId: $courseId,
-					enrolmentId: (string)($entry['enrolmentId'] ?? '')
-				);
-				if ($enrolment === null) {
-					// No Enrolment for this learner+course — nothing to
-					// recompute onto. Skipped without error, as before.
-					continue;
-				}
-
-				// Handing the evaluator the enrolment scopes the count to its
-				// own completions, so a retake starts at zero (learniq#945).
-				$result = $this->evaluator->evaluate(learnerId: $learnerId, courseId: $courseId, enrolment: $enrolment);
-
-				// Written as the system: the job runs as the learner whose
-				// completion triggered it, and a learner may not update an
-				// Enrolment (no learner write rule, decided 30 Nov 2026). Only
-				// the server-computed progressPercent changes; the Enrolment
-				// itself was resolved with the learner's own rights above.
-				$this->objectService->saveObject(
-					object: array_merge($enrolment, ['progressPercent' => $result['progressPercent']]),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ENROLMENT_SCHEMA)),
-					_rbac: false,
-					_multitenancy: false
-				);
+				$this->rollUp(learnerId: $learnerId, courseId: $courseId, enrolmentId: (string)($entry['enrolmentId'] ?? ''));
 			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[EnrolmentProgressRollupJob] Roll-up failed for entry',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'learnerId' => $learnerId,
-						'courseId' => $courseId,
-						'error' => $e->getMessage(),
-					]
-				);
-			}//end try
-		}//end foreach
+				$logContext = ['file' => __FILE__, 'line' => __LINE__, 'learnerId' => $learnerId, 'courseId' => $courseId, 'error' => $e->getMessage()];
+				$this->logger->warning(message: '[EnrolmentProgressRollupJob] Roll-up failed for entry', context: $logContext);
+			}
+		}
 
 	}//end runDeferred()
+
+	/**
+	 * Recompute one learner's progressPercent onto their Enrolment of the course.
+	 *
+	 * @param string $learnerId   The learner.
+	 * @param string $courseId    The course.
+	 * @param string $enrolmentId The Enrolment the completion names, or ''.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#requirement-enrolment-carries-a-declared-lesson-progress-roll-up
+	 */
+	private function rollUp(string $learnerId, string $courseId, string $enrolmentId): void {
+		$enrolment = $this->resolveEnrolment(learnerId: $learnerId, courseId: $courseId, enrolmentId: $enrolmentId);
+		if ($enrolment === null) {
+			// No Enrolment for this learner+course — nothing to
+			// recompute onto. Skipped without error, as before.
+			return;
+		}
+
+		// Handing the evaluator the enrolment scopes the count to its
+		// own completions, so a retake starts at zero (learniq#945).
+		$result = $this->evaluator->evaluate(learnerId: $learnerId, courseId: $courseId, enrolment: $enrolment);
+
+		// Written as the system: the job runs as the learner whose
+		// completion triggered it, and a learner may not update an
+		// Enrolment (no learner write rule, decided 30 Nov 2026). Only
+		// the server-computed progressPercent changes; the Enrolment
+		// itself was resolved with the learner's own rights above.
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ENROLMENT_SCHEMA));
+		$updated = array_merge($enrolment, ['progressPercent' => $result['progressPercent']]);
+		$this->objectService->saveObject(object: $updated, options: $options, _rbac: false, _multitenancy: false);
+
+	}//end rollUp()
 
 	/**
 	 * The Enrolment to roll up onto: the one the completion names, otherwise

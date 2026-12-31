@@ -128,21 +128,29 @@ class CheckInService implements CheckInServiceInterface {
 			'markedAt' => $this->now()->format(DATE_ATOM),
 			'tenant_id' => (string)($window['tenant_id'] ?? ($session['tenant_id'] ?? '')),
 		];
-
-		$write = fn () => $this->objects->saveObject(
-			object: $record,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::RECORD_SCHEMA)),
-			_rbac: false
-		);
-		if ($runAs === null) {
-			$write();
-			return new PortalOutcome(status: Http::STATUS_OK, body: ['status' => $status, 'sessionId' => (string)$session['id']]);
-		}
-
-		$this->objects->runAs(user: $runAs, operation: $write);
+		$this->saveRecord(record: $record, runAs: $runAs);
 
 		return new PortalOutcome(status: Http::STATUS_OK, body: ['status' => $status, 'sessionId' => (string)$session['id']]);
 	}//end checkIn()
+
+	/**
+	 * Store an attendance record, as the pupil for a portal check-in.
+	 *
+	 * @param array<string, mixed> $record The attendance record.
+	 * @param IUser|null           $runAs  The pupil's account for a portal check-in, null in the app.
+	 *
+	 * @return void
+	 */
+	private function saveRecord(array $record, ?IUser $runAs): void {
+		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::RECORD_SCHEMA);
+		$write  = fn () => $this->objects->saveObject(object: $record, options: new ObjectSaveOptions(target: $target), _rbac: false);
+		if ($runAs === null) {
+			$write();
+			return;
+		}
+
+		$this->objects->runAs(user: $runAs, operation: $write);
+	}//end saveRecord()
 
 	/**
 	 * Check a learner in with only the code on the board: the window is the

@@ -31,6 +31,7 @@ use OCA\Learniq\Service\CourseEvaluationAnswerService;
 use OCA\Learniq\Service\PeerReviewAllocationService;
 use OCA\Learniq\Service\Programme\ProgrammeProgress;
 use OCA\Learniq\Service\SharedCodeFilter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -115,9 +116,8 @@ class MoreSerialisedRowGoldenTest extends TestCase {
 	 * @param string $method The converting method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider converters
 	 */
+	#[DataProvider('converters')]
 	public function testARowIsReadTheSameWay(string $class, string $method): void {
 		$instance = $this->instance(class: $class);
 		$convert = new ReflectionMethod($class, $method);

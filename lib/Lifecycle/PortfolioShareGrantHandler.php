@@ -65,6 +65,7 @@ use OCP\Constants;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\IRootFolder;
+use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
@@ -415,46 +416,70 @@ class PortfolioShareGrantHandler implements IEventListener, LifecycleGuardInterf
 	 * @spec openspec/specs/eportfolio/spec.md#scenario-granting-a-teacher-share-creates-a-native-nc-files-share
 	 */
 	private function shareAttachment(array $parties, string $attachmentRef): bool {
-		$ownerId = $parties['ownerId'];
-		$teacherId = $parties['teacherId'];
+		$node = $this->attachmentNode(ownerId: $parties['ownerId'], attachmentRef: $attachmentRef);
+		if ($node === null) {
+			return false;
+		}
+
+		$existing = $this->shareManager->getSharesBy(userId: $parties['ownerId'], shareType: IShare::TYPE_USER, path: $node);
+		foreach ($existing as $existingShare) {
+			if ($existingShare->getSharedWith() === $parties['teacherId']) {
+				// Already shared with this recipient — nothing to do.
+				return true;
+			}
+		}
+
+		return $this->createReadShare(parties: $parties, node: $node, attachmentRef: $attachmentRef);
+	}//end shareAttachment()
+
+	/**
+	 * The file node of an attachment under the owner's home, or null when it cannot be found.
+	 *
+	 * @param string $ownerId       NC uid of the file owner.
+	 * @param string $attachmentRef nc:files path relative to the owner's home.
+	 *
+	 * @return Node|null
+	 */
+	private function attachmentNode(string $ownerId, string $attachmentRef): ?Node {
 		try {
-			$userFolder = $this->rootFolder->getUserFolder($ownerId);
-			$node = $userFolder->get($attachmentRef);
+			return $this->rootFolder->getUserFolder($ownerId)->get($attachmentRef);
 		} catch (NotFoundException $e) {
 			$this->logger->warning(
 				'[PortfolioShareGrantHandler] Could not resolve attachmentRef "{ref}" under {owner}\'s home — '
 				. 'skipping.',
 				['ref' => $attachmentRef, 'owner' => $ownerId]
 			);
-			return false;
+			return null;
 		}
+	}//end attachmentNode()
 
-		$existing = $this->shareManager->getSharesBy(userId: $ownerId, shareType: IShare::TYPE_USER, path: $node);
-		foreach ($existing as $existingShare) {
-			if ($existingShare->getSharedWith() === $teacherId) {
-				// Already shared with this recipient — nothing to do.
-				return true;
-			}
-		}
-
+	/**
+	 * Create the read-only NC Files share of a node with the recipient; a failure is logged.
+	 *
+	 * @param array{ownerId: string, teacherId: string} $parties       NC uids of the file owner and of the recipient.
+	 * @param Node                                       $node          The file to share.
+	 * @param string                                     $attachmentRef The attachment reference, for the log.
+	 *
+	 * @return bool True when the share was created.
+	 */
+	private function createReadShare(array $parties, Node $node, string $attachmentRef): bool {
 		try {
 			$share = $this->shareManager->newShare();
 			$share->setNode($node);
 			$share->setShareType(IShare::TYPE_USER);
-			$share->setSharedWith($teacherId);
-			$share->setSharedBy($ownerId);
+			$share->setSharedWith($parties['teacherId']);
+			$share->setSharedBy($parties['ownerId']);
 			$share->setPermissions(Constants::PERMISSION_READ);
 			$this->shareManager->createShare($share);
 			return true;
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'[PortfolioShareGrantHandler] Failed to create NC Files share of "{ref}" with {teacher}: {msg}',
-				['ref' => $attachmentRef, 'teacher' => $teacherId, 'msg' => $e->getMessage()]
+				['ref' => $attachmentRef, 'teacher' => $parties['teacherId'], 'msg' => $e->getMessage()]
 			);
 			return false;
 		}
-
-	}//end shareAttachment()
+	}//end createReadShare()
 
 	/**
 	 * Reads Learniq rows as plain arrays.

@@ -19,10 +19,7 @@ one Scholiq instance is one school (verified: no `organisation`/`tenantId` field
 
 #### Scenario: A school sets its locality policy
 
-<!-- NO e2e COVERAGE. `tests/e2e/spec-coverage/sovereign-ai-guarantee.spec.ts` was
-     cited here but has never existed in this repository — the reference claimed a
-     proof no file could supply. Removed rather than repointed: this scenario is
-     genuinely untested, and gate-19 reports it as such. -->
+@e2e tests/e2e/spec-coverage/ai-locality-guarantee-policy.spec.ts
 
 - **GIVEN** an admin or compliance-officer on the AI processing disclosure page
 - **WHEN** they set the policy to `on-premises-only` and save
@@ -212,11 +209,13 @@ composed facts (features, processing-activity fields and verdict badges) SHALL N
 
 #### Scenario: An admin explains a feature in the school's own words
 
+<!-- @e2e exclude covered by tests/unit-js/aiDisclosureText.test.mjs 'what an admin saves for a feature is what every reader sees beside it, with the contact at the top' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an admin on the AI processing disclosure page
 - **WHEN** they write an explanation for `assessment-ai-proctor-review` and a contact address, and save
 - **THEN** every reader of the page sees that explanation beside the feature and the contact at the top
 
 #### Scenario: A reader cannot edit
+<!-- @e2e exclude covered by tests/unit-js/aiDisclosureText.test.mjs 'only an admin or compliance officer gets the edit mode' (node unit test, npm run test:js-unit) and CompliancePolicyRecordAccessTest::testOnlyTheComplianceOfficerWrites (phpunit) -->
 
 - **GIVEN** a student on the AI processing disclosure page
 - **WHEN** the page renders
@@ -224,6 +223,7 @@ composed facts (features, processing-activity fields and verdict badges) SHALL N
 - **AND** a write to the school's disclosure text from that account is refused
 
 #### Scenario: Verdicts are not editable
+<!-- @e2e exclude covered by tests/unit-js/aiDisclosureText.test.mjs 'the payload never carries a composed fact' (node unit test, npm run test:js-unit) -->
 
 - **WHEN** an admin edits the school's disclosure text
 - **THEN** the verdict badges and processing-activity fields stay as composed, with no control to change them

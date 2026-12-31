@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Repair;
 
+use OCA\Learniq\Support\ResultArrays;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -190,6 +191,21 @@ class MigrateDataSubjectRequestsToOpenRegister implements IRepairStep {
 			return;
 		}
 
+		$this->migrateAll(sources: $sources, migrated: $migrated, output: $output);
+	}//end run()
+
+	/**
+	 * Move every source request and report the counts.
+	 *
+	 * @param array<int, array<string, mixed>> $sources  The learniq requests.
+	 * @param array<string, bool>              $migrated What OpenRegister already holds, as alreadyMigrated() answers it.
+	 * @param IOutput                          $output   Repair output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-privacy-requests-live-in-openregisters-data-subject-request-register
+	 */
+	private function migrateAll(array $sources, array $migrated, IOutput $output): void {
 		$counts = ['moved' => 0, 'skipped' => 0, 'failed' => 0];
 		foreach ($sources as $row) {
 			$counts[$this->migrateOne(row: $row, migrated: $migrated)]++;
@@ -204,7 +220,7 @@ class MigrateDataSubjectRequestsToOpenRegister implements IRepairStep {
 		);
 		$output->info($summary);
 		$this->logger->info('[MigrateDataSubjectRequestsToOpenRegister] ' . $summary);
-	}//end run()
+	}//end migrateAll()
 
 	/**
 	 * Whether OpenRegister holds a learniq schema under the retired slug.
@@ -419,19 +435,7 @@ class MigrateDataSubjectRequestsToOpenRegister implements IRepairStep {
 	 * @return array<int, array<mixed>>
 	 */
 	private static function asRows(array $objects): array {
-		$rows = [];
-		foreach ($objects as $object) {
-			if (is_array($object) === true) {
-				$rows[] = $object;
-				continue;
-			}
-
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$rows[] = (array)$object->jsonSerialize();
-			}
-		}
-
-		return $rows;
+		return (new ResultArrays())->arraysOf(objects: $objects);
 	}//end asRows()
 
 	/**

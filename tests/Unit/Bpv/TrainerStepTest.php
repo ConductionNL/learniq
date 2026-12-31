@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Bpv;
 
 use OCA\Learniq\Bpv\TrainerStep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for TrainerStep.
- *
- * @covers \OCA\Learniq\Bpv\TrainerStep
  */
+#[CoversClass(\OCA\Learniq\Bpv\TrainerStep::class)]
 class TrainerStepTest extends TestCase {
 
 	/**

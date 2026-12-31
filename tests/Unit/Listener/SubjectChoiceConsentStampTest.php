@@ -1,202 +1,215 @@
 <?php
 
 /**
- * Learniq SubjectChoiceConsentStamp unit tests.
+ * Records who gave a guardian's consent to a subject choice, and keeps it once given.
  *
- * @category Tests
- * @package  OCA\Learniq\Tests\Unit\Listener
- *
- * @author    Conduction Development Team <dev@conductio.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @version GIT: <git-id>
- *
- * @link https://conduction.nl
  *
  * @spec openspec/specs/school-structure/spec.md#requirement-guardian-consent-gates-a-minor-s-subject-choice-submission
  */
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Learniq\Tests\Unit\Listener;
 
-use OCA\Learniq\Listener\Registrar\EventListenerWiring;
+use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Listener\PreWriteListenerRouter;
 use OCA\Learniq\Listener\SubjectChoiceConsentStamp;
-use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCP\EventDispatcher\Event;
-use RuntimeException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
-/**
- * Tests for SubjectChoiceConsentStamp::handle().
- */
+#[CoversClass(\OCA\Learniq\Listener\SubjectChoiceConsentStamp::class)]
+#[UsesClass(\OCA\Learniq\Listener\WrittenObject::class)]
 class SubjectChoiceConsentStampTest extends TestCase {
 
 	/**
-	 * Build the stamp, signed in as $userId.
+	 * A stamp for the given schema and signed-in user.
 	 *
-	 * @param string|null $userId The session user, null for no session.
-	 * @param string      $slug   What the schema resolver answers.
+	 * @param string|null $uid    The signed-in user, or null for none.
+	 * @param string|null $schema The schema slug the resolver gives; null makes it throw.
 	 *
 	 * @return SubjectChoiceConsentStamp
 	 */
-	private function makeStamp(?string $userId, string $slug = 'subject-choice'): SubjectChoiceConsentStamp {
-		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
-		$schemaResolver->method('guardSchemaSlug')->willReturn($slug);
+	private function stamp(?string $uid='guardian', ?string $schema='subject-choice'): SubjectChoiceConsentStamp {
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
+		if ($schema === null) {
+			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no mapper'));
+		} else {
+			$resolver->method('guardSchemaSlug')->willReturn($schema);
+		}
 
 		$user = null;
-		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
-			$user->method('getUID')->willReturn($userId);
+		if ($uid !== null) {
+			$user = $this->createMock(type: IUser::class);
+			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new SubjectChoiceConsentStamp(schemaResolver: $schemaResolver, userSession: $session);
-	}//end makeStamp()
+		return new SubjectChoiceConsentStamp($resolver, $session);
+	}//end stamp()
 
 	/**
-	 * Consent given on create is recorded in the caller's name, whatever the
-	 * client sent.
+	 * A create event carrying the given values.
 	 *
-	 * @return void
+	 * @param array<string, mixed> $values The values.
 	 *
-	 * @spec openspec/specs/school-structure/spec.md#requirement-guardian-consent-gates-a-minor-s-subject-choice-submission
+	 * @return ObjectCreatingEvent
 	 */
-	public function testConsentIsRecordedInTheCallersName(): void {
-		$event = new ObjectCreatingEvent(OrEntityFactory::make(['learnerId' => 'lrn-1', 'guardianConsentGiven' => true, 'guardianConsentBy' => 'parent-2'], 'subject-choice'));
-		$this->makeStamp(userId: 'parent-1')->handle($event);
-
-		self::assertSame('parent-1', $event->getModifiedData()['guardianConsentBy']);
-	}//end testConsentIsRecordedInTheCallersName()
+	private function created(array $values): ObjectCreatingEvent {
+		return new ObjectCreatingEvent(OrEntityFactory::make($values + ['id' => 'c1'], 'subject-choice'));
+	}//end created()
 
 	/**
-	 * Without consent nobody is named.
+	 * An update event from the old values to the new ones.
 	 *
-	 * @return void
-	 */
-	public function testWithoutConsentNobodyIsNamed(): void {
-		$event = new ObjectCreatingEvent(OrEntityFactory::make(['learnerId' => 'lrn-1', 'guardianConsentGiven' => false, 'guardianConsentBy' => 'parent-2'], 'subject-choice'));
-		$this->makeStamp(userId: 'parent-1')->handle($event);
-
-		self::assertNull($event->getModifiedData()['guardianConsentBy']);
-	}//end testWithoutConsentNobodyIsNamed()
-
-	/**
-	 * A later update by someone else keeps the guardian who consented.
+	 * @param array<string, mixed> $new The new values.
+	 * @param array<string, mixed> $old The stored values.
 	 *
-	 * @return void
+	 * @return ObjectUpdatingEvent
 	 */
-	public function testALaterUpdateKeepsWhoConsented(): void {
-		$stored = ['learnerId' => 'lrn-1', 'guardianConsentGiven' => true, 'guardianConsentBy' => 'parent-1', 'lifecycle' => 'submitted'];
-		$event = new ObjectUpdatingEvent(
-			OrEntityFactory::make(array_merge($stored, ['lifecycle' => 'approved', 'guardianConsentBy' => 'mentor-1']), 'subject-choice'),
-			OrEntityFactory::make($stored, 'subject-choice')
+	private function updated(array $new, array $old): ObjectUpdatingEvent {
+		return new ObjectUpdatingEvent(
+			OrEntityFactory::make($new + ['id' => 'c1'], 'subject-choice'),
+			OrEntityFactory::make($old + ['id' => 'c1'], 'subject-choice')
 		);
-		$this->makeStamp(userId: 'mentor-1')->handle($event);
-
-		self::assertSame('parent-1', $event->getModifiedData()['guardianConsentBy']);
-	}//end testALaterUpdateKeepsWhoConsented()
+	}//end updated()
 
 	/**
-	 * Consent given on an update is recorded in the caller's name.
+	 * Consent given on a new choice is stamped with the signed-in user.
 	 *
 	 * @return void
 	 */
-	public function testConsentGivenOnAnUpdateNamesTheCaller(): void {
-		$stored = ['learnerId' => 'lrn-1', 'guardianConsentGiven' => false, 'guardianConsentBy' => null, 'lifecycle' => 'draft'];
-		$event = new ObjectUpdatingEvent(
-			OrEntityFactory::make(array_merge($stored, ['guardianConsentGiven' => true]), 'subject-choice'),
-			OrEntityFactory::make($stored, 'subject-choice')
+	public function testConsentGivenOnACreateIsStamped(): void {
+		$event = $this->created(['guardianConsentGiven' => true]);
+
+		$this->stamp()->handle($event);
+
+		$this->assertSame(['guardianConsentBy' => 'guardian'], $event->getModifiedData());
+	}//end testConsentGivenOnACreateIsStamped()
+
+	/**
+	 * No consent clears the stamp.
+	 *
+	 * @return void
+	 */
+	public function testNoConsentClearsTheStamp(): void {
+		$event = $this->updated(['guardianConsentGiven' => false], ['guardianConsentGiven' => true, 'guardianConsentBy' => 'guardian']);
+
+		$this->stamp()->handle($event);
+
+		$this->assertSame(['guardianConsentBy' => null], $event->getModifiedData());
+	}//end testNoConsentClearsTheStamp()
+
+	/**
+	 * Consent that was already given keeps its first giver, whoever saves it again.
+	 *
+	 * @return void
+	 */
+	public function testConsentAlreadyGivenKeepsItsFirstGiver(): void {
+		$event = $this->updated(
+			['guardianConsentGiven' => true],
+			['guardianConsentGiven' => true, 'guardianConsentBy' => 'first-guardian']
 		);
-		$this->makeStamp(userId: 'parent-1')->handle($event);
 
-		self::assertSame('parent-1', $event->getModifiedData()['guardianConsentBy']);
-	}//end testConsentGivenOnAnUpdateNamesTheCaller()
+		$this->stamp(uid: 'second-guardian')->handle($event);
+
+		$this->assertSame(['guardianConsentBy' => 'first-guardian'], $event->getModifiedData());
+	}//end testConsentAlreadyGivenKeepsItsFirstGiver()
 
 	/**
-	 * A write without a session keeps the stored value.
+	 * Consent newly given on an update, or given before without a recorded giver, is stamped with the user.
 	 *
 	 * @return void
 	 */
-	public function testAWriteWithoutASessionKeepsTheStoredValue(): void {
-		$stored = ['learnerId' => 'lrn-1', 'guardianConsentGiven' => true, 'guardianConsentBy' => 'parent-1', 'lifecycle' => 'submitted'];
-		$event = new ObjectUpdatingEvent(
-			OrEntityFactory::make(array_merge($stored, ['lifecycle' => 'validated']), 'subject-choice'),
-			OrEntityFactory::make($stored, 'subject-choice')
-		);
-		$this->makeStamp(userId: null)->handle($event);
+	public function testNewConsentOnAnUpdateIsStamped(): void {
+		$new = $this->updated(['guardianConsentGiven' => true], ['guardianConsentGiven' => false]);
+		$this->stamp()->handle($new);
+		$this->assertSame(['guardianConsentBy' => 'guardian'], $new->getModifiedData());
 
-		self::assertSame('parent-1', $event->getModifiedData()['guardianConsentBy']);
-	}//end testAWriteWithoutASessionKeepsTheStoredValue()
+		$unrecorded = $this->updated(['guardianConsentGiven' => true], ['guardianConsentGiven' => true, 'guardianConsentBy' => '']);
+		$this->stamp()->handle($unrecorded);
+		$this->assertSame(['guardianConsentBy' => 'guardian'], $unrecorded->getModifiedData());
+	}//end testNewConsentOnAnUpdateIsStamped()
 
 	/**
-	 * Another schema's writes are left alone.
+	 * Without a signed-in user the stored giver is kept and nobody is invented.
 	 *
 	 * @return void
 	 */
-	public function testAnotherSchemaIsLeftAlone(): void {
-		$event = new ObjectCreatingEvent(OrEntityFactory::make(['guardianConsentGiven' => true], 'enrolment'));
-		$this->makeStamp(userId: 'parent-1', slug: 'enrolment')->handle($event);
+	public function testWithoutAUserTheStoredGiverIsKept(): void {
+		$kept = $this->updated(['guardianConsentGiven' => true], ['guardianConsentGiven' => true, 'guardianConsentBy' => 'first-guardian']);
+		$this->stamp(uid: null)->handle($kept);
+		$this->assertSame(['guardianConsentBy' => 'first-guardian'], $kept->getModifiedData());
 
-		self::assertSame([], $event->getModifiedData());
-	}//end testAnotherSchemaIsLeftAlone()
+		$none = $this->created(['guardianConsentGiven' => true]);
+		$this->stamp(uid: null)->handle($none);
+		$this->assertSame(['guardianConsentBy' => null], $none->getModifiedData());
+	}//end testWithoutAUserTheStoredGiverIsKept()
 
 	/**
-	 * The stamp is wired on both create and update.
+	 * Other schemas, an unresolvable schema, a stopped event and other events are left alone.
 	 *
 	 * @return void
 	 */
-	public function testTheStampIsRegisteredForCreateAndUpdate(): void {
-		$registered = [];
-		$context = $this->createMock(IRegistrationContext::class);
-		$context->method('registerEventListener')->willReturnCallback(
-			static function (string $event, string $listener) use (&$registered): void {
-				$registered[] = $event . ' => ' . $listener;
+	public function testOtherWritesAreLeftAlone(): void {
+		$other = $this->created(['guardianConsentGiven' => true]);
+		$this->stamp(schema: 'grade-entry')->handle($other);
+		$this->assertSame([], $other->getModifiedData());
+
+		$unknown = $this->created(['guardianConsentGiven' => true]);
+		$this->stamp(schema: null)->handle($unknown);
+		$this->assertSame([], $unknown->getModifiedData());
+
+		$stopped = $this->created(['guardianConsentGiven' => true]);
+		$stopped->stopPropagation();
+		$this->stamp()->handle($stopped);
+		$this->assertSame([], $stopped->getModifiedData());
+
+		$deleting = new ObjectDeletingEvent(OrEntityFactory::make(['id' => 'c1'], 'subject-choice'));
+		$this->stamp()->handle($deleting);
+		$this->assertFalse($deleting->isPropagationStopped());
+	}//end testOtherWritesAreLeftAlone()
+
+	/**
+	 * A giver the client sends is replaced by the signed-in user.
+	 *
+	 * @return void
+	 */
+	public function testAGiverSentByTheClientIsReplaced(): void {
+		$event = $this->created(['guardianConsentGiven' => true, 'guardianConsentBy' => 'someone-else']);
+
+		$this->stamp()->handle($event);
+
+		$this->assertSame(['guardianConsentBy' => 'guardian'], $event->getModifiedData());
+	}//end testAGiverSentByTheClientIsReplaced()
+
+	/**
+	 * The stamp is routed on both create and update of a subject choice.
+	 *
+	 * @return void
+	 */
+	public function testTheStampIsRoutedForCreateAndUpdate(): void {
+		$routed = [];
+		foreach (PreWriteListenerRouter::LISTENERS as $entry) {
+			if ($entry[1] === SubjectChoiceConsentStamp::class) {
+				$routed[] = $entry[0];
 			}
-		);
-
-		(new EventListenerWiring())->registerAll(context: $context);
-		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
-			$context->registerEventListener($routedEvent, $routedListener);
 		}
 
-		self::assertContains(ObjectCreatingEvent::class . ' => ' . SubjectChoiceConsentStamp::class, $registered);
-		self::assertContains(ObjectUpdatingEvent::class . ' => ' . SubjectChoiceConsentStamp::class, $registered);
-	}//end testTheStampIsRegisteredForCreateAndUpdate()
-
-	/**
-	 * Another event, a write a guard already stopped, and a write whose
-	 * schema cannot be resolved are all left alone.
-	 *
-	 * @return void
-	 */
-	public function testForeignStoppedAndUnresolvableWritesAreLeftAlone(): void {
-		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
-		$schemaResolver->expects($this->once())->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
-		$session = $this->createMock(IUserSession::class);
-		$session->expects($this->never())->method('getUser');
-		$stamp = new SubjectChoiceConsentStamp(schemaResolver: $schemaResolver, userSession: $session);
-
-		$stamp->handle(new Event());
-
-		$stopped = new ObjectCreatingEvent(OrEntityFactory::make(['guardianConsentGiven' => true], 'subject-choice'));
-		$stopped->stopPropagation();
-		$stamp->handle($stopped);
-		self::assertSame([], $stopped->getModifiedData());
-
-		$unresolved = new ObjectCreatingEvent(OrEntityFactory::make(['guardianConsentGiven' => true], 'subject-choice'));
-		$stamp->handle($unresolved);
-		self::assertSame([], $unresolved->getModifiedData());
-	}//end testForeignStoppedAndUnresolvableWritesAreLeftAlone()
+		$this->assertContains(ObjectCreatingEvent::class, $routed);
+		$this->assertContains(ObjectUpdatingEvent::class, $routed);
+	}//end testTheStampIsRoutedForCreateAndUpdate()
 }//end class

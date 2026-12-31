@@ -25,17 +25,15 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 use OCA\Learniq\Controller\PortalFormFields;
 use OCA\Learniq\Controller\PortalStringParam;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversTrait;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * PortalFormFields.
- *
- * @covers \OCA\Learniq\Controller\PortalFormFields
  */
 #[CoversTrait(PortalFormFields::class)]
-#[UsesClass(PortalStringParam::class)]
+#[UsesTrait(PortalStringParam::class)]
 class PortalFormFieldsTest extends TestCase {
 
 	/**

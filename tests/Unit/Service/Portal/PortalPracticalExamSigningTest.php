@@ -32,19 +32,21 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * Ruud (first) and Sanne (second) sign Daan's assessment; Piet, not assigned, cannot.
- *
- * @covers \OCA\Learniq\Service\Portal\PortalPracticalExamSigning
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
- * @uses   \OCA\Learniq\Service\Portal\Support\AssessmentRowValues
- * @uses   \OCA\Learniq\Support\ObjectRow
- * @uses   \OCA\Learniq\Service\Portal\PortalPracticalExamAssessment
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalPracticalExamSigning::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
+#[UsesTrait(\OCA\Learniq\Service\Portal\Support\AssessmentRowValues::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalPracticalExamAssessment::class)]
 class PortalPracticalExamSigningTest extends TestCase {
 
 	private const RUUD = 'ee010008-0000-4000-8000-000000000701';

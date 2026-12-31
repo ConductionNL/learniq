@@ -31,12 +31,10 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Controller\ElectiveController
- * @uses   \OCA\Learniq\Tests\Support\OrEntityFactory
- */
+#[CoversClass(\OCA\Learniq\Controller\ElectiveController::class)]
 class ElectiveControllerEdgeTest extends TestCase {
 
 	/**

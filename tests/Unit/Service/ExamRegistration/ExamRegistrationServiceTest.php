@@ -26,18 +26,19 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The registration list of Thursday 8 October's F-gassen exam, read on Monday 5 October.
- *
- * @covers \OCA\Learniq\Service\ExamRegistration\ExamRegistrationService
- * @uses   \OCA\Learniq\Service\ExamRegistration\ExamRegistrationLines
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
- * @uses   \OCA\Learniq\Service\CsvCellSanitizer
- * @uses   \OCA\Learniq\Support\SerialisedRow
- * @uses   \OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates
  */
+#[CoversClass(\OCA\Learniq\Service\ExamRegistration\ExamRegistrationService::class)]
+#[UsesClass(\OCA\Learniq\Service\ExamRegistration\ExamRegistrationLines::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayException::class)]
+#[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[UsesClass(\OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates::class)]
 class ExamRegistrationServiceTest extends TestCase {
 
 	/**
@@ -122,7 +123,7 @@ class ExamRegistrationServiceTest extends TestCase {
 	}//end setUp()
 
 	private function service(): ExamRegistrationService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$filters = $config['filters'];
@@ -160,13 +161,13 @@ class ExamRegistrationServiceTest extends TestCase {
 					$this->rows[$schema][] = $object;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($object);
 
 				return $entity;
 			}
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(fn (): DateTime => new DateTime($this->now));
 
 		return new ExamRegistrationService(objectService: $objects, time: $time);

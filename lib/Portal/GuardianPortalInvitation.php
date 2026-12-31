@@ -40,7 +40,6 @@ namespace OCA\Learniq\Portal;
 
 use OCA\Learniq\Kernel\Contracts\GuardianPortalInvitationInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
-use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 use Psr\Log\LoggerInterface;
@@ -52,6 +51,8 @@ use Throwable;
  * @spec openspec/changes/portal-guardian-invitation/specs/portal-identity/spec.md
  */
 class GuardianPortalInvitation implements GuardianPortalInvitationInterface {
+
+	use PortalInvitationReplies;
 
 	/**
 	 * Portaliq's provision event (portal-identity-space REQ-PIS-001/003).
@@ -394,10 +395,7 @@ class GuardianPortalInvitation implements GuardianPortalInvitationInterface {
 			return self::MAIL_UNAVAILABLE;
 		}
 
-		$event = new ($this->invitationEventClass)(
-			appId: self::APP_ID,
-			subjectRef: $subjectRef,
-		);
+		$event = new ($this->invitationEventClass)(appId: self::APP_ID, subjectRef: $subjectRef);
 		$this->dispatch(event: $event);
 
 		$result = (string)$event->getResult();
@@ -454,31 +452,4 @@ class GuardianPortalInvitation implements GuardianPortalInvitationInterface {
 			'expiresAt'  => (string)$event->getExpiresAt(),
 		];
 	}//end letterCode()
-
-	/**
-	 * Dispatch one typed event.
-	 *
-	 * @param object $event The event.
-	 *
-	 * @return void
-	 */
-	private function dispatch(object $event): void {
-		if ($event instanceof Event === true) {
-			$this->dispatcher->dispatchTyped($event);
-		}
-	}//end dispatch()
-
-	/**
-	 * A refusal answer.
-	 *
-	 * @param string $reason The refusal reason.
-	 *
-	 * @return array{status: string, reason: string}
-	 */
-	private static function refused(string $reason): array {
-		return [
-			'status' => 'refused',
-			'reason' => $reason,
-		];
-	}//end refused()
 }//end class

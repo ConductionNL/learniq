@@ -16,12 +16,12 @@ namespace OCA\Learniq\Tests\Unit\Service\Today;
 use OCA\Learniq\Service\Today\FirstTodayCard;
 use OCA\Learniq\Service\Today\FirstTodayRules;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Today\FirstTodayCard
- * @uses   \OCA\Learniq\Service\Today\FirstTodayRules
- */
+#[CoversClass(\OCA\Learniq\Service\Today\FirstTodayCard::class)]
+#[UsesClass(\OCA\Learniq\Service\Today\FirstTodayRules::class)]
 class FirstTodayCardTest extends TestCase {
 
 	/**
@@ -30,7 +30,7 @@ class FirstTodayCardTest extends TestCase {
 	 * @return FirstTodayCard
 	 */
 	private function card(): FirstTodayCard {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters=[]): string => vsprintf($text, (array) $parameters)
 		);

@@ -28,17 +28,20 @@ use OCA\Learniq\Service\ReadableCopies;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Copies that read a cohort's sessions or a Nextcloud user.
- *
- * @covers \OCA\Learniq\Service\ReadableCopies
- * @uses   \OCA\Learniq\Service\CertificateCopies
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\ReadableCopies::class)]
+#[UsesClass(\OCA\Learniq\Service\CertificateCopies::class)]
+#[UsesClass(\OCA\Learniq\Service\HourWeekCopies::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
+#[UsesClass(\OCA\Learniq\Service\RoomNameList::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class ReadableCopiesTest extends TestCase {
 
 	/**
@@ -75,11 +78,11 @@ class ReadableCopiesTest extends TestCase {
 				['id' => 's-x', 'cohortId' => 'coh-2', 'startsAt' => '2026-09-01T09:00:00+02:00'],
 			],
 		];
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
-		$this->users = $this->createMock(originalClassName: IUserManager::class);
+		$this->users = $this->createMock(type: IUserManager::class);
 
 		return new ReadableCopies(objectService: $objectService, users: $this->users);
 	}//end copies()
@@ -151,4 +154,19 @@ class ReadableCopiesTest extends TestCase {
 		self::assertNull(actual: $result['sittingRoom']);
 		self::assertSame(expected: '2026-11-16T09:00:00+01:00', actual: $result['sittingStartsAt']);
 	}//end testASittingWithoutARoomListNamesNoRoom()
+
+	/**
+	 * A BPV hour week is stamped with its student's name and its days.
+	 *
+	 * @return void
+	 */
+	public function testAnHourWeekNamesItsStudentAndDays(): void {
+		$copies = $this->copies();
+
+		$result = $copies->derive(slug: 'bpv-hour-week', row: ['learnerRef' => 'lp-1', 'isoWeek' => '2026-W40']);
+
+		self::assertSame(expected: 'Anna Bakker', actual: $result['learnerName']);
+		self::assertNotNull(actual: $result['weekLabel']);
+		self::assertSame(expected: [], actual: $copies->derive(slug: 'unknown-schema', row: []));
+	}//end testAnHourWeekNamesItsStudentAndDays()
 }//end class

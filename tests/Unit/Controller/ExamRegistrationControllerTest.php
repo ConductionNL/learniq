@@ -33,6 +33,8 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,13 +42,12 @@ use RuntimeException;
 
 /**
  * The administration's exam registration endpoints.
- *
- * @covers \OCA\Learniq\Controller\ExamRegistrationController
- * @uses   \OCA\Learniq\Controller\CallerActionCheck
- * @uses   \OCA\Learniq\Service\CallerActions
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
- * @uses   \OCA\Learniq\Service\ExamRegistration\ExamRegistrationServices
  */
+#[CoversClass(\OCA\Learniq\Controller\ExamRegistrationController::class)]
+#[UsesClass(\OCA\Learniq\Controller\CallerActionCheck::class)]
+#[UsesClass(\OCA\Learniq\Service\CallerActions::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayException::class)]
+#[UsesClass(\OCA\Learniq\Service\ExamRegistration\ExamRegistrationServices::class)]
 class ExamRegistrationControllerTest extends TestCase {
 
 	/**
@@ -80,9 +81,9 @@ class ExamRegistrationControllerTest extends TestCase {
 	 * @return ExamRegistrationController
 	 */
 	private function controller(bool $allowed=true, array $params=[], bool $sessionEnds=false): ExamRegistrationController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('rob');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$calls   = 0;
 		$session->method('getUser')->willReturnCallback(
 			static function () use ($user, $sessionEnds, &$calls): ?IUser {
@@ -95,24 +96,24 @@ class ExamRegistrationControllerTest extends TestCase {
 			}
 		);
 
-		$auth = $this->createMock(originalClassName: ActionAuthService::class);
+		$auth = $this->createMock(type: ActionAuthService::class);
 		$call = $auth->method('requireAction')->with($this->anything(), ExamRegistrationController::ACTION);
 		if ($allowed === false) {
 			$call->willThrowException(new OCSForbiddenException('Not allowed.'));
 		}
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
-		$this->lists        = $this->createMock(originalClassName: ExamRegistrationServiceInterface::class);
-		$this->certificates = $this->createMock(originalClassName: CertificateIssueServiceInterface::class);
-		$this->today        = $this->createMock(originalClassName: AdministrationTodayServiceInterface::class);
+		$this->lists        = $this->createMock(type: ExamRegistrationServiceInterface::class);
+		$this->certificates = $this->createMock(type: CertificateIssueServiceInterface::class);
+		$this->today        = $this->createMock(type: AdministrationTodayServiceInterface::class);
 
 		return new ExamRegistrationController(
 			request: $request,
 			caller: new CallerActions(userSession: $session, actionAuth: $auth),
 			services: new ExamRegistrationServices(lists: $this->lists, certificates: $this->certificates, today: $this->today),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end controller()
 

@@ -31,18 +31,17 @@ use OCA\Learniq\Kernel\Contracts\PortalPracticalExamSigningInterface;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Controller\PortalStringParam;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Learniq\Controller\PortalFormFields;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Controller\PortalPracticalExamController
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
- */
+#[CoversClass(\OCA\Learniq\Controller\PortalPracticalExamController::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
 #[UsesTrait(PortalFormFields::class)]
-#[UsesClass(PortalStringParam::class)]
+#[UsesTrait(PortalStringParam::class)]
 class PortalPracticalExamControllerTest extends TestCase {
 
 	private PortalAssertionVerifierInterface&MockObject $verifier;

@@ -97,6 +97,7 @@ copies, restricted files never land, attribution is always stored, and NC is fla
 - **AND** the result card had already shown "Alleen bij de bron" instead of Toevoegen als kopie
 
 #### Scenario: Non-commercial material is flagged in a paid course
+<!-- @e2e exclude covered by NonCommercialWithholdingTest::testACourseThatBecomesPaidStopsServingItsNcMaterial and ::testReasonFor (phpunit) -->
 - **GIVEN** a `Material` with `license: CC-BY-NC-4.0` attached to a free course
 - **WHEN** the course is set to paid
 - **THEN** the material shows as not allowed on the course's Lesmateriaal tab and is not served to learners
@@ -109,6 +110,7 @@ embedded or played inside learniq. Reason: Schooltv's FAQ (https://schooltv.nl/v
 NTR or NPO terms were reachable. The result card and the Material card say "speelt af op schooltv.nl".
 
 #### Scenario: A Schooltv video opens at the source
+<!-- @e2e exclude covered by tests/unit-js/openMaterialComponents.test.mjs 'a Schooltv card speaks of Schooltv terms and plays at schooltv.nl' and 'material on its own terms is a link only, named by its maker or collection' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the record `/NTR/POMS/WO_NTR_20306689`
 - **WHEN** a learner opens it from a lesson
 - **THEN** schooltv.nl opens in a new tab and learniq renders no player
@@ -136,12 +138,14 @@ state whether adding makes a link or a copy before the teacher confirms.
 - **AND** choosing Toevoegen als koppeling on a CC BY 4.0 record puts the new Material in the media block
 
 #### Scenario: Options stay visible while a filter is on
+<!-- @e2e exclude covered in part by tests/unit-js/openMaterialFilterRows.test.mjs (node test: with a filter on the other levels and KlasCement list with their counts, and a licence taken out keeps its row and can be put back); that the panel draws the rows and the result total changes from 210 to 201 are not asserted -->
 - **GIVEN** a teacher at a VO school whose search for "betoog" shows level VO ticked and KlasCement unticked
 - **WHEN** she looks at the filters
 - **THEN** the other levels and KlasCement show with their counts and can be ticked
 - **AND** unticking CC BY-NC-ND 3.0 takes 210 results to 201, and its row stays so she can tick it again
 
 #### Scenario: Edurep does not answer
+<!-- @e2e exclude covered in part by tests/unit-js/openMaterialSourceDown.test.mjs (node test: a timeout sets the panel down, which says Edurep does not answer and offers Try again and Search your own files); that the panel is drawn in a browser and that already added materials stay usable are not asserted -->
 - **GIVEN** the integriq source returns a timeout
 - **WHEN** the teacher searches
 - **THEN** the panel shows "Edurep antwoordt niet" with Opnieuw proberen and Zoek in eigen bestanden
@@ -153,6 +157,7 @@ the collections on or off, and the terms link, and Open lesmateriaal via Edusour
 the reason, until a supported SURF API exists. Switching Edurep off hides the search button everywhere.
 
 #### Scenario: Edurep is switched off
+<!-- @e2e exclude covered by tests/Unit/Service/OpenMaterial/OpenMaterialSearchTest.php::testASwitchedOffSourceTurnsThePanelOff and tests/Unit/Controller/OpenMaterialControllerTest.php::testASwitchedOffSourceIsNotSearched (phpunit), and tests/unit-js/openMaterialComponents.test.mjs 'a switched-off source hides the search button and keeps the linked materials opening at the source' (node): the switch turns the panel off and refuses a search, the search button renders only for an enabled panel, and a linked material still lists with its Open at the source link -->
 - **GIVEN** the administrator switches the Edurep connection off
 - **WHEN** a teacher opens the lesson editor or the Lesmateriaal tab
 - **THEN** Zoek open lesmateriaal is not shown

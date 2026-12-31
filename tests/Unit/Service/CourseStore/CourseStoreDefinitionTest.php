@@ -26,11 +26,10 @@ namespace OCA\Learniq\Tests\Unit\Service\CourseStore;
 use OCA\Learniq\Service\CourseStore\CourseStoreDefinition;
 use OCA\Learniq\Service\CourseStore\CourseStoreDescriptor;
 use OCA\Learniq\Service\CourseStore\CourseStoreRegistryObject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\CourseStore\CourseStoreDefinition
- */
+#[CoversClass(\OCA\Learniq\Service\CourseStore\CourseStoreDefinition::class)]
 class CourseStoreDefinitionTest extends TestCase {
 
 	/**

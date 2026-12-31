@@ -21,12 +21,12 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Keuzedeel\KeuzedeelStore
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelRules
- */
+#[CoversClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelStore::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelRules::class)]
 class KeuzedeelStoreTest extends TestCase {
 
 	/**
@@ -60,7 +60,7 @@ class KeuzedeelStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveChoiceWritesWithoutRbac(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())
 			->method('saveObject')
 			->willReturnCallback(
@@ -98,7 +98,7 @@ class KeuzedeelStoreTest extends TestCase {
 			],
 			'keuzedeel-choice' => [['id' => 'kc-1', 'learnerId' => 'milan'], ['id' => 'kc-2', 'learnerId' => 'sara']],
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config = []) use ($rows): array {
 				$schema = (string) $config['filters']['schema'];

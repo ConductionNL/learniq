@@ -26,15 +26,17 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\JwsProofVerifier;
 use OCA\Learniq\Service\KeyManagementService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The verifier over a key service that must not be asked for an unreadable kid.
- *
- * @covers \OCA\Learniq\Service\JwsProofVerifier
- * @uses   \OCA\Learniq\Service\DetachedJws
- * @uses   \OCA\Learniq\Service\DetachedJwsCodec
  */
+#[CoversClass(\OCA\Learniq\Service\JwsProofVerifier::class)]
+#[UsesClass(\OCA\Learniq\Service\DetachedJws::class)]
+#[UsesClass(\OCA\Learniq\Service\DetachedJwsCodec::class)]
 class JwsProofVerifierTest extends TestCase {
 
 	/**
@@ -68,10 +70,10 @@ class JwsProofVerifierTest extends TestCase {
 	 *
 	 * @param string $jws The compact JWS.
 	 *
-	 * @dataProvider unreadableKids
 	 *
 	 * @return void
 	 */
+	#[DataProvider('unreadableKids')]
 	public function testAProofWithoutAReadableKidIsRefusedBeforeAnyKeyLookup(string $jws): void {
 		$keys = $this->createMock(KeyManagementService::class);
 		$keys->expects($this->never())->method('resolvePublicKeyByFingerprint');

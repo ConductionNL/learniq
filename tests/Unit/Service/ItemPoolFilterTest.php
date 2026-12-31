@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\ItemPoolFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tag and difficulty filtering and variant grouping of an item pool.
- *
- * @covers \OCA\Learniq\Service\ItemPoolFilter
  */
+#[CoversClass(\OCA\Learniq\Service\ItemPoolFilter::class)]
 class ItemPoolFilterTest extends TestCase {
 
 	/**
@@ -73,4 +73,17 @@ class ItemPoolFilterTest extends TestCase {
 
 		self::assertSame(['__singleton__a' => ['a']], (new ItemPoolFilter())->filterAndGroupByVariant(items: $items, poolConfig: ['difficultyMax' => 0.5]));
 	}//end testOnlyAnUpperBound()
+
+	/**
+	 * Both bounds are inclusive, and a missing difficulty fails a lower bound too.
+	 *
+	 * @return void
+	 */
+	public function testBoundsAreInclusiveAndAMissingDifficultyFailsTheLowerBound(): void {
+		$items  = [['id' => 'lo', 'difficulty' => 0.3], ['id' => 'hi', 'difficulty' => 0.7], ['id' => 'none']];
+		$filter = new ItemPoolFilter();
+
+		self::assertSame(['__singleton__lo' => ['lo'], '__singleton__hi' => ['hi']], $filter->filterAndGroupByVariant(items: $items, poolConfig: ['difficultyMin' => 0.3, 'difficultyMax' => 0.7]));
+		self::assertSame(['__singleton__hi' => ['hi']], $filter->filterAndGroupByVariant(items: $items, poolConfig: ['difficultyMin' => 0.5]));
+	}//end testBoundsAreInclusiveAndAMissingDifficultyFailsTheLowerBound()
 }//end class

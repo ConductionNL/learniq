@@ -120,18 +120,8 @@ final class ParentMessages {
 	 * @return array<string, mixed>
 	 */
 	private function row(array $thread, string $threadId, array $messages, string $staffRef): array {
-		$last = null;
-		$unread = false;
-		foreach ($messages as $message) {
-			$sender = (string)($message['senderRef'] ?? '');
-			if ($sender !== $staffRef && in_array($staffRef, (array)($message['readBy'] ?? []), true) === false) {
-				$unread = true;
-			}
-
-			if ($last === null || strcmp((string)($message['sentAt'] ?? ''), (string)($last['sentAt'] ?? '')) > 0) {
-				$last = $message;
-			}
-		}
+		$last = $this->lastOf(messages: $messages);
+		$unread = $this->hasUnread(messages: $messages, staffRef: $staffRef);
 
 		return [
 			'threadId' => $threadId,
@@ -144,6 +134,43 @@ final class ParentMessages {
 			'unread' => $unread,
 		];
 	}//end row()
+
+	/**
+	 * The newest message of a thread.
+	 *
+	 * @param list<array<string, mixed>> $messages Its messages.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function lastOf(array $messages): ?array {
+		$last = null;
+		foreach ($messages as $message) {
+			if ($last === null || strcmp((string)($message['sentAt'] ?? ''), (string)($last['sentAt'] ?? '')) > 0) {
+				$last = $message;
+			}
+		}
+
+		return $last;
+	}//end lastOf()
+
+	/**
+	 * Whether the caller has not read a message somebody else sent.
+	 *
+	 * @param list<array<string, mixed>> $messages Its messages.
+	 * @param string                     $staffRef The caller.
+	 *
+	 * @return bool
+	 */
+	private function hasUnread(array $messages, string $staffRef): bool {
+		foreach ($messages as $message) {
+			$sender = (string)($message['senderRef'] ?? '');
+			if ($sender !== $staffRef && in_array($staffRef, (array)($message['readBy'] ?? []), true) === false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasUnread()
 
 	/**
 	 * The last message on one line, cut at a word.

@@ -240,6 +240,29 @@ class CheckInServiceTest extends TestCase {
 	}//end testAnExistingMarkIsNeverOverwritten()
 
 	/**
+	 * The teacher marked the learner absent-excused; the learner's own check-in
+	 * with a valid code is told the attendance is already recorded, and the
+	 * register still shows absent-excused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/attendance/spec.md#scenario-the-teacher-already-marked-a-learner-absent
+	 */
+	public function testATeachersExcusedAbsenceSurvivesTheLearnersCheckIn(): void {
+		$service = $this->service();
+		$this->store->rows['attendance-record'] = [['id' => 'rec-1', 'sessionId' => 'ses-1', 'learnerId' => 'pupil-1', 'status' => 'absent-excused', 'markedVia' => 'teacher']];
+
+		$outcome = $service->checkIn(windowId: 'win-1', code: $this->codes()->current(windowId: 'win-1', mode: 'rotating-qr'), userId: 'pupil-1');
+
+		self::assertSame(409, $outcome->status);
+		self::assertSame('already-recorded', $outcome->reason);
+		self::assertSame(['error' => 'already_recorded'], $outcome->body);
+		self::assertCount(1, $this->records());
+		self::assertSame('absent-excused', $this->records()[0]['status']);
+		self::assertSame('teacher', $this->records()[0]['markedVia']);
+	}//end testATeachersExcusedAbsenceSurvivesTheLearnersCheckIn()
+
+	/**
 	 * A portal check-in writes as the pupil and carries the learnerRef.
 	 *
 	 * @return void

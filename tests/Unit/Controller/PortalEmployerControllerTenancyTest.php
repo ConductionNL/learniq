@@ -30,14 +30,15 @@ use OCA\Learniq\Portal\PortalAssertionVerifier;
 use OCA\Learniq\Service\Portal\PortalEmployerBookings;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The company named by the claim must lie in the organisation the assertion was signed for.
- *
- * @covers \OCA\Learniq\Controller\PortalEmployerController
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
  */
+#[CoversClass(\OCA\Learniq\Controller\PortalEmployerController::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
 class PortalEmployerControllerTenancyTest extends TestCase {
 
 	/**
@@ -179,7 +180,7 @@ class PortalEmployerControllerTenancyTest extends TestCase {
 	 * @return PortalEmployerController
 	 */
 	private function controller(string $company, ?string $organisation='school-a', mixed $claim='*', array $params=[]): PortalEmployerController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('signed');
 		$request->method('getParam')->willReturnCallback(static fn (string $name): mixed => ((['organisationRef' => $company] + $params)[$name] ?? null));
 
@@ -196,10 +197,10 @@ class PortalEmployerControllerTenancyTest extends TestCase {
 			$claims['organisationRef'] = $claim;
 		}
 
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifier::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifier::class);
 		$verifier->method('verify')->willReturn($claims);
 
-		$tenancy = $this->createMock(originalClassName: EmployerCompanyTenancy::class);
+		$tenancy = $this->createMock(type: EmployerCompanyTenancy::class);
 		$tenancy->method('holds')->willReturnCallback(
 			function (string $organisationRef, string $organisation): bool {
 				$this->asked[] = [$organisationRef, $organisation];
@@ -207,7 +208,7 @@ class PortalEmployerControllerTenancyTest extends TestCase {
 			}
 		);
 
-		$bookings = $this->createMock(originalClassName: PortalEmployerBookings::class);
+		$bookings = $this->createMock(type: PortalEmployerBookings::class);
 		foreach (['book', 'addParticipant', 'supplyBirthDate', 'substituteParticipant'] as $method) {
 			$bookings->method($method)->willReturnCallback(
 				function (string $organisationRef, array $body) use ($method): PortalOutcome {
@@ -227,13 +228,13 @@ class PortalEmployerControllerTenancyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnverifiedAssertionIsAThrottledUnauthorised(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('forged');
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifier::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifier::class);
 		$verifier->expects(self::once())->method('verify')->with('forged')->willReturn(null);
-		$tenancy = $this->createMock(originalClassName: EmployerCompanyTenancy::class);
+		$tenancy = $this->createMock(type: EmployerCompanyTenancy::class);
 		$tenancy->expects(self::never())->method('holds');
-		$bookings = $this->createMock(originalClassName: PortalEmployerBookings::class);
+		$bookings = $this->createMock(type: PortalEmployerBookings::class);
 		$bookings->expects(self::never())->method('book');
 
 		$response = (new PortalEmployerController(request: $request, verifier: $verifier, bookings: $bookings, tenancy: $tenancy))->book();

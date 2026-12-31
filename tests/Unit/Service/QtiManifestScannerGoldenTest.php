@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\QtiManifestScanner;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,9 +18,8 @@ use PHPUnit\Framework\TestCase;
  * reach every branch, against golden/QtiManifestScan.json, case by case.
  * Paths are recorded relative to the package folder. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\QtiManifestScanner
  */
+#[CoversClass(\OCA\Learniq\Service\QtiManifestScanner::class)]
 class QtiManifestScannerGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/QtiManifestScan.json';

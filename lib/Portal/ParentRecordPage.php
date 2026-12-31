@@ -249,66 +249,131 @@ class ParentRecordPage {
 		return array_merge(
 			(new ParentInboxCollections())->collections(childJoin: $childJoin),
 			[
-			$this->hidden(
-				id: 'parentAttendanceSummary',
-				schema: 'attendance-summary',
-				scopeField: 'learnerRef',
-				via: $childJoin,
-				label: 'Attendance',
-				fields: ['learnerRef', 'schoolYear', 'absentDays', 'absentAuthorisedDays', 'absentUnauthorisedDays', 'lateCount', 'lateMinutes']
-			),
-			array_merge(
-				$this->hidden(
-					id: 'parentHomework',
-					schema: 'assignment',
-					scopeField: 'learnerRefs',
-					via: $childJoin,
-					label: 'Homework',
-					fields: ['title', 'dueAt', 'cohortId', 'lifecycle']
-				),
-				self::PARENT_HOMEWORK_LISTING
-			),
-			// The lessons of her children's groups, for "Om 13:15 uur heeft ze gym."
-			// (wilgenboom/Detail); `learnerRefs` is server stamped and never projected.
-			array_merge(
-				$this->hidden(
-					id: 'parentLessons',
-					schema: 'session',
-					scopeField: 'learnerRefs',
-					via: $childJoin,
-					label: 'Lessons',
-					fields: ['title', 'startsAt', 'endsAt', 'cohortId']
-				),
-				['filter' => ['lifecycle' => 'scheduled']]
-			),
-			$this->hidden(
-				id: 'parentSubmissions',
-				schema: 'submission',
-				scopeField: 'learnerRef',
-				via: $childJoin,
-				label: 'Handed in',
-				fields: ['assignmentId', 'learnerRef', 'lifecycle', 'submittedAt']
-			),
-			$this->hidden(
-				id: 'parentSchoolEvents',
-				schema: 'school-event',
-				scopeField: 'schoolId',
-				via: $schoolJoin,
-				label: 'School events',
-				fields: ['title', 'description', 'startsAt', 'endsAt', 'kind', 'audience', 'schoolId', 'cohortIds']
-			),
-			$this->hidden(
-				id: 'parentSchoolCalendar',
-				schema: 'report-period',
-				scopeField: 'schoolId',
-				via: $schoolJoin,
-				label: 'Holidays',
-				fields: ['name', 'academicYear', 'schoolId', 'holidays', 'studyDays']
-			),
+				$this->attendanceCollection(childJoin: $childJoin),
+				$this->homeworkCollection(childJoin: $childJoin),
+				$this->lessonsCollection(childJoin: $childJoin),
+				$this->submissionsCollection(childJoin: $childJoin),
+				$this->schoolEventsCollection(schoolJoin: $schoolJoin),
+				$this->schoolCalendarCollection(schoolJoin: $schoolJoin),
 			]
 		);
-
 	}//end collections()
+
+	/**
+	 * The child's attendance summary, read for the record page only.
+	 *
+	 * @param array<string, mixed> $childJoin The shared reverse `via` join descriptor.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function attendanceCollection(array $childJoin): array {
+		return $this->hidden(
+			id: 'parentAttendanceSummary',
+			schema: 'attendance-summary',
+			scopeField: 'learnerRef',
+			via: $childJoin,
+			label: 'Attendance',
+			fields: ['learnerRef', 'schoolYear', 'absentDays', 'absentAuthorisedDays', 'absentUnauthorisedDays', 'lateCount', 'lateMinutes']
+		);
+	}//end attendanceCollection()
+
+	/**
+	 * The child's homework, with the parent homework listing.
+	 *
+	 * @param array<string, mixed> $childJoin The shared reverse `via` join descriptor.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function homeworkCollection(array $childJoin): array {
+		return array_merge(
+			$this->hidden(
+				id: 'parentHomework',
+				schema: 'assignment',
+				scopeField: 'learnerRefs',
+				via: $childJoin,
+				label: 'Homework',
+				fields: ['title', 'dueAt', 'cohortId', 'lifecycle']
+			),
+			self::PARENT_HOMEWORK_LISTING
+		);
+	}//end homeworkCollection()
+
+	/**
+	 * The lessons of her children's groups, for "Om 13:15 uur heeft ze gym." (wilgenboom/Detail).
+	 *
+	 * `learnerRefs` is server stamped and never projected.
+	 *
+	 * @param array<string, mixed> $childJoin The shared reverse `via` join descriptor.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function lessonsCollection(array $childJoin): array {
+		return array_merge(
+			$this->hidden(
+				id: 'parentLessons',
+				schema: 'session',
+				scopeField: 'learnerRefs',
+				via: $childJoin,
+				label: 'Lessons',
+				fields: ['title', 'startsAt', 'endsAt', 'cohortId']
+			),
+			['filter' => ['lifecycle' => 'scheduled']]
+		);
+	}//end lessonsCollection()
+
+	/**
+	 * What the child handed in.
+	 *
+	 * @param array<string, mixed> $childJoin The shared reverse `via` join descriptor.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function submissionsCollection(array $childJoin): array {
+		return $this->hidden(
+			id: 'parentSubmissions',
+			schema: 'submission',
+			scopeField: 'learnerRef',
+			via: $childJoin,
+			label: 'Handed in',
+			fields: ['assignmentId', 'learnerRef', 'lifecycle', 'submittedAt']
+		);
+	}//end submissionsCollection()
+
+	/**
+	 * The events of the child's school.
+	 *
+	 * @param array<string, mixed> $schoolJoin The `via` join descriptor, by the school.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function schoolEventsCollection(array $schoolJoin): array {
+		return $this->hidden(
+			id: 'parentSchoolEvents',
+			schema: 'school-event',
+			scopeField: 'schoolId',
+			via: $schoolJoin,
+			label: 'School events',
+			fields: ['title', 'description', 'startsAt', 'endsAt', 'kind', 'audience', 'schoolId', 'cohortIds']
+		);
+	}//end schoolEventsCollection()
+
+	/**
+	 * The holidays and study days of the child's school.
+	 *
+	 * @param array<string, mixed> $schoolJoin The `via` join descriptor, by the school.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function schoolCalendarCollection(array $schoolJoin): array {
+		return $this->hidden(
+			id: 'parentSchoolCalendar',
+			schema: 'report-period',
+			scopeField: 'schoolId',
+			via: $schoolJoin,
+			label: 'Holidays',
+			fields: ['name', 'academicYear', 'schoolId', 'holidays', 'studyDays']
+		);
+	}//end schoolCalendarCollection()
 
 	/**
 	 * The parent pages: one page per child first, the calendar, then the page
@@ -501,18 +566,9 @@ class ParentRecordPage {
 		$school = ['recordField' => 'schoolId', 'recordKey' => 'schoolId'];
 
 		return [
-			array_merge(
-				self::SCHOOL_EVENT_SOURCE,
-				$school
-			),
-			array_merge(
-				self::HOLIDAY_SOURCE,
-				$school
-			),
-			array_merge(
-				self::STUDY_DAY_SOURCE,
-				$school
-			),
+			array_merge(self::SCHOOL_EVENT_SOURCE, $school),
+			array_merge(self::HOLIDAY_SOURCE, $school),
+			array_merge(self::STUDY_DAY_SOURCE, $school),
 			self::CONFERENCE_SLOT_SOURCE,
 		];
 

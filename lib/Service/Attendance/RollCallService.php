@@ -94,18 +94,7 @@ class RollCallService implements RollCallServiceInterface {
 		$today = $this->access->today(zone: $zone);
 		$date = $this->validDate(date: ($date ?? $today));
 		$cohorts = $this->access->cohortsFor(user: $user);
-		$register = [
-			'date' => $date,
-			'today' => $today,
-			'cohorts' => array_map(fn (array $cohort): array => ['id' => $this->idOf(row: $cohort), 'name' => (string)($cohort['name'] ?? '')], $cohorts),
-			'cohortId' => null,
-			'cohortName' => '',
-			'sessions' => [],
-			'sessionId' => null,
-			'editable' => false,
-			'locked' => '',
-			'pupils' => [],
-		];
+		$register = $this->emptyRegister(date: $date, today: $today, cohorts: $cohorts);
 		if ($cohorts === []) {
 			return $register;
 		}
@@ -118,17 +107,55 @@ class RollCallService implements RollCallServiceInterface {
 
 		return array_merge(
 			$register,
+			$this->chosenRegister(cohort: array_merge($cohort, ['sessions' => $sessions]), session: $session),
 			[
-				'cohortId' => $this->idOf(row: $cohort),
-				'cohortName' => (string)($cohort['name'] ?? ''),
-				'sessions' => array_map(fn (array $lesson): array => $this->lessonOption(lesson: $lesson), $sessions),
-				'sessionId' => $this->idOrNull(row: $session),
 				'editable' => ($locked === ''),
 				'locked' => $locked,
 				'pupils' => $this->pupils(cohort: $cohort, records: $records, date: $date, userId: $user->getUID()),
 			]
 		);
 	}//end open()
+
+	/**
+	 * The register fields that describe the chosen group and lesson.
+	 *
+	 * @param array<string, mixed>      $cohort  The chosen group, with the day's lessons under `sessions`.
+	 * @param array<string, mixed>|null $session The chosen lesson.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function chosenRegister(array $cohort, ?array $session): array {
+		return [
+			'cohortId' => $this->idOf(row: $cohort),
+			'cohortName' => (string)($cohort['name'] ?? ''),
+			'sessions' => array_map(fn (array $lesson): array => $this->lessonOption(lesson: $lesson), $cohort['sessions']),
+			'sessionId' => $this->idOrNull(row: $session),
+		];
+	}//end chosenRegister()
+
+	/**
+	 * The register before a group is chosen: the day, today and the groups the caller may open.
+	 *
+	 * @param string                           $date    The register day.
+	 * @param string                           $today   Today.
+	 * @param array<int, array<string, mixed>> $cohorts The groups the caller may open.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function emptyRegister(string $date, string $today, array $cohorts): array {
+		return [
+			'date' => $date,
+			'today' => $today,
+			'cohorts' => array_map(fn (array $cohort): array => ['id' => $this->idOf(row: $cohort), 'name' => (string)($cohort['name'] ?? '')], $cohorts),
+			'cohortId' => null,
+			'cohortName' => '',
+			'sessions' => [],
+			'sessionId' => null,
+			'editable' => false,
+			'locked' => '',
+			'pupils' => [],
+		];
+	}//end emptyRegister()
 
 	/**
 	 * Save the marks of a group's register on a day, and answer with the register.

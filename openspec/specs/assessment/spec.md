@@ -86,6 +86,7 @@ only.
 Any AI-assisted flag review MUST be registered via the `AiFeature` schema with a DPO acknowledgement before it can be enabled (ADR-005); v1 ships with `flagReviewMode: manual` only — `ai-assisted` is a future, gated feature.
 
 #### Scenario: AI-assisted flag review gated behind AiFeature DPO acknowledgement
+@e2e exclude partly covered by tests/Unit/Lifecycle/AssessmentPublishGuardTest.php::testHermiqNotInstalledBlocksAiAssistedPublish and ::testFeatureNotDpoEnabledBlocksAiAssistedPublish (phpunit: publishing an ai-assisted assessment is refused without Hermiq or without the DPO-enabled feature) and ::testManualProctoringSkipsDpoAndLocalityChecks (manual review is not gated). The gate now reads Hermiq's feature register, not the AiFeature schema this scenario names.
 - **GIVEN** an attempt to enable `flagReviewMode: ai-assisted`
 - **WHEN** the feature is activated
 - **THEN** it is blocked unless the AI-assisted review is registered via the `AiFeature` schema with a DPO acknowledgement (ADR-005); v1 permits only `flagReviewMode: manual`
@@ -149,6 +150,7 @@ invigilator's decision, recorded through the existing review queue, changes a fl
 Act Art. 14, same discipline as the external-provider path).
 
 #### Scenario: A fullscreen exit is logged as a reviewable flag
+<!-- @e2e exclude covered by tests/unit-js/takeAssessmentFlags.test.mjs 'leaving fullscreen appends a pending-review fullscreen-exit flag', 'no fullscreen listener is attached without lockdownBrowser' and 'the flag path never writes to the assessment result' (node unit test, npm run test:js-unit); the browser's fullscreenchange event itself is not drivable in a headless run -->
 - **GIVEN** a learner taking an Assessment with `proctoring.nativeTestMode: true` and `lockdownBrowser: true`
 - **WHEN** the learner exits fullscreen during the attempt
 - **THEN** a `fullscreen-exit` flag with `reviewDecision: "pending"` is appended to the associated
@@ -285,6 +287,7 @@ required.
   for that learner and competency
 
 #### Scenario: An item author tags items by competency for cross-bank search without affecting grading
+@e2e exclude partly covered by tests/Unit/Settings/AssessmentResultAndItemFieldsTest.php::testAnItemCarriesCompetencyIdsBesideItsSubjectTags (phpunit: Item declares competencyIds and subjectTags as two separate list fields that start empty). The cross-bank filter itself is not driven there.
 
 - **GIVEN** an `Item` being authored in an `ItemBank`
 - **WHEN** the author sets `competencyIds` alongside the existing `subjectTags`
@@ -587,14 +590,16 @@ model"; PO methodetoetsen scored per subject per block).
 
 ### Requirement: ItemBankDetail exposes a QTI export action
 
-`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 3.0 export package via the
+`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 2.1 export package via the
 already-built `GET /api/assessment/qti-export` route (finding 6.3 — the backend existed with no UI trigger).
 
 #### Scenario: A coordinator exports an item bank as QTI
 
+<!-- @e2e exclude covered by tests/Unit/Controller/QtiExportControllerTest.php::testThePackageDownloads and ::testRequestsWithoutAUserOrBankAreRefused, with tests/Unit/Manifest/ItemBankQtiExportActionTest.php::testTheItemBankPageOffersTheQtiExport (phpunit): the action navigates to the export route with the bank's id and the route answers a zip package as a download named after the bank; the contents of the package are the export service's and are not run here -->
+
 - **GIVEN** an `ItemBank` with items
 - **WHEN** a coordinator clicks the "Export QTI package" action on `ItemBankDetail`
-- **THEN** a QTI 3.0 ZIP download begins, sourced from the existing `/api/assessment/qti-export` endpoint
+- **THEN** a QTI 2.1 ZIP download begins (`item-bank_<id>_qti21.zip`), sourced from the existing `/api/assessment/qti-export` endpoint
 
 ### Requirement: AssessmentDetail surfaces exam accommodations
 
@@ -615,12 +620,18 @@ accommodation surface on the assessment itself").
 be tracked over time by querying their `AssessmentResult` history (finding 6.8).
 
 #### Scenario: An AssessmentResult records the referentieniveau achieved
+@e2e exclude covered by tests/Unit/Settings/AssessmentResultAndItemFieldsTest.php::testAnAssessmentResultRecordsTheReferentieniveauAchieved (phpunit: AssessmentResult declares referentieniveau as an optional field holding 1F, 1S, 2F, 2S, 3F and 3S). OpenRegister persists the saved value.
+
+<!-- @e2e exclude covered by AssessmentResultReferentieniveauRegisterTest::testEveryStatutoryLevelIsAcceptedAndNoOtherOne and testAResultWithoutALevelIsValid (phpunit; they hold what the schema accepts, the save is OpenRegister's) -->
 
 - **GIVEN** an `AssessmentResult` for a taal or rekenen assessment
 - **WHEN** it is saved with `referentieniveau: "1F"`
 - **THEN** the value is persisted and readable on that attempt
 
 #### Scenario: A learner's referentieniveau history is visible over time
+@e2e exclude partly covered by tests/Unit/Settings/AssessmentResultAndItemFieldsTest.php::testALearnersLevelHistoryNeedsNoSchemaBeyondTheResultsThemselves (phpunit: every result names its learner and keeps its own level, which is all the query needs). Reading them back over time is not driven there.
+
+<!-- @e2e exclude covered by AssessmentResultReferentieniveauRegisterTest::testTheLevelSitsOnTheResultNextToTheLearner (phpunit; it holds that no new mechanism is declared, the learnerId query is OpenRegister's) -->
 
 - **GIVEN** a learner with multiple `AssessmentResult` rows across different academic periods, each carrying
   a `referentieniveau`
@@ -861,7 +872,7 @@ An attempt a learner starts or saves through the app, not the portal, MUST be he
 
 #### Scenario: The server starts the clock
 
-@e2e exclude security or timing property enforced on the server, not observable in the page
+<!-- @e2e exclude covered by AssessmentAttemptLimitsTest::testStartCountsAttemptsAndStampsTheServerClock (the server stamps startedAt and attemptNumber 2) and AssessmentAttemptTimeLimitListenerTest::testTheLearnerCannotMoveTheStartOrTheNumber (a later save that moves them is refused) (phpunit) -->
 
 - **GIVEN** a test with `maxAttempts: 3` and one earlier attempt by the learner
 - **WHEN** the screen creates an attempt with `startedAt` in the future and `attemptNumber: 1`
@@ -953,6 +964,8 @@ An `ItemBank` MUST hold `Item`s that any number of `Assessment`s reference, thro
 
 #### Scenario: Two tests use the same item
 
+<!-- @e2e exclude covered by AssessmentItemReferencesRegisterTest::testTwoTestsReferToTheSameItemById and testAReferenceWithoutAnItemIdIsRefused (phpunit; they hold the reference by id, the bank's single copy follows from it) -->
+
 - **GIVEN** an item bank "Breuken" with a published item "1/2 + 1/4"
 - **WHEN** a teacher adds that item to the tests "Toets blok 3" and "Herkansing blok 3"
 - **THEN** both tests reference the same item and the bank still holds one copy
@@ -974,6 +987,8 @@ An `Assessment` MUST take its items as a fixed list or a random draw from a bank
 
 #### Scenario: A teacher builds a timed test with a pass mark
 
+<!-- @e2e exclude covered by AssessmentItemReferencesRegisterTest::testATimedTestKeepsItsTimeLimitAndPassMark (phpunit; it holds what the schema accepts, the publish transition is the lifecycle's) -->
+
 - **GIVEN** an item bank with ten published items
 - **WHEN** a teacher creates a test with five of them, a time limit of 45 minutes, scoring scheme `passMark` and pass mark 5.5, and publishes it
 - **THEN** the test is `published` with those five items, the time limit and the pass mark
@@ -984,12 +999,16 @@ The scoring page MUST show one open question at a time, with every submitted att
 
 #### Scenario: A teacher marks question 3 for the whole class
 
+<!-- @e2e exclude covered by tests/unit-js/scoringPerQuestion.test.mjs 'Scenario "A teacher marks question 3 for the whole class": one question, every attempt, saved on each' (node unit test that mounts AssessmentScoringView, npm run test:js-unit) -->
+
 - **GIVEN** a test with two open questions and 25 submitted attempts
 - **WHEN** a teacher opens "Score open answers", which shows "Question 1 of 2", scores all 25 answers and saves
 - **THEN** each attempt's `manualScore` for question 1 is stored
 - **AND** after "Next question" the page shows question 2 with the 25 answers to it
 
 #### Scenario: A score above the maximum is refused
+
+<!-- @e2e exclude covered by tests/unit-js/scoringPerQuestion.test.mjs 'Scenario "A score above the maximum is refused": the field says so and nothing is saved' (node unit test that mounts AssessmentScoringView, npm run test:js-unit) -->
 
 - **GIVEN** an open question with a maximum score of 4
 - **WHEN** the teacher enters 5 for one learner
@@ -1013,6 +1032,8 @@ For an assessment with `itemSelectionMode: random-draw`, the server MUST draw th
 When `shuffleAnswerOptions` is true, the server MUST shuffle the movable answer options of each choice item per attempt, so two learners MUST be able to see the options of the same item in a different order. Options marked `fixed` MUST keep their place.
 
 #### Scenario: Neighbours open the same question
+
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testNeighboursGetIndependentAnswerOptionOrders (phpunit) -->
 
 - **GIVEN** an assessment with `shuffleAnswerOptions: true` and a choice item with four movable options
 - **WHEN** two learners each start an attempt

@@ -154,17 +154,8 @@ class ConferenceWaitlistPlacement implements IEventListener {
 	 * @return array<int, string>
 	 */
 	private function placedTeachers(string $signupId): array {
-		$slots = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => self::SLOT_SCHEMA,
-					'signupId' => $signupId,
-				],
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => self::SLOT_SCHEMA, 'signupId' => $signupId];
+		$slots = $this->objectService->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false);
 
 		$teachers = [];
 		foreach ($slots as $slot) {

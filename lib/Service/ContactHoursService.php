@@ -264,16 +264,11 @@ class ContactHoursService implements ContactHoursServiceInterface {
 		$given = [];
 		$held = [];
 		foreach ($rows as $row) {
-			$day = substr((string)($row['startsAt'] ?? ''), 0, 10);
-			if ($day < $from || $day > $to || ($row['lifecycle'] ?? '') === 'cancelled') {
+			if ($this->heldInPeriod(row: $row, from: $from, to: $to) === false) {
 				continue;
 			}
 
-			$courseId = (string)($row['courseId'] ?? '');
-			if ($courseId === '') {
-				$courseId = (string)($byName[mb_strtolower((string)($row['subject'] ?? ($row['title'] ?? '')))] ?? '');
-			}
-
+			$courseId = $this->courseIdOf(row: $row, byName: $byName);
 			if ($courseId === '') {
 				continue;
 			}
@@ -287,6 +282,38 @@ class ContactHoursService implements ContactHoursServiceInterface {
 
 		return [$given, $held];
 	}//end given()
+
+	/**
+	 * Whether a lesson falls inside the period and was not cancelled.
+	 *
+	 * @param array<string, mixed> $row  The lesson.
+	 * @param string               $from First day (Y-m-d).
+	 * @param string               $to   Last day (Y-m-d).
+	 *
+	 * @return bool True for a lesson that was (or is to be) held in the period.
+	 */
+	private function heldInPeriod(array $row, string $from, string $to): bool {
+		$day = substr((string)($row['startsAt'] ?? ''), 0, 10);
+
+		return $day >= $from && $day <= $to && ($row['lifecycle'] ?? '') !== 'cancelled';
+	}//end heldInPeriod()
+
+	/**
+	 * A lesson's course: its own course id, else the course named by its subject or title.
+	 *
+	 * @param array<string, mixed> $row    The lesson.
+	 * @param array<string, string> $byName Period course ids keyed by lower-cased name.
+	 *
+	 * @return string The course id, or '' when the lesson has no known course.
+	 */
+	private function courseIdOf(array $row, array $byName): string {
+		$courseId = (string)($row['courseId'] ?? '');
+		if ($courseId !== '') {
+			return $courseId;
+		}
+
+		return (string)($byName[mb_strtolower((string)($row['subject'] ?? ($row['title'] ?? '')))] ?? '');
+	}//end courseIdOf()
 
 	/**
 	 * Attended hours per learner and course, from records on held lessons.

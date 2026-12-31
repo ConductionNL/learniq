@@ -11,16 +11,17 @@ namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
 use OCA\Learniq\Lifecycle\ReviewPanelGate;
 use OCA\Learniq\Service\AdmissionPanelReads;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The gate refuses an admission decision the round's review panel has not reached.
  *
  * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
- *
- * @covers \OCA\Learniq\Lifecycle\ReviewPanelGate
- * @uses   \OCA\Learniq\Lifecycle\ReviewPanelDecision
  */
+#[CoversClass(\OCA\Learniq\Lifecycle\ReviewPanelGate::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\ReviewPanelDecision::class)]
 class ReviewPanelGateTest extends TestCase {
 
 	/**
@@ -32,7 +33,7 @@ class ReviewPanelGateTest extends TestCase {
 	 * @return array{0: ReviewPanelGate, 1: AdmissionPanelReads} The gate and its reads double.
 	 */
 	private function gate(?array $round, array $advice=[]): array {
-		$reads = $this->createMock(originalClassName: AdmissionPanelReads::class);
+		$reads = $this->createMock(type: AdmissionPanelReads::class);
 		$reads->method('object')->willReturn($round);
 		$reads->method('adviceOn')->willReturn($advice);
 
@@ -126,7 +127,7 @@ class ReviewPanelGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsRoundAndAdviceByTheApplicationIds(): void {
-		$reads = $this->createMock(originalClassName: AdmissionPanelReads::class);
+		$reads = $this->createMock(type: AdmissionPanelReads::class);
 		$reads->expects(self::once())->method('object')
 			->with('admissions-round', 'round-9')
 			->willReturn(['panelMemberIds' => ['a']]);

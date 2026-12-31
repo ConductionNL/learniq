@@ -28,12 +28,12 @@ use OCA\Learniq\Lifecycle\GuardianSubmitVerdict;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Lifecycle\GuardianSubmitCheck
- * @uses   \OCA\Learniq\Lifecycle\GuardianSubmitVerdict
- */
+#[CoversClass(\OCA\Learniq\Lifecycle\GuardianSubmitCheck::class)]
+#[UsesClass(\OCA\Learniq\Lifecycle\GuardianSubmitVerdict::class)]
 final class GuardianSubmitCheckTest extends TestCase {
 
 	/**

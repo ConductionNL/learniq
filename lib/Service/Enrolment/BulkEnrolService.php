@@ -73,38 +73,78 @@ class BulkEnrolService implements BulkEnrolServiceInterface {
 	 */
 	#[\Override]
 	public function enrol(array $course, array $cohort): array {
-		$outcome = ['enrolled' => 0, 'skipped' => 0, 'refused' => []];
+		$outcome  = ['enrolled' => 0, 'skipped' => 0, 'refused' => []];
+		$template = $this->enrolmentTemplate(course: $course, cohort: $cohort);
+		foreach ($this->learnerIdsOf(cohort: $cohort) as $learnerId) {
+			$result = $this->enrolOne(template: $template, learnerId: $learnerId);
+			if ($result === 'refused') {
+				$outcome['refused'][] = $learnerId;
+				continue;
+			}
+
+			$outcome[$result]++;
+		}
+
+		return $outcome;
+	}//end enrol()
+
+	/**
+	 * The group's learner ids: strings only, no blanks, each once.
+	 *
+	 * @param array<string, mixed> $cohort The group.
+	 *
+	 * @return list<string>
+	 */
+	private function learnerIdsOf(array $cohort): array {
 		$learnerIds = array_filter(
 			(array)($cohort['learnerIds'] ?? []),
 			static fn (mixed $id): bool => is_string($id) === true && $id !== ''
 		);
-		$learnerIds = array_values(array_unique($learnerIds));
 
-		foreach ($learnerIds as $learnerId) {
-			if ($this->hasOpenEnrolment(courseId: (string)$course['id'], learnerId: $learnerId) === true) {
-				$outcome['skipped']++;
-				continue;
-			}
+		return array_values(array_unique($learnerIds));
+	}//end learnerIdsOf()
 
-			try {
-				$this->objectService->saveObject(
-					object: [
-						'learnerId' => $learnerId,
-						'courseId' => (string)$course['id'],
-						'cohortId' => (string)$cohort['id'],
-						'source' => 'bulk',
-						'tenant_id' => (string)($course['tenant_id'] ?? ''),
-					],
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'enrolment'))
-				);
-				$outcome['enrolled']++;
-			} catch (Throwable $exception) {
-				$outcome['refused'][] = $learnerId;
-			}
-		}//end foreach
+	/**
+	 * The enrolment fields every learner of this bulk run shares.
+	 *
+	 * @param array<string, mixed> $course The course.
+	 * @param array<string, mixed> $cohort The group.
+	 *
+	 * @return array{courseId: string, cohortId: string, source: string, tenant_id: string}
+	 */
+	private function enrolmentTemplate(array $course, array $cohort): array {
+		return [
+			'courseId'  => (string)$course['id'],
+			'cohortId'  => (string)$cohort['id'],
+			'source'    => 'bulk',
+			'tenant_id' => (string)($course['tenant_id'] ?? ''),
+		];
+	}//end enrolmentTemplate()
 
-		return $outcome;
-	}//end enrol()
+	/**
+	 * Enrol one learner unless an open enrolment exists.
+	 *
+	 * @param array{courseId: string, cohortId: string, source: string, tenant_id: string} $template  The shared enrolment fields.
+	 * @param string                                                                         $learnerId The learner.
+	 *
+	 * @return string 'skipped' when already enrolled, 'refused' when the store refuses, otherwise 'enrolled'.
+	 */
+	private function enrolOne(array $template, string $learnerId): string {
+		if ($this->hasOpenEnrolment(courseId: $template['courseId'], learnerId: $learnerId) === true) {
+			return 'skipped';
+		}
+
+		try {
+			$this->objectService->saveObject(
+				object: ['learnerId' => $learnerId] + $template,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'enrolment'))
+			);
+		} catch (Throwable $exception) {
+			return 'refused';
+		}
+
+		return 'enrolled';
+	}//end enrolOne()
 
 	/**
 	 * Whether the learner already holds an open enrolment for the course.
@@ -115,17 +155,8 @@ class BulkEnrolService implements BulkEnrolServiceInterface {
 	 * @return bool
 	 */
 	private function hasOpenEnrolment(string $courseId, string $learnerId): bool {
-		$rows = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => 'enrolment',
-					'courseId' => $courseId,
-					'learnerId' => $learnerId,
-				],
-			],
-			_rbac: false
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => 'enrolment', 'courseId' => $courseId, 'learnerId' => $learnerId];
+		$rows = $this->objectService->findAll(config: ['filters' => $filters], _rbac: false);
 
 		foreach ($rows as $row) {
 			$data = $row;

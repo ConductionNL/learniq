@@ -28,18 +28,20 @@ use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * Ruud assesses Daan at the 9.00 sitting; another assessor's sitting grants him nothing.
- *
- * @covers \OCA\Learniq\Service\Portal\PortalPracticalExamAssessment
- * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
- * @uses   \OCA\Learniq\Service\Portal\Support\AssessmentRowValues
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\PortalPracticalExamAssessment::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
+#[UsesTrait(\OCA\Learniq\Service\Portal\Support\AssessmentRowValues::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class PortalPracticalExamAssessmentTest extends TestCase {
 
 	private const RUUD = 'ee010008-0000-4000-8000-000000000701';

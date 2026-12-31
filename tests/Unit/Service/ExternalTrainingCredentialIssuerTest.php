@@ -29,12 +29,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\ExternalTrainingCredentialIssuer
- */
+#[CoversClass(\OCA\Learniq\Service\ExternalTrainingCredentialIssuer::class)]
 class ExternalTrainingCredentialIssuerTest extends TestCase {
 
 	/**
@@ -72,9 +71,9 @@ class ExternalTrainingCredentialIssuerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->training = $this->createMock(originalClassName: ExternalTrainingService::class);
-		$this->signing  = $this->createMock(originalClassName: CredentialSigningService::class);
-		$this->objects  = $this->createMock(originalClassName: ObjectService::class);
+		$this->training = $this->createMock(type: ExternalTrainingService::class);
+		$this->signing  = $this->createMock(type: CredentialSigningService::class);
+		$this->objects  = $this->createMock(type: ObjectService::class);
 		$this->saves    = [];
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {

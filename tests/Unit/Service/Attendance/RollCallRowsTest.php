@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Attendance;
 
 use OCA\Learniq\Service\Attendance\RollCallRows;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The shared row helpers of the roll call services, through a bare user of the trait.
  */
-#[CoversClass(RollCallRows::class)]
+#[CoversTrait(RollCallRows::class)]
 class RollCallRowsTest extends TestCase {
 
 	/**

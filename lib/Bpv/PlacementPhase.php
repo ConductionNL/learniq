@@ -141,11 +141,7 @@ final class PlacementPhase {
 			(float) ($placement['hoursWaitingTotal'] ?? 0),
 		];
 		foreach ($visits as $visit) {
-			$facts[] = [
-				(string) ($visit['visitKind'] ?? ''),
-				(string) ($visit['lifecycle'] ?? ''),
-				(string) ($visit['plannedAt'] ?? ''),
-			];
+			$facts[] = [(string) ($visit['visitKind'] ?? ''), (string) ($visit['lifecycle'] ?? ''), (string) ($visit['plannedAt'] ?? '')];
 		}
 
 		return hash('sha256', (string) json_encode($facts));

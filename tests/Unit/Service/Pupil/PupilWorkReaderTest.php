@@ -19,13 +19,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the work, late-mark and visit queries, over a store that ignores the filters.
- *
- * @covers \OCA\Learniq\Service\Pupil\PupilWorkReader
  */
+#[CoversClass(\OCA\Learniq\Service\Pupil\PupilWorkReader::class)]
 class PupilWorkReaderTest extends TestCase {
 
 	/**
@@ -65,7 +65,7 @@ class PupilWorkReaderTest extends TestCase {
 				$this->finds[] = [(string)$id, $options->schema];
 				foreach ($rows as $row) {
 					if (is_array($row) === true && (string)($row['id'] ?? '') === (string)$id) {
-						$entity = $this->createMock(originalClassName: ObjectEntity::class);
+						$entity = $this->createMock(type: ObjectEntity::class);
 						$entity->method('jsonSerialize')->willReturn($row);
 						return $entity;
 					}

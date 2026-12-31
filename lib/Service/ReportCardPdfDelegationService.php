@@ -251,16 +251,8 @@ class ReportCardPdfDelegationService implements LifecycleGuardInterface, ReportC
 			return null;
 		}
 
-		$payload = [
-			'reportCardId' => $reportCard['id'] ?? ($reportCard['uuid'] ?? null),
-			'subjectGrades' => $reportCard['subjectGrades'] ?? [],
-			'mentorComment' => $reportCard['mentorComment'] ?? null,
-			'attendanceSummary' => $reportCard['attendanceSummary'] ?? null,
-			'templateSlug' => $this->resolveTemplateSlug(reportCard: $reportCard),
-		];
-
 		$requestOptions = [
-			'json' => $payload,
+			'json' => $this->payloadOf(reportCard: $reportCard),
 			'timeout' => 60,
 			'headers' => [
 				'Authorization' => 'Bearer ' . $apiToken,
@@ -277,6 +269,23 @@ class ReportCardPdfDelegationService implements LifecycleGuardInterface, ReportC
 
 		return $body;
 	}//end callDocudeskRender()
+
+	/**
+	 * The render request for one report card: its grades, mentor comment, attendance and template.
+	 *
+	 * @param array<string,mixed> $reportCard The report card.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function payloadOf(array $reportCard): array {
+		return [
+			'reportCardId' => $reportCard['id'] ?? ($reportCard['uuid'] ?? null),
+			'subjectGrades' => $reportCard['subjectGrades'] ?? [],
+			'mentorComment' => $reportCard['mentorComment'] ?? null,
+			'attendanceSummary' => $reportCard['attendanceSummary'] ?? null,
+			'templateSlug' => $this->resolveTemplateSlug(reportCard: $reportCard),
+		];
+	}//end payloadOf()
 
 	/**
 	 * Resolve the `templateSlug` to send docudesk: the assigned

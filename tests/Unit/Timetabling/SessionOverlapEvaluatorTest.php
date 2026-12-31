@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Timetabling;
 
 use OCA\Learniq\Timetabling\SessionOverlapEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SessionOverlapEvaluator::exceedsCapacity().
- *
- * @covers \OCA\Learniq\Timetabling\SessionOverlapEvaluator
  */
+#[CoversClass(\OCA\Learniq\Timetabling\SessionOverlapEvaluator::class)]
 class SessionOverlapEvaluatorTest extends TestCase {
 
 	/**

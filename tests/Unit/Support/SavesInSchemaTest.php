@@ -23,13 +23,13 @@ use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SavesInSchema.
- *
- * @covers \OCA\Learniq\Support\SavesInSchema
  */
+#[CoversTrait(SavesInSchema::class)]
 class SavesInSchemaTest extends TestCase {
 
 	/**

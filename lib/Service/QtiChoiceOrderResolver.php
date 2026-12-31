@@ -60,12 +60,29 @@ class QtiChoiceOrderResolver implements QtiChoiceOrderResolverInterface {
 	 */
 	#[\Override]
 	public function resolveOrder(array $item): ?array {
-		if (($item['interactionType'] ?? null) !== 'choice') {
+		$choiceNodes = $this->choiceNodesOf(item: $item);
+		if ($choiceNodes === null) {
 			return null;
 		}
 
-		$qtiBody = $item['qtiBody'] ?? '';
-		if (is_string($qtiBody) === false || trim($qtiBody) === '') {
+		$classified = $this->classifyChoices(choiceNodes: $choiceNodes);
+		if (empty($classified['declaredOrder']) === true) {
+			return null;
+		}
+
+		return $this->assembleOptionOrder(classified: $classified);
+	}//end resolveOrder()
+
+	/**
+	 * The simpleChoice nodes of a choice item's QTI body, or null when there is none to read.
+	 *
+	 * @param array<string, mixed> $item The item.
+	 *
+	 * @return DOMNodeList|null The nodes.
+	 */
+	private function choiceNodesOf(array $item): ?DOMNodeList {
+		$qtiBody = self::choiceBodyOf(item: $item);
+		if ($qtiBody === null) {
 			return null;
 		}
 
@@ -79,13 +96,28 @@ class QtiChoiceOrderResolver implements QtiChoiceOrderResolverInterface {
 			return null;
 		}
 
-		$classified = $this->classifyChoices(choiceNodes: $choiceNodes);
-		if (empty($classified['declaredOrder']) === true) {
+		return $choiceNodes;
+	}//end choiceNodesOf()
+
+	/**
+	 * The QTI body of a choice item, or null when the item is no choice item or has no body.
+	 *
+	 * @param array<string, mixed> $item The item.
+	 *
+	 * @return string|null The body.
+	 */
+	private static function choiceBodyOf(array $item): ?string {
+		if (($item['interactionType'] ?? null) !== 'choice') {
 			return null;
 		}
 
-		return $this->assembleOptionOrder(classified: $classified);
-	}//end resolveOrder()
+		$qtiBody = $item['qtiBody'] ?? '';
+		if (is_string($qtiBody) === false || trim($qtiBody) === '') {
+			return null;
+		}
+
+		return $qtiBody;
+	}//end choiceBodyOf()
 
 	/**
 	 * Classify each declared `simpleChoice` by its QTI `fixed` attribute.

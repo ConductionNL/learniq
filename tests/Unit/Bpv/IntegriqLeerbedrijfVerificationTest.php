@@ -34,12 +34,14 @@ use OCA\Learniq\Service\ConnectionReportService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Bpv\IntegriqLeerbedrijfVerification
- * @uses   \OCA\Learniq\Support\EventGetter
- */
+#[CoversClass(\OCA\Learniq\Bpv\IntegriqLeerbedrijfVerification::class)]
+#[UsesClass(\OCA\Learniq\Support\EventGetter::class)]
 class IntegriqLeerbedrijfVerificationTest extends TestCase {
 
 	/**
@@ -58,13 +60,13 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	 * @return IntegriqLeerbedrijfVerification
 	 */
 	private function provider(callable $handler, bool $installed = true): IntegriqLeerbedrijfVerification {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback($handler);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturn($installed);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-24 10:00:00'));
-		$reports = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reports = $this->createMock(type: ConnectionReportService::class);
 		$reports->method('observe')->willReturnCallback(
 			function (string $key, string $status, string $reason): void {
 				$this->observed[] = [$key, $status];
@@ -205,13 +207,13 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	 *
 	 * Runs in its own process: the foreign class takes the place of the contract copy there only.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnIntegriqLookupClassThatIsNoEventIsPending(): void {
 		eval('namespace OCA\Integriq\Event; class TrainingCompanyLookupRequestedEvent { public function __construct(mixed ...$arguments) {} }');
 		$dispatched = false;

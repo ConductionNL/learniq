@@ -28,17 +28,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Listener\BpvLeerbedrijfVerificationHandler
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\ListenerSlugContract
- */
+#[CoversClass(\OCA\Learniq\Listener\BpvLeerbedrijfVerificationHandler::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSlugContract::class)]
 class BpvLeerbedrijfVerificationGuardsTest extends TestCase {
 
 	/** @var ObjectService&MockObject */
@@ -133,7 +133,7 @@ class BpvLeerbedrijfVerificationGuardsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
 	 */
 	public function testANonArrayVerificationMeansTheDefaultProvider(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects(self::once())
 			->method('get')
 			->with(IntegriqLeerbedrijfVerification::class)

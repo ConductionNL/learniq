@@ -14,6 +14,7 @@ import { test } from 'node:test'
 import {
 	applyPageOverlay,
 	buildProfiledManifest,
+	gateViewsOfPage,
 	resolveNavPlaceholders,
 	resolveProfileNav,
 } from '../../src/utils/structureProfile.js'
@@ -217,4 +218,33 @@ test('page overlays apply in order, skip unknown pages with a warning and respec
 	} finally {
 		console.warn = warn
 	}
+})
+
+test('a gated view is kept only for a reader it passes for, with the widgets only it placed', () => {
+	const page = {
+		id: 'Dashboard',
+		config: {
+			defaultView: 'coach',
+			layout: [],
+			widgets: [{ id: 'shared' }, { id: 'own' }, { id: 'mine' }],
+			views: [
+				{ id: 'main', layout: [{ widgetId: 'shared' }, { widgetId: 'mine' }] },
+				{ id: 'coach', visibleIf: { role: 'a' }, layout: [{ widgetId: 'shared' }, { widgetId: 'own' }] },
+			],
+		},
+	}
+	const passes = (predicate, runtime) => predicate.role === runtime.role
+	const out = gateViewsOfPage(page, { base: { runtime: { role: 'b' } }, passes })
+	assert.deepEqual(out.config.views.map((view) => view.id), ['main'])
+	assert.deepEqual(out.config.widgets.map((widget) => widget.id), ['shared', 'mine'])
+	assert.equal(out.config.defaultView, 'main')
+	const own = gateViewsOfPage(page, { base: { runtime: { role: 'a' } }, passes })
+	assert.deepEqual(own.config.views[1], { id: 'coach', layout: page.config.views[1].layout })
+	assert.equal(own.config.widgets.length, 3)
+	assert.equal(own.config.defaultView, 'coach')
+	// Without an evaluator a gated view is dropped: unknown means no.
+	assert.deepEqual(gateViewsOfPage(page, { base: {} }).config.views.map((view) => view.id), ['main'])
+	// A page without a gated view is returned as it is.
+	const plain = { id: 'P', config: { views: [{ id: 'x', layout: [] }] } }
+	assert.equal(gateViewsOfPage(plain, { base: {} }), plain)
 })

@@ -25,14 +25,17 @@ namespace OCA\Learniq\Tests\Unit\Proctoring;
 
 use DateTimeImmutable;
 use OCA\Learniq\Proctoring\FlagReview;
+use OCA\Learniq\Proctoring\FlagWrite;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins FlagReview::review() per case: the flags as written, or the refusal.
- *
- * @covers \OCA\Learniq\Proctoring\FlagReview
  */
+#[CoversClass(\OCA\Learniq\Proctoring\FlagReview::class)]
+#[UsesClass(FlagWrite::class)]
 class FlagReviewTest extends TestCase {
 
 	private const NOW = '2026-10-01T09:00:00+00:00';

@@ -26,6 +26,7 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\LessonProgress;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -35,9 +36,8 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * Pins every ObjectService call LessonProgress::record() makes, per scenario,
  * against tests/Unit/Service/golden/LessonProgress.json. With RECORD_GOLDEN=1
  * the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Service\LessonProgress
  */
+#[CoversClass(\OCA\Learniq\Service\LessonProgress::class)]
 class LessonProgressGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/LessonProgress.json';

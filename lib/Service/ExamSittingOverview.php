@@ -183,9 +183,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 
 		$people = [];
 		foreach ($this->rows(schema: 'invigilator-availability', filters: ['examPeriodId' => (string)($sitting['examPeriodId'] ?? '')]) as $slot) {
-			$from = strtotime((string)($slot['availableFrom'] ?? ''));
-			$until = strtotime((string)($slot['availableUntil'] ?? ''));
-			if ($from !== false && $until !== false && $from <= $start && $until >= $end) {
+			if (self::slotCovers(slot: $slot, span: [$start, $end]) === true) {
 				$people[(string)($slot['invigilatorId'] ?? '')] = true;
 			}
 		}
@@ -194,6 +192,22 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 
 		return array_keys($people);
 	}//end coveringAvailability()
+
+	/**
+	 * Whether an availability slot spans the whole sitting.
+	 *
+	 * @param array<string, mixed> $slot The availability slot.
+	 * @param array{0: int, 1: int} $span The sitting start and end timestamps.
+	 *
+	 * @return bool True when the slot starts no later and ends no earlier than the sitting.
+	 */
+	private static function slotCovers(array $slot, array $span): bool {
+		[$start, $end] = $span;
+		$from  = strtotime((string)($slot['availableFrom'] ?? ''));
+		$until = strtotime((string)($slot['availableUntil'] ?? ''));
+
+		return $from !== false && $until !== false && $from <= $start && $until >= $end;
+	}//end slotCovers()
 
 	/**
 	 * Learners in the sitting's classes with an accommodation that applies to it.
@@ -215,16 +229,10 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 					continue;
 				}
 
-				$entry = ($byLearner[$learner] ?? ['learnerId' => $learner, 'extraTimePercent' => 0, 'separateRoom' => false]);
-				if (($row['accommodationKind'] ?? '') === 'extra-time-percentage') {
-					$entry['extraTimePercent'] = max($entry['extraTimePercent'], (int)($row['value'] ?? 0));
-				}
-
-				if (($row['accommodationKind'] ?? '') === 'separate-room') {
-					$entry['separateRoom'] = true;
-				}
-
-				$byLearner[$learner] = $entry;
+				$byLearner[$learner] = self::withAccommodation(
+					entry: ($byLearner[$learner] ?? ['learnerId' => $learner, 'extraTimePercent' => 0, 'separateRoom' => false]),
+					row: $row
+				);
 			}
 		}//end foreach
 
@@ -242,6 +250,28 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 			)
 		);
 	}//end accommodations()
+
+	/**
+	 * A learner's accommodation entry with one more accommodation row applied:
+	 * the largest extra-time percentage wins, a separate room sticks.
+	 *
+	 * @param array{learnerId: string, extraTimePercent: int, separateRoom: bool} $entry The entry so far.
+	 * @param array<string, mixed>                                                $row   The accommodation row.
+	 *
+	 * @return array{learnerId: string, extraTimePercent: int, separateRoom: bool} The entry.
+	 */
+	private static function withAccommodation(array $entry, array $row): array {
+		$kind = ($row['accommodationKind'] ?? '');
+		if ($kind === 'extra-time-percentage') {
+			$entry['extraTimePercent'] = max($entry['extraTimePercent'], (int)($row['value'] ?? 0));
+		}
+
+		if ($kind === 'separate-room') {
+			$entry['separateRoom'] = true;
+		}
+
+		return $entry;
+	}//end withAccommodation()
 
 	/**
 	 * The end time with extra time applied, rounded up to the minute.

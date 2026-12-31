@@ -234,17 +234,8 @@ class ReportCardPublishHandler implements IEventListener {
 	 * @spec openspec/specs/report-card/spec.md#requirement-report-card-parent-notifications-find-the-learners-profile-on-ncuserid
 	 */
 	private function profileWithParents(string $learnerId): ?array {
-		$profiles = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::LEARNER_PROFILE_SCHEMA,
-					'ncUserId' => $learnerId,
-				],
-				'limit' => 1,
-			],
-			_rbac: false
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::LEARNER_PROFILE_SCHEMA, 'ncUserId' => $learnerId];
+		$profiles = $this->objectService->findAll(['filters' => $filters, 'limit' => 1], _rbac: false);
 
 		if (empty($profiles) === true) {
 			return null;

@@ -27,14 +27,14 @@ use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\Learniq\Service\CourseStore\CourseStorePublisher;
 use OCP\AppFramework\Http;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\Service\CourseStore\CourseStorePublication
- * @uses   \OCA\Learniq\Exception\SharingBlockedException
- */
+#[CoversClass(\OCA\Learniq\Service\CourseStore\CourseStorePublication::class)]
+#[UsesClass(\OCA\Learniq\Exception\SharingBlockedException::class)]
 class CourseStorePublicationTest extends TestCase {
 
 	/**
@@ -65,9 +65,9 @@ class CourseStorePublicationTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->publisher    = $this->createMock(originalClassName: CourseStorePublisher::class);
-		$this->shareService = $this->createMock(originalClassName: CourseShareExportService::class);
-		$this->user         = $this->createMock(originalClassName: IUser::class);
+		$this->publisher    = $this->createMock(type: CourseStorePublisher::class);
+		$this->shareService = $this->createMock(type: CourseShareExportService::class);
+		$this->user         = $this->createMock(type: IUser::class);
 		$this->user->method('getUID')->willReturn('docent-07');
 	}//end setUp()
 

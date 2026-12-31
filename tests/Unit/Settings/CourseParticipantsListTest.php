@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Settings;
 
 use OCA\Learniq\Tests\Support\RegisterSchemaPayloads;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The enrolment's certificate fields, the certificateStatus calculation and the CourseParticipants page.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CourseParticipantsListTest extends TestCase {
 
 	use RegisterSchemaPayloads;

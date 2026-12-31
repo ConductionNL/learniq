@@ -211,8 +211,7 @@ class ElectiveSignUpRules implements IEventListener {
 			return self::NOT_IN_OFFER;
 		}
 
-		$learnerId = (string)($signUp['learnerId'] ?? '');
-		if ($caller['staff'] === false && $caller['integration'] === false && $learnerId !== $caller['uid']) {
+		if ($this->writesForAnother(signUp: $signUp, caller: $caller) === true) {
 			return self::OWN_NAME;
 		}
 
@@ -228,6 +227,22 @@ class ElectiveSignUpRules implements IEventListener {
 
 		return $this->placesRefusal(offer: $offer, signUp: $signUp, key: $key);
 	}//end refusal()
+
+	/**
+	 * Whether a caller who is neither staff nor an integration writes a sign-up for someone else.
+	 *
+	 * @param array<string, mixed>                                                     $signUp The sign-up as it would be written.
+	 * @param array{uid: string, admin: bool, staff: bool, integration: bool, via: string} $caller The writer.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#requirement-every-sign-up-obeys-the-same-rules-whoever-writes-it
+	 */
+	private function writesForAnother(array $signUp, array $caller): bool {
+		$learnerId = (string)($signUp['learnerId'] ?? '');
+
+		return $this->actsForTheSchool(caller: $caller) === false && $learnerId !== $caller['uid'];
+	}//end writesForAnother()
 
 	/**
 	 * The offer's lesson with this key, or null.
@@ -262,6 +277,23 @@ class ElectiveSignUpRules implements IEventListener {
 			return self::ONLY_STAFF_PLACE;
 		}
 
+		$offerRefusal = $this->offerRefusal(offer: $offer, signUp: $signUp);
+		if ($offerRefusal !== null) {
+			return $offerRefusal;
+		}
+
+		return $this->windowRefusal(mayIgnoreWindow: $placing, window: $window, now: $now);
+	}//end entryRefusal()
+
+	/**
+	 * The offer is not open, or the learner is not among its eligible learners.
+	 *
+	 * @param array<string, mixed> $offer  The offer.
+	 * @param array<string, mixed> $signUp The sign-up.
+	 *
+	 * @return string|null
+	 */
+	private function offerRefusal(array $offer, array $signUp): ?string {
 		if (($offer['lifecycle'] ?? 'draft') !== 'open') {
 			return self::OFFER_NOT_OPEN;
 		}
@@ -271,8 +303,8 @@ class ElectiveSignUpRules implements IEventListener {
 			return self::NOT_ELIGIBLE;
 		}
 
-		return $this->windowRefusal(mayIgnoreWindow: $placing, window: $window, now: $now);
-	}//end entryRefusal()
+		return null;
+	}//end offerRefusal()
 
 	/**
 	 * The window, unless the writer may ignore it.
@@ -332,15 +364,39 @@ class ElectiveSignUpRules implements IEventListener {
 	 * @return string|null
 	 */
 	private function withdrawalRefusal(string $lessonStart, array $window, array $caller, DateTimeImmutable $now): ?string {
-		$start = strtotime($lessonStart);
-		if ($start !== false && $now->getTimestamp() >= $start) {
+		if ($this->hasStarted(lessonStart: $lessonStart, now: $now) === true) {
 			return self::STARTED;
 		}
 
-		if ($caller['staff'] === false && $caller['integration'] === false && $this->electives->isOpen(window: $window, now: $now) === false) {
+		if ($this->actsForTheSchool(caller: $caller) === false && $this->electives->isOpen(window: $window, now: $now) === false) {
 			return self::CLOSED;
 		}
 
 		return null;
 	}//end withdrawalRefusal()
+
+	/**
+	 * Whether the lesson has started.
+	 *
+	 * @param string            $lessonStart The lesson's start.
+	 * @param DateTimeImmutable $now         Now.
+	 *
+	 * @return bool
+	 */
+	private function hasStarted(string $lessonStart, DateTimeImmutable $now): bool {
+		$start = strtotime($lessonStart);
+
+		return $start !== false && $now->getTimestamp() >= $start;
+	}//end hasStarted()
+
+	/**
+	 * Whether the writer is staff or an integration, who may write outside a learner's own rules.
+	 *
+	 * @param array{uid: string, admin: bool, staff: bool, integration: bool, via: string} $caller The writer.
+	 *
+	 * @return bool
+	 */
+	private function actsForTheSchool(array $caller): bool {
+		return $caller['staff'] === true || $caller['integration'] === true;
+	}//end actsForTheSchool()
 }//end class

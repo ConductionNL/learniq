@@ -189,24 +189,49 @@ class IntegriqLeerbedrijfVerification implements ProvidesLeerbedrijfVerification
 			$reason = 'the recognition ended on ' . $endDate;
 		}
 
-		$number = trim((string)($answer['erkenningNumber'] ?? ''));
-		if ($number === '') {
-			$number = null;
-		}
-
-		$expiresAt = null;
-		if ($endDate !== null) {
-			$expiresAt = $endDate . 'T00:00:00+00:00';
-		}
-
 		return [
 			'status' => $status,
-			'erkenningNumber' => $number,
-			'expiresAt' => $expiresAt,
+			'erkenningNumber' => self::erkenningNumberOf(answer: $answer),
+			'expiresAt' => self::expiresAtOf(endDate: $endDate),
 			'raw' => $answer,
 			'reason' => $reason,
 		];
 	}//end mapped()
+
+	/**
+	 * The answer's recognition number, or null when it carries none.
+	 *
+	 * @param array<string, mixed> $answer The lookup answer.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 */
+	private static function erkenningNumberOf(array $answer): ?string {
+		$number = trim((string)($answer['erkenningNumber'] ?? ''));
+		if ($number === '') {
+			return null;
+		}
+
+		return $number;
+	}//end erkenningNumberOf()
+
+	/**
+	 * The recognition's end as an ATOM moment at midnight UTC, or null when open-ended.
+	 *
+	 * @param string|null $endDate The end date as Y-m-d.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 */
+	private static function expiresAtOf(?string $endDate): ?string {
+		if ($endDate === null) {
+			return null;
+		}
+
+		return $endDate . 'T00:00:00+00:00';
+	}//end expiresAtOf()
 
 	/**
 	 * A pending answer with the reason it is pending.

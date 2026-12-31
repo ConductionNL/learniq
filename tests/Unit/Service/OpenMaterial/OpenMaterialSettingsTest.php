@@ -21,17 +21,19 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Learniq\Tests\Unit\Service\OpenMaterial;
 
 use OCA\Learniq\Service\OpenMaterial\OpenMaterialSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the stored open-material settings.
- *
- * @covers \OCA\Learniq\Service\OpenMaterial\OpenMaterialSettings
  */
+#[CoversClass(\OCA\Learniq\Service\OpenMaterial\OpenMaterialSettings::class)]
 class OpenMaterialSettingsTest extends TestCase {
 
 	/**
@@ -54,4 +56,41 @@ class OpenMaterialSettingsTest extends TestCase {
 		self::assertSame([], $settings->collectionsOff());
 		self::assertSame(['Schooltv'], $settings->linkCollections());
 	}//end testStoredValuesAreReadTrimmed()
+
+	/**
+	 * Nothing stored means search is on, so a fresh install offers Zoek open lesmateriaal.
+	 *
+	 * @return void
+	 */
+	public function testSearchIsOnUntilAnAdministratorSwitchesItOff(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('hasKey')->willReturn(false);
+
+		$settings = new OpenMaterialSettings(appConfig: $appConfig);
+
+		self::assertTrue($settings->isEnabled());
+		self::assertTrue($settings->toArray()['enabled']);
+	}//end testSearchIsOnUntilAnAdministratorSwitchesItOff()
+
+	/**
+	 * Switching Edurep off reaches the panel settings the lesson editor reads to hide the search button.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/open-learning-material/spec.md#scenario-edurep-is-switched-off
+	 */
+	public function testEdurepIsSwitchedOff(): void {
+		$stored = [OpenMaterialSettings::ENABLED_KEY => '0'];
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('hasKey')->willReturnCallback(static fn (string $app, string $key): bool => array_key_exists($key, $stored));
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $stored[$key] ?? $default
+		);
+
+		$panel = (new OpenMaterialSettings(appConfig: $appConfig))->toArray();
+
+		self::assertFalse($panel['enabled']);
+		self::assertSame(['KlasCement'], $panel['collectionsOff']);
+		self::assertSame(['Schooltv'], $panel['linkCollections']);
+	}//end testEdurepIsSwitchedOff()
 }//end class

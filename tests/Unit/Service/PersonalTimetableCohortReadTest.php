@@ -17,6 +17,8 @@ use OCA\Learniq\Timetabling\Source\TimetableSource;
 use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,15 +30,16 @@ use PHPUnit\Framework\TestCase;
  * the cohort's ncGroupId, which no example set or import sets.
  *
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
- *
- * @covers \OCA\Learniq\Service\PersonalTimetableService
- * @uses   \OCA\Learniq\Service\TimetableProjector
- * @uses   \OCA\Learniq\Service\LessonNoteReader
- * @uses   \OCA\Learniq\Support\ObjectRow
- * @uses   \OCA\Learniq\Service\StaffGroupCheck
- * @uses   \OCA\Learniq\Service\Attendance\RollCallReader
- * @uses   \OCA\Learniq\Service\WeekLessonStates
  */
+#[CoversClass(\OCA\Learniq\Service\PersonalTimetableService::class)]
+#[UsesClass(\OCA\Learniq\Service\TimetableProjector::class)]
+#[UsesClass(\OCA\Learniq\Service\LessonNoteReader::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
+#[UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallReader::class)]
+#[UsesClass(\OCA\Learniq\Service\WeekLessonStates::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallPagedRows::class)]
+#[UsesClass(\OCA\Learniq\Service\TimetableRoomReads::class)]
 class PersonalTimetableCohortReadTest extends TestCase {
 
 	/**
@@ -52,7 +55,7 @@ class PersonalTimetableCohortReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testALearnerInLearnerIdsGetsHerCohortsLessons(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config, bool $_rbac = true, bool $_multitenancy = true): array {
 				$schema = $config['filters']['schema'];
@@ -73,7 +76,7 @@ class PersonalTimetableCohortReadTest extends TestCase {
 			}
 		);
 
-		$source = $this->createMock(originalClassName: TimetableSource::class);
+		$source = $this->createMock(type: TimetableSource::class);
 		$source->method('name')->willReturn(value: 'learniq');
 		$source->method('sessionsForTeacher')->willReturn(value: []);
 		$lesson = [
@@ -86,11 +89,11 @@ class PersonalTimetableCohortReadTest extends TestCase {
 		$source->expects($this->once())->method('sessionsForCohorts')
 			->with($this->identicalTo(value: ['c-mine']))
 			->willReturn(value: [$lesson]);
-		$resolver = $this->createMock(originalClassName: TimetableSourceResolver::class);
+		$resolver = $this->createMock(type: TimetableSourceResolver::class);
 		$resolver->method('current')->willReturn(value: $source);
 
 		$logger = new CapturingLogger();
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$service = new PersonalTimetableService(
 			objectService: $objects,
 			projector: new TimetableProjector(
@@ -121,7 +124,7 @@ class PersonalTimetableCohortReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testCoverMarkIdlessLessonsAndForeignEnrolments(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config): array {
 				return match ($config['filters']['schema']) {
@@ -133,13 +136,13 @@ class PersonalTimetableCohortReadTest extends TestCase {
 		);
 
 		$window = ['startsAt' => '2026-11-25T08:00:00+00:00', 'endsAt' => '2026-11-25T09:00:00+00:00'];
-		$source = $this->createMock(originalClassName: TimetableSource::class);
+		$source = $this->createMock(type: TimetableSource::class);
 		$source->method('name')->willReturn(value: 'learniq');
 		$source->expects($this->once())->method('sessionsForCohorts')
 			->with($this->identicalTo(value: ['c-mine']))
 			->willReturn(value: [['id' => 's-1', 'cohortId' => 'c-mine', 'title' => 'Shared'] + $window, ['cohortId' => 'c-mine', 'title' => 'No id'] + $window]);
 		$source->method('sessionsForTeacher')->willReturn(value: [['id' => 's-1', 'cohortId' => 'c-mine', 'title' => 'Shared', 'cover' => true] + $window]);
-		$resolver = $this->createMock(originalClassName: TimetableSourceResolver::class);
+		$resolver = $this->createMock(type: TimetableSourceResolver::class);
 		$resolver->method('current')->willReturn(value: $source);
 
 		$logger  = new CapturingLogger();
@@ -147,7 +150,7 @@ class PersonalTimetableCohortReadTest extends TestCase {
 			objectService: $objects,
 			projector: new TimetableProjector(
 				logger: $logger,
-				noteReader: new LessonNoteReader(objectService: $objects, groupManager: $this->createMock(originalClassName: IGroupManager::class), logger: $logger)
+				noteReader: new LessonNoteReader(objectService: $objects, groupManager: $this->createMock(type: IGroupManager::class), logger: $logger)
 			),
 			sources: $resolver,
 			logger: $logger

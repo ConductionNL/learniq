@@ -144,34 +144,15 @@ final class ExamRegistrationLines {
 	 * @spec openspec/specs/certification/spec.md#requirement-an-exam-registration-list-closes-at-its-moment-and-names-who-is-incomplete
 	 */
 	public function line(array $enrolment, array $profile, array $organisation, array $state): array {
-		$required = array_values(array_map('strval', (array)($state['required'] ?? [])));
-		$previous = null;
-		if (is_array($state['previous'] ?? null) === true) {
-			$previous = $state['previous'];
+		$previous = self::previousLine(state: $state);
+		$missing  = $this->missingFields(profile: $profile, required: (array)($state['required'] ?? []));
+		$name     = $this->learnerName(enrolment: $enrolment, profile: $profile);
+		$task     = null;
+		if ($missing !== []) {
+			$task = $this->textOrNull(value: ($enrolment['openTask'] ?? null));
 		}
 
-		$now = (string)($state['now'] ?? '');
-		$missing = [];
-		foreach ($required as $field) {
-			if ($this->value(profile: $profile, field: $field) === '') {
-				$missing[] = $field;
-			}
-		}
-
-		$name = $this->fullName(profile: $profile);
-		if ($name === '') {
-			$name = trim((string)($profile['fullName'] ?? ($enrolment['learnerName'] ?? '')));
-		}
-
-		$task       = $this->textOrNull(value: ($enrolment['openTask'] ?? null));
-		$notifiedAt = null;
-		if ($missing !== [] && $task !== null) {
-			$notifiedAt = ($previous['employerNotifiedAt'] ?? $now);
-		}
-
-		if ($missing === []) {
-			$task = null;
-		}
+		$notifiedAt = self::notifiedAt(task: $task, state: $state);
 
 		return [
 			'enrolmentId' => (string)($enrolment['id'] ?? ''),
@@ -189,6 +170,73 @@ final class ExamRegistrationLines {
 			'credentialId' => ($previous['credentialId'] ?? null),
 		];
 	}//end line()
+
+	/**
+	 * The line the list held for this enrolment, [] when none.
+	 *
+	 * @param array<string, mixed> $state The line state (`previous`).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function previousLine(array $state): array {
+		if (is_array($state['previous'] ?? null) === true) {
+			return $state['previous'];
+		}
+
+		return [];
+	}//end previousLine()
+
+	/**
+	 * The required fields the learner profile leaves empty.
+	 *
+	 * @param array<string, mixed> $profile  The learner profile.
+	 * @param array<int, mixed>    $required The required fields.
+	 *
+	 * @return list<string>
+	 */
+	private function missingFields(array $profile, array $required): array {
+		$missing = [];
+		foreach (array_values(array_map('strval', $required)) as $field) {
+			if ($this->value(profile: $profile, field: $field) === '') {
+				$missing[] = $field;
+			}
+		}
+
+		return $missing;
+	}//end missingFields()
+
+	/**
+	 * The learner's name: from the profile's name parts, else its full name or the enrolment's.
+	 *
+	 * @param array<string, mixed> $enrolment The enrolment.
+	 * @param array<string, mixed> $profile   The learner profile.
+	 *
+	 * @return string
+	 */
+	private function learnerName(array $enrolment, array $profile): string {
+		$name = $this->fullName(profile: $profile);
+		if ($name !== '') {
+			return $name;
+		}
+
+		return trim((string)($profile['fullName'] ?? ($enrolment['learnerName'] ?? '')));
+	}//end learnerName()
+
+	/**
+	 * When the employer was told of an open task: kept from the previous line, else now; null without a task.
+	 *
+	 * @param string|null          $task  The employer's open task, null when none.
+	 * @param array<string, mixed> $state The line state (`previous`, `now`).
+	 *
+	 * @return string|null
+	 */
+	private static function notifiedAt(?string $task, array $state): ?string {
+		if ($task === null) {
+			return null;
+		}
+
+		return (self::previousLine(state: $state)['employerNotifiedAt'] ?? (string)($state['now'] ?? ''));
+	}//end notifiedAt()
 
 	/**
 	 * "10 van de 11 deelnemers zijn compleet."

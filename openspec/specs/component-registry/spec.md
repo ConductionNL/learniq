@@ -21,21 +21,19 @@ logs `[CnPageRenderer] Custom component "${name}" not found in registry`.
 
 #### Scenario: A manifest page names a library component
 
-- **GIVEN** `src/manifest.d/learning.json` declares a `type: "custom"` page whose
-  `component` is `"CnDataMatrix"`
-- **WHEN** `src/registry.js` is loaded and its exported map is inspected
-- **THEN** the map contains a `CnDataMatrix` key whose value has `kind: "page"`
-  and a `component` field that is the real `CnDataMatrix` Vue component imported
-  from `@conduction/nextcloud-vue`
+<!-- @e2e exclude covered by tests/unit-js/registryComponentCoverage.test.mjs 'every type:"custom" page names a component registered as kind:"page"' (node unit test, npm run test:js-unit) -->
 
-#### Scenario: The eight previously-unregistered shared components are registered
+- **GIVEN** a `type: "custom"` page in `src/manifest.json` or a `src/manifest.d/*.json` fragment names a `component`
+- **WHEN** `src/registry.js` is read and its `kind: "page"` keys are listed
+- **THEN** the `component` string is one of those keys
 
-- **GIVEN** the eight components `CnDataMatrix`, `CnWizardDialog`,
-  `CnRichSubmitDialog`, `CnExportWizard`, `CnSignatureCapture`, `CnTimelineView`,
-  `CnStructuredDocReview`, `CnRelationshipGraph` are each named by at least one
-  `type: "custom"` manifest page's `component` field
-- **WHEN** `src/registry.js`'s exported map is inspected
-- **THEN** each of the eight names resolves to a `kind: "page"` entry
+#### Scenario: The eight shared components no page names are not registered
+
+<!-- @e2e exclude covered by tests/unit-js/registryComponentCoverage.test.mjs 'no registry key shadows a library component or widget that no manifest names' (node unit test, npm run test:js-unit) -->
+
+- **GIVEN** the pages that once named `CnDataMatrix`, `CnWizardDialog`, `CnRichSubmitDialog`, `CnExportWizard`, `CnSignatureCapture`, `CnTimelineView`, `CnStructuredDocReview` and `CnRelationshipGraph` now mount thin learniq views
+- **WHEN** the manifest and `src/registry.js` are read
+- **THEN** no custom page names any of the eight and none of them is a registry key, so a page naming one again fails the test until it is registered
 
 ### Requirement: A regression test MUST fail when a custom page names an unregistered component
 

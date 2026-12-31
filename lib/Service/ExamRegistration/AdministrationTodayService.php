@@ -33,6 +33,7 @@ use OCA\Learniq\Kernel\Contracts\ExamRegistrationServiceInterface;
 use OCA\Learniq\Service\CourseDay\CourseDayException;
 use OCA\Learniq\Service\CourseDay\CourseDayRows;
 use OCA\Learniq\Service\CourseDay\CourseDayStatus;
+use OCA\Learniq\Support\SerialisedRow;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 
@@ -128,7 +129,7 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 
 		$today = $this->todayDate();
 		$rows  = [];
-		foreach ($this->many(schema: 'credential', filters: ['lifecycle' => 'issued']) as $credential) {
+		foreach ($this->issuedExpiring(today: $today, before: $before) as $credential) {
 			$expires = substr((string)($credential['expiresAt'] ?? ''), 0, 10);
 			if ($expires === '' || $expires >= $before || $expires < $today) {
 				continue;
@@ -143,6 +144,51 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 	}//end expiring()
 
 	/**
+	 * The issued certificates whose expiry lies around the period, read in pages: the store
+	 * narrows on the expiry (one day wider on each side, so no time zone drops a row) and
+	 * expiring() keeps the exact period. Reading every issued certificate hydrated hundreds
+	 * of rows and stopped at the first 500.
+	 *
+	 * @param string $today  Today (Y-m-d).
+	 * @param string $before The end of the period (Y-m-d), not included.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function issuedExpiring(string $today, string $before): array {
+		$range   = self::expiryRange(today: $today, before: $before);
+		$filters = ['register' => 'learniq', 'schema' => 'credential', 'lifecycle' => 'issued', 'expiresAt' => $range];
+		$rows    = [];
+		$offset  = 0;
+		do {
+			$config  = ['filters' => $filters, 'limit' => 500, 'offset' => $offset];
+			$objects = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
+			$page    = array_map(static fn (mixed $object): array => (new SerialisedRow())->asArray(object: $object), $objects);
+			$rows    = array_merge($rows, $page);
+			$offset += 500;
+			$full    = count($page) >= 500;
+		} while ($full === true);
+
+		return array_values(array_filter($rows, static fn (array $row): bool => ($row['lifecycle'] ?? null) === 'issued'));
+	}//end issuedExpiring()
+
+	/**
+	 * The expiry range the store narrows on: one day wider on each side of the period, so no time zone drops a row.
+	 *
+	 * @param string $today  Today (Y-m-d).
+	 * @param string $before The end of the period (Y-m-d), not included.
+	 *
+	 * @return array{gte: string, lt: string}
+	 */
+	private static function expiryRange(string $today, string $before): array {
+		$day = new DateTimeZone('UTC');
+
+		return [
+			'gte' => (new DateTimeImmutable($today, $day))->modify('-1 day')->format('Y-m-d'),
+			'lt'  => (new DateTimeImmutable($before, $day))->modify('+1 day')->format('Y-m-d'),
+		];
+	}//end expiryRange()
+
+	/**
 	 * One expiring certificate as the list reads it.
 	 *
 	 * @param array<string, mixed> $credential The certificate.
@@ -151,21 +197,9 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 	 * @return array<string, mixed>
 	 */
 	private function expiringRow(array $credential, string $expires): array {
-		$renewal = null;
-		$ref     = (string)($credential['renewalEnrolmentId'] ?? '');
-		if ($ref !== '') {
-			$enrolment = $this->one(schema: 'enrolment', id: $ref);
-			if ($enrolment !== null && ($enrolment['lifecycle'] ?? '') !== 'withdrawn') {
-				$renewal = [
-					'enrolmentId' => $ref,
-					'firstDay' => ($enrolment['firstDay'] ?? null),
-					'dayLabel' => ($enrolment['dayLabel'] ?? null),
-				];
-			}
-		}
-
-		$line = ($credential['renewalLine'] ?? null);
-		if ($line === null && $renewal !== null && ($renewal['dayLabel'] ?? null) !== null) {
+		$renewal = $this->renewalOf(credential: $credential);
+		$line    = ($credential['renewalLine'] ?? null);
+		if ($line === null && ($renewal['dayLabel'] ?? null) !== null) {
 			$line = 'Herhaling op ' . $renewal['dayLabel'];
 		}
 
@@ -179,6 +213,31 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 			'renewalLine' => ($line ?? 'Geen herhaling geboekt'),
 		];
 	}//end expiringRow()
+
+	/**
+	 * The booked renewal enrolment of a certificate, null when none or withdrawn.
+	 *
+	 * @param array<string, mixed> $credential The certificate.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function renewalOf(array $credential): ?array {
+		$ref = (string)($credential['renewalEnrolmentId'] ?? '');
+		if ($ref === '') {
+			return null;
+		}
+
+		$enrolment = $this->one(schema: 'enrolment', id: $ref);
+		if ($enrolment === null || ($enrolment['lifecycle'] ?? '') === 'withdrawn') {
+			return null;
+		}
+
+		return [
+			'enrolmentId' => $ref,
+			'firstDay' => ($enrolment['firstDay'] ?? null),
+			'dayLabel' => ($enrolment['dayLabel'] ?? null),
+		];
+	}//end renewalOf()
 
 	/**
 	 * The course days in rounding off: their certificates are to be issued.

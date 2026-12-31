@@ -36,18 +36,19 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Learniq\Controller\StoreController
- * @uses   \OCA\Learniq\Service\CourseStore\CourseStoreDescriptor
- * @uses   \OCA\Learniq\Exception\SharingBlockedException
- * @uses   \OCA\Learniq\Controller\CourseInstallRequest
- * @uses   \OCA\Learniq\Service\CourseStore\CourseStorePublication
- */
+#[CoversClass(\OCA\Learniq\Controller\StoreController::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseStore\CourseStoreDescriptor::class)]
+#[UsesClass(\OCA\Learniq\Exception\SharingBlockedException::class)]
+#[UsesClass(\OCA\Learniq\Controller\CourseInstallRequest::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseStore\CourseStorePublication::class)]
 class StoreControllerTest extends TestCase {
 
 	private GenericStoreService&MockObject $storeService;
@@ -330,13 +331,13 @@ class StoreControllerTest extends TestCase {
 	}//end planeOutcomes()
 
 	/**
-	 * @dataProvider planeOutcomes
 	 *
 	 * @param string $outcome The plane's outcome.
 	 * @param int    $status  The expected HTTP status.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('planeOutcomes')]
 	public function testEveryPlaneOutcomeMapsToAStatus(string $outcome, int $status): void {
 		$this->publisher->method('isConfigured')->willReturn(true);
 		$this->publisher->method('supportsPublish')->willReturn(true);

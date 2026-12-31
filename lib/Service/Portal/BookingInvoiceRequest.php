@@ -97,37 +97,51 @@ class BookingInvoiceRequest {
 		}
 
 		try {
-			$payload = self::payload(
-				booking: $booking,
-				course: ($this->row(schema: 'course', id: (string)($booking['courseId'] ?? '')) ?? []),
-				company: ($this->row(schema: 'client-organisation', id: (string)($booking['organisationRef'] ?? '')) ?? []),
-				administrationId: $this->appConfig->getValueString(AppIdentity::APP_ID, ContributionRaiser::ADMINISTRATION_KEY, '')
-			);
-			if ($payload === null) {
-				$this->logger->info(
-					'[BookingInvoiceRequest] Booking {booking} has no price, no company e-mail address or no shillinq administration; no invoice asked.',
-					['booking' => $bookingId]
-				);
-				return null;
-			}
-
-			$invoiceId = self::raisedInvoiceId(result: $this->shillinq->raise(payload: $payload));
-			if ($invoiceId === null) {
-				$this->logger->warning('[BookingInvoiceRequest] Shillinq raised no invoice for booking {booking}.', ['booking' => $bookingId]);
-				return null;
-			}
-
-			$this->store(booking: $booking, fields: ['invoiceRef' => $invoiceId, 'invoiceStatus' => 'open']);
-
-			return $invoiceId;
+			return $this->raiseFor(booking: $booking, bookingId: $bookingId);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'[BookingInvoiceRequest] The invoice of booking {booking} could not be asked: {msg}',
 				['booking' => $bookingId, 'msg' => $exception->getMessage()]
 			);
 			return null;
-		}//end try
+		}
 	}//end requestFor()
+
+	/**
+	 * Raise the booking's invoice in shillinq and store its reference.
+	 *
+	 * @param array<string, mixed> $booking   The stored booking, with its id.
+	 * @param string               $bookingId The booking's id.
+	 *
+	 * @return string|null The invoice reference, or null when nothing was raised.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+	 */
+	private function raiseFor(array $booking, string $bookingId): ?string {
+		$payload = self::payload(
+			booking: $booking,
+			course: ($this->row(schema: 'course', id: (string)($booking['courseId'] ?? '')) ?? []),
+			company: ($this->row(schema: 'client-organisation', id: (string)($booking['organisationRef'] ?? '')) ?? []),
+			administrationId: $this->appConfig->getValueString(AppIdentity::APP_ID, ContributionRaiser::ADMINISTRATION_KEY, '')
+		);
+		if ($payload === null) {
+			$this->logger->info(
+				'[BookingInvoiceRequest] Booking {booking} has no price, no company e-mail address or no shillinq administration; no invoice asked.',
+				['booking' => $bookingId]
+			);
+			return null;
+		}
+
+		$invoiceId = self::raisedInvoiceId(result: $this->shillinq->raise(payload: $payload));
+		if ($invoiceId === null) {
+			$this->logger->warning('[BookingInvoiceRequest] Shillinq raised no invoice for booking {booking}.', ['booking' => $bookingId]);
+			return null;
+		}
+
+		$this->store(booking: $booking, fields: ['invoiceRef' => $invoiceId, 'invoiceStatus' => 'open']);
+
+		return $invoiceId;
+	}//end raiseFor()
 
 	/**
 	 * Mark a booking paid when shillinq settled the payment request of its invoice.

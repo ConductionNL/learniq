@@ -31,6 +31,8 @@ use OCA\Learniq\Exception\IntegriqUnavailableException;
 use OCA\Learniq\Service\OpenMaterial\OpenMaterialSourceClient;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 class OpenMaterialSourceClientTest extends TestCase {
@@ -177,11 +179,11 @@ class OpenMaterialSourceClientTest extends TestCase {
 	 *
 	 * Runs in its own process: the foreign class takes the place of the contract copy there only.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAnIntegriqRequestClassThatIsNoEventFailsClosed(): void {
 		eval('namespace OCA\Integriq\Event; class LearningMaterialRequestedEvent { public function __construct(mixed ...$arguments) {} }');
 		$client = $this->client(

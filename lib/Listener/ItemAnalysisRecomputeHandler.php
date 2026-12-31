@@ -361,21 +361,56 @@ class ItemAnalysisRecomputeHandler implements IEventListener {
 	 */
 	private function determineFlagReasons(?float $pValue, ?float $itemTotalCorrelation, array $config): array {
 		$reasons = [];
-
-		if ($pValue !== null && $pValue < $config['tooDifficultyBelow']) {
-			$reasons[] = 'too-difficult';
-		} elseif ($pValue !== null && $pValue > $config['tooEasyAbove']) {
-			$reasons[] = 'too-easy';
+		if ($pValue !== null) {
+			$reasons[] = self::difficultyReason(pValue: $pValue, config: $config);
 		}
 
-		if ($itemTotalCorrelation !== null && $itemTotalCorrelation < 0) {
-			$reasons[] = 'negative-discrimination';
-		} elseif ($itemTotalCorrelation !== null && $itemTotalCorrelation < $config['lowDiscriminationBelow']) {
-			$reasons[] = 'low-discrimination';
+		if ($itemTotalCorrelation !== null) {
+			$reasons[] = self::discriminationReason(correlation: $itemTotalCorrelation, config: $config);
 		}
 
-		return $reasons;
+		return array_values(array_filter($reasons, static fn (string $reason): bool => $reason !== ''));
 	}//end determineFlagReasons()
+
+	/**
+	 * The difficulty reason a p-value crosses, or '' when it crosses none.
+	 *
+	 * @param float                   $pValue ItemStatistics.pValue.
+	 * @param array<string,int|float> $config ItemAnalysisService::resolveConfig() result.
+	 *
+	 * @return string
+	 */
+	private static function difficultyReason(float $pValue, array $config): string {
+		if ($pValue < $config['tooDifficultyBelow']) {
+			return 'too-difficult';
+		}
+
+		if ($pValue > $config['tooEasyAbove']) {
+			return 'too-easy';
+		}
+
+		return '';
+	}//end difficultyReason()
+
+	/**
+	 * The discrimination reason an item-total correlation crosses, or '' when it crosses none.
+	 *
+	 * @param float                   $correlation ItemStatistics.itemTotalCorrelation.
+	 * @param array<string,int|float> $config      ItemAnalysisService::resolveConfig() result.
+	 *
+	 * @return string
+	 */
+	private static function discriminationReason(float $correlation, array $config): string {
+		if ($correlation < 0) {
+			return 'negative-discrimination';
+		}
+
+		if ($correlation < $config['lowDiscriminationBelow']) {
+			return 'low-discrimination';
+		}
+
+		return '';
+	}//end discriminationReason()
 
 	/**
 	 * Create an ItemRevisionFlag for one (itemId, reason), unless a

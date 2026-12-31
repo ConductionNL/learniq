@@ -39,6 +39,7 @@ use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -111,6 +112,7 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 				$this->savedObjects[] = [
 					'register' => (string)$register,
 					'schema' => (string)$schema,
+					'uuid' => $uuid,
 					'object' => $data,
 				];
 				return OrEntityFactory::make($data, (string)$schema, (string)$register, 'saved-' . count($this->savedObjects));
@@ -226,6 +228,8 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 		self::assertCount(2, $flagSaves, 'The flag is saved, then stamped with the job id.');
 		self::assertNull($flagSaves[0]['object']['dataExchangeJobId']);
 		self::assertSame('job-7', $flagSaves[1]['object']['dataExchangeJobId']);
+		self::assertNull($flagSaves[0]['uuid']);
+		self::assertSame('saved-1', $flagSaves[1]['uuid'], 'The stamp updates the flag that was just saved.');
 		self::assertSame([], array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'data-exchange-job'));
 
 	}//end testAnAttendanceFlagAsksForALeerplichtReport()
@@ -287,10 +291,10 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider thresholdKinds
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-an-attendance-flag-outside-the-leerplicht-carries-a-neutral-kind
 	 */
+	#[DataProvider('thresholdKinds')]
 	public function testTheFlagKindFollowsTheThresholdKind(?string $thresholdKind, ?string $expected): void {
 		$handler = $this->makeHandler();
 		$threshold = [
@@ -440,10 +444,10 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 	 */
 	public function testAnotherRegisterOrSchemaIsIgnored(): void {
 		foreach ([['opencatalogi', 'attendance-threshold'], ['learniq', 'session']] as [$register, $schema]) {
-			$objectService = $this->createMock(originalClassName: ObjectService::class);
+			$objectService = $this->createMock(type: ObjectService::class);
 			$objectService->expects($this->never())->method('findAll');
 			$objectService->expects($this->never())->method('saveObject');
-			$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+			$event = $this->createMock(type: ObjectTransitionedEvent::class);
 			$event->method('getRegister')->willReturn($register);
 			$event->method('getSchema')->willReturn($schema);
 			$event->method('getAction')->willReturn('check-threshold');
@@ -451,7 +455,7 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 
 			$handler = new AttendanceFlagCreationHandler(
 				objectService: $objectService,
-				integriq: $this->createMock(originalClassName: IntegriqExchangeClient::class),
+				integriq: $this->createMock(type: IntegriqExchangeClient::class),
 				logger: new NullLogger(),
 				schemas: TransitionScope::resolver()
 			);
@@ -509,13 +513,13 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASavedFlagWithoutIdAsksForNoJob(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturn([]);
 		$saved = OrEntityFactory::make(data: ['learnerId' => 'learner-1'], schema: 'attendance-flag');
 		$objectService->expects($this->once())->method('saveObject')->willReturn($saved);
-		$integriq = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$integriq = $this->createMock(type: IntegriqExchangeClient::class);
 		$integriq->expects($this->never())->method('requestJob');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'[AttendanceFlagCreationHandler] The saved flag has no id, so no exchange job is requested.'
 		);

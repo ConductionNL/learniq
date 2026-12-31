@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\ObjectService;
  */
 class KeuzedeelStore {
 
+	use \OCA\Learniq\Support\FilteredRegisterRows;
+
 	/**
 	 * The learniq register slug.
 	 *
@@ -61,21 +63,12 @@ class KeuzedeelStore {
 	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#task-T5
 	 */
 	public function offersFor(string $learnerUserId): array {
-		$programmeIds = [];
-		$cohortIds    = [];
-		foreach ($this->rows(schema: 'enrolment', filters: ['learnerId' => $learnerUserId]) as $enrolment) {
-			if (in_array($enrolment['lifecycle'] ?? null, ['withdrawn', 'failed'], true) === true) {
-				continue;
-			}
-
-			if (is_string($enrolment['programmeId'] ?? null) === true && $enrolment['programmeId'] !== '') {
-				$programmeIds[] = $enrolment['programmeId'];
-			}
-
-			if (is_string($enrolment['cohortId'] ?? null) === true && $enrolment['cohortId'] !== '') {
-				$cohortIds[] = $enrolment['cohortId'];
-			}
-		}
+		$active       = array_filter(
+			$this->rows(schema: 'enrolment', filters: ['learnerId' => $learnerUserId]),
+			static fn (array $enrolment): bool => in_array($enrolment['lifecycle'] ?? null, ['withdrawn', 'failed'], true) === false
+		);
+		$programmeIds = self::filledValues(rows: $active, key: 'programmeId');
+		$cohortIds    = self::filledValues(rows: $active, key: 'cohortId');
 
 		return array_values(
 			array_filter(
@@ -139,41 +132,4 @@ class KeuzedeelStore {
 
 		return (array) $saved->jsonSerialize();
 	}//end saveChoice()
-
-	/**
-	 * The rows of a schema that match the filters, as arrays.
-	 *
-	 * @param string               $schema  The schema slug.
-	 * @param array<string, mixed> $filters The filters, checked again on every row.
-	 * @param list<string>         $ids     Restrict to these ids.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function rows(string $schema, array $filters, array $ids = []): array {
-		$config = ['filters' => ['register' => self::REGISTER, 'schema' => $schema] + $filters, 'limit' => 5000];
-		if ($ids !== []) {
-			$config['ids'] = $ids;
-		}
-
-		$rows = [];
-		foreach ($this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $row) {
-			$data = $row;
-			if (is_array($row) === false) {
-				$data = (array) $row->jsonSerialize();
-			}
-
-			$matches = true;
-			foreach ($filters as $field => $value) {
-				if (($data[$field] ?? null) !== $value) {
-					$matches = false;
-				}
-			}
-
-			if ($matches === true) {
-				$rows[] = $data;
-			}
-		}
-
-		return $rows;
-	}//end rows()
 }//end class

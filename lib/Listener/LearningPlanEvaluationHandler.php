@@ -131,9 +131,6 @@ class LearningPlanEvaluationHandler implements IEventListener {
 	private function handleEvaluationRecorded(ObjectTransitionedEvent $event): void {
 		$evaluation = $event->getObject()->jsonSerialize();
 		$planId = $evaluation['learningPlanId'] ?? '';
-		$goalOutcomes = $evaluation['goalOutcomes'] ?? [];
-		$nextReviewAt = $evaluation['nextReviewAt'] ?? null;
-
 		if ($planId === '') {
 			$this->logger->warning('[LearningPlanEvaluationHandler] Evaluation has no learningPlanId — skipping.');
 			return;
@@ -144,41 +141,59 @@ class LearningPlanEvaluationHandler implements IEventListener {
 			return;
 		}
 
-		$applied = $this->applyOutcomesToGoals(
-			goals: ($plan['goals'] ?? []),
-			outcomeMap: $this->buildOutcomeMap(goalOutcomes: $goalOutcomes)
-		);
-
-		$goals = $applied['goals'];
-		$changed = $applied['changed'];
-
-		// Update nextReviewAt if provided.
-		if ($nextReviewAt !== null) {
-			$plan['nextReviewAt'] = $nextReviewAt;
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			$this->logger->info(
-				'[LearningPlanEvaluationHandler] No changes needed for LearningPlan {id}.',
-				['id' => $planId]
-			);
+		$updated = $this->updatedPlan(plan: $plan, evaluation: $evaluation);
+		if ($updated === null) {
+			$this->logger->info('[LearningPlanEvaluationHandler] No changes needed for LearningPlan {id}.', ['id' => $planId]);
 			return;
 		}
 
-		$plan['goals'] = $goals;
-
-		$this->objectService->saveObject(
-			object: $plan,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::LEARNING_PLAN_SCHEMA))
-		);
-
-		$this->logger->info(
-			'[LearningPlanEvaluationHandler] Updated LearningPlan {id} after evaluation recorded.',
-			['id' => $planId]
-		);
+		$this->savePlan(plan: $updated, planId: $planId);
 
 	}//end handleEvaluationRecorded()
+
+	/**
+	 * The plan with the evaluation's goal outcomes and next review date applied, or null when nothing changed.
+	 *
+	 * @param array<string, mixed> $plan       The parent LearningPlan.
+	 * @param array<string, mixed> $evaluation The recorded evaluation.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-23
+	 */
+	private function updatedPlan(array $plan, array $evaluation): ?array {
+		$outcomeMap = $this->buildOutcomeMap(goalOutcomes: ($evaluation['goalOutcomes'] ?? []));
+		$applied = $this->applyOutcomesToGoals(goals: ($plan['goals'] ?? []), outcomeMap: $outcomeMap);
+		$plan['goals'] = $applied['goals'];
+		$nextReviewAt = $evaluation['nextReviewAt'] ?? null;
+		if ($nextReviewAt !== null) {
+			$plan['nextReviewAt'] = $nextReviewAt;
+		}
+
+		if ($applied['changed'] === false && $nextReviewAt === null) {
+			return null;
+		}
+
+		return $plan;
+
+	}//end updatedPlan()
+
+	/**
+	 * Save the updated LearningPlan and log it.
+	 *
+	 * @param array<string, mixed> $plan   The updated LearningPlan.
+	 * @param mixed                $planId Its id, for the log line.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-23
+	 */
+	private function savePlan(array $plan, mixed $planId): void {
+		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::LEARNING_PLAN_SCHEMA);
+		$this->objectService->saveObject(object: $plan, options: new ObjectSaveOptions(target: $target));
+		$this->logger->info('[LearningPlanEvaluationHandler] Updated LearningPlan {id} after evaluation recorded.', ['id' => $planId]);
+
+	}//end savePlan()
 
 	/**
 	 * The parent LearningPlan as an array, or null (logged) when it does not exist.

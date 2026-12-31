@@ -19,12 +19,12 @@ namespace OCA\Learniq\Tests\Unit\Service\Exam;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Service\Exam\ExamProgress;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Learniq\Service\Exam\ExamProgress
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- */
+#[CoversClass(\OCA\Learniq\Service\Exam\ExamProgress::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
 class ExamProgressTest extends TestCase {
 
 	/**
@@ -143,4 +143,23 @@ class ExamProgressTest extends TestCase {
 
 		self::assertSame(expected: '1 van 2 examenonderdelen behaald', actual: $result['examProgressLabel']);
 	}//end testAnUnreadablePassRuleIsIgnored()
+
+	/**
+	 * A sitting that starts at this very moment is no longer next; the one after it is.
+	 *
+	 * @return void
+	 */
+	public function testASittingStartingRightNowIsNotNext(): void {
+		$result = (new ExamProgress())->derive(
+			['components' => [['componentId' => 'a', 'kind' => 'assessment']], 'passRules' => []],
+			[],
+			[
+				['id' => 's-now', 'startsAt' => '2026-10-05T00:00:00+00:00', 'examCode' => 'NOW'],
+				['id' => 's-after', 'startsAt' => '2026-10-16T09:00:00+02:00', 'examCode' => 'AFTER'],
+			],
+			new DateTimeImmutable('2026-10-05T00:00:00+00:00')
+		);
+
+		self::assertSame(expected: 'Volgende: AFTER op 16 oktober', actual: $result['nextExamLabel']);
+	}//end testASittingStartingRightNowIsNotNext()
 }//end class

@@ -22,18 +22,18 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\Exam\ExamProgressRestamp
- * @uses   \OCA\Learniq\Service\Exam\ExamProgress
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelRules
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelStore
- */
+#[CoversClass(\OCA\Learniq\Service\Exam\ExamProgressRestamp::class)]
+#[UsesClass(\OCA\Learniq\Service\Exam\ExamProgress::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelRules::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelStore::class)]
 class ExamProgressRestampTest extends TestCase {
 
 	/**
@@ -126,10 +126,10 @@ class ExamProgressRestampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsLoggedNotThrown(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('register offline'));
 		$objects->expects($this->never())->method('saveObject');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(
@@ -179,7 +179,7 @@ class ExamProgressRestampTest extends TestCase {
 			'exam'            => [['id' => 'as-1', 'title' => 'NE-3F-CE']],
 		];
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($store): array {
 				$schema = (string) $config['filters']['schema'];

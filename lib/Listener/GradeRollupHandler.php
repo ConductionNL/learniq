@@ -179,12 +179,7 @@ class GradeRollupHandler implements IEventListener {
 		// FinalGrade recompute is unaffected by / does not wait on visibleFrom —
 		// it recomputes at publish, not at visibleFrom (spec: "Roll-up is a
 		// declared calculation, not a TimedJob").
-		$average = $this->recomputeFinalGrade(
-			learnerId: $learnerId,
-			curriculumPlanId: $curriculumPlanId,
-			tenantId: $tenantId,
-			entry: $entry
-		);
+		$average = $this->recomputeFinalGrade(learnerId: $learnerId, curriculumPlanId: $curriculumPlanId, tenantId: $tenantId, entry: $entry);
 
 		// Her own message about the grade (vaartveld/Berichten), saved with
 		// the resolved visibleFrom so it shows when the grade does.
@@ -224,11 +219,7 @@ class GradeRollupHandler implements IEventListener {
 			$override = null;
 		}
 
-		$resolved = $this->visibilityResolver->resolve(
-			override: $override,
-			policy: $policy,
-			publishedAt: $this->timeFactory->now()
-		);
+		$resolved = $this->visibilityResolver->resolve(override: $override, policy: $policy, publishedAt: $this->timeFactory->now());
 
 		$visibleFrom = $resolved->format(\DATE_ATOM);
 
@@ -494,17 +485,8 @@ class GradeRollupHandler implements IEventListener {
 	 * @spec openspec/specs/grading/spec.md#requirement-persist-grading-domain-objects-in-openregister
 	 */
 	private function parentProfile(string $learnerId): ?array {
-		$profiles = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::LEARNER_PROFILE_SCHEMA,
-					'ncUserId' => $learnerId,
-				],
-				'limit' => 1,
-			],
-			_rbac: false
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::LEARNER_PROFILE_SCHEMA, 'ncUserId' => $learnerId];
+		$profiles = $this->objectService->findAll(['filters' => $filters, 'limit' => 1], _rbac: false);
 
 		if (empty($profiles) === true) {
 			return null;

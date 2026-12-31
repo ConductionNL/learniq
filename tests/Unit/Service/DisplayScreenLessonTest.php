@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\DisplayScreenLesson;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The pinned public shape of one lesson on a display screen.
- *
- * @covers \OCA\Learniq\Service\DisplayScreenLesson
  */
+#[CoversClass(\OCA\Learniq\Service\DisplayScreenLesson::class)]
 class DisplayScreenLessonTest extends TestCase {
 
 	/**

@@ -24,12 +24,11 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use OCA\Learniq\Service\DataExchangeTransformer;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Service\DataExchangeTransformer
- */
+#[CoversClass(\OCA\Learniq\Service\DataExchangeTransformer::class)]
 class DataExchangeTransformerTest extends TestCase {
 
 	/**
@@ -38,7 +37,7 @@ class DataExchangeTransformerTest extends TestCase {
 	 * @return DataExchangeTransformer
 	 */
 	private function offline(): DataExchangeTransformer {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('findAll');
 
 		return new DataExchangeTransformer(objectService: $objects);
@@ -116,7 +115,7 @@ class DataExchangeTransformerTest extends TestCase {
 		$this->assertNull(actual: $this->offline()->applyTransform(value: null, transform: 'cohort-to-brin', object: []));
 
 		$queries = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$queries): array {
 				$queries[] = $config;

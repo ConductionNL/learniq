@@ -49,7 +49,7 @@ class MentorTalksTest extends TestCase {
 
 			return $text;
 		};
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn('nl');
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters=[]): string => $fill($text, $parameters));
 		$l10n->method('n')->willReturnCallback(
@@ -228,6 +228,20 @@ class MentorTalksTest extends TestCase {
 	}//end testAClosedRoundAsksNobodyToChoose()
 
 	/**
+	 * A round still open for booking but nobody left to choose: no line about choosing, nothing to remind.
+	 *
+	 * @return void
+	 */
+	public function testNobodyLeftToChooseGivesNoNotice(): void {
+		$talks = new MentorTalks(l10n: $this->l10n());
+		$card  = $talks->card(groups: [], rounds: [self::round()], slots: self::slots(), profiles: [], now: self::now());
+
+		self::assertSame(expected: 0, actual: $card['open']);
+		self::assertSame(expected: [], actual: $card['pending']);
+		self::assertFalse(condition: $card['canRemind']);
+	}//end testNobodyLeftToChooseGivesNoNotice()
+
+	/**
 	 * The pupils without a chosen time, and the parents the card names.
 	 *
 	 * @return void
@@ -235,7 +249,7 @@ class MentorTalksTest extends TestCase {
 	public function testThePupilsWithoutATimeAndTheParentsToRead(): void {
 		$talks = new MentorTalks(l10n: $this->l10n());
 
-		$reminders = new MentorTalkReminders(objectService: $this->createMock(originalClassName: ObjectService::class));
+		$reminders = new MentorTalkReminders(objectService: $this->createMock(type: ObjectService::class));
 		self::assertSame(expected: ['p8', 'p9', 'p10'], actual: $reminders->withoutTime(groups: self::mentorGroups(), slots: self::slots()));
 		self::assertSame(expected: ['ouder-2'], actual: (new MentorTalkPeople())->parentIdsOf(slots: self::slots(), profiles: self::profiles()));
 	}//end testThePupilsWithoutATimeAndTheParentsToRead()

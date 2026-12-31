@@ -140,16 +140,9 @@ class PortalApplicationSubmission {
 
 		$application = array_merge(
 			$fields['values'],
-			[
-				'admissionsRoundId' => (string)($round['id'] ?? ($round['uuid'] ?? ($round['@self']['id'] ?? ''))),
-				'programmeId' => $programmeId,
-				'applicantSubjectRef' => (string)($claims['sub'] ?? ''),
-				'submittedAuthLevel' => (self::AUTH_LEVELS[(string)($claims['trust'] ?? '')] ?? 'basic'),
-				// Required by the schema; ApplicationSubmittedAtStamp writes the submit's own moment.
-				'submittedAt' => $now->format(DateTimeInterface::ATOM),
-				'lifecycle' => 'draft',
-				'tenant_id' => (string)($round['tenant_id'] ?? ''),
-			]
+			$this->roundLinks(round: $round),
+			$this->submissionStamp(claims: $claims, now: $now),
+			['tenant_id' => (string)($round['tenant_id'] ?? '')]
 		);
 
 		$submitted = $this->drafts->submit(application: $application, organisationUuid: $found['tenant']->uuid);
@@ -159,6 +152,38 @@ class PortalApplicationSubmission {
 
 		return new PortalOutcome(status: Http::STATUS_CREATED, body: ['applicationId' => $submitted['id'], 'state' => 'submitted']);
 	}//end submit()
+
+	/**
+	 * The round and programme a submitted application belongs to.
+	 *
+	 * @param array<string, mixed> $round The open admissions round.
+	 *
+	 * @return array<string, string> The application's links.
+	 */
+	private function roundLinks(array $round): array {
+		return [
+			'admissionsRoundId' => (string)($round['id'] ?? ($round['uuid'] ?? ($round['@self']['id'] ?? ''))),
+			'programmeId' => trim((string)($round['programmeId'] ?? '')),
+		];
+	}//end roundLinks()
+
+	/**
+	 * Who submitted the application, at which trust level and when.
+	 *
+	 * @param array<string, mixed> $claims The verified assertion.
+	 * @param DateTimeImmutable    $now    The moment of the submission.
+	 *
+	 * @return array<string, string> The submission stamp.
+	 */
+	private function submissionStamp(array $claims, DateTimeImmutable $now): array {
+		return [
+			'applicantSubjectRef' => (string)($claims['sub'] ?? ''),
+			'submittedAuthLevel' => (self::AUTH_LEVELS[(string)($claims['trust'] ?? '')] ?? 'basic'),
+			// Required by the schema; ApplicationSubmittedAtStamp writes the submit's own moment.
+			'submittedAt' => $now->format(DateTimeInterface::ATOM),
+			'lifecycle' => 'draft',
+		];
+	}//end submissionStamp()
 
 	/**
 	 * The form's fields, trimmed and limited, and the required ones that are missing or malformed.

@@ -27,14 +27,16 @@ use OCA\Learniq\Service\ReadableCopies;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Ruud's assignment for Daan at the 9.00 sitting of "Storingen zoeken".
- *
- * @covers \OCA\Learniq\Service\ReadableCopies
- * @uses   \OCA\Learniq\Support\ObjectRow
  */
+#[CoversClass(\OCA\Learniq\Service\ReadableCopies::class)]
+#[UsesClass(\OCA\Learniq\Service\RoomNameList::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class ExamAssignmentCopiesTest extends TestCase {
 
 	private const DAAN = 'ee010008-0000-4000-8000-000000000501';

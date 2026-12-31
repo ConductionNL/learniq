@@ -26,16 +26,16 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Learniq\Controller\KeuzedeelController
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelRules
- * @uses   \OCA\Learniq\Service\Keuzedeel\KeuzedeelStore
- * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
- */
+#[CoversClass(\OCA\Learniq\Controller\KeuzedeelController::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelRules::class)]
+#[UsesClass(\OCA\Learniq\Service\Keuzedeel\KeuzedeelStore::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\CourseDayLines::class)]
 class KeuzedeelControllerTest extends TestCase {
 
 	/**
@@ -67,6 +67,10 @@ class KeuzedeelControllerTest extends TestCase {
 		self::assertSame(expected: '3', actual: $this->saved[0]['object']['period']);
 		self::assertSame(expected: 'K0125 Verdieping Engels', actual: $this->saved[0]['object']['offerName']);
 		self::assertSame(expected: 'school-1', actual: $this->saved[0]['object']['tenant_id']);
+		// Stamped now by the server, in UTC.
+		$chosenAt = new \DateTimeImmutable($this->saved[0]['object']['chosenAt']);
+		self::assertSame(expected: '+00:00', actual: $chosenAt->format('P'));
+		self::assertLessThan(60, abs(time() - $chosenAt->getTimestamp()));
 		self::assertFalse(condition: $this->saved[0]['rbac']);
 		self::assertSame(expected: ['milan'], actual: $this->restamped);
 	}//end testChoosingCreatesTheStudentsChoice()
@@ -183,7 +187,7 @@ class KeuzedeelControllerTest extends TestCase {
 			],
 			'keuzedeel-choice' => $choices,
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config = []) use ($store): array {
 				$schema = (string) $config['filters']['schema'];
@@ -202,15 +206,15 @@ class KeuzedeelControllerTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$account = null;
 		if ($user !== null) {
-			$account = $this->createMock(originalClassName: IUser::class);
+			$account = $this->createMock(type: IUser::class);
 			$account->method('getUID')->willReturn($user);
 		}
 
 		$session->method('getUser')->willReturn($account);
-		$restamp = $this->createMock(originalClassName: ExamProgressRestamp::class);
+		$restamp = $this->createMock(type: ExamProgressRestamp::class);
 		$restamp->method('restamp')->willReturnCallback(
 			function (string $learnerUserId): bool {
 				$this->restamped[] = $learnerUserId;
@@ -219,7 +223,7 @@ class KeuzedeelControllerTest extends TestCase {
 		);
 
 		return new KeuzedeelController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
 			store: new KeuzedeelStore(objectService: $objects),
 			restamp: $restamp,

@@ -145,28 +145,15 @@ class LtiToolPlacementController extends Controller {
 
 		$deploymentId = (string)($placement['openconnectorDeploymentId'] ?? '');
 		if ($deploymentId === '') {
-			return new JSONResponse(
-				data: ['error' => 'This placement names no LTI deployment'],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return new JSONResponse(data: ['error' => 'This placement names no LTI deployment'], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$eventClass = $this->resolveEventClass(eventClass: self::LAUNCH_EVENT);
 		if ($eventClass === null) {
-			return new JSONResponse(
-				data: ['error' => 'LTI tools need integriq, which is not installed'],
-				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return new JSONResponse(data: ['error' => 'LTI tools need integriq, which is not installed'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		$event = $this->buildEvent(
-			eventClass: $eventClass,
-			args: [
-				'placementId' => $placementId,
-				'placement' => $placement,
-				'uid' => $user->getUID(),
-			]
-		);
+		$event = $this->buildEvent(eventClass: $eventClass, args: ['placementId' => $placementId, 'placement' => $placement, 'uid' => $user->getUID()]);
 		if ($event === null) {
 			return new JSONResponse(data: ['error' => 'No LTI launch handler answered'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
@@ -183,10 +170,30 @@ class LtiToolPlacementController extends Controller {
 	 * @return Event|null The dispatched event, or null.
 	 */
 	private function buildEvent(string $eventClass, array $args): ?Event {
-		$placementId = $args['placementId'];
-		$placement = $args['placement'];
-		$uid = $args['uid'];
+		try {
+			$event = new $eventClass(...$this->eventArguments(args: $args));
+			if (($event instanceof Event) === false) {
+				return null;
+			}
 
+			$this->eventDispatcher->dispatchTyped($event);
+		} catch (Throwable $e) {
+			$this->logger->error('[LtiToolPlacementController] raising the LTI launch event failed: {msg}', ['msg' => $e->getMessage()]);
+			return null;
+		}
+
+		return $event;
+	}//end buildEvent()
+
+	/**
+	 * The named constructor arguments of the launch event.
+	 *
+	 * @param array{placementId: string, placement: array<string, mixed>, uid: string} $args The placementId, placement, uid.
+	 *
+	 * @return array<string, string>
+	 */
+	private function eventArguments(array $args): array {
+		$placement = $args['placement'];
 		$messageType = 'LtiResourceLinkRequest';
 		if (($placement['launchMode'] ?? 'resource-link') === 'deep-linking') {
 			$messageType = 'LtiDeepLinkingRequest';
@@ -203,30 +210,18 @@ class LtiToolPlacementController extends Controller {
 			$returnPath = '/apps/learniq/lessons/' . $placement['lessonId'];
 		}
 
-		try {
-			$event = new $eventClass(
-				sourceApp: AppIdentity::APP_ID,
-				placementId: $placementId,
-				deploymentUuid: (string)$placement['openconnectorDeploymentId'],
-				userId: $uid,
-				messageType: $messageType,
-				role: $this->roleFor(uid: $uid),
-				contextId: $courseId,
-				contextTitle: (string)($course['name'] ?? ''),
-				returnUrl: $this->urlGenerator->getAbsoluteURL($returnPath),
-			);
-			if (($event instanceof Event) === false) {
-				return null;
-			}
-
-			$this->eventDispatcher->dispatchTyped($event);
-		} catch (Throwable $e) {
-			$this->logger->error('[LtiToolPlacementController] raising the LTI launch event failed: {msg}', ['msg' => $e->getMessage()]);
-			return null;
-		}
-
-		return $event;
-	}//end buildEvent()
+		return [
+			'sourceApp' => AppIdentity::APP_ID,
+			'placementId' => $args['placementId'],
+			'deploymentUuid' => (string)$placement['openconnectorDeploymentId'],
+			'userId' => $args['uid'],
+			'messageType' => $messageType,
+			'role' => $this->roleFor(uid: $args['uid']),
+			'contextId' => $courseId,
+			'contextTitle' => (string)($course['name'] ?? ''),
+			'returnUrl' => $this->urlGenerator->getAbsoluteURL($returnPath),
+		];
+	}//end eventArguments()
 
 	/**
 	 * The course a launch runs in, for the LTI context claim.

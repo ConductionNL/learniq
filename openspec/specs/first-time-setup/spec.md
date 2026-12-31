@@ -62,9 +62,8 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 
 For a signed-in user, learniq's page SHALL carry every preference that user stored for learniq as the initial state `user_preferences`, shaped `{values: {<stored key>: <value>}}`, each key as `GET /api/preferences/{key}` stores it without `pref_`, with `values` always a JSON object. A key never set MUST be absent. When the boot reads cannot be resolved, nothing MUST be carried, so the shell asks the preferences endpoint as before.
 
-@e2e exclude an initial-state payload with no visible surface of its own; pinned by tests/Unit/Service/PageBootReadsTest.php::testUserPreferencesCarryEveryStoredPreference and tests/Unit/Controller/PageControllerTest.php::testIndexCarriesTheBootReads
-
 #### Scenario: Stored preferences travel with the page
+<!-- @e2e exclude covered by PageControllerTest::testIndexCarriesTheBootReads (phpunit: the page provides user_preferences.values with the stored keys as initial state) and PageBootReadsTest; the no-request read is nextcloud-vue's initial-state reader, covered in that library -->
 
 - **GIVEN** a signed-in user with a stored saved-view menu and list columns
 - **WHEN** the learniq page renders

@@ -29,16 +29,17 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The request is read and the one answer per child per request is stored, as the system.
- *
- * @covers \OCA\Learniq\Service\Portal\PermissionAnswerStore
- * @uses   \OCA\Learniq\Support\SerialisedRow
- * @uses   \OCA\Learniq\Support\TextValue
  */
+#[CoversClass(\OCA\Learniq\Service\Portal\PermissionAnswerStore::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class PermissionAnswerStoreTest extends TestCase {
 
 	/**
@@ -66,7 +67,7 @@ class PermissionAnswerStoreTest extends TestCase {
 	private function objects(array $rows, ?ObjectEntity $saved=null): ObjectService&MockObject {
 		$this->searches = [];
 		$this->saves    = [];
-		$objects        = $this->createMock(originalClassName: ObjectService::class);
+		$objects        = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config=[], bool $_rbac=true, bool $_multitenancy=true) use ($rows): array {
 				$this->searches[] = ['config' => $config, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
@@ -144,7 +145,7 @@ class PermissionAnswerStoreTest extends TestCase {
 	 */
 	public function testAFirstAnswerIsSavedInTheTenantAndKept(): void {
 		$objects   = $this->objects(rows: [], saved: OrEntityFactory::make(data: ['id' => 'resp-new']));
-		$documents = $this->createMock(originalClassName: PermissionAnswerDocument::class);
+		$documents = $this->createMock(type: PermissionAnswerDocument::class);
 		$request   = ['id' => 'req-1', 'tenant_id' => '  school-a  '];
 		$expected  = self::answer() + ['tenant_id' => 'school-a'];
 		$documents->expects(self::once())->method('keep')->with('resp-new', $expected, $request)->willReturn(true);
@@ -179,7 +180,7 @@ class PermissionAnswerStoreTest extends TestCase {
 	 */
 	public function testASecondAnswerReplacesTheFirst(): void {
 		$objects   = $this->objects(rows: [['id' => 'resp-1', 'permissionRequestId' => 'req-1', 'learnerRef' => 'vera']]);
-		$documents = $this->createMock(originalClassName: PermissionAnswerDocument::class);
+		$documents = $this->createMock(type: PermissionAnswerDocument::class);
 		$documents->expects(self::once())->method('keep')->with('resp-1', self::anything(), self::anything())->willReturn(true);
 
 		(new PermissionAnswerStore(objectService: $objects, documents: $documents))->save(response: self::answer(), request: ['tenant_id' => 7]);
@@ -197,7 +198,7 @@ class PermissionAnswerStoreTest extends TestCase {
 		$saved = new ObjectEntity();
 		$saved->setObject(['uuid' => 'resp-v']);
 		$objects   = $this->objects(rows: [['uuid' => 'resp-u', 'permissionRequestId' => 'req-1', 'learnerRef' => 'vera']], saved: $saved);
-		$documents = $this->createMock(originalClassName: PermissionAnswerDocument::class);
+		$documents = $this->createMock(type: PermissionAnswerDocument::class);
 		$documents->expects(self::once())->method('keep')->with('resp-v', self::anything(), self::anything())->willReturn(true);
 
 		(new PermissionAnswerStore(objectService: $objects, documents: $documents))->save(response: self::answer(), request: []);
@@ -212,7 +213,7 @@ class PermissionAnswerStoreTest extends TestCase {
 	 */
 	public function testAnEarlierRowWithoutAnIdLeavesTheDocumentUnnamed(): void {
 		$objects   = $this->objects(rows: [['permissionRequestId' => 'req-1', 'learnerRef' => 'vera']]);
-		$documents = $this->createMock(originalClassName: PermissionAnswerDocument::class);
+		$documents = $this->createMock(type: PermissionAnswerDocument::class);
 		$documents->expects(self::once())->method('keep')->with('', self::anything(), self::anything())->willReturn(false);
 
 		(new PermissionAnswerStore(objectService: $objects, documents: $documents))->save(response: self::answer(), request: []);

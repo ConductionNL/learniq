@@ -28,17 +28,18 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who reads a session's attendance per part, and what they read.
- *
- * @covers \OCA\Learniq\Service\CourseDay\SessionPartsService
- * @uses   \OCA\Learniq\Service\CourseDay\SessionPartAttendance
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
- * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[CoversClass(\OCA\Learniq\Service\CourseDay\SessionPartsService::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\SessionPartAttendance::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayException::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
 class SessionPartsServiceTest extends TestCase {
 
 	/**

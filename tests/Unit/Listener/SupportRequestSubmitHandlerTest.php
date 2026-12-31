@@ -147,6 +147,28 @@ class SupportRequestSubmitHandlerTest extends TestCase {
 	}//end testASubmittedRequestAsksIntegriqAndOpensTheParentReview()
 
 	/**
+	 * A request without a raiser asks integriq on behalf of the system.
+	 *
+	 * @return void
+	 */
+	public function testARequestWithoutARaiserAsksAsTheSystem(): void {
+		$handler = $this->makeHandler();
+		$this->integriq->expects($this->once())->method('requestJob')->with(
+			'swv',
+			'export',
+			'support-request/sr-2',
+			['schema' => 'support-request', 'recordIds' => ['sr-2'], 'tenantId' => '', 'receiverId' => 'swv-kindkans'],
+			'learniq-swv-export-zorgvraag',
+			'system'
+		)->willReturn('job-6');
+
+		$handler->handle($this->event(['id' => 'sr-2', 'learnerId' => 'pupil-2']));
+
+		self::assertCount(2, $this->saved);
+		self::assertSame('job-6', $this->saved[0]['object']['dataExchangeJobId']);
+	}//end testARequestWithoutARaiserAsksAsTheSystem()
+
+	/**
 	 * Integriq absent: no job id stored and no review opened, and nothing thrown.
 	 *
 	 * @return void

@@ -168,12 +168,7 @@ class PresentationLessonReader {
 			)
 		);
 
-		return [
-			'heading' => $heading,
-			'paragraphs' => $paragraphs,
-			'images' => [],
-			'notes' => trim((string)($slide['notes'] ?? '')),
-		];
+		return ['heading' => $heading, 'paragraphs' => $paragraphs, 'images' => [], 'notes' => trim((string)($slide['notes'] ?? ''))];
 	}//end slideSection()
 
 	/**

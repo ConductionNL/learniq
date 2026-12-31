@@ -29,18 +29,19 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * "Certificaten uitgeven" for Thursday 8 October's F-gassen day.
- *
- * @covers \OCA\Learniq\Service\ExamRegistration\CertificateIssueService
- * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
- * @uses   \OCA\Learniq\Support\SerialisedRow
- * @uses   \OCA\Learniq\Service\ExamRegistration\CertificateIssueOutcome
- * @uses   \OCA\Learniq\Service\ExamRegistration\CertificateSigners
  */
+#[CoversClass(\OCA\Learniq\Service\ExamRegistration\CertificateIssueService::class)]
+#[UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayException::class)]
+#[UsesClass(\OCA\Learniq\Support\SerialisedRow::class)]
+#[UsesClass(\OCA\Learniq\Service\ExamRegistration\CertificateIssueOutcome::class)]
+#[UsesClass(\OCA\Learniq\Service\ExamRegistration\CertificateSigners::class)]
 class CertificateIssueServiceTest extends TestCase {
 
 	/**
@@ -118,7 +119,7 @@ class CertificateIssueServiceTest extends TestCase {
 	}//end setUp()
 
 	private function service(): CertificateIssueService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$filters = $config['filters'];
@@ -139,30 +140,30 @@ class CertificateIssueServiceTest extends TestCase {
 				$this->saves[] = [$options->target->schema, $object, $options->uuid];
 				$object['id']  = $options->uuid;
 				$this->rows[$options->target->schema][] = $object;
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('jsonSerialize')->willReturn($object);
 
 				return $entity;
 			}
 		);
-		$signing = $this->createMock(originalClassName: CredentialSigningServiceInterface::class);
+		$signing = $this->createMock(type: CredentialSigningServiceInterface::class);
 		$signing->method('sign')->willReturnCallback(
 			fn (array $credential): ?array => in_array($credential['enrolmentId'], $this->unsignable, true) === true
 				? null
 				: array_merge($credential, ['id' => 'cred-' . $credential['enrolmentId'], 'signature' => 'jws'])
 		);
-		$europass = $this->createMock(originalClassName: EuropassIssuerInterface::class);
+		$europass = $this->createMock(type: EuropassIssuerInterface::class);
 		$europass->method('withEuropass')->willReturnCallback(
 			static fn (array $credential): array => array_merge($credential, ['edciPayload' => ['ok' => true]])
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime('2026-10-12T10:00:00+02:00'));
 
 		return new CertificateIssueService(
 			objectService: $objects,
 			time: $time,
 			signers: new CertificateSigners(signing: $signing, europass: $europass),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end service()
 
@@ -336,6 +337,39 @@ class CertificateIssueServiceTest extends TestCase {
 		self::assertNull($this->credentials()[0]['expiresAt']);
 		self::assertSame('', $this->credentials()[0]['issuedBy']);
 	}//end testNoExpiryOrIssuerWithoutATenantARuleOrASchool()
+
+	/**
+	 * An enrolment without a course of its own is certified for the course day's course,
+	 * and the certificate names the course's regulation, the issuer and the time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	public function testACertificateNamesTheDaysCourseItsRegulationAndWhoIssuedIt(): void {
+		$this->rows['exam-registration'] = [];
+		$this->rows['enrolment'] = [
+			['id' => 'h-1', 'cohortId' => 'c-old', 'learnerRef' => 'p-1', 'learnerId' => 'anna', 'learnerName' => 'Anna', 'lifecycle' => 'completed', 'tenant_id' => 't-1'],
+		];
+
+		$this->service()->issue(cohortId: 'c-old', userId: 'rob');
+
+		$credential = $this->credentials()[0];
+		self::assertSame(
+			['p-1', 'anna', 'hybride', 'h-1', 'certificate', 'rob', 'manual', 'brl-100', 't-1'],
+			[
+				$credential['learnerId'],
+				$credential['learnerUserId'],
+				$credential['courseId'],
+				$credential['enrolmentId'],
+				$credential['kind'],
+				$credential['issuedByUserId'],
+				$credential['source'],
+				$credential['regulationSlug'],
+				$credential['tenant_id'],
+			]
+		);
+	}//end testACertificateNamesTheDaysCourseItsRegulationAndWhoIssuedIt()
 
 	/**
 	 * A list of the day that holds none of the issued participants is not rewritten.

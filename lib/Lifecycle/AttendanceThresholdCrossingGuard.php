@@ -115,41 +115,48 @@ class AttendanceThresholdCrossingGuard implements LifecycleGuardInterface {
 	 * @spec openspec/specs/attendance/spec.md#scenario-a-guarded-manual-check-below-the-limit-is-refused
 	 */
 	private function allows(array $threshold): bool {
-
-		$learnerId = (string)($threshold['checkedLearnerId'] ?? '');
-		if ($learnerId === '') {
-			$this->logger->info(
-				'[AttendanceThresholdCrossingGuard] Blocking check-threshold: checkedLearnerId is required.'
-			);
-			return false;
+		$refusal = $this->refusalOf(threshold: $threshold);
+		if ($refusal === null) {
+			return true;
 		}
 
-		$metricValue = $threshold['checkedMetricValue'] ?? null;
-		if (is_numeric($metricValue) === false) {
-			$this->logger->info(
-				'[AttendanceThresholdCrossingGuard] Blocking check-threshold: checkedMetricValue is required.'
-			);
-			return false;
-		}
+		$this->logger->log($refusal['level'], $refusal['message'], $refusal['context']);
 
-		$limit = $threshold['limit'] ?? null;
-		if (is_numeric($limit) === false) {
-			$this->logger->warning(
-				'[AttendanceThresholdCrossingGuard] Blocking check-threshold: threshold has no numeric limit.'
-			);
-			return false;
-		}
-
-		if ((float)$metricValue < (float)$limit) {
-			$this->logger->info(
-				'[AttendanceThresholdCrossingGuard] Blocking check-threshold for learner {learner}: ' .
-				'checkedMetricValue {value} is below limit {limit}.',
-				['learner' => $learnerId, 'value' => $metricValue, 'limit' => $limit]
-			);
-			return false;
-		}
-
-		return true;
-
+		return false;
 	}//end allows()
+
+	/**
+	 * Why the check is refused, as a log entry, or null when the learner's metric reaches the limit.
+	 *
+	 * @param array<string,mixed> $threshold The object at its target state, transition inputs merged in.
+	 *
+	 * @return array{level: string, message: string, context: array<string,mixed>}|null
+	 */
+	private function refusalOf(array $threshold): ?array {
+		$prefix = '[AttendanceThresholdCrossingGuard] Blocking check-threshold';
+		$learnerId = (string)($threshold['checkedLearnerId'] ?? '');
+		$metricValue = ($threshold['checkedMetricValue'] ?? null);
+		$limit = ($threshold['limit'] ?? null);
+		if ($learnerId === '') {
+			return ['level' => 'info', 'message' => $prefix . ': checkedLearnerId is required.', 'context' => []];
+		}
+
+		if (is_numeric($metricValue) === false) {
+			return ['level' => 'info', 'message' => $prefix . ': checkedMetricValue is required.', 'context' => []];
+		}
+
+		if (is_numeric($limit) === false) {
+			return ['level' => 'warning', 'message' => $prefix . ': threshold has no numeric limit.', 'context' => []];
+		}
+
+		if ((float)$metricValue >= (float)$limit) {
+			return null;
+		}
+
+		return [
+			'level' => 'info',
+			'message' => $prefix . ' for learner {learner}: checkedMetricValue {value} is below limit {limit}.',
+			'context' => ['learner' => $learnerId, 'value' => $metricValue, 'limit' => $limit],
+		];
+	}//end refusalOf()
 }//end class

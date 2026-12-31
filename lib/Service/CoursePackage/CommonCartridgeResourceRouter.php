@@ -92,10 +92,7 @@ class CommonCartridgeResourceRouter {
 	public function routeResource(ResourceSlot $slot, PackageContext $package): array {
 		$resource = $slot->resource;
 		if (str_contains(strtolower($resource['type']), 'scorm') === true) {
-			return $this->droppedEntry(
-				resource: $resource,
-				reason: "requires ADR-002's lesson-content importer, not yet implemented"
-			);
+			return $this->droppedEntry(resource: $resource, reason: "requires ADR-002's lesson-content importer, not yet implemented");
 		}
 
 		try {
@@ -187,45 +184,49 @@ class CommonCartridgeResourceRouter {
 	 */
 	private function importWebContent(ResourceSlot $slot, PackageContext $package): array {
 		$resource = $slot->resource;
-		$materialId = $this->objectWriter->createMaterial(
-			material: [
-				'title' => $slot->lessonTitle ?? $resource['title'],
-				'kind' => 'document',
-				'fileRef' => $this->fileWriter->resolveFileRef(
-				dir: $package->dir,
-				href: $resource['href'],
-				importedBy: $package->importedBy,
-				tenantId: $package->tenantId
-			),
-				'url' => null,
-				'courseId' => $slot->courseId,
-			],
-			tenantId: $package->tenantId
-		);
+		$materialId = $this->createWebMaterial(slot: $slot, package: $package);
+		$lesson = ['courseId' => $slot->courseId, 'title' => $slot->lessonTitle ?? $resource['title'], 'order' => $slot->lessonOrder ?? 0];
+		$lesson += ['contentType' => 'text', 'contentRef' => (string)$materialId];
 		try {
-			$this->objectWriter->createLesson(
-				lesson: [
-					'courseId' => $slot->courseId,
-					'title' => $slot->lessonTitle ?? $resource['title'],
-					'order' => $slot->lessonOrder ?? 0,
-					'contentType' => 'text',
-					'contentRef' => (string)$materialId,
-				],
-				tenantId: $package->tenantId
-			);
+			$this->objectWriter->createLesson(lesson: $lesson, tenantId: $package->tenantId);
 		} catch (\Throwable $e) {
 			// The resource is reported dropped, so its Material must not stay behind.
 			$this->discardMaterial(materialId: $materialId);
 			throw $e;
 		}
 
+		$result = ['outcome' => 'imported', 'targetType' => 'material', 'targetId' => $materialId, 'reason' => null];
 		return $this->reporter->entry(
 			resourceIdentifier: $resource['identifier'],
 			resourceType: $resource['type'],
 			title: $resource['title'],
-			result: ['outcome' => 'imported', 'targetType' => 'material', 'targetId' => $materialId, 'reason' => null]
+			result: $result
 		);
 	}//end importWebContent()
+
+	/**
+	 * Create the document Material of a `webcontent` resource, its file copied out of the package.
+	 *
+	 * @param ResourceSlot   $slot    The resource and its Course and Lesson slot.
+	 * @param PackageContext $package The extracted package, its importer and tenant.
+	 *
+	 * @return string|null The created Material UUID.
+	 *
+	 * @spec openspec/changes/archive/2026-07-16-course-package-import-export/design.md#fidelity--loss-table
+	 */
+	private function createWebMaterial(ResourceSlot $slot, PackageContext $package): ?string {
+		$resource = $slot->resource;
+		$fileRef = $this->fileWriter->resolveFileRef(
+			dir: $package->dir,
+			href: $resource['href'],
+			importedBy: $package->importedBy,
+			tenantId: $package->tenantId
+		);
+		$material = ['title' => $slot->lessonTitle ?? $resource['title'], 'kind' => 'document', 'fileRef' => $fileRef];
+		$material += ['url' => null, 'courseId' => $slot->courseId];
+
+		return $this->objectWriter->createMaterial(material: $material, tenantId: $package->tenantId);
+	}//end createWebMaterial()
 
 	/**
 	 * Remove a Material whose Lesson could not be created; a failed removal is logged.

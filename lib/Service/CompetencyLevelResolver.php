@@ -182,10 +182,7 @@ class CompetencyLevelResolver {
 			return [];
 		}
 
-		$framework = $this->reader->load(
-			schema: self::FRAMEWORK_SCHEMA,
-			id: (string)($competency['frameworkId'] ?? '')
-		);
+		$framework = $this->reader->load(schema: self::FRAMEWORK_SCHEMA, id: (string)($competency['frameworkId'] ?? ''));
 		if ($framework === null) {
 			return [];
 		}

@@ -104,17 +104,7 @@ class ContributionController extends Controller {
 		}
 
 		try {
-			$feeItem = $this->raiser->activeFeeItem(id: $id);
-			if ($feeItem === null) {
-				return new JSONResponse(data: ['error' => 'Fee item not found or not active'], statusCode: Http::STATUS_NOT_FOUND);
-			}
-
-			$administrationId = $this->raiser->administrationId(given: (string)$this->request->getParam('administrationId', ''));
-			if ($administrationId === '') {
-				return new JSONResponse(data: ['error' => 'No shillinq administration is set for this school.'], statusCode: Http::STATUS_BAD_REQUEST);
-			}
-
-			return new JSONResponse(data: $this->raiser->raise(feeItem: $feeItem, administrationId: $administrationId, options: $this->options()));
+			return $this->raiseFor(id: $id);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (RuntimeException $exception) {
@@ -127,6 +117,29 @@ class ContributionController extends Controller {
 			return $this->failure(exception: $exception);
 		}//end try
 	}//end raise()
+
+	/**
+	 * Raise the contributions of one active fee item in the school's shillinq administration.
+	 *
+	 * @param string $id The fee item.
+	 *
+	 * @return JSONResponse The raise result, 404 for an unknown or inactive item, or 400 without an administration.
+	 *
+	 * @spec openspec/specs/payments/spec.md#requirement-a-school-raises-a-fees-contributions-in-shillinq-from-learniq
+	 */
+	private function raiseFor(string $id): JSONResponse {
+		$feeItem = $this->raiser->activeFeeItem(id: $id);
+		if ($feeItem === null) {
+			return new JSONResponse(data: ['error' => 'Fee item not found or not active'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		$administrationId = $this->raiser->administrationId(given: (string)$this->request->getParam('administrationId', ''));
+		if ($administrationId === '') {
+			return new JSONResponse(data: ['error' => 'No shillinq administration is set for this school.'], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse(data: $this->raiser->raise(feeItem: $feeItem, administrationId: $administrationId, options: $this->options()));
+	}//end raiseFor()
 
 	/**
 	 * The optional raise fields the caller may pass.

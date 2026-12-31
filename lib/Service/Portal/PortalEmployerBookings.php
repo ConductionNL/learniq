@@ -39,8 +39,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Portal;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\PortalEmployerBookingsInterface;
 use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Service\ObjectService;
@@ -58,6 +56,13 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	use SavesInSchema;
 
 	private const REGISTER = 'learniq';
+
+	/**
+	 * The clock requests are stamped and the substitution deadline is checked against.
+	 *
+	 * @var EmployerBookingClock
+	 */
+	private readonly EmployerBookingClock $clock;
 
 	/**
 	 * The most places one booking may hold; more is an incompany day.
@@ -86,9 +91,10 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		private readonly ObjectService $objectService,
 		private readonly EmployerBookingProjection $projection,
 		private readonly LoggerInterface $logger,
-		private readonly ?ITimeFactory $time = null,
+		?ITimeFactory $time = null,
 		private ?EmployerBookingRefusals $refusals = null,
 	) {
+		$this->clock = new EmployerBookingClock(time: $time);
 		$this->refusals = ($refusals ?? new EmployerBookingRefusals(projection: $projection));
 	}//end __construct()
 
@@ -132,7 +138,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 						'participantCount' => $places,
 						'participantRefs' => [],
 						'missingDetailsCount' => 0,
-						'requestedAt' => (new DateTimeImmutable('now', new DateTimeZone(EmployerBookingFacts::ZONE)))->format(DATE_ATOM),
+						'requestedAt' => $this->clock->stamp(),
 						'requestedByName' => ($company['contactName'] ?? null),
 						'lifecycle' => 'received',
 						'tenant_id' => ($company['tenant_id'] ?? null),
@@ -165,43 +171,105 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		}
 
 		return $this->guarded(
-			work: function () use ($organisationRef, $bookingId, $learnerRef): PortalOutcome {
-				$booking = $this->projection->one(schema: 'course-booking', id: $bookingId);
-				$profile = $this->projection->one(schema: 'learner-profile', id: $learnerRef);
-				if ($booking === null || ($booking['organisationRef'] ?? null) !== $organisationRef
-					|| $profile === null || ($profile['organisationRef'] ?? null) !== $organisationRef
-				) {
-					return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
-				}
-
-				$refusal = $this->refusals->placeRefusal(booking: $booking, learnerRef: $learnerRef);
-				if ($refusal !== null) {
-					return $refusal;
-				}
-
-				$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
-				$this->save(
-					schema: 'enrolment',
-					row: [
-						'learnerId' => (string)($profile['ncUserId'] ?? ''),
-						'learnerRef' => $learnerRef,
-						'courseId' => ($booking['courseId'] ?? ($cohort['courseId'] ?? null)),
-						'cohortId' => ($booking['cohortId'] ?? null),
-						'locationId' => ($cohort['locationId'] ?? null),
-						'bookingRef' => $bookingId,
-						'organisationRef' => $organisationRef,
-						'source' => 'hr',
-						'mandatory' => false,
-						'requestedAt' => (new DateTimeImmutable('now', new DateTimeZone(EmployerBookingFacts::ZONE)))->format(DATE_ATOM),
-						'tenant_id' => ($booking['tenant_id'] ?? null),
-					]
-				);
-				$booking = ($this->projection->project(bookingId: $bookingId) ?? $booking);
-
-				return new PortalOutcome(status: 201, body: $this->input()->bookingBody(booking: $booking));
-			}
+			work: fn (): PortalOutcome => $this->nameParticipant(
+				refs: new NamedParticipantRefs(organisationRef: $organisationRef, bookingId: $bookingId, learnerRef: $learnerRef)
+			)
 		);
 	}//end addParticipant()
+
+	/**
+	 * Enrol one of the company's people on an open place of its booking.
+	 *
+	 * @param NamedParticipantRefs $refs The company, booking and participant.
+	 *
+	 * @return PortalOutcome 201 with the booking, or 404 / 409 / 422.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
+	 */
+	private function nameParticipant(NamedParticipantRefs $refs): PortalOutcome {
+		$booking = $this->projection->one(schema: 'course-booking', id: $refs->bookingId);
+		$profile = $this->projection->one(schema: 'learner-profile', id: $refs->learnerRef);
+		if ($this->ownsBoth(rows: [$booking, $profile], organisationRef: $refs->organisationRef) === false) {
+			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
+		}
+
+		$refusal = $this->refusals->placeRefusal(booking: $booking, learnerRef: $refs->learnerRef);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$this->save(schema: 'enrolment', row: $this->participantEnrolment(rows: [$booking, $profile], refs: $refs));
+		$booking = ($this->projection->project(bookingId: $refs->bookingId) ?? $booking);
+
+		return new PortalOutcome(status: 201, body: $this->input()->bookingBody(booking: $booking));
+	}//end nameParticipant()
+
+	/**
+	 * Whether a row was found and belongs to the company.
+	 *
+	 * @param array<string, mixed>|null $row             The row read.
+	 * @param string                    $organisationRef The company, from the claim.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $row
+	 */
+	private function ownedBy(?array $row, string $organisationRef): bool {
+		return $row !== null && ($row['organisationRef'] ?? null) === $organisationRef;
+	}//end ownedBy()
+
+	/**
+	 * Whether both rows were found and belong to the company.
+	 *
+	 * @param array{0: array<string, mixed>|null, 1: array<string, mixed>|null} $rows            The two rows read.
+	 * @param string                                                          $organisationRef The company, from the claim.
+	 *
+	 * @return bool
+	 */
+	private function ownsBoth(array $rows, string $organisationRef): bool {
+		return $this->ownedBy(row: $rows[0], organisationRef: $organisationRef)
+			&& $this->ownedBy(row: $rows[1], organisationRef: $organisationRef);
+	}//end ownsBoth()
+
+	/**
+	 * The HR enrolment of a named participant on a booking's cohort.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The booking, then the participant's learner profile.
+	 * @param NamedParticipantRefs             $refs The company, booking and participant.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function participantEnrolment(array $rows, NamedParticipantRefs $refs): array {
+		[$booking, $profile] = $rows;
+		return [
+			'learnerId' => (string)($profile['ncUserId'] ?? ''),
+			'learnerRef' => $refs->learnerRef,
+			...$this->cohortFields(booking: $booking),
+			'bookingRef' => $refs->bookingId,
+			'organisationRef' => $refs->organisationRef,
+			'source' => 'hr',
+			'mandatory' => false,
+			'requestedAt' => $this->clock->stamp(),
+			'tenant_id' => ($booking['tenant_id'] ?? null),
+		];
+	}//end participantEnrolment()
+
+	/**
+	 * The course, cohort and location of a booking, read from its cohort where the booking has none.
+	 *
+	 * @param array<string, mixed> $booking The booking.
+	 *
+	 * @return array{courseId: mixed, cohortId: mixed, locationId: mixed}
+	 */
+	private function cohortFields(array $booking): array {
+		$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
+
+		return [
+			'courseId' => ($booking['courseId'] ?? ($cohort['courseId'] ?? null)),
+			'cohortId' => ($booking['cohortId'] ?? null),
+			'locationId' => ($cohort['locationId'] ?? null),
+		];
+	}//end cohortFields()
 
 	/**
 	 * Store a birth date for one of the company's participants.
@@ -235,19 +303,31 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 				}
 
 				$this->save(schema: 'learner-profile', row: array_merge($profile, ['birthDate' => $birthDate]));
-				$bookings = [];
-				foreach ($this->projection->many(schema: 'enrolment', filters: ['learnerRef' => $learnerRef]) as $enrolment) {
-					$bookingRef = (string)($enrolment['bookingRef'] ?? '');
-					if ($bookingRef !== '' && isset($bookings[$bookingRef]) === false) {
-						$bookings[$bookingRef] = true;
-						$this->projection->project(bookingId: $bookingRef);
-					}
-				}
+				$this->reprojectBookingsOf(learnerRef: $learnerRef);
 
 				return new PortalOutcome(status: 200, body: ['learnerRef' => $learnerRef, 'detailsStatus' => 'complete']);
 			}
 		);
 	}//end supplyBirthDate()
+
+	/**
+	 * Project again each booking a pupil is enrolled on, once per booking.
+	 *
+	 * @param string $learnerRef The pupil's learner profile.
+	 *
+	 * @return void
+	 */
+	private function reprojectBookingsOf(string $learnerRef): void {
+		$bookings = [];
+		foreach ($this->projection->many(schema: 'enrolment', filters: ['learnerRef' => $learnerRef]) as $enrolment) {
+			$bookingRef = (string)($enrolment['bookingRef'] ?? '');
+			if ($bookingRef !== '' && isset($bookings[$bookingRef]) === false) {
+				$bookings[$bookingRef] = true;
+				$this->projection->project(bookingId: $bookingRef);
+			}
+		}
+
+	}//end reprojectBookingsOf()
 
 	/**
 	 * Send one of the company's people in place of a participant, before the deadline.
@@ -295,7 +375,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 				$replaced = $this->refusals->substitutionRefusal(
 					booking: $booking,
 					refs: ['learner' => $learnerRef, 'substitute' => $substituteRef],
-					now: $this->now()
+					now: $this->clock->now()
 				);
 				if ($replaced instanceof PortalOutcome) {
 					return $replaced;
@@ -333,7 +413,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 					'learnerId' => (string)($substitute['ncUserId'] ?? ''),
 					'learnerRef' => (string)($substitute['id'] ?? ''),
 					'lifecycle' => ($replaced['lifecycle'] ?? 'pending'),
-					'requestedAt' => $this->now()->format(DATE_ATOM),
+					'requestedAt' => $this->clock->stamp(),
 				]
 			)
 		);
@@ -344,20 +424,6 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		$withdrawn['withdrawReason'] = self::SUBSTITUTED;
 		$this->save(schema: 'enrolment', row: $withdrawn);
 	}//end swap()
-
-	/**
-	 * The moment of the request.
-	 *
-	 * @return DateTimeImmutable
-	 */
-	private function now(): DateTimeImmutable {
-		$zone = new DateTimeZone(EmployerBookingFacts::ZONE);
-		if ($this->time === null) {
-			return new DateTimeImmutable('now', $zone);
-		}
-
-		return (new DateTimeImmutable('@'.$this->time->getTime()))->setTimezone($zone);
-	}//end now()
 
 	/**
 	 * The active company this claim names, or null.

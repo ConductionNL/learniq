@@ -25,15 +25,16 @@ use OCA\Learniq\Service\Calendar\SchoolYear;
 use OCA\Learniq\Service\ContactHoursReader;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Filters, id reads, row normalisation and the swallowed read failure.
- *
- * @covers \OCA\Learniq\Service\ContactHoursReader
- * @uses   \OCA\Learniq\Service\Calendar\SchoolYear
  */
+#[CoversClass(\OCA\Learniq\Service\ContactHoursReader::class)]
+#[UsesClass(\OCA\Learniq\Service\Calendar\SchoolYear::class)]
 class ContactHoursReaderTest extends TestCase {
 
 	/**
@@ -52,7 +53,7 @@ class ContactHoursReaderTest extends TestCase {
 	 * @return ContactHoursReader
 	 */
 	private function reader(array $bySchema): ContactHoursReader {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true) use ($bySchema): array {
 				$this->calls[] = [$config, $_rbac];
@@ -212,7 +213,7 @@ class ContactHoursReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsEmpty(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willThrowException(new RuntimeException('down'));
 		$reader = new ContactHoursReader(objectService: $objectService);
 

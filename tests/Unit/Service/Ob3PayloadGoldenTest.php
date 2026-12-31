@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\CredentialSigningService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -27,9 +28,8 @@ use ReflectionClass;
 /**
  * Each case builds one payload and compares it whole with the recording.
  * Set GOLDEN_RECORD=1 to record.
- *
- * @covers \OCA\Learniq\Service\CredentialSigningService
  */
+#[CoversClass(\OCA\Learniq\Service\CredentialSigningService::class)]
 class Ob3PayloadGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/ob3-payload-golden.json';

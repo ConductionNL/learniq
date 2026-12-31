@@ -33,7 +33,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -42,15 +45,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * per assessment, and every read and write ItemAnalysisRecomputeHandler makes
  * on a graded transition, against tests/Unit/Listener/golden/ItemAnalysis.json.
  * With RECORD_GOLDEN=1 the file is written instead of compared.
- *
- * @covers \OCA\Learniq\Listener\ItemAnalysisRecomputeHandler
- * @covers \OCA\Learniq\Listener\PicksFields
- * @covers \OCA\Learniq\Service\ItemAnalysisService
- * @covers \OCA\Learniq\Service\ItemDistractorAnalysis
- * @covers \OCA\Learniq\Service\ParsesQtiBody
- * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
- * @uses   \OCA\Learniq\Service\AssessmentObjectReads
  */
+#[CoversClass(\OCA\Learniq\Listener\ItemAnalysisRecomputeHandler::class)]
+#[CoversTrait(\OCA\Learniq\Listener\PicksFields::class)]
+#[CoversClass(\OCA\Learniq\Service\ItemAnalysisService::class)]
+#[CoversClass(\OCA\Learniq\Service\ItemDistractorAnalysis::class)]
+#[CoversTrait(\OCA\Learniq\Service\ParsesQtiBody::class)]
+#[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
+#[UsesClass(\OCA\Learniq\Service\AssessmentObjectReads::class)]
 class ItemAnalysisGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/ItemAnalysis.json';

@@ -16,14 +16,14 @@ namespace OCA\Learniq\Tests\Unit\Portal;
 use OCA\Learniq\Portal\PortalFileEntries;
 use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\OpenRegister\Service\FileService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A record without an id lists no files; a listing that fails lists none and is logged.
- *
- * @covers \OCA\Learniq\Portal\PortalFileEntries
  */
+#[CoversClass(\OCA\Learniq\Portal\PortalFileEntries::class)]
 class PortalFileEntriesTest extends TestCase {
 
 	/**
@@ -32,7 +32,7 @@ class PortalFileEntriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecordWithoutAnIdHasNoFiles(): void {
-		$files = $this->createMock(originalClassName: FileService::class);
+		$files = $this->createMock(type: FileService::class);
 		$files->expects($this->never())->method('getFiles');
 		$logger = new CapturingLogger();
 
@@ -48,7 +48,7 @@ class PortalFileEntriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingListingIsLoggedAndEmpty(): void {
-		$files = $this->createMock(originalClassName: FileService::class);
+		$files = $this->createMock(type: FileService::class);
 		$files->expects($this->once())->method('getFiles')->with('rc-1')->willThrowException(new RuntimeException('folder gone'));
 		$logger = new CapturingLogger();
 

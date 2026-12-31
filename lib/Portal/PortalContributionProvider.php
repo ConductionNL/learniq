@@ -81,6 +81,7 @@ class PortalContributionProvider {
 	 */
 	private const REGISTER = 'learniq';
 
+
 	private const HAND_IN_ROW_WHEN = [
 		'field' => 'lifecycle',
 		'in' => ['draft'],
@@ -127,28 +128,6 @@ class PortalContributionProvider {
 		'widget' => 'choices',
 		'choiceOptions' => ['illness', 'medical-appointment'],
 		'otherLabel' => 'Another reason',
-	];
-
-	private const STUDENT_EXCUSE_REQUEST_FIELDS = [
-		'dateFrom',
-		'dateTo',
-		// Part of a day (absence-reports-seen-and-ended T3): the lesson hours.
-		'fromLessonHour',
-		'toLessonHour',
-		'reason',
-		'reasonKind',
-		'attachmentRef',
-	];
-
-	// An illness may stay open until she reports better (absence-reports-
-	// seen-and-ended); the register still requires a last day for every
-	// other reason.
-	private const STUDENT_EXCUSE_REQUEST_DATE_TO = [
-		'label' => 'Last day you are absent',
-		'required' => false,
-		'widget' => 'dateChoices',
-		'dateChoices' => 2,
-		'help' => 'Ill and not better yet? Leave it empty and report better later.',
 	];
 
 	private const PARENT_CONTRIBUTION_GUARDIAN_AUDIENCE = [
@@ -710,7 +689,7 @@ class PortalContributionProvider {
 			$bpv->hourDayAction(),
 			// "Nu invullen" on her work processes (guardian-tasks-per-child-and-self-assessment).
 			(new StudentSelfAssessment())->action(),
-			$this->absenceAction(),
+			(new StudentAbsenceAction())->action(reasonKind: self::EXCUSE_REQUEST_REASON_KIND),
 			// She ends her own open illness (absence-reports-seen-and-ended T4).
 			(new ExcuseRecoveryAction())->forPupil(),
 		];
@@ -744,45 +723,6 @@ class PortalContributionProvider {
 		];
 
 	}//end submissionAction()
-
-	/**
-	 * She reports herself absent, with the same widgets her guardian gets.
-	 *
-	 * @return array<string, mixed> The create action.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md
-	 */
-	private function absenceAction(): array {
-		return [
-		'id' => 'createExcuseRequest',
-		'type' => 'create',
-		'label' => 'Report an absence',
-		'register' => self::REGISTER,
-		'schema' => 'excuse-request',
-		'scopeField' => 'learnerRef',
-		'scopeClaim' => 'learnerRef',
-		'minTrust' => 'low',
-		'fields' => self::STUDENT_EXCUSE_REQUEST_FIELDS,
-		// A field portaliq is given no label for is drawn under its own
-		// name, so the pupil's form read `dateFrom`, `reason`,
-		// `reasonKind` where her guardian's reads Dutch sentences
-		// (measured on a live instance, pupil-flows.spec.ts). She gets
-		// the same labels and the same widgets, addressed to her.
-		'fieldConfigs' => [
-			'dateFrom' => ['label' => 'First day you are absent', 'required' => true, 'widget' => 'dateChoices', 'dateChoices' => 2],
-			'dateTo' => self::STUDENT_EXCUSE_REQUEST_DATE_TO,
-			'reason' => ['label' => 'Reason', 'required' => true],
-			'reasonKind' => self::EXCUSE_REQUEST_REASON_KIND,
-			'attachmentRef' => (new ExcuseAttachmentField())->config(),
-			'fromLessonHour' => ['label' => 'From lesson hour', 'required' => false],
-			'toLessonHour' => ['label' => 'To lesson hour', 'required' => false],
-		],
-		'submitLabel' => 'Report your absence',
-		'successMessage' => 'The school has your report. You see the decision in the list of absence reports.',
-		];
-
-	}//end absenceAction()
-
 
 	/**
 	 * Manifest for the `parent` audience (a guardian of the learner).
@@ -821,34 +761,11 @@ class PortalContributionProvider {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function parentContribution(): array {
-		// The one-hop reverse join shared by every parent read collection:
-		// guardianRefs (array, on learner-profile) contains the guardian UUID →
-		// collect each child profile's own object UUID (`id`) → keep outer rows
-		// whose `learnerRef` is in that set (match: 'scopeField').
-		$childJoin = [
-			'register' => self::REGISTER,
-			'schema' => 'learner-profile',
-			'scopeField' => 'guardianRefs',
-			'targetField' => 'id',
-			'match' => 'scopeField',
-		];
-		$extras = new ParentPortalCollections();
-		$record = new ParentRecordPage();
-		$leave  = new ParentLeaveRequests();
-		$collections = array_merge(
-			[$record->childrenCollection()],
-			$this->parentResultCollections(childJoin: $childJoin),
-			[$extras->reportCardGradesCollection(childJoin: $childJoin)],
-			$this->parentWelfareCollections(childJoin: $childJoin),
-			$extras->conferenceCollections(childJoin: $childJoin),
-			[$extras->groupMembershipsCollection(childJoin: $childJoin)],
-			[$extras->reportSubjectGradesCollection(childJoin: $childJoin)],
-			$record->collections(childJoin: $childJoin),
-			[(new ParentDocumentsPage())->schoolsCollection(childJoin: $childJoin)],
-			(new ParentPermissionSlips())->collections(childJoin: $childJoin),
-			// Leave asked in advance (leave-requests-decided-by-the-school).
-			$leave->collections(childJoin: $childJoin)
-		);
+		$childJoin = ParentPortalCollections::CHILD_JOIN;
+		$extras    = new ParentPortalCollections();
+		$record    = new ParentRecordPage();
+		$leave     = new ParentLeaveRequests();
+		$collections = $this->parentCollections(extras: $extras, record: $record, leave: $leave);
 		$actions = array_merge(
 			$this->parentActions(childJoin: $childJoin),
 			$extras->conferenceActions(),
@@ -871,13 +788,42 @@ class PortalContributionProvider {
 			'actions' => $actions,
 			// The guardian hears when the teacher answers a conference booking.
 			'notifications' => [$extras->conferenceAnsweredRule()],
-			// Portaliq news-audience-from-the-school-app: which of the collections
-			// above name the guardian's children, their school and their groups,
-			// so a news item for the school or a group reaches the guardian.
+			// Portaliq news-audience-from-the-school-app: the collections naming the children, school and groups.
 			'guardianAudience' => self::PARENT_CONTRIBUTION_GUARDIAN_AUDIENCE,
 		];
 
 	}//end parentContribution()
+
+	/**
+	 * Every read collection of the parent manifest, in menu order.
+	 *
+	 * @param ParentPortalCollections $extras The conference, group and report sections.
+	 * @param ParentRecordPage        $record The per-child record page.
+	 * @param ParentLeaveRequests     $leave  The leave-in-advance section.
+	 *
+	 * @return array<int, array<string, mixed>> The collections.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function parentCollections(ParentPortalCollections $extras, ParentRecordPage $record, ParentLeaveRequests $leave): array {
+		$childJoin = ParentPortalCollections::CHILD_JOIN;
+
+		return array_merge(
+			[$record->childrenCollection()],
+			$this->parentResultCollections(childJoin: $childJoin),
+			[$extras->reportCardGradesCollection(childJoin: $childJoin)],
+			$this->parentWelfareCollections(childJoin: $childJoin),
+			$extras->conferenceCollections(childJoin: $childJoin),
+			[$extras->groupMembershipsCollection(childJoin: $childJoin)],
+			[$extras->reportSubjectGradesCollection(childJoin: $childJoin)],
+			$record->collections(childJoin: $childJoin),
+			[(new ParentDocumentsPage())->schoolsCollection(childJoin: $childJoin)],
+			(new ParentPermissionSlips())->collections(childJoin: $childJoin),
+			// Leave asked in advance (leave-requests-decided-by-the-school).
+			$leave->collections(childJoin: $childJoin)
+		);
+
+	}//end parentCollections()
 
 	/**
 	 * The guardian's create-actions — report a child's absence.

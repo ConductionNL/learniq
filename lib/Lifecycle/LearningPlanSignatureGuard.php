@@ -172,51 +172,82 @@ class LearningPlanSignatureGuard implements LifecycleGuardInterface {
 	 */
 	private function requiredRolesSigned(array $plan, array $requiredRoles): bool {
 		$planId = $plan['id'] ?? ($plan['uuid'] ?? '');
-		$version = (int)($plan['version'] ?? 1);
-		$kind = $plan['kind'] ?? '';
-		$learnerId = $plan['learnerId'] ?? '';
-		$tenantId = $plan['tenant_id'] ?? '';
-
-		// Fetch all Signatures for this plan + version.
-		$signatures = $this->fetchSignatures(planId: $planId, version: $version, tenantId: $tenantId);
-
-		// #180: filter 'parent' signatures to those whose signerId is in LearnerProfile.parentIds
-		// so self-claimed parent roles cannot satisfy the co-sign gate.
-		$signatures = $this->filterVerifiedParentSignatures(signatures: $signatures, learnerId: $learnerId, tenantId: $tenantId);
-
-		// Index by signerRole (keep highest assurance per role).
-		$sigsByRole = $this->indexByRole(signatures: $signatures);
+		$context = [
+			'planId' => $planId,
+			'version' => (int)($plan['version'] ?? 1),
+			'kind' => $plan['kind'] ?? '',
+			'sigsByRole' => $this->signaturesByRole(plan: $plan),
+		];
 
 		// Check every required role.
 		foreach ($requiredRoles as $role) {
-			$minimum = $this->minimumAssurance(role: $role, kind: $kind);
-			$sig = $sigsByRole[$role] ?? null;
-
-			if ($sig === null) {
-				$this->logger->info(
-					'[LearningPlanSignatureGuard] Missing signature for role {role} on plan {id} v{v}.',
-					['role' => $role, 'id' => $planId, 'v' => $version]
-				);
+			if ($this->roleSatisfied(role: $role, context: $context) === false) {
 				return false;
 			}
-
-			$sigAssurance = $sig['assuranceLevel'] ?? 'none';
-			if ($this->assuranceSatisfies(actual: $sigAssurance, minimum: $minimum) === false) {
-				$this->logger->info(
-					'[LearningPlanSignatureGuard] Role {role}: assurance {actual} < minimum {min} on plan {id} v{v}.',
-					['role' => $role, 'actual' => $sigAssurance, 'min' => $minimum, 'id' => $planId, 'v' => $version]
-				);
-				return false;
-			}
-		}//end foreach
+		}
 
 		$this->logger->info(
 			'[LearningPlanSignatureGuard] All {n} required roles satisfied — activating plan {id} v{v}.',
-			['n' => count($requiredRoles), 'id' => $planId, 'v' => $version]
+			['n' => count($requiredRoles), 'id' => $planId, 'v' => $context['version']]
 		);
 
 		return true;
 	}//end requiredRolesSigned()
+
+	/**
+	 * The plan version's signatures indexed by role (highest assurance per role).
+	 *
+	 * #180: 'parent' signatures count only when the signerId is in LearnerProfile.parentIds,
+	 * so self-claimed parent roles cannot satisfy the co-sign gate.
+	 *
+	 * @param array<string,mixed> $plan The plan.
+	 *
+	 * @return array<string,array<string,mixed>> The signatures by signer role.
+	 */
+	private function signaturesByRole(array $plan): array {
+		$tenantId = $plan['tenant_id'] ?? '';
+		$signatures = $this->fetchSignatures(
+			planId: ($plan['id'] ?? ($plan['uuid'] ?? '')),
+			version: (int)($plan['version'] ?? 1),
+			tenantId: $tenantId
+		);
+
+		return $this->indexByRole(
+			signatures: $this->filterVerifiedParentSignatures(signatures: $signatures, learnerId: ($plan['learnerId'] ?? ''), tenantId: $tenantId)
+		);
+	}//end signaturesByRole()
+
+	/**
+	 * Whether one required role signed with sufficient assurance; a shortfall is logged.
+	 *
+	 * @param string              $role    The required signer role.
+	 * @param array<string,mixed> $context The plan's `planId`, `version`, `kind` and `sigsByRole`.
+	 *
+	 * @return bool
+	 */
+	private function roleSatisfied(string $role, array $context): bool {
+		['planId' => $id, 'version' => $v] = $context;
+		$minimum = $this->minimumAssurance(role: $role, kind: $context['kind']);
+		$sig = ($context['sigsByRole'][$role] ?? null);
+		if ($sig === null) {
+			$this->logger->info(
+				'[LearningPlanSignatureGuard] Missing signature for role {role} on plan {id} v{v}.',
+				['role' => $role, 'id' => $id, 'v' => $v]
+			);
+			return false;
+		}
+
+		$actual = ($sig['assuranceLevel'] ?? 'none');
+		if ($this->assuranceSatisfies(actual: $actual, minimum: $minimum) === false) {
+			$this->logger->info(
+				'[LearningPlanSignatureGuard] Role {role}: assurance {actual} < minimum {min} on plan {id} v{v}.',
+				['role' => $role, 'actual' => $actual, 'min' => $minimum, 'id' => $id, 'v' => $v]
+			);
+			return false;
+		}
+
+		return true;
+	}//end roleSatisfied()
 
 	/**
 	 * Fetch the requiredSignerRoles from the LearningPlanTemplate.
@@ -350,27 +381,33 @@ class LearningPlanSignatureGuard implements LifecycleGuardInterface {
 
 		$filtered = [];
 		foreach ($signatures as $sig) {
-			if (($sig['signerRole'] ?? '') !== 'parent') {
-				// Non-parent roles pass through — only 'parent' needs join-verification.
+			$signerId = ($sig['signerId'] ?? ($sig['userId'] ?? ''));
+			// Only 'parent' signatures need join-verification; a registered parent is accepted.
+			if (($sig['signerRole'] ?? '') !== 'parent' || in_array($signerId, $authorisedParentIds, strict: true) === true) {
 				$filtered[] = $sig;
 				continue;
 			}
 
-			$signerId = $sig['signerId'] ?? ($sig['userId'] ?? '');
-			if (in_array($signerId, $authorisedParentIds, strict: true) === true) {
-				// Signer is a registered parent of this learner — accept.
-				$filtered[] = $sig;
-				continue;
-			}
-
-			$this->logger->warning(
-				'[LearningPlanSignatureGuard] Parent co-sign from {signer} rejected — not in LearnerProfile.parentIds for learner {learner}.',
-				['signer' => $signerId, 'learner' => $learnerId]
-			);
-		}//end foreach
+			$this->logRejectedParent(signerId: $signerId, learnerId: $learnerId);
+		}
 
 		return $filtered;
 	}//end filterVerifiedParentSignatures()
+
+	/**
+	 * Log a parent co-sign that was rejected for not being in the learner's parentIds.
+	 *
+	 * @param mixed  $signerId  The signer.
+	 * @param string $learnerId The learner.
+	 *
+	 * @return void
+	 */
+	private function logRejectedParent(mixed $signerId, string $learnerId): void {
+		$this->logger->warning(
+			'[LearningPlanSignatureGuard] Parent co-sign from {signer} rejected — not in LearnerProfile.parentIds for learner {learner}.',
+			['signer' => $signerId, 'learner' => $learnerId]
+		);
+	}//end logRejectedParent()
 
 	/**
 	 * The parentIds on the learner's LearnerProfile in the tenant, or [] when there is no profile.
