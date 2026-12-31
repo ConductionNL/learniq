@@ -551,6 +551,7 @@ The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block
 The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board draws: "{title} ziek of afwezig melden" on `createExcuseRequest` with `withRecord: true`, and "Bericht aan {teacher}" on the message form with the child's teacher chosen. The overview (wilgenboom/MijnOverzicht) carries no quick actions; grades and conferences are reached from the menu.
 
 #### Scenario: Report Vera sick from the overview
+<!-- @e2e exclude covered in part by tests/Unit/Portal/ParentRecordPageTest.php::testMyChildrenIsTheRecordPageOfEachChild (phpunit: the child's page opens with a `cta` block on `createExcuseRequest` with `withRecord: true`, labelled "Report {givenName} ill or absent"). Not asserted: tapping it and the form opening with the child already chosen -->
 - GIVEN the guardian on Vera's page (wilgenboom/Detail)
 - WHEN she taps "Vera ziek of afwezig melden"
 - THEN the absence form opens with Vera already chosen
