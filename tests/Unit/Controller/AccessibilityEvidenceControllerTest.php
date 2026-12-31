@@ -56,6 +56,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue::class)]
 #[UsesClass(\OCA\Learniq\Service\CsvCellSanitizer::class)]
 #[UsesClass(\OCA\Learniq\Support\RowId::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\ResultArrays::class)]
 class AccessibilityEvidenceControllerTest extends TestCase {
 
 	/**

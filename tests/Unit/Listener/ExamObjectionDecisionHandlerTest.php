@@ -119,10 +119,10 @@ class ExamObjectionDecisionHandlerTest extends TestCase {
 	 * @return ObjectTransitionedEvent
 	 */
 	private function decided(array $fields): ObjectTransitionedEvent {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'obj-1', 'gradeEntryId' => 'ge-1', 'lifecycle' => 'decided'] + $fields);
 
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($entity);
 		$event->method('getRegister')->willReturn('learniq');
 		$event->method('getSchema')->willReturn('exam-objection');
@@ -139,7 +139,7 @@ class ExamObjectionDecisionHandlerTest extends TestCase {
 	 * @return ExamObjectionDecisionHandler
 	 */
 	private function handler(?string $entryLifecycle): ExamObjectionDecisionHandler {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$state   = $entryLifecycle;
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null) use (&$state): ?ObjectEntity {
@@ -159,7 +159,7 @@ class ExamObjectionDecisionHandlerTest extends TestCase {
 				return OrEntityFactory::make((array) $object, $schema);
 			}
 		);
-		$engine = $this->createMock(originalClassName: TransitionEngine::class);
+		$engine = $this->createMock(type: TransitionEngine::class);
 		$engine->method('transition')->willReturnCallback(
 			function (string $objectId, string $action) use (&$state): ObjectEntity {
 				$this->steps[] = 'transition ' . $objectId . ' ' . $action;

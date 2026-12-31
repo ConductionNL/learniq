@@ -106,7 +106,7 @@ class DomainContractBindingsTest extends TestCase {
 		$seen = [];
 		foreach (self::bindingClasses() as [$class]) {
 			foreach (array_keys((new ReflectionClass($class))->getReflectionConstant('BINDINGS')->getValue()) as $contract) {
-				$this->assertArrayNotHasKey($contract, $seen, "$contract is bound by $class and {$seen[$contract]}");
+				$this->assertArrayNotHasKey($contract, $seen, $contract . ' is bound by ' . $class . ' and ' . ($seen[$contract] ?? 'nobody'));
 				$seen[$contract] = $class;
 			}
 		}

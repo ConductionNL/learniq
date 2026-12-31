@@ -67,7 +67,7 @@ class ClassRosterSyncTest extends TestCase {
 	 * @return ObjectService
 	 */
 	private function objects(): ObjectService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$filters = $config['filters'];
@@ -114,7 +114,7 @@ class ClassRosterSyncTest extends TestCase {
 	 * @return ITimeFactory
 	 */
 	private function time(): ITimeFactory {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-02T07:00:00+00:00'));
 
 		return $time;
@@ -602,7 +602,7 @@ class ClassRosterSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function testACohortSavedWithoutAnIdStopsTheSync(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static fn (array $config): array => ($config['filters']['schema'] === 'learner-profile' ? [['id' => 'p-lucas', 'ncUserId' => 'lucas']] : [])
 		);

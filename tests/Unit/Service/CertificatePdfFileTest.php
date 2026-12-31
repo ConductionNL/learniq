@@ -62,18 +62,18 @@ class CertificatePdfFileTest extends TestCase {
 	 * @return CertificatePdfFile
 	 */
 	private function reader(string $storageUser = ''): CertificatePdfFile {
-		$pdf = $this->createMock(originalClassName: File::class);
+		$pdf = $this->createMock(type: File::class);
 		$pdf->method('getMimetype')->willReturn('application/pdf');
 		$pdf->method('getContent')->willReturn('%PDF-1.7');
-		$text = $this->createMock(originalClassName: File::class);
+		$text = $this->createMock(type: File::class);
 		$text->method('getMimetype')->willReturn('text/plain');
 		$text->expects($this->never())->method('getContent');
-		$locked = $this->createMock(originalClassName: File::class);
+		$locked = $this->createMock(type: File::class);
 		$locked->method('getMimetype')->willReturn('application/pdf');
 		$locked->method('getContent')->willThrowException(new NotPermittedException('locked'));
-		$nodes = [4711 => $pdf, 4712 => $text, 4713 => $this->createMock(originalClassName: Folder::class), 4714 => $locked];
+		$nodes = [4711 => $pdf, 4712 => $text, 4713 => $this->createMock(type: Folder::class), 4714 => $locked];
 
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturnCallback(
 			function (int $id) use ($nodes) {
 				$this->asked[] = $id;
@@ -81,7 +81,7 @@ class CertificatePdfFileTest extends TestCase {
 			}
 		);
 
-		$storageFolder = $this->createMock(originalClassName: Folder::class);
+		$storageFolder = $this->createMock(type: Folder::class);
 		$storageFolder->method('getFirstNodeById')->willReturnCallback(
 			function (int $id) use ($pdf) {
 				$this->askedOfStorageUser[] = $id;
@@ -94,7 +94,7 @@ class CertificatePdfFileTest extends TestCase {
 				return $storageFolder;
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($storageUser): string {
 				if ($app === 'filinq' && $key === 'report_render_storage_user') {

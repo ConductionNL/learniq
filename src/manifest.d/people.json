@@ -4528,13 +4528,315 @@
 		{
 			"id": "PeopleDashboard",
 			"route": "/people",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "People",
-			"component": "PeopleDashboard",
 			"config": {
-				"register": "learniq"
+				"register": "learniq",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"widgets": [
+					{
+						"id": "global-search",
+						"title": "Search",
+						"type": "GlobalSearchWidget"
+					},
+					{
+						"id": "kpi-learners",
+						"title": "Learners",
+						"type": "stat",
+						"content": {
+							"label": "Learners",
+							"variant": "success",
+							"clickRoute": {
+								"path": "/learner-profiles"
+							},
+							"source": {
+								"register": "learniq",
+								"schema": "learner-profile",
+								"metric": "count"
+							}
+						}
+					},
+					{
+						"id": "kpi-active-enrolments",
+						"title": "Active enrolments",
+						"type": "stat",
+						"content": {
+							"label": "Active enrolments",
+							"variant": "primary",
+							"clickRoute": {
+								"path": "/enrolments"
+							},
+							"source": {
+								"register": "learniq",
+								"schema": "enrolment",
+								"metric": "count",
+								"filter": {
+									"lifecycle": "active"
+								}
+							}
+						}
+					},
+					{
+						"id": "kpi-cohorts",
+						"title": "Cohorts",
+						"type": "stat",
+						"content": {
+							"label": "Cohorts",
+							"clickRoute": {
+								"path": "/cohorts"
+							},
+							"source": {
+								"register": "learniq",
+								"schema": "cohort",
+								"metric": "count"
+							}
+						}
+					},
+					{
+						"id": "kpi-open-flags",
+						"title": "Open attendance flags",
+						"type": "stat",
+						"content": {
+							"label": "Open attendance flags",
+							"variant": "warning",
+							"clickRoute": {
+								"path": "/attendance/flags"
+							},
+							"source": {
+								"register": "learniq",
+								"schema": "attendance-flag",
+								"metric": "count",
+								"filter": {
+									"lifecycle": "open"
+								}
+							}
+						}
+					},
+					{
+						"id": "manage-learners",
+						"title": "Learners",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "learner-profile",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "fullName",
+									"label": "Learner",
+									"widget": "avatar",
+									"widgetProps": {
+										"nameField": "fullName"
+									}
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status"
+								}
+							],
+							"rowRoute": "LearnerProfileDetail",
+							"viewAllRoute": {
+								"name": "LearnerProfiles"
+							},
+							"hideHeader": true,
+							"emptyText": "No learners yet"
+						}
+					},
+					{
+						"id": "manage-enrolments",
+						"title": "Enrolments",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "enrolment",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "learnerId",
+									"label": "Learner",
+									"widget": "learnerName"
+								},
+								{
+									"key": "courseId",
+									"label": "Course",
+									"widget": "fkResolve",
+									"widgetProps": {
+										"register": "learniq",
+										"schema": "course"
+									}
+								}
+							],
+							"rowRoute": "EnrolmentDetail",
+							"viewAllRoute": {
+								"name": "Enrolments"
+							},
+							"hideHeader": true,
+							"emptyText": "No enrolments yet"
+						}
+					},
+					{
+						"id": "manage-attendance",
+						"title": "Attendance",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "attendance-record",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "learnerRef",
+									"label": "Learner",
+									"widget": "fkResolve",
+									"widgetProps": {
+										"register": "learniq",
+										"schema": "learner-profile"
+									}
+								},
+								{
+									"key": "status",
+									"label": "Status"
+								},
+								{
+									"key": "markedAt",
+									"label": "Marked At",
+									"formatter": "date"
+								}
+							],
+							"rowRoute": "AttendanceRecordDetail",
+							"viewAllRoute": {
+								"name": "AttendanceRecords"
+							},
+							"hideHeader": true,
+							"emptyText": "No attendance records yet"
+						}
+					},
+					{
+						"id": "manage-credentials",
+						"title": "Credentials",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "credential",
+								"limit": 6
+							},
+							"columns": [
+								{
+									"key": "learnerId",
+									"label": "Learner",
+									"widget": "fkResolve",
+									"widgetProps": {
+										"register": "learniq",
+										"schema": "learner-profile"
+									}
+								},
+								{
+									"key": "kind",
+									"label": "Kind"
+								},
+								{
+									"key": "lifecycle",
+									"label": "Status"
+								}
+							],
+							"rowRoute": "CredentialDetail",
+							"viewAllRoute": {
+								"name": "Credentials"
+							},
+							"hideHeader": true,
+							"emptyText": "No credentials yet"
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 0,
+						"widgetId": "global-search",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 1,
+						"widgetId": "kpi-learners",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 2,
+						"widgetId": "kpi-active-enrolments",
+						"gridX": 3,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 3,
+						"widgetId": "kpi-cohorts",
+						"gridX": 6,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 4,
+						"widgetId": "kpi-open-flags",
+						"gridX": 9,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 5,
+						"widgetId": "manage-learners",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 6,
+						"widgetId": "manage-enrolments",
+						"gridX": 6,
+						"gridY": 4,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 7,
+						"widgetId": "manage-attendance",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 8,
+						"widgetId": "manage-credentials",
+						"gridX": 6,
+						"gridY": 8,
+						"gridWidth": 6,
+						"gridHeight": 4
+					}
+				]
 			},
-			"_note": "nav-restructure-dashboards: GroupPeople's navigable landing dashboard — a bespoke domain overview with no generic index/detail/dashboard analogue. The nav icon + group association live on the GroupPeople menu entry (base manifest + this fragment's menu route), not on the page (icon/group are not valid v2 page props)."
+			"_note": "GroupPeople's landing dashboard (learniq#4154): a declared dashboard page. KPI tiles are built-in stat widgets, the four lists are built-in object-table widgets, and only the fast finder is a registered widget (GlobalSearchWidget). The nav icon and group live on the GroupPeople menu entry."
 		}
 	]
 }

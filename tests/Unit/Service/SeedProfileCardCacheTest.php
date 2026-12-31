@@ -75,9 +75,9 @@ class SeedProfileCardCacheTest extends TestCase {
 	 * @return SeedProfileCardCache
 	 */
 	private function cards(): SeedProfileCardCache {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createLocal')->willReturn($this->memoryCache());
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturn($factory);
 
@@ -90,7 +90,7 @@ class SeedProfileCardCacheTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function noCacheContainer(): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('has')->willReturn(false);
 
 		return $container;
@@ -102,7 +102,7 @@ class SeedProfileCardCacheTest extends TestCase {
 	 * @return ICache
 	 */
 	private function memoryCache(): ICache {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(function (string $key) {
 			return ($this->store[$key] ?? null);
 		});
@@ -190,21 +190,21 @@ class SeedProfileCardCacheTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCacheComesFromTheContainer(): void {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->expects(self::once())->method('createLocal')->with('learniq-seed-profile-cards')->willReturn($this->memoryCache());
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturn($factory);
 		(new SeedProfileCardCache(container: $container))->remember(path: $this->path, read: static fn (): ?array => ['id' => 'po']);
 		self::assertCount(expectedCount: 1, haystack: $this->store);
 
-		$throwing = $this->createMock(originalClassName: ContainerInterface::class);
+		$throwing = $this->createMock(type: ContainerInterface::class);
 		$throwing->method('has')->willReturn(true);
 		$throwing->method('get')->willThrowException(new RuntimeException('absent'));
-		$wrong = $this->createMock(originalClassName: ContainerInterface::class);
+		$wrong = $this->createMock(type: ContainerInterface::class);
 		$wrong->method('has')->willReturn(true);
 		$wrong->method('get')->willReturn(null);
-		$absent = $this->createMock(originalClassName: ContainerInterface::class);
+		$absent = $this->createMock(type: ContainerInterface::class);
 		$absent->method('has')->willReturn(false);
 		$absent->expects(self::never())->method('get');
 		$reads = 0;

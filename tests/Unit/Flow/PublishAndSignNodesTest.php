@@ -164,7 +164,7 @@ class PublishAndSignNodesTest extends TestCase {
 			['code' => 'pupil-work', 'id' => 'a1', 'name' => 'Toets 1'],
 			['code' => 'rights-not-confirmed', 'id' => 'course-1', 'name' => 'Rekenen'],
 		];
-		$blocking = $this->createMock(originalClassName: CourseShareExportServiceInterface::class);
+		$blocking = $this->createMock(type: CourseShareExportServiceInterface::class);
 		$blocking->method('buildPackage')->willThrowException(new SharingBlockedException(blockers: $blockers));
 
 		try {
@@ -175,7 +175,7 @@ class PublishAndSignNodesTest extends TestCase {
 			self::assertSame(expected: ['outcome' => StorePackageNode::SHARING_BLOCKED, 'blockers' => $blockers], actual: $e->getDetails());
 		}
 
-		$unconfigured = $this->createMock(originalClassName: CourseStorePublisherInterface::class);
+		$unconfigured = $this->createMock(type: CourseStorePublisherInterface::class);
 		$unconfigured->method('isConfigured')->willReturn(false);
 		try {
 			$this->storeNode(publisher: $unconfigured, gate: $blocking)->execute(call: $call);
@@ -185,7 +185,7 @@ class PublishAndSignNodesTest extends TestCase {
 			self::assertSame(expected: ['outcome' => CourseStorePublisherInterface::OUTCOME_NOT_CONFIGURED], actual: $e->getDetails());
 		}
 
-		$okGate = $this->createMock(originalClassName: CourseShareExportServiceInterface::class);
+		$okGate = $this->createMock(type: CourseShareExportServiceInterface::class);
 		$okGate->method('buildPackage')->willReturn(['package']);
 		$busy = $this->openPublisher(outcome: CourseStorePublisherInterface::OUTCOME_RATE_LIMITED);
 		try {

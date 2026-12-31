@@ -34,7 +34,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Learniq\Portal\PortalAssertionVerifier::class)]
 #[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
 #[UsesTrait(PortalFormFields::class)]
-#[UsesClass(PortalStringParam::class)]
+#[UsesTrait(PortalStringParam::class)]
 class PortalPermissionControllerTest extends TestCase {
 
 	private const SECRET = 'a-test-secret-of-sufficient-length';

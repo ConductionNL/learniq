@@ -69,7 +69,7 @@ class ActivityRecords {
 	public const CONSENT = 'guardianAudienceFixture';
 
 	/**
-	 * Row cap per read.
+	 * Rows per page of a read; a read pages until a short page.
 	 */
 	private const READ_LIMIT = 500;
 
@@ -96,20 +96,52 @@ class ActivityRecords {
 	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public function rows(string $schema, array $filters = []): ?array {
+		$where  = array_merge($filters, ['register' => self::REGISTER, 'schema' => $schema]);
+		$rows   = [];
+		$offset = 0;
+		// Page until a short page, so a schema past one page is read whole instead of cut at the first 500.
+		do {
+			$objects = $this->page(where: $where, offset: $offset);
+			if ($objects === null) {
+				return null;
+			}
+
+			$rows    = array_merge($rows, $this->arraysOf(objects: $objects));
+			$offset += self::READ_LIMIT;
+		} while (count($objects) >= self::READ_LIMIT);
+
+		return $rows;
+	}//end rows()
+
+	/**
+	 * One page of a read, or null (logged) when the read failed.
+	 *
+	 * @param array<string, mixed> $where  Register, schema and property filters.
+	 * @param int                  $offset Rows to skip.
+	 *
+	 * @return array<int, mixed>|null
+	 */
+	private function page(array $where, int $offset): ?array {
 		try {
-			$objects = $this->objectService->findAll(
-				config: [
-					'filters' => array_merge($filters, ['register' => self::REGISTER, 'schema' => $schema]),
-					'limit' => self::READ_LIMIT,
-				],
+			return $this->objectService->findAll(
+				config: ['filters' => $where, 'limit' => self::READ_LIMIT, 'offset' => $offset],
 				_rbac: false,
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning('Learniq: school activity read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
+			$this->logger->warning('Learniq: school activity read failed', ['schema' => $where['schema'], 'reason' => $e->getMessage()]);
 			return null;
 		}
+	}//end page()
 
+	/**
+	 * The page's objects as arrays, leaving out what is not a row.
+	 *
+	 * @param array<int, mixed> $objects The objects as read.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function arraysOf(array $objects): array {
 		$rows = [];
 		foreach ($objects as $object) {
 			$row = $this->toArray(object: $object);
@@ -119,7 +151,7 @@ class ActivityRecords {
 		}
 
 		return $rows;
-	}//end rows()
+	}//end arraysOf()
 
 	/**
 	 * One activity by its id or uuid.
@@ -154,12 +186,18 @@ class ActivityRecords {
 	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public function signupsOf(array $activity): ?array {
-		$rows = $this->rows(schema: self::SIGNUP);
+		$keys = $this->keys(row: $activity);
+		if ($keys === []) {
+			return [];
+		}
+
+		// Ask the store for this activity's sign-ups only, instead of every sign-up of every activity.
+		$rows = $this->rows(schema: self::SIGNUP, filters: ['activityRef' => $keys]);
 		if ($rows === null) {
 			return null;
 		}
 
-		$keys = $this->keys(row: $activity);
+		// Never trust the store to have applied a filter on a field.
 		return array_values(array_filter($rows, static fn (array $row): bool => in_array((string)($row['activityRef'] ?? ''), $keys, true)));
 	}//end signupsOf()
 

@@ -3470,7 +3470,6 @@
         "Sign the praktijkovereenkomst": "Sign the praktijkovereenkomst",
         "Fill in an assessment": "Fill in an assessment",
         "Sign the placement agreement": "Sign the placement agreement",
-        "Shared with me": "Shared with me",
         "Candidate": "Candidate",
         "Access until": "Access until",
         "Assessor": "Assessor",
@@ -6965,7 +6964,16 @@
         "Waiting for review": "Waiting for review",
         "Conflict acknowledged.": "Conflict acknowledged.",
         "Conflict resolved.": "Conflict resolved.",
-        "You may not import a timetable.": "You may not import a timetable."
+        "You may not import a timetable.": "You may not import a timetable.",
+        "No enrolments yet": "No enrolments yet",
+        "No attendance records yet": "No attendance records yet",
+        "No credentials yet": "No credentials yet",
+        "No courses yet": "No courses yet",
+        "No programmes yet": "No programmes yet",
+        "No assignments yet": "No assignments yet",
+        "No assessments yet": "No assessments yet",
+        "No learning plans yet": "No learning plans yet",
+        "Due date": "Due date"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -140,7 +140,7 @@ class AttendanceSummaryCalculatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSchoolYearTurnsOnTheSchoolsOwnStart(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default): string {
 				if ($key === SchoolCalendarYear::KEY) {

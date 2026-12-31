@@ -51,7 +51,7 @@ final class CredentialMigrationLookupTest extends TestCase {
 	 * @return CredentialMigrationLookup
 	 */
 	private function lookup(array $answers): CredentialMigrationLookup {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config, bool $_rbac=true, bool $_multitenancy=true) use (&$answers): array {
 				$this->calls[] = ['config' => $config, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];

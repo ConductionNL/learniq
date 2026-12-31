@@ -408,4 +408,100 @@ class ExternalTrainingServiceTest extends TestCase {
 		self::assertSame('anna', $external[0]['learnerId']);
 	}//end testCoverageQueriesOnlyVerifiedExternalRecords()
 
+	/**
+	 * coveredPairs() applies isLearnerCovered()'s rules to one read per schema.
+	 *
+	 * @return void
+	 */
+	public function testCoveredPairsAppliesTheCoverageRulesToOneReadPerSchema(): void {
+		$reads = [];
+		$rows  = [
+			'attestation' => [
+				['learnerId' => 'ann', 'regulationSlug' => 'NIS2', 'lifecycle' => 'signed'],
+				['learnerId' => 'ann', 'regulationSlug' => 'BHV', 'lifecycle' => 'draft'],
+			],
+			'credential' => [
+				['learnerId' => 'bob', 'regulationSlug' => 'NIS2', 'lifecycle' => 'issued', 'expiresAt' => '2027-01-01T00:00:00Z'],
+				['learnerId' => 'cas', 'regulationSlug' => 'NIS2', 'lifecycle' => 'issued', 'expiresAt' => '2025-01-01T00:00:00Z'],
+				['learnerId' => 'dee', 'regulationSlug' => 'NIS2', 'lifecycle' => 'revoked'],
+				['learnerId' => 'eva', 'regulationSlug' => 'NIS2', 'lifecycle' => 'issued', 'expiresAt' => 'not a date'],
+				['learnerId' => '', 'regulationSlug' => 'NIS2', 'lifecycle' => 'issued'],
+				['learnerId' => 'fay', 'regulationSlug' => '', 'lifecycle' => 'issued'],
+			],
+			'external-training-record' => [
+				['learnerId' => 'gus', 'regulationSlug' => 'VCA', 'lifecycle' => 'verified'],
+				['learnerId' => 'hal', 'regulationSlug' => 'VCA', 'lifecycle' => 'verified', 'validUntil' => '2026-01-01T00:00:00Z'],
+			],
+		];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $query) use ($rows, &$reads): array {
+				$reads[] = $query['filters'];
+				return array_slice(($rows[$query['filters']['schema']] ?? []), (int)$query['offset'], (int)$query['limit']);
+			}
+		);
+		$svc = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+
+		$pairs = $svc->coveredPairs(new DateTimeImmutable(self::NOW));
+
+		self::assertSame(
+			[ExternalTrainingService::pairKey('ann', 'NIS2'), ExternalTrainingService::pairKey('bob', 'NIS2'), ExternalTrainingService::pairKey('gus', 'VCA')],
+			array_keys($pairs)
+		);
+		self::assertSame(['attestation', 'credential', 'external-training-record'], array_column($reads, 'schema'));
+		self::assertSame('signed', $reads[0]['lifecycle']);
+		self::assertSame('verified', $reads[2]['lifecycle']);
+	}//end testCoveredPairsAppliesTheCoverageRulesToOneReadPerSchema()
+
+	/**
+	 * coveredPairs() reads past the store's 500-row page.
+	 *
+	 * @return void
+	 */
+	public function testCoveredPairsReadsEveryPage(): void {
+		$credentials = [];
+		for ($i = 0; $i < 501; $i++) {
+			$credentials[] = ['learnerId' => 'l-' . $i, 'regulationSlug' => 'NIS2', 'lifecycle' => 'issued'];
+		}
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $query): array => ($query['filters']['schema'] === 'credential') ? array_slice($credentials, (int)$query['offset'], (int)$query['limit']) : []
+		);
+		$svc = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+
+		$pairs = $svc->coveredPairs(new DateTimeImmutable(self::NOW));
+
+		self::assertCount(501, $pairs);
+		self::assertArrayHasKey(ExternalTrainingService::pairKey('l-500', 'NIS2'), $pairs);
+	}//end testCoveredPairsReadsEveryPage()
+	/**
+	 * Handed-in credentials are used as they are: the credential schema is not read again,
+	 * and the same rules apply to them.
+	 *
+	 * @return void
+	 */
+	public function testCoveredPairsUsesHandedInCredentialsWithoutReadingThem(): void {
+		$reads         = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $query) use (&$reads): array {
+				$reads[] = $query['filters']['schema'];
+				return [];
+			}
+		);
+		$svc = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+
+		$pairs = $svc->coveredPairs(
+			new DateTimeImmutable(self::NOW),
+			[
+				['learnerId' => 'bob', 'regulationSlug' => 'NIS2', 'lifecycle' => 'issued', 'expiresAt' => '2027-01-01T00:00:00Z'],
+				['learnerId' => 'cas', 'regulationSlug' => 'NIS2', 'lifecycle' => 'issued', 'expiresAt' => '2025-01-01T00:00:00Z'],
+				['learnerId' => 'dee', 'regulationSlug' => 'NIS2', 'lifecycle' => 'revoked'],
+			]
+		);
+
+		self::assertSame([ExternalTrainingService::pairKey('bob', 'NIS2')], array_keys($pairs));
+		self::assertSame(['attestation', 'external-training-record'], $reads);
+	}//end testCoveredPairsUsesHandedInCredentialsWithoutReadingThem()
 }//end class

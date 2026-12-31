@@ -219,7 +219,7 @@ class EmployerCertificatesArchiveTest extends TestCase {
 		$this->kept    = [];
 		$this->filters = [];
 
-		$store = $this->createMock(originalClassName: ObjectService::class);
+		$store = $this->createMock(type: ObjectService::class);
 		$store->method('findAll')->willReturnCallback(
 			function (array $config) use ($rows): array {
 				$this->filters = $config['filters'];
@@ -236,13 +236,13 @@ class EmployerCertificatesArchiveTest extends TestCase {
 					return null;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity = $this->createMock(type: ObjectEntity::class);
 				$entity->method('getUuid')->willReturn((string)$id);
 				return $entity;
 			}
 		);
 
-		$files = $this->createMock(originalClassName: FileService::class);
+		$files = $this->createMock(type: FileService::class);
 		$files->method('saveFile')->willReturnCallback(
 			function (ObjectEntity $objectEntity, FileUpload $upload) use ($save): File {
 				if ($save !== null) {
@@ -250,11 +250,11 @@ class EmployerCertificatesArchiveTest extends TestCase {
 				}
 
 				$this->kept[] = ['object' => $objectEntity->getUuid(), 'upload' => $upload];
-				return $this->createMock(originalClassName: File::class);
+				return $this->createMock(type: File::class);
 			}
 		);
 
-		$pdfs = $this->createMock(originalClassName: CertificatePdfFileInterface::class);
+		$pdfs = $this->createMock(type: CertificatePdfFileInterface::class);
 		$pdfs->method('read')->willReturnCallback(
 			static function (string $documentRef): ?string {
 				if ($documentRef === '404') {
@@ -265,15 +265,15 @@ class EmployerCertificatesArchiveTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params=[]): string => vsprintf($text, $params));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new EmployerCertificatesArchive(
 			certificates: new EmployerCertificateFiles(objectService: $store, pdfs: $pdfs, logger: $logger),

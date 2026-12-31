@@ -43,6 +43,7 @@ import {
 	STRUCTURE_FULL,
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 import { buildWorkspaceRuntime, DEFAULT_SEGMENT } from './utils/workspaceRuntime.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
@@ -105,8 +106,12 @@ registerLeafIntegrations()
 
 // Register library-side icon set + lib translations once at bootstrap.
 registerIcons(appIcons)
+// With the app id, a library that reads its strings from learniq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'learniq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	// eslint-disable-next-line no-console
@@ -336,4 +341,4 @@ app.mixin({ methods: { t, n } })
 // render inside core's wrapper and inherit its layout. Renaming the host
 // element is the fix — reasoning about which of two identically-ided divs
 // `mount()` picks is not.
-app.mount('#learniq-app')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#learniq-app'))

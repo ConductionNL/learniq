@@ -31,7 +31,7 @@ class OwnTimetableCohortsTest extends TestCase {
 	 * @return OwnTimetableCohorts
 	 */
 	private function service(array $cohorts, array $enrolments=[]): OwnTimetableCohorts {
-		$directory = $this->createMock(originalClassName: TimetableDirectory::class);
+		$directory = $this->createMock(type: TimetableDirectory::class);
 		$directory->method('cohorts')->willReturn($cohorts);
 		$directory->method('enrolmentsOf')->willReturn($enrolments);
 		$directory->method('idOf')->willReturnCallback(

@@ -53,7 +53,7 @@ class ContactHoursReaderTest extends TestCase {
 	 * @return ContactHoursReader
 	 */
 	private function reader(array $bySchema): ContactHoursReader {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true) use ($bySchema): array {
 				$this->calls[] = [$config, $_rbac];
@@ -213,7 +213,7 @@ class ContactHoursReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsEmpty(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willThrowException(new RuntimeException('down'));
 		$reader = new ContactHoursReader(objectService: $objectService);
 

@@ -63,4 +63,40 @@ class ExchangeDisclosureTest extends TestCase {
 		self::assertSame(['learnerId', 'windowStart', 'windowEnd'], $disclosure->requiredFor(target: 'leerplicht'));
 		self::assertSame([], $disclosure->requiredFor(target: 'swv'));
 	}//end testTheMappingsRequiredFieldsWinOverTheTargets()
+
+	/**
+	 * A known mapping lists its fields; a missing or unknown mapping lists none.
+	 *
+	 * @return void
+	 */
+	public function testFieldsForListsOnlyKnownMappings(): void {
+		$disclosure = new ExchangeDisclosure();
+
+		self::assertSame(
+			expected: ['eckId', 'givenName', 'familyName', 'birthDate', 'schoolId', 'persoonsgebondenNummer', 'persoonsgebondenNummerType'],
+			actual: $disclosure->fieldsFor(mappingSlug: ExchangeDisclosure::ROD_LEARNER_MAPPING)
+		);
+		self::assertSame(expected: ['name', 'academicYear', 'period'], actual: $disclosure->fieldsFor(mappingSlug: 'learniq-uwlr-export-group'));
+		self::assertSame(
+			expected: ExchangeDisclosure::ROD_SCHOOL_ADVICE_FIELDS,
+			actual: $disclosure->fieldsFor(mappingSlug: ExchangeDisclosure::ROD_SCHOOL_ADVICE_MAPPING)
+		);
+		self::assertNull(actual: $disclosure->fieldsFor(mappingSlug: 'unknown-mapping'));
+		self::assertNull(actual: $disclosure->fieldsFor(mappingSlug: null));
+	}//end testFieldsForListsOnlyKnownMappings()
+
+	/**
+	 * Only the two BRON-ROD mappings carry the personal number, and only to bron-rod.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheBronRodMappingsCarryThePersonalNumber(): void {
+		$disclosure = new ExchangeDisclosure();
+
+		self::assertTrue(condition: $disclosure->carriesPersonalNumber(target: 'bron-rod', mappingSlug: ExchangeDisclosure::ROD_LEARNER_MAPPING));
+		self::assertTrue(condition: $disclosure->carriesPersonalNumber(target: 'bron-rod', mappingSlug: ExchangeDisclosure::ROD_SCHOOL_ADVICE_MAPPING));
+		self::assertFalse(condition: $disclosure->carriesPersonalNumber(target: 'oso', mappingSlug: ExchangeDisclosure::ROD_LEARNER_MAPPING));
+		self::assertFalse(condition: $disclosure->carriesPersonalNumber(target: 'bron-rod', mappingSlug: 'learniq-oso-export-dossier'));
+		self::assertFalse(condition: $disclosure->carriesPersonalNumber(target: 'bron-rod', mappingSlug: null));
+	}//end testOnlyTheBronRodMappingsCarryThePersonalNumber()
 }//end class

@@ -4078,7 +4078,6 @@
         "Sign the praktijkovereenkomst": "Praktijkovereenkomst ondertekenen",
         "Fill in an assessment": "Beoordeling invullen",
         "Sign the placement agreement": "Praktijkovereenkomst ondertekenen",
-        "Shared with me": "Met u gedeeld",
         "Candidate": "Kandidaat",
         "Access until": "Toegang tot en met",
         "Assessor": "Beoordelaar",
@@ -7686,7 +7685,16 @@
         "Waiting for review": "Wacht op beoordeling",
         "Conflict acknowledged.": "Conflict bevestigd.",
         "Conflict resolved.": "Conflict opgelost.",
-        "You may not import a timetable.": "Je mag geen rooster importeren."
+        "You may not import a timetable.": "Je mag geen rooster importeren.",
+        "No enrolments yet": "Nog geen inschrijvingen",
+        "No attendance records yet": "Nog geen aanwezigheidsregistraties",
+        "No credentials yet": "Nog geen diploma's",
+        "No courses yet": "Nog geen cursussen",
+        "No programmes yet": "Nog geen programma's",
+        "No assignments yet": "Nog geen opdrachten",
+        "No assessments yet": "Nog geen toetsen",
+        "No learning plans yet": "Nog geen leerplannen",
+        "Due date": "Uiterste datum"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

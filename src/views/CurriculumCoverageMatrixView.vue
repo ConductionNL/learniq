@@ -215,19 +215,6 @@ export default {
 		},
 
 		/**
-		 * @return {object} levelId to label, from the framework's scale.
-		 * @spec openspec/specs/competency/spec.md#requirement-a-coverage-matrix-shows-goals-by-year-with-planned-and-assessed-marked
-		 */
-		levelLabels() {
-			const labels = {}
-			for (const level of this.framework.proficiencyLevels ?? []) {
-				if (level?.levelId)
-					labels[level.levelId] = level.label || level.levelId
-			}
-			return labels
-		},
-
-		/**
 		 * @return {Array<{id: string, label: string}>} Subject choices.
 		 * @spec openspec/specs/competency/spec.md#requirement-a-coverage-matrix-shows-goals-by-year-with-planned-and-assessed-marked
 		 */
@@ -248,7 +235,6 @@ export default {
 				coverageRows: this.coverageRows,
 				selection: subjectSelection(this.subjectKey),
 				labels: this.labels,
-				levelLabels: this.levelLabels,
 			})
 		},
 

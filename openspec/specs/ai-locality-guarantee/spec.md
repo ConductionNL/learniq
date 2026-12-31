@@ -209,6 +209,7 @@ composed facts (features, processing-activity fields and verdict badges) SHALL N
 
 #### Scenario: An admin explains a feature in the school's own words
 
+<!-- @e2e exclude covered by tests/unit-js/aiDisclosureText.test.mjs 'what an admin saves for a feature is what every reader sees beside it, with the contact at the top' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an admin on the AI processing disclosure page
 - **WHEN** they write an explanation for `assessment-ai-proctor-review` and a contact address, and save
 - **THEN** every reader of the page sees that explanation beside the feature and the contact at the top

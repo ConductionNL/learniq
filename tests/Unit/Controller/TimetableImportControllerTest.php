@@ -167,19 +167,19 @@ class TimetableImportControllerTest extends TestCase {
 	 * @spec openspec/specs/timetabling/spec.md#requirement-an-import-started-from-the-timetable-page-reports-its-outcome-and-refreshes-the-conflicts
 	 */
 	public function testWithoutPlanninqTheAccessCheckSaysSo(): void {
-		$planninq = $this->createMock(originalClassName: PlanninqTimetableImport::class);
+		$planninq = $this->createMock(type: PlanninqTimetableImport::class);
 		$planninq->method('applies')->willReturn(false);
-		$user    = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user    = $this->createMock(type: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$auth = $this->createMock(originalClassName: ActionAuthService::class);
+		$auth = $this->createMock(type: ActionAuthService::class);
 		$auth->method('can')->willReturn(true);
 
 		$controller = new TimetableImportController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			caller: new CallerActions(userSession: $session, actionAuth: $auth),
 			planninq: $planninq,
-			secureRandom: $this->createMock(originalClassName: ISecureRandom::class)
+			secureRandom: $this->createMock(type: ISecureRandom::class)
 		);
 
 		$this->assertSame(expected: ['canImport' => true, 'planninq' => false], actual: $controller->access()->getData());

@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 #[UsesClass(\OCA\Learniq\Service\Attendance\RollCallReader::class)]
 #[UsesClass(\OCA\Learniq\Service\WeekLessonStates::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallPagedRows::class)]
+#[UsesClass(\OCA\Learniq\Service\TimetableRoomReads::class)]
 class PersonalTimetableGoldenTest extends TestCase {
 	use GoldenFile;
 

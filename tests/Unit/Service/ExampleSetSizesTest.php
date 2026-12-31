@@ -27,7 +27,7 @@ class ExampleSetSizesTest extends TestCase {
 	 * @return void
 	 */
 	public function testACuratedSetGetsItsObjectCountTheGeneratedSetNone(): void {
-		$seedProfiles = $this->createMock(originalClassName: SeedProfileService::class);
+		$seedProfiles = $this->createMock(type: SeedProfileService::class);
 		$seedProfiles->method('uuidsFor')->willReturnCallback(
 			static function (string $profileId): array {
 				if ($profileId === 'generated') {

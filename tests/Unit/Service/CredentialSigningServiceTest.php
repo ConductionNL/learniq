@@ -182,6 +182,30 @@ class CredentialSigningServiceTest extends TestCase {
 	}//end testJwsHeaderIsBase64Url()
 
 	/**
+	 * The Open Badges payload is identified, and so verified, by the credential's one verificationUrl.
+	 *
+	 * @return void
+	 */
+	public function testTheOb3PayloadIsIdentifiedByTheCredentialsVerificationUrl(): void {
+		$payload = $this->makeService('tenant-1')->buildOb3Payload(
+			credential: [
+				'credentialId' => 'cred-001',
+				'learnerId' => 'learner-42',
+				'courseId' => null,
+				'issuedAt' => '2026-01-01T00:00:00+00:00',
+				'expiresAt' => null,
+			],
+			issuer: [
+				'issuerDid' => 'did:web:learniq:tenant-1:aabbcc',
+				'issuedBy' => 'Test School',
+				'verificationUrl' => 'https://example.test/api/credentials/cred-001/verify',
+			],
+		);
+
+		self::assertSame('https://example.test/api/credentials/cred-001/verify', $payload['id']);
+	}//end testTheOb3PayloadIsIdentifiedByTheCredentialsVerificationUrl()
+
+	/**
 	 * The JWS signature must also be RFC 4648 §5 base64url.
 	 *
 	 * @return void

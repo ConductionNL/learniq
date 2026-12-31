@@ -65,16 +65,16 @@ class PortalProofOfEnrolmentControllerTest extends TestCase {
 	 */
 	private function receiver(?array $claims, bool $pupilExists=true, ?PortalOutcome $outcome=null): PortalProofOfEnrolmentController {
 		$params  = ['learnerRef' => 'lp-1'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('token');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default=null) => ($params[$key] ?? $default));
 
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifier::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifier::class);
 		$verifier->method('verify')->willReturn($claims);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('pupil-1');
-		$learners = $this->createMock(originalClassName: PortalLearnerResolver::class);
+		$learners = $this->createMock(type: PortalLearnerResolver::class);
 		$learner = null;
 		if ($pupilExists === true) {
 			$learner = new PortalLearner(profileRef: 'lp-1', ncUserId: 'pupil-1', tenantId: '', user: $user);
@@ -82,7 +82,7 @@ class PortalProofOfEnrolmentControllerTest extends TestCase {
 
 		$learners->method('resolve')->willReturn($learner);
 
-		$proofs  = $this->createMock(originalClassName: ProofOfEnrolment::class);
+		$proofs  = $this->createMock(type: ProofOfEnrolment::class);
 		$answers = fn (string $kind): Closure => function (PortalLearner $learner) use ($outcome, $kind): PortalOutcome {
 			$this->asked[] = $kind.':'.$learner->profileRef;
 			if ($outcome === null) {
