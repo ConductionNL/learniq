@@ -90,6 +90,7 @@ class CredentialReissueControllerTest extends TestCase {
 	 * An instructor is refused both routes and nothing is queued.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-an-instructor-cannot-start-a-reissue
 	 */
 	public function testAnInstructorIsRefused(): void {
 		self::assertSame(403, $this->controller(groups: ['instructors'])->preview(courseId: 'c-1')->getStatus());

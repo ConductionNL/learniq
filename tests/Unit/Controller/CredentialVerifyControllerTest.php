@@ -183,6 +183,7 @@ class CredentialVerifyControllerTest extends TestCase {
 	 * A valid, issued, non-expired credential with a valid JWS returns {valid:true} with 200.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-an-employer-checks-a-valid-certificate
 	 */
 	public function testVerifyReturnsValidForIssuedNonExpiredCredential(): void {
 		$kid = substr(hash('sha256', $this->publicKeyPem), 0, 32);
@@ -391,6 +392,8 @@ class CredentialVerifyControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 * @spec   openspec/specs/certification/spec.md#scenario-guessing-ids-is-slowed-down
+	 * @spec   openspec/specs/certification/spec.md#scenario-an-unknown-id-reveals-no-name
 	 */
 	public function testGuessingIdsAnswers404EachTimeAndCountsEveryGuess(): void {
 		$this->objectService->method('find')->willReturn(null);
@@ -464,6 +467,7 @@ class CredentialVerifyControllerTest extends TestCase {
 	 * C1: a credential with a tampered JWS returns valid:false + signature_invalid.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-someone-alters-the-signature-of-a-certificate
 	 */
 	public function testVerifyReturnsFalseForInvalidJwsSignature(): void {
 		$kid = substr(hash('sha256', $this->publicKeyPem), 0, 32);
@@ -677,6 +681,7 @@ class CredentialVerifyControllerTest extends TestCase {
 	 * A file changed after signing is not valid.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-tampered-file-fails-verification
 	 */
 	public function testATamperedEuropassFileFailsVerification(): void {
 		[$file, $stored] = $this->signedEuropass();
