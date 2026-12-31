@@ -95,6 +95,7 @@ class CourseStorePublicationTest extends TestCase {
 	 * Without a registry nothing is gated or sent: 200 not_configured.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-publishing-without-a-registry
 	 */
 	public function testNotConfigured(): void {
 		$this->publisher->method('isConfigured')->willReturn(false);
@@ -127,6 +128,7 @@ class CourseStorePublicationTest extends TestCase {
 	 * The plane refuses the user: 403, no package built.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-teacher-cannot-publish
 	 */
 	public function testForbidden(): void {
 		$this->publisher->method('isConfigured')->willReturn(true);
@@ -179,6 +181,7 @@ class CourseStorePublicationTest extends TestCase {
 	 * A passing course is gated with purpose store and both confirmations, then published.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-published-course-is-findable
 	 */
 	public function testPublished(): void {
 		$this->planeOpen();

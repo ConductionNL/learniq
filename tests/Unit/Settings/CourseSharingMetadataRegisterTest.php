@@ -55,6 +55,7 @@ class CourseSharingMetadataRegisterTest extends TestCase {
 	 * Scenario: An existing course without metadata stays valid.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-existing-course-without-metadata-stays-valid
 	 */
 	public function testACourseAndALessonWithoutTheFourFieldsStayValid(): void {
 		foreach (['Course', 'Lesson'] as $schema) {

@@ -69,6 +69,7 @@ class CoursePackageRoundTripTest extends TestCase {
 	 * Material/Rubric shapes (design.md's lossless round-trip promise).
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-exporting-a-course-produces-a-lossless-scholiq-native-json-tree
 	 */
 	public function testScholiqJsonExportReimportsToAnEquivalentObjectGraph(): void {
 		// --- Seed source object graph (mocked ObjectService, export side). ---
