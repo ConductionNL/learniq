@@ -132,6 +132,7 @@ class GradeEntryLearnerRefStampTest extends TestCase {
 	 * A learner without a profile gets null, and the write goes through.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/report-card/spec.md#scenario-a-pupil-without-a-profile-stays-out-of-the-portal
 	 */
 	public function testALearnerWithoutAProfileStaysOutOfThePortal(): void {
 		$event = $this->creating(['learnerId' => 'pupil-9', 'learnerRef' => 'lp-2']);

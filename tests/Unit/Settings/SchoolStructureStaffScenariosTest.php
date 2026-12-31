@@ -53,6 +53,7 @@ class SchoolStructureStaffScenariosTest extends TestCase {
 	 * Scenario: A VO class has a different teacher per subject.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-vo-class-has-a-different-teacher-per-subject
 	 */
 	public function testAnAssignmentNamesACohortACourseAndATeacher(): void {
 		$assignment = $this->schemas['SubjectTeacherAssignment'];
@@ -68,6 +69,7 @@ class SchoolStructureStaffScenariosTest extends TestCase {
 	 * Scenario: A school records its exam secretary and its decaan.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-school-records-its-exam-secretary-and-its-decaan
 	 */
 	public function testAStaffMemberCanHoldSeveralCounsellorAndExamRoles(): void {
 		$roles = $this->schemas['Staff']['properties']['roles'];

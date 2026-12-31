@@ -102,6 +102,7 @@ class WeekLessonStatesTest extends TestCase {
 	 * Today's started lessons she teaches read filled or open; later, other days, others' and cancelled lessons read nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-todays-registers-a-test-the-breaks-and-her-next-lesson
 	 */
 	public function testTodaysStartedLessonsSayWhatTheirRegisterSays(): void {
 		$lessons = [
