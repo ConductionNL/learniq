@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Portal;
 
 use OCA\Learniq\Portal\ParentPortalCollections;
+use OCA\Learniq\Portal\PortalContributionProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -210,4 +211,23 @@ class ParentPortalCollectionsTest extends TestCase {
 		$this->assertSame('collection', $options['type']);
 		$this->assertSame('id', $options['valueField']);
 	}//end testChildProofAndPickerReadTheGuardiansLearnerProfiles()
+
+	/**
+	 * The guardian's absence form offers her own children as cards to pick
+	 * from, and a request naming any other child fails the same proof before
+	 * it is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-picks-the-child-from-their-own-children
+	 */
+	public function testTheAbsenceFormPicksTheChildFromHerOwnChildren(): void {
+		$manifest = (new PortalContributionProvider())->getContribution(['audience' => 'parent']);
+		$action = array_column($manifest['actions'], null, 'id')['createExcuseRequest'];
+
+		$this->assertSame(expected: ['label' => 'Child', 'required' => true, 'widget' => 'choices'], actual: $action['fieldConfigs']['learnerRef']);
+		$this->assertSame(expected: $this->collections->childOptions(), actual: $action['optionsProviders']['learnerRef']);
+		$this->assertSame(expected: $this->collections->childCrossRef(), actual: $action['crossRefs']['learnerRef']);
+		$this->assertContains(needle: 'learnerRef', haystack: $action['fields']);
+	}//end testTheAbsenceFormPicksTheChildFromHerOwnChildren()
 }//end class
