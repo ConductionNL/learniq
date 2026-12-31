@@ -94,6 +94,7 @@ class RunsWithoutAiTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-003
+	 * @spec   openspec/specs/platform-properties/spec.md#scenario-a-school-without-hermiq
 	 */
 	public function testAManuallyProctoredAssessmentPublishesWithoutHermiq(): void {
 		$guard = new AssessmentPublishGuard(

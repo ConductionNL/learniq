@@ -518,6 +518,7 @@ class RollCallServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-leave-requests-decided-by-the-school/tasks.md
+	 * @spec   openspec/specs/attendance/spec.md#scenario-the-directeur-allows-a-wedding
 	 */
 	public function testAllowedLeavePrefillsAnAbsenceWithPermission(): void {
 		$this->store['leave-request'] = [
