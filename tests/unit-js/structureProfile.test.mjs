@@ -2580,6 +2580,7 @@ test('a coordinator\'s Onderwijs block reads Mijn rooster, Roosters and Lessen e
 	assert.deepEqual(onderwijs, ['Mijn rooster', 'Roosters', 'Lessen en opdrachten'])
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-people-dashboard-manage-lists-link-into-the-people-leaves
 test('the People dashboard is a declared page whose lists open the people leaves', () => {
 	const pages = build(FULL, 'admin').pages
 	const pageOf = (name) => pages.find((candidate) => candidate.id === name)

@@ -52,6 +52,7 @@ test('each route-level dashboard view renders exactly one CnDashboardPage', () =
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-learning-dashboard-is-not-a-nested-dashboard
 test('no other component, widget included, renders a CnDashboardPage', () => {
 	const others = vueFiles('src').filter((path) => !ROUTE_VIEWS.includes(path))
 	assert.ok(others.length > 0, 'the app has other components')

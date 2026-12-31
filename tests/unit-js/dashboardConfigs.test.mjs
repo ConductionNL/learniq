@@ -62,6 +62,7 @@ test('the dashboards declare the same tiles, sources and grid as before', async 
 	assert.deepEqual(await buildAll(), golden)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-people-dashboard-renders-one-cndashboardpage-with-people-kpis
 test('the People dashboard page declares the tiles and grid its component built', () => {
 	// The People dashboard was a component until learniq#4154; its tiles and
 	// grid, pinned below as that component built them, now live in the manifest.
@@ -80,6 +81,7 @@ test('the People dashboard page declares the tiles and grid its component built'
 	)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-learning-dashboard-renders-one-cndashboardpage-with-learning-kpis
 test('the Learning dashboard page declares the tiles and grid its component built', () => {
 	// The Learning dashboard was a component until learniq#4154; its course
 	// count and grid, pinned below as that component built them, now live in
