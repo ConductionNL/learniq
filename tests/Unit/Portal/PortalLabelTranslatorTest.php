@@ -300,6 +300,28 @@ class PortalLabelTranslatorTest extends TestCase {
 	}//end testTheStudentManifestArrivesInDutch()
 
 	/**
+	 * An employer who opens a booking on a Dutch portal reads its fields and
+	 * its confirmed state in Dutch, never a schema title or a stored value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-opened-booking-names-its-fields-in-the-readers-language
+	 */
+	public function testAnOpenedBookingNamesItsFieldsInDutch(): void {
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('get')->with('learniq')->willReturn($this->dutchL10n());
+
+		$manifest = (new PortalContributionProvider(l10nFactory: $factory))->getContribution(['audience' => 'employer']);
+		$configs = array_column($manifest['collections'], null, 'id')['employerBookings']['fieldConfigs'];
+
+		self::assertSame(
+			expected: ['Inschrijvingsnummer', 'Dagen', 'Tijd', 'Waar', 'Ingeschreven op'],
+			actual: [$configs['bookingNumber']['label'], $configs['dayLabel']['label'], $configs['timeLabel']['label'], $configs['placeLabel']['label'], $configs['requestedAt']['label']]
+		);
+		self::assertSame(expected: 'Bevestigd', actual: $configs['lifecycle']['valueLabels']['confirmed']);
+	}//end testAnOpenedBookingNamesItsFieldsInDutch()
+
+	/**
 	 * Every visible string of the trainer's and the assessor's manifests has a
 	 * Dutch entry, and both arrive in Dutch through the container's factory.
 	 *
