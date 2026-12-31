@@ -633,6 +633,8 @@ A user in `instructors`, `team-leads` or `compliance-officers` MUST be able to c
 
 #### Scenario: A teacher makes five groups of four
 
+<!-- @e2e exclude covered in part by tests/e2e/work-groups.spec.ts ("a teacher adds a work group to a class": the Work groups page creates a group with a name, a set and a maximum of 4, and the class page lists it). Not asserted: making five groups of four in one action and the sign-up date, which the page does not offer; groups are added one at a time. -->
+
 - **GIVEN** a teacher on the cohort page of "MV2A marketing en communicatie"
 - **WHEN** the teacher opens "Work groups", adds a set "Project campagne periode 2" with five groups of four, open for sign-up until 14 November, and saves
 - **THEN** the tab shows five groups, each with four free places and the sign-up date
