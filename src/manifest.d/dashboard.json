@@ -602,7 +602,7 @@
 									"path": "sovereigntyPolicy.policy",
 									"label": "Policy",
 									"map": {
-										"on-premises-only": "On premises only",
+										"on-premises-only": "On-premises only",
 										"eu-hosted-allowed": "EU-hosted allowed",
 										"third-country-allowed": "Third-country allowed"
 									}

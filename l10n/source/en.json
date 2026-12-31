@@ -6969,7 +6969,14 @@
         "No assignments yet": "No assignments yet",
         "No assessments yet": "No assessments yet",
         "No learning plans yet": "No learning plans yet",
-        "Due date": "Due date"
+        "Due date": "Due date",
+        "The school has not written its own text yet.": "The school has not written its own text yet.",
+        "Write the school's text": "Write the school's text",
+        "Policy": "Policy",
+        "Last set by": "Last set by",
+        "Last set on": "Last set on",
+        "Change the policy": "Change the policy",
+        "Set the policy": "Set the policy"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
