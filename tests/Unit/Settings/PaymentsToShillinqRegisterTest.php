@@ -113,9 +113,49 @@ class PaymentsToShillinqRegisterTest extends TestCase {
 	}//end testEntitlementNamesTheShillinqPaymentRequest()
 
 	/**
+	 * A school trip fee can be saved voluntary, and shillinq's request reaches it through the Entitlement.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/payments/spec.md#scenario-a-schoolkassa-contribution-is-declared-voluntary
+	 */
+	public function testASchoolTripFeeItemCanBeDeclaredVoluntary(): void {
+		$schemas = self::json('lib/Settings/learniq_register.json')['components']['schemas'];
+		$feeItem = $schemas['FeeItem']['properties'];
+
+		self::assertContains('school-trip', $feeItem['kind']['enum']);
+		self::assertContains('schoolkassa', $feeItem['kind']['enum']);
+		self::assertSame('boolean', $feeItem['voluntary']['type']);
+		self::assertArrayHasKey('feeItemId', $schemas['Entitlement']['properties'], 'a payment request is raised on an Entitlement of the fee');
+		self::assertArrayHasKey('paymentRequestRef', $schemas['Entitlement']['properties']);
+	}//end testASchoolTripFeeItemCanBeDeclaredVoluntary()
+
+	/**
+	 * Only the Entitlement carries a payment signal and a fee reference, so an unpaid voluntary request gates nothing else.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/payments/spec.md#scenario-an-unpaid-voluntary-order-does-not-change-the-learners-participation-status-elsewhere
+	 */
+	public function testNoOtherSchemaCarriesAPaymentSignal(): void {
+		$carriers = [];
+		foreach (self::json('lib/Settings/learniq_register.json')['components']['schemas'] as $name => $schema) {
+			foreach (array_keys($schema['properties'] ?? []) as $property) {
+				if (str_starts_with((string)$property, 'payment') === true || $property === 'feeItemId') {
+					$carriers[$name] = true;
+				}
+			}
+		}
+
+		self::assertSame(['Entitlement'], array_keys($carriers));
+	}//end testNoOtherSchemaCarriesAPaymentSignal()
+
+	/**
 	 * Only the FeeItem and Entitlement pages remain, and no Payments group.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payments/spec.md#scenario-an-administrator-looks-for-fee-items
 	 */
 	public function testOnlyFeeItemAndEntitlementPagesRemain(): void {
 		$payments = self::json('src/manifest.d/payments.json');
@@ -161,6 +201,8 @@ class PaymentsToShillinqRegisterTest extends TestCase {
 	 * No pay screen, no payment routes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/payments/spec.md#scenario-an-administrator-looks-for-fee-items
 	 */
 	public function testThereIsNoPayScreenOrPaymentRoute(): void {
 		$root = dirname(__DIR__, 3);
