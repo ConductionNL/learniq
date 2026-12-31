@@ -914,6 +914,7 @@ notice that says the same.
 - **THEN** learniq offers goals A and C as suggestions
 - **AND** index 7 is ignored
 - **AND** the request body held the three titles and no goal id
+<!-- @e2e exclude Covered by node tests in tests/unit-js/lessonAssist.test.mjs: "suggested indexes map back to goal ids; out-of-range, non-integer and repeated indexes are ignored" (index 0 and 2 give A and C, 7 is dropped) and "goal ids never leave learniq: titles go out in a fixed order, ids stay behind" (the request carries the titles, no id). -->
 
 #### Scenario: The first assist call asks for confirmation
 
