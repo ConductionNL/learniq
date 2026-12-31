@@ -132,6 +132,7 @@ class StoreControllerTest extends TestCase {
 	 * Anonymous callers get 401 on every action, and nothing runs.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-anonymous-request-is-refused
 	 */
 	public function testAnonymousCallsAreRefused(): void {
 		$this->storeService->expects(self::never())->method('search');
@@ -199,6 +200,7 @@ class StoreControllerTest extends TestCase {
 	 * A resolved item is installed and its report returned; a failed import is 422.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-teacher-installs-a-shared-course
 	 */
 	public function testInstallReturnsTheReport(): void {
 		$item = ['slug' => 'course-package-betoog-1a2b3c4d', 'package' => ['course' => ['name' => 'Betoog']]];
@@ -255,6 +257,7 @@ class StoreControllerTest extends TestCase {
 	 * then published; outcomes map to statuses.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-passing-course-is-published-through-the-plane
 	 */
 	public function testAPassingCourseIsPublished(): void {
 		$this->publisher->method('isConfigured')->willReturn(true);
@@ -281,6 +284,7 @@ class StoreControllerTest extends TestCase {
 	 * entry names nobody): 403, and no gate, consent or publish ran.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-the-plane-refuses-a-user-the-matrix-admitted
 	 */
 	public function testThePlaneRefusesBeforeAnythingIsBuilt(): void {
 		$this->publisher->method('isConfigured')->willReturn(true);
@@ -299,6 +303,7 @@ class StoreControllerTest extends TestCase {
 	 * TC-7: an OpenRegister without the publish path answers 501 and runs no gate.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-older-openregister
 	 */
 	public function testAnOpenRegisterWithoutThePublishPathIsNotImplemented(): void {
 		$this->publisher->method('isConfigured')->willReturn(true);
@@ -336,6 +341,8 @@ class StoreControllerTest extends TestCase {
 	 * @param int    $status  The expected HTTP status.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-private-registry-address-is-refused
 	 */
 	#[DataProvider('planeOutcomes')]
 	public function testEveryPlaneOutcomeMapsToAStatus(string $outcome, int $status): void {

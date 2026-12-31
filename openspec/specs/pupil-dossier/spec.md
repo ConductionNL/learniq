@@ -262,6 +262,8 @@ The staff list of pupils of a group MUST offer the columns its school kind decla
 - **THEN** Lina's Vandaag reads "Tandarts tot 11.30", Hamza's "Ziek gemeld", and the view "Afwezig vandaag" reads 2
 
 #### Scenario: The mentor's list of a vo school reads as board vaartveld/LqList
+
+<!-- @e2e exclude covered in part by PupilListTest::testVerasRowCarriesWhatThePrimaryListShows, ::testThreeInsufficientGradesAreASignal, ::testTheSavedViewsCount and ::testPresentThisYearIsAShareOfTheSchoolDaysHeld, PupilListHeadingTest::testTheMentorClass (phpunit) and tests/unit-js/pupilListCells.test.mjs 'the signal pill names the signal, and insufficient grades their count', 'the mentor talk reads its day and time, or that no time is chosen yet' and 'under present this year: days absent and times late, nothing when neither' (node unit test, npm run test:js-unit). Not asserted: the page as drawn, with no Add, import or delete -->
 - **GIVEN** the vo segment and Sanne, mentor of H4b, whose pupil Lisa has three insufficient grades, was absent one day and late twice, and booked no mentor talk
 - **WHEN** Sanne opens the list of her group
 - **THEN** the page is titled "Leerlingen" and offers "Mentorklas", "Al mijn klassen", "Met een signaal", "Afwezig vandaag" and "Nog geen gesprek", each with its count, and no Add, import or delete
@@ -289,6 +291,7 @@ The pupil's page MUST open with the pupil's name, a state pill, group, age and n
 
 
 #### Scenario: A vo pupil's key figures as board vaartveld/LqDetail draws them
+<!-- @e2e exclude the figures are computed server-side and the page only draws them; covered by tests/Unit/Service/Pupil/PupilFiguresTest.php::testTheFiguresReadAsTheBoard, PupilFiguresTest::testAPupilWithoutRecords, PupilFiguresTest::testOpenHomeworkCountsWorkDueThatSheDidNotHandIn and PupilNotesTest (phpunit); the tile layout and the guardian card are not asserted -->
 - **GIVEN** the vo segment and Noor, whose counting grades average 6,7 with 7 of her 8 subjects sufficient, who was absent one day of the school days held so far and late twice, last on Monday 28 September
 - **WHEN** her mentor opens Noor's page
 - **THEN** a row of tiles above the page reads "Gemiddelde 6,7 · 7 van 8 vakken voldoende", "Aanwezig 98% · 1 dag afwezig" and "Te laat 2 · laatst op ma 28 sep", and the header reads her age as "16 jaar"

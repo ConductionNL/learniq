@@ -146,4 +146,82 @@ class SchoolStructureRegisterScenariosTest extends TestCase {
 		$this->assertSame('string', $notes['type']);
 		$this->assertArrayNotHasKey('enum', $notes, 'free text, not a pick list');
 	}//end testACohortCarriesAFreeTextNote()
+
+	/**
+	 * Scenario: A PTA declares a profiel's mandatory vak combination and a capacity limit.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-pta-declares-a-profiels-mandatory-vak-combination-and-a-capacity-limit
+	 */
+	public function testAPlanDeclaresMandatoryCombinationsAndACapacityLimit(): void {
+		$rules = $this->schemas['CurriculumPlan']['properties']['electiveRules'];
+
+		$this->assertSame('object', $rules['type']);
+		$this->assertTrue($rules['nullable'], 'a plan without rules stays valid');
+		$this->assertNull($rules['default']);
+		$this->assertNotContains('electiveRules', $this->schemas['CurriculumPlan']['required']);
+
+		$combinations = $rules['properties']['mandatoryCombinations'];
+		$this->assertSame('array', $combinations['type']);
+		$this->assertSame('array', $combinations['items']['type'], 'each combination is a set of courses');
+		$this->assertSame('Course', $combinations['items']['items']['$ref']);
+		$this->assertSame([], $combinations['default']);
+
+		$capacity = $rules['properties']['capacityByCourseId'];
+		$this->assertSame('object', $capacity['type']);
+		$this->assertSame('integer', $capacity['additionalProperties']['type']);
+		$this->assertSame(0, $capacity['additionalProperties']['minimum']);
+	}//end testAPlanDeclaresMandatoryCombinationsAndACapacityLimit()
+
+	/**
+	 * Scenario: SubjectChoice persists with its declared lifecycle.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-subjectchoice-persists-with-its-declared-lifecycle
+	 */
+	public function testASubjectChoiceStartsInDraftAndSubmitsThroughTheConsentGuard(): void {
+		$choice    = $this->schemas['SubjectChoice'];
+		$lifecycle = $choice['x-openregister-lifecycle'];
+
+		$this->assertSame('lifecycle', $lifecycle['property']);
+		$this->assertSame('draft', $lifecycle['initial']);
+		$this->assertSame(['from' => 'draft', 'to' => 'submitted'], array_intersect_key($lifecycle['transitions']['submit'], ['from' => 1, 'to' => 1]));
+		$this->assertSame('OCA\\Learniq\\Lifecycle\\SubjectChoiceConsentGuard', $lifecycle['transitions']['submit']['requires']);
+		$this->assertEqualsCanonicalizing(['learnerId', 'curriculumPlanId', 'academicYear', 'tenant_id'], $choice['required']);
+	}//end testASubjectChoiceStartsInDraftAndSubmitsThroughTheConsentGuard()
+
+	/**
+	 * Scenario: A coordinator creates a standing plusklas group.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-coordinator-creates-a-standing-plusklas-group
+	 */
+	public function testAPlusklasCohortNeedsNoProgrammeOrCourse(): void {
+		$cohort = $this->schemas['Cohort'];
+
+		$this->assertContains('plusklas', $cohort['properties']['kind']['enum']);
+		$this->assertNotContains('programmeId', $cohort['required']);
+		$this->assertNotContains('courseId', $cohort['required']);
+		$this->assertNotContains('kind', $cohort['required']);
+	}//end testAPlusklasCohortNeedsNoProgrammeOrCourse()
+
+	/**
+	 * Scenario: A location without a separate onderwijslocatie is unaffected.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-location-without-a-separate-onderwijslocatie-is-unaffected
+	 */
+	public function testALocationWithoutAnOnderwijslocatieResolvesToNull(): void {
+		$location = $this->schemas['Vestiging'];
+		$code     = $location['properties']['onderwijslocatiecode'];
+
+		$this->assertTrue($code['nullable']);
+		$this->assertNull($code['default']);
+		$this->assertNotContains('onderwijslocatiecode', $location['required']);
+		$this->assertContains('vestigingscode', $location['required']);
+	}//end testALocationWithoutAnOnderwijslocatieResolvesToNull()
 }//end class
