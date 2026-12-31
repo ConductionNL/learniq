@@ -262,6 +262,7 @@ class WalletOfferDelegationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-openconnector-unreachable-blocks-the-offer-and-records-the-error
+	 * @spec openspec/specs/certification/spec.md#scenario-absent-openconnector-fails-closed-rather-than-silently-no-opping
 	 */
 	public function testOpenConnectorUnreachableFailsClosed(): void {
 		$this->appConfig->method('getValueString')->willReturn('token-abc');
