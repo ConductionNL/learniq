@@ -160,6 +160,35 @@ class ParentPortalCollectionsTest extends TestCase {
 	}//end testConferencePagesCarryTheirOwnForm()
 
 	/**
+	 * In a round where the school plans the times, the guardian's request form asks for the round,
+	 * the child and a note, and carries no time: no slot, start or end field, and nothing the action
+	 * sets on its own, so the request is stored without a time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-send-a-preference
+	 */
+	public function testThePreferenceFormHasNoTimeAndStoresNone(): void {
+		$actions = array_column($this->collections->conferenceActions(), null, 'id');
+		$this->assertArrayHasKey('createConferenceSignup', $actions);
+		$preference = $actions['createConferenceSignup'];
+
+		$this->assertSame('conference-signup', $preference['schema']);
+		$this->assertSame(['conferenceRoundId', 'learnerRef', 'notes'], $preference['fields']);
+		$this->assertSame(['conferenceRoundId', 'learnerRef'], $preference['requiredFields']);
+		foreach (['slotId', 'startsAt', 'endsAt'] as $time) {
+			$this->assertNotContains($time, $preference['fields'], $time);
+			$this->assertArrayNotHasKey($time, $preference['optionsProviders'], $time);
+			$this->assertArrayNotHasKey($time, $preference['fieldConfigs'] ?? [], $time);
+		}
+
+		$this->assertArrayNotHasKey('set', $preference);
+
+		// The direct booking form of the same schema is the one that asks for a time.
+		$this->assertContains('slotId', $actions['bookConferenceSlot']['fields']);
+	}//end testThePreferenceFormHasNoTimeAndStoresNone()
+
+	/**
 	 * A collection whose schema has no create action gets a page without a form.
 	 *
 	 * @return void
