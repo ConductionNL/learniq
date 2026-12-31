@@ -957,6 +957,7 @@ The po, vo and mbo homes MUST mark where the lead news photo goes with the board
 - **GIVEN** the mbo set loaded on a fresh instance
 - **WHEN** a visitor opens Esdoornveen's home
 - **THEN** one dark sign-in card shows (Mijn Esdoornveen), and "Voor leerbedrijven" is a light card with two links
+- @e2e exclude covered by PHPUnit `ExamplePortalDeclarationsTest::testTheHomesMarkTheLeadPhotoAndInviteCompaniesWithLinks`: one sign-in card and the "Voor leerbedrijven" link card with its two links, read from the declaration; how the card is painted is a portaliq board check
 
 ### Requirement: The board checks run against any instance that loaded the sets
 
@@ -976,6 +977,7 @@ The vo portal MUST leave the BPV hours page (`learniq:studentHourWeeks`) out of 
 - **GIVEN** Noor, a pupil at Vaartveld College
 - **WHEN** she opens Mijn Vaartveld
 - **THEN** her menu has no "BPV en uren"
+- @e2e exclude covered by PHPUnit `ExamplePortalDeclarationsTest::testEverySchoolPortalLeavesOutTheCaseItems`: the vo declaration leaves `learniq:studentHourWeeks` out of the resident menu and the mbo one keeps it
 
 ### Requirement: The training set holds the employer's story
 
@@ -1241,6 +1243,7 @@ Each portal declaration MUST give the footer one Contact column, from `footer.co
 - **GIVEN** a fresh instance
 - **WHEN** the operator loads the po set
 - **THEN** the footer has one Contact column and the page opens with "Uw kind afwezig melden" as its level-1 heading
+- @e2e exclude covered by PHPUnit `ExamplePortalDeclarationsTest::testTheDeclarationsFollowTheBoards`: the declaration has `footer.contact` and no Contact footer menu, and the page opens with its title as a level-1 `nlHeading`
 
 ### Requirement: An example portal may bind the instance's default organisation
 

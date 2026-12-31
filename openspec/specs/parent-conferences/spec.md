@@ -393,6 +393,8 @@ The teacher availability list MUST show the round by name, the teacher by displa
 The teacher availability detail page MUST show the free time blocks as days and times in the reader's language and time zone, through the same `timeBlocks` formatter as the list. It MUST NOT show the stored JSON or ISO timestamps of the blocks.
 
 #### Scenario: A coordinator opens a teacher's availability
+
+<!-- @e2e exclude covered in part by tests/unit-js/teacherAvailabilityReadsWords.test.mjs 'a block reads as a day and two times in Dutch' and 'the availability page leaves the user id and tenant out' (node unit test, npm run test:js-unit: the time-block formatter reads "do 15 okt, hh:00–hh:00" and the detail page lists the blocks without the user id or tenant). Not asserted: that the detail page's Times field uses that formatter -->
 - **GIVEN** Meester Daan is free on Thursday 22 October from 18:00 to 20:00
 - **WHEN** a coordinator opens his availability in Dutch
 - **THEN** the Times field reads "do 22 okt, 18:00–20:00"
@@ -434,7 +436,7 @@ The parent audience MUST offer two forms. "Kies een tijd" (`bookConferenceSlot`)
 - GIVEN a round where the school plans the times
 - WHEN the guardian opens "Een gesprek met de docenten van uw kind aanvragen", picks the round and Vera, and sends
 - THEN the request is stored without a time, and the form showed no time field
-- @e2e tests/e2e/po-parent-flows.spec.ts
+- @e2e exclude covered by tests/Unit/Portal/ParentPortalCollectionsTest.php::testThePreferenceFormHasNoTimeAndStoresNone (phpunit; the request form's fields are the round, the child and a note, with no slot, start or end and nothing the action sets itself), and the form is sent on the site in tests/e2e/po-parent-flows.spec.ts 'd0. the guardian books a conference through the form on the site'
 
 ### Requirement: A conference round says whether pupils may book
 

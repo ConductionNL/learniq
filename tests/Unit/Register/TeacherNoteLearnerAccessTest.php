@@ -96,6 +96,8 @@ class TeacherNoteLearnerAccessTest extends TestCase {
 	 * A learner and a guardian match no rule of any action on a teacher note.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-learner-asks-for-the-notes-of-a-lesson
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-guardian-asks-for-a-note-by-id
 	 */
 	public function testALearnerAndAGuardianCannotReachATeacherNote(): void {
 		$authorization = ($this->schemas()['LessonTeacherNote']['authorization'] ?? null);
@@ -149,6 +151,7 @@ class TeacherNoteLearnerAccessTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-lesson-a-learner-can-read-cannot-hold-a-teacher-note
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-stale-client-saves-a-note-inside-a-lesson
 	 */
 	public function testTheLessonALearnerReadsCannotHoldANote(): void {
 		$lesson = $this->schemas()['Lesson'];

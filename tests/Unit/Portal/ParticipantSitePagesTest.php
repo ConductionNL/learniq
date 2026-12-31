@@ -212,6 +212,7 @@ class ParticipantSitePagesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-says-what-to-bring
+	 * @spec openspec/specs/course-management/spec.md#scenario-f-gassen
 	 */
 	public function testTomReadsWhatToBringOnHisNextCourseDay(): void {
 		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/profiles/training.json'), true);

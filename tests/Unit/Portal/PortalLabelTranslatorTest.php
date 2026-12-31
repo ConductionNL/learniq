@@ -226,6 +226,47 @@ class PortalLabelTranslatorTest extends TestCase {
 	}//end testEveryEmployerLabelHasADutchEntry()
 
 	/**
+	 * Linda opens a booking in Dutch: every field the booking projects carries
+	 * a label, the fields read "Inschrijvingsnummer", "Dagen", "Tijd", "Waar"
+	 * and "Ingeschreven op", and its state reads "Bevestigd", never a stored
+	 * value or an English schema title.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-opened-booking-names-its-fields-in-the-readers-language
+	 */
+	public function testAnOpenedBookingNamesItsFieldsInDutch(): void {
+		$factory = $this->createMock(type: IFactory::class);
+		$factory->expects(self::once())->method('get')->with('learniq')->willReturn($this->dutchL10n());
+
+		$manifest = (new PortalContributionProvider(l10nFactory: $factory))->getContribution(['audience' => 'employer']);
+		$bookings = array_column($manifest['collections'], null, 'id')['employerBookings'];
+		$configs = $bookings['fieldConfigs'];
+
+		$unlabelled = array_values(
+			array_filter(
+				$bookings['fields'],
+				static fn (string $field): bool => $field !== $bookings['scopeField'] && isset($configs[$field]['label']) === false
+			)
+		);
+		// The scope field is her own company's reference, which scopes the read.
+		self::assertSame(expected: [], actual: $unlabelled, message: 'booking fields without a label fall back to their schema title');
+
+		self::assertSame(
+			expected: ['Inschrijvingsnummer', 'Dagen', 'Tijd', 'Waar', 'Ingeschreven op'],
+			actual: [
+				$configs['bookingNumber']['label'],
+				$configs['dayLabel']['label'],
+				$configs['timeLabel']['label'],
+				$configs['placeLabel']['label'],
+				$configs['requestedAt']['label'],
+			]
+		);
+		self::assertSame(expected: 'Bevestigd', actual: $configs['lifecycle']['valueLabels']['confirmed']);
+		self::assertSame(expected: 'Bevestigd', actual: $configs['employerStatus']['valueLabels']['confirmed']);
+	}//end testAnOpenedBookingNamesItsFieldsInDutch()
+
+	/**
 	 * Every visible string of the participant's manifest has a Dutch entry (participant-portal).
 	 *
 	 * @return void
@@ -298,6 +339,28 @@ class PortalLabelTranslatorTest extends TestCase {
 		$sessions = array_column($manifest['collections'], null, 'id')['studentSessions'];
 		self::assertSame('Ander lokaal', $sessions['fieldConfigs']['changeReasonKind']['valueLabels']['room-unavailable']);
 	}//end testTheStudentManifestArrivesInDutch()
+
+	/**
+	 * A pupil who opens the absence form on a Dutch portal reads its first
+	 * day as "Eerste dag dat je afwezig bent", and no word of the form
+	 * addresses her with "u" or "uw".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-milan-reports-an-absence
+	 */
+	public function testThePupilsAbsenceFormAddressesHerWithJe(): void {
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('get')->with('learniq')->willReturn($this->dutchL10n());
+
+		$manifest = (new PortalContributionProvider(l10nFactory: $factory))->getContribution(['audience' => 'student']);
+		$form = array_column($manifest['actions'], null, 'id')['createExcuseRequest'];
+
+		self::assertSame('Eerste dag dat je afwezig bent', $form['fieldConfigs']['dateFrom']['label']);
+		foreach (self::visibleStrings($form) as $path => $text) {
+			self::assertDoesNotMatchRegularExpression('/\b(u|uw)\b/iu', $text, 'The absence form addresses her with "u" at '.$path);
+		}
+	}//end testThePupilsAbsenceFormAddressesHerWithJe()
 
 	/**
 	 * Every visible string of the trainer's and the assessor's manifests has a
