@@ -330,7 +330,6 @@ The Submission authorization MUST let every signed-in user create a submission, 
 - **GIVEN** a learner in no staff group and an open assignment
 - **WHEN** the learner hands in a file on the hand-in screen
 - **THEN** the draft is created, the file attached and the submission lands in `submitted`
-- @e2e tests/e2e/assignment-hand-in-screen.spec.ts
 
 #### Scenario: A learner hands in late work after the deadline
 @e2e exclude Lifecycle guard and portal write; covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php (testAfterTheWindowOnlySubmitLatePasses, testRegisterDeclaresSubmitLateIntoLate) and tests/Unit/Service/Portal/PortalSubmissionHandInTest.php (testAfterTheDeadlineLateWorkIsHandedInLate)
@@ -883,7 +882,6 @@ When every allocated mark on a submission is `submitted`, the marking screen MUS
 - **WHEN** the coordinator opens the marking screen
 - **THEN** the final grade field shows 7,2
 - **AND** nothing is saved or returned until the coordinator confirms
-- @e2e tests/e2e/double-marking.spec.ts
 
 ### Requirement: A learner reads the feedback summary of their own submission with reviewers anonymised
 
@@ -950,7 +948,6 @@ On the hand-in screen, a learner MUST be able to pick the file for their submiss
 - **GIVEN** a learner with `verslag.docx` in their Nextcloud files and an open assignment
 - **WHEN** the learner opens the hand-in screen, picks `verslag.docx` from their files and hands in
 - **THEN** the submission lands in `submitted` with `verslag.docx` attached
-- @e2e tests/e2e/assignment-hand-in-screen.spec.ts
 
 ### Requirement: A hand-in after the deadline is refused when late work is not accepted
 
