@@ -802,6 +802,7 @@ A school MUST be able to ask the guardians of a cohort or of named learners for 
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: The request is on her list of things to do
+<!-- @e2e exclude partly covered by tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianOverviewIsHomeAndSwitchesChildren, tests/Unit/Portal/ParentPermissionSlipsTest.php::testTasksBlockHasNoLabelAndReadsTheCollectionByDeadline and ::testCollectionListsOpenRequestsThroughTheChildJoin (phpunit): her overview carries a tasks block over her children's open permission requests, due on respondBy; that a request she already answered drops off and the rendered list are not driven -->
 - GIVEN the request is open and she has not answered
 - WHEN she opens her overview
 - THEN it is among the things she still has to do, with its deadline
