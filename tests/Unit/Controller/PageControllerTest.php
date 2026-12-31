@@ -213,6 +213,7 @@ class PageControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-a-signed-in-users-page-carries-the-segment
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-only-the-generated-demo-rows-exist
 	 */
 	public function testIndexProvidesTheSegmentForASignedInUser(): void {
 		$user = $this->createMock(IUser::class);
