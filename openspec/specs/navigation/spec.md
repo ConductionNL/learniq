@@ -215,6 +215,8 @@ The "Leerlingen" group MUST list its items one level deep, with no navigable par
 - **AND** none of them shows a disclosure control
 
 #### Scenario: A learner has no Leerlingen group
+
+<!-- @e2e exclude covered in part by tests/unit-js/structureProfile.test.mjs 'learners and guardians get no Learners caption' (node unit test, npm run test:js-unit: a learner's simple menu holds the teaching caption and no Learners caption). Not asserted: the top block being the only other block -->
 - **GIVEN** an authenticated learner opens the app
 - **WHEN** the sidebar renders
 - **THEN** it shows the top block and the group "Onderwijs" only
@@ -223,6 +225,8 @@ The "Leerlingen" group MUST list its items one level deep, with no navigable par
 The `FeaturesRoadmapMenu` entry MUST stay in `src/menu-layout.json#settingsSection`. The foldout MUST show it as "Functies en roadmap" under "Over de app", next to "Marktplaats". The footer of the sidebar MUST hold only "Hulp en uitleg".
 
 #### Scenario: Features & roadmap renders in the foldout
+
+<!-- @e2e exclude covered in part by tests/unit-js/structureProfile.test.mjs 'the foldout groups as the board draws it: roadmap and marketplace under About the app' (node unit test, npm run test:js-unit: the foldout lists Marketplace then Features & roadmap under "About the app" and the footer holds the settings opener and help). Not asserted: the Dutch labels as rendered -->
 - **GIVEN** an authenticated user opens the Learniq app
 - **WHEN** they open the settings foldout
 - **THEN** "Functies en roadmap" appears under "Over de app", next to "Marktplaats"
