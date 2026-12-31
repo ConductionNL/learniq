@@ -24,6 +24,7 @@ use OCA\Learniq\Listener\CorrectionAppliedHandler;
 use OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar;
 use OCA\Learniq\Listener\SsoProfileFillListener;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\User\Events\UserLoggedInEvent;
@@ -42,6 +43,7 @@ class SafeguardingListenerRegistrarTest extends TestCase {
 	 * @return list<array{0:string,1:string}> Event and listener class pairs, in order.
 	 */
 	private function recordRegistrations(callable $register): array {
+		ObjectEventSubscription::reset();
 		$pairs = [];
 		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
@@ -70,10 +72,16 @@ class SafeguardingListenerRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				[ObjectTransitionedEvent::class, CorrectionAppliedHandler::class],
+				[ObjectTransitionedEvent::class, 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener'],
 				[UserLoggedInEvent::class, SsoProfileFillListener::class],
 			],
 			actual: $pairs
+		);
+		// The correction handler is narrowed to the learniq register, so it goes
+		// through OpenRegister's subscription behind the proxy listener.
+		$this->assertSame(
+			expected: [['listener' => CorrectionAppliedHandler::class, 'registers' => ['learniq'], 'schemas' => null]],
+			actual: ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class)
 		);
 	}//end testRegistersTheChainedGovernanceListenersInOrder()
 
