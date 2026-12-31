@@ -91,6 +91,8 @@ class LvsResultLearnerRefRegisterTest extends TestCase {
 	 * pupil in the same set, and at least one set ships LVS results.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-every-example-lvs-result-names-its-pupils-profile
 	 */
 	public function testEveryExampleLvsResultResolvesToItsPupilsProfile(): void {
 		$checked = 0;

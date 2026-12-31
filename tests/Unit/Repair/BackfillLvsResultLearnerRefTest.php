@@ -102,6 +102,8 @@ class BackfillLvsResultLearnerRefTest extends TestCase {
 	 * and its score is left as it was.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-the-backfill-stamps-unstamped-rows-and-skips-the-rest
 	 */
 	public function testStampsOnlyTheRowsThatNeedIt(): void {
 		$step = $this->makeStep();

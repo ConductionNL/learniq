@@ -38,6 +38,8 @@ class DemoNullsAreNullableTest extends TestCase {
 	 * Every demo null lands on a nullable property.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-the-demo-dossiers-pass-their-own-schema
 	 */
 	public function testEveryDemoNullIsOnANullableProperty(): void {
 		$settings = __DIR__ . '/../../../lib/Settings/';
