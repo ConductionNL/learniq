@@ -368,6 +368,7 @@ The parent audience MUST declare "My children" as the record page of `parentChil
 The record page MUST show three figure cards from the child's `attendance-summary` row with the latest `schoolYear`: absent days with the days with and without permission, late arrivals with the minutes in total, and unexcused absent days, highlighted. The school year the cards read MUST show beside them.
 
 #### Scenario: Vera's figures
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ParentRecordPageTest.php::testTheFigureCardsReadTheAttendanceSummary (phpunit): the child's page declares three cards on the latest school year's summary, absent days with the days with and without permission, late arrivals with the minutes, and unexcused days highlighted, each field projected; that a card is marked only above zero is portaliq's kpi card and is not driven -->
 - GIVEN Vera's summary for 2025-2026
 - WHEN Fatima opens Vera
 - THEN she reads the absent days, with and without permission, the late arrivals and the unexcused days, marked when above zero
