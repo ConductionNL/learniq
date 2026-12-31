@@ -2676,3 +2676,29 @@ test('Attendance offers a link to the register of today, and the page it names s
 		'the register of today is back in the menu, so it is not a list that left it',
 	)
 })
+
+// @spec openspec/specs/dashboard/spec.md#scenario-learner-sees-only-the-my-learning-item-and-lands-on-it
+test('a learner sees Today with no role choice, and Today is the role dashboard that opens on the student view', () => {
+	const manifest = build(SIMPLE, 'learner')
+	const main = mainOf(manifest)
+	// "Today" (Vandaag) is the first entry and opens the page at `/`.
+	assert.deepEqual([main[0].label, main[0].route], ['Today', 'Dashboard'])
+	assert.equal(readJson('l10n/source/nl.json').translations.Today, 'Vandaag')
+	const page = manifest.pages.find((item) => item.id === 'Dashboard')
+	assert.equal(page.route, '/')
+	// The Today overlay with its role choice is for the teaching roles only.
+	assert.ok(!TODAY_ROLES.includes('learner'))
+	assert.equal(page.type, 'custom')
+	assert.equal(page.component, 'LearniqDashboards')
+	assert.equal(page.config.views, undefined)
+	assert.equal(page.config.viewsLabel, undefined)
+	// No entry opens a teacher or admin dashboard for a learner.
+	const routes = shown(manifest).map((item) => routeName(item.route))
+	assert.ok(!routes.includes('DashboardTeacher'))
+	assert.ok(!routes.includes('DashboardAdmin'))
+	// With no role prop the page renders the server's default view, which is
+	// `student` for a learner (DashboardRoleServiceTest::testNoGroupResolvesToLearnerStudent).
+	assert.equal(page.props?.role, undefined)
+	const source = readText('src/views/LearniqDashboards.vue')
+	assert.match(source, /loadState\('learniq', 'dashboardRole', 'student'\)/)
+})
