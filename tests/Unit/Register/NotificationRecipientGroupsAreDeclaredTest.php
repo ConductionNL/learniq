@@ -87,6 +87,8 @@ class NotificationRecipientGroupsAreDeclaredTest extends TestCase {
 	 * Every group a rule names is a declared scope or `admin`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/scholiq-notifications/spec.md#scenario-a-timetable-conflict-reaches-the-coordinators
 	 */
 	public function testEveryGroupRecipientIsADeclaredGroup(): void {
 		$scopes = ($this->register['components']['securitySchemes']['oauth2']['flows']['authorizationCode']['scopes'] ?? []);
@@ -107,6 +109,8 @@ class NotificationRecipientGroupsAreDeclaredTest extends TestCase {
 	 * reads it, every recipient group (other than admin) is on that list.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/scholiq-notifications/spec.md#scenario-a-fraud-report-reaches-a-group-that-can-open-it
 	 */
 	public function testEveryGroupRecipientCanReadTheObject(): void {
 		$blind = [];

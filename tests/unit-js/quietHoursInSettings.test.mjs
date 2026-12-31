@@ -36,6 +36,7 @@ function sources(dir) {
 	})
 }
 
+// @spec openspec/specs/scholiq-notifications/spec.md#scenario-settings-panel-surfaces-the-quiet-hours-control
 test('the app shell turns the quiet-hours block on', () => {
 	const app = readFileSync(join(SRC, 'App.vue'), 'utf8')
 	const root = app.slice(app.indexOf('<CnAppRoot'), app.indexOf('</CnAppRoot>'))
