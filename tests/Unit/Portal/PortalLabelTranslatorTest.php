@@ -226,6 +226,29 @@ class PortalLabelTranslatorTest extends TestCase {
 	}//end testEveryEmployerLabelHasADutchEntry()
 
 	/**
+	 * Milan opens the absence form in Dutch: it asks for the "Eerste dag dat
+	 * je afwezig bent" and no visible string of the form says "u" or "uw".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-is-addressed-with-je
+	 */
+	public function testThePupilsAbsenceFormAddressesHimWithJe(): void {
+		$factory = $this->createMock(type: IFactory::class);
+		$factory->expects(self::once())->method('get')->with('learniq')->willReturn($this->dutchL10n());
+
+		$manifest = (new PortalContributionProvider(l10nFactory: $factory))->getContribution(['audience' => 'student']);
+		$form = array_column($manifest['actions'], null, 'id')['createExcuseRequest'];
+
+		self::assertSame(expected: 'Eerste dag dat je afwezig bent', actual: $form['fieldConfigs']['dateFrom']['label']);
+
+		$strings = self::visibleStrings(manifest: $form);
+		self::assertNotEmpty(actual: $strings);
+		$formal = array_filter($strings, static fn (string $text): bool => preg_match(pattern: '/\b(u|uw)\b/iu', subject: $text) === 1);
+		self::assertSame(expected: [], actual: $formal, message: 'pupil absence form strings in the formal "u" form');
+	}//end testThePupilsAbsenceFormAddressesHimWithJe()
+
+	/**
 	 * Every visible string of the participant's manifest has a Dutch entry (participant-portal).
 	 *
 	 * @return void

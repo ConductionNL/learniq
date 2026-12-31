@@ -1885,6 +1885,7 @@ The `praktijkopleider` manifest MUST pass through `PortalLabelTranslator`. Every
 Every Dutch string of the pupil's and student's portal MUST address her with "je", never "u" or "uw".
 
 #### Scenario: Milan reports an absence
+<!-- @e2e exclude covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testThePupilsAbsenceFormAddressesHimWithJe (phpunit): through the Dutch catalogue the pupil's absence form asks for the "Eerste dag dat je afwezig bent" and none of its visible strings says "u" or "uw"; a declaration with no screen of its own -->
 - **GIVEN** Milan reads his portal in Dutch
 - **WHEN** he opens the absence form
 - **THEN** it reads "Eerste dag dat je afwezig bent", not "u"
