@@ -1032,11 +1032,15 @@ The app MUST provide initial state `storeAccess` as `{install, publish}` for the
 The Learniq admin settings page MUST offer a "Marketplace" section with the registry address, the register and the token. `GET /api/admin/store-registry` and `PUT /api/admin/store-registry` MUST be admin-only. The GET MUST return the address, the register and whether a token is set, and MUST NOT return the token. The PUT MUST accept an empty address (which disconnects the store) or an absolute `http` or `https` URL without user credentials, a register that is empty or a lowercase slug, and a token that is kept when omitted, replaced when given, and removed when `clearToken` is true. The token MUST be stored as a sensitive app config value under `registry_token`; the address and register under `registry_url` and `registry_register`, the keys the store plane reads.
 
 #### Scenario: An administrator connects a registry
+
+<!-- @e2e exclude covered in part by StoreRegistrySettingsControllerTest::testConnectingStoresTheTokenAsSensitive and ::testShowNeverReturnsTheToken (phpunit: saving stores the address, the register and the token, the token as sensitive, and the answer says a token is set without returning it). Not asserted: the admin settings section showing "A token is set" -->
 - **GIVEN** an administrator on the Learniq admin settings page
 - **WHEN** they enter `https://store.example.nl`, register `learniq` and token `YOUR_TOKEN_HERE`, and save
 - **THEN** the three keys are stored, the token as sensitive, and the section shows "A token is set" without the value
 
 #### Scenario: A malformed address is refused
+
+<!-- @e2e exclude covered by StoreRegistrySettingsControllerTest::testMalformedInputIsRefused (phpunit: ftp, no scheme, credentials in the address, no host and a bad register each answer 400 and store nothing) -->
 - **GIVEN** an administrator
 - **WHEN** they save the address `ftp://store.example.nl` or `https://user:CHANGE_ME@store.example.nl`
 - **THEN** the response is 400 and nothing is stored
