@@ -868,6 +868,8 @@ MUST leave the lesson and the actions unchanged.
 
 #### Scenario: A teacher without hermiq sees no assist actions
 
+<!-- @e2e exclude covered in part by tests/unit-js/lessonAssist.test.mjs 'isHermiqEnabled reads the enabled-apps web roots' (node unit test, npm run test:js-unit: without hermiq among the enabled apps the assist is off). Not asserted: the composer hiding its panel and block action, or that no request is sent -->
+
 - **GIVEN** a Nextcloud instance where the hermiq app is not enabled
 - **WHEN** a teacher opens `LessonComposer` for a lesson
 - **THEN** no assist panel and no "rewrite simpler" block action render
@@ -882,6 +884,8 @@ MUST leave the lesson and the actions unchanged.
 - **AND** no block is added to the lesson
 
 #### Scenario: The model gives no usable answer
+
+<!-- @e2e exclude covered in part by tests/unit-js/lessonAssist.test.mjs 'every answer falls into one outcome class' and 'each outcome carries its reason, and only ok carries the answer' (node unit test, npm run test:js-unit: a `provider-error` answer is classed `retry` with that reason and carries no data). Not asserted: the panel's note and the actions staying available -->
 
 - **GIVEN** hermiq's feature is enabled and the model call fails
 - **WHEN** the teacher runs "Draft an outline"
