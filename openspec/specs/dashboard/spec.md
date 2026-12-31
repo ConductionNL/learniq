@@ -100,6 +100,7 @@ The system MUST provide a `LearningDashboard` page (component `LearningDashboard
 - **GIVEN** the user is on the `LearningDashboard`
 - **WHEN** they use a manage-list entry point (e.g. the courses list)
 - **THEN** the browser navigates to the corresponding learning leaf route (e.g. `/courses`)
+<!-- @e2e exclude Covered by node test tests/unit-js/learningDashboardManageLists.test.mjs (each manage list links to an existing leaf page, the courses list to /courses, and opens an existing detail page). Not asserted: the browser click. -->
 
 #### Scenario: Learning dashboard is not a nested dashboard
 <!-- @e2e exclude Structural/anti-pattern assertion — enforced by the hydra dashboard-antipattern gate and the manifest/component unit tests (LearningDashboard is a page component, never referenced as a widget slot on another dashboard); not a positive DOM behaviour distinct from the single-CnDashboardPage scenario above. -->
