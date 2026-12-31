@@ -589,6 +589,7 @@ A sign-up for a course on request MUST stay pending until a user in `instructors
 - **GIVEN** a pending sign-up by p.ganpat for "Leidinggeven aan hybride teams", with p.ganpat's manager as `managerId`
 - **WHEN** the manager opens "Aanmeldverzoeken", finds the request as "Aangevraagd" under "Wachten op besluit", and approves it from the row's "Acties" menu
 - **THEN** the enrolment is active and p.ganpat gets a notification that the sign-up was approved
+- @e2e exclude covered in part by tests/e2e/course-catalogue.spec.ts ("the learner's manager approves the request and the learner's notification is queued": the manager approves from the enrolment's Actions menu, the enrolment turns active and the approval notification is queued). Not asserted: finding the request as "Aangevraagd" under "Wachten op besluit" in the requests list (the test opens the enrolment directly and only soft-checks the menu entry), and delivery of the notification, since the shared instance runs no cron
 
 ### Requirement: A learner withdraws their own sign-up
 
@@ -677,6 +678,7 @@ When an assignment has `groupSubmission` and names a work group set, the hand-in
 - **WHEN** s.dekker hands in the plan on the hand-in screen
 - **THEN** the submission lists all four members of "Groep 5"
 - **AND** each of them sees the hand-in on their own assignment page
+- @e2e exclude covered in part by tests/e2e/work-groups.spec.ts ("a learner moves to another group of the set and hands in for the whole group": one submission is saved and it lists every member of the group). Not asserted: that each other member sees the hand-in on their own assignment page
 
 ### Requirement: A mandatory enrolment shows its deadline to the learner
 
