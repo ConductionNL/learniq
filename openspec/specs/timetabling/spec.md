@@ -259,6 +259,8 @@ exceptions (lifecycle guard, cross-object write bridge, external-system bridge).
 
 #### Scenario: Render the timetabling surface declaratively with named views
 
+<!-- @e2e exclude code-structure rule: the manifest declares the pages and no PHP CRUD controller exists; each page's behaviour is its own scenario -->
+
 - **GIVEN** the `timetabling` frontend
 - **WHEN** it renders `Room`/`TimetableConflict`/`ExamAccommodation` index and detail surfaces
 - **THEN** they are driven by `src/manifest.json`, with `SubstitutionModal` and `TimetableConflictQueue` as
