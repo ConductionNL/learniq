@@ -231,9 +231,10 @@
 			"route": "/dashboards/admin",
 			"type": "custom",
 			"title": "Administration",
-			"component": "DashboardAdmin",
-			"_note": "Per-role dashboard (ADR-009 §6): DashboardAdmin renders LearniqDashboards in its admin view. Backs the group-gated Administration menu item (visibleIf user.canAdminDashboard).",
+			"component": "LearniqDashboards",
+			"_note": "Per-role dashboard (ADR-009 §6): this page renders LearniqDashboards in its admin view, picked by config.role. Backs the group-gated Administration menu item (visibleIf user.canAdminDashboard).",
 			"config": {
+				"role": "admin",
 				"title": "Today",
 				"greeting": "date",
 				"subtitleByRole": {
@@ -251,9 +252,10 @@
 			"route": "/dashboards/teaching",
 			"type": "custom",
 			"title": "Teaching",
-			"component": "DashboardTeacher",
-			"_note": "Per-role dashboard (ADR-009 §6): DashboardTeacher renders LearniqDashboards in its teacher view. Backs the group-gated Teaching menu item (visibleIf user.canTeachDashboard).",
+			"component": "LearniqDashboards",
+			"_note": "Per-role dashboard (ADR-009 §6): this page renders LearniqDashboards in its teacher view, picked by config.role. Backs the group-gated Teaching menu item (visibleIf user.canTeachDashboard).",
 			"config": {
+				"role": "teacher",
 				"title": "Today",
 				"greeting": "date",
 				"subtitleByRole": {
@@ -271,9 +273,10 @@
 			"route": "/dashboards/my-learning",
 			"type": "custom",
 			"title": "Learner dashboard",
-			"component": "DashboardStudent",
-			"_note": "Per-role dashboard (ADR-009 §6): DashboardStudent renders LearniqDashboards in its student view. Backs the group-gated My learning menu item (visibleIf user.canLearnDashboard).",
+			"component": "LearniqDashboards",
+			"_note": "Per-role dashboard (ADR-009 §6): this page renders LearniqDashboards in its student view, picked by config.role. Backs the group-gated My learning menu item (visibleIf user.canLearnDashboard).",
 			"config": {
+				"role": "student",
 				"title": "Today",
 				"greeting": "date",
 				"subtitleByRole": {
