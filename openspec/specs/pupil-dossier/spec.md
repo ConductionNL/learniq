@@ -289,6 +289,7 @@ The pupil's page MUST open with the pupil's name, a state pill, group, age and n
 
 
 #### Scenario: A vo pupil's key figures as board vaartveld/LqDetail draws them
+<!-- @e2e exclude the figures are computed server-side and the page only draws them; covered by tests/Unit/Service/Pupil/PupilFiguresTest.php::testTheFiguresReadAsTheBoard, PupilFiguresTest::testAPupilWithoutRecords, PupilFiguresTest::testOpenHomeworkCountsWorkDueThatSheDidNotHandIn and PupilNotesTest (phpunit); the tile layout and the guardian card are not asserted -->
 - **GIVEN** the vo segment and Noor, whose counting grades average 6,7 with 7 of her 8 subjects sufficient, who was absent one day of the school days held so far and late twice, last on Monday 28 September
 - **WHEN** her mentor opens Noor's page
 - **THEN** a row of tiles above the page reads "Gemiddelde 6,7 · 7 van 8 vakken voldoende", "Aanwezig 98% · 1 dag afwezig" and "Te laat 2 · laatst op ma 28 sep", and the header reads her age as "16 jaar"
