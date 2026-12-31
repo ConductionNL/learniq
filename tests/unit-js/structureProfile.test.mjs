@@ -1341,6 +1341,7 @@ test('every number on Today uses the filter of the list it opens', () => {
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-two-tiles
 test('the two side tiles read the endpoints of the lists under them, as LqToday draws them', () => {
 	// Board vaartveld/LqToday: 'Na te kijken 31 / 19 kwamen vandaag binnen'
 	// and 'Afwezig gemeld 3 / van 102 leerlingen'. The line under the number
