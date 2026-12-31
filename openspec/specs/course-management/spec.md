@@ -101,6 +101,8 @@ statement whose actor cannot be authenticated MUST NOT be stored. The SCORM 1.2 
 same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups.
 
 #### Scenario: Run cmi5/xAPI content with SCORM fallback
+
+<!-- @e2e exclude covered by tests/unit-js/lessonPlayerLaunch.test.mjs 'a cmi5 package launches, is unavailable without a package or service, and reports a refusal' (the cmi5 launch against the LRS; node unit test, npm run test:js-unit) and tests/unit-js/scorm12Runtime.test.mjs (the SCORM 1.2 shim and the statement it posts); SCORM 2004 is a follow-up and has no test -->
 - **GIVEN** a lesson backed by a content package
 - **WHEN** a learner launches the lesson
 - **THEN** the system runs cmi5 + xAPI content natively
@@ -119,6 +121,8 @@ same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups
   signed-in learner as `verified_actor_id`
 
 #### Scenario: A cmi5 lesson gracefully degrades until the sibling ingest change ships
+
+<!-- @e2e exclude covered by tests/unit-js/lessonPlayerLaunch.test.mjs 'a cmi5 package launches, is unavailable without a package or service, and reports a refusal' (a 404 and a 503 both set cmi5.available to false and end the launching state; seen failing with the 503 no longer treated as unavailable; the template shows the empty state when cmi5.available is false, its wording is not asserted) -->
 
 - **GIVEN** a `Lesson` with `contentType: "cmi5"` and the launch endpoint answers 503 (no cmi5 launch key
   provisioned yet) or 404
