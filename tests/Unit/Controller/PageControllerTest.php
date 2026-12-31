@@ -458,6 +458,7 @@ class PageControllerTest extends TestCase {
 	 * OpenRegister organisation.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/tenancy/spec.md#scenario-a-record-made-in-the-create-dialog-carries-the-tenant
 	 */
 	public function testIndexProvidesTheCallerTenant(): void {
 		$user = $this->createMock(IUser::class);
