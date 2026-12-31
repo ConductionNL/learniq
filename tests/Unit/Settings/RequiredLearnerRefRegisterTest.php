@@ -86,6 +86,7 @@ class RequiredLearnerRefRegisterTest extends TestCase {
 	 * an empty one, is refused.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-report-without-the-pupil-is-refused
 	 */
 	public function testTheFragmentsAcceptThePupilAndRefuseItsAbsence(): void {
 		foreach (['excuse-request' => self::excuse(), 'conference-signup' => self::signup()] as $slug => $payload) {

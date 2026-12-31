@@ -189,6 +189,7 @@ class AssessmentResultIntegrityListenerTest extends TestCase {
 	 * The learner cannot score their own attempt.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-a-finished-attempts-answers-cannot-be-changed
 	 */
 	public function testLearnerMayNotScoreTheirOwnSubmittedAttempt(): void {
 		$event = $this->update($this->makeListener('learner1'), $this->submitted(), $this->scored(10));

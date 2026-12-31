@@ -275,6 +275,7 @@ class AssessmentAttemptGateListenerTest extends TestCase {
 	 * An assessment with an access code refuses an attempt without one.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-a-test-behind-an-access-code-needs-the-code
 	 */
 	public function testMissingAccessCodeIsRefused(): void {
 		$this->assessments['a1'] = ['title' => 'Exam', 'accessCode' => 'room-12'];
