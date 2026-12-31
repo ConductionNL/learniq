@@ -50,6 +50,8 @@ test('the learner page keeps the role lines of the old subtitle, and its greetin
 	const { config } = pages.find((candidate) => candidate.id === 'DashboardStudent')
 	assert.equal(config.greeting, 'date')
 	assert.deepEqual(Object.keys(config.descriptionByRole).sort(), ['confidential-counsellor', 'hr', 'team-lead'])
+	assert.match(config.descriptionByRole.hr, /\{school\}/)
+	assert.deepEqual(config.descriptionSchool, { register: 'learniq', schema: 'school', without: { hr: 'HR employee · school-wide, all locations' } })
 })
 
 test('the pass-through wrapper components and their registry entries are gone', () => {

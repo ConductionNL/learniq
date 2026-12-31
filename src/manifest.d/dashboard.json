@@ -273,7 +273,7 @@
 			"route": "/dashboards/my-learning",
 			"type": "dashboard",
 			"title": "Learner dashboard",
-			"_note": "Per-role dashboard (ADR-009 §6): the learner's own page, declared here instead of LearniqDashboards. Mandatory training is the registered MyMandatoryTrainingWidget; the points tile is a built-in stat widget read from /api/engagement/me, visible regardless of any Leaderboard opt-out. The role-specific description line is config.descriptionByRole; its {school} variant stays on the other dashboards until the library fills that token. Backs the group-gated My learning menu item (visibleIf user.canLearnDashboard).",
+			"_note": "Per-role dashboard (ADR-009 §6): the learner's own page, declared here instead of LearniqDashboards. Mandatory training is the registered MyMandatoryTrainingWidget; the points tile is a built-in stat widget read from /api/engagement/me, visible regardless of any Leaderboard opt-out. The role-specific description line is config.descriptionByRole; the HR line names the school through config.descriptionSchool (nextcloud-vue#3899), with the plain line as `without`. Backs the group-gated My learning menu item (visibleIf user.canLearnDashboard).",
 			"config": {
 				"register": "learniq",
 				"allowEdit": false,
@@ -282,7 +282,7 @@
 				"title": "Today",
 				"greeting": "date",
 				"descriptionByRole": {
-					"hr": "HR employee · school-wide, all locations",
+					"hr": "HR employee · school-wide, all locations of {school}",
 					"team-lead": "team lead · school-wide: a team lead sees all courses, assignments, lessons and groups",
 					"confidential-counsellor": "confidential adviser · your own mandatory training courses and points"
 				},
@@ -325,7 +325,14 @@
 						"gridHeight": 2,
 						"showTitle": false
 					}
-				]
+				],
+				"descriptionSchool": {
+					"register": "learniq",
+					"schema": "school",
+					"without": {
+						"hr": "HR employee · school-wide, all locations"
+					}
+				}
 			}
 		},
 		{

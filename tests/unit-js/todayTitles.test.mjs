@@ -50,7 +50,7 @@ test('every role dashboard is titled Today, with the date under it', () => {
 
 test('the line after the date says what the board says, in Dutch', () => {
 	for (const page of dashboards) {
-		const lines = page.config.subtitleByRole
+		const lines = page.config.subtitleByRole ?? { ...page.config.descriptionByRole, hr: page.config.descriptionSchool.without.hr }
 		assert.deepEqual(Object.keys(lines).sort(), Object.keys(boardLines).sort(), page.id)
 		for (const [role, english] of Object.entries(lines)) {
 			assert.equal(nl[english], boardLines[role], `${page.id} ${role}`)
