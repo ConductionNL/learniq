@@ -58,7 +58,7 @@ class BpvHoursReminderTest extends TestCase {
 	 */
 	private function reminder(array $placements, array $waiting, bool $fails=false): BpvHoursReminder {
 		$this->saves = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use ($placements, $waiting, $fails): array {
 				if ($fails === true) {
@@ -80,7 +80,7 @@ class BpvHoursReminderTest extends TestCase {
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options): ObjectEntity {
 				$this->saves[] = [(string)$options->uuid, (string)($object['hoursReminder'] ?? '')];
-				return $this->createMock(originalClassName: ObjectEntity::class);
+				return $this->createMock(type: ObjectEntity::class);
 			}
 		);
 
@@ -93,7 +93,7 @@ class BpvHoursReminderTest extends TestCase {
 	 * @return IUser
 	 */
 	private function ruud(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('mbo-bpv-ruud');
 		return $user;
 	}//end ruud()

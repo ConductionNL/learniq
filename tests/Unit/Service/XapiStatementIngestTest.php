@@ -359,6 +359,6 @@ class XapiStatementIngestTest extends TestCase {
 		);
 		self::assertSame(expected: 1, actual: $configs[0]['limit']);
 		self::assertSame(expected: ['register' => 'learniq', 'schema' => 'xapi-statement', 'courseId' => 'crs-1'], actual: $configs[1]['filters']);
-		self::assertLessThan(expected: 100000, actual: $configs[1]['limit']);
+		self::assertLessThan(maximum: 100000, actual: $configs[1]['limit']);
 	}//end testAQueryFiltersScopesAndCaps()
 }//end class

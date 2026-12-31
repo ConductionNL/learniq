@@ -45,7 +45,7 @@ final class AppHostAdoptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingAppHostIsSkippedWithoutThrowing(): void {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->expects($this->never())->method($this->anything());
 
 		$adopted = AppHostAdoption::register(
@@ -65,7 +65,7 @@ final class AppHostAdoptionTest extends TestCase {
 	 */
 	public function testMissingAdoptionClassIsSkipped(): void {
 		$adopted = AppHostAdoption::register(
-			context: $this->createMock(originalClassName: IRegistrationContext::class),
+			context: $this->createMock(type: IRegistrationContext::class),
 			appId: 'learniq',
 			classes: ['bootstrap' => RecordingBootstrap::class, 'adoption' => 'OCA\\OpenRegister\\AppHost\\NoSuchAdoption']
 		);
@@ -81,7 +81,7 @@ final class AppHostAdoptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testPresentAppHostIsAdopted(): void {
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 
 		$adopted = AppHostAdoption::register(
 			context: $context,

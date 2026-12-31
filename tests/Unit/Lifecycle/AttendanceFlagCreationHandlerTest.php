@@ -444,10 +444,10 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 	 */
 	public function testAnotherRegisterOrSchemaIsIgnored(): void {
 		foreach ([['opencatalogi', 'attendance-threshold'], ['learniq', 'session']] as [$register, $schema]) {
-			$objectService = $this->createMock(originalClassName: ObjectService::class);
+			$objectService = $this->createMock(type: ObjectService::class);
 			$objectService->expects($this->never())->method('findAll');
 			$objectService->expects($this->never())->method('saveObject');
-			$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+			$event = $this->createMock(type: ObjectTransitionedEvent::class);
 			$event->method('getRegister')->willReturn($register);
 			$event->method('getSchema')->willReturn($schema);
 			$event->method('getAction')->willReturn('check-threshold');
@@ -455,7 +455,7 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 
 			$handler = new AttendanceFlagCreationHandler(
 				objectService: $objectService,
-				integriq: $this->createMock(originalClassName: IntegriqExchangeClient::class),
+				integriq: $this->createMock(type: IntegriqExchangeClient::class),
 				logger: new NullLogger(),
 				schemas: TransitionScope::resolver()
 			);
@@ -513,13 +513,13 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASavedFlagWithoutIdAsksForNoJob(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturn([]);
 		$saved = OrEntityFactory::make(data: ['learnerId' => 'learner-1'], schema: 'attendance-flag');
 		$objectService->expects($this->once())->method('saveObject')->willReturn($saved);
-		$integriq = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$integriq = $this->createMock(type: IntegriqExchangeClient::class);
 		$integriq->expects($this->never())->method('requestJob');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'[AttendanceFlagCreationHandler] The saved flag has no id, so no exchange job is requested.'
 		);

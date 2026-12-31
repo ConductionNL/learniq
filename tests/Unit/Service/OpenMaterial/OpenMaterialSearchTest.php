@@ -60,21 +60,24 @@ class OpenMaterialSearchTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The search with default settings: KlasCement off, Schooltv link-allowed.
+	 * The search with default settings (KlasCement off, Schooltv link-allowed), or with the stored ones.
+	 *
+	 * @param array<string, string> $stored App config values an administrator stored, by key.
 	 *
 	 * @return OpenMaterialSearch The service.
 	 */
-	private function search(): OpenMaterialSearch {
+	private function search(array $stored = []): OpenMaterialSearch {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('hasKey')->willReturn(false);
+		$appConfig->method('hasKey')->willReturnCallback(static fn (string $app, string $key): bool => isset($stored[$key]));
+		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key): string => $stored[$key]);
 		$settings = new OpenMaterialSettings($appConfig);
 		$imports  = new OpenMaterialImportService(
 			$this->client,
 			new MaterialLicenceRules(),
 			$settings,
 			$this->createMock(MaterialImportTarget::class),
-			$this->createMock(originalClassName: ObjectService::class),
-			$this->createMock(originalClassName: OpenMaterialFileCopy::class)
+			$this->createMock(type: ObjectService::class),
+			$this->createMock(type: OpenMaterialFileCopy::class)
 		);
 
 		return new OpenMaterialSearch($this->client, $imports, $settings, $this->segments, $this->reports, $this->createMock(MaterialImportTarget::class));
@@ -90,6 +93,22 @@ class OpenMaterialSearchTest extends TestCase {
 		$this->assertSame(expected: ['KlasCement'], actual: $panel['collectionsOff']);
 		$this->assertTrue($panel['enabled']);
 	}//end testThePanelTakesTheLevelFromTheSchoolProfile()
+
+	/**
+	 * An administrator who switches Edurep off turns the panel off, which hides the search button.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/open-learning-material/spec.md#scenario-edurep-is-switched-off
+	 */
+	public function testASwitchedOffSourceTurnsThePanelOff(): void {
+		$this->client->method('isAvailable')->willReturn(true);
+
+		$panel = $this->search(stored: [OpenMaterialSettings::ENABLED_KEY => '0'])->panel();
+
+		$this->assertFalse($panel['enabled']);
+		$this->assertTrue($panel['available']);
+	}//end testASwitchedOffSourceTurnsThePanelOff()
 
 	public function testASearchLeavesKlasCementOutAndDecidesOnEveryRecord(): void {
 		$sent = null;

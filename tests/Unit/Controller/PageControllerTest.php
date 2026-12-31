@@ -93,7 +93,7 @@ class PageControllerTest extends TestCase {
 			$tenantResolver = ($tenantResolver ?? $this->createMock(CallerTenantResolver::class));
 			$lineManager    = ($lineManager ?? $this->createMock(LineManagerCheck::class));
 			if ($bootReads === null) {
-				$bootReads = $this->createMock(originalClassName: PageBootReadsInterface::class);
+				$bootReads = $this->createMock(type: PageBootReadsInterface::class);
 				$bootReads->method('walkthroughPreferences')->willReturn(['seen' => null, 'progress' => null]);
 				$bootReads->method('setupStatus')->willReturn(null);
 			}
@@ -556,12 +556,13 @@ class PageControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-stored-preferences-travel-with-the-page
 	 */
 	public function testIndexCarriesTheBootReads(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 
-		$boot = $this->createMock(originalClassName: PageBootReadsInterface::class);
+		$boot = $this->createMock(type: PageBootReadsInterface::class);
 		$boot->expects(self::once())->method('walkthroughPreferences')->with($user)->willReturn(['seen' => '0.3.35', 'progress' => null]);
 		$boot->expects(self::once())->method('setupStatus')->with($user)->willReturn(['version' => 1, 'completed' => true, 'steps' => []]);
 		$boot->expects(self::once())->method('userPreferences')->with($user)->willReturn(['values' => (object) ['cnsavedviewmenu' => '[]']]);
@@ -584,7 +585,7 @@ class PageControllerTest extends TestCase {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
 	 */
 	public function testTheSetupStatusIsLeftOutWhenItCannotBeCarried(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('learner-1');
 
 		$provided = [];

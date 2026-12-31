@@ -65,7 +65,7 @@ class PupilWorkReaderTest extends TestCase {
 				$this->finds[] = [(string)$id, $options->schema];
 				foreach ($rows as $row) {
 					if (is_array($row) === true && (string)($row['id'] ?? '') === (string)$id) {
-						$entity = $this->createMock(originalClassName: ObjectEntity::class);
+						$entity = $this->createMock(type: ObjectEntity::class);
 						$entity->method('jsonSerialize')->willReturn($row);
 						return $entity;
 					}

@@ -45,6 +45,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * wires and every event it wires them to; that list is its job.
  */
 class ConferenceListenerRegistrar {
+	use RegistersEventListeners;
+
 	/**
 	 * Register the listeners.
 	 *
@@ -59,7 +61,8 @@ class ConferenceListenerRegistrar {
 		// preference elsewhere. Old rounds keep no value and so the old flow.
 
 		// On open-booking and create-free-slots, availability becomes free times.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: ConferenceFreeSlotGenerator::class);
+		// Its guard requires register learniq, so it is narrowed to it (learniq#3608).
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, ConferenceFreeSlotGenerator::class, ['learniq']]]);
 
 		// A portal booking of a free time claims the slot under a lock.
 

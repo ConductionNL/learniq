@@ -59,6 +59,20 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 	private readonly SchemaRows $schemaRows;
 
 	/**
+	 * The covered learner/regulation pairs at $coverageAt, read once per instant.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $coverage = [];
+
+	/**
+	 * The instant (ATOM) $coverage was read for, or null before the first read.
+	 *
+	 * @var string|null
+	 */
+	private ?string $coverageAt = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService              $objectService   OR object access.
@@ -90,16 +104,50 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 	public function byDepartment(?DateTimeImmutable $now=null): array {
 		$now = ($now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
 
-		$population = $this->population();
-		$snapshot = new ComplianceSnapshot(
+		$population  = $this->population();
+		$enrolments  = $this->rows(schema: 'enrolment', filters: ['mandatory' => true]);
+		$credentials = $this->rows(schema: 'credential');
+		$snapshot    = new ComplianceSnapshot(
 			population: $population,
-			enrolments: $this->rows(schema: 'enrolment', filters: ['mandatory' => true]),
-			credentials: $this->rows(schema: 'credential'),
+			enrolments: $enrolments,
+			credentials: $credentials,
 			now: $now
 		);
 
+		$this->primeCoverage(credentials: $credentials, now: $now);
+		$nodes = $this->departmentNodes(learners: $population['learners'], snapshot: $snapshot);
+		ksort($nodes, SORT_STRING);
+
+		return array_values(array_map(fn (array $node): array => $this->finishNode(node: $node), $nodes));
+	}//end byDepartment()
+
+	/**
+	 * Hand the credentials already read to the coverage evidence, so they are not read twice,
+	 * unless the read stopped at its cap, where the evidence read pages on its own.
+	 *
+	 * @param array<int|string, array<string, mixed>> $credentials Every credential as read.
+	 * @param DateTimeImmutable                       $now         The evaluation instant.
+	 *
+	 * @return void
+	 */
+	private function primeCoverage(array $credentials, DateTimeImmutable $now): void {
+		if (count($credentials) < self::PAGE_LIMIT) {
+			$this->coverage   = $this->trainingService->coveredPairs(now: $now, credentials: array_values($credentials));
+			$this->coverageAt = $now->format(DATE_ATOM);
+		}
+	}//end primeCoverage()
+
+	/**
+	 * Each learner's figures added to their department and every department above it.
+	 *
+	 * @param iterable<array<string, mixed>> $learners The learner profiles.
+	 * @param ComplianceSnapshot             $snapshot What the roll-up evaluates against.
+	 *
+	 * @return array<string, array<string, mixed>> The nodes, keyed by department.
+	 */
+	private function departmentNodes(iterable $learners, ComplianceSnapshot $snapshot): array {
 		$nodes = [];
-		foreach ($population['learners'] as $profile) {
+		foreach ($learners as $profile) {
 			$figures = $this->learnerFigures(profile: $profile, snapshot: $snapshot);
 
 			foreach ($this->audience->departmentLevels(department: (string)($profile['department'] ?? '')) as $level) {
@@ -107,10 +155,8 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 			}
 		}
 
-		ksort($nodes, SORT_STRING);
-
-		return array_values(array_map(fn (array $node): array => $this->finishNode(node: $node), $nodes));
-	}//end byDepartment()
+		return $nodes;
+	}//end departmentNodes()
 
 	/**
 	 * Who and what a coverage count runs over: the published, enforced
@@ -156,8 +202,8 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 		$deadlineFigures = $this->deadlineFigures(keys: $keys, snapshot: $snapshot);
 
 		$expired = 0;
-		foreach ($snapshot->credentials as $credential) {
-			if ($this->ownedBy(row: $credential, keys: $keys) === true && $this->isExpired(credential: $credential, now: $snapshot->now) === true) {
+		foreach ($snapshot->credentialsOf(keys: $keys) as $credential) {
+			if ($this->isExpired(credential: $credential, now: $snapshot->now) === true) {
 				$expired++;
 			}
 		}
@@ -211,10 +257,8 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 	 */
 	private function deadlineFigures(array $keys, ComplianceSnapshot $snapshot): array {
 		$figures = ['upcomingDeadlines' => 0, 'overdue' => 0];
-		foreach ($snapshot->enrolments as $enrolment) {
-			if ($this->ownedBy(row: $enrolment, keys: $keys) === false
-				|| in_array($enrolment['lifecycle'] ?? '', self::OPEN_ENROLMENT_STATES, true) === false
-			) {
+		foreach ($snapshot->enrolmentsOf(keys: $keys) as $enrolment) {
+			if (in_array($enrolment['lifecycle'] ?? '', self::OPEN_ENROLMENT_STATES, true) === false) {
 				continue;
 			}
 
@@ -242,8 +286,15 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 	 * @spec openspec/changes/compliance-rule-coverage-table/specs/compliance-rule-coverage/spec.md#requirement-per-rule-coverage-table
 	 */
 	public function isCovered(array $keys, string $regulationSlug, DateTimeImmutable $now): bool {
+		$instant = $now->format(DATE_ATOM);
+		if ($this->coverageAt !== $instant) {
+			// One read of all evidence per instant instead of three reads per key and regulation.
+			$this->coverage   = $this->trainingService->coveredPairs(now: $now);
+			$this->coverageAt = $instant;
+		}
+
 		foreach ($keys as $key) {
-			if ($this->trainingService->isLearnerCovered(learnerId: $key, regulationSlug: $regulationSlug, now: $now) === true) {
+			if (isset($this->coverage[$key . ExternalTrainingService::PAIR_SEPARATOR . $regulationSlug]) === true) {
 				return true;
 			}
 		}
@@ -264,25 +315,6 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 
 		return array_values(array_filter($keys, static fn (string $key): bool => $key !== ''));
 	}//end learnerKeys()
-
-	/**
-	 * Whether a record names the learner by UUID or user id.
-	 *
-	 * @param array<string,mixed> $row  The record.
-	 * @param array<int,string>   $keys The learner's keys.
-	 *
-	 * @return bool
-	 */
-	private function ownedBy(array $row, array $keys): bool {
-		foreach (['learnerRef', 'learnerId'] as $field) {
-			$value = $row[$field] ?? null;
-			if (is_string($value) === true && $value !== '' && in_array($value, $keys, true) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end ownedBy()
 
 	/**
 	 * Whether a credential has lapsed (revoked ones are not counted as expired).

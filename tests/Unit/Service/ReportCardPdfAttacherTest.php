@@ -79,18 +79,18 @@ class ReportCardPdfAttacherTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->fileService = $this->createMock(originalClassName: FileService::class);
-		$this->storage     = $this->createMock(originalClassName: Folder::class);
-		$this->rootFolder  = $this->createMock(originalClassName: IRootFolder::class);
-		$this->appConfig   = $this->createMock(originalClassName: IAppConfig::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->logger      = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->fileService = $this->createMock(type: FileService::class);
+		$this->storage     = $this->createMock(type: Folder::class);
+		$this->rootFolder  = $this->createMock(type: IRootFolder::class);
+		$this->appConfig   = $this->createMock(type: IAppConfig::class);
+		$this->userManager = $this->createMock(type: IUserManager::class);
+		$this->logger      = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturnMap([
 			['filinq', 'report_render_storage_user', '', false, 'filinq-reports'],
 		]);
 		$this->rootFolder->method('getUserFolder')->willReturnMap([['filinq-reports', $this->storage]]);
-		$learner = $this->createMock(originalClassName: IUser::class);
+		$learner = $this->createMock(type: IUser::class);
 		$learner->method('getDisplayName')->willReturn('Sam de Vries');
 		$this->userManager->method('get')->willReturnMap([['sam', $learner]]);
 	}//end setUp()
@@ -142,7 +142,7 @@ class ReportCardPdfAttacherTest extends TestCase {
 	 * @return File&MockObject
 	 */
 	private function file(string $name, string $content = ''): File&MockObject {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getName')->willReturn($name);
 		$file->method('getContent')->willReturn($content);
 
@@ -227,7 +227,7 @@ class ReportCardPdfAttacherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingRenderedPdfIsLogged(): void {
-		$this->storage->method('getById')->willReturn([$this->createMock(originalClassName: Folder::class)]);
+		$this->storage->method('getById')->willReturn([$this->createMock(type: Folder::class)]);
 		$this->fileService->expects($this->never())->method('saveFile');
 		$this->logger->expects($this->once())->method('warning');
 
@@ -240,7 +240,7 @@ class ReportCardPdfAttacherTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoStorageUserAttachesNothing(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$this->rootFolder->expects($this->never())->method('getUserFolder');
 		$this->fileService->expects($this->never())->method('saveFile');

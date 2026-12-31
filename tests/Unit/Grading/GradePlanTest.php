@@ -1,23 +1,17 @@
 <?php
 
 /**
- * Learniq GradePlan unit tests.
+ * A grade plan: its components and the pass rules a value must meet.
  *
- * @category Tests
- * @package  OCA\Learniq\Tests\Unit\Grading
- *
- * @author    Conduction Development Team <dev@conductio.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @version GIT: <git-id>
- *
- * @link https://conduction.nl
+ * @spec openspec/specs/grading/spec.md#requirement-a-plan-satisfied-entirely-by-exemptions-passes
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\Learniq\Tests\Unit\Grading;
 
@@ -25,118 +19,90 @@ use OCA\Learniq\Grading\GradePlan;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Tests for GradePlan.
- */
-#[CoversClass(GradePlan::class)]
+#[CoversClass(\OCA\Learniq\Grading\GradePlan::class)]
 class GradePlanTest extends TestCase {
 
 	/**
-	 * Formula components come first, then each component a rule names; final-grade rules add nothing.
+	 * The components are listed first, then those named by pass rules, as strings.
 	 *
 	 * @return void
 	 */
-	public function testRequiredComponentIdsListsFormulaThenRuleComponents(): void {
+	public function testRequiredComponentsAreThePlansAndTheRulesOnes(): void {
 		$plan = new GradePlan(
-			passRules: [
-				['componentId' => 'oral', 'minValue' => 5.5],
-				['componentId' => null, 'minValue' => 5.5],
-				['minValue' => 6],
-				['componentId' => 'exam', 'minValue' => 5],
-			],
-			components: ['exam' => [], 7 => []],
+			[['componentId' => 'oral', 'minValue' => 5.5], ['minValue' => 5.5], ['componentId' => '']],
+			[7 => ['name' => 'Written'], 'lab' => ['name' => 'Lab']]
 		);
 
-		$this->assertSame(['exam', '7', 'oral', 'exam'], $plan->requiredComponentIds());
-	}//end testRequiredComponentIdsListsFormulaThenRuleComponents()
+		$this->assertSame(['7', 'lab', 'oral'], $plan->requiredComponentIds());
+		$this->assertSame([], (new GradePlan([], []))->requiredComponentIds());
+	}//end testRequiredComponentsAreThePlansAndTheRulesOnes()
 
 	/**
-	 * A plan with no rules is met by any value.
+	 * A rule without a component compares the value itself with its minimum, the minimum itself passing.
 	 *
 	 * @return void
 	 */
-	public function testNoRulesIsAlwaysMet(): void {
-		$plan = new GradePlan(passRules: [], components: []);
+	public function testARuleWithoutAComponentComparesTheValue(): void {
+		$plan = new GradePlan([['minValue' => 5.5]], []);
 
-		$this->assertTrue($plan->rulesMetBy(value: 0.0, bestMap: []));
-		$this->assertSame([], $plan->requiredComponentIds());
-	}//end testNoRulesIsAlwaysMet()
+		$this->assertTrue($plan->rulesMetBy(5.5, []));
+		$this->assertTrue($plan->rulesMetBy(8.0, []));
+		$this->assertFalse($plan->rulesMetBy(5.4, []));
+		$this->assertTrue((new GradePlan([], []))->rulesMetBy(1.0, []), 'A plan without rules is always met.');
+	}//end testARuleWithoutAComponentComparesTheValue()
 
 	/**
-	 * A final-grade rule compares the final value inclusively against its minimum.
+	 * A rule on a component needs that component's best result at or above the minimum, or an exemption.
 	 *
 	 * @return void
 	 */
-	public function testFinalRuleComparesFinalValueInclusively(): void {
-		$plan = new GradePlan(passRules: [['minValue' => 5.5]], components: []);
+	public function testARuleOnAComponentNeedsItsBestResultOrAnExemption(): void {
+		$plan = new GradePlan([['componentId' => 'oral', 'minValue' => 5.5]], ['oral' => []]);
 
-		$this->assertTrue($plan->rulesMetBy(value: 5.5, bestMap: []));
-		$this->assertFalse($plan->rulesMetBy(value: 5.49, bestMap: []));
-	}//end testFinalRuleComparesFinalValueInclusively()
+		$this->assertTrue($plan->rulesMetBy(1.0, ['oral' => ['value' => 6.0]]));
+		$this->assertTrue($plan->rulesMetBy(1.0, ['oral' => ['value' => 5.5]]));
+		$this->assertFalse($plan->rulesMetBy(9.0, ['oral' => ['value' => 5.0]]));
+		$this->assertFalse($plan->rulesMetBy(9.0, ['oral' => []]));
+		$this->assertFalse($plan->rulesMetBy(9.0, []));
+		$this->assertTrue($plan->rulesMetBy(1.0, ['oral' => ['sourceKind' => 'exemption']]));
+	}//end testARuleOnAComponentNeedsItsBestResultOrAnExemption()
 
 	/**
-	 * A rule without minValue has a minimum of zero.
+	 * A component named both by the plan and by a rule is listed twice, in that order.
 	 *
 	 * @return void
 	 */
-	public function testMissingMinValueDefaultsToZero(): void {
-		$plan = new GradePlan(passRules: [[]], components: []);
+	public function testAComponentNamedTwiceIsListedTwice(): void {
+		$plan = new GradePlan([['componentId' => 'exam', 'minValue' => 5]], ['exam' => []]);
 
-		$this->assertTrue($plan->rulesMetBy(value: 0.0, bestMap: []));
-		$this->assertFalse($plan->rulesMetBy(value: -0.1, bestMap: []));
-	}//end testMissingMinValueDefaultsToZero()
+		$this->assertSame(['exam', 'exam'], $plan->requiredComponentIds());
+	}//end testAComponentNamedTwiceIsListedTwice()
 
 	/**
-	 * A component rule is judged on the component's best entry, not the final value.
+	 * A rule without a minimum has a minimum of zero.
 	 *
 	 * @return void
 	 */
-	public function testComponentRuleUsesBestEntry(): void {
-		$plan = new GradePlan(passRules: [['componentId' => 'exam', 'minValue' => 5.5]], components: []);
+	public function testARuleWithoutAMinimumHasMinimumZero(): void {
+		$plan = new GradePlan([[]], []);
 
-		$this->assertTrue($plan->rulesMetBy(value: 1.0, bestMap: ['exam' => ['value' => 5.5]]));
-		$this->assertFalse($plan->rulesMetBy(value: 10.0, bestMap: ['exam' => ['value' => 5.4]]));
-		$this->assertFalse($plan->rulesMetBy(value: 10.0, bestMap: ['exam' => []]));
-	}//end testComponentRuleUsesBestEntry()
+		$this->assertTrue($plan->rulesMetBy(0.0, []));
+		$this->assertFalse($plan->rulesMetBy(-0.1, []));
+	}//end testARuleWithoutAMinimumHasMinimumZero()
 
 	/**
-	 * A component rule with no best entry fails.
+	 * Every rule must be met.
 	 *
 	 * @return void
 	 */
-	public function testComponentRuleWithoutEntryFails(): void {
-		$plan = new GradePlan(passRules: [['componentId' => 'exam', 'minValue' => 0]], components: []);
-
-		$this->assertFalse($plan->rulesMetBy(value: 10.0, bestMap: ['other' => ['value' => 10]]));
-	}//end testComponentRuleWithoutEntryFails()
-
-	/**
-	 * An exemption meets a component rule without a numeric comparison.
-	 *
-	 * @return void
-	 */
-	public function testExemptionMeetsComponentRule(): void {
-		$plan = new GradePlan(passRules: [['componentId' => 'exam', 'minValue' => 9]], components: []);
-
-		$this->assertTrue($plan->rulesMetBy(value: 0.0, bestMap: ['exam' => ['sourceKind' => 'exemption', 'value' => null]]));
-	}//end testExemptionMeetsComponentRule()
-
-	/**
-	 * Every rule must hold: one failing rule fails the plan.
-	 *
-	 * @return void
-	 */
-	public function testOneFailingRuleFailsThePlan(): void {
+	public function testEveryRuleMustBeMet(): void {
 		$plan = new GradePlan(
-			passRules: [
-				['componentId' => 'a', 'minValue' => 5],
-				['minValue' => 6],
-			],
-			components: [],
+			[['minValue' => 5.5], ['componentId' => 'oral', 'minValue' => 6.0]],
+			['oral' => []]
 		);
 
-		$this->assertTrue($plan->rulesMetBy(value: 6.0, bestMap: ['a' => ['value' => 5]]));
-		$this->assertFalse($plan->rulesMetBy(value: 5.9, bestMap: ['a' => ['value' => 5]]));
-		$this->assertFalse($plan->rulesMetBy(value: 6.0, bestMap: ['a' => ['value' => 4]]));
-	}//end testOneFailingRuleFailsThePlan()
+		$this->assertTrue($plan->rulesMetBy(7.0, ['oral' => ['value' => 6.5]]));
+		$this->assertFalse($plan->rulesMetBy(5.0, ['oral' => ['value' => 6.5]]));
+		$this->assertFalse($plan->rulesMetBy(7.0, ['oral' => ['value' => 5.9]]));
+	}//end testEveryRuleMustBeMet()
 }//end class

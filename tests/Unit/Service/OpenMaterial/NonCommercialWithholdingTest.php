@@ -119,7 +119,7 @@ class NonCommercialWithholdingTest extends TestCase {
 	 * @return NonCommercialWithholding
 	 */
 	private function makeWithholding(): NonCommercialWithholding {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
@@ -271,7 +271,7 @@ class NonCommercialWithholdingTest extends TestCase {
 			'courseId' => self::OTHER_COURSE,
 			'nonCommercial' => true
 		];
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
@@ -303,13 +303,13 @@ class NonCommercialWithholdingTest extends TestCase {
 	 */
 	private function makeCascade(string $slug): NonCommercialWithholdingCascade {
 		$this->deferred = [];
-		$deferral = $this->createMock(originalClassName: ListenerDeferralService::class);
+		$deferral = $this->createMock(type: ListenerDeferralService::class);
 		$deferral->method('defer')->willReturnCallback(
 			function (string $jobClass, array $entry, int $chunkSize = 50, ?string $dedupeKey = null): void {
 				$this->deferred[] = ['jobClass' => $jobClass, 'entry' => $entry, 'dedupeKey' => $dedupeKey];
 			}
 		);
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturn($slug);
 
 		return new NonCommercialWithholdingCascade(schemaResolver: $resolver, deferral: $deferral);
@@ -375,9 +375,9 @@ class NonCommercialWithholdingTest extends TestCase {
 		));
 		self::assertSame(expected: [], actual: $this->deferred);
 
-		$deferral = $this->createMock(originalClassName: ListenerDeferralService::class);
+		$deferral = $this->createMock(type: ListenerDeferralService::class);
 		$deferral->expects(self::never())->method('defer');
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('unknown schema'));
 		(new NonCommercialWithholdingCascade(schemaResolver: $resolver, deferral: $deferral))->handle(new ObjectCreatedEvent(
 			OrEntityFactory::make(['id' => self::COURSE], 'course', self::COURSE)
@@ -390,7 +390,7 @@ class NonCommercialWithholdingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJobSyncsEachCourseOnce(): void {
-		$withholding = $this->createMock(originalClassName: NonCommercialWithholding::class);
+		$withholding = $this->createMock(type: NonCommercialWithholding::class);
 		$synced = [];
 		$withholding->method('syncCourse')->willReturnCallback(
 			static function (string $courseId) use (&$synced): int {
@@ -400,10 +400,10 @@ class NonCommercialWithholdingTest extends TestCase {
 		);
 		$job = new NonCommercialWithholdingJob(
 			forwarding: new ActorForwarding(
-				time: $this->createMock(originalClassName: ITimeFactory::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				userManager: $this->createMock(originalClassName: IUserManager::class),
-				organisation: $this->createMock(originalClassName: OrganisationService::class)
+				time: $this->createMock(type: ITimeFactory::class),
+				userSession: $this->createMock(type: IUserSession::class),
+				userManager: $this->createMock(type: IUserManager::class),
+				organisation: $this->createMock(type: OrganisationService::class)
 			),
 			logger: new NullLogger(),
 			withholding: $withholding
@@ -421,7 +421,7 @@ class NonCommercialWithholdingTest extends TestCase {
 	 */
 	public function testTheCascadeIsRegistered(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = $event . ' => ' . $listener;

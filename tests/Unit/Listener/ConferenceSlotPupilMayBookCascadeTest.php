@@ -58,9 +58,9 @@ class ConferenceSlotPupilMayBookCascadeTest extends TestCase {
 	 * @return ConferenceSlotPupilMayBookCascade
 	 */
 	private function cascade(array $slots, bool $throws=false): ConferenceSlotPupilMayBookCascade {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturnCallback(static fn ($entity) => $entity->getSchema());
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use ($slots, $throws): array {
 				if ($throws === true) {
@@ -173,9 +173,9 @@ class ConferenceSlotPupilMayBookCascadeTest extends TestCase {
 		$this->cascade(slots: $slots)->handle($this->update(before: false, after: true));
 		self::assertSame(['s1'], array_column($this->saved, 'uuid'));
 
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::never())->method('findAll');
 		(new ConferenceSlotPupilMayBookCascade(schemas: $resolver, objects: $objects, logger: new NullLogger()))->handle($this->update(before: false, after: true));
 	}//end testEntityTimesFollowAndAnUnresolvableObjectMovesNothing()

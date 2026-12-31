@@ -48,7 +48,7 @@ class PageBootReadsTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -64,14 +64,14 @@ class PageBootReadsTest extends TestCase {
 	 * @return PageBootReads
 	 */
 	private function boot(?SetupController $setup, bool $admin, array $stored = []): PageBootReads {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		if ($setup === null) {
 			$container->method('get')->willThrowException(new RuntimeException('OpenRegister is not installed'));
 		} else {
 			$container->method('get')->with(SetupController::class)->willReturn($setup);
 		}
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			static function (string $uid, string $app, string $key, mixed $default) use ($stored): string {
 				if ($app !== 'learniq') {
@@ -82,7 +82,7 @@ class PageBootReadsTest extends TestCase {
 			}
 		);
 		$config->method('getUserKeys')->willReturn(array_keys($stored));
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);
 
 		return new PageBootReads(container: $container, config: $config, groups: $groups);
@@ -96,7 +96,7 @@ class PageBootReadsTest extends TestCase {
 	 * @return SetupController
 	 */
 	private function setupReturning(JSONResponse $response): SetupController {
-		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup = $this->createMock(type: SetupController::class);
 		$setup->method('status')->willReturn($response);
 
 		return $setup;
@@ -120,7 +120,7 @@ class PageBootReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsCarriedWhenTheStatusCannotBeRead(): void {
-		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup = $this->createMock(type: SetupController::class);
 		$setup->expects(self::never())->method('status');
 		self::assertNull(actual: $this->boot(setup: $setup, admin: false)->setupStatus(user: $this->user(uid: 'learner-1')));
 

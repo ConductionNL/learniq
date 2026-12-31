@@ -419,10 +419,15 @@ already use (`scholiqField` names the learniq side, `targetField` the external s
 
 The `target` property of `DataExchangeJob` and of `DataMappingProfile` MUST name, in its description, every connection learniq defines: `bron-rod`, `oso` (with its inbound direction), `leerplicht`, `surfconext`, `hr`, `swv`, `timetable-import`, `migration-import`, `lvs-results`, `uwlr`, `edu-v`, `basispoort` and `entree-content`, and the `DataExchangeJob` description MUST also name `ooapi-catalog`. Each description MUST have an English and a Dutch catalogue entry.
 
+<!-- @e2e exclude The DataExchangeJob and DataMappingProfile schemas left the learniq register when the exchanges moved to integriq (learniq#1157), so there is no `target` field in learniq to read. No learniq test covers it now. No DOM surface. -->
+
 #### Scenario: A coordinator reads which connections exist
+<!-- @e2e exclude The DataExchangeJob and DataMappingProfile schemas, and with them the target field this scenario reads, left the learniq register when the exchanges moved to integriq (learniq#1157). No learniq register or test carries the field now. No DOM surface. -->
 - **GIVEN** the shipped register
 - **WHEN** the `target` field of a new data exchange job is shown
 - **THEN** its help text names lvs-results, the inbound oso direction, uwlr, edu-v, basispoort, entree-content and migration-import
+
+<!-- @e2e exclude `DataExchangeJob` and `DataMappingProfile` left the learniq register when the exchanges moved to integriq (learniq#1157), so there is no `target` field of a data exchange job here to read; the `target` fields left are the enum of `ExchangePartnerApproval` and `TeldatumCheck`. No learniq test covers this scenario now. No DOM surface. -->
 
 ### Requirement: Register tests find seed rows by identity and assert floors
 
@@ -464,6 +469,7 @@ For an `oso` or `swv` export, learniq's gate MUST refuse unless a `DossierReview
 - THEN the gate refuses with `parent-review-pending`
 
 #### Scenario: a parent approves
+<!-- @e2e exclude covered in part by ExchangeGateServiceTest::testAnApprovedReviewLetsAnSwvFileThrough (phpunit): a DossierReview that is approved no longer holds the file, the gate moves on to its next condition. Not built: no code in lib/ lets a parent approve a DossierReview or stamps reviewedBy and reviewedAt on it. -->
 - GIVEN a `DossierReview` for learner L and a user listed in L's `parentIds`
 - WHEN that user approves it
 - THEN it is `approved` with `reviewedBy` and `reviewedAt` stamped, and the gate allows the job

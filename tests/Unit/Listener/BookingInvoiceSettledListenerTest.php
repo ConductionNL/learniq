@@ -52,7 +52,7 @@ class BookingInvoiceSettledListenerTest extends TestCase {
 	 */
 	public function testTheSettledEdgeOfABookingInvoiceMarksItPaid(): void {
 		$marked = [];
-		$bookings = $this->createMock(originalClassName: BookingInvoiceRequest::class);
+		$bookings = $this->createMock(type: BookingInvoiceRequest::class);
 		$bookings->method('markPaid')->willReturnCallback(
 			function (array $request) use (&$marked): bool {
 				$marked[] = $request['subject']['id'] . '@' . $request['settledAt'];
@@ -77,7 +77,7 @@ class BookingInvoiceSettledListenerTest extends TestCase {
 	 */
 	public function testAnUpdateWithoutAStoredSideIsTheSettledEdge(): void {
 		$marked = [];
-		$bookings = $this->createMock(originalClassName: BookingInvoiceRequest::class);
+		$bookings = $this->createMock(type: BookingInvoiceRequest::class);
 		$bookings->method('markPaid')->willReturnCallback(
 			function (array $request) use (&$marked): bool {
 				$marked[] = $request['settledAt'];

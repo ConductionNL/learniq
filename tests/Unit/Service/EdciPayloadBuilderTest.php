@@ -23,13 +23,17 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service;
 
+use OCA\Learniq\Service\EdciCredentialSource;
 use OCA\Learniq\Service\EdciPayloadBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The builder against the pinned fixture, and the rule that nothing is
  * invented.
  */
+#[CoversClass(EdciPayloadBuilder::class)]
+#[CoversClass(EdciCredentialSource::class)]
 class EdciPayloadBuilderTest extends TestCase {
 
 	/**
@@ -98,6 +102,23 @@ class EdciPayloadBuilderTest extends TestCase {
 		self::assertArrayNotHasKey('givenName', $payload['credentialSubject']);
 	}//end testAnElementWithoutASourceIsLeftOut()
 	/**
+	 * The Europass form is identified by `urn:uuid:<credential id>` and carries no verification URL of its own.
+	 *
+	 * @return void
+	 */
+	public function testTheEuropassFormIsIdentifiedByAUrnUuidAndCarriesNoUrl(): void {
+		$payload = (new EdciPayloadBuilder())->build(
+			credential: ['id' => 'y', 'kind' => 'diploma', 'issuedAt' => '2026-09-01T00:00:00+00:00', 'issuerDid' => 'did:web:y', 'verificationUrl' => 'https://example.test/verify/y'],
+			course: null,
+			learner: ['givenName' => 'Noor', 'familyName' => 'Yilmaz'],
+			issuer: ['name' => 'Vaartveld College']
+		);
+
+		self::assertSame('urn:uuid:y', $payload['id']);
+		self::assertStringNotContainsString('https://example.test/verify/y', (string)json_encode($payload));
+	}//end testTheEuropassFormIsIdentifiedByAUrnUuidAndCarriesNoUrl()
+
+	/**
 	 * A credential without a course claims no achievement; the rest of the
 	 * payload is built whole, the BRIN registration included.
 	 *
@@ -137,4 +158,18 @@ class EdciPayloadBuilderTest extends TestCase {
 			$payload
 		);
 	}//end testACredentialWithoutACourseClaimsNothing()
+
+	/**
+	 * The two values the build derives into its source: the credential urn from
+	 * the credential's id and the issuer from its DID, both as the payload's ids.
+	 *
+	 * @return void
+	 */
+	public function testTheCredentialUrnAndIssuerDidComeFromTheCredential(): void {
+		[$credential, $course, $learner, $issuer, $competences] = $this->inputs();
+		$payload = (new EdciPayloadBuilder())->build(credential: $credential, course: $course, learner: $learner, issuer: $issuer, competences: $competences);
+
+		self::assertSame('urn:uuid:11111111-1111-4111-8111-111111111111', $payload['id']);
+		self::assertSame('did:web:learniq:t1:abc', $payload['issuer']['id']);
+	}//end testTheCredentialUrnAndIssuerDidComeFromTheCredential()
 }//end class

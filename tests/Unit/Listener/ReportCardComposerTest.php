@@ -838,6 +838,73 @@ class ReportCardComposerTest extends TestCase {
 	}//end testComposeWithTemplateLimitsPopulatedSections()
 
 	/**
+	 * A template declaring only grades and narrative fills the grades and the narrative field, and writes no other section.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/report-card/spec.md#scenario-a-templated-cohort-composes-only-the-sections-its-template-declares
+	 */
+	public function testAGradesAndNarrativeTemplateWritesOnlyThoseSections(): void {
+		$composer = $this->makeComposer(
+			cohorts: [
+				'cohort-a' => ['id' => 'cohort-a', 'learnerIds' => ['learner-1'], 'reportCardTemplateId' => 'template-1'],
+			],
+			plans: [
+				'plan-bio' => ['id' => 'plan-bio', 'components' => [['componentId' => 'c1', 'period' => '1', 'weight' => 1, 'kind' => 'assessment']]],
+			],
+			finalGrades: [
+				'learner-1|plan-bio' => ['learnerId' => 'learner-1', 'curriculumPlanId' => 'plan-bio', 'passed' => true, 'breakdown' => ['periods' => ['1' => 8.0]]],
+			],
+			gradeEntries: [
+				'learner-1|plan-bio|1' => [['id' => 'entry-1']],
+			],
+			sessions: [
+				['id' => 'session-1', 'cohortId' => 'cohort-a'],
+			],
+			attendance: [
+				['learnerId' => 'learner-1', 'sessionId' => 'session-1', 'status' => 'present'],
+			],
+			templates: [
+				'template-1' => [
+					'id' => 'template-1',
+					'name' => 'Grades and narrative template',
+					'slug' => 'grades-narrative',
+					'sections' => [
+						['kind' => 'grades', 'order' => 1, 'scale' => 'numeric'],
+						['kind' => 'narrative', 'order' => 2, 'scale' => 'text'],
+					],
+				],
+			],
+		);
+
+		$period = [
+			'id' => 'period-1',
+			'periodCode' => '1',
+			'curriculumPlanIds' => ['plan-bio'],
+			'cohortIds' => ['cohort-a'],
+			'attendanceIncluded' => true,
+			'startDate' => '2026-01-01',
+			'endDate' => '2026-01-31',
+			'tenant_id' => 'tenant-a',
+		];
+
+		$composer->handle($this->makeEvent($period, 'report-period', 'compose', 'composed'));
+
+		$cardSaves = array_values(array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'report-card'));
+		self::assertCount(1, $cardSaves);
+		$card = $cardSaves[0]['object'];
+
+		self::assertSame('template-1', $card['templateId']);
+		self::assertSame(['plan-bio'], array_column($card['subjectGrades'], 'curriculumPlanId'));
+		self::assertArrayHasKey('mentorComment', $card);
+		// Attendance is not declared by the template, so it stays empty although the period includes it.
+		self::assertNull($card['attendanceSummary']);
+		foreach (['pupilVoice', 'socialEmotional', 'portfolio', 'lvsResults'] as $undeclared) {
+			self::assertArrayNotHasKey($undeclared, $card);
+		}
+	}//end testAGradesAndNarrativeTemplateWritesOnlyThoseSections()
+
+	/**
 	 * The report cards saved so far.
 	 *
 	 * @return array<int, array<string, mixed>>
@@ -872,11 +939,11 @@ class ReportCardComposerTest extends TestCase {
 	 */
 	public function testAnotherRegistersPeriodComposesNothing(): void {
 		$composer = $this->makeComposer(cohorts: ['cohort-a' => ['id' => 'cohort-a', 'learnerIds' => ['learner-1']]]);
-		$objectEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$objectEntity = $this->createMock(type: ObjectEntity::class);
 		$objectEntity->method('jsonSerialize')->willReturn(
 			['id' => 'period-1', 'periodCode' => '1', 'cohortIds' => ['cohort-a'], 'attendanceIncluded' => false]
 		);
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($objectEntity);
 		$event->method('getRegister')->willReturn(\OCA\Learniq\Tests\Support\TransitionScope::OTHER_REGISTER_ID);
 		$event->method('getSchema')->willReturn('report-period');

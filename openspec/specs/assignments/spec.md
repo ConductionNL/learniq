@@ -216,6 +216,7 @@ toggleable — an Assignment MAY enable self-assessment without peer review, or 
   self-assessment prompt occurs
 
 #### Scenario: An Assignment enables self-assessment without peer review
+<!-- @e2e exclude covered in part by tests/unit-js/selfAssessmentPrompt.test.mjs 'self-assessment without peer review asks after the hand-in by default' and 'each timing asks once, at its moment' (node unit test, npm run test:js-unit): the prompt follows selfAssessmentTiming; no code allocates a PeerReview on hand-in (PeerReviewAllocationService runs only when PeerReviewController is asked), so that half has nothing to assert. Same scenario as the one under the requirement 'A learner is prompted for the self-assessment an assignment enables'. -->
 - **GIVEN** an Assignment with `selfAssessmentEnabled: true` and `peerReviewEnabled: false`
 - **WHEN** a learner submits their work
 - **THEN** they are prompted for a `SelfAssessment` per `selfAssessmentTiming`, and no `PeerReview` allocation
@@ -353,6 +354,7 @@ learner who has not handed in, and MUST mark them overdue once `Assignment.dueAt
 section MUST render nothing for a user without the `teacher` or `admin` dashboard view.
 
 #### Scenario: Six of twenty-four have not handed in
+<!-- @e2e exclude covered by tests/unit-js/handInStatus.test.mjs::six of twenty-four have not handed in: 18 handed in, 2 started, 4 not started (node test: the summary counts 18 handed in, 2 started, 4 not started and lists the four learners who have not begun). The rendered section text is not asserted. -->
 
 
 - **GIVEN** an assignment for a cohort of 24 learners, with 18 submissions in `submitted`, `late`
@@ -377,6 +379,7 @@ section MUST render nothing for a user without the `teacher` or `admin` dashboar
 - **THEN** that learner is marked overdue
 
 #### Scenario: A pupil does not see the roster
+<!-- @e2e exclude covered by tests/unit-js/handInStatus.test.mjs::only the teacher and admin views see the roster (node test: the student view alone gets no hand-in status). That the section renders nothing in the browser is not asserted. -->
 
 
 - **GIVEN** a user whose dashboard views are only `student`
@@ -396,6 +399,8 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: A teacher allocates reviewers
 
+<!-- @e2e exclude covered in part by tests/unit-js/peerReviewAllocation.test.mjs ('a teacher sees the button on a round-robin or random assignment') (node: the section is visible and offers allocation on a round-robin or random assignment). Not asserted: the click, the endpoint call and the created count shown afterwards -->
+
 
 - **GIVEN** an assignment with `peerReviewEnabled: true` and `peerReviewAllocationStrategy: round-robin`
 - **WHEN** a teacher chooses "Allocate reviewers"
@@ -404,12 +409,16 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: Manual allocation offers no button
 
+<!-- @e2e exclude covered in part by tests/unit-js/peerReviewAllocation.test.mjs ('manual allocation shows the section without a button') (node: the section is visible and allocation is not offered). Not asserted: the wording that reviewers are added by hand -->
+
 
 - **GIVEN** an assignment with `peerReviewAllocationStrategy: manual`
 - **WHEN** a teacher opens it
 - **THEN** the section says reviewers are added by hand and shows no allocate button
 
 #### Scenario: Pupils and assignments without peer review show nothing
+
+<!-- @e2e exclude covered by tests/unit-js/peerReviewAllocation.test.mjs ('pupils and assignments without peer review show nothing') (node: a student-only user, a disabled assignment and an empty assignment all give an invisible section) -->
 
 
 - **GIVEN** a user with only the `student` view, or an assignment with `peerReviewEnabled: false`
@@ -431,6 +440,8 @@ submissions in `submitted`, `late` or `returned` as work to review and as the re
   under `filters`
 
 #### Scenario: Drafts are neither reviewed nor reviewers
+
+<!-- @e2e exclude covered by tests/Unit/PeerReview/PeerReviewAllocationServiceTest.php::testDraftsAreNeitherReviewedNorReviewers (phpunit: with a draft, a late and a returned submission among five, four are processed, eight reviews are created and the draft's learner neither is reviewed nor reviews) -->
 
 - **GIVEN** four handed-in submissions and one draft
 - **WHEN** allocation runs
@@ -812,6 +823,7 @@ so the guard runs again on the write; a refusal there MUST be answered the same 
 A user in `instructors`, `compliance-officers` or `team-leads` MUST be able to allocate markers to the handed-in submissions of an assignment with `markersPerSubmission` above 1, from the assignment's submissions list, for all submissions at once or for one. Allocation MUST create one `draft` `SubmissionMark` per marker and submission, MUST NOT create a second row for a (marker, submission) pair that already has one, MUST refuse more markers than `markersPerSubmission`, and MUST refuse a marker who is one of the submission's learners.
 
 #### Scenario: A coordinator allocates two markers to every hand-in
+<!-- @e2e exclude partly covered by SubmissionMarkAllocationServiceTest::testAllocatesEveryHandedInSubmissionOnceOnly (phpunit: both markers are allocated to every handed-in submission and a second run adds no row). The "Allocate markers" dialog is not driven by a browser test. -->
 
 - **GIVEN** the assignment "Afstudeerverslag bedrijfskunde" with two markers per submission and twelve handed-in submissions
 - **WHEN** the coordinator opens the submissions list, chooses "Allocate markers", picks j.devries and a.bakker and confirms
@@ -890,6 +902,7 @@ The learner who handed in a Submission MUST be able to read its `PeerFeedbackSum
 - **THEN** no summary is returned
 
 #### Scenario: Nothing released yet
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testIgnoresNonReleasedTransitions (phpunit): a review that is not released writes no summary -->
 - **GIVEN** Fenna's Submission whose PeerReviews are all `assigned` or `submitted`
 - **WHEN** Fenna opens her submission
 - **THEN** no summary is shown
@@ -940,6 +953,8 @@ On the hand-in screen, a learner MUST be able to pick the file for their submiss
 `SubmissionWindowGuard` MUST refuse both `submit` and `submitLate` after the deadline of an assignment that does not allow late submission. The refusal MUST say that the deadline has passed and late work is not accepted.
 
 #### Scenario: A learner tries to hand in after the deadline
+
+<!-- @e2e exclude covered by SubmissionWindowGuardTest::testALateHandInIsRefusedWithTheReason (phpunit): both transitions are refused with the exact sentence, so the draft cannot move -->
 
 - **GIVEN** an assignment whose deadline has passed and that does not accept late work
 - **WHEN** the learner tries to hand in their draft

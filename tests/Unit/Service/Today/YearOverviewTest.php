@@ -29,7 +29,7 @@ class YearOverviewTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, array $parameters=[]): string {
 				$text = str_replace(['%1$s of %2$s', 'Year %s'], ['%1$s van %2$s', 'Leerjaar %s'], $text);

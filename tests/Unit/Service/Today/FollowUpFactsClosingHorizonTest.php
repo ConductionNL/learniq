@@ -56,7 +56,7 @@ class FollowUpFactsClosingHorizonTest extends TestCase {
 	 * @return TodayContext
 	 */
 	private function friday(): TodayContext {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('mentor');
 
 		return new TodayContext(user: $user, now: new DateTimeImmutable('2026-10-02 10:00:00', new DateTimeZone('UTC')));

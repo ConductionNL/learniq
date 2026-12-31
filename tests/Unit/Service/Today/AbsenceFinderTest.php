@@ -24,6 +24,7 @@ use OCA\Learniq\Service\Today\AbsenceFinder;
 use OCA\Learniq\Service\Today\LessonFacts;
 use OCA\Learniq\Service\Today\RowValues;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -33,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
  */
 #[CoversClass(AbsenceFinder::class)]
-#[CoversClass(RowValues::class)]
+#[CoversTrait(RowValues::class)]
 #[UsesClass(LessonFacts::class)]
 class AbsenceFinderTest extends TestCase {
 

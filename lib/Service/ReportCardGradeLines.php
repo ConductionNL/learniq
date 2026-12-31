@@ -35,6 +35,7 @@ namespace OCA\Learniq\Service;
 
 use OCA\Learniq\Kernel\Contracts\ReportCardGradeLinesInterface;
 use OCA\Learniq\Support\ObjectRow;
+use OCA\Learniq\Support\ObjectRowValues;
 use OCA\OpenRegister\Service\ObjectService;
 
 /**
@@ -43,6 +44,7 @@ use OCA\OpenRegister\Service\ObjectService;
  * @spec openspec/changes/portal-parent-report-card-grades/specs/report-card/spec.md#requirement-a-report-card-carries-its-subject-grades-in-readable-form
  */
 class ReportCardGradeLines implements ReportCardGradeLinesInterface {
+	use ObjectRowValues;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const COURSE_SCHEMA = 'course';
@@ -231,30 +233,4 @@ class ReportCardGradeLines implements ReportCardGradeLinesInterface {
 
 		return ($this->names[$schema . ':' . $id] ?? null);
 	}//end nameOf()
-
-	/**
-	 * An OpenRegister result as an array.
-	 *
-	 * @param mixed $object An array or a serialisable entity.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toRow(mixed $object): array {
-		return $this->objectRow->asArray(object: $object);
-	}//end toRow()
-
-	/**
-	 * A string value, or '' for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return $value;
-	}//end text()
 }//end class

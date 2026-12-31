@@ -77,20 +77,15 @@ class MentorSignalsService {
 		try {
 			$context = $this->reader->contextFor(user: $user);
 			$facts   = new MentorGroupFacts();
-			$groups  = $facts->mentored(groups: $this->reader->groupsToday(context: $context, own: false, withCancelled: false), uid: $context->uid());
+			$today   = $this->reader->groupsToday(context: $context, own: false, withCancelled: false, withMarks: true);
+			$groups  = $facts->mentored(groups: $today, uid: $context->uid());
 			$signals = $this->tiles->signalsOf(groups: $groups, context: $context);
 			$names   = array_map(static fn (array $group): string => (string)(((array)($group['cohort'] ?? []))['name'] ?? ''), $groups);
-			$rows    = [];
-			if ($signals !== []) {
-				$rows = (new MentorSignalRows())->rows(
-					signals: $signals,
-					profiles: $this->reader->profilesOf(learnerIds: array_map(static fn (array $signal): string => (string)$signal['learnerId'], $signals)),
-					staff: $this->reader->staffByUser(),
-					l10n: $l10n
-				);
-			}
 
-			return ['rows' => $rows, 'groupName' => implode(', ', array_filter($names, static fn (string $name): bool => $name !== ''))];
+			return [
+				'rows'      => $this->rowsOf(signals: $signals, l10n: $l10n),
+				'groupName' => implode(', ', array_filter($names, static fn (string $name): bool => $name !== '')),
+			];
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				'[FirstTodayService] Signals in my class could not be read: {msg}',
@@ -99,4 +94,25 @@ class MentorSignalsService {
 			return null;
 		}
 	}//end signalsFor()
+
+	/**
+	 * The card's rows for the signals; no signals, no reads.
+	 *
+	 * @param list<array<string, mixed>> $signals The signals of her groups.
+	 * @param IL10N                      $l10n    The reader's language.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function rowsOf(array $signals, IL10N $l10n): array {
+		if ($signals === []) {
+			return [];
+		}
+
+		return (new MentorSignalRows())->rows(
+			signals: $signals,
+			profiles: $this->reader->profilesOf(learnerIds: array_map(static fn (array $signal): string => (string)$signal['learnerId'], $signals)),
+			staff: $this->reader->staffByUser(),
+			l10n: $l10n
+		);
+	}//end rowsOf()
 }//end class

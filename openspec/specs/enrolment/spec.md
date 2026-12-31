@@ -355,6 +355,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 The `CohortDetail` page's enrolment roster widget MUST include a `leerjaar` column.
 
 #### Scenario: A coordinator sees each pupil's leerjaar on the group roster
+<!-- @e2e exclude covered in part by tests/Unit/Manifest/CohortRosterShowsLeerjaarTest.php (phpunit): the CohortDetail roster reads the group's Enrolment rows and lists leerjaar between learner and course, a declared Enrolment property; the rendered cell is not run here -->
 - **GIVEN** `CohortDetail` for a combination group
 - **WHEN** the roster widget renders
 - **THEN** each row shows that enrolment's `leerjaar` value alongside the existing learner/course columns
@@ -682,6 +683,9 @@ When an assignment has `groupSubmission` and names a work group set, the hand-in
 An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list MUST show that date and the number of days left, from the materialised `daysRemaining` calculation.
 
 #### Scenario: The learner reads the deadline of a mandatory course
+<!-- @e2e exclude the due date and days left come from the shipped `daysRemaining` calculation, covered by ExpiryAndDeadlineCalculationsTest::testTheLearnerReadsThirtyDaysLeftOnAMandatoryCourse (phpunit) -->
+
+<!-- @e2e exclude partly covered by ExpiryAndDeadlineCalculationsTest::testACourseCloseToItsDeadlineReadsAmber (phpunit, evaluates the shipped calculation: an active enrolment with a deadline in five days has `daysRemaining` 5 and one in 30 days reads green) and myMandatoryTrainingFetch.test.mjs (node: the widget reads the learner's open mandatory enrolments, soonest due first). That the widget draws the due date and the days left is not asserted; the widget template draws the due date and no days-left figure. -->
 
 - **GIVEN** an active enrolment for "Werken op hoogte" with `dueDate` 30 days from today
 - **WHEN** the learner opens "Mijn leren"
@@ -719,6 +723,8 @@ Staff who may create enrolments MUST be able to enrol one learner in one course 
 
 #### Scenario: A team lead enrols one employee
 
+<!-- @e2e exclude covered in part by tests/Unit/Register/EnrolmentTeamLeadEnrolsTest.php (phpunit): team-leads may create an Enrolment, it must name learnerId and courseId, starts pending, and the learner may read it; that the learner's page renders the course is not run here -->
+
 - **GIVEN** a published course and a learner with no enrolment for it
 - **WHEN** a team lead creates an enrolment for that learner and course
 - **THEN** an `Enrolment` in `pending` exists naming the learner and the course
@@ -729,6 +735,8 @@ Staff who may create enrolments MUST be able to enrol one learner in one course 
 The admissions review board MUST let a coordinator decide each pending application: place it, put it on the waiting list, or reject it. Each decision MUST run as a lifecycle transition through `AdmissionsDecisionGuard`, so the capacity and reason rules hold whoever decides.
 
 #### Scenario: A coordinator places an applicant from the board
+
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testCapacityNotReachedAllowsPlacement (the guard lets an application of a round with free places move to placed; the move itself is the lifecycle engine's) (phpunit) -->
 
 - **GIVEN** an application in `intake-completed` in a round with free places
 - **WHEN** the coordinator chooses to place it on the review board

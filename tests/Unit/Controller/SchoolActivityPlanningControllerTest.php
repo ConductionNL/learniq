@@ -61,22 +61,22 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 		bool $allowed = true,
 		array $body = ['title' => 'Schaakclub', 'capacity' => 20]
 	): SchoolActivityPlanningController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('juf-a');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		if ($signedIn === true) {
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(type: IUserSession::class);
 			$session->method('getUser')->willReturn($user);
 		}
 
-		$auth = $this->createMock(originalClassName: ActionAuthService::class);
+		$auth = $this->createMock(type: ActionAuthService::class);
 		$call = $auth->method('requireAction')->with($user, SchoolActivityPlanningController::ACTION);
 		if ($allowed === false) {
 			$call->willThrowException(new OCSForbiddenException('Not allowed.'));
 		}
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn($body);
 
 		return new SchoolActivityPlanningController(
@@ -93,7 +93,7 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	 * @return SchoolActivityPlanningInterface
 	 */
 	private function planning(): SchoolActivityPlanningInterface {
-		$planning = $this->createMock(originalClassName: SchoolActivityPlanningInterface::class);
+		$planning = $this->createMock(type: SchoolActivityPlanningInterface::class);
 		$planning->method('create')->willReturnCallback(
 			function (array $params, string $authorRef): array {
 				$this->planned[] = ['create', [$params, $authorRef]];

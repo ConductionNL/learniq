@@ -120,7 +120,7 @@ class AttendanceRecordLesurenRoundingTest extends TestCase {
 					object: ['status' => $status, 'minutesAttended' => $minutes, '@ref.session.durationMinutes' => $minutes]
 				);
 				$decimals = strlen((string)substr(strrchr(rtrim(sprintf('%.12F', $value), '0'), '.'), 1));
-				self::assertLessThanOrEqual(expected: 6, actual: $decimals, message: $status . ' ' . $minutes . ' minutes gave ' . $value);
+				self::assertLessThanOrEqual(maximum: 6, actual: $decimals, message: $status . ' ' . $minutes . ' minutes gave ' . $value);
 			}
 		}
 	}//end testEveryMinuteCountFitsAStoredNumber()
@@ -160,7 +160,7 @@ class AttendanceRecordLesurenRoundingTest extends TestCase {
 					object: ['@aggregate.unexcusedRecordCount' => $records, 'lessonHourMinutes' => $hour]
 				);
 				$decimals = strlen((string)substr(strrchr(rtrim(sprintf('%.12F', $value), '0'), '.'), 1));
-				self::assertLessThanOrEqual(expected: 6, actual: $decimals, message: $records . ' x ' . $hour . ' gave ' . $value);
+				self::assertLessThanOrEqual(maximum: 6, actual: $decimals, message: $records . ' x ' . $hour . ' gave ' . $value);
 			}
 		}
 

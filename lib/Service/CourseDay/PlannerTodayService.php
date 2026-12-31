@@ -79,8 +79,12 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 		$coming  = $this->comingDays(today: $today);
 		$facts   = [];
 		$toCheck = [];
+		$ids         = array_map('strval', array_keys($coming));
+		$bookings    = $this->manyIn(schema: 'course-booking', field: 'cohortId', values: $ids);
+		$enrolments  = $this->manyIn(schema: 'enrolment', field: 'cohortId', values: $ids);
+		$sessions    = $this->manyIn(schema: 'session', field: 'cohortId', values: $ids);
 		foreach ($coming as $id => $cohort) {
-			$facts[$id] = $this->dayFacts(cohort: $cohort, cohortId: $id);
+			$facts[$id] = $this->dayFacts(cohort: $cohort, bookings: $bookings[$id], enrolments: $enrolments[$id], sessions: $sessions[$id]);
 			$date = $facts[$id]['date'];
 			if ($until !== null && $date !== null && $date >= $today && $date <= $until) {
 				$toCheck[$id] = true;
@@ -124,17 +128,15 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 	/**
 	 * One course day's facts, read once: its date, participants and what waits for confirmation.
 	 *
-	 * @param array<string, mixed> $cohort   The course day.
-	 * @param string               $cohortId Its uuid.
+	 * @param array<string, mixed>       $cohort     The course day.
+	 * @param list<array<string, mixed>> $bookings   Its bookings.
+	 * @param list<array<string, mixed>> $enrolments Its enrolments.
+	 * @param list<array<string, mixed>> $sessions   Its sessions.
 	 *
 	 * @return array<string, mixed> date, decision, minimum, capacity, participants, decideBy, sessions,
 	 *                              bookingsToConfirm and enrolmentsToConfirm.
 	 */
-	private function dayFacts(array $cohort, string $cohortId): array {
-		$bookings   = $this->many(schema: 'course-booking', filters: ['cohortId' => $cohortId]);
-		$enrolments = $this->many(schema: 'enrolment', filters: ['cohortId' => $cohortId]);
-		$sessions   = $this->many(schema: 'session', filters: ['cohortId' => $cohortId]);
-
+	private function dayFacts(array $cohort, array $bookings, array $enrolments, array $sessions): array {
 		return [
 			'date' => self::dateOrNull(value: ($cohort['dayDate'] ?? null)) ?? self::firstSessionDate(sessions: $sessions),
 			'decision' => self::decisionOf(value: ($cohort['goDecision'] ?? null)),
