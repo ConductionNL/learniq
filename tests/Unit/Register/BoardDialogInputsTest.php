@@ -79,6 +79,8 @@ class BoardDialogInputsTest extends TestCase {
 	 * Withdrawing an enrolment stores the reason when one is given; a learner's
 	 * own sign-off runs the same transition without one.
 	 *
+	 * @spec openspec/specs/board-dialogs/spec.md#requirement-a-transition-stores-the-reason-its-board-dialog-sends
+	 *
 	 * @return void
 	 */
 	public function testWithdrawingAnEnrolmentStoresAnOptionalReason(): void {
@@ -94,6 +96,8 @@ class BoardDialogInputsTest extends TestCase {
 
 	/**
 	 * A conference round lists its evenings as a date with a start and end time.
+	 *
+	 * @spec openspec/specs/board-dialogs/spec.md#requirement-a-conference-round-lists-its-evenings
 	 *
 	 * @return void
 	 */
@@ -112,6 +116,8 @@ class BoardDialogInputsTest extends TestCase {
 
 	/**
 	 * The vo mentor round's evenings are the blocks its mentor is available in.
+	 *
+	 * @spec openspec/specs/board-dialogs/spec.md#requirement-a-conference-round-lists-its-evenings
 	 *
 	 * @return void
 	 */
@@ -138,6 +144,8 @@ class BoardDialogInputsTest extends TestCase {
 
 	/**
 	 * Rows that hold their own name fields carry an object name.
+	 *
+	 * @spec openspec/specs/board-dialogs/spec.md#requirement-a-list-row-has-a-name
 	 *
 	 * @return void
 	 */

@@ -16,6 +16,7 @@ Credential `revoke` MUST declare `revocationReason` as a required input. Enrolme
 - **THEN** the Credential is revoked and stores that `revocationReason`
 
 #### Scenario: A learner signs off without a reason
+<!-- @e2e exclude covered by BoardDialogInputsTest::testWithdrawingAnEnrolmentStoresAnOptionalReason (phpunit) -->
 - **GIVEN** an active Enrolment of the learner
 - **WHEN** the learner withdraws from the catalogue
 - **THEN** the Enrolment is withdrawn with no `withdrawReason`
@@ -25,6 +26,7 @@ Credential `revoke` MUST declare `revocationReason` as a required input. Enrolme
 ConferenceRound MUST carry `evenings`, a list of a date with a start and end time (`HH:MM`), from which the availability dialog draws one row per evening.
 
 #### Scenario: The availability dialog of the vo mentor round
+<!-- @e2e exclude covered by BoardDialogInputsTest::testTheVoMentorRoundCarriesItsEvenings (phpunit) -->
 - **GIVEN** the vo mentor round of 3HV-B
 - **WHEN** its mentor opens the availability dialog
 - **THEN** it shows Tuesday 13 October 16:10 to 17:20 and Thursday 15 October 18:30 to 19:40
@@ -34,6 +36,7 @@ ConferenceRound MUST carry `evenings`, a list of a date with a start and end tim
 Application MUST name its row with the applicant's given and family name, and ExchangePartnerApproval with its partner name, so the row menu reads "Acties voor <name>".
 
 #### Scenario: An application row
+<!-- @e2e exclude covered by BoardDialogInputsTest::testListRowsCarryAName (phpunit) -->
 - **GIVEN** an Application of Daan Visser
 - **WHEN** the admissions list shows it
 - **THEN** its row menu is labelled with "Daan Visser"
