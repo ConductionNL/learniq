@@ -300,6 +300,28 @@ class PortalLabelTranslatorTest extends TestCase {
 	}//end testTheStudentManifestArrivesInDutch()
 
 	/**
+	 * A pupil who opens the absence form on a Dutch portal reads its first
+	 * day as "Eerste dag dat je afwezig bent", and no word of the form
+	 * addresses her with "u" or "uw".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-milan-reports-an-absence
+	 */
+	public function testThePupilsAbsenceFormAddressesHerWithJe(): void {
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('get')->with('learniq')->willReturn($this->dutchL10n());
+
+		$manifest = (new PortalContributionProvider(l10nFactory: $factory))->getContribution(['audience' => 'student']);
+		$form = array_column($manifest['actions'], null, 'id')['createExcuseRequest'];
+
+		self::assertSame('Eerste dag dat je afwezig bent', $form['fieldConfigs']['dateFrom']['label']);
+		foreach (self::visibleStrings($form) as $path => $text) {
+			self::assertDoesNotMatchRegularExpression('/\b(u|uw)\b/iu', $text, 'The absence form addresses her with "u" at '.$path);
+		}
+	}//end testThePupilsAbsenceFormAddressesHerWithJe()
+
+	/**
 	 * Every visible string of the trainer's and the assessor's manifests has a
 	 * Dutch entry, and both arrive in Dutch through the container's factory.
 	 *
