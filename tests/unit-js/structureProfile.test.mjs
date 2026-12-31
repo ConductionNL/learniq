@@ -2328,6 +2328,7 @@ test('the foldout groups as the board draws it: roadmap and marketplace under Ab
 	assert.ok(!FULL.settingsSection.includes('FeaturesRoadmapMenu'))
 })
 
+// @spec openspec/specs/data-exchange/spec.md#scenario-other-roles-do-not-see-uitwisselingen
 test('Exchanges is one admin-only foldout entry that opens the jobs and links the gate pages', () => {
 	for (const layout of [FULL, SIMPLE]) {
 		assert.ok(layout.settingsSection.includes('DataExchange'))

@@ -220,6 +220,9 @@ test('the built structure has the surfaces this test reasons about', () => {
 	}
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-an-install-that-never-chose-a-segment
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-an-existing-install-after-the-upgrade
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-an-install-that-never-chose
 test('an install that never chose sees every surface (no behaviour change)', () => {
 	assert.deepEqual(hiddenIn(NEVER), [])
 })
@@ -228,6 +231,8 @@ const SUBJECT_CHOICE_MENU = ['SubjectChoicesMenu', 'SubjectChoicePickerMenu'].ma
 	(id) => `menu:${id}`,
 )
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-company-that-chose-company
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-company-that-chose-company-company-segment-also-hides-study-advice-and-subject-choices
 test('a company that chose Company loses exactly the school-only surfaces (D26, D34)', () => {
 	assert.deepEqual(
 		hiddenIn(chose('corporate')),
@@ -244,6 +249,8 @@ test('a company that chose Company loses exactly the school-only surfaces (D26, 
 	)
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-primary-school-sees-the-school-shape
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-primary-school-opens-the-progress-landing-page
 test('a primary school sees the school shape and not the rest', () => {
 	const shown = surfaces(chose('po'))
 	for (const id of [
@@ -282,6 +289,8 @@ test('a primary school sees the school shape and not the rest', () => {
 	}
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-bpv-is-for-mbo
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-university
 test('BPV is for MBO and installs that never chose; BSA for higher education only (D34)', () => {
 	const states = [['never', NEVER], ...SEGMENTS.map((s) => [s, chose(s)])]
 	const seeing = (id) =>
@@ -297,6 +306,7 @@ test('BPV is for MBO and installs that never chose; BSA for higher education onl
 	}
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-secondary-school-opens-compliance
 test('every school keeps Compliance, with the exam board from secondary school up', () => {
 	for (const code of SEGMENTS) {
 		const shown = surfaces(chose(code))
@@ -312,6 +322,7 @@ test('every school keeps Compliance, with the exam board from secondary school u
 	}
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-training-institute-keeps-admissions-and-the-exam-board
 test('a training institute keeps admissions, school-only reporting aside, and the exam board', () => {
 	const shown = surfaces(chose('training'))
 	for (const id of [
@@ -413,6 +424,7 @@ function leaf(doc, id) {
 	return find(doc.menu)
 }
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-gate-that-forgets-corporate
 test('the validator refuses a segment gate that hides an entry from corporate', () => {
 	const result = validateWith('work-placement.json', (doc) => {
 		leaf(doc, 'BpvPlacementsMenu').visibleIf['workspace.segment'] = {
@@ -434,6 +446,7 @@ test('the validator refuses an unknown segment literal', () => {
 	assert.match(result.stderr, /unknown segment literal\(s\): hbo/)
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-chosen-segment-gate-that-would-hide-from-installs-that-never-chose
 test('the validator refuses a chosen-segment gate that would hide from installs that never chose', () => {
 	const result = validateWith('learning.json', (doc) => {
 		leaf(doc, 'ReportCardsMenu').visibleIf['workspace.chosenSegment'] = {
@@ -457,6 +470,7 @@ test('the validator refuses an unknown chosen-segment literal, on a card too', (
 	assert.match(result.stderr, /unknown segment literal\(s\): company/)
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-segment-gate-on-a-relocated-group
 test('the validator refuses a segment gate on a relocated group, because it never runs', () => {
 	const result = validateWith('work-placement.json', (doc) => {
 		doc.menu.find((m) => m.id === 'GroupBpv').visibleIf['workspace.segment'] = {

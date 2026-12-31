@@ -53,6 +53,7 @@ test('a missing or unknown segment becomes the default', () => {
 	}
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-missing-initial-state-falls-back-safely
 test('buildWorkspaceRuntime sets segment and keeps other workspace keys', () => {
 	assert.deepEqual(buildWorkspaceRuntime(undefined, 'po'), {
 		segment: 'po',

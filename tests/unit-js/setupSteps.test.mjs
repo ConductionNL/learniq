@@ -46,6 +46,7 @@ test('the segment is pre-selected from the example set picked earlier', () => {
 	)
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-reading-the-segment-step
 test('the segment step says the menus follow the answer', () => {
 	assert.match(step('segment').body, /menus that fit/)
 	const nl = JSON.parse(

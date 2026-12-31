@@ -34,6 +34,7 @@ function response(learnerRef, answer, answeredAt = '2026-10-10T10:00:00Z', permi
 	return { permissionRequestId, learnerRef, answer, answeredAt }
 }
 
+// @spec openspec/specs/portal-contribution/spec.md#scenario-the-evening-before-the-trip
 test('the evening before the trip: 18 of 28 answered, the 10 who did not are named', () => {
 	const asked = children(28)
 	const request = { id: 'req-1', learnerRefs: asked }
@@ -51,6 +52,7 @@ test('the evening before the trip: 18 of 28 answered, the 10 who did not are nam
 	assert.equal(outcome.answered, 18)
 })
 
+// @spec openspec/specs/portal-contribution/spec.md#scenario-nobody-answered
 test('nobody answered: every child reads as not answered and counts as refused', () => {
 	const outcome = permissionOutcome({ id: 'req-1', learnerRefs: children(3) }, [])
 
