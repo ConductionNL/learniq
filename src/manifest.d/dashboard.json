@@ -528,10 +528,212 @@
 		{
 			"id": "AiProcessingDisclosure",
 			"route": "/ai-processing-disclosure",
-			"type": "custom",
+			"type": "detail",
 			"title": "AI processing disclosure",
-			"component": "LearniqAiProcessingDisclosure",
-			"_note": "sovereign-ai-guarantee: the AI-processing locality disclosure surface a school hands to its DPO, mirrors LearniqAccessibilityStatement's exact shape (no generic lib index/detail analogue, no :id route param, singleton disclosure page). Composes AiProcessingDisclosureController's server-side read (Hermiq agentaifeature register + scholiq-ai-features AVG carrier + AiLocalityClassifier/SovereigntyPolicyService verdict) with an inline SovereigntyPolicy editor. Read by every signed-in user through the footer entry AiProcessingDisclosureMenu, which carries no role gate (ai-disclosure-for-every-user, decision 399); only admin and compliance-officer get the edit mode."
+			"_note": "sovereign-ai-guarantee + declarative-pages-g1-1: a singleton detail page over AiProcessingDisclosureController's read (GET /api/ai-processing-disclosure), which composes the Hermiq agentaifeature register, the scholiq-ai-features AVG carrier, the locality verdict, the school's SovereigntyPolicy and its AiDisclosureText (each feature carries the school's note). Read by every signed-in user through the footer entry AiProcessingDisclosureMenu (decision 399). The edit cards show only for admin and compliance-officer; OpenRegister's RBAC on sovereignty-policy and ai-disclosure-text still decides every write.",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/ai-processing-disclosure",
+					"singleton": true
+				},
+				"readOnly": true,
+				"widgets": [
+					{
+						"id": "ai-about",
+						"type": "facts",
+						"title": "About AI at this school",
+						"content": {
+							"fields": [
+								{
+									"path": "disclosureText.introduction",
+									"as": "text"
+								},
+								{
+									"path": "disclosureText.contact",
+									"label": "Contact for questions"
+								}
+							],
+							"emptyText": "The school has not written its own text yet.",
+							"actions": [
+								{
+									"id": "edit-text",
+									"label": "Edit the school's text",
+									"icon": "Pencil",
+									"type": "open-form",
+									"endpoint": {
+										"url": "/apps/openregister/api/objects/learniq/ai-disclosure-text/@source.disclosureText.id",
+										"method": "PATCH"
+									},
+									"formProperties": {
+										"introduction": {
+											"type": "string",
+											"title": "Introduction",
+											"format": "textarea"
+										},
+										"contact": {
+											"type": "string",
+											"title": "Contact for questions"
+										}
+									}
+								},
+								{
+									"id": "write-text",
+									"label": "Write the school's text",
+									"icon": "Pencil",
+									"type": "open-form",
+									"register": "learniq",
+									"schema": "ai-disclosure-text",
+									"visibleWhen": {
+										"field": "disclosureText.id",
+										"op": "empty"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "ai-policy",
+						"type": "facts",
+						"title": "Locality policy",
+						"content": {
+							"fields": [
+								{
+									"path": "sovereigntyPolicy.policy",
+									"label": "Policy",
+									"map": {
+										"on-premises-only": "On premises only",
+										"eu-hosted-allowed": "EU-hosted allowed",
+										"third-country-allowed": "Third-country allowed"
+									}
+								},
+								{
+									"path": "sovereigntyPolicy.rationale",
+									"label": "Rationale"
+								},
+								{
+									"path": "sovereigntyPolicy.setBy",
+									"label": "Last set by",
+									"format": "user"
+								},
+								{
+									"path": "sovereigntyPolicy.setAt",
+									"label": "Last set on",
+									"format": "longdatetime"
+								}
+							],
+							"actions": [
+								{
+									"id": "edit-policy",
+									"label": "Change the policy",
+									"icon": "Pencil",
+									"type": "open-form",
+									"endpoint": {
+										"url": "/apps/openregister/api/objects/learniq/sovereignty-policy/@source.sovereigntyPolicy.id",
+										"method": "PATCH"
+									},
+									"formProperties": {
+										"policy": {
+											"type": "string",
+											"title": "Locality policy tier",
+											"enum": [
+												"on-premises-only",
+												"eu-hosted-allowed",
+												"third-country-allowed"
+											]
+										},
+										"rationale": {
+											"type": "string",
+											"title": "Rationale (optional)"
+										}
+									}
+								},
+								{
+									"id": "set-policy",
+									"label": "Set the policy",
+									"icon": "Pencil",
+									"type": "open-form",
+									"register": "learniq",
+									"schema": "sovereignty-policy",
+									"visibleWhen": {
+										"field": "sovereigntyPolicy.id",
+										"op": "empty"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "ai-features",
+						"type": "record-list",
+						"title": "AI features",
+						"content": {
+							"objectRows": {
+								"path": "features"
+							},
+							"presentation": "table",
+							"columns": [
+								{
+									"label": "Feature",
+									"value": [
+										"{name}",
+										"{slug}"
+									]
+								},
+								{
+									"label": "DPO state",
+									"value": "{lifecycle}"
+								},
+								{
+									"label": "Purpose (AVG)",
+									"value": [
+										"{aiProcessingActivity.doelbinding}",
+										"—"
+									]
+								},
+								{
+									"label": "Locality",
+									"value": "{locality}"
+								},
+								{
+									"label": "Explanation",
+									"value": [
+										"{note}",
+										"—"
+									]
+								}
+							],
+							"emptyText": "No AI features are registered in Hermiq yet."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "ai-about",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 3
+					},
+					{
+						"id": "2",
+						"widgetId": "ai-policy",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 12,
+						"gridHeight": 3
+					},
+					{
+						"id": "3",
+						"widgetId": "ai-features",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
+				]
+			}
 		},
 		{
 			"id": "PrivacyGovernanceDashboard",
