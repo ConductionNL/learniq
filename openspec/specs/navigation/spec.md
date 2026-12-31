@@ -442,6 +442,7 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 - **WHEN** a Nextcloud administrator opens learniq
 - **THEN** the main menu MUST show, in this order: the caption Home with Dashboard, My learning and Groups; the caption Teaching with My timetable, Timetables, Lessons and assignments and Grades; the caption Learners with Learners, Attendance, Progress, Care and dossier and Compliance
 - **AND** it MUST NOT show Courses, Assignments, Today's register or Enrolments as menu entries
+- @e2e exclude covered in part by tests/unit-js/structureProfile.test.mjs ('an administrator is not offered Courses, Assignments, the register of today or Enrolments as menu entries': the MUST NOT half). Not asserted, and not true of the build today: the listed menu order. An administrator gets the administration menu (Today, My learning, My timetable, Course catalogue, My learning record, then Learners, Attendance, People, Compliance and Sign-up requests), so the THEN list of this scenario needs a spec change
 
 #### Scenario: A teacher sees the teacher's ten
 
@@ -485,6 +486,8 @@ Every entry the full menu offers a role MUST, in the simple structure, be in the
 - **AND** a page that left the menu MUST still open by its own address
 
 #### Scenario: The set-up lists are in settings
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the settings foldout of the simple menu holds what the full one holds, and the set-up lists' (node unit test, npm run test:js-unit; seen failing when RoomsMenu left the simple settings) -->
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built
 - **THEN** the settings section MUST hold what it holds in the full structure

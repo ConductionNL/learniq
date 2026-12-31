@@ -2615,3 +2615,39 @@ test('the People dashboard is a declared page whose lists open the people leaves
 		assert.ok(list.content.emptyText, list.id)
 	}
 })
+
+// @spec openspec/specs/navigation/spec.md#scenario-the-set-up-lists-are-in-settings
+test('the settings foldout of the simple menu holds what the full one holds, and the set-up lists', () => {
+	const settingsIds = (layout) => shown(build(layout, 'admin'))
+		.filter((item) => sectionOf(item) === 'settings' && !isCaption(item))
+		.map((item) => item.id)
+	const simple = settingsIds(SIMPLE)
+	for (const id of settingsIds(FULL)) {
+		assert.ok(simple.includes(id), `${id} is in settings in the full structure but not in the simple one`)
+	}
+	for (const id of [
+		'CourseTemplatesMenu',
+		'ReportPeriodsMenu',
+		'RoomsMenu',
+		'DisplayScreensMenu',
+		'Locations',
+		'Schools',
+		'Staff',
+		'FeeItemsMenu',
+		'AdmissionsRoundsMenu',
+		'ConferenceRoundsMenu',
+		'CoursePackageImportMenu',
+		'CoursePackageExportMenu',
+		'DataExchange',
+	]) {
+		assert.ok(simple.includes(id), `${id} is not in the simple settings foldout`)
+	}
+})
+
+// @spec openspec/specs/navigation/spec.md#scenario-an-administrator-opens-learniq-on-the-simple-structure
+test('an administrator is not offered Courses, Assignments, the register of today or Enrolments as menu entries', () => {
+	const labels = mainOf(build(SIMPLE, 'admin')).map((item) => item.label)
+	for (const label of ['Courses', 'Assignments', 'Enrolments', "Today's register"]) {
+		assert.ok(!labels.includes(label), `${label} is a main entry for an administrator`)
+	}
+})
