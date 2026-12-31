@@ -95,6 +95,8 @@ class BackfillGradeEntryLearnerRefTest extends TestCase {
 	 * Only the unstamped row with a profile is saved, with the right value.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/grading/spec.md#scenario-the-backfill-stamps-unstamped-rows-and-skips-the-rest
 	 */
 	public function testStampsOnlyTheRowsThatNeedIt(): void {
 		$step = $this->makeStep();

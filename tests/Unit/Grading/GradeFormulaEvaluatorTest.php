@@ -441,6 +441,8 @@ class GradeFormulaEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes
+	 *
+	 * @spec openspec/specs/grading/spec.md#scenario-rounding-lifts-a-mark-over-the-limit
 	 */
 	public function testRoundingLiftsAMarkOverTheLimit(): void {
 		$result = $this->averageOf545(scale: ['kind' => 'numeric', 'passThreshold' => 5.5, 'roundingRule' => 'half-up-1dp']);
@@ -468,6 +470,8 @@ class GradeFormulaEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes
+	 *
+	 * @spec openspec/specs/grading/spec.md#scenario-a-band-without-the-pass-flag
 	 */
 	public function testABandWithoutThePassFlagFails(): void {
 		$bands = [

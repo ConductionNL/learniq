@@ -36,6 +36,7 @@ function entry(learnerId, componentId, value, lifecycle = 'concept') {
 
 const scale = { min: 1, max: 10, passThreshold: 5.5 }
 
+// @spec openspec/specs/grading/spec.md#scenario-the-preview-shows-the-spread-before-anything-is-published
 test('the preview shows the spread of one component', () => {
 	const entries = [
 		entry('p1', 'toets-1', 4.5),
@@ -75,6 +76,7 @@ test('without a pass threshold the passing count is absent', () => {
 	assert.equal(distribution([entry('p1', 'c', 7)], null).passing, null)
 })
 
+// @spec openspec/specs/grading/spec.md#scenario-batch-publish-publishes-every-concept-mark-in-scope
 test('only concept entries with a mark are publishable', () => {
 	const scoped = scopeEntries(
 		[
@@ -117,6 +119,7 @@ test('wide scales get five equal bands', () => {
 	assert.deepEqual(bandsFor(5, 1), [])
 })
 
+// @spec openspec/specs/grading/spec.md#scenario-a-refused-entry-does-not-stop-the-batch
 test('a refused entry is reported and the rest count as published', () => {
 	const report = publishReport([
 		{ entry: entry('p1', 'c', 6), ok: true },
