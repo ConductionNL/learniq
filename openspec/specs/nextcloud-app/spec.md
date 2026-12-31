@@ -98,10 +98,12 @@ The system MUST use the NL Design System double-fallback CSS pattern (`var(--cn-
 The system MUST expose the app's persisted settings (the keys managed by `SettingsService`, currently `register`) plus the derived metadata fields `openregisters` (whether OpenRegister is installed) and `isAdmin` (whether the current user is in the admin group) through a JSON Settings API. A GET request MUST return the merged settings + metadata; a POST request MUST persist only the known config keys present in the payload and return the updated merged settings. The frontend settings store and the personal/admin Settings views MUST read and write exclusively through this API.
 
 #### Scenario: Reading current settings
+<!-- @e2e exclude Settings API read, proven by PHPUnit tests/Unit/Service/SettingsServiceTest.php::testGetSettingsReadsEveryKeyAndTheMetadata and ::testNonAdminsAndAnonymousAreNotAdmin: every managed key plus a boolean openregisters and isAdmin (false when anonymous); no DOM surface beyond the settings store reading this JSON. -->
 - **WHEN** the frontend requests `GET /apps/scholiq/api/settings`
 - **THEN** the response contains every managed config key, an `openregisters` boolean, and an `isAdmin` boolean
 
 #### Scenario: Persisting a changed setting
+<!-- @e2e exclude Settings API write, proven by PHPUnit tests/Unit/Service/SettingsServiceTest.php::testUpdateWritesOnlyTheManagedKeysSent: only the managed keys sent are written, as strings, unknown keys ignored, the merged settings returned; the controller side is SettingsControllerWriteTest::testCreateDelegatesToUpdateAndStillWrites. -->
 - **WHEN** the frontend POSTs `{ register: "scholiq" }` to the Settings API
 - **THEN** only the `register` config key is written and the response echoes the updated merged settings
 
