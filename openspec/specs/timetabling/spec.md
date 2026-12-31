@@ -437,7 +437,7 @@ The timetable conflict queue MUST list `open` and `acknowledged` conflicts and l
 
 #### Scenario: A coordinator acknowledges a room double booking
 
-<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueue.test.mjs 'acknowledging a room double booking keeps it in the queue and touches only the conflict' (node unit test, npm run test:js-unit) -->
+<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueuePage.test.mjs 'acknowledge applies to open conflicts, resolve to open and acknowledged ones, both as transitions' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** an `open` conflict of kind `room-double-booking` naming two lessons in room 2.14
 - **WHEN** a coordinator chooses "Acknowledge" on it in the queue
@@ -445,7 +445,7 @@ The timetable conflict queue MUST list `open` and `acknowledged` conflicts and l
 - **AND** both lessons keep their room, time and teacher
 
 #### Scenario: A coordinator resolves the conflict after moving a lesson
-<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueue.test.mjs 'resolving the conflict takes it out of the queue' (node unit test, npm run test:js-unit) -->
+<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueuePage.test.mjs 'acknowledge applies to open conflicts, resolve to open and acknowledged ones, both as transitions' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** the coordinator moved one of the two lessons to another room on its own page
 - **WHEN** they choose "Resolve" on the conflict
@@ -456,7 +456,7 @@ The timetable conflict queue MUST list `open` and `acknowledged` conflicts and l
 An administrator or coordinator who holds `exchange.request` MUST be able to choose a rostering system in the import dialog and start the import. Learniq MUST ask integriq to deliver that system's lessons to planninq, read the delivered lessons back and scan them for conflicts. The dialog MUST say the timetable was delivered and in which state, and the conflict queue MUST reload.
 
 #### Scenario: A coordinator imports from Zermelo
-<!-- @e2e exclude covered by PlanninqTimetableImportTest::testZermeloJobIsDeliveredAndRecorded and ::testConflictScanRunsOnPlanninqLessons (phpunit) and tests/unit-js/timetableConflictQueue.test.mjs 'a finished import reloads the conflict queue' (node unit test) -->
+<!-- @e2e exclude covered by PlanninqTimetableImportTest::testZermeloJobIsDeliveredAndRecorded and ::testConflictScanRunsOnPlanninqLessons (phpunit) and tests/unit-js/timetableConflictQueuePage.test.mjs 'a finished import tells the page underneath to read its conflicts again' (node unit test) -->
 
 - **GIVEN** planninq and integriq are installed and a coordinator holds `exchange.request`
 - **WHEN** they choose "Import a timetable", pick Zermelo and choose "Import"
@@ -464,7 +464,7 @@ An administrator or coordinator who holds `exchange.request` MUST be able to cho
 - **AND** the delivered lessons are scanned for conflicts and the conflict queue reloads
 
 #### Scenario: Planninq is not installed
-<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueue.test.mjs 'without planninq the import is offered but disabled, with the reason' (node unit test, npm run test:js-unit) -->
+<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueuePage.test.mjs 'the import dialog asks the server for the right and for planninq before it allows an import' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** planninq is not installed
 - **WHEN** a coordinator opens the timetable conflicts page

@@ -36,6 +36,17 @@
 				:inputLabel="t('learniq', 'Rostering system')"
 				label="label"
 				data-testid="timetable-import-source" />
+			<NcNoteCard v-if="access && !access.canImport" type="error">
+				{{ t('learniq', 'You may not import a timetable.') }}
+			</NcNoteCard>
+			<NcNoteCard v-else-if="access && !access.planninq" type="warning">
+				{{
+					t(
+						'learniq',
+						'Install planninq to import a timetable: integriq delivers it there.',
+					)
+				}}
+			</NcNoteCard>
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
 			</NcNoteCard>
@@ -49,7 +60,7 @@
 			</NcButton>
 			<NcButton
 				variant="primary"
-				:disabled="!source || busy"
+				:disabled="!source || busy || !ready"
 				data-testid="timetable-import-submit"
 				@click="submit">
 				{{ t('learniq', 'Import') }}
@@ -61,9 +72,14 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
-import { IMPORT_URL, SOURCE_LABELS } from '../utils/timetableExchangeSettings.js'
+import {
+	IMPORT_ACCESS_URL,
+	IMPORT_URL,
+	SOURCE_LABELS,
+} from '../utils/timetableExchangeSettings.js'
 
 export default {
 	name: 'TimetableImportDialog',
@@ -80,6 +96,7 @@ export default {
 	data() {
 		return {
 			source: null,
+			access: null,
 			busy: false,
 			error: '',
 			done: '',
@@ -87,6 +104,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {boolean} Whether this user may import and planninq takes the delivery.
+		 * @spec openspec/specs/timetabling/spec.md#requirement-the-timetable-page-offers-the-import-to-whoever-may-request-an-exchange
+		 */
+		ready() {
+			return this.access?.canImport === true && this.access?.planninq === true
+		},
+
 		/**
 		 * @return {Array<{id: string, label: string}>} The rostering systems.
 		 * @spec openspec/specs/timetabling/spec.md#requirement-the-timetable-page-offers-the-import-to-whoever-may-request-an-exchange
@@ -97,6 +122,24 @@ export default {
 				label,
 			}))
 		},
+	},
+
+	/**
+	 * Ask the server whether this user may import and whether planninq is there.
+	 *
+	 * @return {Promise<void>}
+	 * @spec openspec/specs/timetabling/spec.md#requirement-the-timetable-page-offers-the-import-to-whoever-may-request-an-exchange
+	 */
+	async created() {
+		try {
+			const { data } = await axios.get(generateUrl(IMPORT_ACCESS_URL))
+			this.access = {
+				canImport: data?.canImport === true,
+				planninq: data?.planninq === true,
+			}
+		} catch {
+			this.access = { canImport: false, planninq: false }
+		}
 	},
 
 	methods: {
@@ -119,6 +162,8 @@ export default {
 					'The timetable was delivered to planninq ({state}).',
 					{ state: data.state },
 				)
+				// The page underneath re-reads its rows, as after any acting dialog.
+				emit('cn:page:refresh', {})
 				this.$emit('imported', data)
 			} catch (e) {
 				this.error =

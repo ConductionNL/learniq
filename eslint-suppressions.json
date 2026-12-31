@@ -64,10 +64,5 @@
     "no-useless-assignment": {
       "count": 1
     }
-  },
-  "src/views/TimetableConflictQueue.vue": {
-    "no-console": {
-      "count": 2
-    }
   }
 }

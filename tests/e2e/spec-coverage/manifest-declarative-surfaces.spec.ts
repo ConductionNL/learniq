@@ -276,7 +276,7 @@ test.describe('declarative frontends with named custom views', () => {
 	})
 
 	// @e2e openspec/specs/timetabling/spec.md#render-the-timetabling-surface-declaratively-with-named-views
-	test('timetabling: TimetableConflictQueue is the only custom page', async ({
+	test('timetabling: the conflict queue is a declared index page, TimetableLookup the only custom page', async ({
 		loggedInPage: page,
 	}) => {
 		// /timetables is the Timetables lookup page personal-timetable requires
@@ -284,19 +284,14 @@ test.describe('declarative frontends with named custom views', () => {
 		// it is that capability's view, not a timetabling one.
 		assertDeclarativeExcept(
 			['/timetable', '/rooms', '/exam-accommodations'],
-			[
-				['/timetable-conflict-queue', 'TimetableConflictQueue'],
-				['/timetables', 'TimetableLookup'],
-			],
+			[['/timetables', 'TimetableLookup']],
 		)
 		const base = await resolveAppBase(page)
 
 		await page.goto(`${base}/timetable-conflict-queue`)
-		await expect(page.locator('.timetable-conflict-queue')).toBeVisible({
-			timeout: 20_000,
-		})
-		await expect(page.locator('.timetable-conflict-queue h1')).toHaveText(
-			/Timetable conflicts/i,
+		await expect(page.locator('h1').first()).toHaveText(
+			/Timetable conflict queue/i,
+			{ timeout: 20_000 },
 		)
 
 		await assertRouteAnswers(page)
