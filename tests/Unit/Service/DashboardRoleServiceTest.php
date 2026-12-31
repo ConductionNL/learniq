@@ -62,6 +62,8 @@ class DashboardRoleServiceTest extends TestCase {
 	 * An admin-group member always resolves to the admin role + admin view.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-admin-sees-all-three-dashboard-items
 	 */
 	public function testAdminGroupResolvesToAdmin(): void {
 		$service = $this->serviceWith(isAdmin: true, groups: []);
@@ -79,6 +81,8 @@ class DashboardRoleServiceTest extends TestCase {
 	 * role string itself is unchanged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-instructor-sees-teaching--my-learning
 	 */
 	public function testInstructorResolvesToTeacher(): void {
 		$service = $this->serviceWith(isAdmin: false, groups: ['instructors' => true]);
@@ -156,6 +160,8 @@ class DashboardRoleServiceTest extends TestCase {
 	 * role nobody is entitled to, and that `learner` needs no group membership.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-learner-sees-only-the-my-learning-item-and-lands-on-it
 	 */
 	public function testNoGroupResolvesToLearnerStudent(): void {
 		$service = $this->serviceWith(isAdmin: false, groups: []);
