@@ -1103,6 +1103,7 @@ The parent audience's absence collection MUST project a line naming the teacher 
 The student audience's absence action MUST accept lesson hours and an open last day for a learner of eighteen or older, and MUST offer `reportRecovered` on her own open report.
 
 #### Scenario: Eighteen and ill
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ExcuseRecoveryActionTest.php::testAPupilReportsAndEndsHerOwnIllness (phpunit): the pupil's report needs no last day, takes lesson hours and she can end it with reportRecovered on her own row; that the report names her as the one who reported is not asserted -->
 - **GIVEN** a vwo 6 pupil of eighteen, signed in with her school account
 - **WHEN** she reports herself ill without a last day
 - **THEN** the report names her as the one who reported, and she can end it herself
