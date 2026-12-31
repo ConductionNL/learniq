@@ -438,10 +438,6 @@ const RapportvergaderingReviewView = lazyComponent(
 	() => import('./views/RapportvergaderingReviewView.vue'),
 	'RapportvergaderingReviewView',
 )
-const RegulationDetailPage = lazyComponent(
-	() => import('./views/RegulationDetailPage.vue'),
-	'RegulationDetailPage',
-)
 const ReissueCertificatesView = lazyComponent(
 	() => import('./views/ReissueCertificatesView.vue'),
 	'ReissueCertificatesView',
@@ -733,7 +729,6 @@ export default {
 	ProctoringReviewQueue: page(ProctoringReviewQueue),
 	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
-	RegulationDetailPage: page(RegulationDetailPage),
 	RolloverWizard: page(RolloverWizard),
 	LearniqAccessibilityStatement: page(LearniqAccessibilityStatement),
 	LearniqAiProcessingDisclosure: page(LearniqAiProcessingDisclosure),
