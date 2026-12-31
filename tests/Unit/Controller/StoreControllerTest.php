@@ -341,11 +341,10 @@ class StoreControllerTest extends TestCase {
 	 * @param int    $status  The expected HTTP status.
 	 *
 	 * @return void
-	 */
-	#[DataProvider('planeOutcomes')]
-	/**
+	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-private-registry-address-is-refused
 	 */
+	#[DataProvider('planeOutcomes')]
 	public function testEveryPlaneOutcomeMapsToAStatus(string $outcome, int $status): void {
 		$this->publisher->method('isConfigured')->willReturn(true);
 		$this->publisher->method('supportsPublish')->willReturn(true);
