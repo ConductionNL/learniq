@@ -663,6 +663,7 @@ The roll-call page MUST list every pupil of one group for one day, each starting
 - **THEN** Vera's record has status `late` and `lateMinutes` 10
 - **AND** Daan's record has status `absent-unexcused`
 - **AND** the other pupils are recorded present
+- @e2e tests/e2e/attendance-roll-call-register.spec.ts
 
 #### Scenario: A late mark without minutes is refused
 @e2e exclude Validation on the endpoint; covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testALateMarkNeedsItsMinutes).
@@ -855,3 +856,4 @@ The `AttendanceFlags` list MUST show the lifecycle as a column and MUST let the 
 - **GIVEN** flags in `open`, `in-handling` and `resolved`
 - **WHEN** the user filters the list on `open`
 - **THEN** only the open flags are listed
+- @e2e tests/e2e/attendance-flag-open-filter.spec.ts

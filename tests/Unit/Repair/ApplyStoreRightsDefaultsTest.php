@@ -98,6 +98,7 @@ class ApplyStoreRightsDefaultsTest extends TestCase {
 	 * An untouched instance gets both defaults and the marker.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-untouched-instance-upgrades
 	 */
 	public function testAnUntouchedInstanceGetsBothDefaults(): void {
 		$this->step(['course-package.share' => ['admin'], 'qti.import' => ['admin']])->run($this->createMock(IOutput::class));
@@ -112,6 +113,7 @@ class ApplyStoreRightsDefaultsTest extends TestCase {
 	 * A share row the administrator changed stays; the install row is still added.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-customised-row-is-left-alone
 	 */
 	public function testACustomisedShareRowIsLeftAlone(): void {
 		$this->step(['course-package.share' => ['admin', 'coordinators']])->run($this->createMock(IOutput::class));
@@ -124,6 +126,7 @@ class ApplyStoreRightsDefaultsTest extends TestCase {
 	 * After the step ran once, an administrator's narrowing survives upgrades.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-administrators-choice-survives
 	 */
 	public function testTheStepRunsOnlyOnce(): void {
 		$this->step(['course-package.share' => ['admin']], '1')->run($this->createMock(IOutput::class));

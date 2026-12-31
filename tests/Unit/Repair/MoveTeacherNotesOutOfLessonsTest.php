@@ -124,6 +124,7 @@ class MoveTeacherNotesOutOfLessonsTest extends TestCase {
 	 * without notes is not written at all.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-imported-lesson-from-before-this-change
 	 */
 	public function testANoteMovesAndTheLessonIsStripped(): void {
 		$output = $this->createMock(IOutput::class);
@@ -153,6 +154,7 @@ class MoveTeacherNotesOutOfLessonsTest extends TestCase {
 	 * next run creates nothing and only strips the lesson.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-the-upgrade-runs-again-after-a-partial-failure
 	 */
 	public function testARerunCreatesNothingTwice(): void {
 		$this->step(existingNotes: [['blockId' => 'n', 'lessonId' => self::LESSON]])->run($this->createMock(IOutput::class));

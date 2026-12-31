@@ -389,4 +389,48 @@ class FirstTodayProbeTest extends TestCase {
 		self::assertSame(expected: 1, actual: $facts['count']);
 		self::assertSame(expected: 2, actual: $facts['missing']);
 	}//end testMissingHandInsSizesGroupsByUuidToo()
+
+	/**
+	 * The exam committee's waiting work: unestablished published results per planned sitting, and the open agenda.
+	 *
+	 * @return void
+	 */
+	public function testExamCommitteeCountsResultsPerSittingAndTheOpenAgenda(): void {
+		$reader = $this->createMock(type: FirstTodayReader::class);
+		$reader->method('rows')->willReturnCallback(
+			static fn (string $schema, array $filters=[]): array => match ($schema) {
+				'grade-entry'    => [
+					['id' => 'g1', 'examSittingId' => 's1', 'lifecycle' => 'published'],
+					['id' => 'g2', 'examSittingId' => 's1', 'lifecycle' => 'published'],
+					['id' => 'g3', 'examSittingId' => 's1', 'lifecycle' => 'published', 'establishedAt' => '2026-10-01'],
+				],
+				'exam-sitting'   => [['id' => 's1', 'assessmentId' => 'a1', 'startsAt' => '2026-10-12T09:00:00']],
+				'exam'           => [['id' => 'a1', 'title' => 'Wiskunde A']],
+				'exam-objection' => [['lifecycle' => 'submitted'], ['lifecycle' => 'decided']],
+				'exemption-case' => [['lifecycle' => 'in-assessment'], ['lifecycle' => 'granted']],
+				default          => [],
+			}
+		);
+
+		$committee = (new FirstTodayProbe(reader: $reader))->examCommittee();
+
+		self::assertCount(expectedCount: 1, haystack: $committee['sittings']);
+		self::assertSame(expected: 's1', actual: $committee['sittings'][0]['sittingId']);
+		self::assertSame(expected: 2, actual: $committee['sittings'][0]['results']);
+		self::assertContains(needle: ['key' => 'objections', 'count' => 1], haystack: $committee['agenda']);
+		self::assertContains(needle: ['key' => 'results', 'count' => 2], haystack: $committee['agenda']);
+		self::assertContains(needle: ['key' => 'exemptions', 'count' => 1], haystack: $committee['agenda']);
+	}//end testExamCommitteeCountsResultsPerSittingAndTheOpenAgenda()
+
+	/**
+	 * With nothing waiting the committee has no sittings and an empty agenda.
+	 *
+	 * @return void
+	 */
+	public function testExamCommitteeWithNothingWaitingIsEmpty(): void {
+		$reader = $this->createMock(type: FirstTodayReader::class);
+		$reader->method('rows')->willReturn([]);
+
+		self::assertSame(expected: ['sittings' => [], 'agenda' => []], actual: (new FirstTodayProbe(reader: $reader))->examCommittee());
+	}//end testExamCommitteeWithNothingWaitingIsEmpty()
 }//end class

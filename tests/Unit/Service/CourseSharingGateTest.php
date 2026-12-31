@@ -66,6 +66,7 @@ class CourseSharingGateTest extends TestCase {
 	 * No licence and no author are both named, with the course's id and name.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-course-with-no-licence-is-refused
 	 */
 	public function testMissingLicenceAndAuthorAreNamed(): void {
 		$blockers = (new CourseSharingGate())->check(['id' => 'course-1', 'name' => 'Wiskunde'], [], [], true, true);
@@ -78,6 +79,7 @@ class CourseSharingGateTest extends TestCase {
 	 * All rights reserved is not an open licence.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-all-rights-reserved-is-refused
 	 */
 	public function testAllRightsReservedIsRefused(): void {
 		$course = [...$this->openCourse(), 'license' => 'all-rights-reserved'];
@@ -93,6 +95,7 @@ class CourseSharingGateTest extends TestCase {
 	 * naming each object.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-publisher-licensed-material-blocks-the-course
 	 */
 	public function testClosedLessonAndMaterialLicencesAreNamed(): void {
 		$lessons   = [['id' => 'lesson-9', 'name' => 'Methodeles', 'license' => 'all-rights-reserved']];
@@ -112,6 +115,7 @@ class CourseSharingGateTest extends TestCase {
 	 * Both confirmations are required and named separately.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-missing-confirmations-are-named
 	 */
 	public function testMissingConfirmationsAreNamed(): void {
 		self::assertSame(
@@ -124,6 +128,7 @@ class CourseSharingGateTest extends TestCase {
 	 * A lesson without its own licence takes the course licence.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-without-a-licence-falls-back-to-its-course
 	 */
 	public function testLessonLicenceFallsBackToTheCourse(): void {
 		$gate = new CourseSharingGate();
