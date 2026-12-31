@@ -349,6 +349,8 @@ From a lesson's change dialog, a user who may change that lesson MUST be able to
 
 #### Scenario: A coordinator cancels three weeks of a lesson
 
+<!-- @e2e tests/e2e/spec-coverage/timetabling-bulk-change-weeks.spec.ts -->
+
 - **GIVEN** "Wiskunde B, 4 havo" every Tuesday at 10:15, and its teacher away for three weeks
 - **WHEN** the coordinator opens next Tuesday's lesson, chooses "Cancel", then "Apply to more weeks", ticks the next three Tuesdays, gives the reason teacher absence and applies
 - **THEN** the three lessons show as cancelled
