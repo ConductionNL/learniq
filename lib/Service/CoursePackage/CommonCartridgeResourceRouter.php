@@ -46,6 +46,14 @@ class CommonCartridgeResourceRouter {
 	private const DISCARD_LABELS = ['material' => 'Material', 'lti-tool-placement' => 'LTI placement'];
 
 	/**
+	 * Why an imported LTI placement is reported degraded: the package binds no deployment.
+	 *
+	 * @var string
+	 */
+	private const LTI_UNBOUND_REASON = 'LTI placement created without a configured OpenConnector deployment; '
+		. 'an admin must bind a deployment before this tool can be launched.';
+
+	/**
 	 * Creates the Learniq objects the package materialises.
 	 *
 	 * @var CoursePackageObjectWriter
@@ -329,20 +337,15 @@ class CommonCartridgeResourceRouter {
 	private function importBasicLti(ResourceSlot $slot, PackageContext $package): array {
 		$resource    = $slot->resource;
 		$placementId = $this->objectWriter->createLtiPlacement(courseId: $slot->courseId, tenantId: $package->tenantId);
-		$owner = ['schema' => 'lti-tool-placement', 'uuid' => $placementId, 'contentType' => 'lti'];
+		$owner       = ['schema' => 'lti-tool-placement', 'uuid' => $placementId, 'contentType' => 'lti'];
 		$this->createSlotLesson(slot: $slot, owner: $owner + ['tenantId' => $package->tenantId]);
 
+		$result = ['outcome' => 'degraded', 'targetType' => 'lti-tool-placement', 'targetId' => $placementId];
 		return $this->reporter->entry(
 			resourceIdentifier: $resource['identifier'],
 			resourceType: $resource['type'],
 			title: $resource['title'],
-			result: [
-				'outcome' => 'degraded',
-				'targetType' => 'lti-tool-placement',
-				'targetId' => $placementId,
-				'reason' => 'LTI placement created without a configured OpenConnector deployment; '
-				. 'an admin must bind a deployment before this tool can be launched.',
-			]
+			result: $result + ['reason' => self::LTI_UNBOUND_REASON]
 		);
 	}//end importBasicLti()
 
