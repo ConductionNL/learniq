@@ -44,6 +44,7 @@ class BackfillAttendanceSummariesTest extends TestCase {
 	 * Every learner is recounted once, with the years of all their lessons, across pages.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-an-upgraded-school-gets-its-summaries
 	 */
 	public function testCountsEveryLearnerOnce(): void {
 		$records = [];

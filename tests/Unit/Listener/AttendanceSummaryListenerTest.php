@@ -96,6 +96,7 @@ class AttendanceSummaryListenerTest extends TestCase {
 	 * A created record defers one recount entry for its learner and lesson.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-teachers-roll-call-updates-the-summary
 	 */
 	public function testACreatedRecordDefersARecount(): void {
 		$this->listener()->handle(new ObjectCreatedEvent(self::entity()));
