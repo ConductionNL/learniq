@@ -1820,6 +1820,7 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 The `praktijkopleider` audience MUST declare pages under `group: Mijn omgeving`. The first MUST be `poOverview`, "Overzicht", with `home: true`, showing her students with an active or upcoming placement as cards (`display: cards` over `poLearners`), each with its placement period through lookups on `poBpvPlacements`, and no progress figure, because no hours fields exist. Learniq MUST raise a portal task for her when a step opens (a POK to sign, an assessment to write) and complete it when the step is done, so portaliq lists it first on `/mijn`. The default collection pages MUST declare `menu: false`. Every block MUST read only her own placements, assessments and shares. Design of record: `LearniqTrainer.dc.html`.
 
 #### Scenario: Karin sees her two students
+<!-- @e2e exclude covered by tests/Unit/Portal/TrainerOverviewStudentsTest.php (phpunit): the overview is her home page with her students as cards titled by name, each with periodFrom and periodTo looked up on her own placements and no progress figure; in the mbo example set the trainer at Bakker Techniek BV has exactly Milan's and Aylin's active placements. The page in a browser is not driven -->
 - GIVEN trainer Karin Smit with active placements for Milan and Aylin
 - WHEN she signs in on the stageportaal
 - THEN "Overzicht" shows a card for Milan and one for Aylin with their placement periods
