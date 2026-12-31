@@ -2651,3 +2651,19 @@ test('an administrator is not offered Courses, Assignments, the register of toda
 		assert.ok(!labels.includes(label), `${label} is a main entry for an administrator`)
 	}
 })
+
+// @spec openspec/specs/navigation/spec.md#scenario-a-list-that-left-the-menu-is-one-link-away
+test('Attendance offers a link to the register of today, and the page it names still has a route', () => {
+	const manifest = build(SIMPLE, 'instructor')
+	const page = manifest.pages.find((candidate) => candidate.id === 'AttendanceRecords')
+	assert.ok(page, 'the Attendance page is still in the manifest')
+	const link = (page.config.headerActions || []).find((action) => action.id === 'open-roll-call')
+	assert.ok(link, 'the Attendance page has no link to the register of today')
+	assert.equal(link.route, 'RollCall')
+	const target = manifest.pages.find((candidate) => candidate.id === link.route)
+	assert.ok(target?.route, 'the register of today has no address of its own')
+	assert.ok(
+		!shown(manifest).some((item) => item.route === 'RollCall'),
+		'the register of today is back in the menu, so it is not a list that left it',
+	)
+})

@@ -480,6 +480,8 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 Every entry the full menu offers a role MUST, in the simple structure, be in the menu, in settings or in the footer for that role, or be linked from a page the simple menu opens for that role, or be named for that role in the list of unlinked entries the test holds. That list MUST be exact: it fails when an entry is unlinked and not named, and when an entry is named and linked.
 
 #### Scenario: A list that left the menu is one link away
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Attendance offers a link to the register of today, and the page it names still has a route' (node unit test, npm run test:js-unit; seen failing when the link left the simple layout. The page opening by its own address is the route in the same build) -->
 - **GIVEN** the simple structure
 - **WHEN** somebody opens Attendance
 - **THEN** the page MUST offer a link to Today's register
