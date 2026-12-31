@@ -185,6 +185,8 @@ class SubmissionOwnerStampTest extends TestCase {
 	 * the assignment, and is let through.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-portal-hand-in-gets-its-learner-and-tenant-from-the-pupils-profile
 	 */
 	public function testAPortalHandInIsStampedFromTheProfile(): void {
 		$this->seedPupil();
@@ -323,6 +325,8 @@ class SubmissionOwnerStampTest extends TestCase {
 	 * A staff create without learners is refused, as `required` used to do.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-staff-create-without-learners-is-still-refused
 	 */
 	public function testAStaffCreateWithoutLearnersIsRefused(): void {
 		$this->seedPupil();
@@ -358,6 +362,8 @@ class SubmissionOwnerStampTest extends TestCase {
 	 * An app create gets learnerRef from learnerIds[0]; a forged one is replaced.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-forged-learnerref-from-the-app-is-replaced
 	 */
 	public function testAForgedLearnerRefIsReplaced(): void {
 		$this->seedPupil();
@@ -400,6 +406,8 @@ class SubmissionOwnerStampTest extends TestCase {
 	 * fails and the learners did not change, the stored learnerRef stays.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-an-update-keeps-the-stored-learnerref-when-the-lookup-fails
 	 */
 	public function testAFailedLookupOnUpdateKeepsTheStoredRef(): void {
 		$stored = ['assignmentId' => 'as-1', 'learnerIds' => ['pupil-1'], 'tenant_id' => self::TENANT, 'learnerRef' => 'lp-1'];

@@ -158,6 +158,8 @@ class PortalSubmissionHandInTest extends TestCase {
 	 * Inside the window: `submit`, as the pupil.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-draft-inside-the-window-is-handed-in
 	 */
 	public function testADraftInsideTheWindowIsSubmittedAsThePupil(): void {
 		$outcome = $this->service($this->submission(), $this->assignment('+1 day'))->handIn($this->pupil(), 'sub-1');
@@ -171,6 +173,8 @@ class PortalSubmissionHandInTest extends TestCase {
 	 * After the deadline, on an assignment that takes late work: `submitLate`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-after-the-deadline-the-late-rule-decides
 	 */
 	public function testAfterTheDeadlineLateWorkIsHandedInLate(): void {
 		$outcome = $this->service($this->submission(), $this->assignment('-1 day', late: true))->handIn($this->pupil(), 'sub-1');
@@ -214,6 +218,8 @@ class PortalSubmissionHandInTest extends TestCase {
 	 * 404; nothing fires.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-another-pupils-submission-is-not-reachable
 	 */
 	public function testAnotherPupilsSubmissionIs404(): void {
 		$foreign = $this->submission(['learnerIds' => ['pupil-sem'], 'learnerRefs' => ['lp-sem'], 'learnerRef' => 'lp-sem']);
@@ -247,6 +253,8 @@ class PortalSubmissionHandInTest extends TestCase {
 	 * A submission already handed in is 409; nothing fires.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-handed-in-submission-is-not-handed-in-twice
 	 */
 	public function testASubmissionThatIsNotADraftIs409(): void {
 		foreach (['submitted', 'late', 'returned'] as $lifecycle) {

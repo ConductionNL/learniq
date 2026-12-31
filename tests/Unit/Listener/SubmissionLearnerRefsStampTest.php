@@ -126,6 +126,8 @@ class SubmissionLearnerRefsStampTest extends TestCase {
 	 * A group submission gets one ref per learner that has a profile.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-group-submission-names-every-member-with-a-profile
 	 */
 	public function testAGroupSubmissionGetsARefPerLearnerWithAProfile(): void {
 		$event = $this->creating(['assignmentId' => 'as-1', 'learnerIds' => ['pupil-1', 'pupil-9', 'pupil-2', 'pupil-1']]);
@@ -138,6 +140,8 @@ class SubmissionLearnerRefsStampTest extends TestCase {
 	 * learnerRefs sent by the client is replaced by the derived list.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-forged-learnerrefs-is-replaced
 	 */
 	public function testForgedLearnerRefsAreReplaced(): void {
 		$event = $this->creating(['learnerIds' => ['pupil-1'], 'learnerRefs' => ['lp-2']]);
@@ -214,6 +218,8 @@ class SubmissionLearnerRefsStampTest extends TestCase {
 	 * A failed lookup on create stamps an empty list and never blocks the write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-failed-lookup-never-blocks-the-upload
 	 */
 	public function testAFailedLookupOnCreateStampsAnEmptyList(): void {
 		$stamp = $this->makeStamp();

@@ -305,6 +305,8 @@ class PeerFeedbackAggregatorTest extends TestCase {
 	 * A transition to a state other than `released` is ignored.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-nothing-released-yet
 	 */
 	public function testIgnoresNonReleasedTransitions(): void {
 		$aggregator = $this->makeAggregator(['id' => 'assignment-1', 'peerReviewAnonymity' => 'open'], []);

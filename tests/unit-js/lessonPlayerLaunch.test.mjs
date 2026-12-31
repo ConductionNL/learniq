@@ -179,6 +179,7 @@ test('an LTI lesson launches its placement and keeps the form', async () => {
 	assert.equal(vm.ltiError, 'This lesson has no LTI tool placement configured.')
 })
 
+// @spec openspec/specs/course-management/spec.md#scenario-run-cmi5xapi-content-with-scorm-fallback
 test('a cmi5 package launches, is unavailable without a package or service, and reports a refusal', async () => {
 	const vm = await launcher()
 	vm.lesson = { contentRef: 'https://pkg.example/au.html' }
