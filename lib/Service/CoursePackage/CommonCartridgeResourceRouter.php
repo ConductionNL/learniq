@@ -37,6 +37,14 @@ use Psr\Log\LoggerInterface;
  * Maps a single Common Cartridge resource onto Learniq objects + a report entry.
  */
 class CommonCartridgeResourceRouter {
+
+	/**
+	 * How the log names an object of each schema whose removal failed.
+	 *
+	 * @var array<string, string>
+	 */
+	private const DISCARD_LABELS = ['material' => 'Material', 'lti-tool-placement' => 'LTI placement'];
+
 	/**
 	 * Creates the Learniq objects the package materialises.
 	 *
@@ -185,15 +193,8 @@ class CommonCartridgeResourceRouter {
 	private function importWebContent(ResourceSlot $slot, PackageContext $package): array {
 		$resource = $slot->resource;
 		$materialId = $this->createWebMaterial(slot: $slot, package: $package);
-		$lesson = ['courseId' => $slot->courseId, 'title' => $slot->lessonTitle ?? $resource['title'], 'order' => $slot->lessonOrder ?? 0];
-		$lesson += ['contentType' => 'text', 'contentRef' => (string)$materialId];
-		try {
-			$this->objectWriter->createLesson(lesson: $lesson, tenantId: $package->tenantId);
-		} catch (\Throwable $e) {
-			// The resource is reported dropped, so its Material must not stay behind.
-			$this->discardObject(schema: 'material', label: 'Material', uuid: $materialId);
-			throw $e;
-		}
+		$owner = ['schema' => 'material', 'uuid' => $materialId, 'contentType' => 'text'];
+		$this->createSlotLesson(slot: $slot, owner: $owner + ['tenantId' => $package->tenantId]);
 
 		$result = ['outcome' => 'imported', 'targetType' => 'material', 'targetId' => $materialId, 'reason' => null];
 		return $this->reporter->entry(
@@ -229,17 +230,42 @@ class CommonCartridgeResourceRouter {
 	}//end createWebMaterial()
 
 	/**
+	 * Create the Lesson that shows a resource's object; when it fails, remove that object and rethrow.
+	 *
+	 * The resource is then reported dropped, so the object it would have shown
+	 * must not stay behind.
+	 *
+	 * @param ResourceSlot                                                                   $slot  The resource and its slot.
+	 * @param array{schema: string, uuid: string|null, contentType: string, tenantId: string} $owner The shown object and tenant.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the Lesson cannot be saved.
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
+	 */
+	private function createSlotLesson(ResourceSlot $slot, array $owner): void {
+		$lesson = ['courseId' => $slot->courseId, 'title' => $slot->lessonTitle ?? $slot->resource['title'], 'order' => $slot->lessonOrder ?? 0];
+		$lesson += ['contentType' => $owner['contentType'], 'contentRef' => (string) $owner['uuid']];
+		try {
+			$this->objectWriter->createLesson(lesson: $lesson, tenantId: $owner['tenantId']);
+		} catch (\Throwable $e) {
+			$this->discardObject(schema: $owner['schema'], uuid: $owner['uuid']);
+			throw $e;
+		}
+	}//end createSlotLesson()
+
+	/**
 	 * Remove an object whose Lesson could not be created; a failed removal is logged.
 	 *
 	 * @param string      $schema The object's schema slug (`material`, `lti-tool-placement`).
-	 * @param string      $label  The object's kind as named in the log line.
 	 * @param string|null $uuid   The created object's UUID.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-course-package-import-export/design.md#fidelity--loss-table
 	 */
-	private function discardObject(string $schema, string $label, ?string $uuid): void {
+	private function discardObject(string $schema, ?string $uuid): void {
 		if ($uuid === null) {
 			return;
 		}
@@ -248,7 +274,8 @@ class CommonCartridgeResourceRouter {
 			$this->objectWriter->delete(schema: $schema, uuid: $uuid);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				'[CommonCartridgeResourceRouter] '.$label.' {id} of a dropped resource could not be removed: {msg}',
+				'[CommonCartridgeResourceRouter] '.(self::DISCARD_LABELS[$schema] ?? $schema)
+				.' {id} of a dropped resource could not be removed: {msg}',
 				['id' => $uuid, 'msg' => $e->getMessage()]
 			);
 		}
@@ -302,15 +329,8 @@ class CommonCartridgeResourceRouter {
 	private function importBasicLti(ResourceSlot $slot, PackageContext $package): array {
 		$resource    = $slot->resource;
 		$placementId = $this->objectWriter->createLtiPlacement(courseId: $slot->courseId, tenantId: $package->tenantId);
-		$lesson      = ['courseId' => $slot->courseId, 'title' => $slot->lessonTitle ?? $resource['title'], 'order' => $slot->lessonOrder ?? 0];
-		$lesson     += ['contentType' => 'lti', 'contentRef' => (string) $placementId];
-		try {
-			$this->objectWriter->createLesson(lesson: $lesson, tenantId: $package->tenantId);
-		} catch (\Throwable $e) {
-			// The resource is reported dropped, so its placement must not stay behind.
-			$this->discardObject(schema: 'lti-tool-placement', label: 'LTI placement', uuid: $placementId);
-			throw $e;
-		}
+		$owner = ['schema' => 'lti-tool-placement', 'uuid' => $placementId, 'contentType' => 'lti'];
+		$this->createSlotLesson(slot: $slot, owner: $owner + ['tenantId' => $package->tenantId]);
 
 		return $this->reporter->entry(
 			resourceIdentifier: $resource['identifier'],
