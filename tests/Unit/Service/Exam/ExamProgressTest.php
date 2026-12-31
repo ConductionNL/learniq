@@ -31,6 +31,8 @@ class ExamProgressTest extends TestCase {
 	 * Milan: 3 of 11 passed, NE-3F-CE on 3 November.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-milan
 	 */
 	public function testMilan(): void {
 		$components = [];

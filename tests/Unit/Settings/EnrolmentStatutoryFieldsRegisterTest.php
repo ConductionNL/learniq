@@ -60,6 +60,8 @@ class EnrolmentStatutoryFieldsRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-an-inschrijving-records-its-date-volgnummer-and-vestiging
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-pre-existing-enrolment-without-these-fields-is-unaffected
 	 */
 	public function testInschrijvingPropertiesAreAdditiveAndNullable(): void {
 		$schema = $this->config['components']['schemas']['Enrolment'];
@@ -87,6 +89,8 @@ class EnrolmentStatutoryFieldsRegisterTest extends TestCase {
 	 * alongside the existing free-text `reason` field.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-leavers-destination-school-is-recorded-on-withdrawal
 	 */
 	public function testDestinationSchoolIdIsAdditiveAlongsideReason(): void {
 		$schema = $this->config['components']['schemas']['Enrolment'];

@@ -87,6 +87,8 @@ class CohortSyncLineTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-morning-sync
 	 */
 	public function testTheEndpointWordsTheLineOverTheCallersGroups(): void {
 		$user = $this->createMock(type: IUser::class);

@@ -193,6 +193,8 @@ class WorkGroupMembershipServiceTest extends TestCase {
 	 * another set is left alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-switches-groups
 	 */
 	public function testALearnerSwitchesGroupsInOneStep(): void {
 		[$service] = $this->services();

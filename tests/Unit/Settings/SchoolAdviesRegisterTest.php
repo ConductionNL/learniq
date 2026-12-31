@@ -86,6 +86,8 @@ class SchoolAdviesRegisterTest extends TestCase {
 	 * rule only applies at finalisation).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-schooladvies-persists-with-its-declared-lifecycle-and-calculations
 	 */
 	public function testSchoolAdviesLifecycleShape(): void {
 		$lifecycle = $this->config['components']['schemas']['SchoolAdvies']['x-openregister-lifecycle'];

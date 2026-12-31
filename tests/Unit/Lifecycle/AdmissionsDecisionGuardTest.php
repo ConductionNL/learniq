@@ -195,6 +195,8 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-timely-intake-complete-mbo-application-cannot-be-rejected-without-a-named-reason
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-rejection-needs-a-reason
 	 */
 	public function testToelatingsrechtBlocksRejectionWithoutNamedReason(): void {
 		$this->wireRound(
@@ -310,6 +312,8 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-the-pro-vmbo-bb-exemption-allows-the-decision-without-adjustment
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-the-provmbo-bb-exemption-allows-the-decision-without-adjustment
 	 */
 	public function testProVmboBbExemptionAllowsDecision(): void {
 		$this->wireRound(['kind' => 'vo-schooladvies-doorstroomtoets']);
@@ -648,6 +652,8 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-three-panel-members-review-one-application
 	 */
 	public function testThreePanelMembersPlaceTheApplicantTogether(): void {
 		$this->wirePanel(
@@ -669,6 +675,8 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-one-member-cannot-decide-alone
 	 */
 	public function testOnePanelMemberCannotDecideAlone(): void {
 		$this->wirePanel(panel: ['anna', 'bram', 'cem'], advice: [$this->adviceOf(memberId: 'anna', advice: 'place')]);
