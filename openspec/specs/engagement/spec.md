@@ -184,6 +184,7 @@ endpoints. No PHP CRUD controller is added for `PointRule`, `PointAward`, `Engag
 - **THEN** their points/level KPI widget renders their current `totalPoints` and `levelId`
 
 #### Scenario: A cohort member opens an active leaderboard and can opt out from within it
+<!-- @e2e tests/e2e/spec-coverage/engagement.spec.ts (the view renders and shows the opt-out switch); the load, the saved opt-out and the ranking read after it are covered by tests/unit-js/leaderboardLoad.test.mjs (node unit test, npm run test:js-unit), and the opted-out learner's absence from the ranking by LeaderboardControllerTest::testOptedOutLearnerExcludedFromRanking (phpunit) -->
 
 - **GIVEN** an `active` `Leaderboard` for the learner's cohort
 - **WHEN** the learner opens `LeaderboardView`
