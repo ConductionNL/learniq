@@ -1491,12 +1491,14 @@ file-backed one: by UUID only. The media block in the lesson editor MUST offer Z
 to Nieuw bestand uploaden, opening the search panel of `open-learning-material`.
 
 #### Scenario: A media block references a linked open material
+<!-- @e2e exclude partly covered by tests/unit-js/lessonMediaOpenMaterial.test.mjs 'a media block keeps a linked material by its UUID only' (node): the stored media block carries only the Material's UUID; the learner view's link and attribution are not driven -->
 - **GIVEN** a `Material` with `kind: link`, `source: edurep` and no `fileRef`
 - **WHEN** the instructional designer picks it in a media block
 - **THEN** the block persists only the Material's UUID
 - **AND** the learner view renders the link with the attribution sentence and opens the source
 
 #### Scenario: The media block opens the search panel
+<!-- @e2e exclude partly covered by tests/unit-js/lessonMediaOpenMaterial.test.mjs 'the media block offers the search beside the upload' and 'the search panel opens with the lesson as its target and adds into the block that opened it' (node): the button sits beside the upload, the panel opens on the page with the lesson as its target, and an added Material is put in the block that opened it by its UUID; the rendered panel is not driven -->
 - **GIVEN** a teacher editing a lesson with a media block
 - **WHEN** she clicks Zoek open lesmateriaal
 - **THEN** the search panel opens with the lesson preselected as the target
