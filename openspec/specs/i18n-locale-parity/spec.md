@@ -19,14 +19,14 @@ against `l10n/.l10n-parity-baseline.json`. An improvement MUST also fail until t
 the tighter number is committed.
 
 #### Scenario: A new English string ships without a Dutch translation
-<!-- @e2e exclude Build-tooling/CI gate, not a scholiq DOM surface — covered by npm run check:l10n exit code. -->
+<!-- @e2e exclude covered by tests/unit-js/l10nParityRatchet.test.mjs 'Scenario "A new English string ships without a Dutch translation"' (node unit test, npm run test:js-unit; build-tooling gate, no DOM surface) -->
 
 - **GIVEN** a PR adds a new key to `l10n/en.json` only
 - **WHEN** CI runs `npm run check:specs`
 - **THEN** the `check:l10n` step fails and blocks the merge, naming the missing key and the locale(s) missing it
 
 #### Scenario: The full locale set is validated, not just the primary NL locale
-<!-- @e2e exclude Build-tooling/CI gate, not a scholiq DOM surface. -->
+<!-- @e2e exclude covered by tests/unit-js/l10nParityRatchet.test.mjs 'Scenario "The full locale set is validated, not just the primary NL locale"' (node unit test, npm run test:js-unit; build-tooling gate, no DOM surface) -->
 
 - **GIVEN** `l10n/nl.json` gains no new gap but `l10n/de.json` drops a translation it had at the baseline
 - **WHEN** `npm run check:l10n` runs
