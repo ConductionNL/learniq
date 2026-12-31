@@ -167,6 +167,29 @@ class EnrolmentForecastServiceTest extends TestCase {
 	}//end testSubjectGroupsAndEstimates()
 
 	/**
+	 * A forecast of 98 learners taking Economie in havo 4, groups of 28: 4 groups.
+	 *
+	 * @spec openspec/specs/student-analytics/spec.md#scenario-groups-for-an-elective-subject
+	 *
+	 * @return void
+	 */
+	public function testNinetyEightLearnersTakingAnElectiveNeedFourGroups(): void {
+		$choices = [];
+		foreach (array_slice($this->learners('h3-', 118), 0, 59) as $index => $learnerId) {
+			$choices[] = ['learnerId' => $learnerId, 'programmeId' => 'havo', 'selectedElectiveCourseIds' => ($index < 53) ? ['econ'] : []];
+		}
+
+		$result = $this->service($choices)->compute([
+			'targetYear' => '2027-2028', 'targetGroupSize' => 28,
+			'rates' => [['programmeId' => 'havo', 'programmeYear' => 3, 'upRate' => 0.88, 'repeatRate' => 0.07, 'leaveRate' => 0.05]],
+		]);
+
+		$econ = $result['subjects'][0];
+		self::assertSame(['Economie', 4, 98], [$econ['courseName'], $econ['programmeYear'], $econ['learners']]);
+		self::assertSame(4, $econ['groupsNeeded']);
+	}//end testNinetyEightLearnersTakingAnElectiveNeedFourGroups()
+
+	/**
 	 * A malformed target year is refused.
 	 *
 	 * @return void
