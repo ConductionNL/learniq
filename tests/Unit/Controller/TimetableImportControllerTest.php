@@ -134,6 +134,7 @@ class TimetableImportControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#scenario-an-administration-manager-opens-the-timetable-conflicts
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-a-coordinator-without-the-right
 	 */
 	public function testTheAccessCheckAnswersTheRightAndPlanninq(): void {
 		$planninq = $this->createMock(PlanninqTimetableImport::class);
@@ -165,6 +166,7 @@ class TimetableImportControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-an-import-started-from-the-timetable-page-reports-its-outcome-and-refreshes-the-conflicts
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-planninq-is-missing
 	 */
 	public function testWithoutPlanninqTheAccessCheckSaysSo(): void {
 		$planninq = $this->createMock(type: PlanninqTimetableImport::class);

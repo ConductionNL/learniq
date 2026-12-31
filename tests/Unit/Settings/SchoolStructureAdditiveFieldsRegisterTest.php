@@ -53,6 +53,7 @@ class SchoolStructureAdditiveFieldsRegisterTest extends TestCase {
 	 * Scenario: An existing Cohort without a declared kind defaults to teaching.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-an-existing-cohort-without-a-declared-kind-defaults-to-teaching
 	 */
 	public function testACohortWithoutAKindDefaultsToTeaching(): void {
 		$kind = $this->schemas['Cohort']['properties']['kind'];
@@ -66,6 +67,8 @@ class SchoolStructureAdditiveFieldsRegisterTest extends TestCase {
 	 * Scenarios: a pre-existing Cohort without a location or notes resolves them to null.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-pre-existing-cohort-without-a-location-is-unaffected
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-pre-existing-cohort-without-notes-is-unaffected
 	 */
 	public function testACohortWithoutALocationOrNotesResolvesThemToNull(): void {
 		foreach (['locationId', 'notes'] as $name) {
@@ -81,6 +84,7 @@ class SchoolStructureAdditiveFieldsRegisterTest extends TestCase {
 	 * Scenario: A pre-existing Cohort without teacherAssignments is unaffected.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-pre-existing-cohort-without-teacherassignments-is-unaffected
 	 */
 	public function testACohortWithoutTeacherAssignmentsResolvesToAnEmptyList(): void {
 		$property = $this->schemas['Cohort']['properties']['teacherAssignments'];
@@ -95,6 +99,7 @@ class SchoolStructureAdditiveFieldsRegisterTest extends TestCase {
 	 * Scenario: An existing Session without any new field set continues to validate.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-an-existing-session-without-any-new-field-set-continues-to-validate
 	 */
 	public function testASessionWithoutTheLaterFieldsStillValidates(): void {
 		$required = $this->schemas['Session']['required'];
@@ -110,6 +115,7 @@ class SchoolStructureAdditiveFieldsRegisterTest extends TestCase {
 	 * Scenario: An existing Staff row stays valid.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-an-existing-staff-row-stays-valid
 	 */
 	public function testAStaffRowWithTheOriginalRolesStaysValid(): void {
 		$roles = $this->schemas['Staff']['properties']['roles'];

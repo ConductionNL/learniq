@@ -313,6 +313,7 @@ class TimetableControllerTest extends TestCase {
 	 * and never a session of a cohort they are not in.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-learner-sees-this-weeks-sessions-for-their-enrolled-cohorts
 	 */
 	public function testLearnerSeesEnrolledCohortSessions(): void {
 		$this->signInAs('alice');
@@ -353,6 +354,7 @@ class TimetableControllerTest extends TestCase {
 	 * A teacher sees the sessions of the cohorts they teach.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-teacher-sees-the-sessions-of-the-cohorts-they-teach
 	 */
 	public function testTeacherSeesTaughtCohortSessions(): void {
 		$this->signInAs('tom');
@@ -377,6 +379,7 @@ class TimetableControllerTest extends TestCase {
 	 * A user with no cohorts gets an empty list (HTTP 200), never an error.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-user-with-no-cohorts-gets-an-empty-timetable
 	 */
 	public function testNoCohortsReturnsEmptyOk(): void {
 		$this->signInAs('nobody');
@@ -522,6 +525,7 @@ class TimetableControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#scenario-today-s-cancellation-surfaces-in-the-dagrooster-changes-list-even-for-a-future-session
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-todays-cancellation-surfaces-in-the-dagrooster-changes-list-even-for-a-future-session
 	 */
 	public function testTodaysCancellationSurfacesInChangesRegardlessOfWindow(): void {
 		$this->signInAs('alice');
@@ -845,6 +849,7 @@ class TimetableControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-substitute-teacher-sees-the-lessons-they-cover
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-substitute-reads-the-cover-note
 	 */
 	public function testSubstituteSeesTheCoverNote(): void {
 		$this->signInAs('eva');
