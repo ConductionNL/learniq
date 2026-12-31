@@ -148,9 +148,7 @@ class EnrolmentPrerequisiteListener implements IEventListener {
 	 */
 	private function evaluate(ObjectCreatingEvent $event): void {
 		$entity = $event->getObject();
-		if ($this->schemaResolver->registerSlug(entity: $entity) !== self::LEARNIQ_REGISTER
-			|| $this->schemaResolver->schemaSlug(entity: $entity) !== self::ENROLMENT_SCHEMA
-		) {
+		if ($this->isEnrolment(entity: $entity) === false) {
 			return;
 		}
 
@@ -174,8 +172,8 @@ class EnrolmentPrerequisiteListener implements IEventListener {
 			return;
 		}
 
-		$prereqIds = ($course['prerequisiteCourseIds'] ?? []);
-		if (is_array($prereqIds) === false || $prereqIds === []) {
+		$prereqIds = $this->prerequisitesOf(course: $course);
+		if ($prereqIds === []) {
 			return;
 		}
 
@@ -185,6 +183,36 @@ class EnrolmentPrerequisiteListener implements IEventListener {
 		}
 
 	}//end evaluate()
+
+	/**
+	 * Whether the created object is an enrolment of the learniq register.
+	 *
+	 * @param object $entity The object being created.
+	 *
+	 * @return bool
+	 */
+	private function isEnrolment(object $entity): bool {
+		return $this->schemaResolver->registerSlug(entity: $entity) === self::LEARNIQ_REGISTER
+			&& $this->schemaResolver->schemaSlug(entity: $entity) === self::ENROLMENT_SCHEMA;
+
+	}//end isEnrolment()
+
+	/**
+	 * The prerequisite course ids a course lists, or [] when it lists none or the value is malformed.
+	 *
+	 * @param array<string, mixed> $course The course object.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function prerequisitesOf(array $course): array {
+		$prereqIds = ($course['prerequisiteCourseIds'] ?? []);
+		if (is_array($prereqIds) === false) {
+			return [];
+		}
+
+		return $prereqIds;
+
+	}//end prerequisitesOf()
 
 	/**
 	 * Return the first prerequisite course UUID the learner has NOT

@@ -64,27 +64,8 @@ final class AbsentToday {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
 	 */
 	public function rows(array $groups, array $profiles, string $uid, DateTimeImmutable $now): array {
-		$finder = new AbsenceFinder();
-		$found  = [];
-		$pupils = [];
-		foreach ($groups as $group) {
-			$group   = (array)$group;
-			$lessons = $finder->lessonsOf(group: $group, uid: $uid);
-			if ($lessons === []) {
-				continue;
-			}
-
-			$cohort = (array)($group['cohort'] ?? []);
-			foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
-				if (is_string($learnerId) === true && $learnerId !== '') {
-					$pupils[$learnerId] = true;
-				}
-			}
-
-			$found = $finder->collect(found: $found, group: $group, lessons: $lessons);
-		}
-
-		$rows = [];
+		[$found, $pupils] = $this->absentIn(groups: $groups, uid: $uid);
+		$rows              = [];
 		foreach ($found as $learnerId => $entry) {
 			$rows[] = $this->row(learnerId: (string)$learnerId, entry: $entry, profile: (array)($profiles[$learnerId] ?? []), now: $now);
 		}
@@ -97,10 +78,54 @@ final class AbsentToday {
 		return [
 			'rows'       => $rows,
 			'absent'     => count($rows),
-			'pupils'     => count($pupils),
-			'pupilsLine' => $this->l10n->n('of %n pupil', 'of %n pupils', count($pupils)),
+			'pupils'     => $pupils,
+			'pupilsLine' => $this->l10n->n('of %n pupil', 'of %n pupils', $pupils),
 		];
 	}//end rows()
+
+	/**
+	 * The absent pupils by id, with the first lesson each misses, and how many pupils her lessons' groups hold.
+	 *
+	 * @param list<array<string, mixed>> $groups Her groups of today.
+	 * @param string                     $uid    The teacher.
+	 *
+	 * @return array{0: array<string, array<string, mixed>>, 1: int} The absent pupils and the number of pupils.
+	 */
+	private function absentIn(array $groups, string $uid): array {
+		$finder = new AbsenceFinder();
+		$found  = [];
+		$pupils = [];
+		foreach ($groups as $group) {
+			$group   = (array)$group;
+			$lessons = $finder->lessonsOf(group: $group, uid: $uid);
+			if ($lessons === []) {
+				continue;
+			}
+
+			$pupils += self::learnersOf(group: $group);
+			$found   = $finder->collect(found: $found, group: $group, lessons: $lessons);
+		}
+
+		return [$found, count($pupils)];
+	}//end absentIn()
+
+	/**
+	 * The group's pupil ids as keys, blank and non-string ids left out.
+	 *
+	 * @param array<string, mixed> $group The group.
+	 *
+	 * @return array<string, bool>
+	 */
+	private static function learnersOf(array $group): array {
+		$pupils = [];
+		foreach ((array)(((array)($group['cohort'] ?? []))['learnerIds'] ?? []) as $learnerId) {
+			if (is_string($learnerId) === true && $learnerId !== '') {
+				$pupils[$learnerId] = true;
+			}
+		}
+
+		return $pupils;
+	}//end learnersOf()
 
 	/**
 	 * One pupil's row.
@@ -113,15 +138,7 @@ final class AbsentToday {
 	 * @return array<string, mixed>
 	 */
 	private function row(string $learnerId, array $entry, array $profile, DateTimeImmutable $now): array {
-		$name = trim((string)($profile['fullName'] ?? ''));
-		if ($name === '') {
-			$name = trim((string)($profile['givenName'] ?? '') . ' ' . (string)($profile['familyName'] ?? ''));
-		}
-
-		if ($name === '') {
-			$name = $learnerId;
-		}
-
+		$name   = self::nameOf(learnerId: $learnerId, profile: $profile);
 		$who    = $name;
 		$cohort = (string)($entry['cohort']['name'] ?? '');
 		if ($cohort !== '') {
@@ -145,6 +162,27 @@ final class AbsentToday {
 	}//end row()
 
 	/**
+	 * The pupil's name: full name, else given and family name, else her user id.
+	 *
+	 * @param string               $learnerId The pupil.
+	 * @param array<string, mixed> $profile   The pupil's profile.
+	 *
+	 * @return string
+	 */
+	private static function nameOf(string $learnerId, array $profile): string {
+		$name = trim((string)($profile['fullName'] ?? ''));
+		if ($name === '') {
+			$name = trim((string)($profile['givenName'] ?? '') . ' ' . (string)($profile['familyName'] ?? ''));
+		}
+
+		if ($name === '') {
+			$name = $learnerId;
+		}
+
+		return $name;
+	}//end nameOf()
+
+	/**
 	 * Why, from a report: "Ziek · gemeld door een ouder om 07:48 uur", "Tandarts in het 2e uur · vooraf gemeld", "Ziek sinds vrijdag".
 	 *
 	 * @param array<string, mixed> $report    The report.
@@ -165,21 +203,33 @@ final class AbsentToday {
 			}
 		}
 
-		$what = $this->reasonText(report: $report);
-		$fromHour = $report['fromLessonHour'] ?? null;
-		if (is_numeric($fromHour) === true) {
-			$toHour = $report['toLessonHour'] ?? null;
-			$base = $what;
-			$what = $this->l10n->t('%1$s in lesson hours %2$s to %3$s', [$base, (int)$fromHour, (int)$toHour]);
-			if (is_numeric($toHour) === false || (int)$toHour === (int)$fromHour) {
-				$what = $this->l10n->t('%1$s in lesson hour %2$s', [$base, (int)$fromHour]);
-			}
-		}
-
+		$what = $this->withHours(what: $this->reasonText(report: $report), report: $report);
 		$parts = [$what, $this->reportedText(report: $report, learnerId: $learnerId, profile: $profile, now: $now)];
 
 		return implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== '')));
 	}//end reportText()
+
+	/**
+	 * The reason with the lesson hours a report covers: "Dentist in lesson hours 2 to 3", "... in lesson hour 2".
+	 *
+	 * @param string               $what   The reason.
+	 * @param array<string, mixed> $report The report.
+	 *
+	 * @return string
+	 */
+	private function withHours(string $what, array $report): string {
+		$fromHour = ($report['fromLessonHour'] ?? null);
+		if (is_numeric($fromHour) === false) {
+			return $what;
+		}
+
+		$toHour = ($report['toLessonHour'] ?? null);
+		if (is_numeric($toHour) === false || (int)$toHour === (int)$fromHour) {
+			return $this->l10n->t('%1$s in lesson hour %2$s', [$what, (int)$fromHour]);
+		}
+
+		return $this->l10n->t('%1$s in lesson hours %2$s to %3$s', [$what, (int)$fromHour, (int)$toHour]);
+	}//end withHours()
 
 	/**
 	 * The reason in a word: Ill for an illness, else the parent's own words, else the reason's category.
