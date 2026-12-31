@@ -129,20 +129,38 @@ class AiTranslatedCatalogue implements AiTranslatedCatalogueInterface {
 			return self::READ_ONLY;
 		}
 
-		// Both the file and its directory were checked writable above, so a
-		// failure here is a disk or race problem, reported the same way.
-		$temporary = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
-		if (file_put_contents($temporary, $json . "\n") === false) {
-			return self::READ_ONLY;
-		}
-
-		if (rename($temporary, $path) === false) {
-			unlink($temporary);
+		if ($this->replaceFile(path: $path, contents: $json . "\n") === false) {
 			return self::READ_ONLY;
 		}
 
 		return self::REVIEWED;
 	}//end markReviewed()
+
+	/**
+	 * Write a file through a temporary sibling renamed into place.
+	 *
+	 * Both the file and its directory were checked writable by the caller, so
+	 * a failure here is a disk or race problem, reported the same way.
+	 *
+	 * @param string $path     The file to replace.
+	 * @param string $contents The new contents.
+	 *
+	 * @return bool Whether the file was replaced.
+	 */
+	private function replaceFile(string $path, string $contents): bool {
+		$temporary = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
+		if (file_put_contents($temporary, $contents) === false) {
+			return false;
+		}
+
+		if (rename($temporary, $path) === false) {
+			unlink($temporary);
+			return false;
+		}
+
+		return true;
+
+	}//end replaceFile()
 
 	/**
 	 * Whether this copy of the app is a signed release: Nextcloud then checks

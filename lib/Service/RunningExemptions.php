@@ -52,12 +52,7 @@ final class RunningExemptions {
 		$today = $now->format('Y-m-d');
 		$slugs = [];
 		foreach ($exemptions as $exemption) {
-			$learner = (string)($exemption['learnerId'] ?? '');
-			$from    = substr((string)($exemption['validFrom'] ?? ''), 0, 10);
-			$until   = substr((string)($exemption['validUntil'] ?? ''), 0, 10);
-			if (($exemption['lifecycle'] ?? '') !== 'granted' || $learner === '' || in_array($learner, $keys, true) === false
-				|| $until === '' || $until < $today || ($from !== '' && $from > $today)
-			) {
+			if (self::belongsTo(exemption: $exemption, keys: $keys) === false || self::runsOn(exemption: $exemption, today: $today) === false) {
 				continue;
 			}
 
@@ -66,4 +61,33 @@ final class RunningExemptions {
 
 		return $slugs;
 	}//end regulationsFor()
+
+	/**
+	 * Whether an exemption is granted and belongs to one of the learner's keys.
+	 *
+	 * @param array<string,mixed> $exemption The exemption.
+	 * @param array<int,string>   $keys      The learner's keys.
+	 *
+	 * @return bool
+	 */
+	private static function belongsTo(array $exemption, array $keys): bool {
+		$learner = (string)($exemption['learnerId'] ?? '');
+		return ($exemption['lifecycle'] ?? '') === 'granted' && $learner !== '' && in_array($learner, $keys, true) === true;
+
+	}//end belongsTo()
+
+	/**
+	 * Whether an exemption runs on the day: started, and its last day is the day or later.
+	 *
+	 * @param array<string,mixed> $exemption The exemption.
+	 * @param string              $today     The day, `Y-m-d`.
+	 *
+	 * @return bool
+	 */
+	private static function runsOn(array $exemption, string $today): bool {
+		$from  = substr((string)($exemption['validFrom'] ?? ''), 0, 10);
+		$until = substr((string)($exemption['validUntil'] ?? ''), 0, 10);
+		return $until !== '' && $until >= $today && ($from === '' || $from <= $today);
+
+	}//end runsOn()
 }//end class
