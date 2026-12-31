@@ -386,17 +386,23 @@ The menu MUST offer the absence reports list (`ExcuseRequests`) exactly once to 
 
 #### Scenario: A group teacher opens the absence reports from the menu
 
+<!-- @e2e exclude covered in part by tests/unit-js/absenceReportsMenu.test.mjs 'every role that reads absence reports finds them in the menu, once' (node unit test, npm run test:js-unit: an instructor's menu holds the `ExcuseRequests` entry exactly once). Not asserted: the entry sitting under "Aanwezigheid" in the group "Leerlingen" -->
+
 - **GIVEN** `po-leerkracht-09` is a group teacher in a primary school
 - **WHEN** they open "Aanwezigheid" in the group "Leerlingen"
 - **THEN** it lists "Afwezigheidsmeldingen", which opens `/attendance/excuses`
 
 #### Scenario: A compliance officer finds the reports under Compliance
 
+<!-- @e2e exclude covered in part by tests/unit-js/absenceReportsMenu.test.mjs 'every role that reads absence reports finds them in the menu, once' (node unit test, npm run test:js-unit: a compliance officer's only entry is `AbsenceReportsComplianceMenu`). Not asserted: the entry's place under "Compliance" in the rendered sidebar -->
+
 - **GIVEN** a compliance officer, whose group "Leerlingen" holds only "Compliance"
 - **WHEN** they open "Compliance"
 - **THEN** it lists "Afwezigheidsmeldingen"
 
 #### Scenario: Roles without read access get no entry
+
+<!-- @e2e exclude covered by tests/unit-js/absenceReportsMenu.test.mjs 'roles the register does not let read a report get no entry' and 'every school segment shows the entry; an install that chose corporate does not' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a user whose primary role is `hr`, `team-lead`, `learner` or `guardian`, or a school that chose `corporate`
 - **WHEN** they open the menu
@@ -501,12 +507,16 @@ Every entry the full menu offers a role MUST, in the simple structure, be in the
 learniq MUST show the simple structure unless the app setting `menu_structure` holds the word `full`. The admin settings page MUST offer the choice between Simple and Full. The page controller MUST provide the setting as initial state, so the menu is right on the first render. Only an administrator may change it.
 
 #### Scenario: An administrator brings the full menu back
+
+<!-- @e2e exclude covered in part by tests/Unit/Service/Settings/MenuStructureTest.php::testTheWordFullBringsTheFullStructureBack, ::testAStoredFullReachesThePage and ::testTheSettingsWriteStoresTheKey (phpunit: `full` reads back as the full structure, reaches the page and the settings write stores the key). Not asserted: the Full choice on the admin settings page -->
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`
 - **AND** the next time somebody opens learniq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
+
+<!-- @e2e exclude covered by tests/Unit/Service/Settings/MenuStructureTest.php::testAnythingThatIsNotFullReadsAsSimple (phpunit) -->
 
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens learniq
@@ -519,6 +529,8 @@ learniq MUST show the simple structure unless the app setting `menu_structure` h
 - **THEN** it MUST report that the menu was not saved
 
 #### Scenario: The start page survives a setting it cannot read
+
+<!-- @e2e exclude covered by tests/Unit/Service/Settings/MenuStructureTest.php::testAFailingContainerFallsBackToTheSimpleStructure (phpunit) -->
 - **GIVEN** the setting cannot be resolved
 - **WHEN** somebody opens learniq
 - **THEN** the page MUST render with the simple structure
