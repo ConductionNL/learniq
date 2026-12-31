@@ -288,6 +288,8 @@ class DashboardRoleServiceTest extends TestCase {
 	 * so a role can never point at a group nobody provisions.
 	 *
 	 * @spec openspec/specs/confidential-counsel/spec.md#requirement-the-confidential-counsellor-has-one-declared-scope
+	 * @spec openspec/specs/dashboard/spec.md#scenario-gate-fails-on-a-group-name-no-declaration-provisions
+	 * @spec openspec/specs/dashboard/spec.md#scenario-gate-passes-when-every-literal-and-every-group-are-accounted-for
 	 *
 	 * @return void
 	 */
