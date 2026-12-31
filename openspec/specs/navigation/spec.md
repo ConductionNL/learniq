@@ -620,3 +620,4 @@ Learniq's admin page (`/settings/admin/learniq`) MUST be one `CnAdminSettingsShe
 - **GIVEN** an administrator with a link `/settings/admin/learniq?tab=lti#section-lti`
 - **WHEN** they open it
 - **THEN** the address MUST read `/settings/admin/learniq#lti` and the LTI tools tab MUST be selected
+<!-- @e2e exclude Covered by node tests in tests/unit-js/adminSettingsTabs.test.mjs: 'the old address is rewritten to #<id> in place, keeping other parameters' (?tab=lti#section-lti becomes #lti) and 'created() opens the tab an old link names before the stores load'. Not asserted: the browser address bar. -->
