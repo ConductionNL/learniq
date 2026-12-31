@@ -67,6 +67,8 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboardPage` et al.) — no custom equivalents. A `type: "dashboard"` manifest page MUST declare its tiles directly in `config.widgets` / `config.layout` / `slots`, each slot resolving to a plain widget component (KPI card, list, chart). A dashboard page or any widget component it hosts MUST NOT render a nested `CnDashboardPage` (the dashboard-in-dashboard antipattern); exactly one `CnDashboardPage` MUST render per dashboard route.
 
 #### Scenario: Single CnDashboardPage per route
+<!-- @e2e exclude covered by tests/unit-js/dashboardSinglePage.test.mjs (node unit test, npm run test:js-unit): the three route-level views each open one CnDashboardPage and no widget opens another -->
+
 - **GIVEN** the Scholiq dashboard route is rendered
 - **WHEN** the component tree is inspected
 - **THEN** exactly one `CnDashboardPage` is present and the page heading appears once
