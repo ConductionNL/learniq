@@ -363,6 +363,7 @@ class EmployerSitePagesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-jansens-contact-person-is-invited
 	 */
 	public function testTheInvitationWritesTheClaimsTheCollectionsRead(): void {
 		$store = new RegisterFaithfulStore();
