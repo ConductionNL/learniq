@@ -1652,17 +1652,37 @@ export default {
 }
 
 .take-assessment__proctoring-notice {
+	position: relative;
 	padding: calc(var(--default-grid-baseline, 8px) * 3);
 	background: var(--color-background-dark);
-	border-left: 4px solid var(--color-warning);
 	border-radius: var(--border-radius, 4px);
 }
 
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.take-assessment__proctoring-notice::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius, 4px);
+	border-inline-start: 4px solid var(--color-warning);
+	pointer-events: none;
+}
+
 .take-assessment__test-mode-intro {
+	position: relative;
 	padding: calc(var(--default-grid-baseline, 8px) * 3);
 	background: var(--color-background-dark);
-	border-left: 4px solid var(--color-info);
 	border-radius: var(--border-radius, 4px);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.take-assessment__test-mode-intro::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius, 4px);
+	border-inline-start: 4px solid var(--color-info);
+	pointer-events: none;
 }
 
 .take-assessment__test-mode-intro-list {
@@ -1675,10 +1695,20 @@ export default {
 }
 
 .take-assessment__tab-lock-blocked {
+	position: relative;
 	padding: calc(var(--default-grid-baseline, 8px) * 3);
 	background: var(--color-background-dark);
-	border-left: 4px solid var(--color-error);
 	border-radius: var(--border-radius, 4px);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.take-assessment__tab-lock-blocked::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius, 4px);
+	border-inline-start: 4px solid var(--color-error);
+	pointer-events: none;
 }
 
 .take-assessment__error-inline {

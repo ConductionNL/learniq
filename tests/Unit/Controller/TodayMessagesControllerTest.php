@@ -47,16 +47,16 @@ class TodayMessagesControllerTest extends TestCase {
 	 * @return TodayMessagesController
 	 */
 	private function controller(ParentMessagesService $service, bool $signedIn=true, array $params=[]): TodayMessagesController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
 		return new TodayMessagesController(request: $request, userSession: $session, messages: $service, l10n: $l10n);
@@ -68,7 +68,7 @@ class TodayMessagesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnswersTheConversationsForTheView(): void {
-		$service = $this->createMock(originalClassName: ParentMessagesService::class);
+		$service = $this->createMock(type: ParentMessagesService::class);
 		$service->expects($this->once())->method('for')->with($this->isInstanceOf(className: IUser::class), 'mentor')
 			->willReturn(['available' => true, 'view' => 'mentor', 'threads' => [], 'unreadCount' => 0, 'total' => 0]);
 
@@ -84,7 +84,7 @@ class TodayMessagesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAViewThatIsNoStringIsIgnored(): void {
-		$service = $this->createMock(originalClassName: ParentMessagesService::class);
+		$service = $this->createMock(type: ParentMessagesService::class);
 		$service->expects($this->once())->method('for')->with($this->anything(), '')->willReturn(['threads' => []]);
 
 		$this->controller(service: $service, params: ['view' => ['mentor']])->parentMessages();
@@ -96,7 +96,7 @@ class TodayMessagesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignedOutIsRefused(): void {
-		$service = $this->createMock(originalClassName: ParentMessagesService::class);
+		$service = $this->createMock(type: ParentMessagesService::class);
 		$service->expects($this->never())->method('for');
 
 		$response = $this->controller(service: $service, signedIn: false)->parentMessages();

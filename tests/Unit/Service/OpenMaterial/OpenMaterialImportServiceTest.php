@@ -81,7 +81,7 @@ class OpenMaterialImportServiceTest extends TestCase {
 		$this->targets       = $this->createMock(MaterialImportTarget::class);
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->user          = $this->createMock(IUser::class);
-		$this->copies        = $this->createMock(originalClassName: OpenMaterialFileCopy::class);
+		$this->copies        = $this->createMock(type: OpenMaterialFileCopy::class);
 		$this->user->method('getUID')->willReturn('docent');
 		$this->targets->method('resolve')->willReturnCallback(
 			static fn (IUser $user, array $request): array => ['fields' => ['lessonId' => 'les-7', 'courseId' => 'course-1', 'tenant_id' => 't-1'], 'commercial' => ($request['courseId'] ?? '') === 'paid']

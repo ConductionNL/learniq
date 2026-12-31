@@ -70,7 +70,7 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 		$this->store->rows = ['course' => $courses];
 		$this->logger = new CapturingLogger();
 
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
@@ -85,7 +85,7 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function recorder(): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('info')->willReturnCallback(function (string $message): void {
 			$this->messages[] = $message;
 		});
@@ -165,7 +165,7 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 	 */
 	public function testAFailedReadDoesNotThrow(): void {
 		$this->logger = new CapturingLogger();
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willThrowException(new RuntimeException('no register'));
 
 		(new LogCoursesWithOnlyTemplatePath(objectService: $objectService, logger: $this->logger))->run($this->recorder());
@@ -185,7 +185,7 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 		$info = (string)file_get_contents(__DIR__ . '/../../../appinfo/info.xml');
 		$post = substr($info, (int)strpos($info, '<post-migration>'), (int)strpos($info, '</post-migration>') - (int)strpos($info, '<post-migration>'));
 		self::assertStringContainsString(needle: '<step>OCA\Learniq\Repair\LogCoursesWithOnlyTemplatePath</step>', haystack: $post);
-		self::assertGreaterThan(expected: strpos($post, 'InitializeSettings'), actual: strpos($post, 'LogCoursesWithOnlyTemplatePath'));
+		self::assertGreaterThan(minimum: strpos($post, 'InitializeSettings'), actual: strpos($post, 'LogCoursesWithOnlyTemplatePath'));
 	}//end testTheStepIsRegisteredAfterMigration()
 
 	/**

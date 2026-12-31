@@ -53,8 +53,7 @@ use OCA\Learniq\Kernel\Contracts\CatalogueSignUpServiceInterface;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Service\Programme\ProgrammeRequirements;
-use OCA\Learniq\Support\FindOrNull;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Support\SystemRowRead;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
@@ -67,8 +66,6 @@ use Throwable;
  * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
  */
 class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
-	use FindOrNull;
-
 	private const REGISTER = 'learniq';
 	private const ENROLMENT = 'enrolment';
 
@@ -454,16 +451,6 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function read(string $schema, string $id): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$find = fn () => $this->objects->find(
-			id: $id,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema, render: false),
-			_rbac: false,
-			_multitenancy: false
-		);
-		return $this->findRowWithIdOrNull(find: $find, id: $id);
+		return (new SystemRowRead(objects: $this->objects))->byId(schema: $schema, id: $id);
 	}//end read()
 }//end class

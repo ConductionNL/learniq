@@ -187,7 +187,7 @@ class KeuzedeelControllerTest extends TestCase {
 			],
 			'keuzedeel-choice' => $choices,
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config = []) use ($store): array {
 				$schema = (string) $config['filters']['schema'];
@@ -206,15 +206,15 @@ class KeuzedeelControllerTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$account = null;
 		if ($user !== null) {
-			$account = $this->createMock(originalClassName: IUser::class);
+			$account = $this->createMock(type: IUser::class);
 			$account->method('getUID')->willReturn($user);
 		}
 
 		$session->method('getUser')->willReturn($account);
-		$restamp = $this->createMock(originalClassName: ExamProgressRestamp::class);
+		$restamp = $this->createMock(type: ExamProgressRestamp::class);
 		$restamp->method('restamp')->willReturnCallback(
 			function (string $learnerUserId): bool {
 				$this->restamped[] = $learnerUserId;
@@ -223,7 +223,7 @@ class KeuzedeelControllerTest extends TestCase {
 		);
 
 		return new KeuzedeelController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
 			store: new KeuzedeelStore(objectService: $objects),
 			restamp: $restamp,

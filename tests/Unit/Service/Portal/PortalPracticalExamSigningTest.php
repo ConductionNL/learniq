@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -43,7 +44,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Learniq\Service\Portal\PortalPracticalExamSigning::class)]
 #[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
-#[UsesClass(\OCA\Learniq\Service\Portal\Support\AssessmentRowValues::class)]
+#[UsesTrait(\OCA\Learniq\Service\Portal\Support\AssessmentRowValues::class)]
 #[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 #[UsesClass(\OCA\Learniq\Service\Portal\PortalPracticalExamAssessment::class)]
 class PortalPracticalExamSigningTest extends TestCase {

@@ -35,7 +35,7 @@ class CompletedXapiStatementTest extends TestCase {
 	 * @return ListenerSchemaResolverInterface
 	 */
 	private function resolver(string $slug): ListenerSchemaResolverInterface {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		$resolver->method('guardSchemaSlug')->willReturn($slug);
 
 		return $resolver;
@@ -100,7 +100,7 @@ class CompletedXapiStatementTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherEventIsIgnored(): void {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolverInterface::class);
 		$resolver->expects(self::never())->method('guardSchemaSlug');
 
 		self::assertNull(actual: (new CompletedXapiStatement())->fromEvent(event: new Event(), schemaResolver: $resolver));

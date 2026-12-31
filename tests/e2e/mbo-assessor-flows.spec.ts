@@ -332,7 +332,7 @@ test.describe('mbo assessor: his access date and the shared entries', () => {
 
 	test('d. on the page he reads until when, and the entry shared with him', async () => {
 		// The share's own page (AssessorSitePages::sharePage), opened by its
-		// route: a row of "Met u gedeeld" opens the share's fields in place.
+		// route: a row of "Gedeeld met u" opens the share's fields in place.
 		await openRoute(assessor.page, PORTAL, `learniq/eaShare/${selectedShareId}`)
 		await expect(
 			assessor.page.getByText(/U heeft toegang tot en met/).first(),

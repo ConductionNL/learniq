@@ -70,10 +70,10 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->talkLinks = $this->createMock(originalClassName: TalkLinkService::class);
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
-		$this->manager = $this->createMock(originalClassName: TalkManager::class);
-		$this->participants = $this->createMock(originalClassName: TalkParticipantService::class);
+		$this->talkLinks = $this->createMock(type: TalkLinkService::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
+		$this->manager = $this->createMock(type: TalkManager::class);
+		$this->participants = $this->createMock(type: TalkParticipantService::class);
 	}//end setUp()
 
 	/**
@@ -84,7 +84,7 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 	 * @return CohortTalkRoomProvisioner
 	 */
 	private function provisioner(?LoggerInterface $logger=null): CohortTalkRoomProvisioner {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id): object => match ($id) {
 				'OCA\\Talk\\Manager' => $this->manager,
@@ -97,7 +97,7 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 			talkLinkService: $this->talkLinks,
 			objectService: $this->objects,
 			container: $container,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class)),
 			schemas: TransitionScope::resolver()
 		);
 	}//end provisioner()
@@ -112,11 +112,11 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 	 * @return ObjectTransitionedEvent
 	 */
 	private function event(string $schema, string $to, array $data): ObjectTransitionedEvent {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		$entity->method('getUuid')->willReturn($data['id'] ?? null);
 
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($entity);
 		$event->method('getRegister')->willReturn(TransitionScope::LEARNIQ_REGISTER_ID);
 		$event->method('getSchema')->willReturn(TransitionScope::schemaId($schema));
@@ -156,7 +156,7 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 			]
 		)->willReturn([['learnerId' => 'fenna'], ['learnerId' => 'daan'], ['learnerId' => ''], ['learnerId' => 'fenna']]);
 
-		$room = $this->createMock(originalClassName: TalkRoom::class);
+		$room = $this->createMock(type: TalkRoom::class);
 		$this->manager->method('getRoomByToken')->with('tok-1')->willReturn($room);
 		$this->participants->expects(self::once())->method('addUsers')->with(
 			$room,
@@ -286,7 +286,7 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 		$provisioner->handle($this->event(schema: 'cohort', to: 'completed', data: ['id' => 'cohort-1', 'name' => 'Klas 1A']));
 		$provisioner->handle($this->event(schema: 'enrolment', to: 'active', data: ['id' => 'enr-1', 'name' => 'Klas 1A']));
 		$provisioner->handle($this->event(schema: 'cohort', to: 'active', data: ['id' => 'cohort-1', 'name' => '  ']));
-		$provisioner->handle($this->createMock(originalClassName: Event::class));
+		$provisioner->handle($this->createMock(type: Event::class));
 	}//end testOnlyANamedCohortBecomingActiveCounts()
 
 	/**

@@ -52,7 +52,7 @@ class PermissionAnswerDocumentTest extends TestCase {
 	 */
 	private function documents(bool $made = true, ?array $profile = ['fullName' => 'Vera Jansen']): PermissionAnswerDocument {
 		$this->made = [];
-		$pdf        = $this->createMock(originalClassName: RecordPdf::class);
+		$pdf        = $this->createMock(type: RecordPdf::class);
 		$pdf->method('make')->willReturnCallback(
 			function (PdfTarget $target, array $data) use ($made): bool {
 				$this->made[] = ['target' => $target, 'data' => $data];
@@ -60,10 +60,10 @@ class PermissionAnswerDocumentTest extends TestCase {
 			}
 		);
 
-		$profiles = $this->createMock(originalClassName: LearnerRefResolverInterface::class);
+		$profiles = $this->createMock(type: LearnerRefResolverInterface::class);
 		$profiles->method('byRef')->willReturn($profile);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => 'nl:'.vsprintf($text, $params));
 
 		return new PermissionAnswerDocument(pdf: $pdf, profiles: $profiles, l10n: $l10n);

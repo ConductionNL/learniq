@@ -31,8 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\WorkGroup;
 
-use OCA\Learniq\Support\FindOrNull;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Support\SystemRowRead;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
 
@@ -42,8 +41,6 @@ use OCP\IUserManager;
  * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-joins-a-work-group-with-a-free-place
  */
 class WorkGroupReader {
-	use FindOrNull;
-
 	private const REGISTER = 'learniq';
 	private const SCHEMA = 'work-group';
 
@@ -211,16 +208,6 @@ class WorkGroupReader {
 	 * @return array<string, mixed>|null
 	 */
 	private function read(string $schema, string $id): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$find = fn () => $this->objects->find(
-			id: $id,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema, render: false),
-			_rbac: false,
-			_multitenancy: false
-		);
-		return $this->findRowWithIdOrNull(find: $find, id: $id);
+		return (new SystemRowRead(objects: $this->objects))->byId(schema: $schema, id: $id);
 	}//end read()
 }//end class

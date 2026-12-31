@@ -128,7 +128,7 @@ class ExamSittingOverviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testASittingOpenRegisterDoesNotKnowIsNull(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willThrowException(new DoesNotExistException('Object not found in any magic table'));
 		$overview = new ExamSittingOverview(objectService: $objects);
 
@@ -192,15 +192,15 @@ class ExamSittingOverviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyIdUntimedSittingAndAGoneClass(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::never())->method('find');
 		$objects->expects(self::never())->method('findAll');
 		$bare = new ExamSittingOverview(objectService: $objects);
 		self::assertNull($bare->sitting(sittingId: ''));
 		self::assertSame([], $bare->coveringAvailability(sitting: ['examPeriodId' => 'per-1', 'startsAt' => 'never']));
 
-		$wired = $this->fx->wire($this->createMock(originalClassName: ObjectService::class));
-		$throwing = $this->createMock(originalClassName: ObjectService::class);
+		$wired = $this->fx->wire($this->createMock(type: ObjectService::class));
+		$throwing = $this->createMock(type: ObjectService::class);
 		$throwing->method('findAll')->willReturnCallback(static fn (array $config = []): array => $wired->findAll($config));
 		$throwing->method('find')->willReturnCallback(
 			static function (int|string $id, ?\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions $options = null) use ($wired) {

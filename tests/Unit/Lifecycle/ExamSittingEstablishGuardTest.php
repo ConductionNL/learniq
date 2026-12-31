@@ -72,12 +72,12 @@ class ExamSittingEstablishGuardTest extends TestCase {
 	 * @return ExamSittingEstablishGuard
 	 */
 	private function guard(array $groups): ExamSittingEstablishGuard {
-		$user        = $this->createMock(originalClassName: IUser::class);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$user        = $this->createMock(type: IUser::class);
+		$userManager = $this->createMock(type: IUserManager::class);
 		$userManager->method('get')->willReturnCallback(
 			static fn (string $uid): ?IUser => ['actor-1' => $user][$uid] ?? null
 		);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
 		return new ExamSittingEstablishGuard(groupManager: $groupManager, userManager: $userManager, logger: new NullLogger());

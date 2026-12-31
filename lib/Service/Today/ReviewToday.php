@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Today;
 
 use DateTimeImmutable;
-use IntlDateFormatter;
 use OCP\IL10N;
 
 /**
@@ -32,6 +31,7 @@ use OCP\IL10N;
  * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
  */
 final class ReviewToday {
+	use TodayDayText;
 	use RowValues;
 
 	/**
@@ -99,13 +99,10 @@ final class ReviewToday {
 		array $marks=[],
 		array $cohorts=[]
 	): array {
-		$tally = new HandInTally();
 		[$mine, $open] = $this->entriesOf(assignments: $assignments, groups: $groups, uid: $uid);
-		$mine          = $tally->count(
-			mine: $mine,
-			open: $open,
-			submissions: $submissions,
-			context: ['uid' => $uid, 'now' => $now, 'markedByHer' => $tally->markedBy(marks: $marks, uid: $uid), 'cohorts' => $cohorts]
+		$mine          = $this->tallied(
+			entries: ['mine' => $mine, 'open' => $open, 'submissions' => $submissions],
+			context: ['uid' => $uid, 'now' => $now, 'marks' => $marks, 'cohorts' => $cohorts]
 		);
 
 		[$shown, $toMark, $arrived] = $this->shownEntries(mine: $mine, now: $now);
@@ -123,6 +120,29 @@ final class ReviewToday {
 			'arrivedLine'  => $this->arrivedLine(arrived: $arrived),
 		];
 	}//end rows()
+
+	/**
+	 * Her assignments with their hand-in counters filled in.
+	 *
+	 * @param array<string, mixed> $entries `mine` (her assignments), `open` (every open one) and `submissions`.
+	 * @param array<string, mixed> $context `uid`, `now`, her submitted `marks` and the other `cohorts`.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function tallied(array $entries, array $context): array {
+		$tally = new HandInTally();
+		return $tally->count(
+			mine: $entries['mine'],
+			open: $entries['open'],
+			submissions: $entries['submissions'],
+			context: [
+				'uid'         => $context['uid'],
+				'now'         => $context['now'],
+				'markedByHer' => $tally->markedBy(marks: $context['marks'], uid: $context['uid']),
+				'cohorts'     => $context['cohorts'],
+			]
+		);
+	}//end tallied()
 
 	/**
 	 * The open assignments, and the ones of her groups with empty counters.
@@ -254,22 +274,9 @@ final class ReviewToday {
 	private function row(array $entry, DateTimeImmutable $now): array {
 		$assignment = (array)$entry['assignment'];
 		$cohort     = (array)($entry['group']['cohort'] ?? []);
-		$expected   = count(array_filter((array)($assignment['learnerRefs'] ?? [])));
-		if ($expected === 0) {
-			$expected = count((array)($cohort['learnerIds'] ?? []));
-		}
-
-		$parts = [];
-		if ($expected > 0) {
-			$parts[] = $this->l10n->t('%1$s of %2$s handed in', [$entry['handedIn'], $expected]);
-		}
-
-		$parts[] = $this->deadlineText(due: $entry['due'], now: $now);
-		$title   = (string)($assignment['title'] ?? '');
-		$name    = (string)($cohort['name'] ?? '');
-		if ($name !== '') {
-			$title .= ' · ' . $name;
-		}
+		$expected   = self::expectedOf(assignment: $assignment, cohort: $cohort);
+		$parts      = [$this->handedInText(entry: $entry, expected: $expected), $this->deadlineText(due: $entry['due'], now: $now)];
+		$title      = (string)($assignment['title'] ?? '') . self::cohortSuffix(name: (string)($cohort['name'] ?? ''));
 
 		return [
 			'id'       => self::idOf(row: $assignment),
@@ -281,6 +288,54 @@ final class ReviewToday {
 			'toMark'   => $entry['open'],
 		];
 	}//end row()
+
+	/**
+	 * How many hand-ins are expected: the learners the assignment names, else the group's size.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 * @param array<string, mixed> $cohort     Its group's cohort.
+	 *
+	 * @return int
+	 */
+	private static function expectedOf(array $assignment, array $cohort): int {
+		$expected = count(array_filter((array)($assignment['learnerRefs'] ?? [])));
+		if ($expected === 0) {
+			$expected = count((array)($cohort['learnerIds'] ?? []));
+		}
+
+		return $expected;
+	}//end expectedOf()
+
+	/**
+	 * "3 of 24 handed in", or '' when nobody is expected.
+	 *
+	 * @param array<string, mixed> $entry    The assignment's entry.
+	 * @param int                  $expected How many hand-ins are expected.
+	 *
+	 * @return string
+	 */
+	private function handedInText(array $entry, int $expected): string {
+		if ($expected === 0) {
+			return '';
+		}
+
+		return $this->l10n->t('%1$s of %2$s handed in', [$entry['handedIn'], $expected]);
+	}//end handedInText()
+
+	/**
+	 * The group's name behind the title, '' when it has none.
+	 *
+	 * @param string $name The group's name.
+	 *
+	 * @return string
+	 */
+	private static function cohortSuffix(string $name): string {
+		if ($name === '') {
+			return '';
+		}
+
+		return ' · ' . $name;
+	}//end cohortSuffix()
 
 	/**
 	 * What the deadline says: today is the last day, the day it closes, or the day it closed.
@@ -307,29 +362,4 @@ final class ReviewToday {
 
 		return $this->l10n->t('deadline was %1$s', [$day]);
 	}//end deadlineText()
-
-	/**
-	 * "vrijdag 9 oktober" in the reader's language.
-	 *
-	 * @param DateTimeImmutable $day The day.
-	 *
-	 * @return string
-	 */
-	private function dayText(DateTimeImmutable $day): string {
-		$formatter = new IntlDateFormatter(
-			$this->l10n->getLanguageCode(),
-			IntlDateFormatter::FULL,
-			IntlDateFormatter::NONE,
-			$day->getTimezone(),
-			IntlDateFormatter::GREGORIAN,
-			'EEEE d MMMM'
-		);
-		$text      = $formatter->format($day);
-
-		if (is_string($text) === false) {
-			return $day->format('Y-m-d');
-		}
-
-		return $text;
-	}//end dayText()
 }//end class

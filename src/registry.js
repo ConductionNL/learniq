@@ -29,6 +29,10 @@ const AssignmentPeerReviewAllocation = lazyComponent(
 	() => import('./components/sections/AssignmentPeerReviewAllocation.vue'),
 	'AssignmentPeerReviewAllocation',
 )
+const ExamCaseDecisions = lazyComponent(
+	() => import('./components/sections/ExamCaseDecisions.vue'),
+	'ExamCaseDecisions',
+)
 const CredentialWalletOffer = lazyComponent(
 	() => import('./components/sections/CredentialWalletOffer.vue'),
 	'CredentialWalletOffer',
@@ -250,10 +254,6 @@ const EvaluationCampaignResultsView = lazyComponent(
 	() => import('./views/EvaluationCampaignResultsView.vue'),
 	'EvaluationCampaignResultsView',
 )
-const ExamCaseDossierView = lazyComponent(
-	() => import('./views/ExamCaseDossierView.vue'),
-	'ExamCaseDossierView',
-)
 const ExportRequestView = lazyComponent(
 	() => import('./views/ExportRequestView.vue'),
 	'ExportRequestView',
@@ -314,10 +314,6 @@ const LeaderboardView = lazyComponent(
 )
 // nav-restructure-dashboards (supersedes ADR-044 cards-collapse): the Learning
 // and People groups land on domain dashboards instead of tile-grid card pages.
-const LearningDashboard = lazyComponent(
-	() => import('./views/LearningDashboard.vue'),
-	'LearningDashboard',
-)
 const LearningPlanEditorView = lazyComponent(
 	() => import('./views/LearningPlanEditorView.vue'),
 	'LearningPlanEditorView',
@@ -403,9 +399,9 @@ const PeerReviewMarkingView = lazyComponent(
 	() => import('./views/PeerReviewMarkingView.vue'),
 	'PeerReviewMarkingView',
 )
-const PeopleDashboard = lazyComponent(
-	() => import('./views/PeopleDashboard.vue'),
-	'PeopleDashboard',
+const GlobalSearchWidget = lazyComponent(
+	() => import('./views/widgets/GlobalSearchWidget.vue'),
+	'GlobalSearchWidget',
 )
 // eportfolio: the learner's evidence-picker portfolio builder and the
 // teacher/praktijkopleider/external-assessor read-only review + grading
@@ -702,7 +698,6 @@ export default {
 	DashboardAdmin: page(DashboardAdmin),
 	DashboardTeacher: page(DashboardTeacher),
 	DashboardStudent: page(DashboardStudent),
-	ExamCaseDossierView: page(ExamCaseDossierView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
 	GroupPlanSubgroupLearnerContext: page(GroupPlanSubgroupLearnerContext),
@@ -713,7 +708,6 @@ export default {
 	ItemAnalysisView: page(ItemAnalysisView),
 	ItemAuthorView: page(ItemAuthorView),
 	LeaderboardView: page(LeaderboardView),
-	LearningDashboard: page(LearningDashboard),
 	LearningRecordImportView: page(LearningRecordImportView),
 	LearningRecordShareVerifyView: page(LearningRecordShareVerifyView),
 	LessonComposer: page(LessonComposer),
@@ -726,7 +720,14 @@ export default {
 	MyKeuzedelen: page(MyKeuzedelen),
 	MyTimetable: page(MyTimetable),
 	PeerReviewMarkingView: page(PeerReviewMarkingView),
-	PeopleDashboard: page(PeopleDashboard),
+	// The People dashboard's fast finder (learniq#4154). It searches several
+	// schemas at once and classifies the query, which no built-in widget does.
+	// @custom-widget-ratchet exclude the People dashboard became a declared page; its finder is the one part no built-in expresses
+	GlobalSearchWidget: {
+		kind: 'widget',
+		component: GlobalSearchWidget,
+		_note: 'Searches learner profiles and cohorts in one box and groups learners, staff and cohorts; object-table and stat read one schema each.',
+	},
 	PortfolioBuilder: page(PortfolioBuilder),
 	PortfolioReviewView: page(PortfolioReviewView),
 	ProctoringReviewQueue: page(ProctoringReviewQueue),
@@ -785,6 +786,11 @@ export default {
 		kind: 'section',
 		component: ExcuseRequestSeen,
 		_note: "The seen line on ExcuseRequestDetail: opening the report posts to /api/attendance/excuse-requests/{id}/seen, which stamps a group teacher's first look (never the lifecycle), and shows who saw it and when. Empty until someone has seen it, and for a reader the server refuses.",
+	},
+	ExamCaseDecisions: {
+		kind: 'section',
+		component: ExamCaseDecisions,
+		_note: 'The decision forms on ExemptionCaseDetail and FraudCaseDetail: start the assessment, grant or reject with a rationale, schedule and hold the hearing, decide with a verdict and sanction, dismiss, and withdraw an exemption request. The forms render for the exam board only; withdrawing is open to staff too.',
 	},
 	CredentialWalletOffer: {
 		kind: 'section',

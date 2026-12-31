@@ -62,7 +62,7 @@ class ElectiveOfferCopiesTest extends TestCase {
 	 */
 	private function copies(): ElectiveOfferCopies {
 		$this->languages = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			fn (array $config): array => match ($config['filters']['schema'] ?? '') {
 				'session' => $this->sessions,
@@ -70,12 +70,12 @@ class ElectiveOfferCopiesTest extends TestCase {
 				default => [],
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
 		$l10n->method('n')->willReturnCallback(
 			static fn (string $one, string $many, int $count): string => str_replace('%n', (string)$count, [1 => $one][$count] ?? $many)
 		);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('findGenericLanguage')->willReturn('nl');
 		$factory->method('get')->willReturnCallback(
 			function (string $app, ?string $lang = null) use ($l10n): IL10N {

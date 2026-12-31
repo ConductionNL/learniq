@@ -132,7 +132,7 @@ mentorComment shape with no concept of a template or section kind. -->
 
 #### Scenario: A templated cohort composes only the sections its template declares
 
-<!-- @e2e tests/e2e/spec-coverage/report-card.spec.ts -->
+<!-- @e2e exclude covered by ReportCardComposerTest::testAGradesAndNarrativeTemplateWritesOnlyThoseSections, ReportCardComposerTest::testComposeWithTemplateLimitsPopulatedSections and ReportCardComposerTest::testRecomposeWithTemplateLimitsPopulatedSections (phpunit): composition is backend logic in ReportCardComposer; report-card.spec.ts does not compose a templated cohort -->
 
 - **GIVEN** a `Cohort` with `reportCardTemplateId` set to a template declaring only `grades` and
   `narrative` sections
@@ -506,11 +506,15 @@ The guardian's `parentReportCards` collection MUST declare `filesDownload: true`
 
 #### Scenario: A guardian downloads her child's report card
 
+<!-- @e2e exclude covered in part by ParentReportCardDownloadTest::testTheReportCardsCollectionDeclaresFilesDownload and ::testOnlyAPublishedCardIsDownloadable (phpunit: the collection opts in to the file download, behind the published filter). Not asserted: the served PDF bytes, which need a running portal. -->
+
 - **GIVEN** a guardian signed in to the portal and a published report card with a PDF for her child
 - **WHEN** she opens her child's report cards and chooses "Download as PDF"
 - **THEN** she receives the PDF
 
 #### Scenario: Another child's report card
+
+<!-- @e2e exclude covered in part by ParentReportCardDownloadTest::testTheDownloadIsScopedToTheGuardiansOwnChildren (phpunit: the download is scoped by the guardian's claim over the child join). Not asserted: the 404 answer itself, which portaliq serves. -->
 
 - **GIVEN** the same guardian and a published report card of a child who is not hers
 - **WHEN** a download of that card's file is requested in her session

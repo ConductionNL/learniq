@@ -444,22 +444,37 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 		assertNoFatalErrors(errors)
 	})
 
+	// learniq#4154: both case routes are declared detail pages; the decision
+	// forms are the ExamCaseDecisions body section, so the manifest assertion
+	// reads the detail pages' bodyWidgets.
 	authed('Exam-board case dossier', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/exam-board/exemptions/:id')).toBe(
-			'ExamCaseDossierView',
-		)
-		expect(manifestComponentFor('/exam-board/fraud-cases/:id')).toBe(
-			'ExamCaseDossierView',
-		)
+		const pages =
+			(
+				effectiveManifest as {
+					pages?: Array<{
+						route?: string
+						type?: string
+						config?: { bodyWidgets?: Array<{ component?: string }> }
+					}>
+				}
+			).pages ?? []
+		for (const route of [
+			'/exam-board/exemptions/:id',
+			'/exam-board/fraud-cases/:id',
+		]) {
+			const detail = pages.find((p) => p.route === route)
+			expect(detail?.type, route).toBe('detail')
+			expect(
+				detail?.config?.bodyWidgets?.map((w) => w.component),
+				route,
+			).toContain('ExamCaseDecisions')
+		}
 		const errors = collectFatalErrors(page)
 		const caseId = await ensureExemptionCase(page)
 		await openPage(
 			page,
 			`/exam-board/exemptions/${caseId}`,
-			'.exam-case-dossier',
-		)
-		await expect(page.locator('.exam-case-dossier__header h1')).toHaveText(
-			/Exemption request/i,
+			'.exam-case-decisions',
 		)
 		await expect(page.getByText(/Case not found/i)).toHaveCount(0)
 		assertNoFatalErrors(errors)

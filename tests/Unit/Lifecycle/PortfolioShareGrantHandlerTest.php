@@ -116,7 +116,7 @@ class PortfolioShareGrantHandlerTest extends TestCase {
 		$shareManager->method('getSharesBy')->willReturn($existingShares);
 		$shareManager->method('newShare')->willReturnCallback(
 			function () use ($newShare) {
-				return ($newShare ?? $this->createMock(originalClassName: IShare::class));
+				return ($newShare ?? $this->createMock(type: IShare::class));
 			}
 		);
 		$shareManager->method('createShare')->willReturnCallback(
@@ -146,7 +146,7 @@ class PortfolioShareGrantHandlerTest extends TestCase {
 			$objectService,
 			$shareManager,
 			$rootFolder,
-			($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			($logger ?? $this->createMock(type: LoggerInterface::class)),
 			\OCA\Learniq\Tests\Support\TransitionScope::resolver()
 		);
 
@@ -416,10 +416,10 @@ class PortfolioShareGrantHandlerTest extends TestCase {
 	 * @return ObjectTransitionedEvent
 	 */
 	private function transition(string $register, string $schema, string $to): ObjectTransitionedEvent {
-		$objectEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$objectEntity = $this->createMock(type: ObjectEntity::class);
 		$objectEntity->method('jsonSerialize')->willReturn($this->teacherShare());
 
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($objectEntity);
 		$event->method('getRegister')->willReturn($register);
 		$event->method('getSchema')->willReturn($schema);
@@ -470,7 +470,7 @@ class PortfolioShareGrantHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testATeacherShareMissingPortfolioOrTeacherIsLoggedAndSkipped(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->exactly(count: 2))->method('warning')->with(
 			$this->stringContains(string: 'missing portfolioId/sharedWithTeacherId'),
 			['id' => 'share-1']
@@ -495,14 +495,14 @@ class PortfolioShareGrantHandlerTest extends TestCase {
 	public function testAnUnresolvableOrOwnerlessPortfolioSharesNothing(): void {
 		$entries = [['evidenceKind' => 'file', 'attachmentRef' => 'a.pdf']];
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'could not be resolved'),
 			['id' => 'share-1', 'pid' => 'portfolio-1']
 		);
 		$this->makeHandler(portfolio: null, entries: $entries, logger: $logger)->handle($this->makeEvent(shareData: $this->teacherShare()));
 
-		$silent = $this->createMock(originalClassName: LoggerInterface::class);
+		$silent = $this->createMock(type: LoggerInterface::class);
 		$silent->expects($this->never())->method('warning');
 		$silent->expects($this->never())->method('info');
 		$ownerless = $this->makeHandler(portfolio: ['id' => 'portfolio-1', 'learnerId' => ''], entries: $entries, logger: $silent);
@@ -521,12 +521,12 @@ class PortfolioShareGrantHandlerTest extends TestCase {
 			['id' => 'entry-0', 'evidenceKind' => 'file', 'attachmentRef' => ''],
 			['id' => 'entry-1', 'evidenceKind' => 'file', 'attachmentRef' => 'a.pdf'],
 		];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'granted'),
 			['id' => 'share-1', 'n' => 1, 't' => 'teacher-mentor']
 		);
-		$share = $this->createMock(originalClassName: IShare::class);
+		$share = $this->createMock(type: IShare::class);
 		$share->expects($this->once())->method('setShareType')->with(IShare::TYPE_USER);
 		$share->expects($this->once())->method('setSharedWith')->with('teacher-mentor');
 		$share->expects($this->once())->method('setSharedBy')->with('learner-7');
@@ -549,11 +549,11 @@ class PortfolioShareGrantHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileAlreadySharedWithTheTeacherIsNotSharedAgain(): void {
-		$other = $this->createMock(originalClassName: IShare::class);
+		$other = $this->createMock(type: IShare::class);
 		$other->method('getSharedWith')->willReturn('someone-else');
-		$same = $this->createMock(originalClassName: IShare::class);
+		$same = $this->createMock(type: IShare::class);
 		$same->method('getSharedWith')->willReturn('teacher-mentor');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->anything(),
 			$this->callback(callback: static fn (array $ctx): bool => $ctx['n'] === 1)
@@ -576,7 +576,7 @@ class PortfolioShareGrantHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingCreateShareIsLoggedAndNotCounted(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'Failed to create NC Files share'),
 			['ref' => 'a.pdf', 'teacher' => 'teacher-mentor', 'msg' => 'quota exceeded']

@@ -394,6 +394,7 @@ The school MUST be able to keep `school-event` records (title, start, end, kind,
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A trip for another group stays off Vera's page
+<!-- @e2e exclude covered by ParentRecordPageTest::testTheCalendarJoinsTheChildsSchool (the school-event source declares recordGroupsField cohortIds, so an event narrows to the child's groups) (phpunit) and portaliq tests/record-page.spec.mjs (the portal drops an event of another group, node unit test) -->
 - GIVEN a school event for Groep 4 only
 - WHEN Fatima opens Vera (Groep 7)
 - THEN the event is not on Vera's page
@@ -1133,6 +1134,7 @@ The pupil's grades page MUST offer "Cijfers per vak", which opens her subject pa
 
 #### Scenario: A support lesson of another subject stays off the page
 
+<!-- @e2e exclude covered by StudentSubjectPageTest::testHerSupportLessonsAreNarrowedOnTheSubject (the block narrows the offers on the page's courseId) (phpunit) and portaliq tests/record-page.spec.mjs (the portal does the narrowing, node unit test) -->
 - **GIVEN** an open offer for her group whose `courseId` names Economie
 - **WHEN** Fenna opens Wiskunde A
 - **THEN** that offer is not listed under Steunlessen
@@ -1883,6 +1885,7 @@ The `praktijkopleider` manifest MUST pass through `PortalLabelTranslator`. Every
 Every Dutch string of the pupil's and student's portal MUST address her with "je", never "u" or "uw".
 
 #### Scenario: Milan reports an absence
+<!-- @e2e exclude covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testThePupilsAbsenceFormAddressesHerWithJe (phpunit): the student manifest's absence form arrives in Dutch with "Eerste dag dat je afwezig bent", and none of its visible strings says "u" or "uw"; the rendered form is not driven -->
 - **GIVEN** Milan reads his portal in Dutch
 - **WHEN** he opens the absence form
 - **THEN** it reads "Eerste dag dat je afwezig bent", not "u"

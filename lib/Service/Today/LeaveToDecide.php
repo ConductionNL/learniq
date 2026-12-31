@@ -24,7 +24,6 @@ namespace OCA\Learniq\Service\Today;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use IntlDateFormatter;
 use OCP\IL10N;
 
 /**
@@ -34,6 +33,7 @@ use OCP\IL10N;
  */
 final class LeaveToDecide {
 	use RowValues;
+	use TodayDayText;
 
 	/**
 	 * Where a request opens, the detail page of the leave list (LeaveRequestDetail).
@@ -77,18 +77,8 @@ final class LeaveToDecide {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
 	 */
 	public function rows(array $requests, array $profiles, DateTimeZone $zone): array {
-		$waiting = array_values(
-			array_filter(
-				$requests,
-				static fn ($request): bool => is_array($request) === true && ($request['lifecycle'] ?? '') === 'submitted'
-			)
-		);
-		usort(
-			$waiting,
-			static fn (array $one, array $other): int => self::order(request: $one) <=> self::order(request: $other)
-		);
-
-		$rows = [];
+		$waiting = self::waitingOf(requests: $requests);
+		$rows    = [];
 		foreach (array_slice($waiting, 0, self::LIMIT) as $request) {
 			$id      = self::idOf(row: $request);
 			$profile = (array)($profiles[(string)($request['learnerRef'] ?? '')] ?? []);
@@ -100,13 +90,45 @@ final class LeaveToDecide {
 			];
 		}
 
-		$pill = '';
-		if ($waiting !== []) {
-			$pill = $this->l10n->n('%n new', '%n new', count($waiting));
+		return ['rows' => $rows, 'waiting' => count($waiting), 'pill' => $this->pillOf(waiting: count($waiting))];
+	}//end rows()
+
+	/**
+	 * The requests that wait for a decision, the one to decide first on top.
+	 *
+	 * @param list<array<string, mixed>> $requests The leave requests the reader may read.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function waitingOf(array $requests): array {
+		$waiting = array_values(
+			array_filter(
+				$requests,
+				static fn ($request): bool => is_array($request) === true && ($request['lifecycle'] ?? '') === 'submitted'
+			)
+		);
+		usort(
+			$waiting,
+			static fn (array $one, array $other): int => self::order(request: $one) <=> self::order(request: $other)
+		);
+
+		return $waiting;
+	}//end waitingOf()
+
+	/**
+	 * The card's header pill ("2 new"), empty when no request waits.
+	 *
+	 * @param int $waiting How many requests wait.
+	 *
+	 * @return string
+	 */
+	private function pillOf(int $waiting): string {
+		if ($waiting === 0) {
+			return '';
 		}
 
-		return ['rows' => $rows, 'waiting' => count($waiting), 'pill' => $pill];
-	}//end rows()
+		return $this->l10n->n('%n new', '%n new', $waiting);
+	}//end pillOf()
 
 	/**
 	 * Where a request sorts: by the date the school must decide by, then by its first day.
@@ -164,46 +186,34 @@ final class LeaveToDecide {
 			return $reason;
 		}
 
-		$from = new DateTimeImmutable($from->format('Y-m-d'), $zone);
+		$from  = new DateTimeImmutable($from->format('Y-m-d'), $zone);
 		$until = self::moment(value: $request['dateTo'] ?? null);
 		if ($until === null || $until->format('Y-m-d') <= $from->format('Y-m-d')) {
-			return $this->l10n->t('%1$s on %2$s', [$reason, $this->day(day: $from, pattern: 'EEEE d MMMM')]);
+			return $this->l10n->t('%1$s on %2$s', [$reason, $this->dayInPattern(day: $from, pattern: 'EEEE d MMMM')]);
 		}
 
-		$until = new DateTimeImmutable($until->format('Y-m-d'), $zone);
-		$first = 'EEEE d';
+		return $this->spanText(reason: $reason, days: [$from, new DateTimeImmutable($until->format('Y-m-d'), $zone)]);
+	}//end what()
+
+	/**
+	 * The reason with the first and last day of a longer request; the month of the first day is left out within one month.
+	 *
+	 * @param string                                            $reason The reason.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $days   The first and the last day.
+	 *
+	 * @return string
+	 */
+	private function spanText(string $reason, array $days): string {
+		[$from, $until] = $days;
+		$first          = 'EEEE d';
 		if ($from->format('Y-m') !== $until->format('Y-m')) {
 			$first = 'EEEE d MMMM';
 		}
 
 		return $this->l10n->t(
 			'%1$s from %2$s to %3$s',
-			[$reason, $this->day(day: $from, pattern: $first), $this->day(day: $until, pattern: 'EEEE d MMMM')]
+			[$reason, $this->dayInPattern(day: $from, pattern: $first), $this->dayInPattern(day: $until, pattern: 'EEEE d MMMM')]
 		);
-	}//end what()
+	}//end spanText()
 
-	/**
-	 * A day in the reader's language.
-	 *
-	 * @param DateTimeImmutable $day     The day.
-	 * @param string            $pattern The ICU pattern.
-	 *
-	 * @return string
-	 */
-	private function day(DateTimeImmutable $day, string $pattern): string {
-		$formatter = new IntlDateFormatter(
-			$this->l10n->getLanguageCode(),
-			IntlDateFormatter::FULL,
-			IntlDateFormatter::NONE,
-			$day->getTimezone(),
-			IntlDateFormatter::GREGORIAN,
-			$pattern
-		);
-		$text      = $formatter->format($day);
-		if (is_string($text) === false) {
-			return $day->format('Y-m-d');
-		}
-
-		return $text;
-	}//end day()
 }//end class

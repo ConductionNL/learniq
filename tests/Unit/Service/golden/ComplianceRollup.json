@@ -58,58 +58,7 @@
             }
         },
         {
-            "isLearnerCovered": [
-                "p-ann",
-                "VCA",
-                "2026-03-15T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "ann",
-                "VCA",
-                "2026-03-15T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-ann",
-                "GDPR",
-                "2026-03-15T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "ann",
-                "GDPR",
-                "2026-03-15T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-bob",
-                "BOARD",
-                "2026-03-15T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-cas",
-                "GDPR",
-                "2026-03-15T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-dee",
-                "GDPR",
-                "2026-03-15T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "dee",
-                "GDPR",
+            "coveredPairs": [
                 "2026-03-15T08:00:00+00:00"
             ]
         },
@@ -255,72 +204,7 @@
             }
         },
         {
-            "isLearnerCovered": [
-                "p-ann",
-                "VCA",
-                "2026-07-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "ann",
-                "VCA",
-                "2026-07-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-ann",
-                "GDPR",
-                "2026-07-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "ann",
-                "GDPR",
-                "2026-07-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-bob",
-                "GDPR",
-                "2026-07-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "bob",
-                "GDPR",
-                "2026-07-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-bob",
-                "BOARD",
-                "2026-07-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-cas",
-                "GDPR",
-                "2026-07-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-dee",
-                "GDPR",
-                "2026-07-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "dee",
-                "GDPR",
+            "coveredPairs": [
                 "2026-07-01T08:00:00+00:00"
             ]
         },
@@ -466,79 +350,7 @@
             }
         },
         {
-            "isLearnerCovered": [
-                "p-ann",
-                "VCA",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "ann",
-                "VCA",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-ann",
-                "GDPR",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "ann",
-                "GDPR",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-bob",
-                "GDPR",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "bob",
-                "GDPR",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-bob",
-                "BOARD",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-cas",
-                "GDPR",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-cas",
-                "BOARD",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "p-dee",
-                "GDPR",
-                "2027-02-01T08:00:00+00:00"
-            ]
-        },
-        {
-            "isLearnerCovered": [
-                "dee",
-                "GDPR",
+            "coveredPairs": [
                 "2027-02-01T08:00:00+00:00"
             ]
         },

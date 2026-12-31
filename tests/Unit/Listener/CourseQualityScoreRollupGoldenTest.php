@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +45,7 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * RECORD_GOLDEN=1 the file is written instead of compared.
  */
 #[CoversClass(\OCA\Learniq\Listener\CourseQualityScoreRollupHandler::class)]
-#[CoversClass(\OCA\Learniq\Listener\PicksFields::class)]
+#[CoversTrait(\OCA\Learniq\Listener\PicksFields::class)]
 #[UsesClass(\OCA\Learniq\Service\ListenerSchemaResolver::class)]
 class CourseQualityScoreRollupGoldenTest extends TestCase {
 

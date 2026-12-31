@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { canWithdrawExemption, isExamBoard } from '../../src/utils/examBoard.js'
+import { canWithdrawExemption, fraudDecisionPayload, isExamBoard } from '../../src/utils/examBoard.js'
 
 test('the exam board and admins are the exam board', () => {
 	assert.equal(isExamBoard(['admin', 'student', 'exam-board']), true)
@@ -28,8 +28,8 @@ test('staff and the exam board may withdraw an exemption request, a learner may 
 	assert.equal(canWithdrawExemption(['student']), false)
 })
 
-test('the dossier gates its decision forms and internals on the exam board, not on isAdmin', () => {
-	const source = readFileSync(new URL('../../src/views/ExamCaseDossierView.vue', import.meta.url), 'utf8')
+test('the decision section gates its decision forms on the exam board, not on isAdmin', () => {
+	const source = readFileSync(new URL('../../src/components/sections/ExamCaseDecisions.vue', import.meta.url), 'utf8')
 	assert.doesNotMatch(source, /isAdmin/)
 	assert.match(source, /isExamBoard\(/)
 	for (const action of ['startAssessment', 'grantExemption', 'rejectExemption', 'scheduleHearing', 'holdHearing', 'decideFraudCase', 'dismissFraudCase']) {
@@ -40,4 +40,14 @@ test('the dossier gates its decision forms and internals on the exam board, not 
 		assert.match(block[1], /^\s*canDecide\s*&&/, `${action} is not gated on canDecide`)
 		assert.ok(!source.slice(block.index, button).includes('</div>'), `${action} sits outside its gated block`)
 	}
+})
+
+test('a proven fraud decision carries the sanction', () => {
+	const form = { verdict: 'fraud-proven', decisionRationale: 'Copied answers', sanctionType: 'suspension', sanctionDurationMonths: 6, sanctionScope: 'course' }
+	assert.deepEqual(fraudDecisionPayload(form), form)
+})
+
+test('an unfounded decision drops a sanction left in the form', () => {
+	const form = { verdict: 'unfounded', decisionRationale: 'No evidence', sanctionType: 'warning', sanctionDurationMonths: 3, sanctionScope: 'course' }
+	assert.deepEqual(fraudDecisionPayload(form), { verdict: 'unfounded', decisionRationale: 'No evidence' })
 })

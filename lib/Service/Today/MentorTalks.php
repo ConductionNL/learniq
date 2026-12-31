@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Today;
 
 use DateTimeImmutable;
-use IntlDateFormatter;
 use OCP\IL10N;
 
 /**
@@ -37,6 +36,8 @@ use OCP\IL10N;
  * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-her-mentor-talks-of-next-week-per-day
  */
 final class MentorTalks {
+	use TodayDayText;
+	use TodayMoment;
 
 	/**
 	 * Times a day lists by name; the rest of the day is one line.
@@ -405,50 +406,7 @@ final class MentorTalks {
 		return in_array((string)($slot['lifecycle'] ?? ''), self::CHOSEN, true) === true;
 	}//end chosen()
 
-	/**
-	 * An ISO moment in the time zone of now, or null.
-	 *
-	 * @param string            $value The ISO 8601 text.
-	 * @param DateTimeImmutable $now   Now.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private static function moment(string $value, DateTimeImmutable $now): ?DateTimeImmutable {
-		if (trim($value) === '') {
-			return null;
-		}
 
-		try {
-			return (new DateTimeImmutable($value, $now->getTimezone()))->setTimezone($now->getTimezone());
-		} catch (\Exception) {
-			return null;
-		}
-	}//end moment()
-
-	/**
-	 * "dinsdag 13 oktober" in the reader's language.
-	 *
-	 * @param DateTimeImmutable $day The day.
-	 *
-	 * @return string
-	 */
-	private function dayText(DateTimeImmutable $day): string {
-		$formatter = new IntlDateFormatter(
-			$this->l10n->getLanguageCode(),
-			IntlDateFormatter::FULL,
-			IntlDateFormatter::NONE,
-			$day->getTimezone(),
-			IntlDateFormatter::GREGORIAN,
-			'EEEE d MMMM'
-		);
-		$text      = $formatter->format($day);
-
-		if (is_string($text) === false) {
-			return $day->format('Y-m-d');
-		}
-
-		return $text;
-	}//end dayText()
 
 	/**
 	 * The text with a capital first letter, as a heading.

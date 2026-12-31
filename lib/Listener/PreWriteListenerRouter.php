@@ -32,6 +32,7 @@ use OCA\Learniq\Listener\AssessmentAttemptGateListener;
 use OCA\Learniq\Listener\AssessmentAttemptTimeLimitListener;
 use OCA\Learniq\Listener\AssessmentResultIntegrityListener;
 use OCA\Learniq\Listener\AssignmentLearnerRefsStamp;
+use OCA\Learniq\Listener\AttestationActorIpStamp;
 use OCA\Learniq\Listener\AttestationFreezeListener;
 use OCA\Learniq\Listener\BpvPlacementPhaseStamp;
 use OCA\Learniq\Listener\BpvVisitProposalStamp;
@@ -57,6 +58,7 @@ use OCA\Learniq\Listener\HrFieldOwnershipGuard;
 use OCA\Learniq\Listener\InvigilatorAssignmentCheck;
 use OCA\Learniq\Listener\LearnerUserIdStamp;
 use OCA\Learniq\Listener\LearningRecordOwnerStamp;
+use OCA\Learniq\Listener\LearningPlanTemplateStamp;
 use OCA\Learniq\Listener\LeaveRequestPortalStamp;
 use OCA\Learniq\Listener\LeaveRequestSchoolDaysStamp;
 use OCA\Learniq\Listener\LessonNextStepGuard;
@@ -150,6 +152,8 @@ class PreWriteListenerRouter implements IEventListener {
 		[ObjectUpdatingEvent::class, AssessmentResultIntegrityListener::class, ['assessment-result']],
 		[ObjectUpdatingEvent::class, LvsResultFreezeListener::class, ['lvs-result']],
 		[ObjectUpdatingEvent::class, AttestationFreezeListener::class, ['attestation']],
+		[ObjectCreatingEvent::class, AttestationActorIpStamp::class, ['attestation']],
+		[ObjectUpdatingEvent::class, AttestationActorIpStamp::class, ['attestation']],
 		[ObjectCreatingEvent::class, ProctoringFlagReviewGuard::class, ['proctoring-session']],
 		[ObjectUpdatingEvent::class, ProctoringFlagReviewGuard::class, ['proctoring-session']],
 		[ObjectCreatingEvent::class, SubmissionOwnerStamp::class, ['submission']],
@@ -189,6 +193,7 @@ class PreWriteListenerRouter implements IEventListener {
 		[ObjectUpdatingEvent::class, ReadableCopyStamp::class, self::READABLE_COPY_SLUGS],
 		[ObjectUpdatingEvent::class, MaterialAttributionKeeper::class, ['material']],
 		[ObjectCreatingEvent::class, CourseNoticeStamp::class, ['course-notice']],
+		[ObjectCreatingEvent::class, LearningPlanTemplateStamp::class, ['learning-plan']],
 		[ObjectUpdatingEvent::class, CourseNoticeStamp::class, ['course-notice']],
 		[ObjectCreatingEvent::class, HourWeekSubmissionStamp::class, ['bpv-hour-week']],
 		[ObjectUpdatingEvent::class, HourWeekSubmissionStamp::class, ['bpv-hour-week']],

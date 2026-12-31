@@ -36,7 +36,7 @@ class AbsenceToReportTest extends TestCase {
 			'Mentor %1$s · %2$s'       => 'Mentor %1$s · %2$s',
 			'A pupil'                  => 'Een leerling',
 		];
-		$l10n  = $this->createMock(originalClassName: IL10N::class);
+		$l10n  = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, array $parameters=[]) use ($dutch): string {
 				$text = ($dutch[$text] ?? $text);

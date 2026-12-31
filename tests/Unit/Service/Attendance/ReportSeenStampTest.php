@@ -93,9 +93,9 @@ class ReportSeenStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeenOneStampsHerFirstLookOnTheReportsOwnPage(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'x-sami', 'learnerId' => 'sami', 'lifecycle' => 'submitted', 'teacherIds' => ['esra']]);
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects(self::once())->method('find')->with(
 			'x-sami',
 			self::callback(
@@ -113,7 +113,7 @@ class ReportSeenStampTest extends TestCase {
 			self::callback(callback: static fn (ObjectSaveOptions $options): bool => $options->uuid === 'x-sami'),
 			false
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1791180720);
 
 		$report = (new ReportSeenStamp(objectService: $objects, time: $time))->seenOne(reportId: 'x-sami', userId: 'esra');
@@ -130,7 +130,7 @@ class ReportSeenStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeenOneWritesNothingButTheFirstLookOfAGroupTeacher(): void {
-		$seen = $this->createMock(originalClassName: ObjectEntity::class);
+		$seen = $this->createMock(type: ObjectEntity::class);
 		$seen->method('jsonSerialize')->willReturn(
 			[
 				'id' => 'x-ella',
@@ -140,12 +140,12 @@ class ReportSeenStampTest extends TestCase {
 				'seenAt' => '2026-10-04T10:00:00+00:00'
 			]
 		);
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			static fn (int|string $id): ?ObjectEntity => ($id === 'x-ella' ? $seen : null)
 		);
 		$objects->expects(self::never())->method('saveObject');
-		$stamp = new ReportSeenStamp(objectService: $objects, time: $this->createMock(originalClassName: ITimeFactory::class));
+		$stamp = new ReportSeenStamp(objectService: $objects, time: $this->createMock(type: ITimeFactory::class));
 
 		self::assertSame(expected: 'bram', actual: $stamp->seenOne(reportId: 'x-ella', userId: 'esra')['seenBy'], message: 'the first look stays');
 		self::assertSame(
@@ -165,16 +165,16 @@ class ReportSeenStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeenOneFallsBackToTheIdItWasOpenedBy(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 42, 'lifecycle' => 'submitted', 'teacherIds' => ['esra']]);
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturn($entity);
 		$objects->expects(self::once())->method('saveObject')->with(
 			self::anything(),
 			self::callback(callback: static fn (ObjectSaveOptions $options): bool => $options->uuid === 'x-noid'),
 			false
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1791180720);
 
 		$report = (new ReportSeenStamp(objectService: $objects, time: $time))->seenOne(reportId: 'x-noid', userId: 'esra');

@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
-const views = ['LearniqDashboards', 'PeopleDashboard', 'LearningDashboard']
+// People, Learning and the learner home are declared dashboard pages now; only LearniqDashboards is still a component.
+const views = ['LearniqDashboards']
 
 for (const view of views) {
 	test(`${view} draws its dashboard cards without an Actions menu`, () => {

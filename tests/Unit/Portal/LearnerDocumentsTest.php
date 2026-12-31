@@ -73,7 +73,7 @@ class LearnerDocumentsTest extends TestCase {
 	 * @return LearnerDocuments
 	 */
 	private function reader(array $rows, array $files): LearnerDocuments {
-		$store = $this->createMock(originalClassName: ObjectService::class);
+		$store = $this->createMock(type: ObjectService::class);
 		$store->method('findAll')->willReturnCallback(
 			function (array $config) use ($rows): array {
 				$schema          = $config['filters']['schema'];
@@ -97,7 +97,7 @@ class LearnerDocumentsTest extends TestCase {
 
 				foreach ($answer as $row) {
 					if ((string)($row['id'] ?? '') === (string)$id) {
-						$entity = $this->createMock(originalClassName: ObjectEntity::class);
+						$entity = $this->createMock(type: ObjectEntity::class);
 						$entity->method('jsonSerialize')->willReturn($row);
 						return $entity;
 					}
@@ -106,13 +106,13 @@ class LearnerDocumentsTest extends TestCase {
 				return null;
 			}
 		);
-		$fileService = $this->createMock(originalClassName: FileService::class);
+		$fileService = $this->createMock(type: FileService::class);
 		$fileService->method('getFiles')->willReturnCallback(static fn (string $object): array => ($files[$object] ?? []));
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->with('learniq')->willReturn($l10n);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new LearnerDocuments(
 			objectService: $store,
@@ -131,7 +131,7 @@ class LearnerDocumentsTest extends TestCase {
 	 * @return File
 	 */
 	private function file(int $id, string $name): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn($id);
 		$file->method('getName')->willReturn($name);
 		$file->method('getMimetype')->willReturn('application/pdf');
@@ -257,7 +257,7 @@ class LearnerDocumentsTest extends TestCase {
 	 */
 	public function testTheSigningStateInWords(): void {
 		$reader = $this->reader(rows: [], files: []);
-		$l10n   = $this->createMock(originalClassName: IL10N::class);
+		$l10n   = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$signed = static fn (string ...$roles): array => array_map(static fn (string $role): array => ['signerRole' => $role], $roles);
 
@@ -387,7 +387,7 @@ class LearnerDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEntityRowsFailedReadsAndIdlessPlacements(): void {
-		$credential = $this->createMock(originalClassName: ObjectEntity::class);
+		$credential = $this->createMock(type: ObjectEntity::class);
 		$credential->method('jsonSerialize')->willReturn(['id' => 'cr-1', 'enrolmentId' => 'enr-2', 'lifecycle' => 'issued']);
 		$reader = $this->reader(
 			rows: [

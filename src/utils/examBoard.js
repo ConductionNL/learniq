@@ -36,3 +36,25 @@ export function isExamBoard(dashboardRoles) {
 export function canWithdrawExemption(dashboardRoles) {
 	return isExamBoard(dashboardRoles) || canSeeHandInStatus(dashboardRoles)
 }
+
+/**
+ * The payload of a fraud case's `decide` transition: the verdict and its
+ * rationale, plus the sanction only when fraud is proven, so an unfounded
+ * verdict never carries a sanction left over in the form.
+ *
+ * @param {object} form The decision form (verdict, decisionRationale, sanctionType, sanctionDurationMonths, sanctionScope).
+ * @return {object} The fields the server-side guard reads with the transition.
+ * @spec openspec/specs/exam-board/spec.md#requirement-fraudcase-read-access-is-restricted-hearing-decision-internals-are-withheld-by-the-server
+ */
+export function fraudDecisionPayload(form) {
+	const payload = {
+		verdict: form.verdict,
+		decisionRationale: form.decisionRationale,
+	}
+	if (form.verdict === 'fraud-proven') {
+		payload.sanctionType = form.sanctionType
+		payload.sanctionDurationMonths = form.sanctionDurationMonths
+		payload.sanctionScope = form.sanctionScope
+	}
+	return payload
+}

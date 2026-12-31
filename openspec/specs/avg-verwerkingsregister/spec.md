@@ -27,6 +27,7 @@ lifecycle. No seed entry copies personal-data values, and scholiq ships no notif
 definition, or validation code for this capability.
 
 #### Scenario: Fresh install seeds the register as drafts
+<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testFreshInstallSeedsTheLearnerAdministrationAndDossierActivitiesAsDrafts (phpunit: the register declares the seeded activities as drafts with their data categories); the import itself is OpenRegister's -->
 
 
 - **GIVEN** a fresh scholiq install completing its register import
