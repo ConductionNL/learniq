@@ -332,6 +332,7 @@ The Submission authorization MUST let every signed-in user create a submission, 
 - **THEN** the draft is created, the file attached and the submission lands in `submitted`
 
 #### Scenario: A learner hands in late work after the deadline
+@e2e exclude Lifecycle guard and portal write; covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php (testAfterTheWindowOnlySubmitLatePasses, testRegisterDeclaresSubmitLateIntoLate) and tests/Unit/Service/Portal/PortalSubmissionHandInTest.php (testAfterTheDeadlineLateWorkIsHandedInLate)
 - **GIVEN** an assignment whose deadline has passed and that accepts late work
 - **WHEN** the learner hands in on the hand-in screen
 - **THEN** the screen fires `submitLate`, the submission lands in `late`, and `submit` on the same draft is refused with a reason
@@ -492,7 +493,7 @@ the `instructors`, `compliance-officers` and `team-leads` groups only. When `reo
 Submission's learners MUST receive a `resubmissionRequested` notification.
 
 #### Scenario: A teacher reopens returned work with a new date
-
+@e2e exclude Declared lifecycle transition; covered by tests/Unit/Settings/SubmissionResubmissionRegisterTest.php (testReopenRequiresTheDateAndStaff: returned to draft with the date required; testReopenNotifiesTheLearners)
 
 - **GIVEN** a Submission in `returned`
 - **WHEN** a teacher chooses "Ask to hand in again" and enters a date

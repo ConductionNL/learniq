@@ -647,6 +647,7 @@ const SIMPLE_MAIN_BY_ROLE = {
 /** The one page that gains a menu entry it never had. Everything else mirrors the full menu. */
 const NEW_DOORS = ['Cohorts']
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-full-structure-is-unchanged
 test('the full profile is exactly the plain manifest build', () => {
 	const plain = buildManifest(
 		structuredClone(BASE),
@@ -730,6 +731,8 @@ test('menu-layout.json holds no profile key, so the full profile cannot gain an 
 	assert.equal(FULL.pages, undefined)
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-every-page-keeps-its-route
+// @spec openspec/specs/navigation/spec.md#scenario-an-overlay-only-appends
 test('both profiles hold the same pages, and an overlay only appends', () => {
 	// Compared without the full profile's pageDefaults, which hold back a
 	// library default the simple profile takes (tested above).
@@ -841,6 +844,11 @@ test('the simple menu is flat, in order, and under two captions', () => {
 	assert.equal(new Set(orders).size, orders.length, 'two entries share an order')
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-a-teacher-sees-the-top-block-and-two-groups
+// @spec openspec/specs/navigation/spec.md#scenario-the-teachers-onderwijs-group-has-no-sub-items
+// @spec openspec/specs/navigation/spec.md#scenario-the-teachers-leerlingen-group-has-no-sub-items
+// @spec openspec/specs/navigation/spec.md#scenario-a-teachers-sidebar-holds-ten-items-in-three-blocks
+// @spec openspec/specs/navigation/spec.md#scenario-a-teacher-sees-the-teachers-ten
 test('each role sees its own menu', () => {
 	for (const [role, expected] of Object.entries(SIMPLE_MAIN_BY_ROLE)) {
 		const ids = mainOf(build(SIMPLE, role))
@@ -863,6 +871,7 @@ test('a team lead finds Export course package in the settings foldout of the sim
 	assert.ok(!settingsIds('learner').includes('CoursePackageExportMenu'), 'learner')
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-no-role-goes-over-the-ceiling-in-any-segment
 test('no role gets more than ten main entries, an administrator twelve, a flag two more', () => {
 	for (const state of [NEVER, ...CHOSEN]) {
 		for (const role of ROLES) {
@@ -929,6 +938,7 @@ test('a gate in the simple file names only roles the resolver can emit', () => {
 	}
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-simple-menu-never-widens-a-gate
 test('the simple menu never shows a role a page the full menu does not show it', () => {
 	for (const state of [NEVER, ...CHOSEN]) {
 		for (const role of ROLES) {
@@ -986,6 +996,7 @@ test('no entry and no link opens a page that needs something in its address', ()
 	}
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-an-unlinked-entry-is-named
 test('nothing the full menu offers a role is lost without being named', () => {
 	for (const role of ROLES) {
 		assert.deepEqual(
@@ -1172,6 +1183,8 @@ test('the BPV coach view is gated to the roles the BPV menu items are for', () =
 
 // @spec openspec/specs/dashboard/spec.md#scenario-a-learner-keeps-the-role-dashboard
 // @spec openspec/specs/dashboard/spec.md#scenario-the-full-structure-is-unchanged
+// @spec openspec/specs/navigation/spec.md#scenario-app-root-lands-on-vandaag
+// @spec openspec/specs/navigation/spec.md#scenario-the-links-exist-in-the-simple-structure-only
 test('the page at / is the Today dashboard for the teaching roles, in the simple structure only', () => {
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
@@ -1938,6 +1951,7 @@ function buildNav(
 	}).nav
 }
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-brand-block-names-the-instance
 test('the simple navigation opens with the brand block, named after the instance', () => {
 	assert.deepEqual(buildNav(SIMPLE, 'instructor').brand, {
 		name: 'learniq',
@@ -1947,6 +1961,7 @@ test('the simple navigation opens with the brand block, named after the instance
 	assert.ok(!/Zuiddrecht|Gemeente|school/i.test(JSON.stringify(SIMPLE.nav.brand)))
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-instance-has-no-theming-answer
 test('a theming value the instance does not answer stays empty, never a guess', () => {
 	assert.deepEqual(buildNav(SIMPLE, 'instructor', null).brand, {
 		name: 'learniq',
@@ -1956,6 +1971,7 @@ test('a theming value the instance does not answer stays empty, never a guess', 
 	assert.equal(buildNav(SIMPLE, 'instructor', { name: 'X' }).brand.logo, '')
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-button-follows-the-role
 test('the primary button opens the register of today, for the Today roles only', () => {
 	for (const role of TODAY_ROLES) {
 		const action = buildNav(SIMPLE, role).primaryAction
@@ -2115,6 +2131,7 @@ test('the two lists on Today open what they show', () => {
 	assert.equal(flags.content.viewAllRoute.name, card.content.actions[0].route.name)
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-brand-block-shows-the-emblem-not-the-wordmark
 test('the brand block shows the emblem, not the whole wordmark, when the set ships one', () => {
 	// The board's brand block holds the shield only; the theming logo is the
 	// full wordmark, which then stood twice beside the app name (seen live on

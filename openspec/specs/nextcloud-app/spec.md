@@ -236,6 +236,8 @@ A learner MUST be able to run the transitions a learner screen fires on a row th
 The system MUST persist `LearniqSettings` (`segment`: `po`/`vo`/`mbo`/`he`/`corporate`, default `corporate`) as a flat, un-lifecycled singleton OpenRegister object, mirroring the `SovereigntyPolicy` singleton convention.
 
 #### Scenario: An administrator records the school's segment
+
+<!-- @e2e exclude covered in part by SegmentFeatureFlagsRegisterTest::testLearniqSettingsIsAFlatSingletonDefaultingToCorporate (phpunit: `LearniqSettings` is a flat singleton whose `segment` enum accepts `po`, with `corporate` as the default). Not asserted: that the value persists, which is OpenRegister's storage -->
 - **GIVEN** the `LearniqSettings` schema is registered
 - **WHEN** an administrator sets `segment` to `po`
 - **THEN** the value persists on the `LearniqSettings` object
