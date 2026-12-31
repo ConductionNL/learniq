@@ -54,6 +54,7 @@ class StudentGradeLineTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupils-grade-shows-its-subject-and-weight
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-double-weight-grade
 	 */
 	public function testGradesProjectSubjectTestChapterAndWeight(): void {
 		$fields = $this->gradesCollection()['fields'];

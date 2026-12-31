@@ -905,6 +905,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-parent-audience-exposes-per-child-and-per-guardian-group-directory-data-req-pcon-006
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-guardian-with-two-children-sees-a-directory-naming-both
 	 */
 	public function testParentChildrenCollectionMatchesDirectly(): void {
 		$manifest = $this->provider->getContribution(self::PARENT_SUBJECT);

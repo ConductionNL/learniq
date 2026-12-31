@@ -170,6 +170,7 @@ class GuardianSitePagesTest extends TestCase {
 	 * collection page keeps its route and leaves the menu.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-menu-names-each-child
 	 */
 	public function testTheGuardianMenuIsGroupedPerChild(): void {
 		$pages = self::pages(audience: 'parent');

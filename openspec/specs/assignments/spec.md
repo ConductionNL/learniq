@@ -877,6 +877,7 @@ When every allocated mark on a submission is `submitted`, the marking screen MUS
 - **AND** the submission records the coordinator as the person who set the final grade
 
 #### Scenario: The average rule proposes a grade and waits for a person
+@e2e exclude Marking-screen state proven by tests/unit-js/markSubmissionFinalGradeProposal.test.mjs (the average rule fills the final grade field with 7,2 and the screen issues no write request; the manual rule leaves it empty); no DOM-only behaviour beyond that state
 
 - **GIVEN** the same two marks and the rule average
 - **WHEN** the coordinator opens the marking screen

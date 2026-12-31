@@ -111,6 +111,7 @@ class AttendanceSummaryCalculatorTest extends TestCase {
 	 * Two absences on one day count as one day; one unexcused makes it unauthorised.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-day-with-an-excused-and-an-unexcused-lesson-counts-once-without-permission
 	 */
 	public function testADayWithMixedAbsencesCountsOnceWithoutPermission(): void {
 		$sessions = AttendanceSummaryCalculator::sessionDays(

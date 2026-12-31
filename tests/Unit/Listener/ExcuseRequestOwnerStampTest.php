@@ -260,6 +260,7 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 	 * school and the portal's assurance level from the profile.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-pupil-reports-an-absence-through-the-portal
 	 */
 	public function testAPupilReportIsStampedFromTheProfile(): void {
 		$this->seedFamily();
@@ -282,6 +283,7 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 	 * guardian's user id and the level the guardian action requires.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-guardian-reports-an-absence-for-their-child
 	 */
 	public function testAGuardianReportNamesTheChildAndTheGuardian(): void {
 		$this->seedFamily();
@@ -318,6 +320,7 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 	 * A guardian cannot report an absence for a child that does not list them.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-guardian-cannot-report-for-somebody-elses-child
 	 */
 	public function testAGuardianOfAnotherChildIsRefused(): void {
 		$this->seedFamily();
@@ -451,6 +454,7 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 	 * come from the server.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-staff-are-still-held-to-the-owner-fields
 	 */
 	public function testAStaffCreateWithoutItsOwnerFieldsIsRefused(): void {
 		$this->seedFamily();

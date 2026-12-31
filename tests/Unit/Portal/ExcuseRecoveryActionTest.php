@@ -105,6 +105,7 @@ class ExcuseRecoveryActionTest extends TestCase {
 	 * A pupil of eighteen reports herself ill without a last day, with lesson hours, and ends it herself.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-eighteen-and-ill
 	 */
 	public function testAPupilReportsAndEndsHerOwnIllness(): void {
 		$manifest = self::manifest(audience: 'student');

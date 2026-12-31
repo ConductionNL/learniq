@@ -249,6 +249,7 @@ class ParentPortalCollectionsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-picks-the-child-from-their-own-children
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-guardian-reports-an-absence-by-picking-the-child
 	 */
 	public function testTheAbsenceFormPicksTheChildFromHerOwnChildren(): void {
 		$manifest = (new PortalContributionProvider())->getContribution(['audience' => 'parent']);

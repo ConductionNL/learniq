@@ -167,6 +167,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * Dutch portal reads an English label.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-overview-reads-dutch
 	 */
 	public function testEveryParentLabelHasADutchEntry(): void {
 		$english = (new PortalContributionProvider())->getContribution(['audience' => 'parent']);
@@ -284,6 +285,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * (site-pupil-portal-design).
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-pupil-site-reads-dutch
 	 */
 	public function testEveryStudentLabelHasADutchEntry(): void {
 		$english = (new PortalContributionProvider())->getContribution(['audience' => 'student']);

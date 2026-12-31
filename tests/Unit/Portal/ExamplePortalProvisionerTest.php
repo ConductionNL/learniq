@@ -246,6 +246,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-a-second-load-writes-nothing
 	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-second-load-writes-nothing
 	 * @spec   openspec/specs/example-sets/spec.md#scenario-thematiq-without-the-new-set
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-fresh-example-set-gets-the-home
 	 */
 	public function testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing(): void {
 		$provisioner = $this->provisioner();
@@ -393,6 +394,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-edited-page-is-never-written-over
 	 * @spec   openspec/specs/example-sets/spec.md#scenario-an-edited-page-is-never-written-over
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-an-edited-home-is-left-alone
 	 */
 	public function testAnEditedPageOrMenuIsKept(): void {
 		$this->store['portal'] = [['slug' => 'wilgenboom', 'title' => 'Mijn Wilgenboom', 'status' => 'published', '@self' => ['id' => 'portal-wb']]];

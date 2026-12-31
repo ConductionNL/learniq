@@ -192,6 +192,7 @@ class UnauthorisedHoursWindowTest extends TestCase {
 	 * Finn at 14 of 16 is nearing; a lesson excused back to 10 is not any more.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-the-count-drops
 	 */
 	public function testAPupilNearingAndDroppingBelow(): void {
 		$window = new UnauthorisedHoursWindow();
