@@ -163,6 +163,8 @@ class ExchangeImportInputTest extends TestCase {
 	 * A file the requester cannot open is refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-file-the-requester-cannot-open-is-refused
 	 */
 	public function testAFileOutsideTheRequestersFilesIsRefused(): void {
 		$result = $this->input->read('oso', ['fileId' => 99], 'teacher');
@@ -176,6 +178,8 @@ class ExchangeImportInputTest extends TestCase {
 	 * A file over the bound is refused before its content is read.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-file-over-the-bound-is-refused-before-it-is-read
 	 */
 	public function testAFileOverTheBoundIsNotRead(): void {
 		$file = $this->file(5, 'huge.csv', 'never read', (ExchangeImportInput::MAX_BYTES + 1));

@@ -381,6 +381,7 @@ class ExchangeGateServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-the-gate-hands-the-rows-of-an-import-jobs-file-to-integriq
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-an-lvs-results-file-is-handed-over-row-by-row
 	 */
 	public function testAnLvsImportHandsOverTheRowsOfItsFile(): void {
 		$this->rows['integriq/job'][] = ['id' => 'job-7', 'ownerApp' => 'learniq', 'requestedBy' => 'teacher'];
@@ -401,6 +402,7 @@ class ExchangeGateServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-the-gate-hands-the-rows-of-an-import-jobs-file-to-integriq
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-job-without-a-file-is-refused
 	 */
 	public function testAnImportWithoutAFileIsRefused(): void {
 		$this->rows['integriq/job'][] = ['id' => 'job-8', 'ownerApp' => 'learniq', 'requestedBy' => 'teacher'];

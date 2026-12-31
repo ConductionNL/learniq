@@ -166,6 +166,8 @@ class LvsResultLearnerRefStampTest extends TestCase {
 	 * A forged learnerRef is replaced by the derived one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-forged-learnerref-is-replaced
 	 */
 	public function testAForgedLearnerRefIsReplaced(): void {
 		$event = $this->creating(['learnerId' => 'pupil-1', 'tenant_id' => self::TENANT_A, 'learnerRef' => 'lp-2']);
@@ -271,6 +273,8 @@ class LvsResultLearnerRefStampTest extends TestCase {
 	 * The landing itself never takes a learnerRef from the delivered file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-an-imported-cito-result-is-linked-to-its-pupil
 	 */
 	public function testAnImportedResultIsLinkedToItsPupil(): void {
 		$stamp = $this->makeStamp();

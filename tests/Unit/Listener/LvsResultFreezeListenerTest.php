@@ -123,6 +123,8 @@ class LvsResultFreezeListenerTest extends TestCase {
 	 * A coordinator cannot change the score of a verified result.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-coordinator-cannot-change-a-verified-score
 	 */
 	public function testCoordinatorCannotChangeAVerifiedScore(): void {
 		$event = $this->update($this->makeListener(), $this->lvs('verified'), $this->lvs('verified', ['vaardigheidsscore' => 201]));
@@ -158,6 +160,8 @@ class LvsResultFreezeListenerTest extends TestCase {
 	 * An imported result may still be corrected before it is verified.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-an-imported-score-may-still-be-corrected
 	 */
 	public function testAnImportedScoreMayBeCorrected(): void {
 		$event = $this->update($this->makeListener(), $this->lvs('imported'), $this->lvs('imported', ['vaardigheidsscore' => 201]));
@@ -200,6 +204,8 @@ class LvsResultFreezeListenerTest extends TestCase {
 	 * A verified result cannot be sent back to imported to be edited.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-verified-result-cannot-go-back-to-imported
 	 */
 	public function testAVerifiedResultCannotGoBackToImported(): void {
 		$event = $this->update($this->makeListener(), $this->lvs('verified'), $this->lvs('imported'));
