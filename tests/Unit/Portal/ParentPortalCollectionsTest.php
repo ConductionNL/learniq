@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Portal;
 
 use OCA\Learniq\Portal\ParentPortalCollections;
+use OCA\Learniq\Portal\PortalContributionProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -160,6 +161,35 @@ class ParentPortalCollectionsTest extends TestCase {
 	}//end testConferencePagesCarryTheirOwnForm()
 
 	/**
+	 * In a round where the school plans the times, the guardian's request form asks for the round,
+	 * the child and a note, and carries no time: no slot, start or end field, and nothing the action
+	 * sets on its own, so the request is stored without a time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-send-a-preference
+	 */
+	public function testThePreferenceFormHasNoTimeAndStoresNone(): void {
+		$actions = array_column($this->collections->conferenceActions(), null, 'id');
+		$this->assertArrayHasKey('createConferenceSignup', $actions);
+		$preference = $actions['createConferenceSignup'];
+
+		$this->assertSame('conference-signup', $preference['schema']);
+		$this->assertSame(['conferenceRoundId', 'learnerRef', 'notes'], $preference['fields']);
+		$this->assertSame(['conferenceRoundId', 'learnerRef'], $preference['requiredFields']);
+		foreach (['slotId', 'startsAt', 'endsAt'] as $time) {
+			$this->assertNotContains($time, $preference['fields'], $time);
+			$this->assertArrayNotHasKey($time, $preference['optionsProviders'], $time);
+			$this->assertArrayNotHasKey($time, $preference['fieldConfigs'] ?? [], $time);
+		}
+
+		$this->assertArrayNotHasKey('set', $preference);
+
+		// The direct booking form of the same schema is the one that asks for a time.
+		$this->assertContains('slotId', $actions['bookConferenceSlot']['fields']);
+	}//end testThePreferenceFormHasNoTimeAndStoresNone()
+
+	/**
 	 * A collection whose schema has no create action gets a page without a form.
 	 *
 	 * @return void
@@ -210,4 +240,23 @@ class ParentPortalCollectionsTest extends TestCase {
 		$this->assertSame('collection', $options['type']);
 		$this->assertSame('id', $options['valueField']);
 	}//end testChildProofAndPickerReadTheGuardiansLearnerProfiles()
+
+	/**
+	 * The guardian's absence form offers her own children as cards to pick
+	 * from, and a request naming any other child fails the same proof before
+	 * it is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-picks-the-child-from-their-own-children
+	 */
+	public function testTheAbsenceFormPicksTheChildFromHerOwnChildren(): void {
+		$manifest = (new PortalContributionProvider())->getContribution(['audience' => 'parent']);
+		$action = array_column($manifest['actions'], null, 'id')['createExcuseRequest'];
+
+		$this->assertSame(expected: ['label' => 'Child', 'required' => true, 'widget' => 'choices'], actual: $action['fieldConfigs']['learnerRef']);
+		$this->assertSame(expected: $this->collections->childOptions(), actual: $action['optionsProviders']['learnerRef']);
+		$this->assertSame(expected: $this->collections->childCrossRef(), actual: $action['crossRefs']['learnerRef']);
+		$this->assertContains(needle: 'learnerRef', haystack: $action['fields']);
+	}//end testTheAbsenceFormPicksTheChildFromHerOwnChildren()
 }//end class

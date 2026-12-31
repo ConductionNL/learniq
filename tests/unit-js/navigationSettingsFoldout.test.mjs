@@ -63,6 +63,7 @@ function foldoutFor(role) {
 		.map((item) => item.id)
 }
 
+// @spec openspec/specs/navigation/spec.md#scenario-settings-foldout-contains-the-declared-leaves
 test('every id in settingsSection is a settings-foldout item of the effective manifest', () => {
 	assert.ok(LAYOUT.settingsSection.length > 0)
 	for (const id of LAYOUT.settingsSection) {
@@ -79,6 +80,7 @@ test('an administrator is shown the lifted leaves in the foldout', () => {
 	}
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-admin-gated-leaf-respects-existing-visibleif-in-foldout
 test('a teacher and a learner are shown none of the lifted leaves', () => {
 	for (const role of ['instructor', 'learner']) {
 		const shown = foldoutFor(role)
@@ -88,6 +90,7 @@ test('a teacher and a learner are shown none of the lifted leaves', () => {
 	}
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-rollover-renders-in-the-settings-foldout-for-an-admin
 test('the rollover entry is a foldout item the administrator is shown', () => {
 	const rollover = ITEMS.find((item) => item.id === 'Rollover')
 	assert.equal(rollover.section, 'settings')
@@ -101,6 +104,7 @@ test('the retired AdminHealth entry is in no menu and has no page', () => {
 	assert.ok(!MANIFEST.pages.some((page) => page.id === 'AdminHealth'))
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-all-pre-existing-routes-resolve-after-refactor
 test('the routes the restructure names resolve to one page each', () => {
 	const routes = [
 		'/',
