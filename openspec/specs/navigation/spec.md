@@ -531,6 +531,7 @@ learniq MUST show the simple structure unless the app setting `menu_structure` h
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
+- @e2e exclude covered in part by tests/unit-js/structureProfile.test.mjs ('the admin section reads the stored structure and refuses a save that stored nothing': a write that answers success without the stored word makes saveMenuStructure reject). Not asserted: the message the admin page shows when it rejects
 
 #### Scenario: The start page survives a setting it cannot read
 
@@ -601,6 +602,7 @@ Learniq's admin page (`/settings/admin/learniq`) MUST be one `CnAdminSettingsShe
 - **WHEN** they open the admin page without a fragment
 - **THEN** the General tab MUST be selected and the version card MUST show above the app settings
 - **AND** the strip's last tab MUST read Action authorization
+- @e2e exclude covered in part by tests/unit-js/adminSettingsTabs.test.mjs ('the strip opens on General and ends on Action rights, as LqSettings and LqAdminPermissions draw': General is the first tab and Action rights the last; 'every tab after General has its panel slot, and General holds the app settings'). Not asserted: that the version card renders above the app settings, and the tab's label text as drawn
 
 #### Scenario: A link opens its tab and a reload keeps it
 
@@ -609,8 +611,11 @@ Learniq's admin page (`/settings/admin/learniq`) MUST be one `CnAdminSettingsShe
 - **THEN** the Menu tab MUST be selected and the menu structure section MUST show
 - **AND** after a reload the Menu tab MUST still be selected
 - **AND** opening General MUST put `#general` in the address and unmount the Menu panel
+- @e2e exclude covered in part by tests/unit-js/adminSettingsTabs.test.mjs ('the shell keeps the tab in the fragment, mounts only the open tab and draws the underline strip': the shell is wired to keep the tab in the fragment and to mount only the open tab; 'created() opens the tab an old link names before the stores load'). Not asserted: a rendered reload that keeps the Menu tab, and the address changing to #general in a browser
 
 #### Scenario: An old link still opens its tab
+
+<!-- @e2e exclude covered by tests/unit-js/adminSettingsTabs.test.mjs 'an old ?tab= or #section- link names its tab; a fragment tab or an unknown id leaves the address', 'the old address is rewritten to #<id> in place, keeping other parameters' and 'created() opens the tab an old link names before the stores load' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** an administrator with a link `/settings/admin/learniq?tab=lti#section-lti`
 - **WHEN** they open it
