@@ -165,6 +165,7 @@ match `studentActivityCollections()`'s `Submission.learnerRefs` already uses. It
 `parentExcuseRequests`, `parentReportCards`) SHALL each additionally declare `groupByField: 'learnerRef'`.
 
 #### Scenario: A guardian with two children sees a directory naming both
+<!-- @e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testParentChildrenCollectionMatchesDirectly (phpunit): parentChildren reads learner-profile rows whose guardianRefs array holds the guardian, so every child she is a guardian of, and projects guardianRefs (the co-guardian group) and the beeldmateriaal consent with its review date; a collection declaration with no screen of its own -->
 - **GIVEN** a guardian who is a `guardianRef` on two `LearnerProfile` rows
 - **WHEN** their `parentChildren` collection is read
 - **THEN** it lists both children, each with the guardian's own co-guardian group and current beeldmateriaal consent
