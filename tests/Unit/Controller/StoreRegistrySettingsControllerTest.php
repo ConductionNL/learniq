@@ -192,6 +192,7 @@ class StoreRegistrySettingsControllerTest extends TestCase {
 	 * controller runs.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-non-administrator-cannot-read-the-connection
 	 */
 	public function testBothMethodsAreAdminOnly(): void {
 		foreach (['show', 'update'] as $method) {

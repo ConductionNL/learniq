@@ -89,15 +89,29 @@ class WilgenboomDetailRecordsTest extends TestCase {
 	}//end testTheAanmeldingWaitsForItsIntake()
 
 	/**
-	 * The certificate is issued to a pupil of the set.
+	 * The certificate is issued to a pupil of the set: the verkeersdiploma of a groep 8 pupil.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-certificate-page-opens
 	 */
 	public function testTheCertificateBelongsToAPupil(): void {
 		$credential = $this->object(uuid: 'ee010025-0000-4000-8000-000000000001', bucket: 'credential');
 
 		$this->assertSame(expected: ['certificate', 'issued'], actual: [$credential['kind'], $credential['lifecycle']]);
-		$this->object(uuid: $credential['learnerId'], bucket: 'learner-profile');
+		$this->assertSame(expected: 'Verkeersdiploma', actual: $credential['openbadges3Payload']['name']);
+
+		$pupil = $this->object(uuid: $credential['learnerId'], bucket: 'learner-profile');
+		$this->assertSame(expected: $credential['learnerUserId'], actual: $pupil['ncUserId']);
+
+		$groep8 = array_values(
+			array_filter(
+				array: self::byUuid(),
+				callback: static fn (array $row): bool => $row['_bucket'] === 'cohort' && $row['name'] === 'Groep 8'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $groep8);
+		$this->assertContains(needle: $pupil['ncUserId'], haystack: $groep8[0]['learnerIds']);
 	}//end testTheCertificateBelongsToAPupil()
 
 	/**
@@ -116,6 +130,8 @@ class WilgenboomDetailRecordsTest extends TestCase {
 	 * The peer review is by another pupil than the one who handed in.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-peer-review-page-opens
 	 */
 	public function testThePeerReviewIsByAnotherPupil(): void {
 		$review     = $this->object(uuid: 'ee010028-0000-4000-8000-000000000001', bucket: 'peer-review');

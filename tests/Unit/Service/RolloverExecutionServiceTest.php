@@ -222,4 +222,70 @@ class RolloverExecutionServiceTest extends TestCase {
 		self::assertSame(expected: ['c1' => 'done'], actual: $service->execute(plan: $plan));
 		self::assertSame(expected: [], actual: $this->savesOf(schema: 'dossier-review'));
 	}//end testAnOutflowWithoutAnExportIsLoggedAndSkipped()
+
+	/**
+	 * A retained learner is placed in the to-year cohort; an outflow learner is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-year-rollover/spec.md#scenario-doubleur-stays-in-the-same-leerjaar
+	 */
+	public function testARetainedLearnerJoinsTheToYearCohortAndAnOutflowLearnerDoesNot(): void {
+		$this->rows = ['cohort' => [['id' => 'c1', 'name' => 'MV1A', 'learnerIds' => ['l1', 'l2', 'l3'], 'lifecycle' => 'active']]];
+		$service = $this->service();
+		$this->integriq->method('requestJob')->willReturn('job-1');
+
+		$service->execute(plan: self::plan([['learnerId' => 'l2', 'action' => 'retain'], ['learnerId' => 'l3', 'action' => 'outflow']]));
+
+		$created = array_values(array_filter($this->savesOf(schema: 'cohort'), static fn (array $cohort): bool => ($cohort['name'] ?? '') === 'MV2A'));
+		self::assertCount(expectedCount: 1, haystack: $created);
+		self::assertSame(expected: ['l1', 'l2'], actual: $created[0]['learnerIds']);
+		self::assertSame(expected: '2026-2027', actual: $created[0]['academicYear']);
+	}//end testARetainedLearnerJoinsTheToYearCohortAndAnOutflowLearnerDoesNot()
+
+	/**
+	 * An active mandatory enrolment moves to the new cohort with its due date; finished ones stay.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-year-rollover/spec.md#scenario-compliance-coverage-survives-the-summer
+	 */
+	public function testAnActiveMandatoryEnrolmentMovesAndAFinishedOneStays(): void {
+		$this->rows = [
+			'cohort'    => [['id' => 'c1', 'name' => 'MV1A', 'learnerIds' => ['l1'], 'lifecycle' => 'active']],
+			'enrolment' => [
+				['id' => 'e-active', 'learnerId' => 'l1', 'lifecycle' => 'active', 'mandatory' => true, 'cohortId' => 'c1', 'dueDate' => '2026-10-01'],
+				['id' => 'e-done', 'learnerId' => 'l1', 'lifecycle' => 'completed', 'mandatory' => true, 'cohortId' => 'c1', 'dueDate' => '2026-01-01'],
+				['id' => 'e-optional', 'learnerId' => 'l1', 'lifecycle' => 'active', 'mandatory' => false, 'cohortId' => 'c1'],
+			],
+		];
+		$service = $this->service();
+
+		$service->execute(plan: self::plan());
+
+		$saved = $this->savesOf(schema: 'enrolment');
+		self::assertSame(expected: ['e-active'], actual: array_column($saved, 'id'), message: 'only the active mandatory enrolment moves');
+		self::assertSame(expected: '2026-10-01', actual: $saved[0]['dueDate']);
+		self::assertNotSame(expected: 'c1', actual: $saved[0]['cohortId']);
+	}//end testAnActiveMandatoryEnrolmentMovesAndAFinishedOneStays()
+
+	/**
+	 * Non-mandatory enrolments are carried only when the mapping opts in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-year-rollover/spec.md#requirement-incomplete-mandatory-enrolments-must-carry-over
+	 */
+	public function testNonMandatoryEnrolmentsAreCarriedOnlyOnOptIn(): void {
+		$this->rows = [
+			'cohort'    => [['id' => 'c1', 'name' => 'MV1A', 'learnerIds' => ['l1'], 'lifecycle' => 'active']],
+			'enrolment' => [['id' => 'e-optional', 'learnerId' => 'l1', 'lifecycle' => 'active', 'mandatory' => false, 'cohortId' => 'c1']],
+		];
+		$plan = self::plan();
+		$plan['mappings'][0]['carryNonMandatory'] = true;
+
+		$this->service()->execute(plan: $plan);
+
+		self::assertSame(expected: ['e-optional'], actual: array_column($this->savesOf(schema: 'enrolment'), 'id'));
+	}//end testNonMandatoryEnrolmentsAreCarriedOnlyOnOptIn()
 }//end class

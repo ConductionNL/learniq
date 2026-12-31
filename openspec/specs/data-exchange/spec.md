@@ -469,6 +469,7 @@ For an `oso` or `swv` export, learniq's gate MUST refuse unless a `DossierReview
 - THEN the gate refuses with `parent-review-pending`
 
 #### Scenario: a parent approves
+<!-- @e2e exclude covered in part by ExchangeGateServiceTest::testAnApprovedReviewLetsAnSwvFileThrough (phpunit): a DossierReview that is approved no longer holds the file, the gate moves on to its next condition. Not built: no code in lib/ lets a parent approve a DossierReview or stamps reviewedBy and reviewedAt on it. -->
 - GIVEN a `DossierReview` for learner L and a user listed in L's `parentIds`
 - WHEN that user approves it
 - THEN it is `approved` with `reviewedBy` and `reviewedAt` stamped, and the gate allows the job
