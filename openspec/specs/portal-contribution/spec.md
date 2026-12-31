@@ -275,6 +275,7 @@ read under the pupil's scope.
 Every `parent` create action that names a child MUST declare `learnerRef` as a required cross reference over `learner-profile` scoped by `guardianRefs` and the `guardianRef` claim, and MUST offer the child as a choice among the guardian's own children. Every parent collection MUST declare readable `columns`.
 
 #### Scenario: A guardian reports an absence by picking the child
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ParentPortalCollectionsTest.php::testTheAbsenceFormPicksTheChildFromHerOwnChildren and ::testChildProofAndPickerReadTheGuardiansLearnerProfiles (phpunit): the form's child field is a required choice fed by her own learner profiles, and the write carries the required proof that the child is hers; listing the names and refusing the write are portaliq's and are not driven -->
 - **GIVEN** a guardian with one child
 - **WHEN** she opens "Report a child's absence"
 - **THEN** the child field lists her child by name
