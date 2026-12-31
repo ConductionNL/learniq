@@ -63,28 +63,50 @@ class ResultLines {
 		$programmeId = (string)($enrolment['programmeId'] ?? '');
 		$lines       = [];
 		foreach ($this->reads->finalGrades(learnerRef: (string)($enrolment['learnerRef'] ?? '')) as $grade) {
-			$own = (string)($grade['programmeId'] ?? '');
-			if ($programmeId !== '' && $own !== '' && $own !== $programmeId) {
-				continue;
+			if ($this->belongsTo(grade: $grade, programmeId: $programmeId) === true) {
+				$lines[] = $this->lineOf(grade: $grade, l10n: $l10n);
 			}
-
-			$passed = null;
-			if (is_bool($grade['passed'] ?? null) === true) {
-				$passed = $grade['passed'];
-			}
-
-			$lines[] = [
-				'subject' => $this->subject(grade: $grade),
-				'value' => (float)$grade['value'],
-				'passed' => $passed,
-				'passedText' => $this->passedText(passed: $passed, l10n: $l10n),
-			];
 		}
 
 		usort($lines, static fn (array $a, array $b): int => strcmp($a['subject'], $b['subject']));
 
 		return $lines;
 	}//end forEnrolment()
+
+	/**
+	 * Whether a grade belongs to the programme: it names it, or names none, or the enrolment has none.
+	 *
+	 * @param array<string, mixed> $grade       The final grade.
+	 * @param string               $programmeId The enrolment's programme, '' when it has none.
+	 *
+	 * @return bool
+	 */
+	private function belongsTo(array $grade, string $programmeId): bool {
+		$own = (string)($grade['programmeId'] ?? '');
+		return $programmeId === '' || $own === '' || $own === $programmeId;
+	}//end belongsTo()
+
+	/**
+	 * One grade as a line of the overview.
+	 *
+	 * @param array<string, mixed> $grade The final grade.
+	 * @param IL10N                $l10n  Her words for achieved and not achieved.
+	 *
+	 * @return array{subject: string, value: float, passed: bool|null, passedText: string}
+	 */
+	private function lineOf(array $grade, IL10N $l10n): array {
+		$passed = null;
+		if (is_bool($grade['passed'] ?? null) === true) {
+			$passed = $grade['passed'];
+		}
+
+		return [
+			'subject'    => $this->subject(grade: $grade),
+			'value'      => (float)$grade['value'],
+			'passed'     => $passed,
+			'passedText' => $this->passedText(passed: $passed, l10n: $l10n),
+		];
+	}//end lineOf()
 
 	/**
 	 * Achieved or not, in her words; '' when the formula has not said so yet.
