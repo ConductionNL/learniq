@@ -87,6 +87,7 @@ class FraudCaseHearingGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-fraud-case-moves-from-report-to-a-scheduled-and-held-hearing
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-a-hearing-is-scheduled-and-held
 	 */
 	public function testAHearingIsScheduledAndThenHeld(): void {
 		$json        = (string)file_get_contents(filename: __DIR__.'/../../../lib/Settings/learniq_register.json');
@@ -112,6 +113,7 @@ class FraudCaseHearingGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-fraud-case-moves-from-report-to-a-scheduled-and-held-hearing
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-a-hearing-without-a-date
 	 */
 	public function testAHearingWithoutADateIsRefusedInWords(): void {
 		$object  = ['id' => 'case-1', 'lifecycle' => 'hearing-scheduled'];

@@ -120,6 +120,7 @@ class GradeEntryLearnerRefStampTest extends TestCase {
 	 * A forged learnerRef is replaced by the derived one.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-forged-learnerref-is-replaced-by-the-derived-one
 	 */
 	public function testAForgedLearnerRefIsReplaced(): void {
 		$event = $this->creating(['learnerId' => 'pupil-1', 'learnerRef' => 'lp-2']);
@@ -132,6 +133,7 @@ class GradeEntryLearnerRefStampTest extends TestCase {
 	 * A learner without a profile gets null, and the write goes through.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-learner-without-a-profile-stays-out-of-the-portal
 	 */
 	public function testALearnerWithoutAProfileStaysOutOfThePortal(): void {
 		$event = $this->creating(['learnerId' => 'pupil-9', 'learnerRef' => 'lp-2']);
@@ -197,6 +199,7 @@ class GradeEntryLearnerRefStampTest extends TestCase {
 	 * A failed lookup on update keeps the stored learnerRef.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-failed-lookup-on-update-keeps-the-stored-learnerref
 	 */
 	public function testAFailedLookupOnUpdateKeepsTheStoredValue(): void {
 		$stamp = $this->makeStamp();
