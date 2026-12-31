@@ -503,6 +503,7 @@ An eligible learner MUST be able to sign up for a lesson of an open offer while 
 - **GIVEN** the first Thursday lesson starts in 10 hours and its window closes 12 hours before
 - **WHEN** j.bakker opens "Optional lessons"
 - **THEN** the lesson shows that sign-up has closed and offers no button
+<!-- @e2e exclude Covered in part by PHPUnit tests/Unit/Service/ElectiveLessonRowsTest.php::testALessonStartingWithinTheClosingHoursReadsClosed: a lesson starting in ten hours with a twelve-hour closing window reads closed and keeps its free places. Not asserted: the board hiding the sign-up button, which is a frontend render. -->
 
 ### Requirement: A coordinator places learners who missed the window
 
