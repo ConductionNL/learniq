@@ -48,6 +48,7 @@ test('every role dashboard is titled Today, with the date under it', () => {
 	assert.equal(nl.Today, 'Vandaag')
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-several-schools
 test('the line after the date says what the board says, in Dutch', () => {
 	for (const page of dashboards) {
 		const lines = page.config.subtitleByRole

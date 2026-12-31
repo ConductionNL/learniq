@@ -1181,6 +1181,8 @@ test('the BPV coach view is gated to the roles the BPV menu items are for', () =
 	assert.equal(Object.hasOwn(own, 'visibleIf'), false, 'the gate never reaches the library')
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-learner-keeps-the-role-dashboard
+// @spec openspec/specs/dashboard/spec.md#scenario-the-full-structure-is-unchanged
 // @spec openspec/specs/navigation/spec.md#scenario-app-root-lands-on-vandaag
 // @spec openspec/specs/navigation/spec.md#scenario-the-links-exist-in-the-simple-structure-only
 test('the page at / is the Today dashboard for the teaching roles, in the simple structure only', () => {
@@ -1289,6 +1291,7 @@ test('a tile label is at most eighteen characters', () => {
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-tile-and-its-list-agree
 test('every number on Today uses the filter of the list it opens', () => {
 	const pages = build(FULL, 'admin').pages
 	const counts = todayCounts()
@@ -1459,6 +1462,7 @@ async function libraryVisibleWhen() {
 	return import('../../node_modules/@conduction/nextcloud-vue/src/utils/visibleWhen.js')
 }
 
+// @spec openspec/specs/dashboard/spec.md#scenario-nothing-open-no-card
 test('the First today card shows for open flags and hides for none, by the library own rule', async () => {
 	const { compareVisibleWhen, readVisibleWhenValue } = await libraryVisibleWhen()
 	const card = TEACHER.widgets.find((widget) => widget.type === 'banner')
@@ -1647,6 +1651,7 @@ test('every widget type on Today is one the installed library build registers', 
 	)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-the-links-follow-the-role
 test('Today links no page the full menu keeps from a role it is for', () => {
 	for (const role of TODAY_ROLES) {
 		const offered = reachable(build(FULL, role))
@@ -2013,6 +2018,7 @@ test('both profiles keep the page search, a second way to every page (WCAG 2.4.5
 	assert.equal(build(SIMPLE, 'instructor').nav.pageSearch, true)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-the-columns-hold-what-the-board-draws
 test('Today sits in two columns as the board draws it', () => {
 	const placed = (id) => TEACHER.layout.find((item) => item.widgetId === id)
 	// LqDashboard has no week strip: the main column is the lessons of today
@@ -2069,6 +2075,7 @@ test('My lessons today reads her own lessons and fills a register in place', () 
 	assert.match(routes, /'todayFirst#lessons', 'url' => '\/api\/today\/lessons'/)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-the-two-lists-open-what-they-show
 test('the two lists on Today open what they show', () => {
 	const pages = build(SIMPLE, 'instructor').pages
 	const pageOf = (name) => pages.find((candidate) => candidate.id === name)
@@ -2343,6 +2350,9 @@ test('learners and guardians get no Learners caption', () => {
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-teacher-switches-today-to-the-mentor-view
+// @spec openspec/specs/dashboard/spec.md#scenario-mevrouw-kramer-as-mentor
+// @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansen-opens-today
 test('Today offers the role choice Docent | Mentor as the board draws it', () => {
 	assert.deepEqual(
 		TODAY.config.views.map((view) => [view.id, view.label]),
@@ -2357,6 +2367,7 @@ test('Today offers the role choice Docent | Mentor as the board draws it', () =>
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-jeroen-smit-opens-today
 test('a head gets the School today view, the first card with her tiles right under it, and no Teacher view', () => {
 	// Board vaartveld/LqRoleC: the teamleider's Today has no view switch and
 	// no teacher widgets; the head's four tiles sit right under the first card.
