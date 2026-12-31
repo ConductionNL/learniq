@@ -158,6 +158,7 @@ class LrsControllerTest extends TestCase {
 	 * A signed-in learner with a valid request token: their uid is stamped.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-scorm-12-packages-completion-status-produces-a-recognised-xapi-statement
 	 */
 	public function testSessionCallerIsStamped(): void {
 		$response = $this->controller(params: self::SPOOFED, auth: '', sessionUid: 'pupil2', csrfOk: true, claims: null)->postStatements();
