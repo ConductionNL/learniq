@@ -76,6 +76,7 @@ class GuardianWilgenboomBoardsTest extends TestCase {
 	 * Mijn Wilgenboom lays out its menu as MyMenu draws it, the children second.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-site-heads-the-parent-sections-with-school
 	 */
 	public function testTheWilgenboomMenuFollowsItsBoard(): void {
 		$po     = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/portals/po.json'), true, 512, JSON_THROW_ON_ERROR);

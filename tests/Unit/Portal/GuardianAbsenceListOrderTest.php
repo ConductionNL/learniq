@@ -78,6 +78,7 @@ class GuardianAbsenceListOrderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#scenario-four-absences
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-only-the-latest-three
 	 */
 	public function testOnePageListsTheReportsOfEveryChild(): void {
 		$page = (new ParentSitePages())->absencePage();

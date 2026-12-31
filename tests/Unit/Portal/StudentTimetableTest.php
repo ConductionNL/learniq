@@ -80,6 +80,7 @@ class StudentTimetableTest extends TestCase {
 	 * keeps active enrolments only.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-another-groups-lessons-stay-hidden
 	 */
 	public function testSessionsAreReadThroughHerActiveEnrolments(): void {
 		$sessions = self::sessions();

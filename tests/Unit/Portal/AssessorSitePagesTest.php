@@ -118,6 +118,7 @@ class AssessorSitePagesTest extends TestCase {
 	 * union of their targetField, matched by id or by the entry's scopeField.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-only-the-selected-entries
 	 */
 	public function testTheJoinsOpenExactlyWhatEachShareGrants(): void {
 		$shares = array_map(
@@ -306,6 +307,7 @@ class AssessorSitePagesTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-candidates-name-on-the-share
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-henk-sees-what-is-shared-and-until-when
 	 */
 	public function testASharesPageSaysUntilWhenAndListsItsEntries(): void {
 		$page = (new AssessorSitePages())->sharePage();

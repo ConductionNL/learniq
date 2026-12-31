@@ -50,6 +50,7 @@ class ParentConferenceDirectBookingTest extends TestCase {
 	 * conference-slot.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-free-times-name-no-child
 	 */
 	public function testFreeTimesAreTheChildrensOwnAndFeedThePicker(): void {
 		$collections = (new ParentPortalCollections())->conferenceCollections(childJoin: self::CHILD_JOIN);
