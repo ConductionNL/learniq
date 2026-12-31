@@ -194,7 +194,7 @@ class ScormCourseImporterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/course-management/spec.md#scenario-a-single-sco-scorm-1-2-package
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-single-sco-scorm-12-package
 	 */
 	public function testASingleScoPackageBecomesOneScorm12Lesson(): void {
 		$zip = $this->zip(['imsmanifest.xml' => self::manifest(name: 'single-sco-12.xml'), 'index.html' => '<html>SCO</html>']);
