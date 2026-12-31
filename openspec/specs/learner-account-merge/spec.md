@@ -83,6 +83,7 @@ The merge SHALL NOT rewrite or delete either LearnerProfile, and SHALL NOT chang
 - **AND** the duplicate's enrolments belong to the chosen profile
 
 #### Scenario: A teacher does not see the action
+<!-- @e2e exclude Covered in part by tests/Unit/Manifest/LearnerMergePageActionTest.php::testOnlyHrAndComplianceOfficersMayUpdateAProfile (phpunit; the merge is an update of the profile and the register lets only hr and compliance-officers update it). The header itself is not driven in a browser. -->
 
 - **GIVEN** a user in `instructors` only
 - **WHEN** the user opens an active profile
