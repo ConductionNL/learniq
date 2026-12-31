@@ -94,6 +94,7 @@ NOT nest a second `CnDashboardPage` inside an existing dashboard route (the `das
 A user in `team-leads` or `compliance-officers` MUST be able to keep forecast scenarios for a target school year, with a progression rate per programme and programme year (up, repeat, leave, adding up to one) and an expected intake, and MUST be able to compute from them, the current cohorts, the placed applications and the approved subject choices the number of learners per programme year and per subject next year. Figures derived from a share of choices made so far MUST be marked as estimated. Computing MUST NOT change any cohort, enrolment or choice.
 
 #### Scenario: A deputy head forecasts havo 4
+<!-- @e2e exclude Covered in part by tests/Unit/Service/EnrolmentForecastServiceTest.php::testHavoFourFromHavoThreeAndRepeaters (phpunit; 118 havo 3 learners at 0.88 give 104 moving up, plus the 5 repeaters of havo 4). Not driven through the Reports page: the computation is the behaviour the Then names. -->
 
 - **GIVEN** 118 learners in havo 3 this year and a scenario with rates 0.88 up, 0.07 repeat and 0.05 leave for havo 3
 - **WHEN** the deputy head opens Reports, "Enrolment forecast", picks the scenario and computes
