@@ -52,7 +52,7 @@ final class RunningExemptions {
 		$today = $now->format('Y-m-d');
 		$slugs = [];
 		foreach ($exemptions as $exemption) {
-			if ($this->runsFor(exemption: $exemption, keys: $keys, today: $today) === false) {
+			if (self::belongsTo(exemption: $exemption, keys: $keys) === false || self::runsOn(exemption: $exemption, today: $today) === false) {
 				continue;
 			}
 
@@ -63,23 +63,31 @@ final class RunningExemptions {
 	}//end regulationsFor()
 
 	/**
-	 * Whether a granted exemption belongs to one of the learner's keys and runs on the day.
+	 * Whether an exemption is granted and belongs to one of the learner's keys.
 	 *
 	 * @param array<string,mixed> $exemption The exemption.
 	 * @param array<int,string>   $keys      The learner's keys.
+	 *
+	 * @return bool
+	 */
+	private static function belongsTo(array $exemption, array $keys): bool {
+		$learner = (string)($exemption['learnerId'] ?? '');
+		return ($exemption['lifecycle'] ?? '') === 'granted' && $learner !== '' && in_array($learner, $keys, true) === true;
+
+	}//end belongsTo()
+
+	/**
+	 * Whether an exemption runs on the day: started, and its last day is the day or later.
+	 *
+	 * @param array<string,mixed> $exemption The exemption.
 	 * @param string              $today     The day, `Y-m-d`.
 	 *
 	 * @return bool
 	 */
-	private function runsFor(array $exemption, array $keys, string $today): bool {
-		$learner = (string)($exemption['learnerId'] ?? '');
-		$from    = substr((string)($exemption['validFrom'] ?? ''), 0, 10);
-		$until   = substr((string)($exemption['validUntil'] ?? ''), 0, 10);
-		if (($exemption['lifecycle'] ?? '') !== 'granted' || $learner === '' || in_array($learner, $keys, true) === false) {
-			return false;
-		}
-
+	private static function runsOn(array $exemption, string $today): bool {
+		$from  = substr((string)($exemption['validFrom'] ?? ''), 0, 10);
+		$until = substr((string)($exemption['validUntil'] ?? ''), 0, 10);
 		return $until !== '' && $until >= $today && ($from === '' || $from <= $today);
 
-	}//end runsFor()
+	}//end runsOn()
 }//end class
