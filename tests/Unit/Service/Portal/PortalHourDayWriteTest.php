@@ -201,6 +201,7 @@ class PortalHourDayWriteTest extends TestCase {
 	 * sends one, and a photo typed into the form is not taken.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-milan-adds-a-photo-of-the-board
 	 */
 	public function testReSavingADayKeepsItsPhoto(): void {
 		$service = $this->days(weekState: 'draft');
@@ -308,6 +309,7 @@ class PortalHourDayWriteTest extends TestCase {
 	 * A refused photo refuses the whole write: nothing is saved.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-file-that-is-no-photo
 	 */
 	public function testARefusedPhotoRefusesTheWrite(): void {
 		$service = $this->days(weekState: 'draft');

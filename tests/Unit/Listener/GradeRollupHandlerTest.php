@@ -539,6 +539,7 @@ class GradeRollupHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-a-new-grade-of-hers-in-her-messages
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fenna-reads-her-english-reading-test
 	 */
 	public function testAPublishedGradeCarriesThePupilsMessage(): void {
 		$now = new DateTime('2026-10-02 15:42:00', new DateTimeZone('Europe/Amsterdam'));

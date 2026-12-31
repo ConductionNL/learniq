@@ -148,6 +148,7 @@ class HourDayPhotoTest extends TestCase {
 	 * A kept photo goes into the week's folder under the day's name and its file id lands on that day's line only.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-milan-adds-a-photo-of-the-board
 	 */
 	public function testAKeptPhotoIsNamedOnItsDayLine(): void {
 		$days = [['date' => '2026-10-05', 'hours' => 8], ['date' => '2026-10-06', 'hours' => 8]];

@@ -185,6 +185,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-four-designed-schools-declare-their-sites
 	 */
 	public function testEveryDesignedSchoolDeclaresItsSite(): void {
 		$expected = [
@@ -243,6 +244,8 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-a-second-load-writes-nothing
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-second-load-writes-nothing
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-thematiq-without-the-new-set
 	 */
 	public function testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing(): void {
 		$provisioner = $this->provisioner();
@@ -321,6 +324,8 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-existing-portal-keeps-what-was-chosen
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-an-existing-portal-keeps-what-was-chosen
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-chosen-mode-list-is-kept-and-the-gap-is-named
 	 */
 	public function testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty(): void {
 		$this->store['portal'] = [[
@@ -387,6 +392,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-edited-page-is-never-written-over
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-an-edited-page-is-never-written-over
 	 */
 	public function testAnEditedPageOrMenuIsKept(): void {
 		$this->store['portal'] = [['slug' => 'wilgenboom', 'title' => 'Mijn Wilgenboom', 'status' => 'published', '@self' => ['id' => 'portal-wb']]];
@@ -412,6 +418,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-older-sets-portal-under-the-slug-is-left-alone
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-an-older-sets-portal-under-the-slug-is-left-alone
 	 */
 	public function testAnOlderSetsPortalUnderTheSlugIsLeftAlone(): void {
 		$this->store['portal'] = [['slug' => 'esdoornveen', 'title' => 'Ouderportaal Esdoornveen', 'theme' => 'example-voortgezet', 'status' => 'published', '@self' => ['id' => 'old-vo']]];
@@ -430,6 +437,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-one-load-binds-the-vo-portal-and-gives-its-pupil-a-portal-account
 	 */
 	public function testAPortalThatBindsTheDefaultOrganisationGetsItOnce(): void {
 		$provisioner = $this->provisioner();
@@ -451,6 +459,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-an-operators-organisation-is-kept
 	 */
 	public function testOnlyAnEmptyOrganisationIsFilledAndOnlyWhenAsked(): void {
 		$this->store['portal'] = [['slug' => 'vaartveld', 'title' => 'Mijn Zuiddrecht', 'status' => 'published', '@self' => ['id' => 'portal-vv']]];
@@ -509,6 +518,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * fallback, the missing modes and every counted part.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-school-setup-without-portaliq-loads-its-set-cleanly
 	 */
 	public function testTheSummaryLineNamesEveryPart(): void {
 		$provisioner = $this->provisioner();

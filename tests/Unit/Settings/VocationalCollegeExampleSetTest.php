@@ -280,6 +280,8 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-work-placements-are-signed-visited-and-assessed
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-placement-is-signed-before-it-starts
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-pvb-result-follows-the-last-assessment
 	 */
 	public function testPlacementsAreSignedVisitedAndAssessed(): void {
 		$placements  = self::by(self::of('bpv-placement'), 'uuid');
@@ -364,6 +366,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-results-and-study-advice-agree-with-the-engines
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-final-grade-is-what-the-engine-computes-results-and-study-advice-agree-with-the-engines
 	 */
 	public function testFinalGradesAreWhatTheGradeEngineComputes(): void {
 		$plans     = self::by(self::of('curriculum-plan'), 'uuid');
@@ -401,6 +404,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-results-and-study-advice-agree-with-the-engines
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-negative-advice-follows-a-warning-results-and-study-advice-agree-with-the-engines
 	 */
 	public function testFirstYearAdviceCountsThePassedUnits(): void {
 		$courses   = self::by(self::of('course'), 'uuid');
@@ -524,6 +528,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-vocational-college-set-loads-and-removes-cleanly
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size-vocational-college-set-loads-and-removes-cleanly
 	 */
 	public function testTheServiceOffersAndRemovesExactlyThisSet(): void {
 		$appManager = $this->createMock(IAppManager::class);
@@ -708,6 +713,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#scenario-the-file-is-reproducible
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-file-is-reproducible-vocational-college-set-loads-and-removes-cleanly
 	 */
 	public function testTheFileIsWhatTheGeneratorProduces(): void {
 		$python = trim((string)shell_exec('command -v python3 2>/dev/null'));
@@ -764,6 +770,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * without its portfolio does not.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-seeded-rows-pass-the-schemas-that-validate-them
 	 */
 	public function testTheNewRowsPassTheRealSchemas(): void {
 		$strip = static function (array $row): array {

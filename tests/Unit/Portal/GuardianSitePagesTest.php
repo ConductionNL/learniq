@@ -79,6 +79,7 @@ class GuardianSitePagesTest extends TestCase {
 	 * with open tasks first and only blocks whose references exist.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-sami-is-reported-sick-vera-is-at-school
 	 */
 	public function testTheGuardianOverviewIsHomeAndSwitchesChildren(): void {
 		$manifest = self::manifest(audience: 'parent');
@@ -323,6 +324,7 @@ class GuardianSitePagesTest extends TestCase {
 	 * Mentorgesprek and Documenten.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-sent-back-week-says-so
 	 */
 	public function testThePupilOverviewAndShortMenu(): void {
 		$pages = self::pages(audience: 'student');

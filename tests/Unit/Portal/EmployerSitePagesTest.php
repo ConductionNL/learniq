@@ -472,6 +472,7 @@ class EmployerSitePagesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/placement-and-bookings-follow-the-boards/specs/portal-contribution/spec.md#requirement-a-booking-lists-its-participants-and-the-certificates-group-per-certificate
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-linda-opens-the-f-gassen-booking
 	 */
 	public function testABookingListsItsParticipantsAndCertificatesGroup(): void {
 		$manifest = (new PortalContributionProvider())->getContribution(['audience' => EmployerSitePages::AUDIENCE]);
@@ -554,6 +555,8 @@ class EmployerSitePagesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-linda-reads-that-one-birth-date-is-still-missing
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-another-companys-messages-stay-out
 	 */
 	public function testTheAcademysMessagesNameTheirSenderAndEnrolment(): void {
 		$notices = array_column(self::manifest()['collections'], null, 'id')['employerNotices'];

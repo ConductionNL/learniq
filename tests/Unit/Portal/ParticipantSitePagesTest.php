@@ -159,6 +159,7 @@ class ParticipantSitePagesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/guardian-and-participant-pages-follow-the-boards/specs/portal-contribution/spec.md#requirement-the-participant-reads-his-next-course-day-once
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-toms-overview
 	 */
 	public function testTheNextCourseDayShowsOnce(): void {
 		$overview = array_column(self::manifest()['pages'], null, 'id')['participantOverview'];
