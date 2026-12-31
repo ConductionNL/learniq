@@ -104,7 +104,12 @@ class WilgenboomDetailRecordsTest extends TestCase {
 		$pupil = $this->object(uuid: $credential['learnerId'], bucket: 'learner-profile');
 		$this->assertSame(expected: $credential['learnerUserId'], actual: $pupil['ncUserId']);
 
-		$groep8 = array_values(array_filter(array: self::byUuid(), callback: static fn (array $row): bool => $row['_bucket'] === 'cohort' && $row['name'] === 'Groep 8'));
+		$groep8 = array_values(
+			array_filter(
+				array: self::byUuid(),
+				callback: static fn (array $row): bool => $row['_bucket'] === 'cohort' && $row['name'] === 'Groep 8'
+			)
+		);
 		$this->assertCount(expectedCount: 1, haystack: $groep8);
 		$this->assertContains(needle: $pupil['ncUserId'], haystack: $groep8[0]['learnerIds']);
 	}//end testTheCertificateBelongsToAPupil()
