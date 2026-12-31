@@ -16,7 +16,14 @@
                 "featureNotes": []
             },
             "hermiqInstalled": true,
-            "features": []
+            "features": [],
+            "canEdit": false,
+            "may": {
+                "createPolicy": false,
+                "editPolicy": false,
+                "createText": false,
+                "editText": false
+            }
         },
         "reads": [
             {
@@ -135,7 +142,14 @@
                     "policyCompliant": true,
                     "note": null
                 }
-            ]
+            ],
+            "canEdit": false,
+            "may": {
+                "createPolicy": false,
+                "editPolicy": false,
+                "createText": false,
+                "editText": false
+            }
         },
         "reads": [
             {
@@ -178,7 +192,14 @@
                 "featureNotes": []
             },
             "hermiqInstalled": false,
-            "features": []
+            "features": [],
+            "canEdit": false,
+            "may": {
+                "createPolicy": false,
+                "editPolicy": false,
+                "createText": false,
+                "editText": false
+            }
         },
         "reads": [
             {
@@ -276,7 +297,14 @@
                     "policyCompliant": true,
                     "note": null
                 }
-            ]
+            ],
+            "canEdit": false,
+            "may": {
+                "createPolicy": false,
+                "editPolicy": false,
+                "createText": false,
+                "editText": false
+            }
         },
         "reads": [
             {
@@ -380,7 +408,14 @@
                     "policyCompliant": false,
                     "note": null
                 }
-            ]
+            ],
+            "canEdit": false,
+            "may": {
+                "createPolicy": false,
+                "editPolicy": false,
+                "createText": false,
+                "editText": false
+            }
         },
         "reads": [
             {
@@ -423,7 +458,14 @@
                 "featureNotes": []
             },
             "hermiqInstalled": true,
-            "features": []
+            "features": [],
+            "canEdit": false,
+            "may": {
+                "createPolicy": false,
+                "editPolicy": false,
+                "createText": false,
+                "editText": false
+            }
         },
         "reads": [
             {

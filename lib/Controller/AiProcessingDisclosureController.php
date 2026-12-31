@@ -48,6 +48,7 @@ namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\AiLocalityClassifierInterface;
+use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SovereigntyPolicyServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
@@ -101,6 +102,14 @@ class AiProcessingDisclosureController extends Controller {
 	private const DISCLOSURE_TEXT_SCHEMA = 'ai-disclosure-text';
 
 	/**
+	 * The primary roles that get the edit controls; OpenRegister's RBAC on
+	 * the policy and the text still decides every write.
+	 *
+	 * @var list<string>
+	 */
+	private const EDITOR_ROLES = ['compliance-officer', 'admin'];
+
+	/**
 	 * Schema key (register JSON `components.schemas` key) carrying the
 	 * `scholiq-ai-features` AVG Art. 30 processing-activity annotation.
 	 */
@@ -116,6 +125,7 @@ class AiProcessingDisclosureController extends Controller {
 	 * @param AiLocalityClassifierInterface $localityClassifier Derives the active provider's locality verdict.
 	 * @param SovereigntyPolicyServiceInterface $policyService Evaluates a verdict against the school's policy.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param DashboardRoleServiceInterface $roles The caller's primary role, for the edit controls.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -125,6 +135,7 @@ class AiProcessingDisclosureController extends Controller {
 		private readonly AiLocalityClassifierInterface $localityClassifier,
 		private readonly SovereigntyPolicyServiceInterface $policyService,
 		private readonly LoggerInterface $logger,
+		private readonly DashboardRoleServiceInterface $roles,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -137,7 +148,7 @@ class AiProcessingDisclosureController extends Controller {
 	 * `SovereigntyPolicy` write path and this app's `visibleIf` navigation
 	 * gate; this endpoint itself only requires an authenticated session.
 	 *
-	 * @return JSONResponse `{sovereigntyPolicy, disclosureText, hermiqInstalled, features: [...]}`.
+	 * @return JSONResponse `{sovereigntyPolicy, disclosureText, hermiqInstalled, features: [...], canEdit, may}`.
 	 *
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-the-disclosure-page-lists-every-hermiq-governed-feature-with-its-locality-verdict
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-an-unverified-locality-never-renders-as-compliant
@@ -145,7 +156,8 @@ class AiProcessingDisclosureController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
-		if ($this->userSession->getUser() === null) {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
@@ -167,12 +179,22 @@ class AiProcessingDisclosureController extends Controller {
 			);
 		}
 
+		$policy  = $this->loadSovereigntyPolicy();
+		$canEdit = in_array($this->roles->resolvePrimaryRole($user), self::EDITOR_ROLES, true);
+
 		return new JSONResponse(
 			data: [
-				'sovereigntyPolicy' => $this->loadSovereigntyPolicy(),
+				'sovereigntyPolicy' => $policy,
 				'disclosureText'    => $text,
 				'hermiqInstalled'   => $hermiqInstalled,
 				'features'          => $features,
+				'canEdit'           => $canEdit,
+				'may'               => [
+					'createPolicy' => $canEdit === true && $policy['id'] === null,
+					'editPolicy'   => $canEdit === true && $policy['id'] !== null,
+					'createText'   => $canEdit === true && $text['id'] === null,
+					'editText'     => $canEdit === true && $text['id'] !== null,
+				],
 			]
 		);
 	}//end index()

@@ -575,6 +575,11 @@
 											"type": "string",
 											"title": "Contact for questions"
 										}
+									},
+									"visibleWhen": {
+										"field": "may.editText",
+										"op": "eq",
+										"value": true
 									}
 								},
 								{
@@ -585,8 +590,9 @@
 									"register": "learniq",
 									"schema": "ai-disclosure-text",
 									"visibleWhen": {
-										"field": "disclosureText.id",
-										"op": "empty"
+										"field": "may.createText",
+										"op": "eq",
+										"value": true
 									}
 								}
 							]
@@ -646,6 +652,11 @@
 											"type": "string",
 											"title": "Rationale (optional)"
 										}
+									},
+									"visibleWhen": {
+										"field": "may.editPolicy",
+										"op": "eq",
+										"value": true
 									}
 								},
 								{
@@ -656,8 +667,9 @@
 									"register": "learniq",
 									"schema": "sovereignty-policy",
 									"visibleWhen": {
-										"field": "sovereigntyPolicy.id",
-										"op": "empty"
+										"field": "may.createPolicy",
+										"op": "eq",
+										"value": true
 									}
 								}
 							]

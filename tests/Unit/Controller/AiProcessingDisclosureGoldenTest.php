@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\AiProcessingDisclosureController;
+use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Service\AiLocalityClassifier;
 use OCA\Learniq\Service\SovereigntyPolicyService;
 use OCA\Learniq\Tests\Support\CapturingLogger;
@@ -118,7 +119,7 @@ class AiProcessingDisclosureGoldenTest extends TestCase {
 		$policy->method('currentPolicy')->willReturn('default-policy');
 		$logger = new CapturingLogger();
 
-		$response = (new AiProcessingDisclosureController($this->createMock(IRequest::class), $session, $apps, $objects, $classifier, $policy, $logger))->index();
+		$response = (new AiProcessingDisclosureController($this->createMock(IRequest::class), $session, $apps, $objects, $classifier, $policy, $logger, $this->createMock(DashboardRoleServiceInterface::class)))->index();
 		$actual = ['status' => $response->getStatus(), 'data' => $response->getData(), 'reads' => $reads, 'log' => $logger->records];
 
 		$name   = (string)$this->dataName();

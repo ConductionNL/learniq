@@ -38,6 +38,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -205,6 +206,47 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 	}//end testTheSchoolsTextAndFeatureNotesComeWithTheFacts()
 
 	/**
+	 * Only an admin or a compliance officer is told it may edit, so the page
+	 * draws the edit controls for them alone; a student or a teacher is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-a-reader-cannot-edit
+	 */
+	public function testOnlyAnAdminOrComplianceOfficerMayEdit(): void {
+		$canEdit = [];
+		foreach (['admin', 'compliance-officer', 'learner', 'instructor'] as $role) {
+			$roles = $this->createMock(DashboardRoleServiceInterface::class);
+			$roles->method('resolvePrimaryRole')->willReturn($role);
+			$objectService = $this->createMock(ObjectService::class);
+			$objectService->method('findAll')->willReturn([]);
+			$classifier = $this->createMock(AiLocalityClassifier::class);
+			$classifier->method('classifyActiveProvider')->willReturn(['locality' => 'eu', 'verified' => true, 'evidence' => '']);
+
+			$canEdit[$role] = $this->buildController(
+				objectService: $objectService,
+				classifier: $classifier,
+				roles: $roles
+			)->index()->getData()['canEdit'];
+		}
+
+		self::assertSame(['admin' => true, 'compliance-officer' => true, 'learner' => false, 'instructor' => false], $canEdit);
+
+		$roles = $this->createMock(DashboardRoleServiceInterface::class);
+		$roles->method('resolvePrimaryRole')->willReturn('admin');
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $config): array => ($config['filters']['schema'] === 'sovereignty-policy') ? [['id' => 'policy-1', 'policy' => 'eu-hosted-allowed']] : []
+		);
+		$classifier = $this->createMock(AiLocalityClassifier::class);
+		$classifier->method('classifyActiveProvider')->willReturn(['locality' => 'eu', 'verified' => true, 'evidence' => '']);
+
+		$may = $this->buildController(objectService: $objectService, classifier: $classifier, roles: $roles)->index()->getData()['may'];
+		self::assertSame(['createPolicy' => false, 'editPolicy' => true, 'createText' => true, 'editText' => false], $may);
+
+	}//end testOnlyAnAdminOrComplianceOfficerMayEdit()
+
+	/**
 	 * An unverified locality is surfaced as `verified: false` — never masked
 	 * as compliant regardless of the school's policy tier — so the frontend
 	 * badge logic has the raw signal it needs to never render green.
@@ -340,6 +382,7 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 	 * @param ObjectService|null $objectService OR object service mock.
 	 * @param AiLocalityClassifier|null $classifier Locality classifier mock.
 	 * @param SovereigntyPolicyService|null $policyService Policy service mock.
+	 * @param DashboardRoleServiceInterface|null $roles Primary role mock.
 	 *
 	 * @return AiProcessingDisclosureController
 	 */
@@ -349,6 +392,7 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 		?ObjectService $objectService = null,
 		?AiLocalityClassifier $classifier = null,
 		?SovereigntyPolicyService $policyService = null,
+		?DashboardRoleServiceInterface $roles = null,
 	): AiProcessingDisclosureController {
 		if ($userSession === null) {
 			$user = $this->createMock(IUser::class);
@@ -370,7 +414,8 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 			$objectService,
 			$classifier,
 			$policyService,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			$roles ?? $this->createMock(DashboardRoleServiceInterface::class)
 		);
 
 	}//end buildController()
