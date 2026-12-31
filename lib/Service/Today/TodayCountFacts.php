@@ -282,10 +282,10 @@ final class TodayCountFacts {
 	 */
 	public function unexcusedHours(array $records, array $learnerIds, DateTimeImmutable $now): array {
 		$monday = $now->modify('monday this week')->setTime(0, 0);
-		$window = [$monday->modify('-7 days'), $now];
+		$scope  = ['learnerIds' => $learnerIds, 'window' => [$monday->modify('-7 days'), $now]];
 		$weeks  = ['count' => 0.0, 'lastWeek' => 0.0];
 		foreach ($records as $record) {
-			$missed = self::missedIn(record: $record, learnerIds: $learnerIds, window: $window);
+			$missed = self::missedIn(record: $record, scope: $scope);
 			if ($missed === null) {
 				continue;
 			}
@@ -304,29 +304,50 @@ final class TodayCountFacts {
 	/**
 	 * When and for how many hours a record marks a counted pupil absent without notice inside the window; null when it does not.
 	 *
-	 * @param array<string, mixed>                              $record     The attendance record.
-	 * @param array<string, true>                               $learnerIds The pupils counted, by id.
-	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $window     The earliest and the latest moment counted.
+	 * @param array<string, mixed>                                                   $record The attendance record.
+	 * @param array{learnerIds: array<string, true>, window: list<DateTimeImmutable>} $scope  Pupils counted, by id; first and last moment.
 	 *
 	 * @return array{markedAt: DateTimeImmutable, hours: float}|null
 	 */
-	private static function missedIn(array $record, array $learnerIds, array $window): ?array {
-		if (($record['status'] ?? '') !== 'absent-unexcused' || isset($learnerIds[(string)($record['learnerId'] ?? '')]) === false) {
+	private static function missedIn(array $record, array $scope): ?array {
+		if (self::unexcusedFor(record: $record, learnerIds: $scope['learnerIds']) === false) {
 			return null;
 		}
 
 		$markedAt = self::moment(value: ($record['markedAt'] ?? null));
-		if ($markedAt === null || $markedAt > $window[1] || $markedAt < $window[0]) {
+		if ($markedAt === null || $markedAt > $scope['window'][1] || $markedAt < $scope['window'][0]) {
 			return null;
 		}
 
-		$hours = 1.0;
+		return ['markedAt' => $markedAt, 'hours' => self::hoursOf(record: $record)];
+	}//end missedIn()
+
+	/**
+	 * Whether a record marks one of the counted pupils absent without notice.
+	 *
+	 * @param array<string, mixed> $record     The attendance record.
+	 * @param array<string, true>  $learnerIds The pupils counted, by id.
+	 *
+	 * @return bool
+	 */
+	private static function unexcusedFor(array $record, array $learnerIds): bool {
+		return ($record['status'] ?? '') === 'absent-unexcused' && isset($learnerIds[(string)($record['learnerId'] ?? '')]) === true;
+	}//end unexcusedFor()
+
+	/**
+	 * The lesson hours a record counts: its `lesuren`, one when it has none.
+	 *
+	 * @param array<string, mixed> $record The attendance record.
+	 *
+	 * @return float
+	 */
+	private static function hoursOf(array $record): float {
 		if (is_numeric($record['lesuren'] ?? null) === true) {
-			$hours = (float)$record['lesuren'];
+			return (float)$record['lesuren'];
 		}
 
-		return ['markedAt' => $markedAt, 'hours' => $hours];
-	}//end missedIn()
+		return 1.0;
+	}//end hoursOf()
 
 	/**
 	 * Lessons of today that were cancelled, over the given groups.

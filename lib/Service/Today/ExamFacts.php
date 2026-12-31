@@ -127,7 +127,7 @@ final class ExamFacts {
 		$rows = [];
 		foreach ($counts as $sittingId => $count) {
 			$shown  = ['count' => $count, 'titles' => $titles];
-			$rows[] = self::sittingRow(sitting: ($sittings[$sittingId] ?? []), sittingId: (string)$sittingId, shown: $shown);
+			$rows[] = (['sittingId' => (string)$sittingId] + self::sittingRow(sitting: ($sittings[$sittingId] ?? []), shown: $shown));
 		}
 
 		usort($rows, static fn (array $one, array $two): int => strcmp($one['startsAt'], $two['startsAt']));
@@ -136,17 +136,15 @@ final class ExamFacts {
 	}//end resultsPerSitting()
 
 	/**
-	 * One sitting's row of results to establish.
+	 * One sitting's row of results to establish, without its id.
 	 *
-	 * @param array<string, mixed>                             $sitting   The exam sitting, empty when unknown.
-	 * @param string                                           $sittingId The sitting's id.
-	 * @param array{count: int, titles: array<string, string>} $shown     How many results wait and the exam titles by id.
+	 * @param array<string, mixed>                             $sitting The exam sitting, empty when unknown.
+	 * @param array{count: int, titles: array<string, string>} $shown   How many results wait and the exam titles by id.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function sittingRow(array $sitting, string $sittingId, array $shown): array {
+	private static function sittingRow(array $sitting, array $shown): array {
 		return [
-			'sittingId' => $sittingId,
 			'title'     => ($shown['titles'][(string)($sitting['assessmentId'] ?? '')] ?? ''),
 			'startsAt'  => (string)($sitting['startsAt'] ?? ''),
 			'results'   => $shown['count'],

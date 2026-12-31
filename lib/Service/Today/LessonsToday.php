@@ -88,7 +88,10 @@ final class LessonsToday {
 		$before  = null;
 		foreach ($lessons as $lesson) {
 			$hour = (new LessonFacts())->hourOf(session: $lesson['session']);
-			$rows = array_merge($rows, $this->freeRowsBetween(before: $before, hour: $hour, hours: $hours, zone: $now->getTimezone()));
+			foreach ($this->freeHoursBetween(before: $before, hour: $hour) as $free) {
+				$rows[] = $this->freeRow(hour: $free, slot: ($hours[$free] ?? []), zone: $now->getTimezone());
+			}
+
 			$rows[] = $this->lessonRow(lesson: $lesson, nextId: $nextId, now: $now, tests: $tests);
 			$before = ($hour ?? $before);
 		}
@@ -134,24 +137,22 @@ final class LessonsToday {
 	}//end byStart()
 
 	/**
-	 * The free-hour rows between her previous lesson hour and this one.
+	 * The free hours between her previous lesson hour and this one.
 	 *
-	 * @param int|null                        $before The hour of her previous lesson, null before the first.
-	 * @param int|null                        $hour   The hour of this lesson.
-	 * @param array<int, array<string, mixed>> $hours  The first session of every lesson hour.
-	 * @param DateTimeZone                    $zone   Her time zone.
+	 * @param int|null $before The hour of her previous lesson, null before the first.
+	 * @param int|null $hour   The hour of this lesson.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return list<int>
 	 */
-	private function freeRowsBetween(?int $before, ?int $hour, array $hours, DateTimeZone $zone): array {
-		$rows = [];
-		// No row when she has no earlier lesson or this one has no hour: the range is then empty.
-		for ($free = (($before ?? $hour ?? 0) + 1); $free < ($hour ?? 0); $free++) {
-			$rows[] = $this->freeRow(hour: $free, slot: ($hours[$free] ?? []), zone: $zone);
+	private function freeHoursBetween(?int $before, ?int $hour): array {
+		$free = [];
+		// None when she has no earlier lesson or this one has no hour: the range is then empty.
+		for ($next = (($before ?? $hour ?? 0) + 1); $next < ($hour ?? 0); $next++) {
+			$free[] = $next;
 		}
 
-		return $rows;
-	}//end freeRowsBetween()
+		return $free;
+	}//end freeHoursBetween()
 
 	/**
 	 * The first session of every lesson hour across the groups, by hour.
@@ -214,10 +215,9 @@ final class LessonsToday {
 		$starts   = self::moment(value: ($session['startsAt'] ?? null));
 		$state    = self::stateOf(session: $session, marks: (int)($tally['marks'] ?? 0), starts: $starts, now: $now);
 		$isNext   = ($id !== '' && $id === $nextId);
-		$pupils   = count((array)($cohort['learnerIds'] ?? []));
 		// The summary reads the state before a test relabels it.
 		$test     = (string)($tests[$id] ?? '');
-		$summary  = $this->summaryOf(state: $state, tally: $tally, pupils: $pupils);
+		$summary  = $this->summaryOf(state: $state, tally: $tally, pupils: count((array)($cohort['learnerIds'] ?? [])));
 		$line     = $this->lineOf(
 			parts: ['room' => self::roomOf(session: $session), 'summary' => $summary, 'test' => self::testShown(state: $state, test: $test)],
 			isNext: $isNext
