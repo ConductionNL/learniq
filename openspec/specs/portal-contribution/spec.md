@@ -1580,6 +1580,7 @@ When a course date has a capacity, its row in the public index MUST say how many
 The student's placement page MUST show the placement's agreements under the heading "Agreements", and a table of her own work processes narrowed to the open placement: code, name, hours and her estimate in words.
 
 #### Scenario: Milan's placement
+<!-- @e2e exclude covered by tests/Unit/Portal/MilanPlacementExampleTest.php::testMilansPlacementNamesItsAgreementsAndWorkProcesses (phpunit: the example set's placement and work process, the estimate in words and the Dutch headings) and PortalContributionProviderTest::testThePlacementShowsItsAgreementsAndWorkProcesses (phpunit: the page's blocks and columns); the page in a browser is not driven -->
 - **GIVEN** Milan's placement at Bakker Techniek BV
 - **WHEN** he opens it
 - **THEN** "Afspraken" names "Maandag tot en met woensdag, 08.00 tot 16.30 uur" and crebo 25743, and "Werkprocessen" lists B1-K1-W1 "Bereidt het werk voor", 14 uur, "Goed"
