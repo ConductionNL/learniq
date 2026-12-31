@@ -22,6 +22,7 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Learniq\Service\AssessmentAccessPolicy;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/assessment/spec.md#requirement-an-attempt-starts-only-inside-the-availability-window-and-with-the-access-code
  */
 #[CoversClass(\OCA\Learniq\Service\AssessmentAccessPolicy::class)]
+#[UsesClass(\OCA\Learniq\Support\TextValue::class)]
 class AssessmentAccessPolicyTest extends TestCase {
 
 	private AssessmentAccessPolicy $policy;
