@@ -133,6 +133,7 @@ class GradeEntryLearnerRefStampTest extends TestCase {
 	 * A learner without a profile gets null, and the write goes through.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/report-card/spec.md#scenario-a-pupil-without-a-profile-stays-out-of-the-portal
 	 * @spec   openspec/specs/grading/spec.md#scenario-a-learner-without-a-profile-stays-out-of-the-portal
 	 */
 	public function testALearnerWithoutAProfileStaysOutOfThePortal(): void {

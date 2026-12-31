@@ -179,6 +179,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-the-timetable-connection-is-available-when-planninq-and-integriq-are-installed
 	 * @spec   openspec/specs/integrations/spec.md#scenario-the-timetable-connection-names-the-missing-app
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-planninq-is-installed
 	 */
 	public function testTheTimetableRowFollowsPlanninq(): void {
 		$service = $this->service();

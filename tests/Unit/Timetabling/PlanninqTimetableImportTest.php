@@ -183,6 +183,7 @@ class PlanninqTimetableImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#scenario-a-zermelo-job-lands-in-planninq-and-writes-no-session
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-a-coordinator-imports-from-zermelo
 	 */
 	public function testZermeloJobIsDeliveredAndRecorded(): void {
 		$job = ['id' => 'job-1', 'target' => 'timetable-import', 'tenant_id' => 't-1', 'scope' => ['schema' => 'session', 'groupMap' => ['3a' => 'c-1', 'x' => ''], 'teacherMap' => ['JAN' => 'jan']]];
@@ -215,6 +216,7 @@ class PlanninqTimetableImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-an-import-without-a-posted-map-uses-the-kept-map
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-importing-from-zermelo-without-a-map
 	 */
 	public function testAnImportWithoutAMapUsesTheKeptOne(): void {
 		$import = $this->import(keptMaps: '{"roster-zermelo":{"4H1":"cohort-1"}}');

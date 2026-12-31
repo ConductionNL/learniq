@@ -145,6 +145,7 @@ class HourPlanActivityServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-years-activities
 	 */
 	public function testActivitiesOfASchoolYear(): void {
 		$out = $this->service()->forYear(academicYear: '2026-2027');

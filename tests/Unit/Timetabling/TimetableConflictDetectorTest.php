@@ -330,6 +330,8 @@ class TimetableConflictDetectorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-a-planner-books-a-room-or-lab-for-a-session-and-an-overfull-booking-is-flagged
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-an-ordinary-lesson-exceeding-room-capacity-is-flagged-as-room-capacity-exceeded
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-a-lesson-booked-in-a-room-that-is-too-small-is-flagged
 	 */
 	public function testAnOrdinaryLessonInARoomTooSmallIsFlagged(): void {
 		$lesson = [
