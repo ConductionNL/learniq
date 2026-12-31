@@ -61,6 +61,7 @@ class CareAndSupportIndexRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#scenario-isoverdueforactivation-is-true-once-the-deadline-has-passed-on-a-still-draft-plan
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-isoverdueforactivation-is-false-once-the-plan-has-activated-regardless-of-the-deadline
 	 */
 	public function testLearningPlanSixWeekClockCalculationShapes(): void {
 		$calcs = $this->config['components']['schemas']['LearningPlan']['x-openregister-calculations'];

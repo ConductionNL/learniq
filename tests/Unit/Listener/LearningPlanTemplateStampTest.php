@@ -48,6 +48,13 @@ class LearningPlanTemplateStampTest extends TestCase {
 		return new ObjectCreatingEvent(object: OrEntityFactory::make(data: $data, schema: 'learning-plan'));
 	}//end plan()
 
+	/**
+	 * A plan made from an active template takes its kind and sections.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-a-coordinator-starts-a-plan-from-a-template
+	 */
 	public function testAPlanFromAnActiveTemplateTakesItsKindAndSections(): void {
 		$event = $this->plan();
 
