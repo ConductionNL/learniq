@@ -84,6 +84,7 @@ class CourseSharePackageBuilderTest extends TestCase {
 	 * No strip key survives anywhere in the package, and LTI placements go.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-assessment-access-code-does-not-travel
 	 */
 	public function testSchoolBoundPersonalAndSecretFieldsAreRemoved(): void {
 		$package = (new CourseSharePackageBuilder())->build($this->payload(), '2026-09-27T10:00:00+00:00');

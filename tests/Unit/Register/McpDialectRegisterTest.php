@@ -63,6 +63,8 @@ class McpDialectRegisterTest extends TestCase {
 	 * Only the five curated schemas carry the dialect, and all of them do.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-the-derived-catalogue-contains-only-the-curated-schemas
 	 */
 	public function testOnlyTheCuratedSchemasOptIn(): void {
 		$optedIn = [];
@@ -83,6 +85,8 @@ class McpDialectRegisterTest extends TestCase {
 	 * Every declared verb is a read verb with read scope and the read-only hint.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-no-derived-tool-mutates-a-learniq-object
 	 */
 	public function testTheSurfaceIsReadOnly(): void {
 		foreach (array_keys(self::CURATED) as $name) {
@@ -97,9 +101,68 @@ class McpDialectRegisterTest extends TestCase {
 	}//end testTheSurfaceIsReadOnly()
 
 	/**
+	 * The schemas that hold learner data or exam content carry no MCP dialect at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-a-schema-without-the-dialect-derives-nothing
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-a-learner-data-schema-derives-no-tool-even-for-a-single-object-fetch
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-exam-item-banks-are-unreachable-from-the-agent-surface
+	 */
+	public function testLearnerDataAndExamSchemasDeriveNoTool(): void {
+		$withheld = [
+			'LearnerProfile', 'Enrolment', 'Submission', 'GradeEntry', 'FinalGrade', 'AssessmentResult',
+			'CompetencyAttainment', 'AttendanceRecord', 'AttendanceFlag', 'LessonCompletion', 'XapiStatement',
+			'EngagementScore', 'EngagementRiskFlag', 'BsaTrajectory', 'BsaProgressFlag', 'BsaWarning',
+			'BsaDecision', 'FraudCase', 'ExemptionCase', 'DeliberationRecord', 'Attestation', 'Credential',
+			'ExternalTrainingRecord', 'LearningPlan', 'LearningPlanEvaluation', 'Signature', 'SupportRequest',
+			'TlvApplication', 'GradeNotification', 'ConferenceSignup', 'ConferenceSlot', 'ConferenceReport',
+			'Praktijkopleider', 'BpvPlacement', 'Praktijkovereenkomst', 'PokSignature', 'WerkprocesAssessment',
+			'BpvVisitReport', 'TeacherAvailability', 'Session', 'Cohort', 'ExcuseRequest', 'ProctoringSession',
+			'Item', 'ItemBank', 'Assessment', 'Material',
+		];
+		foreach ($withheld as $name) {
+			self::assertArrayHasKey($name, self::schemas(), "$name is a schema of the register.");
+			self::assertArrayNotHasKey(
+				'x-openregister-mcp',
+				(self::schemas()[$name]['configuration'] ?? []),
+				"$name must derive no MCP tool."
+			);
+		}
+	}//end testLearnerDataAndExamSchemasDeriveNoTool()
+
+	/**
+	 * The app ships no tool provider that could shadow a derived tool.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-the-app-registers-no-tool-provider
+	 */
+	public function testTheAppShipsNoToolProvider(): void {
+		$application = (string)file_get_contents(__DIR__ . '/../../../lib/AppInfo/Application.php');
+
+		self::assertDoesNotMatchRegularExpression('/registerService\(\s*[^;]*IMcpToolProvider/s', $application);
+		self::assertStringNotContainsString('mcpProvider', $application);
+
+		$implementers = [];
+		$files        = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(__DIR__ . '/../../../lib'));
+		foreach ($files as $file) {
+			if ($file->getExtension() === 'php'
+				&& preg_match('/implements\s[^{]*\bIMcpToolProvider\b/', (string)file_get_contents($file->getPathname())) === 1
+			) {
+				$implementers[] = $file->getFilename();
+			}
+		}
+
+		self::assertSame([], $implementers);
+	}//end testTheAppShipsNoToolProvider()
+
+	/**
 	 * Every search filter is a property of its schema (OpenRegister refuses the import otherwise).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-the-register-imports-without-a-dialect-validation-error
 	 */
 	public function testEverySearchFilterIsAProperty(): void {
 		foreach (array_keys(self::CURATED) as $name) {
@@ -114,6 +177,10 @@ class McpDialectRegisterTest extends TestCase {
 	 * Outside the staff groups, a signed-in user reads only live rows.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-a-non-admin-search-returns-no-draft-courses
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-a-non-admin-get-on-a-draft-course-is-denied
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-an-admin-still-sees-drafts
 	 */
 	public function testDraftsAreStaffOnly(): void {
 		foreach (self::CURATED as $name => $match) {

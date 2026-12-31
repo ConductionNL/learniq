@@ -176,6 +176,7 @@ class CourseStoreInstallerTest extends TestCase {
 	 * Refused packages name the reason and import nothing.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-package-without-a-package-body-is-refused
 	 */
 	public function testRefusedPackagesNameTheReason(): void {
 		$none = ['success' => false, 'courseId' => null, 'reportId' => null, 'components' => [], 'message' => 'The shared course carries no package to install.'];

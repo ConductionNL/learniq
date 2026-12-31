@@ -199,6 +199,7 @@ test('draft text: questions become a numbered list, outlines and rewrites stay a
 	assert.equal(draftTextFromResult('simplify', { draftText: 'Planten maken voedsel.' }), 'Planten maken voedsel.')
 })
 
+// @spec openspec/specs/course-management/spec.md#scenario-a-teacher-keeps-an-ai-outline
 test('drafts are marked, can be kept, and never reach OpenRegister with the marker', () => {
 	const blocks = [
 		{ blockId: 'b1', type: 'richText', order: 1, text: 'Eigen tekst', materialId: null },
