@@ -497,6 +497,7 @@ An eligible learner MUST be able to sign up for a lesson of an open offer while 
 - **GIVEN** learner j.bakker in havo 4 and the first Thursday lesson with 13 free places, its window open
 - **WHEN** j.bakker opens "Optional lessons" and chooses "Sign up" on that lesson
 - **THEN** the lesson shows j.bakker as signed up and 12 free places
+- @e2e tests/e2e/spec-coverage/timetabling-elective-lesson-signup.spec.ts
 
 #### Scenario: The window has closed
 
@@ -548,6 +549,7 @@ An account in the group `elective-integrations` MUST be able to create and withd
 - **GIVEN** the published course "Excel voor gevorderden"
 - **WHEN** a training coordinator sets sign-up to open on the course form and saves
 - **THEN** the course appears in the learner catalogue
+- @e2e tests/e2e/course-catalogue.spec.ts
 
 ### Requirement: A learner signs up from the catalogue
 
@@ -589,6 +591,7 @@ A sign-up for a course on request MUST stay pending until a user in `instructors
 - **GIVEN** a pending sign-up by p.ganpat for "Leidinggeven aan hybride teams", with p.ganpat's manager as `managerId`
 - **WHEN** the manager opens "Aanmeldverzoeken", finds the request as "Aangevraagd" under "Wachten op besluit", and approves it from the row's "Acties" menu
 - **THEN** the enrolment is active and p.ganpat gets a notification that the sign-up was approved
+- @e2e tests/e2e/course-catalogue.spec.ts
 
 ### Requirement: A learner withdraws their own sign-up
 
@@ -677,6 +680,7 @@ When an assignment has `groupSubmission` and names a work group set, the hand-in
 - **WHEN** s.dekker hands in the plan on the hand-in screen
 - **THEN** the submission lists all four members of "Groep 5"
 - **AND** each of them sees the hand-in on their own assignment page
+- @e2e tests/e2e/work-groups.spec.ts
 
 ### Requirement: A mandatory enrolment shows its deadline to the learner
 
