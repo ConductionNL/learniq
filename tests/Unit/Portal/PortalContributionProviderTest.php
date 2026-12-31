@@ -1100,6 +1100,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/eportfolio/spec.md#requirement-bpv-praktijkopleider-and-external-assessor-sharing-reuse-the-adr-046-portal-audience-mechanism
+	 * @spec openspec/specs/eportfolio/spec.md#scenario-a-praktijkopleider-reads-a-portfolio-shared-with-them-field-projected
+	 * @spec openspec/specs/eportfolio/spec.md#scenario-a-revoked-share-stops-resolving-in-either-audience
 	 */
 	public function testPraktijkopleiderGainsSharedPortfoliosCollection(): void {
 		$manifest = $this->provider->getContribution(self::PRAKTIJKOPLEIDER_SUBJECT);
@@ -1126,6 +1128,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/eportfolio/spec.md#requirement-bpv-praktijkopleider-and-external-assessor-sharing-reuse-the-adr-046-portal-audience-mechanism
+	 * @spec openspec/specs/eportfolio/spec.md#scenario-an-external-assessor-sees-only-the-selected-entries-not-the-whole-portfolio
+	 * @spec openspec/specs/eportfolio/spec.md#scenario-a-revoked-share-stops-resolving-in-either-audience
 	 */
 	public function testExternalAssessorManifestShape(): void {
 		$manifest = $this->provider->getContribution(self::EXTERNAL_ASSESSOR_SUBJECT);
