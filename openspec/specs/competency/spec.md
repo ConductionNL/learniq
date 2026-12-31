@@ -421,7 +421,7 @@ Course`, default `null`. learniq models a subject as a `Course` row, the same re
 mean the goal is cross-subject or not yet linked.
 
 #### Scenario: A rekenen-wiskunde goal is linked to the school's rekenen course
-@e2e exclude covered in part by tests/unit-js/competencySubjectLink.test.mjs (node test: Competency.subjectId is a nullable UUID reference to Course in the register, and the Competency detail page has a Related panel); that OpenRegister stores the value and the panel resolves the course at runtime is not asserted
+@e2e tests/e2e/competency-subject-link.spec.ts
 
 
 - **GIVEN** a `Course` row named "Rekenen-wiskunde" standing for the subject
