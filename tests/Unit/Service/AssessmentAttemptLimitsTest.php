@@ -130,6 +130,7 @@ class AssessmentAttemptLimitsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/assessment/spec.md#scenario-a-second-attempt-on-a-one-attempt-test-is-refused
+	 * @spec   openspec/specs/assessment/spec.md#scenario-the-server-starts-the-clock
 	 */
 	public function testStartCountsAttemptsAndStampsTheServerClock(): void {
 		$limits = $this->makeLimits();

@@ -56,6 +56,7 @@ class BpvCompanyNamedGuardTest extends TestCase {
 	 * A placement still searching for a company is refused, naming both fields.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-placement-without-a-company-is-refused-for-the-leerbedrijf-check
 	 */
 	public function testAPlacementWithoutACompanyIsRefusedNamingBoth(): void {
 		$placement = ['id' => 'placement-noor', 'lifecycle' => 'sbb-verification-pending'];
@@ -73,6 +74,7 @@ class BpvCompanyNamedGuardTest extends TestCase {
 	 * A company without its KvK number, or a blank one, is refused for the number alone.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-company-without-its-kvk-number-is-refused-for-the-leerbedrijf-check
 	 */
 	public function testACompanyWithoutItsKvkNumberIsRefused(): void {
 		foreach ([null, '', '   '] as $kvk) {

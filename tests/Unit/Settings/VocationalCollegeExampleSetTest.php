@@ -948,6 +948,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/example-sets-are-the-four-schools/specs/example-sets/spec.md
+	 * @spec   openspec/specs/bpv/spec.md#scenario-milans-bar-reads-the-boards-numbers
 	 */
 	public function testTheEsdoornveenStoryIsInTheSet(): void {
 		self::assertSame('Esdoornveen', self::of('school')[0]['name']);

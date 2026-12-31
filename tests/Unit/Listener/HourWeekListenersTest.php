@@ -228,6 +228,7 @@ class HourWeekListenersTest extends TestCase {
 	 * its times, the week's from their sum, whatever number was sent.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-monday-0800-to-1630-with-30-minutes-break
 	 */
 	public function testAWeekOfDaysIsTheSumOfItsDays(): void {
 		$event = $this->pupilCreate(
@@ -395,6 +396,7 @@ class HourWeekListenersTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-the-hours-bar-shows-approved-waiting-and-returned-hours
+	 * @spec   openspec/specs/bpv/spec.md#scenario-milans-bar-reads-the-boards-numbers
 	 */
 	public function testWaitingAndReturnedHoursAreKeptBesideTheApprovedOnes(): void {
 		$this->store->rows['bpv-hour-week'] = [];
