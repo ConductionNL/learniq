@@ -142,6 +142,7 @@ test('the resolver names a pupil through learnerRef', async () => {
 	assert.match(f.calls[0], /\/apps\/openregister\/api\/objects\/learniq\/learner-profile\/ee01-415$/)
 })
 
+// @spec openspec/specs/school-structure/spec.md#scenario-a-list-over-a-schema-without-learnerref-reads-the-name
 test('the resolver names a pupil by user id when the row has no learnerRef', async () => {
 	const f = fakeFetch({}, { 'po-leerling-147': VERA })
 	const r = createLearnerNameResolver(f)
@@ -155,6 +156,7 @@ test('the resolver falls back to the user id when learnerRef does not resolve', 
 	assert.equal(await r.nameOf({ ref: 'gone', userId: 'po-leerling-147' }), 'Vera Hulstkamp')
 })
 
+// @spec openspec/specs/school-structure/spec.md#scenario-a-pupil-without-a-profile-keeps-the-user-id
 test('a pupil without a profile keeps the user id', async () => {
 	const f = fakeFetch({}, {})
 	const r = createLearnerNameResolver(f)
@@ -211,6 +213,7 @@ test('a failing batch read still names every pupil by its own read', async () =>
 
 // --- the manifest -------------------------------------------------------
 
+// @spec openspec/specs/school-structure/spec.md#scenario-a-teacher-reads-a-groups-enrolments
 test('no staff list shows a bare learner id', () => {
 	const bare = []
 	for (const list of allLists()) {

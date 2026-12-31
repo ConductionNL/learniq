@@ -24,6 +24,7 @@ const NL = readJson('../../l10n/source/nl.json').translations
 const pageIn = (fragment, id) => fragment.pages.find((p) => p.id === id)
 const widgetOf = (page, id) => page.config.widgets.find((w) => w.id === id)
 
+// @spec openspec/specs/school-structure/spec.md#scenario-a-coordinator-opens-a-schools-detail-page
 test('A coordinator opens a School\'s detail page: data and related widgets with a history tab, no bespoke view', () => {
 	const index = pageIn(PEOPLE, 'Schools')
 	const detail = pageIn(PEOPLE, 'SchoolDetail')
@@ -50,6 +51,7 @@ test('Schools is reached from the People group of the menu', () => {
 	assert.equal(entry.route, 'Schools')
 })
 
+// @spec openspec/specs/school-structure/spec.md#scenario-a-coordinator-reads-and-edits-the-groups-notes-from-the-group-page
 test('A coordinator reads the group\'s notes on the group page', () => {
 	const cohort = pageIn(LEARNING, 'CohortDetail')
 	const notes = widgetOf(cohort, 'coh-notes')
@@ -57,6 +59,7 @@ test('A coordinator reads the group\'s notes on the group page', () => {
 	assert.ok(NL[notes.title], 'the notes title has a Dutch entry')
 })
 
+// @spec openspec/specs/school-structure/spec.md#scenario-a-coordinator-sees-only-todays-sessions-for-this-cohort
 test('A coordinator sees only today\'s sessions for this cohort', () => {
 	const cohort = pageIn(LEARNING, 'CohortDetail')
 	const today = widgetOf(cohort, 'coh-sessions-today')
