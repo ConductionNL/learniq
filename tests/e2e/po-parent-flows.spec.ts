@@ -390,6 +390,7 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test('d0. the guardian books a conference through the form on the site', async () => {
+		// @e2e parent-conferences::send-a-preference
 		const name = `Oudergesprekken, formulier (${RUN})`
 		const note = `Graag over lezen praten (${RUN})`
 		const round = await openBookingRound(name)
@@ -418,6 +419,14 @@ test.describe('po: teacher and parent flows', () => {
 				{ timeout: 15_000 },
 			)
 			.toEqual(['submitted'])
+		// The school plans the time: the stored request names no time, and the form asked for none.
+		const sent = (
+			await portalRows('conference-signup', 'parentConferenceSignups')
+		).filter((row) => row.conferenceRoundId === round.id)
+		expect(sent.map((row) => row.slotId ?? null)).toEqual([null])
+		await expect(
+			form.getByRole('combobox', { name: /tijd/i }),
+		).toHaveCount(0)
 		await expect(
 			parent.getByRole('cell', { name: note, exact: true }),
 		).toBeVisible({ timeout: 15_000 })
