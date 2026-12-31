@@ -116,6 +116,7 @@ class ExamSittingPlacementCheckTest extends TestCase {
 	 * A clean placement is stored with no clashes.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-a-planner-places-an-exam-in-a-test-week
 	 */
 	public function testACleanPlacementPassesWithNoClashes(): void {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make($this->sitting(), 'exam-sitting'));
@@ -130,6 +131,7 @@ class ExamSittingPlacementCheckTest extends TestCase {
 	 * A room too small is refused with the capacity and the headcount.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-a-room-too-small-is-flagged
 	 */
 	public function testARoomTooSmallIsRefused(): void {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make($this->sitting(['headcount' => 60]), 'exam-sitting'));
@@ -216,6 +218,7 @@ class ExamSittingPlacementCheckTest extends TestCase {
 	 * The cancelled lesson in the same slot is not a clash.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-a-clash-is-flagged
 	 */
 	public function testACohortClashNamesTheOtherSession(): void {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make($this->sitting(['cohortIds' => ['coh-4b']]), 'exam-sitting'));

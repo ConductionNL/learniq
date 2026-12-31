@@ -266,6 +266,7 @@ class SchoolActivityStaffTest extends TestCase {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-a-trip-that-needs-consent-has-no-text-yet
 	 */
 	public function testAnActivityNeedingConsentDoesNotOpenWithoutItsText(): void {
 		$this->rows[ActivityRecords::OFFER][0]['consentRequired'] = true;
@@ -284,6 +285,7 @@ class SchoolActivityStaffTest extends TestCase {
 	 * Where photos are taken each child carries the signing guardian's consent; absent reads as no.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-the-supervisor-sees-who-may-not-be-photographed
 	 */
 	public function testTheRosterShowsPhotoConsent(): void {
 		$roster = $this->staff()->roster(activityId: 'act-1');

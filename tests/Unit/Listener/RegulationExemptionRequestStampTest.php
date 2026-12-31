@@ -115,6 +115,7 @@ class RegulationExemptionRequestStampTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-a-manager-requests-an-exemption
+	 * @spec   openspec/specs/compliance-exemptions/spec.md#scenario-a-manager-requests-an-exemption
 	 */
 	public function testAManagerRequestsAnExemptionForTheirReport(): void {
 		$posted = array_merge(self::REQUEST, ['requestedBy' => 'officer-2', 'lifecycle' => 'granted', 'decidedBy' => 'lead-1', 'validUntil' => '2099-01-01']);
@@ -159,6 +160,7 @@ class RegulationExemptionRequestStampTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-a-requester-cannot-grant-their-own-request
+	 * @spec   openspec/specs/compliance-exemptions/spec.md#scenario-a-requester-cannot-grant-their-own-request
 	 */
 	public function testTheRequesterCannotBeRewritten(): void {
 		$stored = array_merge(self::REQUEST, ['requestedBy' => 'officer-2', 'lifecycle' => 'requested']);

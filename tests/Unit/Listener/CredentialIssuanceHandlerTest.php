@@ -564,6 +564,7 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-rule-says-how-often-retraining-is-due
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-the-courses-own-validity-wins
 	 */
 	public function testTheCoursesOwnValidityWins(): void {
 		$this->completedAt = '2026-03-01T09:00:00+01:00';

@@ -330,6 +330,7 @@ class CatalogueSignUpServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/enrolment-programme-mandatory-per-person/specs/programme-mandatory-parts/spec.md#scenario-an-author-marks-a-part-optional
+	 * @spec   openspec/specs/programme-mandatory-parts/spec.md#scenario-an-author-marks-a-part-optional
 	 */
 	public function testAProgrammeSignUpTakesEachPartsDefault(): void {
 		$service = $this->service();

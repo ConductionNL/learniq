@@ -176,6 +176,7 @@ class PortfolioGradeEmitHandlerTest extends TestCase {
 	 * when Portfolio.gradeEntryId is already set, the handler is idempotent and writes nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/eportfolio/spec.md#scenario-re-triggering-the-graded-transition-does-not-create-a-duplicate-gradeentry
 	 */
 	public function testNoDuplicateWhenGradeEntryIdAlreadySet(): void {
 		$handler = $this->makeHandler(['id' => 'plan-1', 'gradeScaleId' => 'scale-numeric']);

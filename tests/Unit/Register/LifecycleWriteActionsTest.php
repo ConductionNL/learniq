@@ -193,6 +193,7 @@ class LifecycleWriteActionsTest extends TestCase {
 	 * @param list<string> $inputs  The input fields the transition must accept.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/study-progress/spec.md#scenario-issued-warning-carries-a-verifiable-signature
 	 */
 	#[DataProvider('transitions')]
 	public function testTransitionDeclaresItsWriteActions(string $schema, string $action, array $actions, array $inputs): void {

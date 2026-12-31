@@ -219,6 +219,7 @@ class LearningRecordAggregationServiceTest extends TestCase {
 	 * LearningRecordAggregationService.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portable-learning-record/spec.md#scenario-staff-judgment-and-compliance-only-records-are-never-composed
 	 */
 	public function testExcludesStaffJudgmentAndAttendanceRecords(): void {
 		$this->rowsBySchema = [

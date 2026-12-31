@@ -325,6 +325,7 @@ class AuditPackExportControllerTest extends TestCase {
 	 * The external-training CSV carries the record's fields end to end.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-audit-pack-exported-for-a-regulation
 	 */
 	public function testExternalTrainingEvidenceReachesThePack(): void {
 		$csv = $this->exportAndUnzip()['external-training.csv'];
