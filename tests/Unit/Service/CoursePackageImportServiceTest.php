@@ -347,6 +347,7 @@ class CoursePackageImportServiceTest extends TestCase {
 	 * A file shorter than any magic number fails as unrecognised.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-zip-that-is-not-a-scorm-package
 	 */
 	public function testATooShortFileIsUnrecognised(): void {
 		$path = tempnam(sys_get_temp_dir(), 'lq-short-');
