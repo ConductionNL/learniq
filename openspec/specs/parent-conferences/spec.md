@@ -436,7 +436,7 @@ The parent audience MUST offer two forms. "Kies een tijd" (`bookConferenceSlot`)
 - GIVEN a round where the school plans the times
 - WHEN the guardian opens "Een gesprek met de docenten van uw kind aanvragen", picks the round and Vera, and sends
 - THEN the request is stored without a time, and the form showed no time field
-- @e2e tests/e2e/po-parent-flows.spec.ts
+- @e2e exclude covered by tests/Unit/Portal/ParentPortalCollectionsTest.php::testThePreferenceFormHasNoTimeAndStoresNone (phpunit; the request form's fields are the round, the child and a note, with no slot, start or end and nothing the action sets itself), and the form is sent on the site in tests/e2e/po-parent-flows.spec.ts 'd0. the guardian books a conference through the form on the site'
 
 ### Requirement: A conference round says whether pupils may book
 
