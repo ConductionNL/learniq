@@ -1185,6 +1185,7 @@ test('the BPV coach view is gated to the roles the BPV menu items are for', () =
 // @spec openspec/specs/dashboard/spec.md#scenario-the-full-structure-is-unchanged
 // @spec openspec/specs/navigation/spec.md#scenario-app-root-lands-on-vandaag
 // @spec openspec/specs/navigation/spec.md#scenario-the-links-exist-in-the-simple-structure-only
+// @spec openspec/specs/dashboard/spec.md#scenario-an-administrator-opens-learniq-on-the-simple-structure-and-lands-on-today
 test('the page at / is the Today dashboard for the teaching roles, in the simple structure only', () => {
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
@@ -1228,6 +1229,7 @@ test('the page at / is the Today dashboard for the teaching roles, in the simple
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-condition-nobody-can-judge-leaves-the-page-alone
 test('an overlay with a condition is skipped when nothing can judge the condition', () => {
 	const built = buildProfiledManifest({
 		buildManifest,
