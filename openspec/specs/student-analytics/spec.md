@@ -113,6 +113,8 @@ The computed forecast MUST show per programme year and per subject the number of
 
 #### Scenario: Groups for an elective subject
 
+<!-- @e2e exclude covered by tests/Unit/Service/EnrolmentForecastServiceTest.php::testNinetyEightLearnersTakingAnElectiveNeedFourGroups (phpunit: 98 learners in Economie, havo 4, groups of 28 need 4 groups; the arithmetic is the service's, the subject table only prints it) -->
+
 - **GIVEN** a forecast of 98 learners taking "Economie" in havo 4 and a target group size of 28
 - **WHEN** the planner reads the subject table
 - **THEN** "Economie" in havo 4 needs 4 groups
