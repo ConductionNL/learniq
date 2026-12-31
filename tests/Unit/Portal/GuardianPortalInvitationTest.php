@@ -174,6 +174,7 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * collection declares.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-the-school-invites-a-guardian-and-she-gets-a-mail
 	 */
 	public function testAGuardianIsProvisionedAndLinked(): void {
 		$result = $this->invitation(profile: $this->guardianProfile())
@@ -265,6 +266,7 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * A claim portaliq does not confirm is reported, not swallowed.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-no-mail-without-the-claim
 	 */
 	public function testAnUnconfirmedClaimIsRefused(): void {
 		$result = $this->invitation(profile: $this->guardianProfile(), claimResult: 'refused')
@@ -278,6 +280,7 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * portaliq that refuses, are reported; the guardian stays linked.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-the-mail-does-not-leave
 	 */
 	public function testAMailThatDidNotLeaveIsReportedAndTheGuardianStaysLinked(): void {
 		$notSent = $this->invitation(profile: $this->guardianProfile(), mailResult: 'not_sent')->invite(self::GUARDIAN, 'a@example.org', 'org');
@@ -294,6 +297,7 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * no mail is asked for and the answer says so.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-an-older-portaliq-sends-no-mail
 	 */
 	public function testAnOlderPortaliqLinksTheGuardianWithoutAMail(): void {
 		$invitation = new GuardianPortalInvitation(
@@ -337,6 +341,7 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * asked for a code, and the answer carries it for the school to print.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-the-administration-invites-a-guardian-by-letter
 	 */
 	public function testALetterAnswersTheCodeToPrint(): void {
 		$result = $this->invitation(profile: $this->guardianProfile(), mailResult: 'code')
@@ -357,6 +362,7 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * organisation. Never the code. A refused invitation records nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-the-issuer-is-recorded-and-the-code-is-not
 	 */
 	public function testWhoIssuedTheInvitationIsRecordedWithoutTheCode(): void {
 		$this->invitation(profile: $this->guardianProfile(), mailResult: 'code')
@@ -466,6 +472,7 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * A mailed invitation never carries a code back, whatever portaliq says.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-a-mailed-invitation-carries-no-code
 	 */
 	public function testAMailedInvitationCarriesNoCode(): void {
 		$result = $this->invitation(profile: $this->guardianProfile())->invite(self::GUARDIAN, 'a@example.org', 'org');
@@ -479,6 +486,7 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * before it had a channel: no code, and the guardian stays linked.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-an-older-portaliq-makes-no-code
 	 */
 	public function testALetterWithoutACodeSaysSoAndTheGuardianStaysLinked(): void {
 		$expected = ['status' => 'invited', 'subjectRef' => 'subject-1', 'invitation' => 'unavailable'];
@@ -512,6 +520,7 @@ class GuardianPortalInvitationTest extends TestCase {
 	 * is dispatched.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-an-unknown-channel-is-refused
 	 */
 	public function testAnUnknownChannelIsRefusedWithoutDispatching(): void {
 		$result = $this->invitation(profile: $this->guardianProfile())->invite(self::GUARDIAN, 'a@example.org', 'org', 'sms');

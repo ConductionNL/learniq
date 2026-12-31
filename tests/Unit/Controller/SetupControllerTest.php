@@ -737,6 +737,7 @@ class SetupControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/wizard-drops-the-removal-step/specs/example-sets/spec.md
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-nothing-loaded
 	 */
 	public function testTheAdminPageListsNothingWhenNothingWasLoaded(): void {
 		self::assertSame(['sets' => []], $this->exampleSetsController()->exampleSets()->getData());

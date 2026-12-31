@@ -208,6 +208,7 @@ class ExampleSetLoadCommandTest extends TestCase {
 	 * The grant summary words each outcome.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-school-setup-without-portaliq-loads-its-set-cleanly
 	 */
 	public function testDescribeGrantsWordsEachOutcome(): void {
 		self::assertSame(

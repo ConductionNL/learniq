@@ -218,6 +218,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * ten learner-scoped read collections plus the inbox.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-submissions-are-scoped-by-one-learnerref
 	 */
 	public function testStudentManifestShape(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -418,6 +419,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-milan-adds-his-first-aid-diploma
 	 */
 	public function testTheLearnerAddsADocumentToHerOwnDossier(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -558,6 +560,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-hands-in-a-draft-submission-from-the-portal-req-pcon-009
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-student-manifest-offers-the-hand-in-on-draft-submissions
 	 */
 	public function testStudentSubmissionsOffersTheHandInOnDrafts(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -588,6 +591,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-hands-in-work-through-the-portal-with-a-real-file-req-pcon-007
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-hand-in-action-carries-a-file-field
 	 */
 	public function testSubmissionHandInDeclaresAFileField(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -675,6 +679,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-takes-a-timed-test-through-the-portal-req-pcon-008
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-student-manifest-carries-the-timed-task
 	 */
 	public function testStudentTestsIsATimedTask(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -1433,6 +1438,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fenna-reads-the-evening-of-her-school
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-her-own-school-is-all-she-reads
 	 */
 	public function testTheStudentContributionDeclaresHerOwnAudience(): void {
 		$manifest = $this->provider->getContribution(subject: self::STUDENT_SUBJECT);
@@ -1503,6 +1510,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-grades-table-has-readable-headers
 	 */
 	public function testStudentGradesHaveReadableColumns(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -1529,6 +1537,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-sent-back-week-says-so
 	 */
 	public function testHoursPageIsInTheMenuAndASentBackWeekSaysSo(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);

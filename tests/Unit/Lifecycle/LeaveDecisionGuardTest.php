@@ -66,6 +66,7 @@ class LeaveDecisionGuardTest extends TestCase {
 	 * A refusal without a reason is refused with the words the decider reads.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-refusal-without-a-reason
 	 */
 	public function testARefusalWithoutAReasonIsNotSaved(): void {
 		$this->assertSame([false, LeaveDecisionGuard::NO_REASON], $this->verdict(object: ['schoolDays' => 2], action: 'refuse'));
@@ -77,6 +78,7 @@ class LeaveDecisionGuardTest extends TestCase {
 	 * Twelve school days can only be forwarded; up to ten cannot be.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-more-than-ten-school-days
 	 */
 	public function testMoreThanTenSchoolDaysIsForwardedOnly(): void {
 		$this->assertSame([false, LeaveDecisionGuard::ABOVE_LIMIT], $this->verdict(object: ['schoolDays' => 12], action: 'allow'));

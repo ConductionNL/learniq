@@ -131,6 +131,7 @@ class PortfolioGradeEmitHandlerTest extends TestCase {
 	 * back-linked.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-graded-course-bound-portfolio-creates-a-traceable-concept-gradeentry
 	 */
 	public function testGradedPortfolioCreatesConceptGradeEntry(): void {
 		$plan = ['id' => 'plan-1', 'gradeScaleId' => 'scale-numeric'];
@@ -177,6 +178,7 @@ class PortfolioGradeEmitHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/eportfolio/spec.md#scenario-re-triggering-the-graded-transition-does-not-create-a-duplicate-gradeentry
+	 * @spec   openspec/specs/grading/spec.md#scenario-re-processing-the-graded-transition-does-not-create-a-duplicate-gradeentry
 	 */
 	public function testNoDuplicateWhenGradeEntryIdAlreadySet(): void {
 		$handler = $this->makeHandler(['id' => 'plan-1', 'gradeScaleId' => 'scale-numeric']);

@@ -333,6 +333,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-fresh-load-renders-one-footer-contact-column-and-one-page-title
 	 */
 	public function testTheDeclarationsFollowTheBoards(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -408,6 +409,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-noors-menu
 	 */
 	public function testEverySchoolPortalLeavesOutTheCaseItems(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -474,6 +476,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/placement-and-bookings-follow-the-boards/specs/example-sets/spec.md#requirement-the-homes-mark-the-lead-photo-and-esdoornveen-invites-training-companies-with-links
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-esdoornveens-home
 	 */
 	public function testTheHomesMarkTheLeadPhotoAndInviteCompaniesWithLinks(): void {
 		$declarations = new ExamplePortalDeclarations();

@@ -945,6 +945,7 @@ class SecondarySchoolExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-secondary-school-set-loads-and-removes-cleanly
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size-secondary-school-set-loads-and-removes-cleanly
 	 */
 	public function testTheServiceOffersAndRemovesExactlyThisSet(): void {
 		$appManager = $this->createMock(IAppManager::class);
@@ -991,6 +992,7 @@ class SecondarySchoolExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#scenario-the-file-is-reproducible
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-file-is-reproducible-secondary-school-set-loads-and-removes-cleanly
 	 */
 	public function testTheFileIsWhatTheGeneratorProduces(): void {
 		$python = trim((string)shell_exec('command -v python3 2>/dev/null'));

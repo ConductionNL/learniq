@@ -40,6 +40,7 @@ class AttendanceFlagDeadlineCountRegisterTest extends TestCase {
 	 * A closure week schedules no session, so it adds no day to the count.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-deadline-countdown-skips-a-vacation-week
 	 */
 	public function testTheCountOnlyHoldsDaysWithAScheduledSession(): void {
 		$schema = self::shippedSchema(slug: 'attendance-flag');
@@ -72,6 +73,7 @@ class AttendanceFlagDeadlineCountRegisterTest extends TestCase {
 	 * An addition is a new audited version of the flag, kept by the audit trail.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-mentors-intervention-is-recorded-on-the-flag
 	 */
 	public function testAnInterventionCarriesItsAuthorAndTime(): void {
 		$schema = self::shippedSchema(slug: 'attendance-flag');

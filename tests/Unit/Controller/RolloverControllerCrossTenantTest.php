@@ -55,6 +55,7 @@ class RolloverControllerCrossTenantTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/school-year-rollover/spec.md#scenario-a-plan-belonging-to-another-tenant-cannot-be-previewed
+	 * @spec   openspec/specs/tenancy/spec.md#scenario-another-tenants-rollover-plan-reads-as-absent
 	 */
 	public function testPreviewOfAnotherTenantsPlanIsNotFoundAndWritesNothing(): void {
 		$objectService = $this->planStore(planTenant: self::OTHER_TENANT);

@@ -1234,12 +1234,14 @@ set or the folder no longer exists.
 - **WHEN** they choose it as their onboarding folder
 - **THEN** the setting holds that folder's file id
 - **AND** `GET /api/lesson-onboarding/folder` answers its id and the path `/Lessen inbox`
+<!-- @e2e exclude covered in part by OnboardingFolderSettingTest::testChooseStoresTheFolderId and OnboardingFolderSettingTest::testDescribeResolvesTheCurrentPath (phpunit): the setting holds the folder's file id and the path resolves back; the GET answer itself is the controller's -->
 
 #### Scenario: A file is not a folder
 
 - **GIVEN** a teacher who passes the path of a `.docx` file
 - **WHEN** the request is handled
 - **THEN** it is refused with 400 and the setting is unchanged
+<!-- @e2e exclude covered in part by OnboardingFolderSettingTest::testChooseRefusesAFileAMissingPathAndTheRoot (phpunit): a file, a missing path and the root are refused and nothing is stored; the 400 status is the controller's -->
 
 ### Requirement: A new Word or PowerPoint file in the folder is detected and the teacher is notified, and nothing is read
 
@@ -1295,6 +1297,7 @@ a row that belongs to another teacher (404) or that is not `detected` (409). Dis
 - **GIVEN** a detected row whose `teacherId` is another user
 - **WHEN** a teacher posts an import for it
 - **THEN** the answer is 404 and no lesson is created
+<!-- @e2e exclude covered by LessonOnboardingImporterTest::testRefusalsWriteNothing (phpunit): another teacher's row answers 404 not-found and nothing is written -->
 
 ### Requirement: A confirmed Word file becomes one lesson draft
 
@@ -1348,6 +1351,7 @@ and a truncated deck MUST say so there too. The lesson MUST be created as for a 
 - **WHEN** the teacher imports a `pptx` row
 - **THEN** the answer is 503 with `reason: reader-unavailable`
 - **AND** no lesson exists and the row stays `detected`
+<!-- @e2e exclude covered by LessonOnboardingImporterTest::testAPptxWithoutTheReaderLeavesTheRowDetected (phpunit): the import answers 503 with reason reader-unavailable, nothing is created and no transition runs -->
 
 ### Requirement: A teacher note is shown to staff in the composer and never rendered by the lesson player
 
@@ -1559,6 +1563,7 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 - **WHEN** a teacher uploads it on the import screen and chooses "Pakket importeren"
 - **THEN** the course has one new lesson with `contentType: scorm12` and a `contentRef` that points at the unpacked `index.html`
 - **AND** the import report lists the SCO as imported
+<!-- @e2e exclude covered in part by ScormCourseImporterTest::testASingleScoPackageBecomesOneScorm12Lesson (phpunit): the zip becomes one scorm12 lesson pointing at the unpacked index.html and the report lists the SCO as imported; the upload screen and the "Pakket importeren" button need a browser -->
 
 #### Scenario: A package with three SCOs
 
