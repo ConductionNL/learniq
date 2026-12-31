@@ -1484,6 +1484,7 @@ Every course and programme item of the public index MUST carry a `slug` made fro
 A company booking, and each participant's course day on it, MUST stop being coming the day after its last course day, within an hour. A participant's next course day MUST be the first coming one from today. A booking MUST stay coming on each of its course days.
 
 #### Scenario: Tom on the Friday after his exam day
+<!-- @e2e exclude covered by tests/Unit/Service/Portal/EmployerBookingFactsTest.php::testABookingStopsBeingComingAfterItsLastDay (a participant's course day stops being coming the day after it) and tests/Unit/Portal/ParticipantSitePagesCollectionsTest.php::testComingDaysFilterAndSortDifferFromAllDays (the next course day reads only coming days, the soonest first) (phpunit); a fact and a declaration with no screen of their own -->
 - **GIVEN** Tom's F-gassen day was Thursday 8 October and his next course starts on 3 November
 - **WHEN** he opens Mijn academie on Friday 9 October
 - **THEN** "Uw volgende cursusdag" is 3 November and the F-gassen day is not listed as coming
