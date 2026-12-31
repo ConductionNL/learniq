@@ -21,9 +21,12 @@ const pages = JSON.parse(
 ).pages
 const registry = readFileSync(resolve(root, 'src/registry.js'), 'utf8')
 
-const ROLES = { DashboardAdmin: 'admin', DashboardTeacher: 'teacher', DashboardStudent: 'student' }
+const ROLES = { DashboardAdmin: 'admin', DashboardTeacher: 'teacher' }
+const golden = JSON.parse(
+	readFileSync(resolve(root, 'tests/unit-js/fixtures/dashboardConfigs.json'), 'utf8'),
+)
 
-test('each per-role dashboard page mounts LearniqDashboards with its role in config', () => {
+test('the admin and teacher dashboard pages mount LearniqDashboards with their role in config', () => {
 	for (const [id, role] of Object.entries(ROLES)) {
 		const page = pages.find((candidate) => candidate.id === id)
 		assert.ok(page, `${id} is declared`)
@@ -32,8 +35,27 @@ test('each per-role dashboard page mounts LearniqDashboards with its role in con
 	}
 })
 
+test('the learner dashboard is a declared dashboard page with the tiles and grid its component built', () => {
+	const page = pages.find((candidate) => candidate.id === 'DashboardStudent')
+	assert.equal(page.type, 'dashboard')
+	assert.equal(page.component, undefined, 'it mounts no component')
+	assert.deepEqual(page.config.layout, golden.student.layout)
+	const [training, points] = page.config.widgets
+	assert.deepEqual(training, { id: 'my-mandatory-training', title: 'My mandatory training', type: 'MyMandatoryTrainingWidget' })
+	assert.deepEqual(points, golden.student.widgets[1])
+	assert.match(registry, /MyMandatoryTrainingWidget: \{/, 'the training widget is registered')
+})
+
+test('the learner page keeps the role lines of the old subtitle, and its greeting', () => {
+	const { config } = pages.find((candidate) => candidate.id === 'DashboardStudent')
+	assert.equal(config.greeting, 'date')
+	assert.deepEqual(Object.keys(config.descriptionByRole).sort(), ['confidential-counsellor', 'hr', 'team-lead'])
+	assert.match(config.descriptionByRole.hr, /\{school\}/)
+	assert.deepEqual(config.descriptionSchool, { register: 'learniq', schema: 'school', without: { hr: 'HR employee · school-wide, all locations' } })
+})
+
 test('the pass-through wrapper components and their registry entries are gone', () => {
-	for (const id of Object.keys(ROLES)) {
+	for (const id of [...Object.keys(ROLES), 'DashboardStudent']) {
 		assert.equal(existsSync(resolve(root, `src/views/${id}.vue`)), false, id)
 		assert.doesNotMatch(registry, new RegExp(`\\b${id}\\b`), `${id} in the registry`)
 	}
