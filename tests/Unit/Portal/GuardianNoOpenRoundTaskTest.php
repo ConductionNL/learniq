@@ -56,19 +56,19 @@ class GuardianNoOpenRoundTaskTest extends TestCase {
 			}
 		}
 
-		$this->assertNotNull($overview, 'the guardian has an overview page');
+		$this->assertNotNull(actual: $overview, message: 'the guardian has an overview page');
 		$tasks = $overview['blocks'][1];
-		$this->assertSame('tasks', $tasks['type']);
-		$this->assertSame('parentConferenceInvitations', $tasks['collection']);
+		$this->assertSame(expected: 'tasks', actual: $tasks['type']);
+		$this->assertSame(expected: 'parentConferenceInvitations', actual: $tasks['collection']);
 
 		// Nothing in the block stands in for "no rows": no empty text, no always-on flag.
 		foreach (['empty', 'emptyText', 'whenEmpty', 'alwaysShow'] as $key) {
-			$this->assertArrayNotHasKey($key, $tasks, "the task block must not declare '$key'");
+			$this->assertArrayNotHasKey(key: $key, array: $tasks, message: "the task block must not declare '$key'");
 		}
 
 		$collections = array_column((new ParentPortalCollections())->conferenceCollections(childJoin: self::CHILD_JOIN), null, 'id');
-		$this->assertSame(['status' => 'open'], $collections['parentConferenceInvitations']['filter']);
-		$this->assertSame(['lifecycle' => 'booking-open'], $collections['parentConferenceRounds']['filter']);
-		$this->assertFalse($collections['parentConferenceInvitations']['listable'], 'an invitation is a task row, not a list');
+		$this->assertSame(expected: ['status' => 'open'], actual: $collections['parentConferenceInvitations']['filter']);
+		$this->assertSame(expected: ['lifecycle' => 'booking-open'], actual: $collections['parentConferenceRounds']['filter']);
+		$this->assertFalse(condition: $collections['parentConferenceInvitations']['listable'], message: 'an invitation is a task row, not a list');
 	}//end testNoOpenRoundLeavesTheTaskBlockWithNothingToShow()
 }//end class

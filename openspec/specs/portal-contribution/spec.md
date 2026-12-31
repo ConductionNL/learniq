@@ -542,6 +542,7 @@ The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block
 - AND the task opens the booking page
 
 #### Scenario: No open round, no task block
+<!-- @e2e exclude the portal renders the block; learniq declares what feeds it, covered by tests/Unit/Portal/GuardianNoOpenRoundTaskTest.php::testNoOpenRoundLeavesTheTaskBlockWithNothingToShow -->
 - GIVEN no conference round in `booking-open` for any of her children
 - WHEN the guardian opens `/mijn`
 - THEN no task block shows
