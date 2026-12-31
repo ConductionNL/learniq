@@ -362,6 +362,7 @@ class ItemAnalysisServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-per-assessment-reliability-cronbachs-alpha-is-computed-with-a-minimum-sample-size
+	 * @spec   openspec/specs/assessment/spec.md#scenario-the-30th-graded-attempt
 	 */
 	public function testReliabilityCronbachAlphaHandComputedFixture(): void {
 		$this->seedAssessment();

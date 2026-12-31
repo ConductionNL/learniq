@@ -48,6 +48,7 @@ class BpvConfirmationGuardTest extends TestCase {
 	 * `verified` status allows the `confirm` transition.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-recognised-company
 	 */
 	public function testVerifiedStatusAllowsConfirm(): void {
 		$object = [
@@ -64,6 +65,9 @@ class BpvConfirmationGuardTest extends TestCase {
 	 * Every non-verified status blocks the transition.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-confirmation-blocked-until-the-leerbedrijf-is-verified
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-company-sbb-does-not-recognise
+	 * @spec   openspec/specs/bpv/spec.md#scenario-integriq-has-no-sbb-source
 	 */
 	public function testNonVerifiedStatusesBlockConfirm(): void {
 		foreach (['unverified', 'pending', 'rejected', 'expired'] as $status) {

@@ -189,6 +189,7 @@ class SupportRequestAndVisitReportRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-coach-writes-up-a-visit-or-a-three-way-conversation-for-a-placement
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-coach-records-a-three-way-conversation
 	 */
 	public function testACoachRecordsAThreeWayConversation(): void {
 		$schema  = $this->schema(name: 'BpvVisitReport');

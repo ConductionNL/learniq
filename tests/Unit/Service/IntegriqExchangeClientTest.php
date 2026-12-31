@@ -68,6 +68,7 @@ class IntegriqExchangeClientTest extends TestCase {
 	 * An attendance flag asks for a leerplicht report: the event carries learniq as owner.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-an-attendance-flag-asks-for-a-leerplicht-report
 	 */
 	public function testAnAttendanceFlagAsksForALeerplichtReport(): void {
 		$seen = null;

@@ -596,6 +596,7 @@ class CompetencyAttainmentRollupHandlerTest extends TestCase {
 	 * A WerkprocesAssessment with competencyId: null performs no write, and confirmation is not blocked.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-an-assessment-whose-kwalificatiedossier-code-has-no-matching-competency-still-confirms-normally
 	 */
 	public function testUnresolvedWerkprocesCompetencyIsNoOp(): void {
 		$handler = $this->makeHandler();
