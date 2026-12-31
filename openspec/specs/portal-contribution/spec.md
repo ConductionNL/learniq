@@ -542,6 +542,7 @@ The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block
 - AND the task opens the booking page
 
 #### Scenario: No open round, no task block
+<!-- @e2e exclude partly covered by tests/Unit/Portal/GuardianTasksAndSelfAssessmentTest.php::testTheGuardianTaskIsOnePerChildAndNamesTheChild (phpunit): the overview's tasks block reads only open invitations (filter status open), so with no open round it has no row; that an empty tasks block is not shown is portaliq's tasks component and is not driven -->
 - GIVEN no conference round in `booking-open` for any of her children
 - WHEN the guardian opens `/mijn`
 - THEN no task block shows
@@ -551,6 +552,7 @@ The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block
 The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board draws: "{title} ziek of afwezig melden" on `createExcuseRequest` with `withRecord: true`, and "Bericht aan {teacher}" on the message form with the child's teacher chosen. The overview (wilgenboom/MijnOverzicht) carries no quick actions; grades and conferences are reached from the menu.
 
 #### Scenario: Report Vera sick from the overview
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ParentRecordPageTest.php::testMyChildrenIsTheRecordPageOfEachChild (phpunit): the child's page declares the cta "Report {givenName} ill or absent" on createExcuseRequest with withRecord true, so the form opens with that child chosen; tapping the button and the opened form are portaliq's and are not driven -->
 - GIVEN the guardian on Vera's page (wilgenboom/Detail)
 - WHEN she taps "Vera ziek of afwezig melden"
 - THEN the absence form opens with Vera already chosen
