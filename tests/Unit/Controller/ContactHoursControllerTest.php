@@ -75,6 +75,7 @@ class ContactHoursControllerTest extends TestCase {
 	 * A learner, who is in no staff group, is refused; so is an anonymous caller.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-learner-cannot-open-the-report
 	 */
 	public function testLearnerIsRefused(): void {
 		$service = $this->createMock(ContactHoursService::class);

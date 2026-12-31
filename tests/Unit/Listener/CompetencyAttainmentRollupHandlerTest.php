@@ -547,6 +547,7 @@ class CompetencyAttainmentRollupHandlerTest extends TestCase {
 	 * A GradeEntry whose source Assignment has competencyIds: [] performs no write.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-evidence-with-no-declared-competency-alignment-leaves-attainment-untouched
 	 */
 	public function testUnalignedAssignmentEvidenceIsNoOp(): void {
 		$handler = $this->makeHandler();

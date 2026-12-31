@@ -192,6 +192,7 @@ class CompetencyAlignmentNormaliserTest extends TestCase {
 	 * depth; a row with alignments reads them, deduplicated.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-course-from-before-this-change-counts-as-aligned-without-depth
 	 */
 	public function testEffectiveAlignmentsFallBackToTheFlatList(): void {
 		self::assertSame(

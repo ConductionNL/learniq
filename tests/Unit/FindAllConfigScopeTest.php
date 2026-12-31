@@ -81,6 +81,7 @@ class FindAllConfigScopeTest extends TestCase {
 	 * No findAll() config under lib/ carries register or schema at its top level.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-a-guard-reads-a-learners-rows-from-the-right-schema
 	 */
 	public function testNoFindAllConfigInLibPutsRegisterOrSchemaAtTheTopLevel(): void {
 		$violations = [];
@@ -111,6 +112,7 @@ class FindAllConfigScopeTest extends TestCase {
 	 * Control: a literal config with a top-level schema key is flagged.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-the-regression-test-fails-on-the-old-shape
 	 */
 	public function testTheDetectorFlagsATopLevelScopeKey(): void {
 		$source = <<<'PHP'
@@ -136,6 +138,7 @@ PHP;
 	 * Control: a config built in a variable and then passed to findAll() is flagged too.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-a-config-built-in-a-variable-is-scoped-the-same-way
 	 */
 	public function testTheDetectorFlagsAVariableBuiltConfig(): void {
 		$source = <<<'PHP'
@@ -161,6 +164,7 @@ PHP;
 	 * Control: a config with two 'filters' keys is flagged, because PHP keeps only the last one.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-the-regression-test-fails-on-a-duplicate-filters-key
 	 */
 	public function testTheDetectorFlagsADuplicateFiltersKey(): void {
 		$source = <<<'PHP'

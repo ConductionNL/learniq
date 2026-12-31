@@ -150,6 +150,7 @@ class CredentialEuropassControllerTest extends TestCase {
 	 * course code and date; HR may too.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-learner-saves-a-certificate-to-their-europass-profile
 	 */
 	public function testTheLearnerAndStaffDownload(): void {
 		$response = $this->controller(userId: 'p.ganpat')->download(id: 'cred-1');
@@ -224,6 +225,7 @@ class CredentialEuropassControllerTest extends TestCase {
 	 * Another learner, and a credential without a form, get 404.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-another-learner-cannot-download-it
 	 */
 	public function testAnotherLearnerGetsNotFound(): void {
 		self::assertSame(404, $this->controller(userId: 's.jansen')->download(id: 'cred-1')->getStatus());
@@ -235,6 +237,7 @@ class CredentialEuropassControllerTest extends TestCase {
 	 * second run are refused.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-an-hr-officer-backfills-an-old-certificate
 	 */
 	public function testStaffBackfillOnceAndNeverForARevokedCredential(): void {
 		self::assertSame(404, $this->controller(userId: 'p.ganpat')->create(id: 'cred-old')->getStatus());

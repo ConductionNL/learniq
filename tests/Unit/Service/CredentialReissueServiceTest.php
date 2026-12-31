@@ -279,6 +279,7 @@ class CredentialReissueServiceTest extends TestCase {
 	 * The preview counts issued, revoked and expired credentials.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-compliance-officer-reissues-after-the-wording-changed
 	 */
 	public function testThePreviewCountsWhatIsTouchedAndLeft(): void {
 		self::assertSame(['issued' => 3, 'revoked' => 1, 'expired' => 1], $this->service()->preview(courseId: 'c-bhv'));
@@ -290,6 +291,7 @@ class CredentialReissueServiceTest extends TestCase {
 	 * identity or dates in the written data.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-the-certificates-history-shows-the-reissue
 	 */
 	public function testAReissueKeepsWhoAndWhenAndRecordsWhy(): void {
 		$totals = $this->service()->run(courseId: 'c-bhv', runId: 'run-1', reason: 'Nieuwe tekst', actor: $this->hr());
@@ -429,6 +431,7 @@ class CredentialReissueServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-reissuing-renders-the-pdf-again
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-new-template-after-a-rebrand
 	 */
 	public function testAReissueRendersThePdfAgainOnTheCurrentTemplate(): void {
 		$service = $this->service();

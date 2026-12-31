@@ -294,6 +294,9 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 	 *
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-an-attendance-flag-outside-the-leerplicht-carries-a-neutral-kind
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-university-workgroup-requirement-is-not-a-leerplicht-signal
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-company-compliance-presence-requirement-is-neutral
+	 * @spec   openspec/specs/attendance/spec.md#scenario-the-leerplicht-profile-still-raises-a-verzuim-signal
 	 */
 	#[DataProvider('thresholdKinds')]
 	public function testTheFlagKindFollowsTheThresholdKind(?string $thresholdKind, ?string $expected): void {
