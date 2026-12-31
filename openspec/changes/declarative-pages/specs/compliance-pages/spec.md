@@ -19,7 +19,7 @@ serve the route.
 
 #### Scenario: A link to no regulation shows the shared not-found state
 
-@e2e exclude the not-found branch is the shared detail page's own (nextcloud-vue resolveDetailRecord, tested there); tests/unit-js/regulationDetailPage.test.mjs asserts the page declares the lookup
+@e2e tests/e2e/visual/pages.visual.spec.ts
 
 - **GIVEN** no regulation whose id, uuid or `slug` is `NOPE`
 - **WHEN** a signed-in user opens `/compliance/regulations/NOPE`

@@ -404,6 +404,19 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 		},
 	)
 
+	// @spec openspec/changes/declarative-pages/specs/compliance-pages/spec.md#scenario-a-link-to-no-regulation-shows-the-shared-not-found-state
+	authed(
+		'Regulation detail, unknown slug shows the not-found state',
+		async ({ loggedInPage: page }) => {
+			// No regulation has `NOPE` as id, uuid or `slug`, so the lookup the
+			// detail page runs (`lookupField: "slug"`) finds nothing.
+			await goTo(page, '/compliance/regulations/NOPE')
+			await expect(page.getByText(/not found/i).first()).toBeVisible({
+				timeout: 20_000,
+			})
+		},
+	)
+
 	authed('Item author', async ({ loggedInPage: page }) => {
 		expect(manifestComponentFor('/assessments/items/:id/author')).toBe(
 			'ItemAuthorView',
