@@ -100,6 +100,8 @@ class KeyAdminControllerTest extends TestCase {
 	 * A first key is generated, answered with 201, and no private key material.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-key-rotation-is-throttled-confirmed-and-never-leaks-private-key-material
 	 */
 	public function testFirstKeyIsGeneratedWithoutPrivateKeyMaterial(): void {
 		$response = $this->controller(params: ['tenantId' => self::TENANT])->generateKey();
@@ -114,6 +116,8 @@ class KeyAdminControllerTest extends TestCase {
 	 * Rotating an existing key without confirm=true is refused and rotates nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-key-rotation-is-throttled-confirmed-and-never-leaks-private-key-material
 	 */
 	public function testRotationWithoutConfirmationIsRefused(): void {
 		$this->controller(params: ['tenantId' => self::TENANT])->generateKey();
@@ -132,6 +136,8 @@ class KeyAdminControllerTest extends TestCase {
 	 * A confirmed rotation within 24 hours of the last one is throttled.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-key-rotation-is-throttled-confirmed-and-never-leaks-private-key-material
 	 */
 	public function testRotationWithinTheThrottleWindowIsRefused(): void {
 		$this->controller(params: ['tenantId' => self::TENANT])->generateKey();
