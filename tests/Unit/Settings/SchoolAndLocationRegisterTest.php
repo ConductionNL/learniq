@@ -146,6 +146,7 @@ class SchoolAndLocationRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-primary-school-set-is-one-consistent-school
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-seed-test-reads-the-set
 	 */
 	public function testSeedFixturesExerciseRelationAndBackfill(): void {
 		$schools = self::poObjects(schema: 'school');

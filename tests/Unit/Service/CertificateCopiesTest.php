@@ -65,6 +65,7 @@ class CertificateCopiesTest extends TestCase {
 	 * Tom's F-gassen certificate reads as the board draws it.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-toms-certificate-on-monday-5-october-2026
 	 */
 	public function testTomsCertificateReadsAsTheBoard(): void {
 		$objects = self::set();

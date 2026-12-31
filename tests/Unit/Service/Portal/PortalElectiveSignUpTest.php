@@ -327,6 +327,8 @@ class PortalElectiveSignUpTest extends TestCase {
 	 * The rules' refusals come back as reasons in words; anything else is thrown.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-full
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-full-lesson-is-refused
 	 */
 	public function testTheRulesRefusalsBecomeReasons(): void {
 		$now = new DateTimeImmutable('2026-10-05T12:00:00+02:00');

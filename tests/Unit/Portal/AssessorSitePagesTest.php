@@ -305,6 +305,7 @@ class AssessorSitePagesTest extends TestCase {
 	 * without an end date, and lists the entries of that share's portfolio.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-candidates-name-on-the-share
 	 */
 	public function testASharesPageSaysUntilWhenAndListsItsEntries(): void {
 		$page = (new AssessorSitePages())->sharePage();

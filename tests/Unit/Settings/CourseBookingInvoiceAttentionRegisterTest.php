@@ -95,6 +95,8 @@ class CourseBookingInvoiceAttentionRegisterTest extends TestCase {
 	 * cancelled, open and paid do not.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-booking-without-a-price
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-open-and-paid-invoices-stay-off-the-list
 	 */
 	public function testABookingPastConfirmationWithoutAnInvoiceOrOverdueNeedsAttention(): void {
 		$expression = self::schema()['x-openregister-calculations']['invoiceAttention']['expression'];

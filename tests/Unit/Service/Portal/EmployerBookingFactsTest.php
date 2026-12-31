@@ -67,6 +67,7 @@ class EmployerBookingFactsTest extends TestCase {
 	 * A confirmed exam booking with one participant missing a birth date waits for the employer.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-confirmed-exam-booking-waits-for-one-birth-date
 	 */
 	public function testAMissingBirthDateBeforeAnExamWaitsForTheEmployer(): void {
 		$facts = (new EmployerBookingFacts())->derive(
@@ -102,6 +103,7 @@ class EmployerBookingFactsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-second-day-of-a-two-day-course
 	 */
 	public function testABookingStopsBeingComingAfterItsLastDay(): void {
 		$zone = new \DateTimeZone('Europe/Amsterdam');
@@ -225,6 +227,7 @@ class EmployerBookingFactsTest extends TestCase {
 	 * The seeded bookings of the training set carry exactly what the server would write.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-seeded-bookings-agree-with-the-server
 	 */
 	public function testTheSeededBookingsAgreeWithTheServer(): void {
 		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/profiles/training.json'), true);

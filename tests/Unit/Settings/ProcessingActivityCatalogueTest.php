@@ -100,6 +100,7 @@ class ProcessingActivityCatalogueTest extends TestCase {
 	 * required Art. 30 catalogue fields and its own attribution code.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/avg-verwerkingsregister/spec.md#scenario-the-privacy-officer-reviews-a-new-activity
 	 */
 	public function testTenActivitiesDeclaredWithCatalogueFields(): void {
 		$schemas = $this->config['components']['schemas'] ?? [];
@@ -269,6 +270,8 @@ class ProcessingActivityCatalogueTest extends TestCase {
 	 * capability is absent — and ships NO export engine of its own.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/avg-verwerkingsregister/spec.md#scenario-audit-pack-includes-the-register
+	 * @spec   openspec/specs/avg-verwerkingsregister/spec.md#scenario-platform-capability-absent-fails-loudly
 	 */
 	public function testAuditPackIncludesVerwerkingsregisterAndFailsLoudly(): void {
 		// The audit-pack writer spans the controller and the collaborators it
@@ -366,6 +369,7 @@ class ProcessingActivityCatalogueTest extends TestCase {
 	 * Every registered purpose that declares a review carries a yearly interval and a dated next review.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-purpose-with-a-yearly-review
 	 */
 	public function testEveryPurposeNamesAnIntervalAndANextReviewDate(): void {
 		$declared = 0;
