@@ -170,4 +170,80 @@ class PupilPagePeopleTest extends TestCase {
 
 		self::assertSame('ghost', $rows[0]['author']);
 	}//end testNotesOfFallsBackToTheAuthorIdWhenTheUserIsUnknown()
+
+	/**
+	 * The service over the doubles, with a clock fixed at the old test's moment.
+	 *
+	 * @return PupilPagePeople
+	 */
+	private function peopleAtFixedTime(): PupilPagePeople {
+		$time = $this->createStub(type: ITimeFactory::class);
+		$time->method('getTime')->willReturn(1767088800);
+		$l10n = $this->createStub(type: IL10N::class);
+
+		return new PupilPagePeople(
+			reader: $this->reader,
+			work: $this->createStub(type: PupilWorkReader::class),
+			nextStep: new NextStep(),
+			userManager: $this->userManager,
+			time: $time,
+			l10n: $l10n
+		);
+	}//end peopleAtFixedTime()
+
+	/**
+	 * Each guardian reference is read once; references that are not strings or not found give no profile.
+	 *
+	 * @return void
+	 */
+	public function testGuardianProfilesReadsEachReferenceOnce(): void {
+		$this->reader->expects($this->exactly(count: 2))->method('profileById')
+			->willReturnMap(valueMap: [['g1', ['id' => 'g1', 'fullName' => 'Anna de Boer']], ['gone', null]]);
+
+		$profiles = $this->peopleAtFixedTime()->guardianProfiles(profile: ['guardianRefs' => ['g1', 'g1', 7, 'gone']]);
+
+		self::assertSame(expected: [['id' => 'g1', 'fullName' => 'Anna de Boer']], actual: $profiles);
+	}//end testGuardianProfilesReadsEachReferenceOnce()
+
+	/**
+	 * A profile without guardian references gives no profiles and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testAProfileWithoutGuardiansGivesNone(): void {
+		$this->reader->expects($this->never())->method('profileById');
+
+		self::assertSame(expected: [], actual: $this->peopleAtFixedTime()->guardianProfiles(profile: []));
+		self::assertSame(expected: [], actual: $this->peopleAtFixedTime()->guardianProfiles(profile: ['guardianRefs' => []]));
+	}//end testAProfileWithoutGuardiansGivesNone()
+
+	/**
+	 * A single reference stored as text is read like a list of one.
+	 *
+	 * @return void
+	 */
+	public function testASingleReferenceAsTextIsRead(): void {
+		$this->reader->expects($this->once())->method('profileById')->with('g1')->willReturn(['id' => 'g1']);
+
+		self::assertSame(expected: [['id' => 'g1']], actual: $this->peopleAtFixedTime()->guardianProfiles(profile: ['guardianRefs' => 'g1']));
+	}//end testASingleReferenceAsTextIsRead()
+
+	/**
+	 * A conference slot without a guardian name gets the guardian's name, read once per guardian;
+	 * a slot that already has a name is not looked up.
+	 *
+	 * @return void
+	 */
+	public function testConferenceSlotsGetTheGuardiansNameOncePerGuardian(): void {
+		$this->reader->method('idOf')->willReturnCallback(callback: static fn (array $row): string => (string)($row['id'] ?? ''));
+		$this->reader->method('ofPupil')->willReturn([
+			['id' => 's1', 'guardianRef' => 'g1'],
+			['id' => 's2', 'guardianRef' => 'g1'],
+			['id' => 's3', 'guardianRef' => 'g2', 'guardianName' => 'Named already'],
+		]);
+		$this->reader->expects($this->once())->method('profileById')->with('g1')
+			->willReturn(['givenName' => 'Piet', 'familyName' => 'Jansen']);
+
+		$this->peopleAtFixedTime()->nextStepOf(learnerId: 'l1', placements: [], flags: [], zone: new DateTimeZone('Europe/Amsterdam'));
+	}//end testConferenceSlotsGetTheGuardiansNameOncePerGuardian()
 }//end class

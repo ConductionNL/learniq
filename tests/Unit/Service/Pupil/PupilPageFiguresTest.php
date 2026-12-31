@@ -164,4 +164,61 @@ class PupilPageFiguresTest extends TestCase {
 		self::assertSame(4, $result['lateCount']);
 		self::assertNull($result['presentPercent']);
 	}//end testFiguresOfWithoutASchoolYearTakesTheLastSummary()
+
+	/**
+	 * Without the school year there are no weeks to draw and the reader is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAttendanceWeeksWithoutASchoolYearDoNotAskTheReader(): void {
+		$reader = $this->createMock(type: PupilPageReader::class);
+		$reader->expects($this->never())->method('ofPupil');
+
+		$figures = new PupilPageFigures(
+			reader: $reader,
+			work: $this->createStub(type: PupilWorkReader::class),
+			l10n: $this->words()
+		);
+
+		self::assertSame(
+			['columns' => [], 'rows' => [], 'legend' => [], 'note' => ''],
+			$figures->attendanceWeeksOf(learnerId: 'anna', today: '2026-12-29', zone: new DateTimeZone('Europe/Amsterdam'))
+		);
+	}//end testAttendanceWeeksWithoutASchoolYearDoNotAskTheReader()
+
+	/**
+	 * The late count is the pupil's late marks and the grades come from her own records.
+	 *
+	 * @return void
+	 */
+	public function testTheFiguresCountHerLateMarksAndReadHerGrades(): void {
+		$reader = $this->createMock(type: PupilPageReader::class);
+		$reader->method('ofPupil')->willReturnCallback(
+			static fn (string $schema, string $learnerId): array => match ($schema) {
+				'grade-entry' => [
+					['courseName' => 'Maths', 'value' => 8.0, 'weight' => 1.0, 'lifecycle' => 'published'],
+					['courseName' => 'Maths', 'value' => 6.0, 'weight' => 1.0, 'lifecycle' => 'published'],
+				],
+				default => [],
+			}
+		);
+		$reader->method('nonNumericScaleIds')->willReturn([]);
+
+		$work = $this->createMock(type: PupilWorkReader::class);
+		$work->expects($this->once())->method('lateMarksOf')->with('anna')->willReturn(
+			[
+				['date' => '2026-12-01T08:30:00+01:00'],
+				['date' => '2026-12-08T08:31:00+01:00'],
+			]
+		);
+
+		$result = (new PupilPageFigures(reader: $reader, work: $work, l10n: $this->words()))->figuresOf(
+			learnerId: 'anna',
+			today: '2026-12-29',
+			zone: new DateTimeZone('Europe/Amsterdam')
+		);
+
+		self::assertSame(2, $result['lateCount']);
+		self::assertEquals(7.0, $result['average']);
+	}//end testTheFiguresCountHerLateMarksAndReadHerGrades()
 }//end class
