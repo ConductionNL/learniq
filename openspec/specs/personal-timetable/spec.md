@@ -228,6 +228,7 @@ The screen's output MUST NOT contain a learner's name or id, a user id, the free
 learniq MUST offer a week page with the working days as columns and the school's lesson hours as rows, placing each session the user teaches or covers in its hour with subject, group and room, marking today, and marking a changed session (room, cancelled, substitute) with a pill in words. A moved session's pill MUST name its new room, and its line MUST name the room it left. A mentor MUST be able to switch to her mentor class's week. A session MUST open its own page.
 
 #### Scenario: Week 41 for Sanne Kramer
+<!-- @e2e exclude covered in part by tests/unit-js/weekGrid.test.mjs 'isoWeek numbers the week by ISO 8601' and 'the week reads as its working days in words, the month named once when they share it' (node unit test, npm run test:js-unit: 5 to 9 October 2026 is week 41 and reads "maandag 5 through vrijdag 9 oktober"). Not asserted: the lesson and meeting counts in the heading, Monday marked as today, and the rendered page -->
 - **GIVEN** Sanne has 20 lessons and 1 meeting from Monday 5 to Friday 9 October
 - **WHEN** she opens Weekrooster
 - **THEN** the heading reads "Week 41 · maandag 5 tot en met vrijdag 9 oktober · 20 lessen en 1 overleg" and Monday is marked today
