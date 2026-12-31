@@ -323,6 +323,8 @@ The sidebar SHALL group items one level deep: a group label ("Onderwijs", "Leerl
 
 #### Scenario: A former engagement page still opens
 
+<!-- @e2e exclude covered by tests/unit-js/navigationFormerEngagementPage.test.mjs 'the simple sidebar draws no leaderboard item and removes the manifest one' and 'the leaderboard page stays declared once, at its own route' (node unit test, npm run test:js-unit); the route stays declared while the page is drawn by the library's page renderer -->
+
 - GIVEN the sidebar shows no item for `Leaderboard`
 - WHEN a user opens its route directly
 - THEN the page renders without error
