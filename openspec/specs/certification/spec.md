@@ -42,7 +42,10 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 
 - **GIVEN** a learner who completes a course or exam with a defined certificate template
 - **WHEN** the credential is issued
-- **THEN** an EDCI / Europass credential and an Open Badges 3.0 badge are produced, each with a verifiable URL
+- **THEN** an Open Badges 3.0 badge and an EDCI / Europass credential are produced
+- **AND** the credential has one `verificationUrl`, and the Open Badges payload's `id` is that URL
+- **AND** the Europass form is identified by `urn:uuid:<credential id>` and carries no URL of its own
+<!-- @e2e exclude Backend payloads without a DOM surface; covered by CredentialSigningServiceTest::testTheOb3PayloadIsIdentifiedByTheCredentialsVerificationUrl and EdciPayloadBuilderTest::testTheEuropassFormIsIdentifiedByAUrnUuidAndCarriesNoUrl (phpunit) -->
 
 #### Scenario: Key rotation is throttled, confirmed, and never leaks private key material
 <!-- @e2e exclude Admin-only cryptographic operation; no scholiq DOM surface — covered by KeyAdminControllerTest. -->
@@ -55,14 +58,27 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 - **AND** in no successful or unsuccessful response does the JSON body ever contain the private key
 
 ### Requirement: Detect expiries on a daily schedule
-The system MUST detect expiries on a daily schedule and dispatch tiered notifications.
+The system MUST detect expiries on a daily schedule and dispatch notifications at 90, 60 and 30 days before the expiry, to the learner, the learner's manager and the
+compliance officers, and to the learner on the expiry itself.
+
+The tiers are declared as `x-openregister-notifications` on `Credential`, not written as a service: `expiringIn90Days`,
+`expiringIn60Days` and `expiringSoon` (30 days) are `calculatedChange` notices on `daysUntilExpiry`, each firing when the
+days left cross its boundary. Each reaches the learner (`learnerUserId`), the learner's manager (`learnerManagerUserId`)
+and the `compliance-officers` group. `learnerManagerUserId` is a materialised calculation that reads
+`LearnerProfile.managerId` through the `learner` reference, because a notification recipient reads a field of the
+credential itself.
 
 #### Scenario: Daily expiry detection dispatches tiered notifications
+
+<!-- @e2e exclude Scheduled detection and delivery run inside OpenRegister, with no page to drive; the declared tiers and recipients are covered by tests/Unit/Register/CredentialExpiryTiersTest.php (PHPUnit). -->
 
 
 - **GIVEN** certifications carrying expiry dates
 - **WHEN** the daily expiry-detection schedule runs
-- **THEN** expiries are detected and tiered notifications are dispatched at 90/60/30 days to learners, managers, and compliance officers
+- **THEN** the learner, the learner's manager and the compliance officers are notified when the credential comes within 90, 60 and 30 days of expiring
+- **AND** the learner is notified again when it expires
+- **AND** no other tier is notified
+<!-- @e2e exclude Scheduled backend notification without a DOM surface; covered by CredentialExpiryNotificationsTest (phpunit) -->
 
 ### Requirement: Auto-enrol on renewal or content-version change
 

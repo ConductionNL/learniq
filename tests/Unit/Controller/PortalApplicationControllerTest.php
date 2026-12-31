@@ -80,11 +80,11 @@ class PortalApplicationControllerTest extends TestCase {
 	 */
 	private function controller(string $jwt, array $params, bool $throws=false): PortalApplicationController {
 		$this->calls = [];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn($jwt);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default=null) => ($params[$key] ?? $default));
 
-		$applications = $this->createMock(originalClassName: PortalApplicationSubmission::class);
+		$applications = $this->createMock(type: PortalApplicationSubmission::class);
 		$applications->method('submit')->willReturnCallback(
 			function (array $claims, array $body) use ($throws): PortalOutcome {
 				$this->calls[] = ['claims' => $claims, 'body' => $body];

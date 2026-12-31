@@ -149,7 +149,7 @@ class MigrateDataSubjectRequestsToOpenRegisterTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function containerWith(array $schemasPerApplication, bool $lookupFails = false): ContainerInterface {
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(type: SchemaMapper::class);
 		$schemaMapper->method('findAllByApplicationAndSlug')->willReturnCallback(
 			function (string $slug, string $application) use ($schemasPerApplication, $lookupFails): array {
 				if ($lookupFails === true) {
@@ -161,7 +161,7 @@ class MigrateDataSubjectRequestsToOpenRegisterTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($schemaMapper): object {
 				if ($id === SchemaMapper::class) {

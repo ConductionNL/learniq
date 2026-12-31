@@ -100,7 +100,7 @@ class CommonCartridgeResourceRouterTest extends TestCase {
 	}//end testTheMaterialOfAFailedLessonIsRemoved()
 
 	/**
-	 * A Material save that answered no UUID has nothing to remove.
+	 * A Material save that answered no UUID drops the resource: nothing is removed and no Lesson is saved.
 	 *
 	 * @return void
 	 */
@@ -112,7 +112,7 @@ class CommonCartridgeResourceRouterTest extends TestCase {
 
 		$entry = $this->routeWithFailingLesson(writer: $writer, logger: $logger, saved: null);
 
-		$this->assertSame('Import failed: lesson store down', $entry['reason']);
+		$this->assertSame('Import failed: Material could not be created, so no Lesson shows it', $entry['reason']);
 	}//end testNoRemovalWithoutAMaterialId()
 
 	/**

@@ -20,7 +20,7 @@ use OCA\OpenRegister\Db\Organisation;
 /**
  * Tenant/organisation context.
  */
-abstract class OrganisationService {
+abstract class OrganisationService implements OrganisationServiceInterface {
 
 	/**
 	 * Ensure the default organisation exists, creating it when needed.

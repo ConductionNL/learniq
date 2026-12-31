@@ -54,7 +54,7 @@ class CourseNoticeStampTest extends TestCase {
 	 * @return CourseNoticeStamp
 	 */
 	private function stamp(string $slug): CourseNoticeStamp {
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturn(value: $slug);
 
 		return new CourseNoticeStamp(schemaResolver: $resolver);
@@ -103,7 +103,7 @@ class CourseNoticeStampTest extends TestCase {
 		$this->stamp(slug: 'course-booking')->handle(event: $event);
 		self::assertSame(expected: 'Sent by the client', actual: $event->getObject()->getObject()['senderLine']);
 
-		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver = $this->createMock(type: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willThrowException(exception: new RuntimeException(message: 'unknown'));
 		$unknown = new ObjectCreatingEvent(object: OrEntityFactory::make(data: self::NOTICE, schema: 'course-notice'));
 		(new CourseNoticeStamp(schemaResolver: $resolver))->handle(event: $unknown);

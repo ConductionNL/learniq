@@ -89,7 +89,7 @@ class EmployerBookingProjectionTest extends TestCase {
 	 * @return EmployerBookingProjection
 	 */
 	private function projection(bool $clock = false): EmployerBookingProjection {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->queries[] = $config;
@@ -111,6 +111,10 @@ class EmployerBookingProjectionTest extends TestCase {
 					$found[] = $row;
 				}
 
+				if (isset($config['offset']) === true) {
+					return array_slice(array: $found, offset: (int)$config['offset'], length: (int)($config['limit'] ?? 500));
+				}
+
 				return $found;
 			}
 		);
@@ -121,10 +125,10 @@ class EmployerBookingProjectionTest extends TestCase {
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(fn (string $uid): ?string => $this->names[$uid] ?? null);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-10-01T09:00:00+00:00'));
 
 		if ($clock === true) {
@@ -309,7 +313,28 @@ class EmployerBookingProjectionTest extends TestCase {
 
 		$this->unfiltered['session'] = [['id' => 's-x', 'cohortId' => 'ed-2']];
 		self::assertSame(expected: ['s-1'], actual: array_column($projection->many(schema: 'session', filters: ['cohortId' => 'ed-1']), 'id'));
-		$asked = [['filters' => ['register' => 'learniq', 'schema' => 'session', 'cohortId' => 'ed-1'], 'limit' => 500]];
+		$asked = [['filters' => ['register' => 'learniq', 'schema' => 'session', 'cohortId' => 'ed-1'], 'limit' => 500, 'offset' => 0]];
 		self::assertSame(expected: $asked, actual: $this->queries);
 	}//end testManyRefusesAnEmptyFilterAndRechecksTheRows()
+
+	/**
+	 * many() reads on while a page comes back full, so rows past the first 500 are kept.
+	 *
+	 * @return void
+	 */
+	public function testManyPagesPastTheFirstFiveHundred(): void {
+		$this->seed();
+		$full = [];
+		for ($i = 0; $i < 500; $i++) {
+			$full[] = ['id' => 's-'.$i, 'cohortId' => 'ed-9'];
+		}
+
+		$full[0]['id']               = 's-first';
+		$this->unfiltered['session'] = $full;
+		$projection                  = $this->projection();
+		$rows                        = $projection->many(schema: 'session', filters: ['cohortId' => 'ed-9']);
+
+		self::assertCount(expectedCount: 500, haystack: $rows);
+		self::assertSame(expected: [0, 500], actual: array_column(array: $this->queries, column_key: 'offset'));
+	}//end testManyPagesPastTheFirstFiveHundred()
 }//end class

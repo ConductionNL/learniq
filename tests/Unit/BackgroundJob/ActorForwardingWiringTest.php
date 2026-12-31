@@ -107,8 +107,9 @@ class ActorForwardingWiringTest extends TestCase {
 		self::assertSame($shared[ITimeFactory::class], $this->baseValue(job: $instance, property: 'time'));
 		self::assertSame($shared[IUserSession::class], $this->baseValue(job: $instance, property: 'userSession'));
 		self::assertSame($shared[IUserManager::class], $this->baseValue(job: $instance, property: 'userManager'));
-		self::assertSame($shared[OrganisationService::class], $this->baseValue(job: $instance, property: 'organisation'));
+		self::assertSame($shared[OrganisationService::class], $this->driftValue(job: $instance, property: 'organisation'));
 		self::assertSame($shared[LoggerInterface::class], $this->baseValue(job: $instance, property: 'logger'));
+		self::assertSame($shared[LoggerInterface::class], $this->driftValue(job: $instance, property: 'logger'));
 	}//end testTheBaseGetsTheForwardingCollaborators()
 
 	/**
@@ -153,4 +154,18 @@ class ActorForwardingWiringTest extends TestCase {
 	private function baseValue(object $job, string $property): mixed {
 		return (new ReflectionProperty(ActorForwardedJob::class, $property))->getValue($job);
 	}//end baseValue()
+
+	/**
+	 * A property of the drift log OpenRegister's base builds from the organisation and logger.
+	 *
+	 * @param object $job      The job.
+	 * @param string $property The drift log property.
+	 *
+	 * @return mixed
+	 */
+	private function driftValue(object $job, string $property): mixed {
+		$drift = $this->baseValue(job: $job, property: 'drift');
+
+		return (new ReflectionProperty($drift::class, $property))->getValue($drift);
+	}//end driftValue()
 }//end class

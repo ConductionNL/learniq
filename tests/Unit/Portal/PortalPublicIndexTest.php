@@ -67,7 +67,7 @@ class PortalPublicIndexTest extends TestCase {
 			$objects = $edit($objects);
 		}
 
-		$store = $this->createMock(originalClassName: ObjectService::class);
+		$store = $this->createMock(type: ObjectService::class);
 		$store->method('findAll')->willReturnCallback(
 			static function (array $config) use ($objects): array {
 				$filters = $config['filters'];
@@ -90,7 +90,7 @@ class PortalPublicIndexTest extends TestCase {
 			}
 		);
 
-		return new PortalPublicIndex(objectService: $store, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new PortalPublicIndex(objectService: $store, logger: $this->createMock(type: LoggerInterface::class));
 	}//end index()
 
 	/**

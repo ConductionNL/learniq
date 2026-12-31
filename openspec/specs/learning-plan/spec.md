@@ -651,7 +651,7 @@ A `LearningPlanTemplate` MUST carry a `kind` (`opp`, `handelingsplan`, `iep`, `p
 
 #### Scenario: A coordinator starts a plan from a template
 
-<!-- @e2e exclude not built: nothing copies a template's kind or sections into a new plan, and LearningPlan has no sections; tracked in learniq#3706 -->
+<!-- @e2e exclude a save-time copy with no screen of its own; proven by tests/Unit/Listener/LearningPlanTemplateStampTest.php (testAPlanFromAnActiveTemplateTakesItsKindAndSections: kind opp and three sections; testSectionsTheCoordinatorAlreadyGaveAreKept; testAnEditNeverRestampsThePlan) (phpunit) -->
 
 - **GIVEN** an active template of kind `opp` with three sections
 - **WHEN** a coordinator creates a learning plan for a learner from that template

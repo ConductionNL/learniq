@@ -188,6 +188,7 @@ when one exists.
 - **THEN** the second tab is blocked from rendering assessment items
 - **AND** a `concurrent-session-detected` flag with `severity: "high"` is appended to the `ProctoringSession`
   for review
+<!-- @e2e exclude a browser-storage lock with no screen of its own; covered by tests/unit-js/takeAssessmentFlags.test.mjs 'a second tab is blocked from the items and flagged when another tab holds a live lock' and 'a blocked second tab flags the attempt's session as concurrent, severity high' (node unit tests, npm run test:js-unit; seen red with the lock's freshness window set to zero) -->
 
 ### Requirement: An attempt starts only inside the availability window and with the access code
 The server SHALL refuse to create an `AssessmentResult` (start an attempt) when the current time is before
@@ -590,14 +591,16 @@ model"; PO methodetoetsen scored per subject per block).
 
 ### Requirement: ItemBankDetail exposes a QTI export action
 
-`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 3.0 export package via the
+`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 2.1 export package via the
 already-built `GET /api/assessment/qti-export` route (finding 6.3 — the backend existed with no UI trigger).
 
 #### Scenario: A coordinator exports an item bank as QTI
 
+<!-- @e2e exclude covered by tests/Unit/Controller/QtiExportControllerTest.php::testThePackageDownloads and ::testRequestsWithoutAUserOrBankAreRefused, with tests/Unit/Manifest/ItemBankQtiExportActionTest.php::testTheItemBankPageOffersTheQtiExport (phpunit): the action navigates to the export route with the bank's id and the route answers a zip package as a download named after the bank; the contents of the package are the export service's and are not run here -->
+
 - **GIVEN** an `ItemBank` with items
 - **WHEN** a coordinator clicks the "Export QTI package" action on `ItemBankDetail`
-- **THEN** a QTI 3.0 ZIP download begins, sourced from the existing `/api/assessment/qti-export` endpoint
+- **THEN** a QTI 2.1 ZIP download begins (`item-bank_<id>_qti21.zip`), sourced from the existing `/api/assessment/qti-export` endpoint
 
 ### Requirement: AssessmentDetail surfaces exam accommodations
 
@@ -997,12 +1000,16 @@ The scoring page MUST show one open question at a time, with every submitted att
 
 #### Scenario: A teacher marks question 3 for the whole class
 
+<!-- @e2e exclude covered by tests/unit-js/scoringPerQuestion.test.mjs 'Scenario "A teacher marks question 3 for the whole class": one question, every attempt, saved on each' (node unit test that mounts AssessmentScoringView, npm run test:js-unit) -->
+
 - **GIVEN** a test with two open questions and 25 submitted attempts
 - **WHEN** a teacher opens "Score open answers", which shows "Question 1 of 2", scores all 25 answers and saves
 - **THEN** each attempt's `manualScore` for question 1 is stored
 - **AND** after "Next question" the page shows question 2 with the 25 answers to it
 
 #### Scenario: A score above the maximum is refused
+
+<!-- @e2e exclude covered by tests/unit-js/scoringPerQuestion.test.mjs 'Scenario "A score above the maximum is refused": the field says so and nothing is saved' (node unit test that mounts AssessmentScoringView, npm run test:js-unit) -->
 
 - **GIVEN** an open question with a maximum score of 4
 - **WHEN** the teacher enters 5 for one learner

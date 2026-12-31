@@ -45,7 +45,7 @@ class UploadedPackageTest extends TestCase {
 	 * @return array<string,mixed>|JSONResponse The result.
 	 */
 	private function fromField(mixed $field): array|JSONResponse {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getUploadedFile')->with('file')->willReturn($field);
 
 		return (new UploadedPackage())->fromRequest(request: $request);

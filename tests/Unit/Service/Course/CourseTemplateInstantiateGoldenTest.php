@@ -35,6 +35,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  */
 #[CoversClass(\OCA\Learniq\Service\Course\CourseTemplateService::class)]
 #[CoversClass(\OCA\Learniq\Service\Course\CourseTemplateBuild::class)]
-#[CoversClass(\OCA\Learniq\Service\Course\ListOfArrays::class)]
+#[CoversTrait(\OCA\Learniq\Service\Course\ListOfArrays::class)]
 #[UsesClass(\OCA\Learniq\Service\Course\CourseTemplateObjects::class)]
 #[UsesClass(\OCA\Learniq\Exception\CourseTemplateRefusedException::class)]
 class CourseTemplateInstantiateGoldenTest extends TestCase {

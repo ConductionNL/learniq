@@ -43,8 +43,8 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Learniq\Listener\PortfolioEntryOwnershipListener::class)]
 #[UsesClass(\OCA\Learniq\Listener\WrittenObject::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class PortfolioEntryOwnershipListenerTest extends TestCase {
 
 	/**

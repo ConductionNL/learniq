@@ -303,19 +303,31 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 				}
 
 				$this->save(schema: 'learner-profile', row: array_merge($profile, ['birthDate' => $birthDate]));
-				$bookings = [];
-				foreach ($this->projection->many(schema: 'enrolment', filters: ['learnerRef' => $learnerRef]) as $enrolment) {
-					$bookingRef = (string)($enrolment['bookingRef'] ?? '');
-					if ($bookingRef !== '' && isset($bookings[$bookingRef]) === false) {
-						$bookings[$bookingRef] = true;
-						$this->projection->project(bookingId: $bookingRef);
-					}
-				}
+				$this->reprojectBookingsOf(learnerRef: $learnerRef);
 
 				return new PortalOutcome(status: 200, body: ['learnerRef' => $learnerRef, 'detailsStatus' => 'complete']);
 			}
 		);
 	}//end supplyBirthDate()
+
+	/**
+	 * Project again each booking a pupil is enrolled on, once per booking.
+	 *
+	 * @param string $learnerRef The pupil's learner profile.
+	 *
+	 * @return void
+	 */
+	private function reprojectBookingsOf(string $learnerRef): void {
+		$bookings = [];
+		foreach ($this->projection->many(schema: 'enrolment', filters: ['learnerRef' => $learnerRef]) as $enrolment) {
+			$bookingRef = (string)($enrolment['bookingRef'] ?? '');
+			if ($bookingRef !== '' && isset($bookings[$bookingRef]) === false) {
+				$bookings[$bookingRef] = true;
+				$this->projection->project(bookingId: $bookingRef);
+			}
+		}
+
+	}//end reprojectBookingsOf()
 
 	/**
 	 * Send one of the company's people in place of a participant, before the deadline.

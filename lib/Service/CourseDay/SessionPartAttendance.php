@@ -28,7 +28,7 @@ namespace OCA\Learniq\Service\CourseDay;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use Throwable;
+use OCA\Learniq\Support\MomentOrNull;
 
 /**
  * Summarises a session's attendance per part.
@@ -36,6 +36,9 @@ use Throwable;
  * @spec openspec/specs/attendance/spec.md#requirement-a-trainer-registers-attendance-per-part-of-the-day
  */
 final class SessionPartAttendance {
+	use MomentOrNull {
+		moment as private stringMoment;
+	}
 
 	/**
 	 * The parts, in the order of the day.
@@ -173,15 +176,11 @@ final class SessionPartAttendance {
 	 * @return DateTimeImmutable|null
 	 */
 	private function moment(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || $value === '') {
+		if (is_string($value) === false) {
 			return null;
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $exception) {
-			return null;
-		}
+		return $this->stringMoment(value: $value);
 	}//end moment()
 
 	/**

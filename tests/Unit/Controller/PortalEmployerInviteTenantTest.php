@@ -146,7 +146,7 @@ class PortalEmployerInviteTenantTest extends TestCase {
 			],
 			['id' => 'co-no-tenant', 'name' => 'Los BV', 'contactEmail' => 'kees@los.example', 'lifecycle' => 'active', '@self' => ['organisation' => '']],
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($companies): array {
 				$this->reads[] = [$_rbac, $_multitenancy];
@@ -173,7 +173,7 @@ class PortalEmployerInviteTenantTest extends TestCase {
 		);
 		return new EmployerPortalInvitation(
 			objectService: $objects,
-			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			dispatcher: $this->createMock(type: IEventDispatcher::class),
 			logger: new NullLogger(),
 			provisionEventClass: FakeEmployerProvisionEvent::class,
 			claimEventClass: FakeEmployerClaimEvent::class
@@ -188,18 +188,18 @@ class PortalEmployerInviteTenantTest extends TestCase {
 	private function controller(): PortalEmployerInviteController {
 		$invitations = $this->invitation();
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('hr-a');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => $uid === 'hr-a' && $group === 'hr');
-		$organisations = $this->createMock(originalClassName: CallerOrganisations::class);
+		$organisations = $this->createMock(type: CallerOrganisations::class);
 		$own = ['org' => new PortalTenant(slug: 'org', uuid: 'uuid-a')];
 		$organisations->method('tenant')->willReturnCallback(static fn (string $slug): ?PortalTenant => ($own[$slug] ?? null));
 
 		$given = [
-			IRequest::class => $this->createMock(originalClassName: IRequest::class),
+			IRequest::class => $this->createMock(type: IRequest::class),
 			EmployerPortalInvitation::class => $invitations,
 			IUserSession::class => $session,
 			IGroupManager::class => $groups,

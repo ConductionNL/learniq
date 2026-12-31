@@ -45,6 +45,7 @@ use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Service\SigningKeyConfigKey;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
@@ -504,9 +505,13 @@ class CredentialIssuanceHandlerTest extends TestCase {
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		$wiring = new EventListenerWiring();
 		$wiring->registerAll(context: $context);
 		$wiring->bootFilteredListeners(dispatcher: $this->createMock(IEventDispatcher::class), appId: 'learniq');
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$pairs[] = ObjectTransitionedEvent::class . ' => ' . $entry['listener'];
+		}
 
 		self::assertContains(ObjectTransitionedEvent::class . ' => ' . CredentialIssuanceHandler::class, $pairs);
 	}//end testTheHandlerIsRegisteredForTheTransitionEvent()

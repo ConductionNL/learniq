@@ -10,6 +10,7 @@
 // @spec openspec/specs/nextcloud-app/spec.md#requirement-every-custom-page-renders-a-registered-component
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { instanceOf, loadSfc } from './support/loadSfc.mjs'
 
@@ -252,4 +253,26 @@ test('a material is badged as own file, copy or link, and an added one closes th
 	vm.onAdded({ id: 'm5', source: 'edurep' })
 	assert.deepEqual(vm.materials, [{ id: 'm5', source: 'edurep' }])
 	assert.equal(vm.searching, false)
+})
+
+// @spec openspec/specs/open-learning-material/spec.md#scenario-edurep-is-switched-off
+test('a switched-off source hides the search button and keeps the linked materials opening at the source', async () => {
+	const template = readFileSync(new URL('../../src/components/openMaterial/CourseOpenMaterials.vue', import.meta.url), 'utf8')
+		.split('<script>')[0]
+	const tagOf = (marker) => {
+		const at = template.indexOf(marker)
+		assert.notEqual(at, -1, marker)
+		return template.slice(template.lastIndexOf('<', at), template.indexOf('>', at) + 1)
+	}
+	assert.match(tagOf('data-testid="course-open-materials-search"'), /v-if="panel\.enabled"/)
+	assert.match(tagOf(':href="material.sourceUrl"'), /v-if="material\.sourceUrl"/)
+	assert.doesNotMatch(tagOf(':href="material.sourceUrl"'), /panel/)
+
+	const linked = { id: 'm4', source: 'edurep', sourceUrl: 'https://edurep.example/m4' }
+	http.answers = [{ data: { enabled: false } }, { data: { results: [linked] } }]
+	const vm = instanceOf(course, { objectId: 'c1' })
+	await course.mounted.call(vm)
+	assert.equal(vm.panel.enabled, false)
+	assert.deepEqual(vm.shown, [linked])
+	assert.equal(vm.badge(linked), 'Linked')
 })

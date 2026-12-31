@@ -277,10 +277,10 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	})
 
 	authed('Learner home dashboard', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/learner')).toBe('LearniqLearnerHome')
+		expect(manifestPageFor('/learner').type).toBe('dashboard')
 		const errors = collectFatalErrors(page)
 		await goTo(page, '/learner')
-		// The single widget this view mounts.
+		// The two cards the declared dashboard mounts.
 		await expect(page.getByText(/My mandatory training/i).first()).toBeVisible({
 			timeout: 20_000,
 		})
@@ -376,9 +376,21 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	authed(
 		'Regulation detail, resolved by business slug',
 		async ({ loggedInPage: page }) => {
-			expect(manifestComponentFor('/compliance/regulations/:slug')).toBe(
-				'RegulationDetailPage',
-			)
+			const detail = (
+				effectiveManifest as {
+					pages?: Array<{
+						route?: string
+						type?: string
+						component?: string
+						config?: { lookupField?: string }
+					}>
+				}
+			).pages?.find((p) => p.route === '/compliance/regulations/:slug')
+			// A declared detail page: the shared page finds the regulation by its
+			// own `slug` property when the usual id/uuid/@self.slug read misses.
+			expect(detail?.type).toBe('detail')
+			expect(detail?.component).toBeUndefined()
+			expect(detail?.config?.lookupField).toBe('slug')
 			const errors = collectFatalErrors(page)
 			// `AVG` is shipped by lib/Settings/learniq_register.json and named
 			// again by tests/e2e/seed-example-data.mjs. Both carry the SAME
@@ -389,11 +401,24 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 			// resolving. ci-seed.sh gates on it.
 			//
 			// Resolving a REAL slug is what distinguishes "the route mounted the
-			// component" from "the component resolved this record" — the not-found
-			// branch renders a different subtree entirely.
-			await openPage(page, '/compliance/regulations/AVG', '.regulation-detail')
-			await expect(page.getByText(/Regulation not found/i)).toHaveCount(0)
+			// page" from "the page resolved this record": the not-found state
+			// renders without the detail page's body.
+			await openPage(page, '/compliance/regulations/AVG', '.cn-detail-page')
+			await expect(page.getByText(/not found/i)).toHaveCount(0)
 			assertNoFatalErrors(errors)
+		},
+	)
+
+	// @spec openspec/changes/declarative-pages/specs/compliance-pages/spec.md#scenario-a-link-to-no-regulation-shows-the-shared-not-found-state
+	authed(
+		'Regulation detail, unknown slug shows the not-found state',
+		async ({ loggedInPage: page }) => {
+			// No regulation has `NOPE` as id, uuid or `slug`, so the lookup the
+			// detail page runs (`lookupField: "slug"`) finds nothing.
+			await goTo(page, '/compliance/regulations/NOPE')
+			await expect(page.getByText(/not found/i).first()).toBeVisible({
+				timeout: 20_000,
+			})
 		},
 	)
 
@@ -444,22 +469,37 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 		assertNoFatalErrors(errors)
 	})
 
+	// learniq#4154: both case routes are declared detail pages; the decision
+	// forms are the ExamCaseDecisions body section, so the manifest assertion
+	// reads the detail pages' bodyWidgets.
 	authed('Exam-board case dossier', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/exam-board/exemptions/:id')).toBe(
-			'ExamCaseDossierView',
-		)
-		expect(manifestComponentFor('/exam-board/fraud-cases/:id')).toBe(
-			'ExamCaseDossierView',
-		)
+		const pages =
+			(
+				effectiveManifest as {
+					pages?: Array<{
+						route?: string
+						type?: string
+						config?: { bodyWidgets?: Array<{ component?: string }> }
+					}>
+				}
+			).pages ?? []
+		for (const route of [
+			'/exam-board/exemptions/:id',
+			'/exam-board/fraud-cases/:id',
+		]) {
+			const detail = pages.find((p) => p.route === route)
+			expect(detail?.type, route).toBe('detail')
+			expect(
+				detail?.config?.bodyWidgets?.map((w) => w.component),
+				route,
+			).toContain('ExamCaseDecisions')
+		}
 		const errors = collectFatalErrors(page)
 		const caseId = await ensureExemptionCase(page)
 		await openPage(
 			page,
 			`/exam-board/exemptions/${caseId}`,
-			'.exam-case-dossier',
-		)
-		await expect(page.locator('.exam-case-dossier__header h1')).toHaveText(
-			/Exemption request/i,
+			'.exam-case-decisions',
 		)
 		await expect(page.getByText(/Case not found/i)).toHaveCount(0)
 		assertNoFatalErrors(errors)

@@ -156,7 +156,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function attempt(string $id, array $overrides = []): void {
+	private function makeAttempt(string $id, array $overrides = []): void {
 		$this->register->put(
 			'assessment-result',
 			$id,
@@ -189,8 +189,8 @@ class PortalAttemptServiceTest extends TestCase {
 		$this->register->put('exam', 'exam-used', $this->exam());
 		$this->register->put('exam', 'exam-busy', $this->exam());
 		$this->register->put('exam', 'exam-other-course', $this->exam(['courseId' => 'course-9']));
-		$this->attempt('used-1', ['assessmentId' => 'exam-used', 'lifecycle' => 'submitted']);
-		$this->attempt('busy-1', ['assessmentId' => 'exam-busy']);
+		$this->makeAttempt('used-1', ['assessmentId' => 'exam-used', 'lifecycle' => 'submitted']);
+		$this->makeAttempt('busy-1', ['assessmentId' => 'exam-busy']);
 
 		$outcome = $this->service()->available(learner: $this->learner());
 
@@ -331,7 +331,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASecondAttemptIsRefusedWhenOnlyOneIsAllowed(): void {
-		$this->attempt('done-1', ['lifecycle' => 'submitted']);
+		$this->makeAttempt('done-1', ['lifecycle' => 'submitted']);
 
 		$outcome = $this->service()->start(learner: $this->learner(), taskId: 'exam-open', accessCode: null);
 
@@ -348,7 +348,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 */
 	public function testARetakeIsAllowedUpToMaxAttempts(): void {
 		$this->register->put('exam', 'exam-open', $this->exam(['maxAttempts' => 2]));
-		$this->attempt('done-1', ['lifecycle' => 'graded']);
+		$this->makeAttempt('done-1', ['lifecycle' => 'graded']);
 
 		$outcome = $this->service()->start(learner: $this->learner(), taskId: 'exam-open', accessCode: null);
 
@@ -362,7 +362,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOpenAttemptIsResumedNotDuplicated(): void {
-		$this->attempt('busy-1');
+		$this->makeAttempt('busy-1');
 		$this->now = '2026-10-01T09:10:00+02:00';
 
 		$outcome = $this->service()->start(learner: $this->learner(), taskId: 'exam-open', accessCode: null);
@@ -399,7 +399,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnswerIsSavedPerQuestion(): void {
-		$this->attempt('busy-1');
+		$this->makeAttempt('busy-1');
 		$this->now = '2026-10-01T09:05:00+02:00';
 
 		$outcome = $this->service()->answer(learner: $this->learner(), attemptId: 'busy-1', itemId: 'item-1', response: 'SECRET_B');
@@ -419,7 +419,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnknownItemsAndInvalidAnswersAreRefused(): void {
-		$this->attempt('busy-1');
+		$this->makeAttempt('busy-1');
 		$service = $this->service();
 
 		self::assertSame(['error' => 'unknown_item'], $service->answer(learner: $this->learner(), attemptId: 'busy-1', itemId: 'item-9', response: 'A')->body);
@@ -434,7 +434,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherPupilsAttemptIsNotFound(): void {
-		$this->attempt('busy-1');
+		$this->makeAttempt('busy-1');
 		$service = $this->service();
 
 		self::assertSame(404, $service->answer(learner: $this->learner('pupil-2'), attemptId: 'busy-1', itemId: 'item-1', response: 'A')->status);
@@ -449,7 +449,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoAnswerAfterHandIn(): void {
-		$this->attempt('done-1', ['lifecycle' => 'submitted']);
+		$this->makeAttempt('done-1', ['lifecycle' => 'submitted']);
 
 		$outcome = $this->service()->answer(learner: $this->learner(), attemptId: 'done-1', itemId: 'item-1', response: 'A');
 
@@ -466,7 +466,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnswerPastTheDeadlineHandsTheAttemptIn(): void {
-		$this->attempt('busy-1');
+		$this->makeAttempt('busy-1');
 
 		$this->now = '2026-10-01T09:30:10+02:00';
 		self::assertSame(200, $this->service()->answer(learner: $this->learner(), attemptId: 'busy-1', itemId: 'item-1', response: 'A')->status);
@@ -489,7 +489,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 */
 	public function testAvailableHandsInAnAttemptThatRanOutOfTime(): void {
 		$this->register->put('exam', 'exam-open', $this->exam(['maxAttempts' => 1]));
-		$this->attempt('busy-1');
+		$this->makeAttempt('busy-1');
 		$this->now = '2026-10-01T10:00:00+02:00';
 
 		$tasks = $this->service()->available(learner: $this->learner())->body['tasks'];
@@ -505,7 +505,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubmitFiresTheTransitionAsThePupil(): void {
-		$this->attempt('busy-1');
+		$this->makeAttempt('busy-1');
 		$this->now = '2026-10-01T09:20:00+02:00';
 		$service = $this->service();
 

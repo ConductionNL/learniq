@@ -52,7 +52,7 @@ class FirstTodayFactsTest extends TestCase {
 	 * @return TodayContext
 	 */
 	private function context(string $uid, string $time): TodayContext {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return new TodayContext(user: $user, now: self::monday(time: $time));

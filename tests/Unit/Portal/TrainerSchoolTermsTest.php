@@ -103,9 +103,9 @@ class TrainerSchoolTermsTest extends TestCase {
 	 */
 	public function testTheExplanationsReadDutch(): void {
 		$dutch = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/l10n/source/nl.json'), true)['translations'];
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ($dutch[$text] ?? $text));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->with('learniq')->willReturn($l10n);
 
 		$manifest = (new PortalContributionProvider(l10nFactory: $factory))->getContribution(['audience' => 'praktijkopleider']);

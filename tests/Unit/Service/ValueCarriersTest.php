@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Learniq\Service\Portal\AttemptStartRun
  * @covers \OCA\Learniq\Service\TimetableFeedOwner
  * @covers \OCA\Learniq\Service\CoursePackage\MoodleActivityRun
+ * @uses   \OCA\Learniq\Service\Portal\PortalLearner
+ * @uses   \OCA\Learniq\Service\CoursePackage\PackageContext
  */
 class ValueCarriersTest extends TestCase {
 

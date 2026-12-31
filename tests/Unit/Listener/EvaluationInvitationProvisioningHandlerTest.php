@@ -149,7 +149,7 @@ class EvaluationInvitationProvisioningHandlerTest extends TestCase {
 
 		return new EvaluationInvitationProvisioningHandler(
 			$objectService,
-			($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			($logger ?? $this->createMock(type: LoggerInterface::class)),
 			\OCA\Learniq\Tests\Support\TransitionScope::resolver(),
 		);
 
@@ -333,7 +333,7 @@ class EvaluationInvitationProvisioningHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIgnoresAnEventThatIsNotATransition(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$logger->expects($this->never())->method('info');
 
@@ -348,7 +348,7 @@ class EvaluationInvitationProvisioningHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACampaignWithoutAnIdWarnsAndProvisionsNothing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'has no id'));
 		$cohorts = [['id' => 'cohort-1', 'courseId' => 'course-1', 'learnerIds' => ['learner-1']]];
 
@@ -365,7 +365,7 @@ class EvaluationInvitationProvisioningHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableScopeLogsAndProvisionsNothing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'no resolvable Cohort scope'),
 			['campaignId' => 'campaign-1']

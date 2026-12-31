@@ -45,7 +45,6 @@ namespace OCA\Learniq\Portal;
 
 use OCA\Learniq\Kernel\Contracts\EmployerPortalInvitationInterface;
 use OCA\OpenRegister\Service\ObjectService;
-use OCP\EventDispatcher\Event;
 use InvalidArgumentException;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
@@ -57,6 +56,8 @@ use Throwable;
  * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
  */
 class EmployerPortalInvitation implements EmployerPortalInvitationInterface {
+
+	use PortalInvitationReplies;
 
 	private const APP_ID = 'learniq';
 
@@ -428,28 +429,4 @@ class EmployerPortalInvitation implements EmployerPortalInvitationInterface {
 
 		return $event->getResult() === 'ok';
 	}//end claim()
-
-	/**
-	 * Dispatch one typed event.
-	 *
-	 * @param object $event The event.
-	 *
-	 * @return void
-	 */
-	private function dispatch(object $event): void {
-		if ($event instanceof Event === true) {
-			$this->dispatcher->dispatchTyped($event);
-		}
-	}//end dispatch()
-
-	/**
-	 * A refusal answer.
-	 *
-	 * @param string $reason The refusal reason.
-	 *
-	 * @return array{status: string, reason: string}
-	 */
-	private static function refused(string $reason): array {
-		return ['status' => 'refused', 'reason' => $reason];
-	}//end refused()
 }//end class

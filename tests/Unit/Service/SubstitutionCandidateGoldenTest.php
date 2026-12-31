@@ -130,7 +130,7 @@ class SubstitutionCandidateGoldenTest extends TestCase {
 				['teacherIds' => ['nobody']],
 			],
 		];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use ($rows): array {
 				$schema = $config['filters']['schema'];
@@ -147,7 +147,7 @@ class SubstitutionCandidateGoldenTest extends TestCase {
 			['id' => 'l-7', 'cohortId' => 'c-x', 'startsAt' => '2026-09-29T08:30:00+02:00', 'endsAt' => '2026-09-29T09:10:00+02:00', 'teacherUserId' => 'planner'],
 			['id' => 'l-8', 'startsAt' => '2026-09-29T08:30:00+02:00', 'endsAt' => '2026-09-29T09:10:00+02:00'],
 		];
-		$source = $this->createMock(originalClassName: TimetableSource::class);
+		$source = $this->createMock(type: TimetableSource::class);
 		$source->method('sessionsForCohorts')->willReturnCallback(
 			function (array $cohortIds, ?string $from, ?string $to) use ($lessons, $timetableDown): array {
 				$this->asked[] = [$cohortIds, $from, $to];
@@ -158,17 +158,17 @@ class SubstitutionCandidateGoldenTest extends TestCase {
 				return $lessons;
 			}
 		);
-		$sources = $this->createMock(originalClassName: TimetableSourceResolver::class);
+		$sources = $this->createMock(type: TimetableSourceResolver::class);
 		$sources->method('current')->willReturn($source);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			function (string $uid): ?IUser {
 				if ($uid === 'ghost') {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(type: IUser::class);
 				$user->method('getDisplayName')->willReturn(strtoupper($uid));
 				return $user;
 			}

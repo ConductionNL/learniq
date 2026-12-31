@@ -815,15 +815,15 @@ class CredentialVerifyControllerTest extends TestCase {
 				$found = $this->stubEntity(data: $stored);
 			}
 
-			$objectService = $this->createMock(originalClassName: ObjectService::class);
+			$objectService = $this->createMock(type: ObjectService::class);
 			$objectService->method('find')->willReturn($found);
 			$controller = new CredentialVerifyController(
-				request: $this->createMock(originalClassName: IRequest::class),
+				request: $this->createMock(type: IRequest::class),
 				credentials: new PublicCredentialRead(objectService: $objectService),
 				proofs: new JwsProofVerifier(keys: $this->keyManagementService),
 				throttler: $this->throttler,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+				logger: $this->createMock(type: LoggerInterface::class),
+				urlGenerator: $this->createMock(type: IURLGenerator::class),
 			);
 
 			$data = $controller->verify('cred-' . $state)->getData();

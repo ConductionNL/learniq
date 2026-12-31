@@ -35,7 +35,7 @@ use OCA\Learniq\Exception\DraftSubmitException;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\DraftSubmitterInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Support\ReadableObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -51,8 +51,7 @@ use Throwable;
  * @spec openspec/specs/parent-conferences/spec.md#requirement-a-guardian-or-self-signup-submission-is-gated-by-a-per-object-authorization-guard
  */
 class RequestSubmitController extends Controller {
-
-	private const REGISTER = 'learniq';
+	use ReadableObject;
 
 	private const STATUS = [
 		DraftSubmitException::INVALID => Http::STATUS_UNPROCESSABLE_ENTITY,
@@ -169,28 +168,6 @@ class RequestSubmitController extends Controller {
 			return new JSONResponse(data: ['error' => $exception->getReason()], statusCode: self::STATUS[$exception->getReason()]);
 		}
 	}//end submit()
-
-	/**
-	 * An object the caller may read, as an array, or null.
-	 *
-	 * @param string $id     The uuid.
-	 * @param string $schema The schema slug.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function readable(string $id, string $schema): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		try {
-			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema));
-		} catch (Throwable $exception) {
-			return null;
-		}
-
-		return $object?->jsonSerialize();
-	}//end readable()
 
 	/**
 	 * The learner's profile reference in the tenant, or anywhere when the

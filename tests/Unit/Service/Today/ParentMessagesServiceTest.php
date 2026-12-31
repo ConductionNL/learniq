@@ -71,10 +71,10 @@ class ParentMessagesServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->access = $this->createMock(originalClassName: RollCallAccess::class);
-		$this->reader = $this->createMock(originalClassName: FirstTodayReader::class);
-		$this->messages = $this->createMock(originalClassName: PortaliqStaffMessages::class);
-		$this->user = $this->createMock(originalClassName: IUser::class);
+		$this->access = $this->createMock(type: RollCallAccess::class);
+		$this->reader = $this->createMock(type: FirstTodayReader::class);
+		$this->messages = $this->createMock(type: PortaliqStaffMessages::class);
+		$this->user = $this->createMock(type: IUser::class);
 		$this->user->method('getUID')->willReturn('sanne');
 	}//end setUp()
 

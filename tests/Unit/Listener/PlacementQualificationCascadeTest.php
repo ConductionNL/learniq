@@ -30,6 +30,7 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
@@ -71,7 +72,7 @@ class PlacementQualificationCascadeTest extends TestCase {
 	 * @return PlacementQualificationCascade
 	 */
 	private function cascade(): PlacementQualificationCascade {
-		$reader = $this->createMock(originalClassName: PupilPageReader::class);
+		$reader = $this->createMock(type: PupilPageReader::class);
 		$reader->method('profileOf')->willReturnCallback(
 			function (string $learnerId): ?array {
 				if ($learnerId !== 'milan') {
@@ -92,7 +93,7 @@ class PlacementQualificationCascadeTest extends TestCase {
 		);
 		$reader->method('idOf')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object): ObjectEntity {
 				$this->saved[] = $object;
@@ -112,9 +113,9 @@ class PlacementQualificationCascadeTest extends TestCase {
 	 * @return ObjectTransitionedEvent
 	 */
 	private function transitioned(string $schema, array $object): ObjectTransitionedEvent {
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($object);
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getObject')->willReturn($entity);
 		$event->method('getRegister')->willReturn('learniq');
 		$event->method('getSchema')->willReturn($schema);
@@ -156,7 +157,7 @@ class PlacementQualificationCascadeTest extends TestCase {
 		$this->profile['qualificationLabel'] = 'Monteur mechatronica (crebo 25290)';
 		$this->placements = [['id' => 'pl-1', 'learnerId' => 'milan', 'lifecycle' => 'completed', 'crebo' => '25290']];
 
-		$updated = $this->createMock(originalClassName: ObjectUpdatedEvent::class);
+		$updated = $this->createMock(type: ObjectUpdatedEvent::class);
 		$updated->method('getNewObject')->willReturn(OrEntityFactory::make(data: $this->placements[0], schema: 'bpv-placement'));
 		$this->cascade()->handle($updated);
 
@@ -164,7 +165,7 @@ class PlacementQualificationCascadeTest extends TestCase {
 
 		$this->saved = [];
 		$this->placements[0]['lifecycle'] = 'active';
-		$created = $this->createMock(originalClassName: ObjectCreatedEvent::class);
+		$created = $this->createMock(type: ObjectCreatedEvent::class);
 		$created->method('getObject')->willReturn(OrEntityFactory::make(data: $this->placements[0], schema: 'bpv-placement'));
 		$this->cascade()->handle($created);
 		self::assertSame(expected: 'crebo 25290', actual: $this->saved[0]['qualificationLabel']);
@@ -184,12 +185,12 @@ class PlacementQualificationCascadeTest extends TestCase {
 		self::assertSame(expected: [], actual: $this->saved);
 
 		$this->placements = [['lifecycle' => 'active', 'crebo' => '25290']];
-		$reader = $this->createMock(originalClassName: PupilPageReader::class);
+		$reader = $this->createMock(type: PupilPageReader::class);
 		$reader->method('profileOf')->willThrowException(new RuntimeException('down'));
 		$cascade = new PlacementQualificationCascade(
 			schemas: TransitionScope::resolver(),
 			reader: $reader,
-			objectService: $this->createMock(originalClassName: ObjectService::class),
+			objectService: $this->createMock(type: ObjectService::class),
 			logger: new NullLogger()
 		);
 		self::assertFalse(condition: $cascade->restamp(learnerId: 'milan'));
@@ -204,7 +205,7 @@ class PlacementQualificationCascadeTest extends TestCase {
 		$this->placements = [['lifecycle' => 'active', 'crebo' => '25290']];
 		$this->cascade()->handle(new \OCP\EventDispatcher\Event());
 
-		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event = $this->createMock(type: ObjectTransitionedEvent::class);
 		$event->method('getRegister')->willThrowException(new RuntimeException('no register'));
 		$event->method('getSchema')->willThrowException(new RuntimeException('no schema'));
 		$this->cascade()->handle($event);
@@ -220,16 +221,22 @@ class PlacementQualificationCascadeTest extends TestCase {
 	 */
 	public function testTheCascadeIsRegistered(): void {
 		$pairs   = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$pairs): void {
 				$pairs[] = $event.' => '.$listener;
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new IntegrityListenerRegistrar())->register(context: $context);
 
-		// The transition half is plain; created and updated are filtered boot listeners.
+		// Transition handlers narrowed to register learniq are filtered subscriptions (learniq#3608).
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$pairs[] = ObjectTransitionedEvent::class . ' => ' . $entry['listener'];
+		}
+
+		// The transition half is a filtered subscription; created and updated are filtered boot listeners.
 		self::assertContains(needle: ObjectTransitionedEvent::class.' => '.PlacementQualificationCascade::class, haystack: $pairs);
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
 			self::assertContains(needle: $event.' => '.PlacementQualificationCascade::class, haystack: array_map(static fn (array $row): string => $row[0] . ' => ' . $row[1], BootListenerRegistrar::filteredTable()));

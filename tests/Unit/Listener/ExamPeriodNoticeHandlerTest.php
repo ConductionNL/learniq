@@ -55,7 +55,7 @@ class ExamPeriodNoticeHandlerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+		$this->objectService = $this->createMock(type: ObjectService::class);
 	}//end setUp()
 
 	/**
