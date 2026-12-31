@@ -468,9 +468,12 @@ class CommonCartridgeResourceRouterTest extends TestCase {
 	}//end testQtiResourcesArePendingWithoutWriting()
 
 	/**
-	 * Basic LTI becomes a draft placement reported `degraded`, since no deployment is bound.
+	 * Basic LTI becomes a draft placement reported `degraded`, since no deployment is bound,
+	 * and an `lti` Lesson whose contentRef names that placement.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
 	 */
 	public function testBasicLtiCreatesDegradedPlacement(): void {
 		$entry = $this->route(resource: self::resource(classification: 'basiclti', type: 'imsbasiclti_xmlv1p0'));
@@ -498,10 +501,41 @@ class CommonCartridgeResourceRouterTest extends TestCase {
 						'tenant_id' => 'tenant-1',
 					],
 				],
+				[
+					'lesson',
+					[
+						'courseId' => 'course-1',
+						'name' => 'Lesson title',
+						'order' => 3,
+						'contentType' => 'lti',
+						'contentRef' => 'lti-1',
+						'lifecycle' => 'draft',
+						'tenant_id' => 'tenant-1',
+					],
+				],
 			],
 			$this->saves
 		);
 	}//end testBasicLtiCreatesDegradedPlacement()
+
+	/**
+	 * A failed Lesson for an LTI resource removes its placement and reports the resource dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
+	 */
+	public function testFailedLtiLessonRemovesItsPlacement(): void {
+		$this->saveAnswers['lesson'] = new RuntimeException('lesson store down');
+
+		$entry = $this->route(resource: self::resource(classification: 'basiclti', type: 'imsbasiclti_xmlv1p0'));
+
+		$this->assertSame(
+			self::entry('imsbasiclti_xmlv1p0', 'dropped', null, null, 'Import failed: lesson store down'),
+			$entry
+		);
+		$this->assertSame([['lti-1', 'learniq', 'lti-tool-placement']], $this->deletes);
+	}//end testFailedLtiLessonRemovesItsPlacement()
 
 	/**
 	 * A discussion has no Learniq schema and is dropped with a migration hint.

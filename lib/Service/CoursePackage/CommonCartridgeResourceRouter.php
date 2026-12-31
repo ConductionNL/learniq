@@ -136,7 +136,7 @@ class CommonCartridgeResourceRouter {
 		}
 
 		if ($classification === 'basiclti') {
-			return $this->importBasicLti(resource: $resource, courseId: $slot->courseId, tenantId: $package->tenantId);
+			return $this->importBasicLti(slot: $slot, package: $package);
 		}
 
 		if ($classification === 'discussion') {
@@ -191,7 +191,7 @@ class CommonCartridgeResourceRouter {
 			$this->objectWriter->createLesson(lesson: $lesson, tenantId: $package->tenantId);
 		} catch (\Throwable $e) {
 			// The resource is reported dropped, so its Material must not stay behind.
-			$this->discardMaterial(materialId: $materialId);
+			$this->discardObject(schema: 'material', label: 'Material', uuid: $materialId);
 			throw $e;
 		}
 
@@ -229,28 +229,30 @@ class CommonCartridgeResourceRouter {
 	}//end createWebMaterial()
 
 	/**
-	 * Remove a Material whose Lesson could not be created; a failed removal is logged.
+	 * Remove an object whose Lesson could not be created; a failed removal is logged.
 	 *
-	 * @param string|null $materialId The created Material UUID.
+	 * @param string      $schema The object's schema slug (`material`, `lti-tool-placement`).
+	 * @param string      $label  The object's kind as named in the log line.
+	 * @param string|null $uuid   The created object's UUID.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-course-package-import-export/design.md#fidelity--loss-table
 	 */
-	private function discardMaterial(?string $materialId): void {
-		if ($materialId === null) {
+	private function discardObject(string $schema, string $label, ?string $uuid): void {
+		if ($uuid === null) {
 			return;
 		}
 
 		try {
-			$this->objectWriter->delete(schema: 'material', uuid: $materialId);
+			$this->objectWriter->delete(schema: $schema, uuid: $uuid);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				'[CommonCartridgeResourceRouter] Material {id} of a dropped resource could not be removed: {msg}',
-				['id' => $materialId, 'msg' => $e->getMessage()]
+				'[CommonCartridgeResourceRouter] '.$label.' {id} of a dropped resource could not be removed: {msg}',
+				['id' => $uuid, 'msg' => $e->getMessage()]
 			);
 		}
-	}//end discardMaterial()
+	}//end discardObject()
 
 	/**
 	 * Materialise a `weblink` resource as a `link`-kind Material.
@@ -284,18 +286,31 @@ class CommonCartridgeResourceRouter {
 	}//end importWebLink()
 
 	/**
-	 * Materialise a `basiclti` resource as a degraded LtiToolPlacement.
+	 * Materialise a `basiclti` resource as a degraded LtiToolPlacement plus the `lti` Lesson that shows it.
 	 *
-	 * @param array<string, mixed> $resource One `CommonCartridgeParser` resource row.
-	 * @param string|null $courseId Enclosing Course UUID, when known.
-	 * @param string $tenantId Tenant UUID.
+	 * The Lesson names the placement in `contentRef`, the shape a manually placed
+	 * LTI tool has. When the Lesson cannot be saved the placement is removed again,
+	 * so a dropped resource leaves nothing behind.
+	 *
+	 * @param ResourceSlot   $slot    The resource and its Course and Lesson slot.
+	 * @param PackageContext $package The extracted package, its importer and tenant.
 	 *
 	 * @return array<string, mixed> The report entry for this resource.
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
 	 */
-	private function importBasicLti(array $resource, ?string $courseId, string $tenantId): array {
-		$placementId = $this->objectWriter->createLtiPlacement(courseId: $courseId, tenantId: $tenantId);
+	private function importBasicLti(ResourceSlot $slot, PackageContext $package): array {
+		$resource    = $slot->resource;
+		$placementId = $this->objectWriter->createLtiPlacement(courseId: $slot->courseId, tenantId: $package->tenantId);
+		$lesson      = ['courseId' => $slot->courseId, 'title' => $slot->lessonTitle ?? $resource['title'], 'order' => $slot->lessonOrder ?? 0];
+		$lesson     += ['contentType' => 'lti', 'contentRef' => (string) $placementId];
+		try {
+			$this->objectWriter->createLesson(lesson: $lesson, tenantId: $package->tenantId);
+		} catch (\Throwable $e) {
+			// The resource is reported dropped, so its placement must not stay behind.
+			$this->discardObject(schema: 'lti-tool-placement', label: 'LTI placement', uuid: $placementId);
+			throw $e;
+		}
 
 		return $this->reporter->entry(
 			resourceIdentifier: $resource['identifier'],
