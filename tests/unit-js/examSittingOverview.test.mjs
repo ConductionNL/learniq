@@ -103,6 +103,7 @@ test('the empty lists show their sentences', () => {
 	assert.match(source, /v-if="free\.length === 0"[^>]*>\s*\{\{ t\('learniq', 'Nobody else is free for the whole sitting'\) \}\}/)
 })
 
+// @spec openspec/specs/exam-schedule/spec.md#scenario-a-sitting-the-caller-may-not-read
 test('a sitting the caller may not read, or a non-planner, hides the section', async () => {
 	for (const status of [404, 403]) {
 		const { vm } = await section(() => {

@@ -43,6 +43,7 @@ async function queue(reply = () => ({ data: {} })) {
 	return { vm, http }
 }
 
+// @spec openspec/specs/timetabling/spec.md#scenario-a-coordinator-acknowledges-a-room-double-booking
 test('acknowledging a room double booking keeps it in the queue and touches only the conflict', async () => {
 	const { vm, http } = await queue()
 
@@ -55,6 +56,7 @@ test('acknowledging a room double booking keeps it in the queue and touches only
 	assert.deepEqual(vm.conflicts[0].sessionIds, ['lesson-a', 'lesson-b'])
 })
 
+// @spec openspec/specs/timetabling/spec.md#scenario-a-coordinator-resolves-the-conflict-after-moving-a-lesson
 test('resolving the conflict takes it out of the queue', async () => {
 	const { vm, http } = await queue()
 
@@ -66,6 +68,7 @@ test('resolving the conflict takes it out of the queue', async () => {
 	assert.deepEqual(vm.visibleConflicts, [])
 })
 
+// @spec openspec/specs/timetabling/spec.md#scenario-planninq-is-not-installed
 test('without planninq the import is offered but disabled, with the reason', async () => {
 	const { vm } = await queue(() => ({ data: { canImport: true, planninq: false } }))
 

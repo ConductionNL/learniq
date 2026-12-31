@@ -174,6 +174,8 @@ class ApplicationConversionHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-placement-creates-a-learnerprofile-and-enrolments
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-an-admission-created-enrolment-carries-the-admission-source
 	 */
 	public function testPlacementCreatesLearnerProfileAndEnrolments(): void {
 		$programme = ['id' => 'programme-1', 'courseIds' => ['course-a', 'course-b', 'course-c']];

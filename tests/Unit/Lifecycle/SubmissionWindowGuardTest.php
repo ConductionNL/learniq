@@ -248,6 +248,7 @@ class SubmissionWindowGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-hand-in-after-the-deadline-is-refused-when-late-work-is-not-accepted
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-tries-to-hand-in-after-the-deadline
 	 */
 	public function testALateHandInIsRefusedWithTheReason(): void {
 		$guard = $this->makeGuard(assignment: $this->assignment(offset: '-1 hour', allowLate: false));
@@ -319,6 +320,7 @@ class SubmissionWindowGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-requested-resubmission-has-its-own-deadline
+	 * @spec openspec/specs/assignments/spec.md#scenario-the-resubmission-date-has-passed
 	 */
 	public function testAPassedResubmissionDateFollowsTheLateRules(): void {
 		$lateOk = $this->makeGuard($this->assignment('-3 days', true));
@@ -335,6 +337,7 @@ class SubmissionWindowGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-requested-resubmission-has-its-own-deadline
+	 * @spec openspec/specs/assignments/spec.md#scenario-late-hand-in-is-refused-while-the-resubmission-window-is-open
 	 */
 	public function testSubmitLateIsRefusedInsideTheResubmissionWindow(): void {
 		$guard = $this->makeGuard($this->assignment('-3 days', true));

@@ -34,6 +34,7 @@ test('the manifest and its fragments declare menu entries', () => {
 	assert.ok(entries.length > 20, `found ${entries.length}`)
 })
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-all-menu-icons-are-monochrome
 test('every menu entry has an icon that is an MDI name or a monochrome icon class', () => {
 	for (const { file, id, icon } of entries) {
 		assert.match(

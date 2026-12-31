@@ -35,6 +35,7 @@ test('a newly detected conflict is open, carries its kind, lessons and severity,
 	assert.match(notice.subject.en, /\{\{kind\}\}/)
 })
 
+// @spec openspec/specs/timetabling/spec.md#scenario-a-planner-books-the-chemistry-lab
 test('a lesson booked in the lab carries the room, and the lab\'s page lists it under booked sessions', () => {
 	const roomId = SCHEMAS.Session.properties.roomId
 	assert.equal(roomId.$ref, 'Room')

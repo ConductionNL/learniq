@@ -91,6 +91,8 @@ class FundingTeldatumRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/enrolment/spec.md#requirement-learnerprofile-records-the-noatcuminnca-funding-weight-classification
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-school-records-a-learners-funding-weight-classification
 	 */
 	public function testLearnerProfileGainsFundingWeightCode(): void {
 		$schema = $this->config['components']['schemas']['LearnerProfile'] ?? null;

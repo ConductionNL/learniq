@@ -19,6 +19,7 @@ import { gradebookGrid } from '../../src/utils/customPages.js'
 const VIEW = readFileSync(new URL('../../src/views/CohortGradebookView.vue', import.meta.url), 'utf8')
 const components = ['c1', 'c2', 'c3', 'c4'].map((componentId) => ({ componentId, label: `Part ${componentId}` }))
 
+// @spec openspec/specs/grading/spec.md#scenario-the-gradebook-of-a-class
 test('a class of 24 learners with four components gives 24 rows and four columns', () => {
 	const learnerIds = Array.from({ length: 24 }, (_, i) => `learner-${i + 1}`)
 	const entries = [{ learnerId: 'learner-1', componentId: 'c2', value: 8, lifecycle: 'concept' }]
@@ -44,6 +45,7 @@ test('a learner listed twice is one row', () => {
 	assert.equal(gradebookGrid(['a', 'a', 'b'], components, []).rows.length, 2)
 })
 
+// @spec openspec/specs/grading/spec.md#scenario-an-empty-group
 test('a group with no learners has no rows, and the page reads that it has no learners', () => {
 	const grid = gradebookGrid([], components, [])
 

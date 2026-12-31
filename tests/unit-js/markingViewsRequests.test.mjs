@@ -152,6 +152,7 @@ async function markingScreen(extra = {}) {
 	return vm
 }
 
+// @spec openspec/specs/assignments/spec.md#scenario-marking-a-submission-emits-a-gradeentry
 test('returning a marked submission saves it, files a concept grade, links it and returns it', async () => {
 	const vm = await markingScreen()
 	answers = [when('grade-entry', 201, { object: { id: 'ge1' } })]

@@ -68,6 +68,8 @@ function absenceEntries(primaryRole, segment = 'po', chosen = 'po') {
 	return found
 }
 
+// @spec openspec/specs/navigation/spec.md#scenario-a-group-teacher-opens-the-absence-reports-from-the-menu
+// @spec openspec/specs/navigation/spec.md#scenario-a-compliance-officer-finds-the-reports-under-compliance
 test('every role that reads absence reports finds them in the menu, once', () => {
 	for (const role of [
 		'instructor',
@@ -86,6 +88,7 @@ test('every role that reads absence reports finds them in the menu, once', () =>
 	])
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-roles-without-read-access-get-no-entry
 test('roles the register does not let read a report get no entry', () => {
 	for (const role of ['hr', 'team-lead', 'learner', 'guardian']) {
 		assert.deepEqual(absenceEntries(role), [], role)

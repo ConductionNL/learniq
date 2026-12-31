@@ -84,6 +84,7 @@ class MandatoryTrainingNotificationsTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-three-days-before-the-deadline
+	 * @spec   openspec/specs/scholiq-notifications/spec.md#scenario-deadline-reminder-lead-time-survives-quiet-hours-deferral
 	 */
 	public function testTheLearnerIsRemindedThreeDaysBeforeTheDueDate(): void {
 		$rule = $this->rule('dueReminder');

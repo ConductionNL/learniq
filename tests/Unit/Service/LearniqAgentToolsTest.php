@@ -271,6 +271,8 @@ class LearniqAgentToolsTest extends TestCase {
 	 * Without the action right nothing is read or written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
 	 */
 	public function testActionMatrixGatesBeforeAnyWrite(): void {
 		$this->allowed = false;
@@ -331,6 +333,8 @@ class LearniqAgentToolsTest extends TestCase {
 	 * A proposed grade is a concept; a guard refusal reaches the agent as is and nothing is saved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-an-agent-proposed-grade-stays-invisible-until-a-teacher-publishes-it
 	 */
 	public function testGradeIsAConceptAndGuardRefusalsPassThrough(): void {
 		$this->objects = [
@@ -390,6 +394,8 @@ class LearniqAgentToolsTest extends TestCase {
 	 * The credential read returns exactly the closed field list, only for credentials expiring before the date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#scenario-the-renewal-sweep-works-on-minimised-data-alone
 	 */
 	public function testExpiringCredentialsAreAClosedProjection(): void {
 		$this->objects = [

@@ -67,6 +67,8 @@ class SubmissionMarkReaderTest extends TestCase {
 	 * store order; a submission without an id reads nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-two-markers-agree-a-grade
 	 */
 	public function testTheMarksOfASubmission(): void {
 		$entity = OrEntityFactory::make(['markerId' => 'm-2', 'lifecycle' => 'draft', 'proposedGrade' => 6], 'submission-mark', 'learniq', 'mk-2');

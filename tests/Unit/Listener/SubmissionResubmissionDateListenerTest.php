@@ -130,6 +130,8 @@ class SubmissionResubmissionDateListenerTest extends TestCase {
 	 * A learner's create carrying a date is stored without it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-cannot-create-work-with-a-date-of-their-own
 	 */
 	public function testALearnerCannotCreateWorkWithADate(): void {
 		$event = new ObjectCreatingEvent(
@@ -161,6 +163,8 @@ class SubmissionResubmissionDateListenerTest extends TestCase {
 	 * Staff, admins and system context write the date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-teachers-reopen-writes-the-date
 	 */
 	public function testStaffAdminsAndSystemWriteTheDate(): void {
 		$listeners = [

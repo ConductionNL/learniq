@@ -158,6 +158,7 @@ test('a cell says planned, assessed, both or neither in words, with the depth la
 
 // Scenario: A coordinator sees which goals of groep 5 are taught and tested
 // (openspec/specs/competency/spec.md): K1 reads its status without a depth.
+// @spec openspec/specs/competency/spec.md#scenario-a-coordinator-sees-which-goals-of-groep-5-are-taught-and-tested
 test("the matrix shows goals under their domain, years as columns, cells only in a goal's years", () => {
 	const { columns, rows, total } = coverageMatrix({
 		goals: GOALS,
@@ -188,6 +189,7 @@ test("the matrix shows goals under their domain, years as columns, cells only in
 	assert.equal(total, ROWS[0])
 })
 
+// @spec openspec/specs/competency/spec.md#scenario-picking-a-subject-narrows-the-matrix
 test('a subject selection narrows the rows; a framework without years gets one column', () => {
 	const rekenen = coverageMatrix({
 		goals: GOALS,
@@ -219,6 +221,7 @@ test('a subject selection narrows the rows; a framework without years gets one c
 	)
 })
 
+// @spec openspec/specs/competency/spec.md#scenario-a-framework-without-coverage-yet-explains-itself
 test('no coverage rows give an empty matrix, not an error', () => {
 	const empty = coverageMatrix({
 		goals: GOALS,
@@ -230,6 +233,7 @@ test('no coverage rows give an empty matrix, not an error', () => {
 	assert.equal(empty.total, null)
 })
 
+// @spec openspec/specs/competency/spec.md#scenario-the-gap-list-shows-what-to-plan-and-what-to-test
 test('the gap list names uncovered and untested goals per subject and year', () => {
 	const sections = gapList({
 		goals: GOALS,

@@ -58,6 +58,7 @@ test('without a today there is no strip', () => {
 	assert.deepEqual(weekStrip({ today: 'soon' }, 'en'), [])
 })
 
+// @spec openspec/specs/personal-timetable/spec.md#scenario-a-free-day
 test('a Monday without a course day is an empty day that is not past, and the page words it in Dutch', async () => {
 	const strip = weekStrip({ today: '2026-10-05', occupancy: { until: '2026-10-23', days: [] } }, 'nl')
 	assert.equal(strip[0].date, '2026-10-05')

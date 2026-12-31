@@ -53,6 +53,7 @@ test('the shipped register declares the processing of every schema that holds pe
 	assert.deepEqual(problemsOf(register()), [])
 })
 
+// @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-new-schema-shows-up-in-the-record
 test('a new schema with a processing block passes the check and names its activity for the record', () => {
 	const changed = register()
 	changed.components.schemas.MentorMeeting = {
@@ -64,6 +65,7 @@ test('a new schema with a processing block passes the check and names its activi
 	assert.equal(changed.components.schemas.MentorMeeting['x-openregister-processing'].naam, 'Leerlingbegeleiding')
 })
 
+// @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-new-schema-without-a-block
 test('a new schema without a processing block is refused, named with its personal-data fields', () => {
 	const changed = register()
 	changed.components.schemas.MentorMeeting = {
@@ -75,6 +77,7 @@ test('a new schema without a processing block is refused, named with its persona
 	])
 })
 
+// @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-changed-data-category-shows-up-in-the-record
 test('a changed block keeps passing with its new data category, and a block that loses a field of the record is refused', () => {
 	const changed = register()
 	const [name, schema] = Object.entries(changed.components.schemas)

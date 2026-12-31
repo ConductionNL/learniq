@@ -26,6 +26,7 @@ const lesson = {
 	startsAt: tuesday(29),
 }
 
+// @spec openspec/specs/personal-timetable/spec.md#scenario-a-teacher-sets-a-topic-for-next-weeks-lessons
 test('a series note lands on the same lesson in the next weeks only', () => {
 	const candidates = [
 		{

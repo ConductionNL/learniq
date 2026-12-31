@@ -111,6 +111,7 @@ class PrimaryRoleLiteralsAreEmittableTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#scenario-gate-passes-when-every-literal-and-every-group-are-accounted-for
+	 * @spec openspec/specs/dashboard/spec.md#scenario-gate-fails-on-a-role-literal-the-resolver-cannot-produce
 	 */
 	public function testEveryNamedRoleIsOneTheResolverCanEmit(): void {
 		$unproducible = [];

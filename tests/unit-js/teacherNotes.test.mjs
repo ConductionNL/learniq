@@ -23,6 +23,7 @@ const composerList = [
 	{ blockId: 'n3', type: 'teacherNote', order: 5, text: 'Laat de foto groot zien.' },
 ]
 
+// @spec openspec/specs/course-management/spec.md#scenario-a-teacher-adds-a-note-after-the-second-block
 test('notes leave the lesson blocks with their anchor and position', () => {
 	const { blocks, notes } = splitTeacherNotes(composerList)
 
@@ -89,6 +90,7 @@ test('split after merge gives back the stored notes', () => {
 	assert.deepEqual(diffTeacherNotes(stored, notes), { create: [], update: [], remove: [] })
 })
 
+// @spec openspec/specs/course-management/spec.md#scenario-a-teacher-deletes-a-note
 test('diff creates new notes, updates changed ones and removes deleted ones by blockId', () => {
 	const loaded = [
 		{ id: 'uuid-keep', blockId: 'keep', afterBlockId: 'a', position: 0, text: 'Gelijk' },

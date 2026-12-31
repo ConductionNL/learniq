@@ -155,6 +155,8 @@ class PeerReviewWorkProjectionTest extends TestCase {
 	 * A double-blind reviewer gets the work without the author, and neutral file names.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-double-blind-reviewer-sees-the-work-not-the-author
 	 */
 	public function testADoubleBlindReviewerDoesNotLearnTheAuthor(): void {
 		$this->seed();
@@ -175,6 +177,8 @@ class PeerReviewWorkProjectionTest extends TestCase {
 	 * Blind and open reviews show the reviewer who wrote the work.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-blind-and-open-reviews-name-the-author
 	 */
 	public function testBlindAndOpenShowTheAuthor(): void {
 		foreach (['blind', 'open'] as $anonymity) {
@@ -207,6 +211,8 @@ class PeerReviewWorkProjectionTest extends TestCase {
 	 * The teacher's marking and the portal keys are never in the projection.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-the-teachers-marking-never-reaches-the-reviewer
 	 */
 	public function testMarkingIsNeverProjected(): void {
 		$this->seed(anonymity: 'open');

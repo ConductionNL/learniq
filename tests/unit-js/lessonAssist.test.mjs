@@ -66,6 +66,7 @@ function httpError(status) {
 	return error
 }
 
+// @spec openspec/specs/course-management/spec.md#scenario-a-teacher-without-hermiq-sees-no-assist-actions
 test('isHermiqEnabled reads the enabled-apps web roots', () => {
 	assert.equal(isHermiqEnabled(undefined), false)
 	assert.equal(isHermiqEnabled({}), false)
@@ -150,6 +151,7 @@ test('an action runs only when it has what it needs', () => {
 	assert.equal(canRun('goal-suggestions', buildRequestBody('goal-suggestions', { lessonText: 'x', goalTitles: ['g'] })), true)
 })
 
+// @spec openspec/specs/course-management/spec.md#scenario-the-model-gives-no-usable-answer
 test('every answer falls into one outcome class', () => {
 	const ok = { available: true, action: 'outline', draft: true, provider: 'nextcloud', draftText: '1. Start' }
 	assert.equal(classifyOutcome('outline', { status: 200, data: ok }).outcome, 'ok')

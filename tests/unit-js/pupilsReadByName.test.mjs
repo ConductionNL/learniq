@@ -126,6 +126,7 @@ for (const [pageId, widgetId] of TEACHER_LISTS) {
 	})
 }
 
+// @spec openspec/specs/school-structure/spec.md#scenario-a-teacher-reads-the-absence-reports
 test('every code a teacher list shows reads as a word, in Dutch too', () => {
 	for (const [pageId, widgetId] of TEACHER_LISTS) {
 		const { schema, columns } = list(pageId, widgetId)

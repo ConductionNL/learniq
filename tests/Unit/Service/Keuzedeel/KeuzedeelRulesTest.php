@@ -40,6 +40,8 @@ class KeuzedeelRulesTest extends TestCase {
 	 * Milan's page on 5 October: not yet chosen, until 16 October.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-not-yet-chosen
 	 */
 	public function testNotYetChosen(): void {
 		self::assertSame(

@@ -1185,6 +1185,7 @@ test('the BPV coach view is gated to the roles the BPV menu items are for', () =
 // @spec openspec/specs/dashboard/spec.md#scenario-the-full-structure-is-unchanged
 // @spec openspec/specs/navigation/spec.md#scenario-app-root-lands-on-vandaag
 // @spec openspec/specs/navigation/spec.md#scenario-the-links-exist-in-the-simple-structure-only
+// @spec openspec/specs/dashboard/spec.md#scenario-an-administrator-opens-learniq-on-the-simple-structure-and-lands-on-today
 test('the page at / is the Today dashboard for the teaching roles, in the simple structure only', () => {
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
@@ -1228,6 +1229,7 @@ test('the page at / is the Today dashboard for the teaching roles, in the simple
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-condition-nobody-can-judge-leaves-the-page-alone
 test('an overlay with a condition is skipped when nothing can judge the condition', () => {
 	const built = buildProfiledManifest({
 		buildManifest,
@@ -1339,6 +1341,7 @@ test('every number on Today uses the filter of the list it opens', () => {
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-two-tiles
 test('the two side tiles read the endpoints of the lists under them, as LqToday draws them', () => {
 	// Board vaartveld/LqToday: 'Na te kijken 31 / 19 kwamen vandaag binnen'
 	// and 'Afwezig gemeld 3 / van 102 leerlingen'. The line under the number
@@ -1897,6 +1900,7 @@ test('an overlay leaves the page it was given untouched', () => {
 	assert.deepEqual(page.config.headerActions, [{ id: 'a' }])
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-a-save-the-server-did-not-keep-is-not-reported-as-saved
 test('the admin section reads the stored structure and refuses a save that stored nothing', async () => {
 	const calls = []
 	const http = {
@@ -2240,6 +2244,7 @@ test('Report a concern is an action on the pupil page, the same form pre-filled 
 	assert.deepEqual(Object.keys(ACTION_OVERLAYS[0]).sort(), ['configAppend', 'id'])
 })
 
+// @spec openspec/specs/confidential-counsel/spec.md#scenario-a-pupils-own-report-asks-no-pupil
 test('the pupil field on a concern report is optional and opens nothing to anyone else', () => {
 	const schema = schemaOf('concern-report')
 	const field = schema.properties.learnerId
@@ -2311,6 +2316,7 @@ function foldoutOf(role) {
 	].map(label)
 }
 
+// @spec openspec/specs/navigation/spec.md#scenario-features--roadmap-renders-in-the-foldout
 test('the foldout groups as the board draws it: roadmap and marketplace under About the app', () => {
 	const fold = foldoutOf('admin')
 	const about = fold.indexOf('#About the app')
@@ -2323,6 +2329,7 @@ test('the foldout groups as the board draws it: roadmap and marketplace under Ab
 	assert.ok(!FULL.settingsSection.includes('FeaturesRoadmapMenu'))
 })
 
+// @spec openspec/specs/data-exchange/spec.md#scenario-other-roles-do-not-see-uitwisselingen
 test('Exchanges is one admin-only foldout entry that opens the jobs and links the gate pages', () => {
 	for (const layout of [FULL, SIMPLE]) {
 		assert.ok(layout.settingsSection.includes('DataExchange'))
@@ -2342,6 +2349,7 @@ test('Exchanges is one admin-only foldout entry that opens the jobs and links th
 	)
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-a-learner-has-no-leerlingen-group
 test('learners and guardians get no Learners caption', () => {
 	for (const role of ['learner', 'guardian']) {
 		const captions = shown(build(SIMPLE, role)).filter(isCaption).map((item) => item.id)
@@ -2580,6 +2588,7 @@ test('a coordinator\'s Onderwijs block reads Mijn rooster, Roosters and Lessen e
 	assert.deepEqual(onderwijs, ['Mijn rooster', 'Roosters', 'Lessen en opdrachten'])
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-people-dashboard-manage-lists-link-into-the-people-leaves
 test('the People dashboard is a declared page whose lists open the people leaves', () => {
 	const pages = build(FULL, 'admin').pages
 	const pageOf = (name) => pages.find((candidate) => candidate.id === name)

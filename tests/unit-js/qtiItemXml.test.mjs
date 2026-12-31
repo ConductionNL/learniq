@@ -32,6 +32,7 @@ test('the namespace is the QTI 2.1 one', () => {
 	assert.equal(QTI21_NAMESPACE, 'http://www.imsglobal.org/xsd/imsqti_v2p1')
 })
 
+// @spec openspec/specs/assessment/spec.md#scenario-the-editor-writes-and-labels-qti-21
 test('a choice item is QTI 2.1 markup in the QTI 2.1 namespace', () => {
 	const xml = buildItemXml(choiceForm)
 

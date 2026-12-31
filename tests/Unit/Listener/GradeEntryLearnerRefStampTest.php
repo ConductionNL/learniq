@@ -107,6 +107,8 @@ class GradeEntryLearnerRefStampTest extends TestCase {
 	 * A grade created without learnerRef gets it stamped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/grading/spec.md#scenario-a-grade-created-without-learnerref-gets-it-stamped
 	 */
 	public function testACreateGetsTheLearnerRefStamped(): void {
 		$event = $this->creating(['learnerId' => 'pupil-1', 'value' => 7.5]);

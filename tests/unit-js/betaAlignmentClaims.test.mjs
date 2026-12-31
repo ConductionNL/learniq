@@ -22,6 +22,7 @@ const english = info.slice(
 const [shipped, afterLater] = english.split('**Later phases**')
 const later = afterLater.split('\n\n')[1]
 
+// @spec openspec/specs/beta-alignment/spec.md#scenario-cmi5xapi-lrs-ingest-and-cmi5-launch-are-claimed-as-shipped
 test('cmi5 and xAPI ingest are routed and claimed as working', () => {
 	for (const url of [
 		'/api/lrs/statements',
@@ -34,6 +35,7 @@ test('cmi5 and xAPI ingest are routed and claimed as working', () => {
 	assert.doesNotMatch(later, /cmi5|xAPI/)
 })
 
+// @spec openspec/specs/beta-alignment/spec.md#scenario-qti-import-and-open-badges-30-verification-are-claimed-as-shipped
 test('QTI import and Open Badges verification are routed and listed as shipped, not as a later phase', () => {
 	assert.ok(routes.includes("'url' => '/api/assessment/qti-import'"))
 	assert.ok(routes.includes("'url' => '/api/credentials/{id}/verify'"))
@@ -45,6 +47,7 @@ test('QTI import and Open Badges verification are routed and listed as shipped, 
 	assert.doesNotMatch(later, /QTI|Open Badges/)
 })
 
+// @spec openspec/specs/beta-alignment/spec.md#scenario-dutch-data-exchange-protocols-are-described-as-roadmap-not-native-integration
 test('BRON/ROD, OSO and SURFconext are later-phase items with no native-connection claim', () => {
 	assert.doesNotMatch(shipped, /BRON|\bROD\b|\bOSO\b|SURFconext/)
 	assert.match(later, /BRON\/ROD, UWLR, OSO/)

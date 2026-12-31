@@ -21,6 +21,7 @@ const detailPages = files.flatMap((f) => (JSON.parse(readFileSync(f, 'utf8')).pa
 // Keys that only the board pattern draws into a page's config.
 const BOARD_ONLY = ['board', 'sideColumn', 'showWidgetActions', 'follow', 'typePill']
 
+// @spec openspec/specs/nextcloud-app/spec.md#scenario-a-page-without-the-board-key-keeps-its-own-layout
 test('a detail page without config.board carries none of the board-only keys', () => {
 	const plain = detailPages.filter(({ page }) => !('board' in (page.config ?? {})))
 	assert.ok(plain.length > 0, 'there are detail pages without a board')

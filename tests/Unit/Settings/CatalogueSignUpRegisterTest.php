@@ -92,6 +92,8 @@ class CatalogueSignUpRegisterTest extends TestCase {
 	 * mandatory-course message (on `activate`) never reaches a self sign-up.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-no-mandatory-course-message-for-a-chosen-course
 	 */
 	public function testAChosenCourseHasItsOwnMessage(): void {
 		$notifications = $this->schemas()['Enrolment']['x-openregister-notifications'];

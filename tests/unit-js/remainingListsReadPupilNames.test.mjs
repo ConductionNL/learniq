@@ -98,6 +98,8 @@ test('no index page shows a pupil as a user id', () => {
 	assert.deepEqual(bare, [])
 })
 
+// @spec openspec/specs/school-structure/spec.md#scenario-a-coordinator-reads-the-attendance-flags
+// @spec openspec/specs/school-structure/spec.md#scenario-the-exam-accommodations-and-the-bsa-flags
 test('the three reported lists lead with the pupil and read as a teacher reads them', () => {
 	const expected = {
 		AttendanceFlags: ['learnerId', 'cohortId', 'flagKind', 'metricValue', 'windowStart', 'windowEnd', 'reportDeadlineAt', 'reportOverdue', 'lifecycle'],
@@ -134,6 +136,7 @@ test('every declared column is a property the list may show', () => {
 	}
 })
 
+// @spec openspec/specs/school-structure/spec.md#scenario-a-list-that-only-gains-the-name-keeps-its-columns
 test('a list that only gained the pupil name kept its other columns', () => {
 	// The 38 pages beyond the three reported ones show what they showed,
 	// less the tenant id and the fields that repeat the pupil. These are the
