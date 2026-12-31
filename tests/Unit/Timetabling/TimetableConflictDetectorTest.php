@@ -512,6 +512,7 @@ class TimetableConflictDetectorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-conflict-detection-runs-on-the-adapters-lessons-req-004
+	 * @spec   openspec/specs/timetable-source/spec.md#scenario-two-planninq-lessons-for-one-teacher-overlap
 	 */
 	public function testScanWindowFlagsPlanninqLessonsForOneTeacher(): void {
 		$lesson = static fn (string $id, string $cohort, string $start, string $end, string $lifecycle = 'scheduled'): array => [

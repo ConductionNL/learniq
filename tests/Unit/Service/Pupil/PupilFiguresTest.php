@@ -107,6 +107,7 @@ class PupilFiguresTest extends TestCase {
 	 * A pupil without grades, absence or lateness reads so.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/pupil-dossier/spec.md#scenario-a-vo-pupils-key-figures-as-board-vaartveldlqdetail-draws-them
 	 */
 	public function testAPupilWithoutRecords(): void {
 		$figures = (new PupilFigures())->figuresOf(

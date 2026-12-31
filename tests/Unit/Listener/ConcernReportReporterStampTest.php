@@ -115,6 +115,7 @@ class ConcernReportReporterStampTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/support-confidential-concern-report/specs/confidential-counsel/spec.md#scenario-a-report-cannot-be-filed-in-someone-elses-name
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-report-cannot-be-filed-in-someone-elses-name
 	 */
 	public function testAReportCannotBeFiledInSomeoneElsesName(): void {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make(['topic' => 'bullying', 'description' => 'Pushed in the corridor.', 'reporterId' => 'lrn-13'], 'concern-report'));
@@ -189,6 +190,7 @@ class ConcernReportReporterStampTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/support-confidential-concern-report/specs/confidential-counsel/spec.md#scenario-a-counsellor-cannot-move-a-report-to-another-person
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-counsellor-cannot-move-a-report-to-another-person
 	 */
 	public function testACounsellorCannotMoveAReportToAnotherPerson(): void {
 		$stored = ['topic' => 'bullying', 'description' => 'x', 'status' => 'received', 'reporterId' => 'lrn-12', 'tenant_id' => self::TENANT];

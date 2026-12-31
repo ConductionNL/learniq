@@ -705,6 +705,7 @@ class TimetableControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-both-timetable-pages-read-through-the-adapter-req-005
+	 * @spec   openspec/specs/timetable-source/spec.md#scenario-a-teacher-opens-a-cohort-timetable-with-planninq-installed
 	 */
 	public function testCohortTimetableReadsThroughTheSource(): void {
 		$this->signInAs('jan');
@@ -760,6 +761,7 @@ class TimetableControllerTest extends TestCase {
 	 * A cohort the caller cannot read is a 403, and no lesson is read.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-source/spec.md#scenario-a-caller-who-cannot-read-the-cohort
 	 */
 	public function testUnreadableCohortIsForbiddenAndReadsNothing(): void {
 		$this->signInAs('learner');

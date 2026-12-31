@@ -128,6 +128,7 @@ class LessonNextStepGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#scenario-a-rule-cannot-leave-the-course
+	 * @spec   openspec/specs/content-adaptive-path/spec.md#scenario-a-rule-cannot-leave-the-course
 	 */
 	public function testATargetOutsideTheCourseIsRefused(): void {
 		$create = new ObjectCreatingEvent(OrEntityFactory::make(self::lesson('l-elsewhere'), 'lesson'));
