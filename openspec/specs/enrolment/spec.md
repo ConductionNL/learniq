@@ -497,7 +497,6 @@ An eligible learner MUST be able to sign up for a lesson of an open offer while 
 - **GIVEN** learner j.bakker in havo 4 and the first Thursday lesson with 13 free places, its window open
 - **WHEN** j.bakker opens "Optional lessons" and chooses "Sign up" on that lesson
 - **THEN** the lesson shows j.bakker as signed up and 12 free places
-- @e2e tests/e2e/spec-coverage/timetabling-elective-lesson-signup.spec.ts
 
 #### Scenario: The window has closed
 
@@ -549,7 +548,6 @@ An account in the group `elective-integrations` MUST be able to create and withd
 - **GIVEN** the published course "Excel voor gevorderden"
 - **WHEN** a training coordinator sets sign-up to open on the course form and saves
 - **THEN** the course appears in the learner catalogue
-- @e2e tests/e2e/course-catalogue.spec.ts
 
 ### Requirement: A learner signs up from the catalogue
 
