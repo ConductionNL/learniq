@@ -1122,6 +1122,8 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 - **THEN** no read rule admits the guardian
 
 #### Scenario: A teacher reads the notes of a lesson
+
+<!-- @e2e exclude covered in part by TeacherNoteLearnerAccessTest::testTeachersReadAndWriteNotes (phpunit: the teacher groups the register names can read and write a note). Not asserted: the composer listing them -->
 - **GIVEN** a teacher in `instructors`
 - **WHEN** the composer lists the lesson's notes
 - **THEN** the notes are returned
@@ -1141,11 +1143,15 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 `LessonComposer` MUST load the lesson's `LessonTeacherNote` objects and show each at its place among the blocks: after the block named by `afterBlockId`, or first when that is empty or no longer exists, ordered by `position`. On save it MUST write the lesson's blocks without any note, then create each new note, update each changed note, and delete each note the teacher removed, matched by `blockId`. A failed note write MUST report that the lesson was saved but a note was not.
 
 #### Scenario: A teacher adds a note after the second block
+
+<!-- @e2e exclude covered in part by tests/unit-js/teacherNotes.test.mjs 'notes leave the lesson blocks with their anchor and position', 'the serialiser never sends a note inside a lesson, whatever it is given' and 'diff creates new notes, updates changed ones and removes deleted ones by blockId' (node unit test, npm run test:js-unit: the notes leave the blocks with their anchor, the serialiser never sends one inside a lesson, and the note is created with its `afterBlockId`). Not asserted: the composer's save against the live objects API -->
 - **GIVEN** a lesson with blocks A and B
 - **WHEN** the teacher adds a note after B and saves
 - **THEN** the lesson's `blocks` are A and B only, and one `LessonTeacherNote` exists with `afterBlockId` B
 
 #### Scenario: A teacher deletes a note
+
+<!-- @e2e exclude covered in part by tests/unit-js/teacherNotes.test.mjs 'diff creates new notes, updates changed ones and removes deleted ones by blockId' (node unit test, npm run test:js-unit: a note the teacher removed is in the diff's delete list). Not asserted: the composer's save against the live objects API -->
 - **GIVEN** a lesson with one stored note
 - **WHEN** the teacher removes it in the composer and saves
 - **THEN** that `LessonTeacherNote` is deleted
