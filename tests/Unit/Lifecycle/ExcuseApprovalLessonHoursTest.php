@@ -131,6 +131,7 @@ class ExcuseApprovalLessonHoursTest extends TestCase {
 	 * Erik reports Noor for hours 5 to 7: only those three lessons read absent with permission.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-noor-leaves-after-the-fourth-hour
 	 */
 	public function testNoorLeavesAfterTheFourthHour(): void {
 		$this->approve(['id' => 'er-noor', 'learnerId' => 'noor', 'dateFrom' => '2026-10-05', 'dateTo' => '2026-10-05', 'fromLessonHour' => 5, 'toLessonHour' => 7, 'reasonKind' => 'medical-appointment']);

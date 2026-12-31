@@ -150,6 +150,7 @@ class DataExchangePayloadBuilderQueryTest extends TestCase {
 	 * tenant, skips unusable ids and missing records, and strips personal data.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-verzuimloket-report-composes-from-records-and-intervention-history
 	 */
 	public function testALeerplichtFileResolvesItsBreachingRecords(): void {
 		$this->answers['absence-flag']['*'] = [

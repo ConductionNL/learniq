@@ -71,6 +71,8 @@ class AttendanceFlagKindTest extends TestCase {
 	 * A langdurig relatief verzuim flag is its own kind, told apart from a routine signal by flagKind alone.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-langdurig-relatief-verzuim-flag-is-classified-distinctly-from-a-routine-signal
+	 * @spec   openspec/specs/attendance/spec.md#scenario-an-existing-attendanceflag-without-a-declared-flagkind-defaults-to-signal-verzuim
 	 */
 	public function testALangdurigRelatiefVerzuimFlagIsItsOwnKind(): void {
 		$property = self::shippedSchema(slug: 'attendance-flag')['properties']['flagKind'];
