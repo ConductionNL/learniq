@@ -83,61 +83,75 @@ final class AbsenceFinder {
 				'hour'   => (new LessonFacts())->hourOf(session: $session),
 			];
 			$marks  = (array)(((array)($group['marks'] ?? []))[self::idOf(row: $session)] ?? []);
-			$found  = $this->addMarked(found: $found, marks: $marks, lesson: $lesson);
-			$found  = $this->addReported(found: $found, reports: (array)($group['reportRows'] ?? []), lesson: $lesson);
+			$found  = ($found + self::markedIn(marks: $marks, lesson: $lesson));
+			$found  = self::withReports(found: $found, reported: $this->reportedIn(reports: (array)($group['reportRows'] ?? []), lesson: $lesson));
 		}
 
 		return $found;
 	}//end collect()
 
 	/**
-	 * Add the pupils whose register mark for a lesson says they are not there; the first lesson missed stays.
+	 * The pupils whose register mark for a lesson says they are not there, by id.
 	 *
-	 * @param array<string, array<string, mixed>> $found  The pupils found so far, by id.
-	 * @param array<string, mixed>                $marks  The lesson's saved marks by pupil.
-	 * @param array<string, mixed>                $lesson The lesson: its `order` (start), `cohort` and `hour`.
+	 * @param array<string, mixed> $marks  The lesson's saved marks by pupil.
+	 * @param array<string, mixed> $lesson The lesson: its `order` (start), `cohort` and `hour`.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
-	private function addMarked(array $found, array $marks, array $lesson): array {
+	private static function markedIn(array $marks, array $lesson): array {
+		$missed = [];
 		foreach ($marks as $learnerId => $mark) {
 			$status = (string)(((array)$mark)['status'] ?? '');
-			if ($status === '' || in_array($status, self::THERE, true) === true || isset($found[$learnerId]) === true) {
+			if ($status === '' || in_array($status, self::THERE, true) === true) {
 				continue;
 			}
 
-			$found[$learnerId] = (['mark' => (array)$mark, 'report' => null] + $lesson);
+			$missed[$learnerId] = (['mark' => (array)$mark, 'report' => null] + $lesson);
 		}
 
-		return $found;
-	}//end addMarked()
+		return $missed;
+	}//end markedIn()
 
 	/**
-	 * Add the pupils an absence report covers for a lesson; a pupil already found keeps her first lesson and gets the report.
+	 * The pupils an absence report covers for a lesson, by id.
 	 *
-	 * @param array<string, array<string, mixed>> $found   The pupils found so far, by id.
-	 * @param array<string, mixed>                $reports The group's absence reports by pupil.
-	 * @param array<string, mixed>                $lesson  The lesson: its `order` (start), `cohort` and `hour`.
+	 * @param array<string, mixed> $reports The group's absence reports by pupil.
+	 * @param array<string, mixed> $lesson  The lesson: its `order` (start), `cohort` and `hour`.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
-	private function addReported(array $found, array $reports, array $lesson): array {
+	private function reportedIn(array $reports, array $lesson): array {
+		$covered = [];
 		foreach ($reports as $learnerId => $report) {
 			$report = (array)$report;
-			if ($this->coversHour(report: $report, hour: $lesson['hour']) === false) {
-				continue;
+			if ($this->coversHour(report: $report, hour: $lesson['hour']) === true) {
+				$covered[$learnerId] = (['mark' => null, 'report' => $report] + $lesson);
 			}
+		}
 
+		return $covered;
+	}//end reportedIn()
+
+	/**
+	 * Add the reported pupils; a pupil already found keeps her first lesson and gets the report.
+	 *
+	 * @param array<string, array<string, mixed>> $found    The pupils found so far, by id.
+	 * @param array<string, array<string, mixed>> $reported The pupils a report covers, by id.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function withReports(array $found, array $reported): array {
+		foreach ($reported as $learnerId => $entry) {
 			if (isset($found[$learnerId]) === false) {
-				$found[$learnerId] = (['mark' => null, 'report' => $report] + $lesson);
+				$found[$learnerId] = $entry;
 				continue;
 			}
 
-			$found[$learnerId]['report'] = ($found[$learnerId]['report'] ?? $report);
+			$found[$learnerId]['report'] = ($found[$learnerId]['report'] ?? $entry['report']);
 		}
 
 		return $found;
-	}//end addReported()
+	}//end withReports()
 
 	/**
 	 * Whether a report covers a lesson hour: a report without hours covers the whole day.
