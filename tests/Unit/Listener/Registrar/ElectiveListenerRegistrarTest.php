@@ -21,6 +21,7 @@ namespace OCA\Learniq\Tests\Unit\Listener\Registrar;
 
 use OCA\Learniq\Listener\ExamPeriodNoticeHandler;
 use OCA\Learniq\Listener\Registrar\ElectiveListenerRegistrar;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -38,6 +39,7 @@ class ElectiveListenerRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheExamScheduleListenerIsRegistered(): void {
+		ObjectEventSubscription::reset();
 		$registered = [];
 
 		$context = $this->createMock(type: IRegistrationContext::class);
@@ -51,9 +53,15 @@ class ElectiveListenerRegistrarTest extends TestCase {
 
 		(new ElectiveListenerRegistrar())->register(context: $context);
 
+		// The listener is narrowed to the learniq register, so it goes through
+		// OpenRegister's subscription: the context only gets the proxy listener.
 		$this->assertSame(
-			expected: [[ObjectTransitionedEvent::class, ExamPeriodNoticeHandler::class]],
+			expected: [[ObjectTransitionedEvent::class, 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener']],
 			actual: $registered
+		);
+		$this->assertSame(
+			expected: [['listener' => ExamPeriodNoticeHandler::class, 'registers' => ['learniq'], 'schemas' => null]],
+			actual: ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class)
 		);
 	}//end testOnlyTheExamScheduleListenerIsRegistered()
 }//end class
