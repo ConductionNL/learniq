@@ -121,6 +121,7 @@ class ParentRecordPageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/portal-parent-child-record/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childs-attendance-figures
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-veras-figures
 	 */
 	public function testTheFigureCardsReadTheAttendanceSummary(): void {
 		$kpi = (array_column($this->manifest['pages'], null, 'id')['parentChildren'])['blocks'][4];
