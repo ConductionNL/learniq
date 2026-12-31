@@ -460,6 +460,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * lifecycle or staff field is exposed.
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-submissions-are-scoped-by-one-learnerref
 	 */
 	public function testStudentCreateActionsWhitelistIntakeFields(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -1292,6 +1293,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * a schema property, so it is checked against the identity tokens).
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-submissions-are-scoped-by-one-learnerref
 	 */
 	public function testManifestMatchesRegisterSchemas(): void {
 		$registerPath = __DIR__ . '/../../../lib/Settings/learniq_register.json';

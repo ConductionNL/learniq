@@ -131,6 +131,7 @@ class ParticipantSitePagesTest extends TestCase {
 	 * Tom's enrolments in the training set carry his course days.
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-toms-overview
 	 */
 	public function testTomsCourseDaysAreOnHisEnrolments(): void {
 		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/profiles/training.json'), true);
