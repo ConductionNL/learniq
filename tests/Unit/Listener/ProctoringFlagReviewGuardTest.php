@@ -113,6 +113,8 @@ class ProctoringFlagReviewGuardTest extends TestCase {
 	 * Native test mode: a learner appends a pending flag.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#scenario-native-test-mode-still-appends-a-flag
 	 */
 	public function testALearnerAppendsAPendingFlag(): void {
 		$event = $this->update($this->guard('j.bakker', ['learners']), [$this->flag('f1')], [$this->flag('f1'), $this->flag('f2', ['kind' => 'window-blur'])]);
@@ -126,6 +128,8 @@ class ProctoringFlagReviewGuardTest extends TestCase {
 	 * A learner who allows their own flag is refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#scenario-a-learner-tries-to-allow-their-own-flag
 	 */
 	public function testALearnerCannotDecideTheirOwnFlag(): void {
 		$event = $this->update($this->guard('j.bakker', ['learners']), [$this->flag('f1')], [$this->flag('f1', ['reviewDecision' => 'allowed'])]);
@@ -211,6 +215,8 @@ class ProctoringFlagReviewGuardTest extends TestCase {
 	 * A decision is not changed afterwards, and only allowed or annulled count.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#scenario-a-decision-is-not-changed-afterwards
 	 */
 	public function testASecondDecisionIsRefused(): void {
 		$stored = $this->flag('f1', ['reviewDecision' => 'allowed', 'reviewedBy' => 'p.jansen', 'reviewedAt' => '2026-10-06T15:20:00+00:00']);
