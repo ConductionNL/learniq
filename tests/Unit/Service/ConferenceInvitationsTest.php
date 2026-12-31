@@ -59,6 +59,7 @@ class ConferenceInvitationsTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fatimas-overview
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-one-child-booked-the-other-not
 	 */
 	public function testEachInvitedChildGetsARowAndOnlyTheOneWithoutATimeIsOpen(): void {
 		$writes = ConferenceInvitations::writesFor(round: $this->round(), takenRefs: [self::VERA], existing: []);
@@ -208,6 +209,7 @@ class ConferenceInvitationsTest extends TestCase {
 	 * open ones; a child with a time keeps `booked`.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-closed-round-asks-nothing
 	 */
 	public function testAClosedRoundAsksNothing(): void {
 		$closed = array_merge($this->round(), ['lifecycle' => 'booking-closed']);
