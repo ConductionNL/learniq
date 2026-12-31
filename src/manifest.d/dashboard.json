@@ -292,10 +292,192 @@
 		{
 			"id": "Compliance",
 			"route": "/compliance",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Compliance overview",
-			"component": "LearniqCompliance",
-			"_note": "Compliance overview surface (regulation coverage, attestations); officer/hr gated; no generic lib index/detail analogue."
+			"config": {
+				"register": "learniq",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"widgets": [
+					{
+						"id": "kpi-regulations",
+						"title": "Regulations",
+						"type": "stat",
+						"content": {
+							"label": "Regulations",
+							"clickRoute": {
+								"path": "/compliance/regulations"
+							},
+							"source": {
+								"register": "learniq",
+								"schema": "regulation",
+								"metric": "count"
+							}
+						}
+					},
+					{
+						"id": "kpi-attestations",
+						"title": "Signed attestations",
+						"type": "stat",
+						"content": {
+							"label": "Signed attestations",
+							"variant": "success",
+							"clickRoute": {
+								"path": "/compliance/attestations"
+							},
+							"source": {
+								"register": "learniq",
+								"schema": "attestation",
+								"metric": "count"
+							}
+						}
+					},
+					{
+						"id": "kpi-external-training",
+						"title": "External training",
+						"type": "stat",
+						"content": {
+							"label": "External training",
+							"variant": "success",
+							"clickRoute": {
+								"path": "/compliance/external-training"
+							},
+							"source": {
+								"register": "learniq",
+								"schema": "external-training-record",
+								"metric": "count"
+							}
+						}
+					},
+					{
+						"id": "launchpad-link",
+						"title": "View in LaunchPad",
+						"type": "LaunchPadLinkWidget"
+					},
+					{
+						"id": "department-compliance",
+						"title": "Compliance per department",
+						"type": "DepartmentComplianceWidget"
+					},
+					{
+						"id": "rule-coverage",
+						"title": "Coverage per rule",
+						"type": "RegulationCoverageWidget"
+					},
+					{
+						"id": "out-of-scope",
+						"title": "No longer in scope",
+						"type": "object-table",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "enrolment",
+								"filter": {
+									"outOfScopeSince": {
+										"isnull": false
+									}
+								},
+								"order": {
+									"outOfScopeSince": "desc"
+								},
+								"limit": 20
+							},
+							"columns": [
+								{
+									"key": "learnerName",
+									"label": "Learner"
+								},
+								{
+									"key": "courseName",
+									"label": "Course"
+								},
+								{
+									"key": "regulationSlug",
+									"label": "Regulation"
+								},
+								{
+									"key": "dueDate",
+									"label": "Deadline",
+									"format": "date"
+								},
+								{
+									"key": "outOfScopeSince",
+									"label": "Out of scope since",
+									"format": "date"
+								}
+							],
+							"rowRoute": "EnrolmentDetail",
+							"emptyText": "No mandatory enrolment has fallen out of scope."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "kpi-regulations",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 2,
+						"widgetId": "kpi-attestations",
+						"gridX": 3,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 3,
+						"widgetId": "kpi-external-training",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 4,
+						"widgetId": "launchpad-link",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 5,
+						"widgetId": "department-compliance",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"showTitle": true
+					},
+					{
+						"id": 6,
+						"widgetId": "rule-coverage",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"showTitle": true
+					},
+					{
+						"id": 7,
+						"widgetId": "out-of-scope",
+						"gridX": 0,
+						"gridY": 16,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"showTitle": true
+					}
+				]
+			}
 		},
 		{
 			"id": "AiProcessingDisclosure",

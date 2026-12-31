@@ -239,10 +239,10 @@ async function goTo(page: Page, path: string): Promise<void> {
 
 authed.describe('gate-26 — every page component renders its own screen', () => {
 	authed('Compliance dashboard', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/compliance')).toBe('LearniqCompliance')
+		expect(manifestPageFor('/compliance').type).toBe('dashboard')
 		const errors = collectFatalErrors(page)
 		await goTo(page, '/compliance')
-		// The header action is rendered by this view only.
+		// The LaunchPad button is a registered widget on the declared page.
 		await expect(
 			page.getByRole('button', { name: /View in LaunchPad/i }),
 		).toBeVisible({ timeout: 20_000 })
