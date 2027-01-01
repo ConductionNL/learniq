@@ -14,3 +14,11 @@ To be filled in by the parity test. Candidates to check first: the weekday by ho
 ## Open points
 - The opening-hours routes (`roomUtilisation#openingHours`, `#saveOpeningHours`) are settings, not report figures. They stay until they have a settings home of their own.
 - The lessons do not come from one schema. `RoomUtilisationService` reads them through `TimetableSourceResolverInterface`: either learniq's own sessions (`LocalSessionTimetableSource`) or Planninq's (`PlanninqTimetableSource`). An engine template has one data source per section, so the plan is a `source` parameter that picks the learniq session schema or Planninq's task schema (both are OpenRegister objects), with the resolver's current choice as the screen's default. Open hours come from the opening-hours setting and the teaching days, not from objects; until the engine can read them as data, the template reports hours in use and average fill, and the occupancy rate is named as a deliberate difference or computed against a stored open-hours figure per room.
+
+## Template as defined (first slice)
+The template `room-use` reads `Session` objects for the chosen period (`dateField` is `startsAt`), optionally for one room or one cohort. `use-per-room` gives lessons, minutes and hours in use and the average lesson length per room; `use-per-week` gives lessons and minutes per week bucket. Deliberate differences from the old code, to be confirmed by the parity test:
+- Occupancy rate and open hours are not in this slice: open hours come from the opening-hours setting, which the engine cannot read as data yet.
+- Average fill (group size against capacity) is not in this slice: group size lives on the cohort, not on the session.
+- The room kind and building filters need a join to `Room` and are left out for now.
+- The weekday by hour grid and the count of lessons without a room are left out for now.
+- The `source` parameter for Planninq's task schema is not in this slice; the template reads learniq's own sessions.

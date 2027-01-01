@@ -1,0 +1,115 @@
+{
+    "x-learniq-fragment": "room-use-template",
+    "x-notes": "The room-use report template learniq ships as a seed object in OpenRegister's report-templates register, so the report engine computes, exports and schedules it with the reader's rights. One data source (the Session objects), grouped per room; the shape follows the course-quality fragment.",
+    "components": {
+        "objects": [
+            {
+                "@self": {
+                    "register": "report-templates",
+                    "schema": "report-templates",
+                    "slug": "room-use"
+                },
+                "name": "Room use",
+                "slug": "room-use",
+                "description": "How much each room is used in a chosen period: the lessons held in it, the hours they take, and the average lesson length. Read from learniq's sessions, so a room's figures are the lessons the timetable shows for it.",
+                "app": "learniq",
+                "dateField": "startsAt",
+                "parameters": [
+                    {
+                        "name": "roomId",
+                        "type": "string",
+                        "required": false
+                    },
+                    {
+                        "name": "cohortId",
+                        "type": "string",
+                        "required": false
+                    }
+                ],
+                "dataSource": {
+                    "register": "learniq",
+                    "schema": "Session",
+                    "filters": {
+                        "roomId": {
+                            "$param": "roomId"
+                        },
+                        "cohortId": {
+                            "$param": "cohortId"
+                        }
+                    }
+                },
+                "sections": [
+                    {
+                        "key": "use-per-room",
+                        "title": "Use per room",
+                        "type": "grouped",
+                        "groupBy": "roomId",
+                        "metrics": [
+                            {
+                                "metric": "count",
+                                "as": "lessons",
+                                "label": "Lessons"
+                            },
+                            {
+                                "metric": "sum",
+                                "field": "durationMinutes",
+                                "as": "minutesInUse",
+                                "label": "Minutes in use"
+                            },
+                            {
+                                "expression": "SUM(durationMinutes) / 60",
+                                "decimals": 1,
+                                "as": "hoursInUse",
+                                "label": "Hours in use"
+                            },
+                            {
+                                "metric": "avg",
+                                "field": "durationMinutes",
+                                "as": "averageLessonMinutes",
+                                "label": "Average lesson (minutes)"
+                            }
+                        ],
+                        "orderBy": [
+                            {
+                                "as": "minutesInUse",
+                                "direction": "desc"
+                            }
+                        ]
+                    },
+                    {
+                        "key": "use-per-week",
+                        "title": "Use per week",
+                        "type": "grouped",
+                        "groupBy": "sessionDayBucket",
+                        "metrics": [
+                            {
+                                "metric": "count",
+                                "as": "lessons",
+                                "label": "Lessons"
+                            },
+                            {
+                                "metric": "sum",
+                                "field": "durationMinutes",
+                                "as": "minutesInUse",
+                                "label": "Minutes in use"
+                            }
+                        ],
+                        "orderBy": [
+                            {
+                                "as": "sessionDayBucket",
+                                "direction": "asc"
+                            }
+                        ]
+                    }
+                ],
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "ods",
+                    "html",
+                    "pdf"
+                ]
+            }
+        ]
+    }
+}
