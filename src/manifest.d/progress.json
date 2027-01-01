@@ -2020,10 +2020,71 @@
 		{
 			"id": "PortfolioReviewView",
 			"route": "/eportfolio/portfolios/:id/review",
-			"type": "custom",
+			"type": "detail",
 			"title": "Review portfolio",
-			"component": "PortfolioReviewView",
-			"_note": "eportfolio: the read-only review surface for a shared or owned Portfolio's entries (resolving and displaying the referenced Submission/WerkprocesAssessment/ExternalTrainingRecord/Credential/NC file per entry), plus — for the grading teacher of a course-bound Portfolio in submitted state only — a gradeValue entry field and the `grade` transition. No manifest declarative page can render cross-schema entry resolution, mirrors MarkSubmissionView's existing precedent for the same reason."
+			"_note": "eportfolio: the read-only review of one Portfolio's entries, read as one record from learniq's GET /api/portfolios/{id}/review (entitySource endpoint). The endpoint resolves each reference-kind entry (Submission, WerkprocesAssessment, ExternalTrainingRecord, Credential) to a label on the server and reads with the caller's own rights, so the owner, the teacher and whoever the portfolio is shared with see it; anyone else gets a 404 and the shared not-found state. Grading stays on PortfolioDetail, which carries gradeValue and the grade lifecycle action; the header action links there while canGrade holds.",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/portfolios/{id}/review"
+				},
+				"breadcrumb": {
+					"label": "Portfolios",
+					"route": "Portfolios"
+				},
+				"headerActions": [
+					{
+						"id": "portfolio-grade",
+						"label": "Grade on the portfolio page",
+						"icon": "CheckDecagramOutline",
+						"type": "navigate",
+						"target": "/eportfolio/portfolios/@objectId",
+						"visibleWhen": {
+							"field": "canGrade",
+							"op": "eq",
+							"value": true
+						}
+					}
+				],
+				"widgets": [
+					{
+						"id": "portfolio-entries",
+						"type": "record-list",
+						"title": "Evidence entries",
+						"content": {
+							"objectRows": {
+								"path": "entries"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{detail}",
+							"pill": {
+								"field": "evidenceKind",
+								"labels": {
+									"file": "File",
+									"submission": "Submission",
+									"werkproces-assessment": "Werkproces assessment",
+									"external-training-record": "External training record",
+									"credential": "Credential",
+									"reflection": "Reflection"
+								}
+							},
+							"emptyText": "This portfolio has no entries yet."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "portfolio-entries",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"showTitle": true
+					}
+				]
+			}
 		},
 		{
 			"id": "PointRules",

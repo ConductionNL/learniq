@@ -54,7 +54,6 @@ const views = {
 	MyTimetable: 2,
 	RapportvergaderingReviewView: 1,
 	TimetableLookup: 2,
-	PortfolioReviewView: 2,
 	CoursePackageImportView: 2,
 	MarkSubmissionView: 6,
 	LessonComposer: 1,
