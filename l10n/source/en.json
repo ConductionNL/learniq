@@ -6984,7 +6984,13 @@
         "Your sign-up": "Your sign-up",
         "You are signed up.": "You are signed up.",
         "Your request is waiting for approval.": "Your request is waiting for approval.",
-        "You withdrew your sign-up.": "You withdrew your sign-up."
+        "You withdrew your sign-up.": "You withdrew your sign-up.",
+        "No statistics computed yet: an item needs graded attempts before statistics exist.": "No statistics computed yet: an item needs graded attempts before statistics exist.",
+        "Answer options by group": "Answer options by group",
+        "No assessment": "No assessment",
+        "Not enough attempts yet": "Not enough attempts yet",
+        "Not enough graded attempts yet": "Not enough graded attempts yet",
+        "Pick an assessment to see its reliability, or no reliability figure was computed yet.": "Pick an assessment to see its reliability, or no reliability figure was computed yet."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

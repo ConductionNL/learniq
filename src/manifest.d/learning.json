@@ -6889,10 +6889,10 @@
 						"label": "Assessment",
 						"optionsFrom": {
 							"url": "/apps/learniq/api/items/@objectId/analysis",
-							"responsePath": "statistics"
+							"responsePath": "statistics",
+							"valueField": "assessmentId",
+							"labelField": "assessmentId"
 						},
-						"valueField": "assessmentId",
-						"labelField": "assessmentId",
 						"clearable": true,
 						"placeholder": "No assessment"
 					}
@@ -6933,7 +6933,7 @@
 									"label": "Not enough attempts yet"
 								}
 							],
-							"emptyText": "No statistics computed yet — an item needs graded attempts before statistics exist."
+							"emptyText": "No statistics computed yet: an item needs graded attempts before statistics exist."
 						}
 					},
 					{
