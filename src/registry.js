@@ -255,12 +255,7 @@ const GroupTrendHeatmap = lazyComponent(
 	() => import('./views/GroupTrendHeatmap.vue'),
 	'GroupTrendHeatmap',
 )
-// timetabling-multi-year-hour-plan: the hour plan grid and the teaching
-// activities a school year needs.
-const HourPlanActivities = lazyComponent(
-	() => import('./views/HourPlanActivities.vue'),
-	'HourPlanActivities',
-)
+// timetabling-multi-year-hour-plan: the hour plan grid.
 const HourPlanEditor = lazyComponent(
 	() => import('./views/HourPlanEditor.vue'),
 	'HourPlanEditor',
@@ -688,7 +683,6 @@ export default {
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
 	GroupTrendHeatmap: page(GroupTrendHeatmap),
-	HourPlanActivities: page(HourPlanActivities),
 	HourPlanEditor: page(HourPlanEditor),
 	RoomUtilisationReport: page(RoomUtilisationReport),
 	ItemAnalysisView: page(ItemAnalysisView),
