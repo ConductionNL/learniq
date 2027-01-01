@@ -131,6 +131,7 @@ class DataExchangeToIntegriqRegisterTest extends TestCase {
 	 * No manifest page or widget reads a retired schema; the status panel reads integriq's own.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-an-administrator-opens-the-panel
 	 */
 	public function testTheStatusPanelReadsIntegriq(): void {
 		foreach (glob(__DIR__ . '/../../../src/manifest.d/*.json') as $file) {

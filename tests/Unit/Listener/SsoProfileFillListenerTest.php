@@ -185,6 +185,14 @@ final class SsoProfileFillListenerTest extends TestCase {
 
 	}//end signIn()
 
+	/**
+	 * A pupil's mapped attribute is written to their profile while a field no mapping names stays as it was.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/identity-federation/spec.md#scenario-a-pupil-signs-in-and-their-class-is-filled-in
+	 * @spec openspec/specs/identity-federation/spec.md#scenario-a-field-without-a-mapping-is-left-alone
+	 */
 	public function testAPupilSignsInAndTheMappedRoleIsWrittenWhileThePhoneStays(): void {
 		$this->listener()->handle($this->signIn('pupil1'));
 

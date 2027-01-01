@@ -150,6 +150,7 @@ class LearnerRefResolverByRefTest extends TestCase {
 	 * A merged-away, deleted or unknown profile is not a learner to act for.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-merged-away-profile-is-not-a-learner-to-act-for
 	 */
 	public function testMergedDeletedAndUnknownProfilesAreNull(): void {
 		$this->profiles['lp-merged'] = ['ncUserId' => 'pupil-2', 'lifecycle' => 'merged', 'mergedInto' => 'lp-3'];
@@ -224,6 +225,7 @@ class LearnerRefResolverByRefTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-one-resolver-finds-a-learners-profile
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-portal-stamp-and-a-teacher-side-stamp-find-the-same-profile
 	 */
 	public function testOnlyTheAcrossTenantsLookupDropsTenantScoping(): void {
 		$this->profiles['lp-1'] = ['ncUserId' => 'pupil-1', 'lifecycle' => 'active'];

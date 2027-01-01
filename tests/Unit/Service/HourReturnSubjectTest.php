@@ -35,6 +35,7 @@ class HourReturnSubjectTest extends TestCase {
 	 * A returned day reads as its weekday, day and month, the way the board writes it.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-the-dentist-on-tuesday
 	 */
 	public function testAReturnedDayIsNamedInFull(): void {
 		self::assertSame('Vraag over je uren van dinsdag 29 september', (new HourReturnSubject())->forWeek(date: '2026-09-29', isoWeek: '2026-W40'));

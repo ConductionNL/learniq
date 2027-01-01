@@ -218,6 +218,7 @@ class PortalEmployerBookingsTest extends TestCase {
 	 * in `invalid`, so the portal's form says which field to change.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-linda-books-too-many-places-and-types-a-birth-date-the-wrong-way-round
 	 */
 	public function testARefusalNamesTheFieldsToChange(): void {
 		$service = $this->bookings();

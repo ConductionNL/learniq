@@ -191,6 +191,7 @@ class ExternalTrainingImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#scenario-an-officer-uploads-a-providers-attendance-list
+	 * @spec   openspec/specs/external-training-upload/spec.md#scenario-an-officer-uploads-a-providers-attendance-list
 	 */
 	public function testAProvidersAttendanceListPreviewsThenCreatesTheReadyRows(): void {
 		$profiles = [];
@@ -233,6 +234,7 @@ class ExternalTrainingImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#scenario-an-invalid-date-is-refused-per-row
+	 * @spec   openspec/specs/external-training-upload/spec.md#scenario-an-invalid-date-is-refused-per-row
 	 */
 	public function testAFutureDateIsRefusedPerRow(): void {
 		$report = $this->import(profiles: [self::profile(1), self::profile(2)])->import(
@@ -350,6 +352,7 @@ class ExternalTrainingImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#scenario-the-officer-fixes-the-failed-rows
+	 * @spec   openspec/specs/external-training-upload/spec.md#scenario-the-officer-fixes-the-failed-rows
 	 */
 	public function testTheFixedFailedRowsAreCreatedAndNothingIsDuplicated(): void {
 		$earlier = [

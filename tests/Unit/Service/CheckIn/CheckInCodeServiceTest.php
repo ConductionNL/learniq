@@ -122,6 +122,7 @@ class CheckInCodeServiceTest extends TestCase {
 	 * A link code does not rotate; a rotating code changes with each 30-second step.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-teacher-shows-the-check-in-code-on-the-board
 	 */
 	public function testOnlyTheRotatingCodeChangesWithTheClock(): void {
 		$service = $this->service();

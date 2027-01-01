@@ -136,6 +136,7 @@ class PortalWerkprocesControllerTest extends TestCase {
 	 * are each refused before anything is read.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-forged-assertion-writes-nothing
 	 */
 	public function testAForgedAssertionIsRefused(): void {
 		$good = self::assertion(['audience' => 'praktijkopleider', 'trust' => 'low']);

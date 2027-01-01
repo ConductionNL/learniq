@@ -339,6 +339,7 @@ class ReportCardComposerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/report-card/spec.md#requirement-a-composed-report-card-carries-the-learners-profile-as-learnerref
+	 * @spec   openspec/specs/report-card/spec.md#scenario-the-card-names-the-pupils-profile
 	 */
 	public function testComposeStampsTheLearnerRefFromTheProfileKeyedOnNcUserId(): void {
 		$composer = $this->makeComposer(

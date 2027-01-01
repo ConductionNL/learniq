@@ -175,6 +175,7 @@ class ZorgvraagSwvTlvChainRegisterTest extends TestCase {
 	 * above).
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-approaching-tlv-expiry-fires-a-declared-notification
 	 */
 	public function testTlvExpiringSoonCalculationShape(): void {
 		$schema = $this->config['components']['schemas']['TlvApplication'];
@@ -227,6 +228,7 @@ class ZorgvraagSwvTlvChainRegisterTest extends TestCase {
 	 * scheduled → recorded transition requires PupilVoiceGuard.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-deliberation-round-recorded-as-immutable
 	 */
 	public function testDeliberationRecordAppendOnlyAndRequiredOneOfShape(): void {
 		$schema = $this->config['components']['schemas']['DeliberationRecord'];

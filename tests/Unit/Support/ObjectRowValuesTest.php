@@ -22,16 +22,16 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Support;
 
+use PHPUnit\Framework\Attributes\CoversTrait;
 use OCA\Learniq\Support\ObjectRow;
 use OCA\Learniq\Support\ObjectRowValues;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ObjectRowValues.
  */
-#[CoversClass(\OCA\Learniq\Support\ObjectRowValues::class)]
+#[CoversTrait(\OCA\Learniq\Support\ObjectRowValues::class)]
 #[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class ObjectRowValuesTest extends TestCase {
 

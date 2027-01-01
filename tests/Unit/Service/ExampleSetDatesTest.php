@@ -165,6 +165,7 @@ class ExampleSetDatesTest extends TestCase {
 	 * dates (0); remembered: that offset, and forgotten after a removal.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-load-three-weeks-after-the-boards-week
 	 */
 	public function testTheAppliedOffset(): void {
 		self::assertNull($this->dates('2026-10-22T10:00:00+02:00')->appliedOffset('po'));

@@ -60,6 +60,7 @@ class SubjectAndTeacherAssignmentRegisterTest extends TestCase {
 	 * both a cross-app collision and the camelCase-to-kebab $ref bug.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-staff-members-roles-qualifications-and-working-days-are-recorded
 	 */
 	public function testStaffIsAPlainResourceMetadataSchema(): void {
 		$schema = $this->config['components']['schemas']['Staff'];
@@ -110,6 +111,7 @@ class SubjectAndTeacherAssignmentRegisterTest extends TestCase {
 	 * and the existing `teacherIds`/`required` list is untouched.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-po-groep-has-a-main-teacher-and-a-duo-partner-on-named-days
 	 */
 	public function testCohortTeacherAssignmentsIsAdditiveWithDuoPartnerRole(): void {
 		$cohort = $this->config['components']['schemas']['Cohort'];

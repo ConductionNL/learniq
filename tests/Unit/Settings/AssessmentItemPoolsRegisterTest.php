@@ -255,6 +255,7 @@ class AssessmentItemPoolsRegisterTest extends TestCase {
 	 * notifies examboard+admin on creation, and is staff-only readable.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-a-low-discrimination-item-opens-a-flag-for-the-exam-board-without-altering-the-item
 	 */
 	public function testItemRevisionFlagShapeAndNotifications(): void {
 		$schema = $this->config['components']['schemas']['ItemRevisionFlag'] ?? null;

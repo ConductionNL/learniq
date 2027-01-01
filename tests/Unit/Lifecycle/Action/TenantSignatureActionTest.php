@@ -79,6 +79,7 @@ class TenantSignatureActionTest extends TestCase {
 	 * The returned object carries the HMAC over the canonical payload and the key fingerprint.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/study-progress/spec.md#scenario-issued-warning-carries-a-verifiable-signature
 	 */
 	public function testSignatureAndKeyIdEndUpOnTheSavedObject(): void {
 		$result = $this->makeAction('super-secret-key')->execute(

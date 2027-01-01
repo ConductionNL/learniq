@@ -121,6 +121,7 @@ class PortalPokSigningTest extends TestCase {
 	 * and the stored row says she signed as praktijkopleider at `basic`.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-trainer-who-signed-in-from-her-invitation-signs
 	 */
 	public function testAnInvitedTrainerSignsAndTheRowSaysBasic(): void {
 		$outcome = $this->service()->sign(trainerRef: self::TRAINER, trust: 'low', body: ['subjectId' => self::AGREEMENT]);
@@ -191,6 +192,7 @@ class PortalPokSigningTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-school-that-demands-substantial
 	 */
 	public function testASchoolMayStillDemandEherkenning(): void {
 		$service = $this->service(floor: 'substantial');
@@ -213,6 +215,7 @@ class PortalPokSigningTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
+	 * @spec   openspec/specs/bpv/spec.md#scenario-the-default-school
 	 */
 	public function testTheDefaultAndAnUnknownFloorReadAsBasic(): void {
 		foreach (['basic', '', 'eHerkenning'] as $declared) {
@@ -226,6 +229,7 @@ class PortalPokSigningTest extends TestCase {
 	 * the same way, and nothing is written.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-another-students-agreement-is-refused
 	 */
 	public function testAnotherStudentsAgreementIsRefused(): void {
 		$outcome = $this->service(owner: 'someone-else')->sign(trainerRef: self::TRAINER, trust: 'low', body: ['subjectId' => self::AGREEMENT]);

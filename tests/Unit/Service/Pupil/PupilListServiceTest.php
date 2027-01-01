@@ -82,6 +82,7 @@ class PupilListServiceTest extends TestCase {
 	 * rows while the counts stay over the whole group.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
 	 */
 	public function testGroep7OnMondayMorning(): void {
 		$groep7 = ['id' => 'groep-7', 'name' => 'Groep 7', 'learnerIds' => ['lina', 'hamza', 'vera', '']];
@@ -240,6 +241,7 @@ class PupilListServiceTest extends TestCase {
 	 * even when another of her groups sorts first, and marks it hers.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/pupil-dossier/spec.md#scenario-the-mentor-opens-her-mentor-class-and-all-her-classes
 	 */
 	public function testTheMentorClassOpensFirst(): void {
 		$this->user->method('getUID')->willReturn('sanne');

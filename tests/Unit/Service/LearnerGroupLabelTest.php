@@ -132,6 +132,7 @@ class LearnerGroupLabelTest extends TestCase {
 	 * The readable-copy stamp carries the line for a learner profile.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-vera-reads-as-groep-7-meester-daan
 	 */
 	public function testTheReadableCopiesCoverTheLearnerProfile(): void {
 		$copies = new ReadableCopies(objectService: $this->objects(), users: $this->users());

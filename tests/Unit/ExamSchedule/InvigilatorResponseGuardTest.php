@@ -36,6 +36,7 @@ class InvigilatorResponseGuardTest extends TestCase {
 	 * The invigilator confirms their own request.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-an-invigilator-is-assigned-and-confirms
 	 */
 	public function testTheInvigilatorMayAnswer(): void {
 		$result = (new InvigilatorResponseGuard(new NullLogger()))->check(['invigilatorId' => 'inv-1'], 'confirm', 'inv-1');
