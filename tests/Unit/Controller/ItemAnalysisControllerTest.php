@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -41,6 +42,13 @@ class ItemAnalysisControllerTest extends TestCase {
 	 * @var array<int,array<string,string>>
 	 */
 	private array $reads = [];
+
+	/**
+	 * Messages logged at warning level.
+	 *
+	 * @var array<int,string>
+	 */
+	private array $warnings = [];
 
 	/**
 	 * A controller over one visible item, its statistics and one reliability row.
@@ -73,7 +81,14 @@ class ItemAnalysisControllerTest extends TestCase {
 			}
 		);
 
-		return new ItemAnalysisController(request: $this->createStub(type: IRequest::class), objectService: $objects, analysis: new ItemAnalysis());
+		$logger = $this->createStub(type: LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			function (string|\Stringable $message): void {
+				$this->warnings[] = (string)$message;
+			}
+		);
+
+		return new ItemAnalysisController(request: $this->createStub(type: IRequest::class), objectService: $objects, analysis: new ItemAnalysis(), logger: $logger);
 	}//end controller()
 
 	/**
@@ -129,5 +144,6 @@ class ItemAnalysisControllerTest extends TestCase {
 
 		self::assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
 		self::assertSame(expected: 'The item analysis could not be read.', actual: $response->getData()['message']);
+		self::assertSame(expected: ['Learniq: the item analysis could not be read.'], actual: $this->warnings);
 	}//end testAFailingReadIsAServerError()
 }//end class

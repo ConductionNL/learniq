@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -60,11 +61,13 @@ class ItemAnalysisController extends Controller {
 	 * @param IRequest      $request       The request.
 	 * @param ObjectService $objectService OpenRegister's object service.
 	 * @param ItemAnalysis  $analysis      Shapes the rows into the answer.
+	 * @param LoggerInterface $logger      Records a failed read.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ObjectService $objectService,
 		private readonly ItemAnalysis $analysis,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->schemaRows = new SchemaRows(objectService: $objectService, limit: self::PAGE_LIMIT);
@@ -90,7 +93,7 @@ class ItemAnalysisController extends Controller {
 
 			return new JSONResponse(data: ['title' => (string)($item['title'] ?? '')] + $this->analysisOf(itemId: $itemId, assessmentId: $assessmentId));
 		} catch (Throwable $exception) {
-			unset($exception);
+			$this->logger->warning('Learniq: the item analysis could not be read.', ['exception' => $exception, 'itemId' => $itemId]);
 			return new JSONResponse(data: ['message' => 'The item analysis could not be read.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end show()

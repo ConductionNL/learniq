@@ -6888,10 +6888,10 @@
 						"control": "select",
 						"label": "Assessment",
 						"optionsFrom": {
-							"url": "/apps/learniq/api/items/@objectId/analysis",
-							"responsePath": "statistics",
-							"valueField": "assessmentId",
-							"labelField": "assessmentId"
+							"register": "learniq",
+							"schema": "exam",
+							"valueField": "id",
+							"labelField": "title"
 						},
 						"clearable": true,
 						"placeholder": "No assessment"

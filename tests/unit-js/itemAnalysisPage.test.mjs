@@ -54,7 +54,8 @@ test('the statistics, the distractor bars and the reliability stay on the page',
 	assert.deepEqual(chart.content.endpointSource.series.map((s) => s.path), ['highGroup', 'lowGroup'])
 	assert.equal(widget('item-analysis-reliability').content.endpointSource.responsePath, 'reliabilityRows')
 	const filter = page.config.pageFilters.find((f) => f.key === 'assessmentId')
-	assert.equal(filter.optionsFrom.url, URL)
+	// Options come from the assessments themselves: a page filter has no @objectId to fill a URL with.
+	assert.deepEqual(filter.optionsFrom, { register: 'learniq', schema: 'exam', valueField: 'id', labelField: 'title' })
 	assert.equal(filter.clearable, true)
 	for (const item of page.config.layout) {
 		assert.ok(widget(item.widgetId), item.widgetId)
