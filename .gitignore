@@ -65,6 +65,7 @@ playwright-report/
 *.bak
 .cache/
 .phpunit.cache
+.php-cs-fixer.cache
 
 # Intermediate SBOM files. The merged sbom.cdx.json at the root is committed.
 bom-php.cdx.json

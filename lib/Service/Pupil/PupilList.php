@@ -116,38 +116,69 @@ final class PupilList {
 	 */
 	public function row(array $pupil, DateTimeImmutable $now): array {
 		$learnerId = (string)($pupil['learnerId'] ?? '');
-		$profile = $this->arrayOrNull(value: ($pupil['profile'] ?? null));
-		$summary = $this->arrayOrNull(value: ($pupil['summary'] ?? null));
-		$records = (array)($pupil['records'] ?? []);
-		$grades = (new PupilGrades())->grades(entries: ($records['grade-entry'] ?? []), skipScales: (array)($pupil['skipScales'] ?? []));
+		$profile   = $this->arrayOrNull(value: ($pupil['profile'] ?? null));
+		$summary   = $this->arrayOrNull(value: ($pupil['summary'] ?? null));
+		$records   = (array)($pupil['records'] ?? []);
 		$profileId = $this->idOf(row: ($profile ?? []));
 
 		return array_merge(
 			[
-				'id' => $this->rowId(profileId: $profileId, learnerId: $learnerId),
+				'id'        => $this->rowId(profileId: $profileId, learnerId: $learnerId),
 				'learnerId' => $learnerId,
 				'profileId' => $profileId,
-				'name' => $this->nameOf(learnerId: $learnerId, profile: $profile),
-				'todayState' => (string)($pupil['todayState'] ?? ''),
-				'todayUntil' => $this->untilOrNull(value: ($pupil['todayUntil'] ?? null)),
-				'absentDays' => $this->count(row: $summary, key: 'absentDays'),
-				'presentPercent' => $this->presentPercent(schoolDays: ($pupil['schoolDays'] ?? null), absentDays: $this->count(row: $summary, key: 'absentDays')),
-				'lateCount' => $this->count(row: $summary, key: 'lateCount'),
+				'name'      => $this->nameOf(learnerId: $learnerId, profile: $profile),
 			],
+			$this->attendanceFields(pupil: $pupil, summary: $summary),
 			$this->conferenceFields(conference: $this->nextConference(slots: ($records['conference-slot'] ?? []), now: $now)),
-			[
-				'care' => (new PupilSignals())->care(plans: ($records['learning-plan'] ?? []), requests: ($records['support-request'] ?? [])),
-				'signal' => (new PupilSignals())->orGradeSignal(
-					signal: (new PupilSignals())->attendanceSignal(flags: ($records['attendance-flag'] ?? []), summary: $summary),
-					insufficient: $grades['insufficient']
-				),
-				'average' => $grades['average'],
-				'insufficientCount' => $grades['insufficient'],
-				'insufficientSubjects' => $grades['insufficientSubjects'],
-			],
+			$this->signalFields(pupil: $pupil, summary: $summary),
 			$this->placementFields(placement: (new PupilPage())->runningPlacement(placements: ($records['bpv-placement'] ?? [])))
 		);
 	}//end row()
+
+	/**
+	 * Today's state and this school year's attendance figures of a pupil's row.
+	 *
+	 * @param array<string, mixed>      $pupil   The pupil.
+	 * @param array<string, mixed>|null $summary The attendance summary of this school year.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function attendanceFields(array $pupil, ?array $summary): array {
+		$absentDays = $this->count(row: $summary, key: 'absentDays');
+
+		return [
+			'todayState'     => (string)($pupil['todayState'] ?? ''),
+			'todayUntil'     => $this->untilOrNull(value: ($pupil['todayUntil'] ?? null)),
+			'absentDays'     => $absentDays,
+			'presentPercent' => $this->presentPercent(schoolDays: ($pupil['schoolDays'] ?? null), absentDays: $absentDays),
+			'lateCount'      => $this->count(row: $summary, key: 'lateCount'),
+		];
+	}//end attendanceFields()
+
+	/**
+	 * The care, signal and grade fields of a pupil's row.
+	 *
+	 * @param array<string, mixed>      $pupil   The pupil.
+	 * @param array<string, mixed>|null $summary The attendance summary of this school year.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function signalFields(array $pupil, ?array $summary): array {
+		$records = (array)($pupil['records'] ?? []);
+		$grades  = (new PupilGrades())->grades(entries: ($records['grade-entry'] ?? []), skipScales: (array)($pupil['skipScales'] ?? []));
+		$signals = new PupilSignals();
+
+		return [
+			'care'                 => $signals->care(plans: ($records['learning-plan'] ?? []), requests: ($records['support-request'] ?? [])),
+			'signal'               => $signals->orGradeSignal(
+				signal: $signals->attendanceSignal(flags: ($records['attendance-flag'] ?? []), summary: $summary),
+				insufficient: $grades['insufficient']
+			),
+			'average'              => $grades['average'],
+			'insufficientCount'    => $grades['insufficient'],
+			'insufficientSubjects' => $grades['insufficientSubjects'],
+		];
+	}//end signalFields()
 
 	/**
 	 * Present this year, in whole percent: the school days held so far less

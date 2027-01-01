@@ -4,7 +4,7 @@
 <!--
  PlannerTodayWidget: the planner's Today card for course days
  (training-provider-course-days T6). Shows the answer of
- GET /api/course-days/today, which LearniqDashboards reads once and only
+ GET /api/course-days/today, which the page reads once and only
  shows to a holder of the course-day.plan action: first the course days
  under their minimum whose go/no-go decision is due, each with the next day
  of the course that has places; then the bookings and enrolments to confirm;
@@ -12,7 +12,7 @@
 
  @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 -->
-<!-- @visual exclude Dashboard card rendered inside LearniqDashboards (planner); the visual surface is LearniqDashboards, which carries the baseline. -->
+<!-- @visual exclude Dashboard card rendered on the role dashboard pages (planner); the visual surface is the role dashboard page, which carries the baseline. -->
 <template>
 	<div class="planner-today" data-testid="planner-today-widget">
 		<ul v-if="decisions.length > 0" class="planner-today__decisions">
@@ -166,6 +166,7 @@
 
 <script>
 import { getLanguage } from '@nextcloud/l10n'
+import { todayAnswer } from '../../mixins/todayAnswer.js'
 import {
 	dayAndMonth,
 	decisionCards,
@@ -177,10 +178,7 @@ import { weekStrip } from '../../utils/plannerWeekStrip.js'
 export default {
 	name: 'PlannerTodayWidget',
 
-	props: {
-		/** The answer of GET /api/course-days/today. */
-		today: { type: Object, default: null },
-	},
+	mixins: [todayAnswer('/apps/learniq/api/course-days/today')],
 
 	computed: {
 		/**
@@ -198,7 +196,7 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 		 */
 		decisions() {
-			return decisionCards(this.today, this.locale)
+			return decisionCards(this.answer, this.locale)
 		},
 
 		/**
@@ -208,7 +206,7 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 		 */
 		occupancy() {
-			return occupancyRows(this.today, this.locale)
+			return occupancyRows(this.answer, this.locale)
 		},
 
 		/**
@@ -216,7 +214,7 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 		 */
 		toConfirm() {
-			return toConfirmCount(this.today)
+			return toConfirmCount(this.answer)
 		},
 
 		/**
@@ -226,7 +224,7 @@ export default {
 		 * @return {Array<object>} Monday to Friday.
 		 */
 		week() {
-			return weekStrip(this.today, this.locale)
+			return weekStrip(this.answer, this.locale)
 		},
 
 		/**
@@ -234,7 +232,7 @@ export default {
 		 * @spec exclude Presentation-only date formatting.
 		 */
 		until() {
-			return dayAndMonth(this.today?.occupancy?.until ?? null, this.locale)
+			return dayAndMonth(this.answer?.occupancy?.until ?? null, this.locale)
 		},
 	},
 

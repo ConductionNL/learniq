@@ -248,3 +248,10 @@ test('a gated view is kept only for a reader it passes for, with the widgets onl
 	const plain = { id: 'P', config: { views: [{ id: 'x', layout: [] }] } }
 	assert.equal(gateViewsOfPage(plain, { base: {} }), plain)
 })
+
+test('a null in an overlay\'s config takes the page\'s key out', () => {
+	const page = { id: 'Dashboard', type: 'dashboard', config: { register: 'learniq', gridFloat: false, title: 'Today' } }
+	const out = applyPageOverlay(page, { id: 'Dashboard', config: { register: null, gridFloat: null, title: 'Vandaag' } })
+	assert.deepEqual(out.config, { title: 'Vandaag' })
+	assert.deepEqual(page.config, { register: 'learniq', gridFloat: false, title: 'Today' }, 'the original page is untouched')
+})

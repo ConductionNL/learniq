@@ -57,7 +57,7 @@ class InitializeActionsTest extends TestCase {
 
 		self::assertContains(needle: InitializeActions::class, haystack: $install);
 		self::assertGreaterThan(
-			expected: array_search('OCA\Learniq\Repair\InitializeSettings', $install, true),
+			minimum: array_search('OCA\Learniq\Repair\InitializeSettings', $install, true),
 			actual: array_search(InitializeActions::class, $install, true)
 		);
 	}//end testAFreshInstallSeedsTheMatrixAfterTheSettings()
@@ -73,7 +73,7 @@ class InitializeActionsTest extends TestCase {
 
 		self::assertIsInt(actual: $seed);
 		self::assertSame(expected: 1, actual: count(array_keys($upgrade, InitializeActions::class, true)));
-		self::assertGreaterThan(expected: $seed, actual: array_search('OCA\Learniq\Repair\ApplyStoreRightsDefaults', $upgrade, true));
-		self::assertGreaterThan(expected: $seed, actual: array_search('OCA\Learniq\Repair\RenameStaleActionGroups', $upgrade, true));
+		self::assertGreaterThan(minimum: $seed, actual: array_search('OCA\Learniq\Repair\ApplyStoreRightsDefaults', $upgrade, true));
+		self::assertGreaterThan(minimum: $seed, actual: array_search('OCA\Learniq\Repair\RenameStaleActionGroups', $upgrade, true));
 	}//end testAnUpgradeSeedsTheMatrixBeforeTheStepsThatChangeIt()
 }//end class

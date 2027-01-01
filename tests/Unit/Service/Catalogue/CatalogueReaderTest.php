@@ -65,4 +65,30 @@ class CatalogueReaderTest extends TestCase {
 			(new CatalogueReader(objects: $objects))->enrolmentsByCourse(userId: 'sanne')
 		);
 	}//end testALiveEnrolmentWinsOverALaterPastOne()
+
+	/**
+	 * The catalogue lists the programmes first and the courses after them in one `entries` list, beside the two lists.
+	 *
+	 * @return void
+	 */
+	public function testEntriesListsProgrammesBeforeCourses(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config): array {
+				return match ($config['filters']['schema']) {
+					'course' => [['id' => 'c-1', 'name' => 'Algebra', 'selfEnrolment' => 'open']],
+					'programme' => [['id' => 'p-1', 'name' => 'Sciences', 'selfEnrolment' => 'on-request', 'courseIds' => ['c-1']]],
+					default => [],
+				};
+			}
+		);
+
+		$result = (new CatalogueReader(objects: $objects))->entries(userId: 'sanne');
+
+		self::assertSame(expected: ['p-1', 'c-1'], actual: array_column($result['entries'], 'id'));
+		self::assertSame(expected: ['programme', 'course'], actual: array_column($result['entries'], 'kind'));
+		self::assertSame(expected: ['p-1'], actual: array_column($result['programmes'], 'id'));
+		self::assertSame(expected: ['c-1'], actual: array_column($result['courses'], 'id'));
+		self::assertNull(actual: $result['entries'][1]['enrolment']);
+	}//end testEntriesListsProgrammesBeforeCourses()
 }//end class
