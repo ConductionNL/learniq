@@ -78,7 +78,7 @@ test('the admin settings put each section in a tab card, as LqSettings draws', (
 })
 
 test('the timetable draws its empty week inside the week card, as LqLearnerTimetable draws the grid', () => {
-	const source = read('src/views/MyTimetable.vue')
+	const source = read('src/views/widgets/MyTimetableWeekWidget.vue')
 	const card = source.slice(source.indexOf('class="my-timetable__week"'))
 	const close = card.indexOf('</CnDetailCard>')
 	assert.ok(card.indexOf(":name=\"t('learniq', 'No sessions')\"") < close, 'empty state inside the card')

@@ -529,10 +529,34 @@
 		{
 			"id": "MyTimetable",
 			"route": "/my-timetable",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "My timetable",
-			"component": "MyTimetable",
-			"_note": "personal-timetable: the signed-in user's own week view. A bespoke component (no generic lib index/detail analogue) rendering the caller's OWN Session objects for a window, resolved server-side from cohort membership (teacher/learner) and RBAC-scoped via ObjectService. Read-only — clicking a session deep-links to SessionDetail; no create/edit here."
+			"description": "Your lessons this week, with the changes.",
+			"config": {
+				"register": "learniq",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"widgets": [
+					{
+						"id": "my-timetable-week",
+						"title": "My week",
+						"type": "MyTimetableWeekWidget"
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "my-timetable-week",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 10,
+						"showTitle": false
+					}
+				]
+			},
+			"_note": "personal-timetable: the signed-in user's own week, declared as a dashboard page (learniq#4634). The week, its controls and its session actions are the registered MyTimetableWeekWidget: it reads the caller's OWN Session objects for a window, resolved server-side from cohort membership and RBAC-scoped via ObjectService. Clicking a session deep-links to SessionDetail."
 		},
 		{
 			"id": "CheckIn",
