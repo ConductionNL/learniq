@@ -187,6 +187,29 @@ class CatalogueController extends Controller {
 	}//end withdraw()
 
 	/**
+	 * Withdraw the caller's own sign-up to a programme: every live enrolment it made.
+	 *
+	 * @param string $id The programme uuid.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-changes-their-mind
+	 */
+	#[NoAdminRequired]
+	public function withdrawProgramme(string $id): JSONResponse {
+		$learner = $this->learner();
+		if ($learner === null) {
+			return new JSONResponse(data: ['error' => 'unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($learner->profileRef === '') {
+			return $this->notALearner(learner: $learner);
+		}
+
+		return $this->answer(outcome: $this->signUps->withdrawProgramme(learner: $learner, programmeId: $id), learner: $learner);
+	}//end withdrawProgramme()
+
+	/**
 	 * The signed-in user as a learner, with their profile when they have one.
 	 *
 	 * @return PortalLearner|null

@@ -716,10 +716,276 @@
 		{
 			"id": "CourseCatalogue",
 			"route": "/catalogue",
-			"type": "custom",
+			"type": "index",
 			"title": "Course catalogue",
-			"component": "CourseCatalogue",
-			"_note": "Mounts CourseCatalogue (enrolment-catalogue-self-signup): cards with search and filters from learniq's GET /api/catalogue, and Sign up, Request a place or Withdraw through learniq's own endpoints, because the object API lets no learner create an enrolment. Custom on purpose: a combined course and programme catalogue with per-card actions against learniq endpoints, not an index of one schema."
+			"_note": "enrolment-catalogue-self-signup: published courses and programmes open for sign-up, read from GET /api/catalogue (its one `entries` list, programmes first). Search, provider and language go to the endpoint as query parameters. Sign up, Request a place and Withdraw post to learniq's own endpoints, because the object API lets no learner create an enrolment; which one shows follows the card's kind, its self-enrolment mode and the learner's own sign-up. spec: openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue",
+			"config": {
+				"showTitle": true,
+				"readOnly": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/catalogue",
+					"rowsPath": "entries",
+					"searchParam": "search",
+					"searchFields": {
+						"provider": {
+							"param": "provider",
+							"single": true
+						},
+						"language": {
+							"param": "language",
+							"single": true
+						}
+					}
+				},
+				"viewModes": [
+					"cards",
+					"table"
+				],
+				"viewMode": "cards",
+				"columns": [
+					{
+						"key": "name",
+						"label": "Name"
+					},
+					{
+						"key": "kind",
+						"label": "Type"
+					},
+					{
+						"key": "provider",
+						"label": "Provider"
+					},
+					{
+						"key": "level",
+						"label": "Level"
+					},
+					{
+						"key": "language",
+						"label": "Language"
+					},
+					{
+						"key": "ectsCredits",
+						"label": "Credits",
+						"widget": "number"
+					},
+					{
+						"key": "description",
+						"label": "Description"
+					},
+					{
+						"key": "enrolment.lifecycle",
+						"label": "Your sign-up"
+					}
+				],
+				"emptyText": "No course or programme is open for sign-up right now.",
+				"actions": [
+					{
+						"id": "signup-course",
+						"label": "Sign up",
+						"icon": "AccountPlusOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/learniq/api/catalogue/courses/@objectId/sign-up",
+						"successMessage": "You are signed up.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "kind",
+									"op": "eq",
+									"value": "course"
+								},
+								{
+									"field": "selfEnrolment",
+									"op": "eq",
+									"value": "open"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "neq",
+									"value": "pending"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "neq",
+									"value": "active"
+								}
+							]
+						}
+					},
+					{
+						"id": "request-course",
+						"label": "Request a place",
+						"icon": "AccountClockOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/learniq/api/catalogue/courses/@objectId/sign-up",
+						"successMessage": "Your request is waiting for approval.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "kind",
+									"op": "eq",
+									"value": "course"
+								},
+								{
+									"field": "selfEnrolment",
+									"op": "eq",
+									"value": "on-request"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "neq",
+									"value": "pending"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "neq",
+									"value": "active"
+								}
+							]
+						}
+					},
+					{
+						"id": "signup-programme",
+						"label": "Sign up",
+						"icon": "AccountPlusOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/learniq/api/catalogue/programmes/@objectId/sign-up",
+						"successMessage": "You are signed up.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "kind",
+									"op": "eq",
+									"value": "programme"
+								},
+								{
+									"field": "selfEnrolment",
+									"op": "eq",
+									"value": "open"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "neq",
+									"value": "pending"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "neq",
+									"value": "active"
+								}
+							]
+						}
+					},
+					{
+						"id": "request-programme",
+						"label": "Request a place",
+						"icon": "AccountClockOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/learniq/api/catalogue/programmes/@objectId/sign-up",
+						"successMessage": "Your request is waiting for approval.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "kind",
+									"op": "eq",
+									"value": "programme"
+								},
+								{
+									"field": "selfEnrolment",
+									"op": "eq",
+									"value": "on-request"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "neq",
+									"value": "pending"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "neq",
+									"value": "active"
+								}
+							]
+						}
+					},
+					{
+						"id": "withdraw-course",
+						"label": "Withdraw",
+						"icon": "CloseCircleOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/learniq/api/enrolments/@object.enrolmentId/withdraw",
+						"successMessage": "You withdrew your sign-up.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "kind",
+									"op": "eq",
+									"value": "course"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "in",
+									"value": [
+										"pending",
+										"active"
+									]
+								},
+								{
+									"field": "enrolment.source",
+									"op": "eq",
+									"value": "self"
+								},
+								{
+									"field": "enrolment.progressPercent",
+									"op": "lte",
+									"value": 0
+								}
+							]
+						}
+					},
+					{
+						"id": "withdraw-programme",
+						"label": "Withdraw",
+						"icon": "CloseCircleOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/learniq/api/catalogue/programmes/@objectId/withdraw",
+						"successMessage": "You withdrew your sign-up.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "kind",
+									"op": "eq",
+									"value": "programme"
+								},
+								{
+									"field": "enrolment.lifecycle",
+									"op": "in",
+									"value": [
+										"pending",
+										"active"
+									]
+								},
+								{
+									"field": "enrolment.source",
+									"op": "eq",
+									"value": "self"
+								},
+								{
+									"field": "enrolment.progressPercent",
+									"op": "lte",
+									"value": 0
+								}
+							]
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": "MyElectives",

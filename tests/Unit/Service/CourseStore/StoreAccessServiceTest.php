@@ -63,6 +63,7 @@ class StoreAccessServiceTest extends TestCase {
 	 * A teacher installs and does not publish.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-teacher-installs-a-shared-course
 	 */
 	public function testATeacherInstallsButDoesNotPublish(): void {
 		$access = $this->service(['course-store.install'])->forUser($this->createMock(IUser::class));
@@ -74,6 +75,7 @@ class StoreAccessServiceTest extends TestCase {
 	 * A team lead the matrix and the plane admit does both.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-team-lead-publishes
 	 */
 	public function testATeamLeadInstallsAndPublishes(): void {
 		$access = $this->service(['course-store.install', 'course-package.share'])->forUser($this->createMock(IUser::class));

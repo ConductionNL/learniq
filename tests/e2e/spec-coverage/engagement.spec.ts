@@ -44,8 +44,8 @@ test.describe('engagement-gamification — points/level widget and leaderboard',
 	// @e2e engagement::a-learner-sees-their-own-points-and-level-regardless-of-leaderboard-opt-out
 	//
 	// The discriminating assertion is `toContain('My points')`. That string is
-	// the tile's own label, declared as the `kpi-points-level` widget in
-	// LearniqDashboards.vue's studentConfig() — it is NOT a manifest menu
+	// the tile's own label, declared as the `kpi-points-level` widget on
+	// the DashboardStudent page — it is NOT a manifest menu
 	// label, so it cannot be satisfied by the app nav alone. Drop the widget
 	// from the student dashboard and this test goes red, which is what the
 	// scenario's THEN ("their points/level KPI widget renders") asks for.
