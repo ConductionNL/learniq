@@ -74,6 +74,7 @@ The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the a
 - **THEN** "Uitwisselingen" is not listed
 
 #### Scenario: Data-exchange jobs page remains routable via deep link
+@e2e tests/e2e/pages.spec.ts
 - **GIVEN** the `ExchangeJobs` page and integriq installed
 - **WHEN** a user navigates directly to `#/data-exchange/jobs`
 - **THEN** the `ExchangeJobs` index page renders integriq's jobs for learniq, read only, without a fatal error

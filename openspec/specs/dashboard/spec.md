@@ -40,6 +40,7 @@ Per-role landing dashboards composed via `@conduction/nextcloud-vue` primitives 
 The system MUST present one dashboard menu item, "Vandaag", for every role (the boards learniq/LqDashboard and the Vandaag boards per role). A user with more than one role chooses the view on the page with the role choice the board draws (Docent, Mentor); a user with one role gets that view without a choice. Per ADR-009 §6 the view is still resolved per role. Each item MUST be visible only to users whose resolved dashboard-view set includes that role, derived server-side from `scholiq-{role}` Nextcloud group membership (with the NC admin group short-circuiting to all three); an admin therefore sees all three items, and the view set always includes `student` so every Scholiq user reaches their own My-learning view. In the simple structure the role choice is the Today page's view switch: "Docent" holds the Today grid and "Mentor" the open attendance flags of the pupils the reader mentors (`AttendanceFlag.mentorId`), with their count. Each menu item routes to the shared dashboard component rendering that role's view (exactly one `CnDashboardPage` per route). The application root route MUST land each user on the dashboard view matching their resolved `primaryRole`; when the role cannot be resolved the system MUST fall back to the least-privileged (student) view.
 
 #### Scenario: Learner sees only the My learning item and lands on it
+@e2e tests/e2e/dashboard-role-menu-items.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a learner sees Today with no role choice, and Today is the role dashboard that opens on the student view' (node unit test, npm run test:js-unit) and DashboardRoleServiceTest::testNoGroupResolvesToLearnerStudent (phpunit) -->
 - **GIVEN** a signed-in user in the `scholiq-student` group only
 - **WHEN** they open the Scholiq app
@@ -47,6 +48,7 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 - **AND** the app root lands on the student dashboard (my enrolments, my grades, due assignments, mandatory training)
 
 #### Scenario: Instructor sees Teaching + My learning
+@e2e tests/e2e/dashboard-role-menu-items.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'an instructor opens Today on the teacher view with Docent and Mentor to choose, and keeps My learning' (node unit test, npm run test:js-unit) and DashboardRoleServiceTest::testInstructorResolvesToTeacher (phpunit) -->
 - **GIVEN** a signed-in user in the `scholiq-teacher` group
 - **WHEN** they open the navigation
@@ -60,6 +62,7 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 - **THEN** the page shows the open attendance flags of the pupils whose mentor they are, with their count, and the choice is kept for their next visit
 
 #### Scenario: Admin sees all three dashboard items
+@e2e tests/e2e/dashboard-role-menu-items.spec.ts
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the navigation
 - **THEN** "Vandaag" opens the administrator view
@@ -69,6 +72,7 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboardPage` et al.) — no custom equivalents. A `type: "dashboard"` manifest page MUST declare its tiles directly in `config.widgets` / `config.layout` / `slots`, each slot resolving to a plain widget component (KPI card, list, chart). A dashboard page or any widget component it hosts MUST NOT render a nested `CnDashboardPage` (the dashboard-in-dashboard antipattern); exactly one `CnDashboardPage` MUST render per dashboard route.
 
 #### Scenario: Single CnDashboardPage per route
+@e2e tests/e2e/dashboard-single-page-per-route.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/dashboardSinglePage.test.mjs (node unit test, npm run test:js-unit): the three route-level views each open one CnDashboardPage and no widget opens another -->
 
 - **GIVEN** the Scholiq dashboard route is rendered
@@ -87,6 +91,7 @@ The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboa
 The system MUST delegate cross-tenant or heavy-aggregation analytics to launchpad via deep links rather than reimplementing.
 
 #### Scenario: Heavy analytics deep-link to launchpad
+@e2e tests/e2e/dashboard-role-entry-points.spec.ts
 - **GIVEN** a user viewing a Scholiq dashboard that surfaces a cross-tenant or heavy-aggregation analytics affordance
 - **WHEN** the user requests that analytics view
 - **THEN** the dashboard deep-links into launchpad (shared single-sign-on session) rather than rendering a Scholiq-local cross-tenant aggregation
@@ -95,6 +100,7 @@ The system MUST delegate cross-tenant or heavy-aggregation analytics to launchpa
 The system MUST provide a `LearningDashboard` page (component `LearningDashboard`, route `/learning`) rendered as exactly one `CnDashboardPage`. It MUST surface the learning domain's KPIs (courses, curriculum/programmes, assignments, assessments, grades) as KPI tiles and MUST offer manage-list entry points into the learning leaves (e.g. courses, assignments). It MUST reuse existing `src/views/widgets/*` components (KPI cards, `ManageListWidget`) rather than custom equivalents, and MUST NOT be rendered as a widget inside another dashboard.
 
 #### Scenario: Learning dashboard renders one CnDashboardPage with learning KPIs
+@e2e tests/e2e/domain-dashboards.spec.ts
 - **GIVEN** an authenticated user navigates to `/learning`
 - **WHEN** the `LearningDashboard` renders
 - **THEN** exactly one `CnDashboardPage` is present and its heading appears once
@@ -102,6 +108,7 @@ The system MUST provide a `LearningDashboard` page (component `LearningDashboard
 <!-- @e2e exclude covered in part by tests/unit-js/dashboardConfigs.test.mjs 'the Learning dashboard page declares the tiles and grid its component built' (node unit test, npm run test:js-unit): the page declares its course count tile, six lists and grid; the single rendered CnDashboardPage and its heading need a browser -->
 
 #### Scenario: Learning dashboard manage-lists link into the learning leaves
+@e2e tests/e2e/domain-dashboards.spec.ts
 - **GIVEN** the user is on the `LearningDashboard`
 - **WHEN** they use a manage-list entry point (e.g. the courses list)
 - **THEN** the browser navigates to the corresponding learning leaf route (e.g. `/courses`)
@@ -117,6 +124,7 @@ The system MUST provide a `LearningDashboard` page (component `LearningDashboard
 The system MUST provide a `PeopleDashboard` page (component `PeopleDashboard`, route `/people`) rendered as exactly one `CnDashboardPage`. It MUST surface the people domain's KPIs (learners, enrolments, attendance, credentials) as KPI tiles and MUST offer manage-list entry points into the people leaves (e.g. learners, enrolments). It MUST reuse existing `src/views/widgets/*` components rather than custom equivalents, and MUST NOT be rendered as a widget inside another dashboard.
 
 #### Scenario: People dashboard renders one CnDashboardPage with people KPIs
+@e2e tests/e2e/domain-dashboards.spec.ts
 - **GIVEN** an authenticated user navigates to `/people`
 - **WHEN** the `PeopleDashboard` renders
 - **THEN** exactly one `CnDashboardPage` is present and its heading appears once
@@ -124,6 +132,7 @@ The system MUST provide a `PeopleDashboard` page (component `PeopleDashboard`, r
 <!-- @e2e exclude covered in part by tests/unit-js/dashboardConfigs.test.mjs 'the People dashboard page declares the tiles and grid its component built' (node unit test, npm run test:js-unit): the page declares its stat tiles as distinct widgets on one grid; the single rendered CnDashboardPage and its heading need a browser -->
 
 #### Scenario: People dashboard manage-lists link into the people leaves
+@e2e tests/e2e/domain-dashboards.spec.ts
 <!-- @e2e exclude covered in part by tests/unit-js/structureProfile.test.mjs 'the People dashboard is a declared page whose lists open the people leaves' (node unit test, npm run test:js-unit: the four lists of the declared `PeopleDashboard` page each carry a view-all route to LearnerProfiles, Enrolments, AttendanceRecords and Credentials, and their columns and row routes resolve). Not asserted: following the link in the browser -->
 - **GIVEN** the user is on the `PeopleDashboard`
 - **WHEN** they use a manage-list entry point (e.g. the learners list)
@@ -188,6 +197,7 @@ every feature the app ships regardless of which delegated roles are or are not y
 `tests/validate-menu-role-gates.js` (`npm run check:menu-role-gates`, rule 8) fails when a menu gate leaves `admin` out.
 
 #### Scenario: Admin sees the Compliance item
+@e2e tests/e2e/dashboard-role-menu-items.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/dashboardRoleMenus.test.mjs (node unit test, npm run test:js-unit): the built menu shows the entry to the admin role -->
 
 - **GIVEN** a signed-in user in the Nextcloud admin group
@@ -197,6 +207,7 @@ every feature the app ships regardless of which delegated roles are or are not y
   external-training coverage data
 
 #### Scenario: Admin sees Book Conference Slots
+@e2e tests/e2e/dashboard-admin-book-conversation.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/dashboardRoleMenus.test.mjs (node unit test, npm run test:js-unit): the built menu shows the entry to the admin role -->
 
 - **GIVEN** a signed-in user in the Nextcloud admin group
@@ -259,6 +270,7 @@ same manifest file. These entries render the SAME operational dashboard content
 explicitly out of scope for this requirement — see the change's proposal.md).
 
 #### Scenario: An instructor sees the Mentor entry point
+@e2e tests/e2e/dashboard-role-entry-points.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/dashboardRoleEntryPoints.test.mjs 'an instructor is shown the Mentor entry and neither of the other two' and 'each entry opens the page the Teaching entry opens' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `instructor`
@@ -267,6 +279,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
   entry routes to
 
 #### Scenario: A coordinator sees the IB-er entry point, and an administration-manager sees the Director entry point
+@e2e tests/e2e/dashboard-role-entry-points.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/dashboardRoleEntryPoints.test.mjs 'a coordinator is shown the IB-er entry and an administration manager the Director entry' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `coordinator`
@@ -277,6 +290,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
 - **THEN** a **Director** nav entry is shown
 
 #### Scenario: An admin sees all three new entries
+@e2e tests/e2e/dashboard-admin-entry-points.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/dashboardRoleEntryPoints.test.mjs 'an administrator is shown all three entries' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a signed-in user in the Nextcloud admin group
@@ -340,6 +354,7 @@ new top-level menu entry is added.
 
 #### Scenario: A search finds a learner, a staff member, and a cohort in one box
 
+@e2e tests/e2e/people-global-search.spec.ts
 - **GIVEN** the People dashboard is open
 - **WHEN** a user types a name matching a learner, a staff member, and a cohort
 - **THEN** all three appear, grouped under "Learners", "Staff", and "Cohorts" headings
@@ -367,12 +382,14 @@ When the user's primary role is `instructor`, the teacher dashboard's "Avg. enga
 - **AND** "Open engagement flags" counts the open flags of Groep 7's pupils only
 
 #### Scenario: A coordinator keeps the school-wide tiles
+@e2e tests/e2e/dashboard-teacher-engagement-scope.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'an engagement tile of a school-wide role keeps counting the whole school' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles aggregate every engagement row in the school
 
 #### Scenario: A teacher without pupils gets no school-wide number
+@e2e tests/e2e/dashboard-teacher-engagement-scope.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'an engagement tile never asks for the whole school while the scope loads or is empty' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a teacher whose cohorts list no pupils, or who teaches no cohort
 - **WHEN** they open the teacher dashboard
@@ -403,6 +420,7 @@ The People dashboard MUST show counts and short lists of learners, enrolments, a
 
 #### Scenario: An HR officer searches the People dashboard
 
+@e2e tests/e2e/people-dashboard-global-search.spec.ts
 - **GIVEN** an HR officer
 - **WHEN** they open the People dashboard and type a learner's name
 - **THEN** the page shows the four counts and the matching learner
@@ -524,6 +542,7 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 - **AND** the course list shows only the courses Groep 7 runs
 
 #### Scenario: A coordinator keeps the school-wide view
+@e2e tests/e2e/dashboard-teacher-lists-school-wide.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'school-wide roles get no filter' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard

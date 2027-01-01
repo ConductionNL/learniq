@@ -66,6 +66,7 @@ required whenever `outcome` is not `included`. The system MUST NOT silently drop
 
 #### Scenario: A generated export names every source object's outcome
 
+@e2e tests/e2e/spec-coverage/portable-learning-record.spec.ts
 <!-- @e2e tests/e2e/spec-coverage/portable-learning-record.spec.ts -->
 
 - **GIVEN** a learner whose record includes an `included`-eligible `Credential`, a `LessonCompletion` set

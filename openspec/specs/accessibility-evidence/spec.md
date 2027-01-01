@@ -11,6 +11,7 @@ The system MUST let an accessibility owner record for each WCAG 2.1 A and AA suc
 
 #### Scenario: An owner records results
 
+@e2e tests/e2e/accessibility-evidence-record-result.spec.ts
 <!-- @e2e exclude covered by conformance.test.mjs 'the saved payload holds the schema fields only, and a limitation only for a failure' (1.4.3 pass with axe and manual and a report link) and 'the latest record of a criterion wins' (node test) -->
 
 - **GIVEN** an accessibility owner on the conformance page
@@ -48,6 +49,7 @@ The public accessibility statement page MUST offer a download of the conformance
 
 #### Scenario: A procurement officer asks for evidence
 
+@e2e tests/e2e/accessibility-statement-evidence.spec.ts
 <!-- @e2e exclude a public file download; covered by AccessibilityEvidenceControllerTest::testAVisitorDownloadsTheCsv (phpunit) -->
 
 - **GIVEN** an anonymous visitor on the public statement page
@@ -60,6 +62,7 @@ Learniq MUST ship a conformance record for its own screens with a result for eve
 
 #### Scenario: A procurement officer reads learniq's conformance
 
+@e2e tests/e2e/accessibility-statement-evidence.spec.ts
 <!-- @e2e exclude the shipped record; covered by OwnConformanceRecordTest::testEveryCriterionPassesWithItsEvidence and ::testOnlyTheAuditsNotApplicableCriteriaAreNotAPass (phpunit) -->
 
 - **GIVEN** a fresh learniq install
@@ -93,6 +96,7 @@ A Material MAY name a transcript (`transcriptUrl`): a text version of what is sa
 
 #### Scenario: A learner who cannot see the video opens the described version
 
+@e2e tests/e2e/lesson-video-captions.spec.ts
 <!-- @e2e exclude covered by mediaAlternatives.test.mjs 'a video with both gets the transcript first, then the described version' (node test) -->
 
 - **GIVEN** a lesson with a media block whose video material names `transcriptUrl` `https://media.example.org/les1.html` and `describedVersionUrl` `https://media.example.org/les1.ad.mp4`
@@ -101,6 +105,7 @@ A Material MAY name a transcript (`transcriptUrl`): a text version of what is sa
 
 #### Scenario: A video without alternatives
 
+@e2e tests/e2e/lesson-video-captions.spec.ts
 <!-- @e2e exclude covered by mediaAlternatives.test.mjs 'no alternatives, no links' (node test) -->
 
 - **GIVEN** a video material without `transcriptUrl` and `describedVersionUrl`

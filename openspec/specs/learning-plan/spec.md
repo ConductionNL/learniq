@@ -368,6 +368,7 @@ manifest's equality-only filter DSL cannot express an array-membership match aga
 
 #### Scenario: A subgroup member's existing LearningPlan is surfaced without a duplicate field
 
+@e2e tests/e2e/spec-coverage/groepsplan.spec.ts
 <!-- @e2e tests/e2e/spec-coverage/groepsplan.spec.ts -->
 
 - **GIVEN** a `GroupPlanSubgroup` with `instructieniveau: intensief` whose `learnerIds` includes a learner
@@ -688,6 +689,7 @@ A learning plan MUST show its version number and link to the version it replaces
 
 #### Scenario: A coordinator opens the previous version of a plan
 
+@e2e tests/e2e/learning-plan-previous-version.spec.ts
 <!-- @e2e tests/e2e/learning-plan-previous-version.spec.ts ('"Replaces" opens version 1 with its own goals and measures') -->
 
 - **GIVEN** an active learning plan at version 2 that replaces version 1

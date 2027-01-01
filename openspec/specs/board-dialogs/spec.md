@@ -27,6 +27,7 @@ ConferenceRound MUST carry `evenings`, a list of a date with a start and end tim
 
 #### Scenario: The availability dialog of the vo mentor round
 
+@e2e tests/e2e/board-dialogs-availability-evenings.spec.ts
 <!-- @e2e exclude covered in part by tests/Unit/Register/BoardDialogInputsTest.php::testAConferenceRoundListsItsEvenings and ::testTheVoMentorRoundCarriesItsEvenings (phpunit: a round's `evenings` are a date with `HH:MM` start and end, and the vo mentor round's evenings are its mentor's availability blocks). Not asserted: the dialog drawing one row per evening -->
 - **GIVEN** the vo mentor round of 3HV-B
 - **WHEN** its mentor opens the availability dialog

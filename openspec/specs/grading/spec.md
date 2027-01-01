@@ -488,6 +488,7 @@ A user allowed to create grade scales SHALL be able to add, change and archive a
 
 #### Scenario: A training company marks pass or fail
 
+@e2e tests/e2e/grading-pass-fail-scale.spec.ts
 - **GIVEN** a training company with the scale "Behaald" of kind `pass-fail`
 - **WHEN** a trainer marks a practical exam on it
 - **THEN** the mark is recorded on "Behaald" and says passed or not passed

@@ -231,6 +231,7 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 
 #### Scenario: The named coach reads their own placement
 
+@e2e tests/e2e/bpv-placement-access.spec.ts
 <!-- @e2e exclude covered by tests/Unit/Register/BpvAccessBlocksTest.php::testTheNamedCoachAndTheLearnerReadOnlyTheirOwnPlacement (phpunit: the register matches schoolCoachId to the user, so a placement naming another coach is not matched). Not asserted: the read itself, which OpenRegister enforces -->
 
 - **GIVEN** a `BpvPlacement` whose `schoolCoachId` is user `coach-01`, who is in none of the listed groups
@@ -239,6 +240,7 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 
 #### Scenario: A learner reads their own placement only
 
+@e2e tests/e2e/bpv-placement-access.spec.ts
 <!-- @e2e exclude covered by tests/Unit/Register/BpvAccessBlocksTest.php::testTheNamedCoachAndTheLearnerReadOnlyTheirOwnPlacement (phpunit: the register matches learnerId to the user and grants no learner group). Not asserted: the list result, which OpenRegister enforces -->
 
 - **GIVEN** two placements, one with `learnerId` `leerling-01` and one for another learner
@@ -250,6 +252,7 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 
 #### Scenario: A coordinator registers a workplace supervisor
 
+@e2e tests/e2e/bpv-coordinator-placement.spec.ts
 <!-- @e2e exclude covered in part by tests/Unit/Register/BpvAccessBlocksTest.php::testOnlyStaffReadAndRegisterSupervisorsAndNoLearnerSeesContactDetails (phpunit: the register grants the coordinators group create and read on Praktijkopleider). Not asserted: the create and read-back through OpenRegister -->
 - **GIVEN** a user in the `coordinators` group
 - **WHEN** they create a `Praktijkopleider` for a leerbedrijf
@@ -257,6 +260,7 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bp
 
 #### Scenario: A learner cannot read supervisor contact details
 
+@e2e tests/e2e/bpv-placement-access.spec.ts
 <!-- @e2e exclude covered by tests/Unit/Register/BpvAccessBlocksTest.php::testOnlyStaffReadAndRegisterSupervisorsAndNoLearnerSeesContactDetails and ::testASupervisorCarriesNoSelfMatchBecauseTheyHaveNoAccount (phpunit: only the staff groups can read, with no self-match rule). Not asserted: the empty list OpenRegister returns -->
 - **GIVEN** a user in no staff group
 - **WHEN** they list `Praktijkopleider` objects
@@ -296,6 +300,7 @@ Server-side resolution of `WerkprocesAssessment.competencyId` MUST look for the 
 A student's realised BPV hours MUST be stored per ISO week on a `BpvHourWeek` record that names its placement, and MUST NOT be accumulated onto `BpvPlacement`. The record MUST keep the hours the student submitted and the hours the trainer approved as two values, so a correction is readable afterwards, and MUST name who submitted and who approved, with the moment of each.
 
 #### Scenario: A student submits a week
+@e2e tests/e2e/pupil-flows.spec.ts
 - GIVEN Daan worked 32 hours in week 39 of his own placement
 - WHEN he submits that week from his portal
 - THEN a `BpvHourWeek` is stored with `hoursSubmitted: 32`, `submittedBy` his own profile and `lifecycle: submitted`
@@ -327,6 +332,7 @@ A student's realised BPV hours MUST be stored per ISO week on a `BpvHourWeek` re
 A placement MAY state `agreedHours`. Where it does, the portal and learniq's own screens MUST show hours done against that total; where it does not, they MUST show the hours done alone and MUST NOT invent a total or a percentage.
 
 #### Scenario: A placement with an agreed total
+@e2e tests/e2e/trainer-flows.spec.ts
 - GIVEN Daan's placement agreed 640 hours and 312 are approved
 - WHEN Karin opens her overview
 - THEN his card reads 312 of 640
@@ -355,6 +361,7 @@ A placement MUST carry `hoursWaitingTotal` (the hours submitted on its weeks tha
 A `Praktijkopleider` MUST record the supervisor's given and family name, email, phone, training company name and Chamber of Commerce (KvK) number, and whether they are active. A placement MUST name its supervisor. The BPV staff groups MUST be able to read supervisors, and the other groups MUST NOT.
 
 #### Scenario: A coordinator records a supervisor
+@e2e tests/e2e/bpv-coordinator-placement.spec.ts
 <!-- @e2e tests/e2e/bpv-coordinator-placement.spec.ts ("linked to the placement, the placement page names Anja Visser") -->
 
 - **GIVEN** a work placement at "Bakkerij De Korenschoof"
@@ -412,6 +419,7 @@ When the stored recognition end date falls before `periodTo`, the placement MUST
 The trainer's `createWerkprocesAssessment` action MUST declare `draftSchema` naming learniq's `werkproces-assessment-draft` schema, so the portal keeps her unfinished answers there as an OpenRegister draft of hers. That schema MUST hold every field the action asks and the `practicalTrainerId` the portal stamps, and MUST require none of them. Learniq MUST NOT read or act on that schema: only the finished assessment, sent through learniq's endpoint, becomes a `werkproces-assessment`.
 
 #### Scenario: Saved halfway, nothing reaches the school
+@e2e tests/e2e/mbo-trainer-flows.spec.ts
 - **GIVEN** a trainer fills in the first step of an assessment and saves it for later
 - **WHEN** the school's instructor lists the werkproces assessments
 - **THEN** the unfinished assessment is not among them
@@ -609,6 +617,7 @@ When a praktijkopleider returns a week, she MUST name one of its days and write 
 A week of BPV hours waiting for the workplace trainer MUST show the student's name and the week's working days in words, next to the hours. The server MUST write both from the week, and from its placement when the week names no student, and replace any value a client sends.
 
 #### Scenario: Petra's weeks to approve
+@e2e tests/e2e/portal-design/esdoornveen.spec.ts
 <!-- @e2e tests/e2e/portal-design/esdoornveen.spec.ts ("Petra's overview names the student and the days of the waiting week"); also phpunit ReadableCopyStampTest::testAWeekOfHoursNamesItsStudentAndDays -->
 - **GIVEN** Milan sent his hours for ISO week 2026-W40
 - **WHEN** Petra opens her overview

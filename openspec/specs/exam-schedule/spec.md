@@ -11,6 +11,7 @@ The system MUST let a planner create an exam period and place an assessment in i
 
 #### Scenario: A planner places an exam in a test week
 
+@e2e tests/e2e/exam-schedule.spec.ts
 <!-- @e2e exclude covered by ExamSittingPlacementCheckTest::testACleanPlacementPassesWithNoClashes (phpunit) -->
 
 - **GIVEN** a planner on the exam schedule page for the period Toetsweek 2
@@ -59,6 +60,7 @@ The system MUST let an invigilator state availability for an exam period, MUST l
 
 #### Scenario: An invigilator is assigned and confirms
 
+@e2e tests/e2e/exam-schedule.spec.ts
 <!-- @e2e exclude covered by InvigilatorAssignmentCheckTest::testAnAvailableInvigilatorIsAssignedPending, InvigilatorResponseGuardTest::testTheInvigilatorMayAnswer and ExamSittingOverviewTest::testADeclineLeavesAnOpenPlace (phpunit) -->
 
 - **GIVEN** an invigilator available on Tuesday morning and a sitting at 09:00

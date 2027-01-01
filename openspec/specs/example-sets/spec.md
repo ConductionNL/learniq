@@ -741,6 +741,7 @@ The wizard's segment answer MUST be written to `LearniqSettings.segment` only wh
 
 #### Scenario: A delegated admin outside both groups
 
+@e2e tests/e2e/example-sets-segment-groups.spec.ts
 <!-- @e2e exclude covered by SetupControllerTest::testTheSegmentIsRefusedOutsideTheTwoGroups (phpunit) -->
 - **GIVEN** a user who may open the setup wizard but is in neither group
 - **WHEN** they post `segment: corporate`
@@ -748,6 +749,7 @@ The wizard's segment answer MUST be written to `LearniqSettings.segment` only wh
 
 #### Scenario: An administration manager
 
+@e2e tests/e2e/example-sets-segment-groups.spec.ts
 <!-- @e2e exclude covered by SetupControllerTest::testAnAdministrationManagerChoosesTheSegment (phpunit) -->
 - **GIVEN** a user in `administration-managers`
 - **WHEN** they post `segment: po`
@@ -836,6 +838,7 @@ The curated example sets MUST carry the schools of the four portal designs: po M
 learniq's admin settings page MUST show an Example data section that lists every loaded example set (`example_sets_loaded`) by its label, read through the admin-only `GET /api/setup/example-sets`. Each set MUST have its own Remove button. A click MUST ask for confirmation first, and only a confirmation MUST post `POST /api/setup/action/remove-example-set-<id>`, which moves the set's objects to OpenRegister's trash. The section MUST show the answer's message as a success or an error, and MUST read the list again, so a set removed without errors disappears and a set with errors stays. With no set loaded, the section MUST say so.
 
 #### Scenario: Removing the company set (administrator removes a loaded example set on the admin)
+@e2e tests/e2e/example-sets-ui.spec.ts
 <!-- @e2e exclude partly covered by exampleSetRemoval.test.mjs 'a removal posts the per-set setup action, not the occ hard delete' and 'the question names how many objects go to the trash when the list says so' (node: the confirmed removal posts to `remove-example-set-corporate`, and the question names the object count). The click on the page itself is not run. -->
 
 - **GIVEN** the company and training sets are loaded
@@ -956,6 +959,7 @@ The vo example set MUST hold a published course Biologie leerjaar 3 havo/vwo wit
 The po, vo and mbo homes MUST mark where the lead news photo goes with the board's words. Esdoornveen's home MUST offer training companies a card with the links "Inloggen als leerbedrijf" and "Leerbedrijf worden", not a second sign-in card.
 
 #### Scenario: Esdoornveen's home
+@e2e tests/e2e/example-set-mbo-esdoornveen-home.spec.ts
 - **GIVEN** the mbo set loaded on a fresh instance
 - **WHEN** a visitor opens Esdoornveen's home
 - **THEN** one dark sign-in card shows (Mijn Esdoornveen), and "Voor leerbedrijven" is a light card with two links
@@ -976,6 +980,7 @@ The board checks in `tests/e2e/portal-design/` MUST run against an instance that
 The vo portal MUST leave the BPV hours page (`learniq:studentHourWeeks`) out of its pupils' menu. The po portal's search MUST search its news.
 
 #### Scenario: Noor's menu
+@e2e tests/e2e/portal-design/vaartveld.spec.ts
 - **GIVEN** Noor, a pupil at Vaartveld College
 - **WHEN** she opens Mijn Vaartveld
 - **THEN** her menu has no "BPV en uren"
@@ -1150,6 +1155,7 @@ An account in a portal declaration MAY declare an `email`. The load MUST write i
 Every example portal declaration MUST list `public` first among its sign-in modes, because portaliq serves no site content to a signed-out visitor on a portal without it. A portal that already exists keeps the mode list somebody chose; when it lacks a declared mode the load MUST name the missing modes in its answer and its log, and MUST NOT add them.
 
 #### Scenario: A fresh portal is public
+@e2e tests/e2e/portal-design/wilgenboom.spec.ts
 - **GIVEN** a fresh instance
 - **WHEN** the operator loads the po set
 - **THEN** portal `wilgenboom` offers `public` and `digid`, and its home page is served to a visitor who is not signed in
@@ -1168,6 +1174,7 @@ Every example portal declaration MUST list `public` first among its sign-in mode
 The vocational college set MUST seed one active `ExternalAssessor`, and at least two `PortfolioShare` rows granted to that assessor, each `active` and each naming a `Portfolio` of the same set. Every share MUST carry the readable copies the server stamps on a live save: the portfolio's own title and the learner's name. The portfolios MUST belong to students who are on a placement in the set, so the assessor reads about people the rest of the set knows.
 
 #### Scenario: The assessor has candidates
+@e2e tests/e2e/example-set-mbo-assessor-candidates.spec.ts
 - GIVEN the vocational set is loaded
 - WHEN the assessor's portal reads the shares granted to him
 - THEN he sees two candidates, each with the portfolio title and the date his access runs to
@@ -1242,6 +1249,7 @@ An example set's portal declaration MAY list `events`, each a portaliq `schoolEv
 Each portal declaration MUST give the footer one Contact column, from `footer.contact`, and no footer menu named "Contact". Every school hero MUST declare `variant: plain`, and a hero with a search box MUST declare `headingVisible: true`. A banner MUST be the notice strip: `kind: notice`, a lead, `band: true`, not closable. On the po and vo home pages the sign-in card and the calendar MUST stand beside the news, the calendar right under the card. The content page that explains how to report absence (po, vo, mbo) or enrol staff (training) MUST open with its title as a level-1 `nlHeading`, put its side list at the top of the right column, keep every other block in the left 8 columns, and show its table `boxed`. The mbo home MUST show "Kies je richting" over four cards. No school board shows portaliq's own case, task or access items, so every school portal MUST declare `residentMenu.leaveOut: [cases, tasks, access]`. The academy hero MUST hold its course days as an `nlEventList` aside that reads the portal's own catalogue, with the authored days as a fallback; the Esdoornveen hero MUST mark its photo with `asideImage`.
 
 #### Scenario: A fresh load renders one footer Contact column and one page title
+@e2e tests/e2e/portal-design/wilgenboom.spec.ts
 - **GIVEN** a fresh instance
 - **WHEN** the operator loads the po set
 - **THEN** the footer has one Contact column and the page opens with "Uw kind afwezig melden" as its level-1 heading

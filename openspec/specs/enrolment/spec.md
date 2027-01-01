@@ -550,6 +550,7 @@ An account in the group `elective-integrations` MUST be able to create and withd
 
 #### Scenario: A training coordinator opens a course for sign-up
 
+@e2e tests/e2e/course-catalogue.spec.ts
 - **GIVEN** the published course "Excel voor gevorderden"
 - **WHEN** a training coordinator sets sign-up to open on the course form and saves
 - **THEN** the course appears in the learner catalogue
@@ -559,6 +560,7 @@ An account in the group `elective-integrations` MUST be able to create and withd
 A signed-in learner MUST be able to browse and search the catalogue and sign up for a course that is open or on request. Signing up MUST create one `Enrolment` for the caller only, with `source: self`: active at once for an open course, pending for a course on request. A prerequisite that is not met MUST refuse the sign-up with the message of the prerequisite check. A closed or unpublished course MUST be refused.
 
 #### Scenario: A learner signs up for an open course
+@e2e tests/e2e/course-catalogue.spec.ts
 <!-- @e2e exclude covered by CatalogueSignUpServiceTest::testAnOpenCourseEnrolsTheCallerActive (phpunit) -->
 
 - **GIVEN** learner p.ganpat and the open course "Excel voor gevorderden"
@@ -579,6 +581,7 @@ A signed-in learner MUST be able to browse and search the catalogue and sign up 
 Signing up for an open or on-request programme MUST create one enrolment per course of the programme that the learner is not already enrolled in, each with `programmeId` set, without bypassing the prerequisite check.
 
 #### Scenario: A learner signs up for a track
+@e2e tests/e2e/course-catalogue.spec.ts
 <!-- @e2e exclude covered by CatalogueSignUpServiceTest::testAProgrammeEnrolsEveryCourseNamingTheProgramme and testAProgrammeEnrolsEachPendingCourseOnceInOrder (phpunit) -->
 
 - **GIVEN** the open programme "Basis projectmanagement" with three courses
@@ -591,6 +594,7 @@ A sign-up for a course on request MUST stay pending until a user in `instructors
 
 #### Scenario: A manager approves a request
 
+@e2e tests/e2e/course-catalogue.spec.ts
 - **GIVEN** a pending sign-up by p.ganpat for "Leidinggeven aan hybride teams", with p.ganpat's manager as `managerId`
 - **WHEN** the manager opens "Aanmeldverzoeken", finds the request as "Aangevraagd" under "Wachten op besluit", and approves it from the row's "Acties" menu
 - **THEN** the enrolment is active and p.ganpat gets a notification that the sign-up was approved
@@ -601,6 +605,7 @@ A sign-up for a course on request MUST stay pending until a user in `instructors
 A learner MUST be able to withdraw an enrolment they signed up for themselves while it is pending or active with no progress. An enrolment made by staff, or one with progress, MUST NOT be withdrawn by the learner.
 
 #### Scenario: A learner changes their mind
+@e2e tests/e2e/course-catalogue.spec.ts
 <!-- @e2e exclude covered by CatalogueSignUpServiceTest::testALearnerWithdrawsOnlyTheirOwnUntouchedSignUp (phpunit) -->
 
 - **GIVEN** p.ganpat's active self sign-up for "Excel voor gevorderden" with no progress
@@ -613,6 +618,7 @@ A course written by an outside provider's catalogue connector MUST show the prov
 
 #### Scenario: An administrator publishes a provider course
 
+@e2e tests/e2e/course-catalogue.spec.ts
 - **GIVEN** twenty draft courses written by the Go1 connector with `author` "Go1"
 - **WHEN** an administrator opens the course list with the filter "Imported, not yet published", opens one and publishes it with sign-up open
 - **THEN** that course appears in the learner catalogue with "Go1" as its provider
@@ -637,6 +643,7 @@ A user in `instructors`, `team-leads` or `compliance-officers` MUST be able to c
 
 #### Scenario: A teacher makes five groups of four
 
+@e2e tests/e2e/work-groups.spec.ts
 <!-- @e2e exclude covered in part by tests/e2e/work-groups.spec.ts ("a teacher adds a work group to a class": the Work groups page creates a group with a name, a set and a maximum of 4, and the class page lists it). Not asserted: making five groups of four in one action and the sign-up date, which the page does not offer; groups are added one at a time. -->
 
 - **GIVEN** a teacher on the cohort page of "MV2A marketing en communicatie"
@@ -669,6 +676,7 @@ A learner of the cohort MUST be able to see the cohort's open work groups with t
 A learner MUST be a member of at most one work group per set of a cohort. Joining another group of the same set while sign-up is open MUST move the learner in one step.
 
 #### Scenario: A learner switches groups
+@e2e tests/e2e/work-groups.spec.ts
 <!-- @e2e exclude covered by WorkGroupMembershipServiceTest::testALearnerSwitchesGroupsInOneStep (phpunit) -->
 
 - **GIVEN** s.dekker is in "Groep 4" and "Groep 5" has a free place
@@ -681,6 +689,7 @@ When an assignment has `groupSubmission` and names a work group set, the hand-in
 
 #### Scenario: One member hands in for the group
 
+@e2e tests/e2e/work-groups.spec.ts
 - **GIVEN** the assignment "Campagneplan" set to group hand-in for the set "Project campagne periode 2", and s.dekker in "Groep 5" with three others
 - **WHEN** s.dekker hands in the plan on the hand-in screen
 - **THEN** the submission lists all four members of "Groep 5"

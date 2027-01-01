@@ -194,6 +194,7 @@ scope — the guard `portal-parent`'s own deferral comment named as this action'
 - **THEN** the write succeeds, with `submittedByRef` server-stamped to the guardian's own UUID
 
 #### Scenario: A guardian cannot report an absence for a child that is not theirs
+@e2e tests/e2e/po-parent-flows.spec.ts
 <!-- @e2e exclude covered by tests/Unit/Listener/ExcuseRequestOwnerStampTest.php::testAGuardianOfAnotherChildIsRefused (phpunit): a portal create of an excuse request whose learnerRef names a child that does not list the submitting guardian is stopped with reason excuse-guardian-unknown and nothing is written. Not asserted: the refusal as seen through the createExcuseRequest action's HTTP response -->
 - **GIVEN** a guardian who is not a `guardianRef` on some other child's `LearnerProfile`
 - **WHEN** they call `createExcuseRequest` with that other child's `learnerRef`
@@ -287,6 +288,7 @@ Every `parent` create action that names a child MUST declare `learnerRef` as a r
 The `parent` contribution MUST declare `guardianAudience` with `children: parentChildren`, `schoolField: schoolId` and `groups: {collection: parentGroupMemberships, field: cohortId}`, and every named collection MUST exist in the contribution.
 
 #### Scenario: A school-wide news item reaches the guardian
+@e2e tests/e2e/po-parent-flows.spec.ts
 - **GIVEN** a news item targeted at Voorbeeldschool De Wilgenboom
 - **WHEN** guardian Fatima Hulstkamp opens the news page in the portal
 - **THEN** the item is listed
@@ -338,6 +340,7 @@ The parent manifest MUST declare `valueLabels` on the status columns a guardian 
 The `parent` contribution MUST list the free times of direct rounds for the guardian's children (`parentConferenceFreeSlots`, `conference-slot` in `free`, scoped by `eligibleLearnerRefs` through the child join, REQ-PCON-004/005), before `parentConferenceSlots`, because portaliq fills the time picker from the first collection over `conference-slot`. It MUST offer `bookConferenceSlot` (create `conference-signup` with `learnerRef`, `slotId` and `notes`, the child checked against the guardian's own children) and `cancelConferenceTime` (update `conference-slot`, scoped by `guardianRef`, the server setting `lifecycle` to `cancelled`) as a row action on the conference times. `parentConferenceSlots` MUST keep its field names and add `conferenceRoundId`, `teacherName`, `slotLabel` and `declineNote`.
 
 #### Scenario: The guardian books a time and sees the teacher's answer
+@e2e tests/e2e/po-parent-flows.spec.ts
 - **GIVEN** guardian Fatima Hulstkamp signed in to the portal and a direct round with free times for Vera
 - **WHEN** she books one and the teacher acknowledges it
 - **THEN** her conference times show the time as acknowledged
@@ -354,6 +357,7 @@ The `parent` contribution MUST list the free times of direct rounds for the guar
 The parent audience MUST declare "My children" as the record page of `parentChildren`. With one child open the page MUST show, for that child only: the attendance figures, the report cards in `published-to-parents`, the grades on those report cards, the published homework of the child's group with whether the child handed it in, the attendance list, the coming calendar items and the school news. Every collection MUST read through the reverse join on the guardian's own children. Every other listable parent collection MUST keep its own page: its create action, its table and its detail.
 
 #### Scenario: Fatima opens Vera
+@e2e tests/e2e/po-parent-flows.spec.ts
 - GIVEN guardian Fatima Hulstkamp with child Vera in Groep 7
 - WHEN she opens "Mijn kinderen" on the Wilgenboom site
 - THEN she sees Vera's name, the figure cards, Vera's report cards, homework, attendance, calendar and news
@@ -382,6 +386,7 @@ The record page MUST show three figure cards from the child's `attendance-summar
 Every assignment MUST carry `learnerRefs`, the LearnerProfile uuids of the pupils enrolled in its group, written by the server on every create and update and never by a client. The guardian MUST read published assignments by that list through the reverse join, and the list MUST NOT be projected to the portal. Each homework row MUST show "Handed in", "Handed in late", "Marked" or "Open" from the child's own submission.
 
 #### Scenario: Homework of Groep 7
+@e2e tests/e2e/po-parent-flows.spec.ts
 - GIVEN a published assignment for Groep 7 that Vera handed in, and one she did not
 - WHEN Fatima opens Vera
 - THEN the first reads "Ingeleverd" and the second "Open"
@@ -392,6 +397,7 @@ Every assignment MUST carry `learnerRefs`, the LearnerProfile uuids of the pupil
 The school MUST be able to keep `school-event` records (title, start, end, kind, the whole school or some groups, the school) on a "School calendar" page for coordinators, the office and the director. A report period MAY name its school. The guardian MUST see, on her child's page and on a calendar page for all her children: the school's events for the whole school or the child's group, the holidays and study days of the school's report periods, and the child's planned conversation times; the calendar page also shows the last day to book a conversation. School events and report periods MUST be read through the reverse join on the child's school.
 
 #### Scenario: The sports day and the autumn holiday
+@e2e tests/e2e/po-parent-flows.spec.ts
 - GIVEN a school event for the whole school and a report period of Vera's school holding the autumn holiday
 - WHEN Fatima opens the calendar
 - THEN she sees both, each with its date and kind
@@ -684,6 +690,7 @@ Every label this change adds (page, menu group, block, card, task, quick action,
 The guardian's overview MUST open, in this order, with: a `greeting` block whose action is `createExcuseRequest` labelled "Afwezig melden"; the open tasks as a `tasks` block with `display: highlight` labelled "Wat u nog moet doen"; the guardian's children as a `collection` block over `parentChildren` with `display: cards`, labelled "Mijn kinderen"; the newest school news labelled "Nieuw van school"; and this month's calendar with `display: tiles`, labelled "Deze maand". The blocks of the chosen child (figures, absence reports, grades, messages) MUST follow. The absence page MUST show the child's reports with `display: rows` (date tile from `dateFrom`, the reason kind, the reason in quotes, the status and who decided), labelled "Uw meldingen". Design of record: school-design `wilgenboom/preview/MijnOverzicht.png` and `MyList.png`. The greeting, highlight, cards, rows and tiles are lane L2's block contract; until portaliq knows them it drops the key and the page still renders.
 
 #### Scenario: The overview opens with the greeting and the task
+@e2e tests/e2e/portal-design/wilgenboom.spec.ts
 - GIVEN Fatima Hulstkamp signs in on Monday 5 October 2026
 - WHEN she opens `/mijn`
 - THEN she reads "Goedemorgen, Fatima", the button "Afwezig melden", then "Wat u nog moet doen" with the conference round of groep 4, then "Mijn kinderen" with Vera and Sami
@@ -1016,12 +1023,14 @@ A credential MUST carry `learnerName`, `courseName`, `organisationRef` (from the
 The employer audience MUST declare `employerCertificates` over `credential`, scoped by `organisationRef`, filtered to issued certificates (`kind: certificate`), sorted by `expiresAt` ascending, without the signature or the signed payload. Her overview MUST show them as dated rows with the expiry status as a pill and `expiryLabel` beside it, and a page MUST list them as a table with the verification link, which reads "Controleren" (`linkLabel`) and not the bare address. The table groups the certificates per `courseName` and MUST declare `groupOrder: 'rows'`, so the group of the certificate that expires first stands on top.
 
 #### Scenario: Linda sees the F-gassen certificates first
+@e2e tests/e2e/portal-design/warmtepompacademie.spec.ts
 - **GIVEN** the training set
 - **WHEN** Linda opens her overview
 - **THEN** the three F-gassen categorie 1 certificates come before Sanne's BRL 6000-21, each with "Verloopt over 8 weken"
 - @e2e tests/e2e/portal-design/warmtepompacademie.spec.ts
 
 #### Scenario: The Certificaten table puts the F-gassen group on top
+@e2e tests/e2e/portal-design/warmtepompacademie.spec.ts
 - **GIVEN** the training set
 - **WHEN** Linda opens "Certificaten"
 - **THEN** the F-gassen categorie 1 group stands above the BRL 6000-21 group
@@ -1033,6 +1042,7 @@ The employer audience MUST declare `employerCertificates` over `credential`, sco
 Learniq MUST serve a `participant` audience whose collections are all scoped by the `learnerRef` claim: his enrolments on `learnerRef`, his certificates on `learnerId`. It MUST offer no write. His home page MUST open with the greeting, then his first coming course day as a highlight with the course, the days, the time and the place, then his issued certificates with the expiry, then his later course days. Each participant enrolment of a company booking MUST carry the booking's `firstDay`, `dayLabel`, `timeLabel`, `placeLabel`, `trainerName` and `upcoming`, written by the server.
 
 #### Scenario: Tom on Monday 5 October 2026
+@e2e tests/e2e/portal-design/warmtepompacademie.spec.ts
 - **GIVEN** the training set and Tom's participant account
 - **WHEN** he opens Mijn academie on his phone
 - **THEN** he reads F-gassen: herhaling en examen, donderdag 8 oktober, 08.30 tot 16.30 uur at the Praktijkhal, then his F-gassen categorie 1 with "Verloopt over 8 weken", then the course of 3, 4 en 10 november
@@ -1054,6 +1064,7 @@ Learniq MUST serve an `employer` audience. Every employer collection MUST be sco
 The employer's home page MUST open with the greeting and the button to book places, then the participants whose details are missing as a highlighted task with the sentence, the reason and the time it is due, then the coming bookings as dated rows with course, participants, status and note.
 
 #### Scenario: The overview asks for Youssef's birth date
+@e2e tests/e2e/portal-design/warmtepompacademie.spec.ts
 - **GIVEN** the training set is loaded
 - **WHEN** Linda opens her overview on Monday 5 October 2026
 - **THEN** she reads "Vul de geboortedatum van Youssef El Amrani in" and the three coming bookings, I-2026-0412 with "Geboortedatum van 1 deelnemer ontbreekt"
@@ -1182,6 +1193,7 @@ The student pages MUST appear in the menu as the board groups them: Overzicht un
 The student audience MUST declare `studentSessions`, the `session` rows of the cohorts the pupil is actively enrolled in, joined through her own enrolments. It MUST project only `cohortId`, `courseId`, `title`, `startsAt`, `endsAt`, `location`, `changeReasonKind`, `changeReason` and `lifecycle`; never `substituteTeacherId`, `affectedLearnerIds`, `affectedParentIds` or `externalRef`. A cancelled session MUST show as cancelled ("Vervalt"), not disappear. A changed session MUST show the word of its `changeReasonKind` ("Ander lokaal", "Andere docent", "Gewijzigd") and the school's `changeReason` as its note. A session of a cohort the pupil is not enrolled in MUST NOT show. The join MUST declare `via.when: { field: lifecycle, in: [active] }`, so a withdrawn or failed enrolment grants no session. The overview shows today's timetable as a `calendar` block with `display: timetable` and `range: day` (portaliq `calendar-timetable-display`), followed by a "Hele week" link to the "Rooster" page, which shows the week with day tiles (`range: week`).
 
 #### Scenario: Today's lessons with a cancellation
+@e2e tests/e2e/vo-pupil-flows.spec.ts
 <!-- @e2e exclude covered by tests/Unit/Portal/StudentTimetableTest.php::testACancelledLessonStaysOnTodaysTimetableMarkedCancelled (phpunit: the overview's calendar block marks a session whose lifecycle is cancelled, and nothing filters cancelled sessions out of the collection; the struck-through rendering is portaliq's, and the board run is in tests/e2e/vo-pupil-flows.spec.ts 'b. a cancelled lesson stays on today's timetable') -->
 - GIVEN Noa's group has wiskunde at 8.30, engels at 10.15 and a cancelled geschiedenis at 12.30 today
 - WHEN she opens "Overzicht"
@@ -1362,6 +1374,7 @@ A learniq portal endpoint that refuses a form's answers with 422 MUST name each 
 - @e2e tests/e2e/portal-design/warmtepompacademie.spec.ts (the 13 places; the birth date and the empty form by tests/Unit/Service/Portal/PortalEmployerBookingsTest.php and PortalAnswersTest.php)
 
 #### Scenario: The hours are a number
+@e2e tests/e2e/portal-design/esdoornveen.spec.ts
 - GIVEN the trainer's action `approveHourWeek`
 - WHEN portaliq reads it
 - THEN it declares the schema `bpv-hour-week`, whose `hoursApproved` is a number
@@ -1571,6 +1584,7 @@ Every field an employer reads on an opened booking MUST carry a label from learn
 When a course date has a capacity, its row in the public index MUST say how many places are left: the capacity minus the places of live company bookings and live enrolments without a booking. The note is "Vol" or "Nog N plek(ken)" as a warning up to three places, and "N plekken vrij" as positive above that.
 
 #### Scenario: The academy's next course days
+@e2e tests/e2e/portal-design/warmtepompacademie.spec.ts
 - **GIVEN** F-gassen with 4 places and a booking for 3, Waterzijdig inregelen with 6 places and none taken
 - **WHEN** a visitor opens the academy's home
 - **THEN** F-gassen reads "Nog 1 plek" and Waterzijdig inregelen "6 plekken vrij"
@@ -1716,6 +1730,7 @@ The student audience MUST offer `requestProofOfEnrolment`, which renders a proof
 The student audience MUST offer `requestResultsOverview`, which renders the final grades of the learner's active enrolment that already carry a value, per course with whether it is passed, as one PDF for the current school year and adds it to her documents; without an active enrolment, or without any final grade with a value yet, it MUST be refused in words and nothing kept.
 
 #### Scenario: Milan's results for a job application
+@e2e tests/e2e/portal-design/esdoornveen.spec.ts
 - **GIVEN** Milan is enrolled this school year and has a final grade for Mechatronica (niveau 4): 6.7, achieved
 - **WHEN** he asks for an overview of his results
 - **THEN** "Cijferoverzicht, schooljaar 2026-2027" appears among his documents, listing the course with its grade and that it is achieved
@@ -1778,6 +1793,7 @@ The children cards on the guardian overview MUST declare a derived status, never
 The student audience MUST offer `writeHourDay`, which adds or replaces the day line of her own week that holds the date (creating that week as a draft when absent), and MUST let her keep the week as a draft or submit it. Her overview MUST name a placement workday of today without a day line. She MUST be able to set her own estimate on her own `werkproces-progress` rows.
 
 #### Scenario: Kept for later
+@e2e tests/e2e/portal-design/esdoornveen.spec.ts
 - **GIVEN** Milan writes Monday and chooses "Bewaren voor later"
 - **WHEN** Petra opens her hours to approve
 - **THEN** week 41 is not among them, and Milan's week reads as a draft
@@ -1928,6 +1944,7 @@ The guardian's absence form MUST ask "Wanneer?" once, filling both `dateFrom` an
 The pupil's overview MUST show "Huiswerk en toetsen" as rows over her homework, at most four, by due date. Each row MUST carry the day it is due and its subject above its title, and a pill with the stage of her own submission: "Open" without one or with a draft, "Ingeleverd", "Te laat ingeleverd" or "Nagekeken". Handed-in work MUST stay in the list. "Alles van deze week" MUST follow the rows and open the homework page. The first work still to hand in MUST show as the card under the greeting.
 
 #### Scenario: Fenna's week on Mijn Zuiddrecht
+@e2e tests/e2e/portal-design/vaartveld.spec.ts
 - **GIVEN** the vo example set, and Fenna de Jong signed in to Mijn Zuiddrecht
 - **AND** she has handed in Paragraaf 3.2 on time and Hoofdstuk 2 of economie late, and not yet her leesverslag
 - **WHEN** she opens her overview
@@ -1953,6 +1970,7 @@ An assignment MUST carry `courseName`, the name of its course, written by the se
 The mentor talk to book MUST be a `tasks` block without a label, so it reads under "Huiswerk en toetsen" and shows nothing when there is no talk. "Laatste cijfers" MUST use `display: rows`: the subject as title, the test as sub line, the grade as value, then a link "Alle cijfers". Nothing MUST follow the absence: handing in, reporting an absence and the messages stay in the menu.
 
 #### Scenario: No talk to book, no buttons, no messages
+@e2e tests/e2e/portal-design/vaartveld.spec.ts
 - **GIVEN** Fenna de Jong has no mentor talk to book
 - **WHEN** she opens `/mijn`
 - **THEN** she sees no "Kies een tijd" heading and no empty text for it

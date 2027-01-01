@@ -239,6 +239,7 @@ The system MUST persist `LearniqSettings` (`segment`: `po`/`vo`/`mbo`/`he`/`corp
 
 #### Scenario: An administrator records the school's segment
 
+@e2e tests/e2e/segment-setting.spec.ts
 <!-- @e2e exclude covered in part by SegmentFeatureFlagsRegisterTest::testLearniqSettingsIsAFlatSingletonDefaultingToCorporate (phpunit: `LearniqSettings` is a flat singleton whose `segment` enum accepts `po`, with `corporate` as the default). Not asserted: that the value persists, which is OpenRegister's storage -->
 - **GIVEN** the `LearniqSettings` schema is registered
 - **WHEN** an administrator sets `segment` to `po`
@@ -256,6 +257,7 @@ The system MUST persist `LearniqSettings` (`segment`: `po`/`vo`/`mbo`/`he`/`corp
 `LearniqSettings` MUST render as a manifest-declared index+detail page pair, visible only to `admin`, with no custom Vue component and no bespoke PHP controller.
 
 #### Scenario: An administrator opens the segment setting
+@e2e tests/e2e/segment-setting.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/learniqSettingsPage.test.mjs 'the segment setting is a declarative index and detail page pair' and 'only admins see the menu entry for the segment setting' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the `LearniqSettings` page is configured
 - **WHEN** an administrator navigates to it

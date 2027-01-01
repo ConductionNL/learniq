@@ -26,6 +26,7 @@ caller with no cohorts MUST receive an empty timetable (not an error) and an emp
 
 #### Scenario: A learner sees this week's sessions for their enrolled cohorts
 
+@e2e tests/e2e/spec-coverage/personal-timetable.spec.ts
 <!-- @e2e exclude covered by TimetableControllerTest::testLearnerSeesEnrolledCohortSessions (phpunit) -->
 
 - **GIVEN** a learner enrolled in one or more cohorts that have scheduled sessions this week
@@ -35,6 +36,7 @@ caller with no cohorts MUST receive an empty timetable (not an error) and an emp
 
 #### Scenario: A teacher sees the sessions of the cohorts they teach
 
+@e2e tests/e2e/spec-coverage/personal-timetable.spec.ts
 <!-- @e2e exclude covered by TimetableControllerTest::testTeacherSeesTaughtCohortSessions (phpunit) -->
 
 - **GIVEN** a teacher listed in `teacherIds` of one or more cohorts with scheduled sessions

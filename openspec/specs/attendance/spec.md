@@ -341,6 +341,7 @@ Per learner of a cohort, the report MUST show the hours attended (the `lesuren` 
 A user in `instructors` or `compliance-officers` MUST be able to open a self check-in window for a session from the register screen, choosing `rotating-qr` for a lesson in a room or `link` for an online lesson. A window MUST close at its `closesAt`, which MUST NOT be later than the session's end, or earlier when the teacher closes it. A learner MUST NOT be able to read a `CheckInWindow` through any route.
 
 #### Scenario: A teacher shows the check-in code on the board
+@e2e tests/e2e/self-check-in.spec.ts
 <!-- @e2e tests/e2e/self-check-in.spec.ts (the code that changes every thirty seconds is pinned by CheckInCodeServiceTest::testOnlyTheRotatingCodeChangesWithTheClock) -->
 
 - **GIVEN** a teacher on the register screen of "Wiskunde B, 4 havo" on Tuesday at 08:30
@@ -853,6 +854,7 @@ The `AttendanceFlags` list MUST show the lifecycle as a column and MUST let the 
 
 #### Scenario: Filter on open flags
 
+@e2e tests/e2e/attendance-flag-open-filter.spec.ts
 - **GIVEN** flags in `open`, `in-handling` and `resolved`
 - **WHEN** the user filters the list on `open`
 - **THEN** only the open flags are listed
