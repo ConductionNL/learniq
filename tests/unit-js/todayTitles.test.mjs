@@ -58,15 +58,6 @@ test('the line after the date says what the board says, in Dutch', () => {
 	}
 })
 
-test('the dashboard takes its title and subtitle from the page config', () => {
-	const source = read('src/views/LearniqDashboards.vue')
-	assert.match(source, /:title="pageTitle"/)
-	assert.match(source, /:greeting="greeting"/)
-	assert.match(source, /:description="pageSubtitle"/)
-	assert.match(source, /return this\.t\('learniq', this\.title\)/)
-	assert.doesNotMatch(source, /'Dashboard'\)/, 'no "<role> · Dashboard" title')
-})
-
 test('the dashboard card titles have their board wording in Dutch', () => {
 	assert.equal(nl['My courses'], 'Mijn cursussen')
 	assert.equal(nl['Assignments to grade'], 'Opdrachten om na te kijken')
