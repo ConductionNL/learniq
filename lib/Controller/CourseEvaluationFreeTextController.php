@@ -28,7 +28,7 @@ namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Service\Analytics\FreeTextAnswers;
-use OCA\Learniq\Support\EntityRow;
+use OCA\Learniq\Support\ReadsCallerRows;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -43,6 +43,8 @@ use Throwable;
  * @spec openspec/specs/course-evaluation/spec.md#requirement-frontend-is-declarative-with-one-named-custom-view-for-the-quality-report
  */
 class CourseEvaluationFreeTextController extends Controller {
+
+	use ReadsCallerRows;
 
 	private const REGISTER = 'learniq';
 	private const LIMIT = 1000;
@@ -109,23 +111,4 @@ class CourseEvaluationFreeTextController extends Controller {
 			'campaignId' => $this->answers->latestCampaign(campaigns: $campaigns, courseId: $courseId),
 		];
 	}//end load()
-
-	/**
-	 * Every row of a schema the caller may read.
-	 *
-	 * @param string               $schema  The schema.
-	 * @param array<string,string> $filters Extra filters.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function read(string $schema, array $filters): array {
-		$rows = $this->objectService->findAll(
-			[
-				'filters' => ['register' => self::REGISTER, 'schema' => $schema] + $filters,
-				'limit' => self::LIMIT,
-			]
-		);
-
-		return array_map(static fn (mixed $row): array => (new EntityRow())->asArray(row: $row), $rows);
-	}//end read()
 }//end class
