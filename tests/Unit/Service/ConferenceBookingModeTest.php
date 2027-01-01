@@ -35,6 +35,8 @@ class ConferenceBookingModeTest extends TestCase {
 		$this->assertSame('preference', $mode->modeOf([]));
 		$this->assertSame('preference', $mode->modeOf(['bookingMode' => 'Direct']));
 		$this->assertSame('preference', $mode->modeOf(['bookingMode' => true]));
+		$this->assertSame('preference', $mode->modeOf(['bookingMode' => null]));
+		$this->assertSame('preference', $mode->modeOf(['bookingMode' => 'lottery']));
 	}//end testOnlyDirectIsDirect()
 
 	/**
@@ -48,6 +50,7 @@ class ConferenceBookingModeTest extends TestCase {
 		$this->assertTrue($mode->isDirect(['bookingMode' => 'direct']));
 		$this->assertFalse($mode->isDirect(['bookingMode' => 'preference']));
 		$this->assertFalse($mode->isDirect([]));
+		$this->assertFalse($mode->isDirect(['bookingMode' => 'lottery']));
 	}//end testIsDirectFollowsTheMode()
 
 	/**
@@ -63,6 +66,7 @@ class ConferenceBookingModeTest extends TestCase {
 		$this->assertSame(1, $mode->maxBookingsPerChild(['maxBookingsPerChild' => 0]));
 		$this->assertSame(1, $mode->maxBookingsPerChild(['maxBookingsPerChild' => -2]));
 		$this->assertSame(1, $mode->maxBookingsPerChild(['maxBookingsPerChild' => '4']));
+		$this->assertSame(1, $mode->maxBookingsPerChild(['maxBookingsPerChild' => 2.5]));
 		$this->assertSame(1, $mode->maxBookingsPerChild([]));
 	}//end testTheAllowanceIsAtLeastOne()
 }//end class
