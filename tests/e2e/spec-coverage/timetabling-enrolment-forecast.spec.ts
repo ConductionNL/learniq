@@ -42,13 +42,19 @@ test.describe('timetabling-enrolment-forecast', () => {
 			`${created.status()} ${await created.text()}`,
 		).toBeTruthy()
 
+		const body = await created.json()
+		const id = body.id ?? body['@self']?.id
+		expect(id, 'the created scenario has an id').toBeTruthy()
+
+		// The list page names the scenario; the scenario page computes it.
 		await page.goto('/index.php/apps/learniq/reports/enrolment-forecast')
-		await expect(
-			page.getByRole('heading', { name: 'Enrolment forecast' }),
-		).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByText('Prognose e2e').first()).toBeVisible({ timeout: 15_000 })
+		await page.goto(`/index.php/apps/learniq/reports/enrolment-forecast/${id}`)
+		await expect(page.getByText('Rates per programme year').first()).toBeVisible({ timeout: 15_000 })
 		await page.getByRole('button', { name: 'Compute forecast' }).click()
-		await expect(page.getByTestId('forecast-years')).toBeVisible({
+		await expect(page.getByText('The forecast is computed.').first()).toBeVisible({
 			timeout: 15_000,
 		})
+		await expect(page.getByText('Forecast per programme year').first()).toBeVisible()
 	})
 })

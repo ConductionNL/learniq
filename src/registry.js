@@ -213,10 +213,6 @@ const CurriculumCoverageMatrixView = lazyComponent(
 	() => import('./views/CurriculumCoverageMatrixView.vue'),
 	'CurriculumCoverageMatrixView',
 )
-const EnrolmentForecastView = lazyComponent(
-	() => import('./views/EnrolmentForecastView.vue'),
-	'EnrolmentForecastView',
-)
 const ExportRequestView = lazyComponent(
 	() => import('./views/ExportRequestView.vue'),
 	'ExportRequestView',
@@ -661,7 +657,6 @@ export default {
 	ContactHoursReport: page(ContactHoursReport),
 	CourseBuilder: page(CourseBuilder),
 	CoursePackageImportView: page(CoursePackageImportView),
-	EnrolmentForecastView: page(EnrolmentForecastView),
 	MyEvaluationsView: page(MyEvaluationsView),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
