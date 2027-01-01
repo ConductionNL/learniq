@@ -186,6 +186,23 @@ class HourPlanControllerTest extends TestCase {
 	}//end testNoYearReadsTheNextSchoolYearFromTheSchoolsStart()
 
 	/**
+	 * The word `current` reads the school year today falls in, for a page tab that cannot know the year.
+	 *
+	 * @return void
+	 */
+	public function testTheWordCurrentReadsTheSchoolYearTodayFallsIn(): void {
+		$response = $this->controller(
+			uid: 'coord',
+			groups: ['team-leads'],
+			today: '2026-08-20',
+			start: '09-01',
+			asked: '2025-2026'
+		)->activities(academicYear: 'current');
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: '2025-2026', actual: $response->getData()['currentAcademicYear']);
+	}//end testTheWordCurrentReadsTheSchoolYearTodayFallsIn()
+
+	/**
 	 * A year asked for is read as asked, whatever today is.
 	 *
 	 * @return void

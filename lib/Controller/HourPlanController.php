@@ -87,9 +87,10 @@ class HourPlanController extends Controller {
 	 *
 	 * Without a school year it answers the next one, the year being planned,
 	 * counted from the day the school's year starts (`school_year_start`).
-	 * Every answer names `currentAcademicYear`, the year today falls in.
+	 * `current` reads the year today falls in. Every answer names
+	 * `currentAcademicYear`, the year today falls in.
 	 *
-	 * @param string $academicYear The school year, `YYYY-YYYY`; empty for the next one.
+	 * @param string $academicYear The school year, `YYYY-YYYY`; `current` for this one; empty for the next one.
 	 *
 	 * @return JSONResponse 200 with `academicYear`, `currentAcademicYear`, `activities` and `cohortsWithoutPlan`;
 	 *                      400 for an unreadable year; 401 without a user; 403 outside the staff groups.
@@ -116,7 +117,7 @@ class HourPlanController extends Controller {
 	 * comma, semicolon, quote or line break is quoted, and a value a
 	 * spreadsheet would read as a formula starts with an apostrophe.
 	 *
-	 * @param string $academicYear The school year, `YYYY-YYYY`; empty for the next one.
+	 * @param string $academicYear The school year, `YYYY-YYYY`; `current` for this one; empty for the next one.
 	 *
 	 * @return DataDownloadResponse|JSONResponse 200 with `teaching-activities-<year>.csv`;
 	 *                                           400 for an unreadable year; 401 without a user; 403 outside the staff groups.
@@ -192,6 +193,10 @@ class HourPlanController extends Controller {
 		}
 
 		$current = $this->schoolYear->yearOf(date: $this->time->getDateTime()->format('Y-m-d'));
+		if ($academicYear === 'current') {
+			$academicYear = $current;
+		}
+
 		if ($academicYear === '') {
 			$first        = ((int) substr($current, 0, 4) + 1);
 			$academicYear = sprintf('%04d-%04d', $first, $first + 1);
