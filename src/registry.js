@@ -235,11 +235,6 @@ const EnrolmentForecastView = lazyComponent(
 	() => import('./views/EnrolmentForecastView.vue'),
 	'EnrolmentForecastView',
 )
-// assessment-course-evaluation-answer-page: a campaign's figures for staff.
-const EvaluationCampaignResultsView = lazyComponent(
-	() => import('./views/EvaluationCampaignResultsView.vue'),
-	'EvaluationCampaignResultsView',
-)
 const ExportRequestView = lazyComponent(
 	() => import('./views/ExportRequestView.vue'),
 	'ExportRequestView',
@@ -677,7 +672,6 @@ export default {
 	CourseBuilder: page(CourseBuilder),
 	CoursePackageImportView: page(CoursePackageImportView),
 	EnrolmentForecastView: page(EnrolmentForecastView),
-	EvaluationCampaignResultsView: page(EvaluationCampaignResultsView),
 	MyEvaluationsView: page(MyEvaluationsView),
 	CourseQualityReport: page(CourseQualityReport),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
