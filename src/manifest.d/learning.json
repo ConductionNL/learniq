@@ -2193,10 +2193,41 @@
 					}
 				],
 				"layout": [
-					{ "id": 1, "widgetId": "coverage-framework", "gridX": 0, "gridY": 0, "gridWidth": 6, "gridHeight": 2, "showTitle": false },
-					{ "id": 2, "widgetId": "coverage-subject", "gridX": 6, "gridY": 0, "gridWidth": 6, "gridHeight": 2, "showTitle": false },
-					{ "id": 3, "widgetId": "coverage-matrix", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 8, "showTitle": false },
-					{ "id": 4, "widgetId": "coverage-gaps", "gridX": 0, "gridY": 10, "gridWidth": 12, "gridHeight": 6 }
+					{
+						"id": 1,
+						"widgetId": "coverage-framework",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 2,
+						"widgetId": "coverage-subject",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 3,
+						"widgetId": "coverage-matrix",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					},
+					{
+						"id": 4,
+						"widgetId": "coverage-gaps",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				]
 			}
 		},
