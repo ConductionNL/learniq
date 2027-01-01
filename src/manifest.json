@@ -347,7 +347,7 @@
             "description": "Which students are at risk of falling short of the binding study advice.",
             "icon": "AlertOutline",
             "category": "progress",
-            "route": "BsaRiskDashboard",
+            "route": "BsaProgressFlags",
             "visibleIf": {
               "workspace.segment": {
                 "in": [

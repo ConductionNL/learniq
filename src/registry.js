@@ -161,14 +161,7 @@ const BookConferenceSlotsView = lazyComponent(
 	() => import('./views/BookConferenceSlotsView.vue'),
 	'BookConferenceSlotsView',
 )
-// bsa-study-progress-guard / competency-framework: these two custom views
-// existed but were never added to this registry (a pre-existing gap
-// discovered while wiring learning-progress-and-analytics's own new custom
-// view below — both routes were unreachable at HEAD; fixed here alongside).
-const BsaRiskDashboard = lazyComponent(
-	() => import('./views/BsaRiskDashboard.vue'),
-	'BsaRiskDashboard',
-)
+// competency-framework and learning-progress-and-analytics custom views.
 const CheckInPage = lazyComponent(
 	() => import('./views/CheckInPage.vue'),
 	'CheckInPage',
@@ -671,7 +664,6 @@ export default {
 	AdmissionsReviewBoard: page(AdmissionsReviewBoard),
 	AssessmentScoringView: page(AssessmentScoringView),
 	BookConferenceSlotsView: page(BookConferenceSlotsView),
-	BsaRiskDashboard: page(BsaRiskDashboard),
 	ConferenceScheduleBoard: page(ConferenceScheduleBoard),
 	ContactHoursReport: page(ContactHoursReport),
 	CourseBuilder: page(CourseBuilder),
