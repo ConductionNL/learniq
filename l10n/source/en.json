@@ -6986,7 +6986,10 @@
         "Your request is waiting for approval.": "Your request is waiting for approval.",
         "You withdrew your sign-up.": "You withdrew your sign-up.",
         "Forecast scenario": "Forecast scenario",
-        "The forecast is computed.": "The forecast is computed."
+        "The forecast is computed.": "The forecast is computed.",
+        "Forecast per programme year": "Forecast per programme year",
+        "Forecast per subject": "Forecast per subject",
+        "Compute the forecast to see it here.": "Compute the forecast to see it here."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

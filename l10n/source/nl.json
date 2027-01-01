@@ -7707,7 +7707,10 @@
         "Your request is waiting for approval.": "Je aanvraag wacht op goedkeuring.",
         "You withdrew your sign-up.": "Je aanmelding is ingetrokken.",
         "Forecast scenario": "Prognosescenario",
-        "The forecast is computed.": "De prognose is berekend."
+        "The forecast is computed.": "De prognose is berekend.",
+        "Forecast per programme year": "Prognose per leerjaar",
+        "Forecast per subject": "Prognose per vak",
+        "Compute the forecast to see it here.": "Bereken de prognose om hem hier te zien."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

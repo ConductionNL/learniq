@@ -3670,7 +3670,7 @@
 			"route": "/reports/enrolment-forecast/:id",
 			"type": "detail",
 			"title": "Forecast scenario",
-			"_note": "declarative-pages-g3-2-enrolment-forecast: one scenario. The rates per programme year and the expected intake are editable data-matrix widgets over GET/PUT /api/enrolment-forecasts/matrix/{rates|intake} (a cell saves at once, replacing Save scenario); Compute forecast calls POST /api/enrolment-forecasts/{id}/compute behind report.enrolment-forecast. The result matrices and the CSV export follow (design.md).",
+			"_note": "declarative-pages-g3-2-enrolment-forecast: one scenario. The rates per programme year and the expected intake are editable data-matrix widgets over GET/PUT /api/enrolment-forecasts/matrix/{rates|intake} (a cell saves at once, replacing Save scenario); Compute forecast calls POST /api/enrolment-forecasts/{id}/compute behind report.enrolment-forecast. The stored result shows as two read-only data-matrix widgets over GET /api/enrolment-forecasts/matrix/{years|subjects}. The CSV export follows (design.md).",
 			"config": {
 				"register": "learniq",
 				"schema": "enrolment-forecast",
@@ -3752,6 +3752,40 @@
 									"row": "{object.row}",
 									"column": "{object.column}",
 									"value": "{value}"
+								}
+							}
+						}
+					},
+					{
+						"id": "forecast-years",
+						"type": "data-matrix",
+						"title": "Forecast per programme year",
+						"icon": "ChartBar",
+						"content": {
+							"rowHeader": "Programme",
+							"readOnly": true,
+							"emptyText": "Compute the forecast to see it here.",
+							"source": {
+								"url": "/apps/learniq/api/enrolment-forecasts/matrix/years",
+								"params": {
+									"scenario": "@objectId"
+								}
+							}
+						}
+					},
+					{
+						"id": "forecast-subjects",
+						"type": "data-matrix",
+						"title": "Forecast per subject",
+						"icon": "ChartBar",
+						"content": {
+							"rowHeader": "Programme",
+							"readOnly": true,
+							"emptyText": "Compute the forecast to see it here.",
+							"source": {
+								"url": "/apps/learniq/api/enrolment-forecasts/matrix/subjects",
+								"params": {
+									"scenario": "@objectId"
 								}
 							}
 						}

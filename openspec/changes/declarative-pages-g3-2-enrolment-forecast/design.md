@@ -15,7 +15,7 @@ The widget's other mode fits: `source` (`{ url, params }`, read once) plus `save
 Both sit behind the same `report.enrolment-forecast` check as compute. Saving per cell replaces the old Save scenario button, which then has no job left.
 
 ### Compute and the result
-Compute forecast is an `api-call` header action on the detail page (`POST /api/enrolment-forecasts/@objectId/compute`, confirm off). A success sends `cn:page:refresh`, so the page reads the scenario again. The compute endpoint stores the result on the scenario. The result's two tables (per programme year and per subject, with column totals) are read-only `data-matrix` widgets over a third `source`: `GET /api/enrolment-forecasts/{id}/matrix/years` and `.../subjects`, built from the stored result.
+Compute forecast is an `api-call` header action on the detail page (`POST /api/enrolment-forecasts/@objectId/compute`, confirm off). A success sends `cn:page:refresh`, so the page reads the scenario again. The compute endpoint stores the result on the scenario. The result's two tables (per programme year and per subject, with column totals) are read-only `data-matrix` widgets over the same endpoint: `GET /api/enrolment-forecasts/matrix/years?scenario=<id>` and `.../subjects`, built from the stored result.
 
 ### Export CSV
 The old page built the CSV in the browser from the result. It moves to the server as `GET /api/enrolment-forecasts/{id}/export.csv`, linked as a header action, so no registered widget is needed.
