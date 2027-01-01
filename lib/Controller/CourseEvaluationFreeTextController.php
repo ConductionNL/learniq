@@ -88,13 +88,25 @@ class CourseEvaluationFreeTextController extends Controller {
 			return new JSONResponse(data: ['message' => 'The answers could not be read.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		return new JSONResponse(
-			data: [
-				'results'    => $this->answers->flatten(responses: $responses, teacherId: $teacherId),
-				'campaignId' => $this->answers->latestCampaign(campaigns: $campaigns, courseId: $courseId),
-			]
-		);
+		return new JSONResponse(data: $this->answer(responses: $responses, campaigns: $campaigns, courseId: $courseId, teacherId: $teacherId));
 	}//end index()
+
+	/**
+	 * The answer body.
+	 *
+	 * @param array<int,array<string,mixed>> $responses The course's responses.
+	 * @param array<int,array<string,mixed>> $campaigns The campaigns.
+	 * @param string                         $courseId  The course.
+	 * @param string                         $teacherId One teacher, or empty.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function answer(array $responses, array $campaigns, string $courseId, string $teacherId): array {
+		return [
+			'results'    => $this->answers->flatten(responses: $responses, teacherId: $teacherId),
+			'campaignId' => $this->answers->latestCampaign(campaigns: $campaigns, courseId: $courseId),
+		];
+	}//end answer()
 
 	/**
 	 * Every row of a schema the caller may read.

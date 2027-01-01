@@ -44,26 +44,35 @@ final class FreeTextAnswers {
 		$answers = [];
 		foreach ($responses as $response) {
 			$owner = (string)($response['teacherId'] ?? '');
-			if ($teacherId !== '' && $owner !== $teacherId) {
-				continue;
-			}
-
-			foreach ((array)($response['answers'] ?? []) as $index => $answer) {
-				$text = '';
-				if (is_array($answer) === true) {
-					$text = trim((string)($answer['textValue'] ?? ''));
-				}
-
-				if ($text === '') {
-					continue;
-				}
-
-				$answers[] = ['id' => ((string)($response['id'] ?? '')) . '-' . (string)$index, 'teacherId' => $owner, 'text' => $text];
+			if ($teacherId === '' || $owner === $teacherId) {
+				$answers = array_merge($answers, $this->textsOf(response: $response, owner: $owner));
 			}
 		}
 
 		return $answers;
 	}//end flatten()
+
+	/**
+	 * The non-empty text answers of one response.
+	 *
+	 * @param array<string,mixed> $response The evaluation response.
+	 * @param string              $owner    Its teacher id.
+	 *
+	 * @return array<int,array<string,string>>
+	 *
+	 * @spec openspec/specs/course-evaluation/spec.md#requirement-frontend-is-declarative-with-one-named-custom-view-for-the-quality-report
+	 */
+	private function textsOf(array $response, string $owner): array {
+		$texts = [];
+		foreach ((array)($response['answers'] ?? []) as $index => $answer) {
+			$text = trim((string)(((array)$answer)['textValue'] ?? ''));
+			if ($text !== '') {
+				$texts[] = ['id' => (string)($response['id'] ?? '') . '-' . (string)$index, 'teacherId' => $owner, 'text' => $text];
+			}
+		}
+
+		return $texts;
+	}//end textsOf()
 
 	/**
 	 * The id of the campaign that scopes the course and closes last, '' when none does.
