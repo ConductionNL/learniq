@@ -33,6 +33,10 @@ const ExamCaseDecisions = lazyComponent(
 	() => import('./components/sections/ExamCaseDecisions.vue'),
 	'ExamCaseDecisions',
 )
+const AccessibilityConformance = lazyComponent(
+	() => import('./components/sections/AccessibilityConformance.vue'),
+	'AccessibilityConformance',
+)
 const CredentialWalletOffer = lazyComponent(
 	() => import('./components/sections/CredentialWalletOffer.vue'),
 	'CredentialWalletOffer',
@@ -281,14 +285,6 @@ const LearningRecordImportView = lazyComponent(
 const LearningRecordShareVerifyView = lazyComponent(
 	() => import('./views/LearningRecordShareVerifyView.vue'),
 	'LearningRecordShareVerifyView',
-)
-// accessibility-conformance-statement: the toegankelijkheidsverklaring
-// disclosure surface — a purpose-built read surface over the published
-// AccessibilityStatement plus its linked AccessibilityLimitation rows
-// (mirrors LearniqCompliance's role), reachable by every authenticated user.
-const LearniqAccessibilityStatement = lazyComponent(
-	() => import('./views/LearniqAccessibilityStatement.vue'),
-	'LearniqAccessibilityStatement',
 )
 // sovereign-ai-guarantee: the AI-processing disclosure surface a school hands
 // to its DPO — mirrors LearniqAccessibilityStatement's singleton, no-:id-route
@@ -705,7 +701,6 @@ export default {
 	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
 	RolloverWizard: page(RolloverWizard),
-	LearniqAccessibilityStatement: page(LearniqAccessibilityStatement),
 	LearniqAiProcessingDisclosure: page(LearniqAiProcessingDisclosure),
 	// The compliance page's three cards (learniq#4154): the per-department roll-up and the
 	// per-rule coverage each read their own endpoint, and the link opens LaunchPad.
@@ -824,6 +819,11 @@ export default {
 		kind: 'section',
 		component: ExamCaseDecisions,
 		_note: 'The decision forms on ExemptionCaseDetail and FraudCaseDetail: start the assessment, grant or reject with a rationale, schedule and hold the hearing, decide with a verdict and sanction, dismiss, and withdraw an exemption request. The forms render for the exam board only; withdrawing is open to staff too.',
+	},
+	AccessibilityConformance: {
+		kind: 'section',
+		component: AccessibilityConformance,
+		_note: 'Conformance per WCAG criterion on the declared AccessibilityStatement page: the summary and the criteria the endpoint source attached to the statement; admins and compliance officers record a result through CriterionResultDialog.',
 	},
 	CredentialWalletOffer: {
 		kind: 'section',

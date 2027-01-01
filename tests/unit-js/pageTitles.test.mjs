@@ -43,7 +43,9 @@ test('the app runs the board look', () => {
 
 test('no custom page names itself with an <h2>', () => {
 	const components = [...new Set(pages.filter((p) => p.type === 'custom').map((p) => p.component))]
-	assert.ok(components.length > 50, 'the custom pages are found')
+	// A sanity floor that the manifest was read, not a target: it drops as
+	// custom pages become declared ones (51 before the accessibility statement).
+	assert.ok(components.length > 40, 'the custom pages are found')
 	const offenders = components.filter((c) => firstHeading(c) === 'h2')
 	assert.deepEqual(offenders, [])
 })

@@ -35,6 +35,7 @@ use OCA\Learniq\Kernel\Contracts\ConformanceEvidenceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -120,6 +121,55 @@ class AccessibilityEvidenceController extends Controller {
 			'application/json'
 		);
 	}//end evidence()
+
+	/**
+	 * The published statement with its conformance table, for the signed-in statement page.
+	 *
+	 * The declared detail page reads this as its one record (`statement`) and
+	 * the criteria and summary beside it. Only a published statement is served,
+	 * with the same public fields as the export plus its tenant, which a
+	 * recorded criterion result carries.
+	 *
+	 * @return JSONResponse The table, 404 when nothing is published, 503 when the register cannot be read.
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+	 */
+	#[NoAdminRequired]
+	public function statement(): JSONResponse {
+		try {
+			$published = $this->evidence->publishedStatement(statementId: null);
+			if ($published === null) {
+				return new JSONResponse(data: ['error' => 'No accessibility statement is published.'], statusCode: Http::STATUS_NOT_FOUND);
+			}
+
+			return new JSONResponse(data: $this->pageTable(published: $published));
+		} catch (Throwable $failure) {
+			$this->logger->error(
+				'AccessibilityEvidenceController: the statement could not be read: ' . $failure->getMessage(),
+				['exception' => $failure]
+			);
+			return new JSONResponse(data: ['error' => 'The statement could not be read.'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+	}//end statement()
+
+	/**
+	 * The conformance table of a published statement, with the statement's tenant.
+	 *
+	 * The signed-in page records criterion results against that tenant; the
+	 * public export leaves it out.
+	 *
+	 * @param array<string,mixed> $published The published statement.
+	 *
+	 * @return array<string,mixed> The table for the statement page.
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+	 */
+	private function pageTable(array $published): array {
+		$table = $this->evidence->forStatement(statement: $published);
+		$table['statement']['tenant_id'] = $published['tenant_id'] ?? null;
+
+		return $table;
+	}//end pageTable()
 
 	/**
 	 * The public accessibility statement page, with the evidence download links.
