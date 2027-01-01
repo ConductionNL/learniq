@@ -281,6 +281,7 @@ export default {
 		 * route's :id param (the page mounts this as a dashboard body section).
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/declarative-pages-g1-1-grade-impact-detail/specs/grading/spec.md#requirement-the-grade-impact-page-is-manifest-config
 		 */
 		entryId() {
 			return this.id || this.$route?.params?.id || ''
