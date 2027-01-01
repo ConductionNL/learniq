@@ -21,12 +21,12 @@ const pages = JSON.parse(
 ).pages
 const registry = readFileSync(resolve(root, 'src/registry.js'), 'utf8')
 
-const ROLES = { DashboardAdmin: 'admin', DashboardTeacher: 'teacher' }
+const ROLES = { DashboardTeacher: 'teacher' }
 const golden = JSON.parse(
 	readFileSync(resolve(root, 'tests/unit-js/fixtures/dashboardConfigs.json'), 'utf8'),
 )
 
-test('the admin and teacher dashboard pages mount LearniqDashboards with their role in config', () => {
+test('the teacher dashboard page mounts LearniqDashboards with its role in config', () => {
 	for (const [id, role] of Object.entries(ROLES)) {
 		const page = pages.find((candidate) => candidate.id === id)
 		assert.ok(page, `${id} is declared`)
@@ -46,6 +46,53 @@ test('the learner dashboard is a declared dashboard page with the tiles and grid
 	assert.match(registry, /MyMandatoryTrainingWidget: \{/, 'the training widget is registered')
 })
 
+test('the admin dashboard is a declared dashboard page with the tiles and grid its component built', () => {
+	const page = pages.find((candidate) => candidate.id === 'DashboardAdmin')
+	assert.equal(page.type, 'dashboard')
+	assert.equal(page.component, undefined, 'it mounts no component')
+	assert.deepEqual(page.config.layout.slice(0, golden.admin.layout.length), golden.admin.layout)
+	const lists = { 'manage-courses': 'ManageCoursesWidget', 'manage-cohorts': 'ManageCohortsWidget', 'manage-programmes': 'ManageProgrammesWidget' }
+	golden.admin.widgets.forEach((widget, index) => {
+		const declared = page.config.widgets[index]
+		if (widget.type === 'stat') {
+			assert.deepEqual(declared, widget, `${widget.id} is the same stat tile`)
+			return
+		}
+		assert.deepEqual(declared, { id: widget.id, title: widget.title, type: lists[widget.id] })
+		assert.match(registry, new RegExp(`${lists[widget.id]}: \\{`), `${lists[widget.id]} is registered`)
+	})
+})
+
+test('the admin page shows the planner and administration cards only to a reader their endpoint answers', () => {
+	const { config } = pages.find((candidate) => candidate.id === 'DashboardAdmin')
+	const planner = config.widgets.find((widget) => widget.id === 'planner-today')
+	const administration = config.widgets.find((widget) => widget.id === 'administration-today')
+	assert.equal(planner.type, 'PlannerTodayWidget')
+	assert.deepEqual(planner.visibleWhen, { endpoint: '/apps/learniq/api/course-days/today', field: 'today', op: 'notEmpty' })
+	assert.equal(administration.type, 'AdministrationTodayWidget')
+	const url = '/apps/learniq/api/exam-registrations/today'
+	assert.deepEqual(
+		administration.visibleWhen.any.map((part) => [part.endpoint, part.field, part.op]),
+		[[url, 'first', 'notEmpty'], [url, 'toIssue', 'notEmpty'], [url, 'expiring.rows', 'notEmpty'], [url, 'comingExams', 'notEmpty']],
+		'the four parts hasAnything() checks',
+	)
+	assert.equal(config.gridFloat, false, 'a hidden card leaves no gap')
+	for (const id of ['planner-today', 'administration-today']) {
+		const cell = config.layout.find((item) => item.widgetId === id)
+		assert.equal(cell.gridWidth, 12, `${id} spans the grid`)
+	}
+	assert.match(registry, /PlannerTodayWidget: \{/)
+	assert.match(registry, /AdministrationTodayWidget: \{/)
+})
+
+test('the admin page keeps the role lines of the old subtitle, and its greeting', () => {
+	const { config } = pages.find((candidate) => candidate.id === 'DashboardAdmin')
+	assert.equal(config.greeting, 'date')
+	assert.equal(config.title, 'Today')
+	assert.deepEqual(Object.keys(config.descriptionByRole).sort(), ['confidential-counsellor', 'hr', 'team-lead'])
+	assert.deepEqual(config.descriptionSchool, { register: 'learniq', schema: 'school', without: { hr: 'HR employee · school-wide, all locations' } })
+})
+
 test('the learner page keeps the role lines of the old subtitle, and its greeting', () => {
 	const { config } = pages.find((candidate) => candidate.id === 'DashboardStudent')
 	assert.equal(config.greeting, 'date')
@@ -55,7 +102,7 @@ test('the learner page keeps the role lines of the old subtitle, and its greetin
 })
 
 test('the pass-through wrapper components and their registry entries are gone', () => {
-	for (const id of [...Object.keys(ROLES), 'DashboardStudent']) {
+	for (const id of [...Object.keys(ROLES), 'DashboardAdmin', 'DashboardStudent']) {
 		assert.equal(existsSync(resolve(root, `src/views/${id}.vue`)), false, id)
 		assert.doesNotMatch(registry, new RegExp(`\\b${id}\\b`), `${id} in the registry`)
 	}
@@ -64,4 +111,18 @@ test('the pass-through wrapper components and their registry entries are gone', 
 test('LearniqDashboards still takes the role as a prop', () => {
 	const view = readFileSync(resolve(root, 'src/views/LearniqDashboards.vue'), 'utf8')
 	assert.match(view, /role: \{\s*type: String/)
+})
+
+test('the two Today cards read their own endpoint only when the page gives them no answer', () => {
+	const cards = {
+		PlannerTodayWidget: '/apps/learniq/api/course-days/today',
+		AdministrationTodayWidget: '/apps/learniq/api/exam-registrations/today',
+	}
+	for (const [name, url] of Object.entries(cards)) {
+		const source = readFileSync(resolve(root, `src/views/widgets/${name}.vue`), 'utf8')
+		assert.match(source, /if \(this\.today === null\) \{\s*this\.load\(\)/, `${name} loads only without the page's answer`)
+		assert.ok(source.includes(`generateUrl('${url}')`), `${name} reads ${url}`)
+		assert.match(source, /return this\.today \?\? this\.loaded/, `${name} prefers the page's answer`)
+		assert.doesNotMatch(source, /decisionCards\(this\.today|registrationCard\(this\.today/, `${name} renders from the combined answer`)
+	}
 })
