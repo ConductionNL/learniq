@@ -83,4 +83,15 @@ class ImportDecisionTest extends TestCase {
 		$this->assertFalse($cleared->isNonCommercial());
 		$this->assertSame('refused', $cleared->mode);
 	}//end testFlagCanBeClearedAgain()
+
+	/**
+	 * The three modes keep their API values.
+	 *
+	 * @return void
+	 */
+	public function testTheModeConstantsKeepTheirApiValues(): void {
+		$this->assertSame('link', ImportDecision::LINK);
+		$this->assertSame('copy', ImportDecision::COPY);
+		$this->assertSame('refused', ImportDecision::REFUSED);
+	}//end testTheModeConstantsKeepTheirApiValues()
 }//end class
