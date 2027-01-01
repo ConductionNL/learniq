@@ -213,6 +213,7 @@ The `createWerkprocesAssessment` and `signPraktijkovereenkomst` portal actions M
 The frontend MUST be declarative: `src/manifest.json` index/detail pages for `BpvPlacement`, `Praktijkopleider`, `Praktijkovereenkomst`, `WerkprocesAssessment`, `BpvVisitReport`. The only custom page is `SignPokModal` (`type: "custom"`, mounting the shared `CnSignatureCapture` component — mirroring the existing `SignPlanModal` pattern) for the student/school signing legs inside Scholiq's own UI. No PHP CRUD controllers.
 
 #### Scenario: Pages are manifest-declared with one signing exception
+<!-- @e2e exclude covered by tests/unit-js/bpvManifestPages.test.mjs (node unit test, npm run test:js-unit): the BPV record types render from manifest index and detail pages, the only custom page is the signing page mounting the signature capture, and no CRUD controller is routed -->
 - **GIVEN** the BPV frontend is configured
 - **WHEN** the app renders BpvPlacement, Praktijkopleider, Praktijkovereenkomst, WerkprocesAssessment, and BpvVisitReport screens
 - **THEN** index/detail pages come from `src/manifest.json` and the only custom page is `SignPokModal` mounting `CnSignatureCapture`, with no PHP CRUD controllers

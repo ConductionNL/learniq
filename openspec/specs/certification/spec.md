@@ -671,6 +671,7 @@ Migrated certificates MUST count toward compliance coverage while valid, and the
 - **THEN** the regulation shows 80 percent
 
 #### Scenario: A migrated certificate lapses
+<!-- @e2e tests/e2e/credential-migration.spec.ts; also covered by CredentialRenewalListenerTest::testAMigratedCertificateLapsesIntoTheRefresher (phpunit) -->
 
 - **GIVEN** a migrated certificate that expires today, for a course with a refresher
 - **WHEN** it expires

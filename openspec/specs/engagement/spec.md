@@ -178,6 +178,7 @@ endpoints. No PHP CRUD controller is added for `PointRule`, `PointAward`, `Engag
 <!-- Declarative page rendering, the always-visible student KPI widget, and the one custom-view exception (LeaderboardView, including the opt-out toggle) are the drivable DOM scenarios, mirroring study-progress's BsaRiskDashboard e2e coverage pattern; the underlying event/idempotency/computation logic has no DOM surface and is covered by the PHPUnit tests referenced on the preceding requirements. -->
 
 #### Scenario: A learner sees their own points and level regardless of leaderboard opt-out
+<!-- @e2e tests/e2e/spec-coverage/engagement.spec.ts; the answer is covered by EngagementControllerTest::testPointsLevelAndStreakAreReturnedTogether and its siblings (phpunit) -->
 
 - **GIVEN** a learner with a `LearnerEngagement` row and `pref_leaderboardOptOut` set
 - **WHEN** they open their student dashboard
