@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!-- Dashboard manage-programmes widget: top-N programmes with lifecycle status. -->
-<!-- @visual exclude Dashboard card rendered inside LearniqDashboards (manage programmes); the visual surface is LearniqDashboards, which carries the baseline. -->
+<!-- @visual exclude Dashboard card rendered on the role dashboard pages (manage programmes); the visual surface is the role dashboard page, which carries the baseline. -->
 <template>
 	<ManageListWidget
 		schema="Programme"

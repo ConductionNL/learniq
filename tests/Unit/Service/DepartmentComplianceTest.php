@@ -152,8 +152,8 @@ class DepartmentComplianceTest extends TestCase {
 	 */
 	private function makeRollup(array $coveredKeys): ComplianceRollupService {
 		$training = $this->createMock(ExternalTrainingService::class);
-		$training->method('isLearnerCovered')->willReturnCallback(
-			static fn (string $learnerId): bool => in_array($learnerId, $coveredKeys, true)
+		$training->method('coveredPairs')->willReturn(
+			array_fill_keys(array_map(static fn (string $key): string => ExternalTrainingService::pairKey(learnerId: $key, regulationSlug: 'VCA'), $coveredKeys), true)
 		);
 
 		return new ComplianceRollupService($this->makeObjectService(), new RegulationAudienceResolver(), $training);
@@ -236,6 +236,31 @@ class DepartmentComplianceTest extends TestCase {
 		$this->assertSame(1, $byDepartment['Operations/Infra']['covered']);
 
 	}//end testCoverageCountsTheCoveredLearner()
+
+	/**
+	 * The roll-up reads every credential once: its own read is handed to the coverage evidence,
+	 * which asks for the pairs once for the whole roll-up.
+	 *
+	 * @return void
+	 */
+	public function testTheRollUpHandsItsCredentialsToTheCoverageRead(): void {
+		$handed   = [];
+		$training = $this->createMock(ExternalTrainingService::class);
+		$training->expects($this->once())->method('coveredPairs')->willReturnCallback(
+			function (\DateTimeInterface $now, ?array $credentials=null) use (&$handed): array {
+				$handed[] = $credentials;
+				return [ExternalTrainingService::pairKey(learnerId: 'ann', regulationSlug: 'VCA') => true];
+			}
+		);
+		$rollup = new ComplianceRollupService($this->makeObjectService(), new RegulationAudienceResolver(), $training);
+
+		$rows = array_column($rollup->byDepartment(new DateTimeImmutable('2026-09-27', new DateTimeZone('UTC'))), null, 'department');
+
+		$this->assertSame(1, $rows['Operations/Infra']['covered']);
+		$this->assertCount(1, $handed);
+		$this->assertSame(['c1'], array_column(($handed[0] ?? []), 'id'));
+
+	}//end testTheRollUpHandsItsCredentialsToTheCoverageRead()
 
 	/**
 	 * Publishing a department-scoped regulation enrols only that department's

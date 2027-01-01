@@ -5,7 +5,7 @@
 // stubbed fetch: the lessons it shows, and what it says when the server
 // refuses or fails.
 //
-// @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-learner-cannot-preview
+// @spec openspec/specs/content-preview-as-learner/spec.md#scenario-a-learner-cannot-preview
 
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'

@@ -115,6 +115,7 @@ class CourseSharingControllerTest extends TestCase {
 	 * A refusal is a 422 carrying every reason.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-course-with-no-licence-is-refused
 	 */
 	public function testARefusalCarriesTheBlockers(): void {
 		$blockers     = [['code' => 'author-missing', 'id' => 'course-1', 'name' => 'Wiskunde']];

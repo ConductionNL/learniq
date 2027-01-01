@@ -189,6 +189,8 @@ final class CredentialMigrationRunTest extends TestCase {
 	 * A clean file of three rows previews as three ready rows with nothing stored, and a commit then stores all three.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-a-clean-file
 	 */
 	public function testACleanFileOfThreeRowsPreviewsReadyThenIsTakenOver(): void {
 		$rows = [

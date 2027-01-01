@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Portal;
 
+use OCA\Learniq\Portal\StudentSelfBooking;
 use OCA\Learniq\Portal\StudentSubjectPage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -75,4 +76,24 @@ final class StudentSubjectPageTest extends TestCase {
 			actual: [$grades['label'], $grades['recordField'], $grades['recordKey'], $grades['overlineDateField'], $grades['sort']]
 		);
 	}//end testHerGradesAreNarrowedOnTheSubjectAndSortedByDate()
+
+	/**
+	 * Her support lessons are narrowed on the subject, so a lesson of another subject is not listed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-support-lesson-of-another-subject-stays-off-the-page
+	 */
+	public function testHerSupportLessonsAreNarrowedOnTheSubject(): void {
+		$lessons = array_values(array_filter(
+			(new StudentSubjectPage())->page()['blocks'],
+			static fn (array $block): bool => ($block['label'] ?? '') === 'Support lessons'
+		));
+
+		self::assertCount(1, $lessons);
+		self::assertSame(
+			expected: [StudentSelfBooking::LESSONS_COLLECTION, 'courseId', 'courseId'],
+			actual: [$lessons[0]['collection'], $lessons[0]['recordField'], $lessons[0]['recordKey']]
+		);
+	}//end testHerSupportLessonsAreNarrowedOnTheSubject()
 }//end class

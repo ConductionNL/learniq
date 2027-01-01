@@ -33,8 +33,9 @@ const DASHBOARDS = buildManifest(
 test('every dashboard page declares distinct tiles, each with its own widget type', () => {
 	assert.ok(DASHBOARDS.length > 0, 'the app ships dashboard pages')
 	for (const page of DASHBOARDS) {
-		const widgets = page.config?.widgets ?? []
-		assert.ok(widgets.length > 0, `${page.id} declares widgets`)
+		const grids = [page.config?.widgets ?? [], ...(page.config?.views ?? []).map((view) => view.widgets ?? [])]
+		assert.ok(grids.flat().length > 0, `${page.id} declares widgets`)
+		for (const widgets of grids) {
 		const ids = widgets.map((widget) => widget.id)
 		assert.equal(
 			new Set(ids).size,
@@ -57,6 +58,7 @@ test('every dashboard page declares distinct tiles, each with its own widget typ
 				undefined,
 				`${page.id}/${widget.id} names no wrapper component`,
 			)
+		}
 		}
 	}
 })

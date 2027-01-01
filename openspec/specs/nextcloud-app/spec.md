@@ -236,6 +236,8 @@ A learner MUST be able to run the transitions a learner screen fires on a row th
 The system MUST persist `LearniqSettings` (`segment`: `po`/`vo`/`mbo`/`he`/`corporate`, default `corporate`) as a flat, un-lifecycled singleton OpenRegister object, mirroring the `SovereigntyPolicy` singleton convention.
 
 #### Scenario: An administrator records the school's segment
+
+<!-- @e2e exclude covered in part by SegmentFeatureFlagsRegisterTest::testLearniqSettingsIsAFlatSingletonDefaultingToCorporate (phpunit: `LearniqSettings` is a flat singleton whose `segment` enum accepts `po`, with `corporate` as the default). Not asserted: that the value persists, which is OpenRegister's storage -->
 - **GIVEN** the `LearniqSettings` schema is registered
 - **WHEN** an administrator sets `segment` to `po`
 - **THEN** the value persists on the `LearniqSettings` object
@@ -640,6 +642,7 @@ Once an admin chose Company as the kind of organisation, the app MUST hide the s
 A detail page that declares `config.board` MUST render one tab strip holding the page's own cards, with the record history as the last tab, and the record history as the last card of the side column. It MUST NOT show a Follow control, per-card Actions menus, the object sidebar, or the generic data and related cards; the record's fields MUST be shown in the cards the board draws, without inline editors.
 
 #### Scenario: A concern report as the counsellor sees it
+<!-- @e2e exclude covered by tests/unit-js/concernReportBoard.test.mjs (the page config: pills, tabs, facts, side column, no follow and no edit, with the Dutch labels from the catalogue; the render is not claimed) (node unit test, npm run test:js-unit) -->
 - **GIVEN** a concern report about bullying from Fenna de Jong who wants to talk
 - **WHEN** the counsellor opens the report
 - **THEN** the header shows the pills Ontvangen and Wil praten, the tabs read Overzicht and Historie, the overview shows Waar gaat het over, Wanneer gebeurde het and Wat is er gebeurd, and the side column shows Contact met de melder and Historie

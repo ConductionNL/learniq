@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
 #[UsesClass(\OCA\Learniq\Service\Attendance\RollCallReader::class)]
 #[UsesClass(\OCA\Learniq\Service\WeekLessonStates::class)]
+#[UsesClass(\OCA\Learniq\Service\Attendance\RollCallPagedRows::class)]
+#[UsesClass(\OCA\Learniq\Service\TimetableRoomReads::class)]
 class PersonalTimetableCohortReadTest extends TestCase {
 
 	/**

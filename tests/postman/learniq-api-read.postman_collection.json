@@ -7465,6 +7465,188 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "GET /api/hour-plans/activities.csv (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "text/csv"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/learniq/api/hour-plans/activities.csv",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"learniq",
+								"api",
+								"hour-plans",
+								"activities.csv"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/hour-plans/activities.csv as admin answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('admin answers a CSV file with the header row', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');",
+									"    pm.expect(pm.response.headers.get('Content-Disposition')).to.include('teaching-activities-');",
+									"    pm.expect(pm.response.text().split('\\n')[0].split(',').length).to.equal(8);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/hour-plans/activities.csv (non-admin refused)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "text/csv"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/learniq/api/hour-plans/activities.csv",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"learniq",
+								"api",
+								"hour-plans",
+								"activities.csv"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/hour-plans/activities.csv refuses a non-admin caller (403)\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal leaks no data', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"results\":[{');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/hour-plans/activities.csv (anonymous refused)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "text/csv"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/learniq/api/hour-plans/activities.csv",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"learniq",
+								"api",
+								"hour-plans",
+								"activities.csv"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/hour-plans/activities.csv refuses an anonymous caller\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal leaks no data', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"results\":[{');",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},

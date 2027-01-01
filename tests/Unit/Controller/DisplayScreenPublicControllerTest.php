@@ -181,6 +181,8 @@ class DisplayScreenPublicControllerTest extends TestCase {
 	 * The cancelled lesson is marked, sorted by time, with the group's name.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#scenario-the-hall-screen-shows-a-cancelled-lesson
 	 */
 	public function testCancelledLessonIsMarked(): void {
 		$lessons = $this->controller(['id' => 'screen-1', 'cohortIds' => ['c-4h']])->data('screen-1.secret')->getData()['lessons'];

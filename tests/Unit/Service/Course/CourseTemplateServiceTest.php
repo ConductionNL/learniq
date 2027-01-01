@@ -234,6 +234,7 @@ class CourseTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/course-management/spec.md#scenario-a-pre-existing-module-without-an-order-value-sorts-last-not-first
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-pre-existing-module-without-an-order-value-sorts-last-not-first
 	 */
 	public function testAModuleWithANullOrderIsListedAfterOrderOne(): void {
 		[$records] = $this->tree();

@@ -115,4 +115,16 @@ interface CatalogueSignUpServiceInterface {
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-changes-their-mind
 	 */
 	public function withdraw(PortalLearner $learner, string $enrolmentId): PortalOutcome;
+
+	/**
+	 * Withdraw every live enrolment the learner made through a programme sign-up.
+	 *
+	 * @param PortalLearner $learner     The caller.
+	 * @param string        $programmeId The programme uuid.
+	 *
+	 * @return PortalOutcome
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-changes-their-mind
+	 */
+	public function withdrawProgramme(PortalLearner $learner, string $programmeId): PortalOutcome;
 }//end interface

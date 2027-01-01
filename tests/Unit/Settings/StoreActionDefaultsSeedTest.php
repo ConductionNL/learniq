@@ -49,6 +49,7 @@ class StoreActionDefaultsSeedTest extends TestCase {
 	 * Package import still names only admin, so a teacher's upload is refused.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-the-package-import-stays-with-administrators
 	 */
 	public function testPackageImportNamesOnlyAdmin(): void {
 		self::assertSame(expected: ['admin'], actual: $this->seededGroups(action: 'course-package.import'));
@@ -59,6 +60,7 @@ class StoreActionDefaultsSeedTest extends TestCase {
 	 * Sharing names admin and team leads, never the instructors group.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-teacher-cannot-publish
 	 */
 	public function testSharingNamesAdminAndTeamLeadsOnly(): void {
 		self::assertSame(expected: ['admin', 'team-leads'], actual: $this->seededGroups(action: 'course-package.share'));
