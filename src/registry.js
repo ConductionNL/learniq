@@ -59,6 +59,10 @@ const PupilGuardianConversation = lazyComponent(
 	() => import('./components/sections/PupilGuardianConversation.vue'),
 	'PupilGuardianConversation',
 )
+const CriterionResultRowDialog = lazyComponent(
+	() => import('./dialogs/CriterionResultRowDialog.vue'),
+	'CriterionResultRowDialog',
+)
 // lqb-c board dialogs: purpose-built create and decision dialogs (G5, G11).
 const AccessibilityBarrierDialog = lazyComponent(
 	() => import('./dialogs/AccessibilityBarrierDialog.vue'),
@@ -545,6 +549,17 @@ export default {
 			type: 'object',
 			properties: { objectId: { type: 'string' } },
 			required: ['objectId'],
+		},
+	},
+	// The accessibility statement's "Record result" row action: reads the
+	// statement context itself, since a row action hands it only the row.
+	CriterionResultRowDialog: {
+		kind: 'modal',
+		component: CriterionResultRowDialog,
+		propsSchema: {
+			type: 'object',
+			properties: { object: { type: 'object' } },
+			required: ['object'],
 		},
 	},
 	AccessibilityBarrierDialog: {
