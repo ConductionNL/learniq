@@ -588,6 +588,7 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // the currently active provider (sovereign-ai-guarantee).
         // Controller: AiProcessingDisclosureController (slug: aiProcessingDisclosure).
         ['name' => 'aiProcessingDisclosure#index', 'url' => '/api/ai-processing-disclosure', 'verb' => 'GET'],
+        ['name' => 'admissionsReviewBoard#index', 'url' => '/api/admissions-review-board', 'verb' => 'GET'],
 
         // Privacy governance dashboard — read-only composition of the eight
         // rbac-declare-groups group ids' member counts, best-effort 2FA

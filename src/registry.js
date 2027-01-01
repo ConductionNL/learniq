@@ -138,10 +138,6 @@ const TeacherAvailabilityDialog = lazyComponent(
 // deadline/kind/capacity) and the interactive vakkenpakket elective picker
 // with live electiveRules/capacity feedback; every other Application/
 // AdmissionsRound/SubjectChoice screen is a declarative manifest page.
-const AdmissionsReviewBoard = lazyComponent(
-	() => import('./views/AdmissionsReviewBoard.vue'),
-	'AdmissionsReviewBoard',
-)
 const AllocateMarkersView = lazyComponent(
 	() => import('./views/AllocateMarkersView.vue'),
 	'AllocateMarkersView',
@@ -663,7 +659,6 @@ export default {
 	TimetableLookup: page(TimetableLookup),
 	SubmitWorkView: page(SubmitWorkView),
 
-	AdmissionsReviewBoard: page(AdmissionsReviewBoard),
 	AssessmentScoringView: page(AssessmentScoringView),
 	BookConferenceSlotsView: page(BookConferenceSlotsView),
 	BsaRiskDashboard: page(BsaRiskDashboard),

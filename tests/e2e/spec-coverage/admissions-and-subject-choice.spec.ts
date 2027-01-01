@@ -73,7 +73,7 @@ test.describe('admissions-and-subject-choice — review board and subject-choice
 		// like an app outage. ADR-074 rule 4 / hydra gate 58.
 		await expect(page.locator('#learniq-app')).not.toBeEmpty({ timeout: 20_000 })
 
-		// The custom AdmissionsReviewBoard component resolved (not a blank/404
+		// The AdmissionsReviewBoard manifest index page resolved (not a blank/404
 		// shell) — its heading is present, and either the pending-applications
 		// list or the empty state renders.
 		const bodyText = await page.innerText('body')

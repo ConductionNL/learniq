@@ -713,10 +713,61 @@
 		{
 			"id": "AdmissionsReviewBoard",
 			"route": "/admissions/review-board",
-			"type": "custom",
+			"type": "index",
 			"title": "Admissions review board",
-			"component": "AdmissionsReviewBoard",
-			"_note": "admissions-and-subject-choice (task 5.2): the one genuine custom-view exception for admissions -- a coordinator's queue of Applications in intake-completed needing a decision, cross-referencing each Application against its round's deadline, kind, and remaining capacity (a join a generic list widget cannot express), with a link to record the decision. Every other Application/AdmissionsRound screen is a declarative manifest index/detail page."
+			"config": {
+				"_note": "declarative-pages-g1-1: the coordinator's queue of applications in intake-completed, read from GET /api/admissions-review-board (AdmissionsReviewBoardController), which joins each application to its round (kind, deadline) and the seats the round has left, a join a single register query cannot express. A row opens the application page, where AdmissionsDecisionGuard still enforces the toelatingsrecht, schooladvies and capacity rules when the decision is recorded. spec: openspec/specs/enrolment/spec.md#scenario-a-coordinator-reviews-pending-applications-on-the-review-board",
+				"showTitle": true,
+				"readOnly": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/admissions-review-board",
+					"rowsPath": "results",
+					"totalPath": "total"
+				},
+				"rowRoute": "ApplicationDetail",
+				"columns": [
+					{
+						"key": "applicant",
+						"label": "Applicant"
+					},
+					{
+						"key": "roundKind",
+						"label": "Round",
+						"enum": [
+							"mbo-toelatingsrecht",
+							"vo-schooladvies-doorstroomtoets",
+							"generic"
+						],
+						"enumLabels": {
+							"mbo-toelatingsrecht": "MBO toelatingsrecht",
+							"vo-schooladvies-doorstroomtoets": "VO schooladvies/doorstroomtoets",
+							"generic": "Generic"
+						}
+					},
+					{
+						"key": "deadline",
+						"label": "Deadline",
+						"format": "date"
+					},
+					{
+						"key": "seatsRemaining",
+						"label": "Seats remaining",
+						"widget": "number",
+						"widgetProps": {
+							"unit": {
+								"one": "{count} seat",
+								"other": "{count} seats"
+							}
+						}
+					},
+					{
+						"key": "submittedAt",
+						"label": "Submitted",
+						"format": "date"
+					}
+				]
+			}
 		},
 		{
 			"id": "SchoolAdviezen",
