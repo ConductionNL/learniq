@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The requests of the portfolio screens, pinned call by call: the learner's
-// PortfolioBuilder (load, evidence picker, add entry, submit) and the
-// teacher's PortfolioReviewView (load, references, grade). A missing
+// The requests of the portfolio builder, pinned call by call: the learner's
+// PortfolioBuilder (load, evidence picker, add entry, submit). The review is
+// a declared detail page over /api/portfolios/{id}/review. A missing
 // portfolio is input and stays out of the console; every other failure is
 // logged.
 //
@@ -191,70 +191,8 @@ test('submitting a portfolio is refused for missing sections and reloads it when
 	assert.equal(vm.submitting, false)
 })
 
-test('the review loads the portfolio and names each entry by what it refers to', async () => {
-	const vm = instanceOf(await loadSfc('src/views/PortfolioReviewView.vue', STUBS), { id: 'pf1' })
-	answers = [
-		when('Portfolio/pf1', 200, { object: { id: 'pf1', gradeValue: 7 } }),
-		when('portfolio-entry?', 200, [
-			{ id: 'e1', evidenceKind: 'submission', submissionId: 's1' },
-			{ id: 'e2', evidenceKind: 'reflection' },
-			{ id: 'e3', evidenceKind: 'credential', credentialId: '' },
-			{ id: 'e4', evidenceKind: 'credential', credentialId: 'c1' },
-		]),
-		when('Submission/s1', 200, { feedbackText: 'Fb' }),
-		when('Credential/c1', 500, null),
-	]
-	await vm.loadData('pf1')
-	assert.equal(vm.gradeValue, 7)
-	assert.deepEqual(calls.map((c) => c.url), [
-		`${OBJECTS}/Portfolio/pf1`,
-		`${OBJECTS}/portfolio-entry?portfolioId=pf1&_limit=100`,
-		`${OBJECTS}/Submission/s1`,
-		`${OBJECTS}/Credential/c1`,
-	])
-	assert.deepEqual(vm.resolvedReferences, { e1: 'Fb' })
-	assert.equal(errors[0][0], '[PortfolioReviewView] resolveEntryReferences error')
-	assert.equal(errors[0][1].message, 'Credential fetch failed: 500')
-	answers = [when('Portfolio/pf1', 404, null)]
-	errors.length = 0
-	await vm.loadData('pf1')
-	assert.equal(vm.error, 'This portfolio no longer exists, or you do not have access to it.')
-	assert.deepEqual(errors, [])
-	answers = [when('Portfolio/pf1', 401, null)]
-	await vm.loadData('pf1')
-	assert.equal(vm.error, 'Failed to load portfolio. Please try again.')
-	assert.equal(errors[0][0], '[PortfolioReviewView] loadData error')
-	assert.equal(vm.loading, false)
-})
-
-test('grading a portfolio patches the grade, transitions it and reloads it', async () => {
-	const vm = instanceOf(await loadSfc('src/views/PortfolioReviewView.vue', STUBS), { id: 'pf1' })
-	vm.portfolio = { id: 'pf1' }
-	vm.gradeValue = '8.5'
-	answers = [when('Portfolio/pf1', 200, { id: 'pf1', lifecycle: 'graded' })]
-	await vm.gradePortfolio()
-	assert.deepEqual(calls.map((c) => [c.url, c.method, c.headers, c.body]), [
-		[`${OBJECTS}/Portfolio/pf1`, 'PATCH', WRITE, { gradeValue: 8.5 }],
-		[`/nc${transitionUrl('pf1')}`, 'POST', WRITE, { action: 'grade' }],
-		[`${OBJECTS}/Portfolio/pf1`, undefined, READ, undefined],
-	])
-	assert.deepEqual(vm.portfolio, { id: 'pf1', lifecycle: 'graded' })
-	assert.equal(vm.grading, false)
-	for (const [answer, message] of [[when('Portfolio/pf1', 500, null, 'PATCH'), 'Portfolio update failed: 500'], [when('transition', 409, null), 'Portfolio grade transition failed: 409']]) {
-		answers = [answer]
-		await vm.gradePortfolio()
-		assert.equal(vm.gradeError, 'Failed to save grade. Please try again.')
-		assert.equal(errors.at(-1)[0], '[PortfolioReviewView] gradePortfolio error')
-		assert.equal(errors.at(-1)[1].message, message)
-	}
-	vm.portfolio = null
-	calls = []
-	await vm.gradePortfolio()
-	assert.deepEqual(calls, [])
-})
-
-test('both screens name the evidence kinds the same way', async () => {
-	for (const file of ['src/views/PortfolioBuilder.vue', 'src/views/PortfolioReviewView.vue']) {
+test('the builder names the evidence kinds', async () => {
+	for (const file of ['src/views/PortfolioBuilder.vue']) {
 		const vm = instanceOf(await loadSfc(file, STUBS), { id: 'pf1' })
 		assert.deepEqual(
 			['file', 'submission', 'werkproces-assessment', 'external-training-record', 'credential', 'reflection', 'other'].map((kind) => vm.evidenceKindLabel(kind)),

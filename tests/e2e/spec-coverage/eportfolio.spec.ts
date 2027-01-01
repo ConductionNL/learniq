@@ -20,8 +20,8 @@
  * PortfolioShareGrantHandlerTest, PortalContributionProviderTest) — they
  * carry `@e2e exclude` on their respective scenarios in the spec.
  *
- * This file proves the DECLARATIVE index/detail pages and the two named
- * custom views (PortfolioBuilder.vue, PortfolioReviewView.vue) resolve and
+ * This file proves the DECLARATIVE index/detail pages (the review page among
+ * them) and the named custom view PortfolioBuilder.vue resolve and
  * render without a fatal error, mirroring competency-framework.spec.ts's
  * lightweight smoke-coverage pattern — no seeded Portfolio/PortfolioTemplate/
  * PortfolioEntry fixtures are assumed; the admin session's empty-state
@@ -145,7 +145,7 @@ test.describe('eportfolio — custom views resolve (registry.js wiring)', () => 
 	})
 
 	// @e2e openspec/specs/eportfolio/spec.md#scenario-a-teacher-reviews-and-grades-a-submitted-course-bound-portfolio
-	test('PortfolioReviewView route resolves the registered component, not a blank/404 shell', async ({
+	test('the portfolio review route renders the declared detail page, not a blank/404 shell', async ({
 		loggedInPage: page,
 	}) => {
 		const errors = collectFatalErrors(page)

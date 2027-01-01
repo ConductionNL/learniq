@@ -387,10 +387,6 @@ const PortfolioBuilder = lazyComponent(
 	() => import('./views/PortfolioBuilder.vue'),
 	'PortfolioBuilder',
 )
-const PortfolioReviewView = lazyComponent(
-	() => import('./views/PortfolioReviewView.vue'),
-	'PortfolioReviewView',
-)
 const ProctoringReviewQueue = lazyComponent(
 	() => import('./views/ProctoringReviewQueue.vue'),
 	'ProctoringReviewQueue',
@@ -690,7 +686,6 @@ export default {
 		_note: 'Searches learner profiles and cohorts in one box and groups learners, staff and cohorts; object-table and stat read one schema each.',
 	},
 	PortfolioBuilder: page(PortfolioBuilder),
-	PortfolioReviewView: page(PortfolioReviewView),
 	ProctoringReviewQueue: page(ProctoringReviewQueue),
 	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),

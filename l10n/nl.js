@@ -5090,6 +5090,8 @@ OC.L10N.register(
         "Build portfolio: {title}": "Portfolio samenstellen: {title}",
         "Credential": "Credential",
         "Evidence entries": "Bewijsitems",
+        "Grade on the portfolio page": "Cijfer geven op de portfoliopagina",
+        "This portfolio has no entries yet.": "Dit portfolio heeft nog geen items.",
         "Evidence kind": "Soort bewijs",
         "Existing submission": "Bestaande inzending",
         "External training record": "Extern trainingsrecord",

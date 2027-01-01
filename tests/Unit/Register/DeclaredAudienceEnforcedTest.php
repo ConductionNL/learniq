@@ -355,7 +355,7 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 	/**
 	 * A portfolio, a learning record and engagement points are the learner's.
 	 * Teaching staff also read portfolios and entries, because the grading
-	 * teacher reviews a submitted course-bound portfolio in PortfolioReviewView.
+	 * teacher reviews a submitted course-bound portfolio on its review page.
 	 *
 	 * @return void
 	 */

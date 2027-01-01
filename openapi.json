@@ -280,6 +280,10 @@
             "description": "Receives portaliq's work group forwards for one pupil."
         },
         {
+            "name": "portfolio-review",
+            "description": "A portfolio with its entries resolved, for its review page, read with the caller's rights."
+        },
+        {
             "name": "preferences",
             "description": "Generic per-user preferences controller for AppHost-adopting apps."
         },
@@ -5557,6 +5561,48 @@
                                 "schema": {}
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/portfolios/{portfolioId}/review": {
+            "get": {
+                "operationId": "portfolio-review-review",
+                "summary": "A portfolio with its entries, each reference resolved to a label",
+                "description": "A portfolio with its entries, each reference resolved to a label, read with the caller's own rights. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "portfolio-review"
+                ],
+                "parameters": [
+                    {
+                        "name": "portfolioId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The portfolio.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
