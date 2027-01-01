@@ -352,6 +352,7 @@ const TeacherEngagementTileWidget = lazyComponent(
 const TeacherListWidget = lazyComponent(
 	() => import('./views/widgets/TeacherListWidget.vue'),
 	'TeacherListWidget',
+)
 const AdministrationTodayWidget = lazyComponent(
 	() => import('./views/widgets/AdministrationTodayWidget.vue'),
 	'AdministrationTodayWidget',
@@ -779,6 +780,7 @@ export default {
 		kind: 'widget',
 		component: TeacherListWidget,
 		_note: 'A teacher dashboard list (courses, assignments, sessions to mark or cohorts), narrowed to a group teacher\'s own groups.',
+	},
 	// The admin dashboard's cards (learniq#4154), declared on the admin dashboard page.
 	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
 	AdministrationTodayWidget: {
