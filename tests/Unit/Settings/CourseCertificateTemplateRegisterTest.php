@@ -59,6 +59,7 @@ class CourseCertificateTemplateRegisterTest extends TestCase {
 	 * as a plain string, empty until set, under the label "Certificate template".
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-teacher-sets-the-template
 	 */
 	public function testATeacherSetsTheTemplate(): void {
 		$this->assertArrayHasKey(key: 'certificateTemplateSlug', array: $this->course);

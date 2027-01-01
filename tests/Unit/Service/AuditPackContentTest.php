@@ -38,6 +38,7 @@ class AuditPackContentTest extends TestCase {
 	 * even when the verification named one; a valid chain keeps it.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-audit-pack-exported-for-a-regulation
 	 */
 	public function testABrokenChainHidesTheKeyFingerprint(): void {
 		$scope = new AuditPackScope(tenantId: 't-1', regulationSlug: 'bhv', dateFrom: '2026-01-01', dateTo: '2026-06-30');

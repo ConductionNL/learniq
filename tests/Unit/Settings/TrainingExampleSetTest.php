@@ -459,6 +459,7 @@ class TrainingExampleSetTest extends TestCase {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-certificates-evaluations-and-waiting-lists-agree-with-what-happened
 	 * @spec openspec/specs/example-sets/spec.md#scenario-the-quality-score-counts-the-evaluations
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-an-improvement-action-shows-in-the-next-quarter
 	 */
 	public function testEvaluationsAddUpToTheQualityScores(): void {
 		$responded = [];
@@ -560,6 +561,8 @@ class TrainingExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-training-institute-set-loads-and-removes-cleanly
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size-training-institute-set-loads-and-removes-cleanly
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-removal-covers-every-object-once-training-institute-set-loads-and-removes-cleanly
 	 */
 	public function testTheServiceOffersAndRemovesExactlyThisSet(): void {
 		$appManager = $this->createMock(IAppManager::class);
@@ -606,6 +609,7 @@ class TrainingExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-training-institute-set-loads-and-removes-cleanly
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-file-is-reproducible-training-institute-set-loads-and-removes-cleanly
 	 */
 	public function testTheFileIsWhatTheGeneratorProduces(): void {
 		$python = trim((string)shell_exec('command -v python3 2>/dev/null'));
@@ -662,6 +666,7 @@ class TrainingExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-training-set-writes-its-items-as-qti-21
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-reading-a-training-item
 	 */
 	public function testEveryItemIsQti21TheAppCanRead(): void {
 		$reader = new QtiChoiceOrderResolver();

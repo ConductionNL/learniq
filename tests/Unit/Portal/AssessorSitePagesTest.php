@@ -256,6 +256,7 @@ class AssessorSitePagesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-practical-exam-assessment/tasks.md#T6
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-the-form-loses-nothing-when-the-connection-drops
 	 */
 	public function testEveryStepOfTheAssessmentIsKeptAsADraft(): void {
 		$actions = array_column(array: (new AssessorSitePages())->contribution()['actions'], column_key: null, index_key: 'id');
@@ -304,6 +305,7 @@ class AssessorSitePagesTest extends TestCase {
 	 * without an end date, and lists the entries of that share's portfolio.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-candidates-name-on-the-share
 	 */
 	public function testASharesPageSaysUntilWhenAndListsItsEntries(): void {
 		$page = (new AssessorSitePages())->sharePage();

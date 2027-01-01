@@ -43,7 +43,8 @@ test('the app runs the board look', () => {
 
 test('no custom page names itself with an <h2>', () => {
 	const components = [...new Set(pages.filter((p) => p.type === 'custom').map((p) => p.component))]
-	assert.ok(components.length > 50, 'the custom pages are found')
+	// A discovery guard, not a target: custom pages become declared pages one by one.
+	assert.ok(components.length > 30, 'the custom pages are found')
 	const offenders = components.filter((c) => firstHeading(c) === 'h2')
 	assert.deepEqual(offenders, [])
 })

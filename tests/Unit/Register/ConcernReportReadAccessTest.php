@@ -166,6 +166,8 @@ class ConcernReportReadAccessTest extends TestCase {
 	 *
 	 * @spec openspec/changes/support-confidential-concern-report/specs/confidential-counsel/spec.md#scenario-a-teacher-cannot-read-a-report
 	 * @spec openspec/changes/support-confidential-concern-report/specs/confidential-counsel/spec.md#scenario-another-learner-cannot-read-a-report
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-teacher-cannot-read-a-report
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-another-learner-cannot-read-a-report
 	 */
 	public function testNobodyButTheReporterAndTheCounsellorsReadsAReport(): void {
 		$authorization = self::shippedAuthorization();

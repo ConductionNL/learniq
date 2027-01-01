@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service\Today;
 
+use PHPUnit\Framework\Attributes\CoversTrait;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Service\Today\TodayDayText;
 use OCA\Learniq\Service\Today\TodayMoment;
 use OCP\IL10N;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * TodayMoment and TodayDayText.
  */
-#[CoversClass(TodayMoment::class)]
-#[CoversClass(TodayDayText::class)]
+#[CoversTrait(TodayMoment::class)]
+#[CoversTrait(TodayDayText::class)]
 class TodayMomentAndDayTextTest extends TestCase {
 
 	/**

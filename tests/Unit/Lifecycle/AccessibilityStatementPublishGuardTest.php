@@ -50,6 +50,7 @@ class AccessibilityStatementPublishGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/accessibility-conformance/spec.md#requirement-a-statement-must-not-publish-without-evaluation-evidence
+	 * @spec   openspec/specs/accessibility-conformance/spec.md#scenario-publish-is-refused-without-evaluation-evidence
 	 */
 	public function testMissingEvaluationEvidenceRefusesPublish(): void {
 		$objectService = $this->createMock(ObjectService::class);
@@ -102,6 +103,7 @@ class AccessibilityStatementPublishGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/accessibility-conformance/spec.md#requirement-a-statement-must-not-publish-without-evaluation-evidence
+	 * @spec   openspec/specs/accessibility-conformance/spec.md#scenario-publish-succeeds-once-evaluation-evidence-is-complete
 	 */
 	public function testCompleteEvidenceAllowsPublish(): void {
 		// No limitation read: the status is not fully-compliant. The one read
@@ -131,6 +133,8 @@ class AccessibilityStatementPublishGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/accessibility-conformance/spec.md#requirement-known-limitations-must-be-evidence-backed-and-linked-from-the-published-statement
+	 * @spec   openspec/specs/accessibility-conformance/spec.md#scenario-open-limitation-blocks-a-fully-compliant-status
+	 * @spec   openspec/specs/accessibility-conformance/spec.md#scenario-an-undisclosed-drag-only-interaction-is-not-permitted-in-a-fully-compliant-statement
 	 */
 	public function testOpenLimitationBlocksFullyCompliantStatus(): void {
 		$objectService = $this->createMock(ObjectService::class);

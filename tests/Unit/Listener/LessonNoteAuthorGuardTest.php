@@ -145,6 +145,7 @@ class LessonNoteAuthorGuardTest extends TestCase {
 	 * An instructor who does not teach or cover the lesson is refused.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-teacher-cannot-write-on-another-teachers-lesson
 	 */
 	public function testOtherCohortTeacherIsRefused(): void {
 		$event = $this->create(['sessionId' => 's-1', 'cohortId' => 'cohort-1', 'text' => 'x', 'audience' => 'learners']);

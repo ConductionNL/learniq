@@ -19,6 +19,10 @@ updates:
     #                preset-env 8 requires core 8, so the pair moves together
     #                or not at all.
     #
+    # ts-loader 10: peers `typescript: ">=7.1.2 || >=7.2.0-0"` and says to stay
+    #                on ts-loader 9 with TypeScript 6 or earlier. This repository
+    #                is on TypeScript 5, held back by the typescript entry below.
+    #
     # Lift each the moment its blocker ships support. These are compatibility
     # limits, not security ones: `npm audit` reports no advisory against any of
     # the versions pinned here.
@@ -34,6 +38,8 @@ updates:
       # Vite migration, not a bump. versioniq is already on Vite and is the
       # natural pilot.
       - dependency-name: "vue-router"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "ts-loader"
         update-types: ["version-update:semver-major"]
       - dependency-name: "webpack-cli"
         update-types: ["version-update:semver-major"]

@@ -189,6 +189,8 @@ class ElectiveSignUpRulesTest extends TestCase {
 	 * A full lesson refuses a coordinator too.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-full
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-full-lesson-is-refused
 	 */
 	public function testCapacityHoldsForStaff(): void {
 		$this->signUps = [

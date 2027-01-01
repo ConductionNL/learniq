@@ -160,6 +160,7 @@ class PupilDossierNotesRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/pupil-dossier/spec.md#requirement-persist-dossiernote-behaviourincident-and-wellbeingcheckin-domain-objects-in-openregister
+	 * @spec   openspec/specs/pupil-dossier/spec.md#scenario-a-mentor-logs-an-incident-and-its-follow-up
 	 */
 	public function testBehaviourIncidentLifecycleAndFollowUpShape(): void {
 		$schema = $this->config['components']['schemas']['BehaviourIncident'] ?? null;

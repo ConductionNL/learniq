@@ -151,6 +151,7 @@ class SupportNeedsVocabularyTest extends TestCase {
 	 * No product surface carries the wording.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-someone-adds-a-style-field
 	 */
 	public function testNoProductSurfaceCarriesStyleMatchingWording(): void {
 		$files = self::files();
@@ -199,6 +200,8 @@ class SupportNeedsVocabularyTest extends TestCase {
 	 * old rationale kept in x-notes, every string translated.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-teacher-fills-in-a-subgroup
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-engineering-notes-stay-out-of-the-form
 	 */
 	public function testTheDifferentiationFormsReadPlainly(): void {
 		$register = json_decode((string)file_get_contents(self::root() . '/lib/Settings/learniq_register.json'), true);
@@ -249,6 +252,7 @@ class SupportNeedsVocabularyTest extends TestCase {
 	 * Settings carry the evidence note under AI features.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-an-administrator-reads-the-ai-section
 	 */
 	public function testSettingsCarryTheEvidenceNote(): void {
 		$view = (string)file_get_contents(self::root() . '/src/views/LearniqSettings.vue');

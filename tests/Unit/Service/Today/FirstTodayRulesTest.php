@@ -72,6 +72,7 @@ class FirstTodayRulesTest extends TestCase {
 	 * The first rule with a row wins, and the rules after it are not asked.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-meester-daan-before-845
 	 */
 	public function testTheFirstRuleWithARowWinsAndLaterRulesAreNotRead(): void {
 		$asked = [];

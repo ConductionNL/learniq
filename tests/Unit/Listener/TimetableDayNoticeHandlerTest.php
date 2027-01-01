@@ -124,6 +124,7 @@ class TimetableDayNoticeHandlerTest extends TestCase {
 	 * The day's message lands on its first changed lesson only, with both changes.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fenna-reads-her-mondays-changes
 	 */
 	public function testTheDaysMessageLandsOnTheFirstChangedLesson(): void {
 		$this->handler()->handle($this->cancelled(lesson: $this->stored[2]));
@@ -157,6 +158,7 @@ class TimetableDayNoticeHandlerTest extends TestCase {
 	 * When the earlier change is undone, the message moves to the next changed lesson.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-undoing-the-first-change-moves-the-message
 	 */
 	public function testTheMessageMovesWhenTheFirstChangeIsUndone(): void {
 		$this->handler()->handle($this->cancelled(lesson: $this->stored[2]));

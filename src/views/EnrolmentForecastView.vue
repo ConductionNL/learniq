@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- EnrolmentForecastView: next year's learners per programme year and subject
+ EnrolmentForecastView: the one body section of the declared dashboard page of
+ the same name (the page draws the header). Next year's learners per programme
+ year and subject
  (timetabling-enrolment-forecast). Pick or copy a scenario, adjust its rates
  and intake, compute, and read how many learners and groups each programme
  year and subject needs. Every figure is a forecast, labelled with its
@@ -10,7 +12,6 @@
 -->
 <template>
 	<div class="forecast lq-board-page">
-		<CnPageHeader :title="t('learniq', 'Enrolment forecast')" />
 		<NcNoteCard v-if="error" type="error">
 			{{ error }}
 		</NcNoteCard>
@@ -92,7 +93,7 @@
 </template>
 
 <script>
-import { CnDataMatrix, CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
+import { CnDataMatrix, CnDetailCard } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -115,7 +116,6 @@ export default {
 	components: {
 		CnDataMatrix,
 		CnDetailCard,
-		CnPageHeader,
 		NcButton,
 		NcNoteCard,
 		NcSelect,

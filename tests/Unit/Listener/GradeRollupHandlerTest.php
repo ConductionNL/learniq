@@ -244,6 +244,7 @@ class GradeRollupHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-parent-grade-notifications-find-the-learners-profile-on-ncuserid
+	 * @spec   openspec/specs/grading/spec.md#scenario-the-learners-own-parents-are-notified
 	 */
 	public function testParentNotificationsReachTheParentsOnTheLearnersOwnProfile(): void {
 		$now = new DateTime('2026-07-13 12:00:00', new DateTimeZone('Europe/Amsterdam'));
@@ -539,6 +540,7 @@ class GradeRollupHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-a-new-grade-of-hers-in-her-messages
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fenna-reads-her-english-reading-test
 	 */
 	public function testAPublishedGradeCarriesThePupilsMessage(): void {
 		$now = new DateTime('2026-10-02 15:42:00', new DateTimeZone('Europe/Amsterdam'));

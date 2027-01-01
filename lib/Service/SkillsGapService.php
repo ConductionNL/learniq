@@ -133,7 +133,10 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	}//end managerOf()
 
 	/**
-	 * The learner's attainments that carry a level, as display rows.
+	 * The learner's attainments at or above their framework's target level, as display rows.
+	 *
+	 * An attainment below the target level is left out, so the competency stays a gap (a framework
+	 * without a target level counts any level as reached).
 	 *
 	 * @param string                           $learnerId    The learner.
 	 * @param array<int, array<string, mixed>> $competencies All competencies.
@@ -141,22 +144,33 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	 * @return array<int, array<string, string>>
 	 */
 	private function attainedRows(string $learnerId, array $competencies): array {
-		$index = [];
-		foreach ($competencies as $competency) {
-			$index[$this->idOf(row: $competency)] = $competency;
-		}
-
-		$attained = [];
+		$index      = array_column(array_map(fn (array $row): array => [$this->idOf(row: $row), $row], $competencies), 1, 0);
+		$frameworks = $this->frameworksById();
+		$attained   = [];
 		foreach ($this->rows(schema: 'competency-attainment', filters: ['learnerId' => $learnerId]) as $row) {
-			$id = (string)($row['competencyId'] ?? '');
-			if ((string)($row['proficiencyLevelId'] ?? '') !== '') {
-				$known      = $this->gapRow(competency: $index[$id] ?? ['id' => $id]);
-				$attained[] = ['id' => $id, 'code' => $known['code'], 'title' => $known['title'], 'proficiencyLevelId' => (string)$row['proficiencyLevelId']];
+			$framework = $frameworks[(string)($row['frameworkId'] ?? '')] ?? null;
+			if ($this->reachesTarget(framework: $framework, levelId: (string)($row['proficiencyLevelId'] ?? '')) === true) {
+				$attained[] = $this->attainedRow(attainment: $row, index: $index);
 			}
 		}
 
 		return $attained;
 	}//end attainedRows()
+
+	/**
+	 * One attainment as a display row, named from the competency index.
+	 *
+	 * @param array<string, mixed>                $attainment The CompetencyAttainment row.
+	 * @param array<string, array<string, mixed>> $index      The competencies by id.
+	 *
+	 * @return array<string, string>
+	 */
+	private function attainedRow(array $attainment, array $index): array {
+		$id    = (string)($attainment['competencyId'] ?? '');
+		$known = $this->gapRow(competency: $index[$id] ?? ['id' => $id]);
+
+		return ['id' => $id, 'code' => $known['code'], 'title' => $known['title'], 'proficiencyLevelId' => (string)$attainment['proficiencyLevelId']];
+	}//end attainedRow()
 
 	/**
 	 * The competencies the learner has not attained, as gap rows.

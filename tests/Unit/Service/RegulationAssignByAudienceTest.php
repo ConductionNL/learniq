@@ -144,6 +144,7 @@ class RegulationAssignByAudienceTest extends TestCase {
 	 * Assigning to team Talen/Frans enrols only Tom (Nadia is enrolled) with the due date.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-enrol-one-team
 	 */
 	public function testAnAssignmentToOneTeamEnrolsOnlyThatTeam(): void {
 		$result = $this->service()->assign(
@@ -176,6 +177,7 @@ class RegulationAssignByAudienceTest extends TestCase {
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-the-assignment-is-previewed-per-audience
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-preview-the-language-section
 	 */
 	public function testThePreviewCountsTheAudienceAndWritesNothing(): void {
 		$preview = new RegulationAssignPreview(assignment: $this->service(), audience: new RegulationAudienceResolver());
