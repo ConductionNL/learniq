@@ -1163,6 +1163,10 @@ function todayConfigFor(role) {
 	)
 	config.views = kept
 	config.widgets = config.widgets.filter((widget) => !dropped.has(widget.id))
+	// A dropped default view falls back to the first kept view.
+	if (config.defaultView && !kept.some((view) => view.id === config.defaultView) && kept.length > 0) {
+		config.defaultView = kept[0].id
+	}
 	// A null takes the base page's key out of the overlaid config.
 	for (const key of Object.keys(config)) {
 		if (config[key] === null) {
@@ -2365,7 +2369,11 @@ test('a head gets the School today view, the first card with her tiles right und
 	// no teacher widgets; the head's four tiles sit right under the first card.
 	const counts = '/apps/learniq/api/today/counts'
 	const condition = (id) => TODAY.config.views.find((view) => view.id === id).visibleWhen
-	assert.deepEqual(condition('school'), { endpoint: counts, field: 'role', op: 'eq', value: 'head' })
+	// The head's view is decided from her role without a request (learniq#3613), so its lists load at once;
+	// these are the roles FirstTodayRules::roleFor maps to head.
+	const school = TODAY.config.views.find((view) => view.id === 'school')
+	assert.equal(school.visibleWhen, undefined)
+	assert.deepEqual(school.visibleIf, { 'user.primaryRole': { in: ['administration-manager', 'team-lead', 'admin'] } })
 	assert.deepEqual(condition('teacher'), { endpoint: counts, field: 'role', op: 'neq', value: 'head' })
 	const rows = [...SCHOOL.layout].sort((a, b) => a.gridY - b.gridY).map((item) => [item.widgetId, item.gridX, item.gridWidth])
 	assert.deepEqual(rows, [
