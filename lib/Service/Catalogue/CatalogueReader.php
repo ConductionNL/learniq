@@ -78,7 +78,9 @@ class CatalogueReader implements CatalogueReaderInterface {
 	 * @param string                $search  Free text, '' for all.
 	 * @param array<string, string> $filters Field => value, among level, language, subject, author.
 	 *
-	 * @return array{courses: list<array<string, mixed>>, programmes: list<array<string, mixed>>}
+	 * `entries` is the programmes followed by the courses, for a page that reads one list.
+	 *
+	 * @return array{courses: list<array<string, mixed>>, programmes: list<array<string, mixed>>, entries: list<array<string, mixed>>}
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-provider-courses-show-their-provider
 	 */
@@ -103,7 +105,11 @@ class CatalogueReader implements CatalogueReaderInterface {
 			}
 		}
 
-		return ['courses' => $courses, 'programmes' => $programmes];
+		return [
+			'courses' => $courses,
+			'programmes' => $programmes,
+			'entries' => [...$programmes, ...$courses],
+		];
 	}//end entries()
 
 	/**
