@@ -146,17 +146,13 @@ test('the two Today cards read their own endpoint only when the page gives them 
 	}
 })
 
-test('the Today mixin prefers the page\'s answer and reads its endpoint only without one', async () => {
-	const { todayAnswer } = await import('../../src/mixins/todayAnswer.js').catch(() => ({}))
+test('the Today mixin prefers the page\'s answer and reads its endpoint only without one', () => {
+	// The mixin imports @nextcloud/axios, which needs a browser window, so
+	// this checks its source rather than importing it under node.
 	const source = readFileSync(resolve(root, 'src/mixins/todayAnswer.js'), 'utf8')
 	assert.match(source, /return this\.today \?\? this\.loaded/)
 	assert.match(source, /if \(this\.today === null\) \{\s*this\.load\(\)/)
 	assert.match(source, /catch \{\s*this\.loaded = null/, 'a refusal leaves the card empty')
-	if (todayAnswer) {
-		const mixin = todayAnswer('/x')
-		assert.equal(mixin.computed.answer.call({ today: { a: 1 }, loaded: { b: 2 } }).a, 1)
-		assert.equal(mixin.computed.answer.call({ today: null, loaded: { b: 2 } }).b, 2)
-	}
 })
 
 test('the landing page shows the reader\'s default view only, with the grids of the role pages', () => {
