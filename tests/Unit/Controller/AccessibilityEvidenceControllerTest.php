@@ -33,6 +33,7 @@ use OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue;
 use OCA\Learniq\Service\CsvCellSanitizer;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -230,4 +231,39 @@ class AccessibilityEvidenceControllerTest extends TestCase {
 		self::assertInstanceOf(DataDownloadResponse::class, $response);
 		self::assertStringContainsString('accessibility-evidence-current.json', self::headersOf($response)['Content-Disposition']);
 	}//end testAnUndatedStatementDownloadsAsCurrent()
+	/**
+	 * The signed-in statement page reads the published statement with its conformance table.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#scenario-the-statement-page-is-a-detail-page
+	 */
+	public function testTheStatementPageReadsThePublishedStatement(): void {
+		$draft = ['id' => 'statement-0', 'channelTitle' => 'Draft', 'lifecycle' => 'draft', 'approvedBy' => 'someone'];
+		$response = $this->controller(statements: [$draft, self::published() + ['approvedBy' => 'Noor Yilmaz']])->statement();
+
+		self::assertSame(200, $response->getStatus());
+		$body = $response->getData();
+		self::assertSame('statement-1', $body['statement']['id']);
+		self::assertSame('Learniq', $body['statement']['channelTitle']);
+		self::assertArrayNotHasKey('approvedBy', $body['statement']);
+		self::assertCount(50, $body['criteria']);
+		self::assertSame(50, $body['summary']['total']);
+	}//end testTheStatementPageReadsThePublishedStatement()
+
+	/**
+	 * Nothing published answers 404, a failing read 503, and the route needs a signed-in user only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#scenario-every-function-stays-reachable-with-the-same-rights
+	 */
+	public function testTheStatementPageAnswersNotFoundAndUnavailable(): void {
+		self::assertSame(404, $this->controller(statements: [])->statement()->getStatus());
+		self::assertSame(503, $this->controller(statements: null)->statement()->getStatus());
+
+		$reflection = new ReflectionMethod(AccessibilityEvidenceController::class, 'statement');
+		self::assertCount(1, $reflection->getAttributes(NoAdminRequired::class));
+		self::assertCount(0, $reflection->getAttributes(PublicPage::class));
+	}//end testTheStatementPageAnswersNotFoundAndUnavailable()
 }//end class

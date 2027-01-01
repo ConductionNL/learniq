@@ -56,6 +56,7 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // #[PublicPage] + #[AnonRateLimit]: the published accessibility statement and its evidence, no sign-in.
         ['name' => 'accessibilityEvidence#page',     'url' => '/public/accessibility-statement', 'verb' => 'GET'],
         ['name' => 'accessibilityEvidence#evidence', 'url' => '/api/accessibility/evidence',     'verb' => 'GET'],
+        ['name' => 'accessibilityEvidence#statement', 'url' => '/api/accessibility',             'verb' => 'GET'],
         // Europass download (learner or hr/compliance) and one-time backfill (hr/compliance).
         // Controller: CredentialEuropassController (slug: credentialEuropass).
         ['name' => 'credentialEuropass#download', 'url' => '/api/credentials/{id}/europass', 'verb' => 'GET'],
