@@ -21,6 +21,7 @@ namespace OCA\Learniq\Tests\Unit\Proctoring;
 
 use OCA\Learniq\Proctoring\ReviewSessions;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -131,5 +132,19 @@ class ReviewSessionsTest extends TestCase {
 		);
 
 		$this->assertNull((new ReviewSessions(objectService: $objects, logger: $this->createStub(LoggerInterface::class)))->sessions());
+	}
+
+	/**
+	 * The guard's refusal comes back as its reason; a save that works gives null.
+	 */
+	public function testSaveUnlessRefusedReturnsTheGuardReason(): void {
+		$entity = $this->createStub(ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn(['id' => 's-1']);
+		$objects = $this->createStub(ObjectService::class);
+		$objects->method('saveObject')->willReturnOnConsecutiveCalls($entity, $this->throwException(new HookStoppedException('Only staff decide a flag.')));
+		$sessions = new ReviewSessions(objectService: $objects, logger: $this->createStub(LoggerInterface::class));
+
+		$this->assertNull($sessions->saveUnlessRefused(sessionId: 's-1', session: ['flags' => []]));
+		$this->assertSame('Only staff decide a flag.', $sessions->saveUnlessRefused(sessionId: 's-1', session: ['flags' => []]));
 	}
 }

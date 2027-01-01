@@ -37,7 +37,6 @@ use OCA\Learniq\Proctoring\FlagDecision;
 use OCA\Learniq\Proctoring\ReviewContextReader;
 use OCA\Learniq\Proctoring\ReviewQueue;
 use OCA\Learniq\Proctoring\ReviewSessions;
-use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -176,11 +175,13 @@ class ProctoringReviewController extends Controller
     private function saveFailure(array $session): ?JSONResponse
     {
         try {
-            $this->sessions->save(sessionId: $this->queue->idOf(session: $session), session: $session);
-        } catch (HookStoppedException $refusal) {
-            return $this->error(message: 'The decision was not saved: '.$refusal->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
+            $refusal = $this->sessions->saveUnlessRefused(sessionId: $this->queue->idOf(session: $session), session: $session);
         } catch (Throwable $e) {
             return $this->error(message: 'The decision was not saved.', status: Http::STATUS_BAD_GATEWAY);
+        }
+
+        if ($refusal !== null) {
+            return $this->error(message: 'The decision was not saved: '.$refusal, status: Http::STATUS_UNPROCESSABLE_ENTITY);
         }
 
         return null;
