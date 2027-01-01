@@ -2423,11 +2423,92 @@
 		{
 			"id": "LeaderboardView",
 			"route": "/engagement/leaderboard",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Leaderboard",
-			"component": "LeaderboardView",
-			"_note": "engagement-gamification (story-required custom view, mirrors BsaRiskDashboard's status as the sole custom-UI exception): renders LeaderboardController's ranked response for a cohort with an active Leaderboard, with an inline opt-out toggle wired to the existing preferences-api. No manifest declarative page can render this — the ranking is computed live by a narrow authorizing controller, not a raw OR object list (see design.md 'Why the RBAC gap forces a controller')."
+			"_note": "engagement-gamification as a declared dashboard (learniq#4628). The cohort select reads the active Leaderboard rows (optionsFrom, valued by cohortId) and feeds @workspace.cohort into the ranking read, GET /api/leaderboard/{cohortId}, which stays the narrow authorizing controller (the register has no cohort-mate RBAC primitive, design.md 'Why the RBAC gap forces a controller'); a caller outside the cohort gets its 403 as the table's refusal notice. The opt-out switch is the one registered widget, LeaderboardOptOutWidget, because no library widget writes a user preference.",
+			"config": {
+				"description": "Ranked points for cohorts that have opted in to a leaderboard.",
+				"allowEdit": false,
+				"pageFilters": [
+					{
+						"key": "cohort",
+						"label": "Leaderboard",
+						"optionsFrom": {
+							"register": "learniq",
+							"schema": "Leaderboard",
+							"filter": {
+								"lifecycle": "active"
+							},
+							"valueField": "cohortId",
+							"labelField": "name"
+						}
+					}
+				],
+				"widgets": [
+					{
+						"id": "leaderboard-opt-out",
+						"title": "Your visibility",
+						"type": "LeaderboardOptOutWidget"
+					},
+					{
+						"id": "leaderboard-rankings",
+						"title": "Leaderboard",
+						"type": "object-table",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/leaderboard/@workspace.cohort",
+								"responsePath": "results"
+							},
+							"emptyText": "Every member of this cohort has opted out, or nobody has earned points yet.",
+							"columns": [
+								{
+									"key": "rank",
+									"label": "Rank"
+								},
+								{
+									"key": "learnerId",
+									"label": "Learner"
+								},
+								{
+									"key": "level",
+									"label": "Level"
+								},
+								{
+									"key": "totalPoints",
+									"label": "Points",
+									"align": "end",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "leaderboard-opt-out",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 2,
+						"widgetId": "leaderboard-rankings",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					}
+				]
+			}
 		},
+
 		{
 			"id": "EvaluationCampaigns",
 			"route": "/course-evaluation/campaigns",
