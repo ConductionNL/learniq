@@ -57,6 +57,7 @@ class ExternalTrainingControllerCrossTenantTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/tenancy/spec.md#scenario-a-credential-cannot-be-issued-for-another-tenants-training-record
+	 * @spec   openspec/specs/tenancy/spec.md#scenario-a-credential-cannot-be-issued-for-another-tenants-training-record
 	 */
 	public function testIssueCredentialForAnotherTenantsRecordIsNotFoundAndIssuesNothing(): void {
 		$objectService = $this->createMock(ObjectService::class);
