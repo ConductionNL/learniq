@@ -113,6 +113,17 @@ test('the activities CSV quotes what needs quoting', () => {
 	assert.ok(csv.startsWith('Group,programmeYear'))
 })
 
+test('the activities CSV writes a formula-leading cell as text', () => {
+	const row = (courseName) => ({ cohortName: 'MV2A', programmeYear: 2, courseName, periodCode: 'P1', contactHours: 1, otherHours: 0, activityKind: 'lesson', teacherIds: [] })
+	const cell = (courseName) => activitiesCsv([row(courseName)], {}).split('\n')[1].split(',')[2]
+	assert.equal(cell('=1+1'), "'=1+1")
+	assert.equal(cell('+SUM(A)'), "'+SUM(A)")
+	assert.equal(cell('-2+3'), "'-2+3")
+	assert.equal(cell('@cmd'), "'@cmd")
+	assert.equal(cell('\tx'), "'\tx")
+	assert.ok(activitiesCsv([row('\rx')], {}).includes('"\'\rx"'))
+})
+
 test('a plan without a length has one year, and a period without a label shows its code', () => {
 	assert.deepEqual(planColumns({}), [
 		{ programmeYear: 1, periodCode: null, label: '' },
@@ -184,5 +195,26 @@ test('a new cell becomes a lesson line, an empty or negative cell adds nothing',
 			{ courseId: 'ne', programmeYear: 1, periodCode: null },
 		),
 		7,
+	)
+})
+
+test('a coordinator fills six courses over three years and sees each year next to its norm', () => {
+	let lines = []
+	for (const programmeYear of [1, 2, 3]) {
+		for (const courseId of ['c1', 'c2']) {
+			lines = setCell(lines, { courseId, programmeYear, periodCode: 'P1', hours: 100 })
+			lines = setCell(lines, { courseId, programmeYear, periodCode: 'P2', hours: 150 })
+		}
+	}
+	const yearNorms = [1, 2, 3].map((programmeYear) => ({ programmeYear, contactHours: 700 }))
+	const totals = yearTotals({ durationYears: 3, lines, yearNorms })
+
+	assert.deepEqual(
+		totals.map((row) => [row.programmeYear, row.contactHours, row.norm, row.shortBy]),
+		[
+			[1, 500, 700, 200],
+			[2, 500, 700, 200],
+			[3, 500, 700, 200],
+		],
 	)
 })

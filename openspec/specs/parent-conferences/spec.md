@@ -363,16 +363,19 @@ The conference rounds, conference slots and school calendar lists MUST declare t
 - **WHEN** the list renders
 - **THEN** it shows time, teacher, status, start and location
 - **AND** no tenant id, uuid or user id
+<!-- @e2e exclude Covered by node test tests/unit-js/conferenceSlotList.test.mjs (the five columns in order, no id columns) and conferenceScreensReadWords.test.mjs (no code columns, Dutch labels). Not asserted: the rendered table in a browser. -->
 
 #### Scenario: A round's status reads as a word
 - **GIVEN** a round whose lifecycle is `booking-closed`
 - **WHEN** a teacher reads the list of rounds in Dutch
 - **THEN** the status reads "Boeken gesloten"
+<!-- @e2e exclude covered by tests/unit-js/conferenceScreensReadWords.test.mjs 'a round\'s status reads as a word: booking-closed reads "Boeken gesloten" in the round list' (node unit test, npm run test:js-unit): the round list shows its status and the schema label translates to the Dutch word -->
 
 #### Scenario: The school calendar reads dates
 - **GIVEN** a school event that starts at "2025-12-18T17:30:00+01:00"
 - **WHEN** a coordinator opens the school calendar
 - **THEN** the start reads as a date, not as the stored timestamp
+<!-- @e2e exclude covered in part by tests/unit-js/conferenceScreensReadWords.test.mjs 'the school calendar reads its dates as dates' (node unit test, npm run test:js-unit): the calendar page formats its start and end columns as dates; the rendered text needs a browser -->
 
 ### Requirement: The teacher availability list reads words
 The teacher availability list MUST show the round by name, the teacher by display name, the free time blocks as days and times in the reader's language and time zone, and the status as a label. It MUST NOT show the round's uuid, the teacher's user id or the stored JSON of the blocks. The server MUST write the teacher's display name on the availability on every create and update, replacing a value a client sends, and an upgrade MUST write it on stored availabilities.
@@ -393,6 +396,8 @@ The teacher availability list MUST show the round by name, the teacher by displa
 The teacher availability detail page MUST show the free time blocks as days and times in the reader's language and time zone, through the same `timeBlocks` formatter as the list. It MUST NOT show the stored JSON or ISO timestamps of the blocks.
 
 #### Scenario: A coordinator opens a teacher's availability
+
+<!-- @e2e exclude covered in part by tests/unit-js/teacherAvailabilityReadsWords.test.mjs 'a block reads as a day and two times in Dutch' and 'the availability page leaves the user id and tenant out' (node unit test, npm run test:js-unit: the time-block formatter reads "do 15 okt, hh:00–hh:00" and the detail page lists the blocks without the user id or tenant). Not asserted: that the detail page's Times field uses that formatter -->
 - **GIVEN** Meester Daan is free on Thursday 22 October from 18:00 to 20:00
 - **WHEN** a coordinator opens his availability in Dutch
 - **THEN** the Times field reads "do 22 okt, 18:00–20:00"
@@ -434,7 +439,7 @@ The parent audience MUST offer two forms. "Kies een tijd" (`bookConferenceSlot`)
 - GIVEN a round where the school plans the times
 - WHEN the guardian opens "Een gesprek met de docenten van uw kind aanvragen", picks the round and Vera, and sends
 - THEN the request is stored without a time, and the form showed no time field
-- @e2e tests/e2e/po-parent-flows.spec.ts
+- @e2e exclude covered by tests/Unit/Portal/ParentPortalCollectionsTest.php::testThePreferenceFormHasNoTimeAndStoresNone (phpunit; the request form's fields are the round, the child and a note, with no slot, start or end and nothing the action sets itself), and the form is sent on the site in tests/e2e/po-parent-flows.spec.ts 'd0. the guardian books a conference through the form on the site'
 
 ### Requirement: A conference round says whether pupils may book
 

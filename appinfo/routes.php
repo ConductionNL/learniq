@@ -41,6 +41,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'page#index',     'url' => '/',            'verb' => 'GET'],
         // ADR-024 §4 — manifest endpoint (bundled blob).
         ['name' => 'page#manifest',  'url' => '/api/manifest', 'verb' => 'GET'],
+        // learniq#4154 — the signed-in user's dashboard views, for the declared landing page.
+        ['name' => 'dashboardRoles#roles', 'url' => '/api/dashboard-roles', 'verb' => 'GET'],
 
         // Public credential verification — no auth, per ADR-031 external-system contract.
         // Controller: CredentialVerifyController (slug: credentialVerify).
@@ -282,6 +284,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'contactHours#index', 'url' => '/api/reports/contact-hours', 'verb' => 'GET'],
         // Enrolment forecast (timetabling-enrolment-forecast): compute a scenario and store
         // its result on it. #[NoAdminRequired] + report.enrolment-forecast in the body.
+        // The free-text answers of one course's evaluation responses and its latest campaign (declarative-pages-g3-2-course-quality-report). Read as the caller.
+        ['name' => 'courseEvaluationFreeText#index', 'url' => '/api/course-evaluation/free-text', 'verb' => 'GET'],
         ['name' => 'enrolmentForecast#compute', 'url' => '/api/enrolment-forecasts/{id}/compute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         // Other timetables within the school's visibility policy
         // (timetabling-visibility-rules). The policy check is in the body.
@@ -295,6 +299,7 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Teaching activities of a school year, derived from the hour plans
         // (timetabling-multi-year-hour-plan). Staff groups only, checked in the body.
         ['name' => 'hourPlan#activities', 'url' => '/api/hour-plans/activities', 'verb' => 'GET'],
+        ['name' => 'hourPlan#activitiesCsv', 'url' => '/api/hour-plans/activities.csv', 'verb' => 'GET'],
         // Room use report and its opening hours (timetabling-room-utilisation).
         // Staff groups only, checked in the body.
         ['name' => 'roomUtilisation#report', 'url' => '/api/reports/room-use', 'verb' => 'GET'],
@@ -484,6 +489,9 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'catalogue#signUpCourse', 'url' => '/api/catalogue/courses/{id}/sign-up', 'verb' => 'POST'],
         ['name' => 'catalogue#signUpProgramme', 'url' => '/api/catalogue/programmes/{id}/sign-up', 'verb' => 'POST'],
         ['name' => 'catalogue#withdraw', 'url' => '/api/enrolments/{id}/withdraw', 'verb' => 'POST'],
+        ['name' => 'catalogue#withdrawProgramme', 'url' => '/api/catalogue/programmes/{id}/withdraw', 'verb' => 'POST'],
+        // Learner context of a group plan subgroup (staff): each member learner and their active learning plan.
+        ['name' => 'subgroupLearnerContext#show', 'url' => '/api/group-plan-subgroups/{id}/learner-context', 'verb' => 'GET'],
         // Programme progress of the signed-in learner (enrolment-programme-mandatory-per-person).
         ['name' => 'programmeProgress#mine', 'url' => '/api/programmes/progress', 'verb' => 'GET'],
         // Portal catalogue receivers (pattern of #1096 and #1142): assertion

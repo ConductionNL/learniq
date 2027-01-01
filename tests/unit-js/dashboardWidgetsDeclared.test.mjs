@@ -31,22 +31,29 @@ test('the app declares dashboard pages', () => {
 	assert.ok(DASHBOARDS.length >= 5, `found ${DASHBOARDS.length}`)
 })
 
+// A page's own grid and the grid of each of its views (a view holds the
+// widgets of one reader's default, such as the landing page's role views).
+function grids(page) {
+	return [page.config.widgets ?? [], ...(page.config.views ?? []).map((view) => view.widgets ?? [])]
+}
+
 test('every dashboard page lists its widgets, each with its own id and type', () => {
 	for (const page of DASHBOARDS) {
-		const widgets = page.config.widgets
-		assert.ok(Array.isArray(widgets) && widgets.length > 0, `${page.id} has widgets`)
-		const ids = widgets.map((w) => w.id)
-		assert.equal(new Set(ids).size, ids.length, `${page.id}: widget ids are distinct`)
-		for (const widget of widgets) {
-			assert.equal(typeof widget.id, 'string', `${page.id}: a widget has an id`)
-			assert.equal(typeof widget.type, 'string', `${page.id}/${widget.id} has a type`)
+		assert.ok(grids(page).flat().length > 0, `${page.id} has widgets`)
+		for (const widgets of grids(page)) {
+			const ids = widgets.map((w) => w.id)
+			assert.equal(new Set(ids).size, ids.length, `${page.id}: widget ids are distinct`)
+			for (const widget of widgets) {
+				assert.equal(typeof widget.id, 'string', `${page.id}: a widget has an id`)
+				assert.equal(typeof widget.type, 'string', `${page.id}/${widget.id} has a type`)
+			}
 		}
 	}
 })
 
 test('no widget wraps a whole dashboard', () => {
 	for (const page of DASHBOARDS) {
-		for (const widget of page.config.widgets) {
+		for (const widget of grids(page).flat()) {
 			assert.notEqual(widget.type, 'dashboard', `${page.id}/${widget.id}`)
 			assert.doesNotMatch(widget.type, /dashboard/i, `${page.id}/${widget.id}`)
 		}

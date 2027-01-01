@@ -33,6 +33,7 @@ test('a role without a text line has no line', () => {
 	assert.equal(roleLine({ hr: 1 }, 'hr'), '')
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-one-school
 test('the HR line names the school on every dashboard page, in Dutch', () => {
 	const nl = JSON.parse(read('l10n/source/nl.json')).translations
 	const pages = JSON.parse(read('src/manifest.d/dashboard.json')).pages.filter(
@@ -40,14 +41,10 @@ test('the HR line names the school on every dashboard page, in Dutch', () => {
 	)
 	assert.equal(pages.length, 4)
 	for (const page of pages) {
-		const line = page.config.subtitleOfSchoolByRole.hr
+		const declared = page.config.descriptionByRole !== undefined
+		const line = declared ? page.config.descriptionByRole.hr : page.config.subtitleOfSchoolByRole.hr
 		assert.equal(nl[line].replace('{school}', 'Zuiddrecht College'), 'hr-medewerker · schoolbreed, alle locaties van Zuiddrecht College', page.id)
-		assert.ok(page.config.subtitleByRole.hr, 'the line without the name stays as the fallback')
+		const fallback = declared ? page.config.descriptionSchool.without.hr : page.config.subtitleByRole.hr
+		assert.ok(fallback, 'the line without the name stays as the fallback')
 	}
-})
-
-test('the dashboard only reads the school for a role whose line names it', () => {
-	const source = read('src/views/LearniqDashboards.vue')
-	assert.match(source, /if \(roleLine\(this\.subtitleOfSchoolByRole, role\) === ''\) \{\s+return/)
-	assert.match(source, /soleSchoolName\(\s*await this\.listObjects\('School', \{\}\),?\s*\)/)
 })

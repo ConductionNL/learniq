@@ -101,6 +101,8 @@ statement whose actor cannot be authenticated MUST NOT be stored. The SCORM 1.2 
 same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups.
 
 #### Scenario: Run cmi5/xAPI content with SCORM fallback
+
+<!-- @e2e exclude covered by tests/unit-js/lessonPlayerLaunch.test.mjs 'a cmi5 package launches, is unavailable without a package or service, and reports a refusal' (the cmi5 launch against the LRS; node unit test, npm run test:js-unit) and tests/unit-js/scorm12Runtime.test.mjs (the SCORM 1.2 shim and the statement it posts); SCORM 2004 is a follow-up and has no test -->
 - **GIVEN** a lesson backed by a content package
 - **WHEN** a learner launches the lesson
 - **THEN** the system runs cmi5 + xAPI content natively
@@ -119,6 +121,8 @@ same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups
   signed-in learner as `verified_actor_id`
 
 #### Scenario: A cmi5 lesson gracefully degrades until the sibling ingest change ships
+
+<!-- @e2e exclude covered by tests/unit-js/lessonPlayerLaunch.test.mjs 'a cmi5 package launches, is unavailable without a package or service, and reports a refusal' (a 404 and a 503 both set cmi5.available to false and end the launching state; seen failing with the 503 no longer treated as unavailable; the template shows the empty state when cmi5.available is false, its wording is not asserted) -->
 
 - **GIVEN** a `Lesson` with `contentType: "cmi5"` and the launch endpoint answers 503 (no cmi5 launch key
   provisioned yet) or 404
@@ -864,6 +868,8 @@ MUST leave the lesson and the actions unchanged.
 
 #### Scenario: A teacher without hermiq sees no assist actions
 
+<!-- @e2e exclude covered in part by tests/unit-js/lessonAssist.test.mjs 'isHermiqEnabled reads the enabled-apps web roots' (node unit test, npm run test:js-unit: without hermiq among the enabled apps the assist is off). Not asserted: the composer hiding its panel and block action, or that no request is sent -->
+
 - **GIVEN** a Nextcloud instance where the hermiq app is not enabled
 - **WHEN** a teacher opens `LessonComposer` for a lesson
 - **THEN** no assist panel and no "rewrite simpler" block action render
@@ -876,8 +882,11 @@ MUST leave the lesson and the actions unchanged.
 - **THEN** hermiq answers `{available: false, reason: "feature-not-enabled"}`
 - **AND** the panel collapses to a note that AI help is switched off
 - **AND** no block is added to the lesson
+- @e2e exclude covered in part by tests/unit-js/lessonAssistPanel.test.mjs ('a feature that is not enabled also switches the panel off': the answer {available: false, reason: 'feature-not-enabled'} switches the panel off) (also no draft block is emitted) and tests/unit-js/lessonAssist.test.mjs ('each outcome carries its reason, and only ok carries the answer'). Not asserted: the note's wording
 
 #### Scenario: The model gives no usable answer
+
+<!-- @e2e exclude covered in part by tests/unit-js/lessonAssist.test.mjs 'every answer falls into one outcome class' and 'each outcome carries its reason, and only ok carries the answer' (node unit test, npm run test:js-unit: a `provider-error` answer is classed `retry` with that reason and carries no data). Not asserted: the panel's note and the actions staying available -->
 
 - **GIVEN** hermiq's feature is enabled and the model call fails
 - **WHEN** the teacher runs "Draft an outline"
@@ -906,6 +915,7 @@ notice that says the same.
 - **THEN** learniq offers goals A and C as suggestions
 - **AND** index 7 is ignored
 - **AND** the request body held the three titles and no goal id
+- @e2e exclude covered by tests/unit-js/lessonAssist.test.mjs ('goal ids never leave learniq: titles go out in a fixed order, ids stay behind' and 'suggested indexes map back to goal ids; out-of-range, non-integer and repeated indexes are ignored', node unit tests, npm run test:js-unit) and tests/unit-js/lessonAssistPanel.test.mjs ('goal suggestions list the suggested goals, marking those already linked')
 
 #### Scenario: The first assist call asks for confirmation
 
@@ -914,6 +924,7 @@ notice that says the same.
 - **THEN** a dialog says the lesson text goes to an AI model and must not contain pupil data
 - **AND** the request is sent only after they choose to continue
 - **AND** a later action in the same browser runs without the dialog
+- @e2e exclude covered in part by tests/unit-js/lessonAssistPanel.test.mjs ('the first run waits for the notice, and runs once it is confirmed': no request before the notice is confirmed, one after; 'a cancelled notice runs nothing'; 'a confirmed notice holds for the session even when storage is blocked'). Not asserted: the dialog's wording, and a second action running without the dialog in the panel itself (only the stored confirmation is checked)
 
 ### Requirement: Every assist result is a draft the teacher keeps or discards
 
@@ -1028,11 +1039,15 @@ The app MUST provide initial state `storeAccess` as `{install, publish}` for the
 The Learniq admin settings page MUST offer a "Marketplace" section with the registry address, the register and the token. `GET /api/admin/store-registry` and `PUT /api/admin/store-registry` MUST be admin-only. The GET MUST return the address, the register and whether a token is set, and MUST NOT return the token. The PUT MUST accept an empty address (which disconnects the store) or an absolute `http` or `https` URL without user credentials, a register that is empty or a lowercase slug, and a token that is kept when omitted, replaced when given, and removed when `clearToken` is true. The token MUST be stored as a sensitive app config value under `registry_token`; the address and register under `registry_url` and `registry_register`, the keys the store plane reads.
 
 #### Scenario: An administrator connects a registry
+
+<!-- @e2e exclude covered in part by StoreRegistrySettingsControllerTest::testConnectingStoresTheTokenAsSensitive and ::testShowNeverReturnsTheToken (phpunit: saving stores the address, the register and the token, the token as sensitive, and the answer says a token is set without returning it). Not asserted: the admin settings section showing "A token is set" -->
 - **GIVEN** an administrator on the Learniq admin settings page
 - **WHEN** they enter `https://store.example.nl`, register `learniq` and token `YOUR_TOKEN_HERE`, and save
 - **THEN** the three keys are stored, the token as sensitive, and the section shows "A token is set" without the value
 
 #### Scenario: A malformed address is refused
+
+<!-- @e2e exclude covered by StoreRegistrySettingsControllerTest::testMalformedInputIsRefused (phpunit: ftp, no scheme, credentials in the address, no host and a bad register each answer 400 and store nothing) -->
 - **GIVEN** an administrator
 - **WHEN** they save the address `ftp://store.example.nl` or `https://user:CHANGE_ME@store.example.nl`
 - **THEN** the response is 400 and nothing is stored
@@ -1122,6 +1137,8 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 - **THEN** no read rule admits the guardian
 
 #### Scenario: A teacher reads the notes of a lesson
+
+<!-- @e2e exclude covered in part by TeacherNoteLearnerAccessTest::testTeachersReadAndWriteNotes (phpunit: the teacher groups the register names can read and write a note). Not asserted: the composer listing them -->
 - **GIVEN** a teacher in `instructors`
 - **WHEN** the composer lists the lesson's notes
 - **THEN** the notes are returned
@@ -1141,11 +1158,15 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 `LessonComposer` MUST load the lesson's `LessonTeacherNote` objects and show each at its place among the blocks: after the block named by `afterBlockId`, or first when that is empty or no longer exists, ordered by `position`. On save it MUST write the lesson's blocks without any note, then create each new note, update each changed note, and delete each note the teacher removed, matched by `blockId`. A failed note write MUST report that the lesson was saved but a note was not.
 
 #### Scenario: A teacher adds a note after the second block
+
+<!-- @e2e exclude covered in part by tests/unit-js/teacherNotes.test.mjs 'notes leave the lesson blocks with their anchor and position', 'the serialiser never sends a note inside a lesson, whatever it is given' and 'diff creates new notes, updates changed ones and removes deleted ones by blockId' (node unit test, npm run test:js-unit: the notes leave the blocks with their anchor, the serialiser never sends one inside a lesson, and the note is created with its `afterBlockId`). Not asserted: the composer's save against the live objects API -->
 - **GIVEN** a lesson with blocks A and B
 - **WHEN** the teacher adds a note after B and saves
 - **THEN** the lesson's `blocks` are A and B only, and one `LessonTeacherNote` exists with `afterBlockId` B
 
 #### Scenario: A teacher deletes a note
+
+<!-- @e2e exclude covered in part by tests/unit-js/teacherNotes.test.mjs 'diff creates new notes, updates changed ones and removes deleted ones by blockId' (node unit test, npm run test:js-unit: a note the teacher removed is in the diff's delete list). Not asserted: the composer's save against the live objects API -->
 - **GIVEN** a lesson with one stored note
 - **WHEN** the teacher removes it in the composer and saves
 - **THEN** that `LessonTeacherNote` is deleted
@@ -1213,12 +1234,14 @@ set or the folder no longer exists.
 - **WHEN** they choose it as their onboarding folder
 - **THEN** the setting holds that folder's file id
 - **AND** `GET /api/lesson-onboarding/folder` answers its id and the path `/Lessen inbox`
+<!-- @e2e exclude covered in part by OnboardingFolderSettingTest::testChooseStoresTheFolderId and OnboardingFolderSettingTest::testDescribeResolvesTheCurrentPath (phpunit): the setting holds the folder's file id and the path resolves back; the GET answer itself is the controller's -->
 
 #### Scenario: A file is not a folder
 
 - **GIVEN** a teacher who passes the path of a `.docx` file
 - **WHEN** the request is handled
 - **THEN** it is refused with 400 and the setting is unchanged
+<!-- @e2e exclude covered in part by OnboardingFolderSettingTest::testChooseRefusesAFileAMissingPathAndTheRoot (phpunit): a file, a missing path and the root are refused and nothing is stored; the 400 status is the controller's -->
 
 ### Requirement: A new Word or PowerPoint file in the folder is detected and the teacher is notified, and nothing is read
 
@@ -1262,6 +1285,8 @@ a row that belongs to another teacher (404) or that is not `detected` (409). Dis
 
 #### Scenario: A teacher dismisses a file
 
+<!-- @e2e exclude covered by tests/unit-js/lessonOnboarding.test.mjs ('dismissing sends only the lifecycle, and the lifecycle can take it', node test): the request carries only `lifecycle: dismissed` and the row schema's `dismiss` transition ends in `dismissed`; not asserted here: that the page's button sends it, or that the file is left unread. -->
+
 - **GIVEN** a detected row for `Rooster.docx`
 - **WHEN** the teacher chooses "Dismiss"
 - **THEN** the row moves to `dismissed`
@@ -1272,6 +1297,7 @@ a row that belongs to another teacher (404) or that is not `detected` (409). Dis
 - **GIVEN** a detected row whose `teacherId` is another user
 - **WHEN** a teacher posts an import for it
 - **THEN** the answer is 404 and no lesson is created
+<!-- @e2e exclude covered by LessonOnboardingImporterTest::testRefusalsWriteNothing (phpunit): another teacher's row answers 404 not-found and nothing is written -->
 
 ### Requirement: A confirmed Word file becomes one lesson draft
 
@@ -1325,6 +1351,7 @@ and a truncated deck MUST say so there too. The lesson MUST be created as for a 
 - **WHEN** the teacher imports a `pptx` row
 - **THEN** the answer is 503 with `reason: reader-unavailable`
 - **AND** no lesson exists and the row stays `detected`
+<!-- @e2e exclude covered by LessonOnboardingImporterTest::testAPptxWithoutTheReaderLeavesTheRowDetected (phpunit): the import answers 503 with reason reader-unavailable, nothing is created and no transition runs -->
 
 ### Requirement: A teacher note is shown to staff in the composer and never rendered by the lesson player
 
@@ -1471,12 +1498,14 @@ file-backed one: by UUID only. The media block in the lesson editor MUST offer Z
 to Nieuw bestand uploaden, opening the search panel of `open-learning-material`.
 
 #### Scenario: A media block references a linked open material
+<!-- @e2e exclude partly covered by tests/unit-js/lessonMediaOpenMaterial.test.mjs 'a media block keeps a linked material by its UUID only' (node): the stored media block carries only the Material's UUID; the learner view's link and attribution are not driven -->
 - **GIVEN** a `Material` with `kind: link`, `source: edurep` and no `fileRef`
 - **WHEN** the instructional designer picks it in a media block
 - **THEN** the block persists only the Material's UUID
 - **AND** the learner view renders the link with the attribution sentence and opens the source
 
 #### Scenario: The media block opens the search panel
+<!-- @e2e exclude partly covered by tests/unit-js/lessonMediaOpenMaterial.test.mjs 'the media block offers the search beside the upload' and 'the search panel opens with the lesson as its target and adds into the block that opened it' (node): the button sits beside the upload, the panel opens on the page with the lesson as its target, and an added Material is put in the block that opened it by its UUID; the rendered panel is not driven -->
 - **GIVEN** a teacher editing a lesson with a media block
 - **WHEN** she clicks Zoek open lesmateriaal
 - **THEN** the search panel opens with the lesson preselected as the target
@@ -1534,6 +1563,7 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 - **WHEN** a teacher uploads it on the import screen and chooses "Pakket importeren"
 - **THEN** the course has one new lesson with `contentType: scorm12` and a `contentRef` that points at the unpacked `index.html`
 - **AND** the import report lists the SCO as imported
+<!-- @e2e exclude covered in part by ScormCourseImporterTest::testASingleScoPackageBecomesOneScorm12Lesson (phpunit): the zip becomes one scorm12 lesson pointing at the unpacked index.html and the report lists the SCO as imported; the upload screen and the "Pakket importeren" button need a browser -->
 
 #### Scenario: A package with three SCOs
 

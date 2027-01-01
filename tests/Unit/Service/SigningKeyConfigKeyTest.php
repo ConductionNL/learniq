@@ -43,8 +43,8 @@ class SigningKeyConfigKeyTest extends TestCase {
 			tenantId: '3f2b8c1e-7a54-4d0e-9b61-0c5d2e8f7a19'
 		);
 
-		$this->assertLessThanOrEqual(expected: 52, actual: strlen($key));
-		$this->assertLessThan(expected: 64, actual: strlen($key));
+		$this->assertLessThanOrEqual(maximum: 52, actual: strlen($key));
+		$this->assertLessThan(maximum: 64, actual: strlen($key));
 	}//end testKeyFitsTheAppConfigLimitForAUuidTenant()
 
 	/**

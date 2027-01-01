@@ -193,6 +193,8 @@ class ScormCourseImporterTest extends TestCase {
 	 * A single-SCO 1.2 zip: one scorm12 lesson pointing at the unpacked index.html, reported imported.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-single-sco-scorm-12-package
 	 */
 	public function testASingleScoPackageBecomesOneScorm12Lesson(): void {
 		$zip = $this->zip(['imsmanifest.xml' => self::manifest(name: 'single-sco-12.xml'), 'index.html' => '<html>SCO</html>']);
@@ -214,6 +216,7 @@ class ScormCourseImporterTest extends TestCase {
 	 * Three SCOs become three lessons in manifest order.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-package-with-three-scos
 	 */
 	public function testThreeScosBecomeThreeLessonsInOrder(): void {
 		$zip = $this->zip(['imsmanifest.xml' => self::manifest(name: 'three-scos-12.xml')]);
@@ -228,6 +231,7 @@ class ScormCourseImporterTest extends TestCase {
 	 * A SCORM 2004 SCO is a scorm2004 lesson, reported degraded with the reason.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-scorm-2004-package
 	 */
 	public function testAScorm2004ScoIsDegradedWithTheReason(): void {
 		$zip    = $this->zip(['imsmanifest.xml' => self::manifest(name: 'single-sco-2004.xml')]);
@@ -242,6 +246,7 @@ class ScormCourseImporterTest extends TestCase {
 	 * An entry with `..` or an absolute path is not written and is reported dropped.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-zip-entry-tries-to-escape-the-folder
 	 */
 	public function testAnEscapingEntryIsDroppedAndNotWritten(): void {
 		$zip    = $this->zip(['imsmanifest.xml' => self::manifest(name: 'single-sco-12.xml'), 'index.html' => 'ok', '../../config.php' => '<?php evil();', 'assets/../../x.js' => 'x']);
@@ -263,6 +268,7 @@ class ScormCourseImporterTest extends TestCase {
 	 * A zip without a SCORM manifest is not a SCORM package.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-zip-that-is-not-a-scorm-package
 	 */
 	public function testAZipWithoutAScormManifestIsNotScorm(): void {
 		$this->assertFalse($this->importer()->isScormPackage(packagePath: $this->zip(['readme.txt' => 'hi'])));
