@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
+use OCA\Learniq\Support\ObjectRow;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -36,7 +37,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use JsonSerializable;
 use Throwable;
 
 /**
@@ -234,16 +234,7 @@ class AdmissionsReviewBoardController extends Controller {
 	private function page(string $schema, int $offset): array {
 		$filters = ['register' => 'learniq', 'schema' => $schema];
 		$found   = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => self::PAGE, 'offset' => $offset]);
-		$rows    = [];
-		foreach ($found as $row) {
-			if ($row instanceof JsonSerializable) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$rows[] = $row;
-			}
-		}
+		$rows    = array_map(static fn (mixed $row): array => (new ObjectRow())->asArray(object: $row), $found);
 
 		return ['count' => count($found), 'rows' => $rows];
 	}//end page()
