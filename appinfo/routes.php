@@ -108,6 +108,9 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Controller: AuditPackExportController (slug: auditPackExport).
         ['name' => 'auditPackExport#export', 'url' => '/api/compliance/audit/export', 'verb' => 'POST'],
 
+        // Controller: AdmissionsReviewBoardController (slug: admissionsReviewBoard).
+        ['name' => 'admissionsReviewBoard#rows', 'url' => '/api/admissions/review-board', 'verb' => 'GET'],
+
         // Per-department compliance roll-up and audience-scoped regulation assignment
         // (ADR-023: compliance.department-rollup, regulation.assign; learniq#951).
         // Controller: ComplianceRollupController (slug: complianceRollup).

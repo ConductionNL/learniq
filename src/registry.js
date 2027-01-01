@@ -132,16 +132,10 @@ const TeacherAvailabilityDialog = lazyComponent(
 	() => import('./dialogs/TeacherAvailabilityDialog.vue'),
 	'TeacherAvailabilityDialog',
 )
-// admissions-and-subject-choice: the two genuine new custom views this
-// change adds — the coordinator's admissions review board (queue of
-// intake-completed Applications cross-referenced against their round's
-// deadline/kind/capacity) and the interactive vakkenpakket elective picker
-// with live electiveRules/capacity feedback; every other Application/
-// AdmissionsRound/SubjectChoice screen is a declarative manifest page.
-const AdmissionsReviewBoard = lazyComponent(
-	() => import('./views/AdmissionsReviewBoard.vue'),
-	'AdmissionsReviewBoard',
-)
+// admissions-and-subject-choice: the interactive vakkenpakket elective picker
+// with live electiveRules/capacity feedback is the one custom view left;
+// every other Application/AdmissionsRound/SubjectChoice screen, the admissions
+// review board included, is a declarative manifest page.
 const AllocateMarkersView = lazyComponent(
 	() => import('./views/AllocateMarkersView.vue'),
 	'AllocateMarkersView',
@@ -668,7 +662,6 @@ export default {
 	TimetableLookup: page(TimetableLookup),
 	SubmitWorkView: page(SubmitWorkView),
 
-	AdmissionsReviewBoard: page(AdmissionsReviewBoard),
 	AssessmentScoringView: page(AssessmentScoringView),
 	BookConferenceSlotsView: page(BookConferenceSlotsView),
 	BsaRiskDashboard: page(BsaRiskDashboard),

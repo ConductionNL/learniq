@@ -713,10 +713,28 @@
 		{
 			"id": "AdmissionsReviewBoard",
 			"route": "/admissions/review-board",
-			"type": "custom",
+			"type": "index",
 			"title": "Admissions review board",
-			"component": "AdmissionsReviewBoard",
-			"_note": "admissions-and-subject-choice (task 5.2): the one genuine custom-view exception for admissions -- a coordinator's queue of Applications in intake-completed needing a decision, cross-referencing each Application against its round's deadline, kind, and remaining capacity (a join a generic list widget cannot express), with a link to record the decision. Every other Application/AdmissionsRound screen is a declarative manifest index/detail page."
+			"_note": "A coordinator's queue of applications in intake-completed, joined to their round (kind, deadline, seats left) by AdmissionsReviewBoardController, because a schema list cannot join two schemas. A row opens the application, where the decision is recorded. Reachable to the roles the AdmissionsReviewBoardMenu entry's visibleIf names; the endpoint reads through OpenRegister as the caller.",
+			"config": {
+				"showTitle": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/admissions/review-board",
+					"rowsPath": "results"
+				},
+				"rowRoute": "ApplicationDetail",
+				"columns": [
+					{ "key": "applicant", "label": "Applicant" },
+					{ "key": "roundKind", "label": "Round" },
+					{ "key": "deadline", "label": "Deadline", "type": "date" },
+					{ "key": "remaining", "label": "Seats remaining" },
+					{ "key": "submittedAt", "label": "Submitted", "type": "date" }
+				],
+				"actions": [
+					{ "id": "record-decision", "label": "Record decision", "primary": true, "handler": "navigate", "route": "ApplicationDetail" }
+				]
+			}
 		},
 		{
 			"id": "SchoolAdviezen",
