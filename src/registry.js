@@ -443,6 +443,10 @@ const SignatureView = lazyComponent(
 	() => import('./views/SignatureView.vue'),
 	'SignatureView',
 )
+const SkillsGapDashboard = lazyComponent(
+	() => import('./views/SkillsGapDashboard.vue'),
+	'SkillsGapDashboard',
+)
 // timetabling-standby-slots: the standby planning grid.
 const SubjectChoicePicker = lazyComponent(
 	() => import('./views/SubjectChoicePicker.vue'),
@@ -783,6 +787,7 @@ export default {
 		_note: 'Progress through each programme the learner is enrolled in; mandatory courses counted, optional ones apart.',
 	},
 	SelfAssessmentView: page(SelfAssessmentView),
+	SkillsGapDashboard: page(SkillsGapDashboard),
 	SubjectChoicePicker: page(SubjectChoicePicker),
 	TakeAssessmentView: page(TakeAssessmentView),
 	TimetableConflictQueue: page(TimetableConflictQueue),

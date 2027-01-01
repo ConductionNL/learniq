@@ -28,6 +28,7 @@ const views = {
 	LearniqAccessibilityStatement: 1,
 	RolloverWizard: 3,
 	RoomUtilisationReport: 3,
+	SkillsGapDashboard: 4,
 	MyEvaluationsView: 2,
 	CheckInPage: 1,
 	ProctoringReviewQueue: 1,
