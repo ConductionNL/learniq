@@ -4,5 +4,5 @@
 - [x] `ProctoringReviewQueue`: declare as index page with endpoint source (`GET /api/proctoring/review-queue`) and Allow and Annul row actions (`POST /api/proctoring/sessions/{sessionId}/flags/{flagId}/decision`).
 - [x] Delete `ProctoringReviewQueue.vue` and `src/utils/proctoringFlags.js`, and update or remove their specs.
 - [x] Write this change (proposal, tasks, spec delta), then the unit tests (ReviewQueue, ReviewSessions, ProctoringReviewController, manifest assertions).
-- [ ] Rewrite the Playwright specs `proctoring-review.spec.ts` and `proctoring-flag-decisions.spec.ts` for the row layout.
-- [ ] Screenshot of the converted page in the PR.
+- [x] Rewrite the Playwright specs `proctoring-review.spec.ts` and `proctoring-flag-decisions.spec.ts` for the row layout.
+- [x] Screenshot of the converted page in the PR (taken on the sandbox stack).

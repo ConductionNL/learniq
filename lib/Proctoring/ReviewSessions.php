@@ -104,7 +104,8 @@ class ReviewSessions
             }
 
             $offset += self::READ_LIMIT;
-        } while (count($page) >= self::READ_LIMIT);
+            $full    = (count($page) >= self::READ_LIMIT);
+        } while ($full === true);
 
         return $rows;
 

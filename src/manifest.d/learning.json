@@ -7027,7 +7027,7 @@
 					"refusedText": "Only an instructor or compliance officer can review proctoring flags."
 				},
 				"emptyText": "No sessions with pending flags.",
-				"showAddAction": false,
+				"showAdd": false,
 				"showDeleteAction": false,
 				"showEditAction": false,
 				"showCopyAction": false,
@@ -7035,6 +7035,7 @@
 				"showMassImport": false,
 				"showMassCopy": false,
 				"showMassDelete": false,
+				"showMassExport": false,
 				"columns": [
 					{
 						"key": "assessmentTitle",
