@@ -11,7 +11,7 @@
 // template's sort field. The columns and the sort are read from the shipped
 // template, so a template change that drops or reorders a figure fails here.
 //
-// @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+// @spec openspec/specs/course-evaluation/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

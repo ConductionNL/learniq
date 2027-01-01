@@ -6,7 +6,7 @@
  * Covers (UI-observable surface):
  *   @e2e openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-opens-the-course-quality-report-and-sees-the-score-trend
  *   @e2e openspec/specs/course-evaluation/spec.md#scenario-a-reviewer-records-an-improvement-action-against-a-campaigns-results
- *   @e2e openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md#scenario-a-coordinator-downloads-the-report-in-one-of-the-engines-writers
+ *   @e2e openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-downloads-the-report-in-one-of-the-engines-writers
  *
  * The anonymity mechanism (guard/handler identity split), the eligibility/
  * duplicate-submission guard, the reminder dispatch, and the quality-score
@@ -82,7 +82,7 @@ test.describe('course-evaluation — quality report and improvement actions', ()
 		)
 	})
 
-	// @e2e openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md#scenario-a-coordinator-downloads-the-report-in-one-of-the-engines-writers
+	// @e2e openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-downloads-the-report-in-one-of-the-engines-writers
 	test('the course quality report downloads the engine render as csv', async ({
 		loggedInPage: page,
 	}) => {

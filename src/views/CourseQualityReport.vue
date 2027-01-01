@@ -243,7 +243,7 @@ export default {
 		 * course-level rows.
 		 *
 		 * @return {object[]}
-		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+		 * @spec openspec/specs/course-evaluation/spec.md
 		 */
 		trendRows() {
 			return rowsForTeacher(this.scores, this.selectedTeacherId)
@@ -360,7 +360,7 @@ export default {
 		 * trend narrows on the screen with no new engine call.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+		 * @spec openspec/specs/course-evaluation/spec.md
 		 */
 		onTeacherChange() {
 			// No-op: trendRows and freeTextAnswers filter by the selection.
@@ -371,7 +371,7 @@ export default {
 		 * read its trend rows; the reader's rights decide which scores count.
 		 *
 		 * @return {Promise<object[]>}
-		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+		 * @spec openspec/specs/course-evaluation/spec.md
 		 */
 		async readTrend() {
 			const response = await axios.post(
@@ -437,7 +437,7 @@ export default {
 		 *
 		 * @param {string} format One of EXPORT_FORMATS.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+		 * @spec openspec/specs/course-evaluation/spec.md
 		 */
 		async exportReport(format) {
 			this.exporting = true

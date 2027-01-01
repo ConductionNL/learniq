@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ * @spec openspec/specs/course-evaluation/spec.md
  */
 
 declare(strict_types=1);

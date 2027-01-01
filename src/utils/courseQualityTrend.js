@@ -4,7 +4,7 @@
  * its `trend` section. The engine computes, filters and sorts; this only maps
  * the table's cells (in the template's column order) to named fields.
  *
- * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ * @spec openspec/specs/course-evaluation/spec.md
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -25,7 +25,7 @@ export const TREND_COLUMNS = [
  *
  * @param {string} courseId The course.
  * @return {object} The request body.
- * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ * @spec openspec/specs/course-evaluation/spec.md
  */
 export function trendRequest(courseId) {
 	const parameters = { course: courseId }
@@ -44,7 +44,7 @@ export function trendRequest(courseId) {
  *
  * @param {object|null} section The `trend` section the engine answered.
  * @return {object[]} One object per listed score; a note row (a cell list of one) is left out.
- * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ * @spec openspec/specs/course-evaluation/spec.md
  */
 export function trendRows(section) {
 	const rows = section?.table?.rows
@@ -72,7 +72,7 @@ export function trendRows(section) {
  *
  * @param {object[]} rows The trend rows of the whole course.
  * @return {string[]} Distinct non-empty teacher ids.
- * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ * @spec openspec/specs/course-evaluation/spec.md
  */
 export function teachersOf(rows) {
 	return [...new Set(rows.map((row) => row.teacherId).filter((id) => !!id))]
@@ -84,7 +84,7 @@ export function teachersOf(rows) {
  * @param {object[]} rows The trend rows.
  * @param {string} teacherId The teacher, or empty for the course-level rows.
  * @return {object[]} The rows to show.
- * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ * @spec openspec/specs/course-evaluation/spec.md
  */
 export function rowsForTeacher(rows, teacherId) {
 	return rows.filter((row) => (row.teacherId || '') === (teacherId || ''))
@@ -100,7 +100,7 @@ export const EXPORT_FORMATS = ['csv', 'xlsx', 'ods', 'html', 'pdf']
  * @param {string} courseId The course.
  * @param {string} format One of EXPORT_FORMATS.
  * @return {object} The request body.
- * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ * @spec openspec/specs/course-evaluation/spec.md
  */
 export function exportRequest(courseId, format) {
 	if (!EXPORT_FORMATS.includes(format)) {
@@ -119,7 +119,7 @@ export function exportRequest(courseId, format) {
  * @param {string} courseId The course.
  * @param {string} format The export format.
  * @return {string} The file name.
- * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+ * @spec openspec/specs/course-evaluation/spec.md
  */
 export function exportFilename(disposition, courseId, format) {
 	const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition || '')

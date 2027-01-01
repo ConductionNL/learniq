@@ -236,7 +236,7 @@
                     "schema": "report-templates",
                     "slug": "course-quality"
                 },
-                "$comment": "The course quality report as a report template, a seed object of OpenRegister's report-templates schema (POST /api/reports/generate). The score trend of one course is computed by the engine; the screen narrows it by teacher. Deliberate differences are named in openspec/changes/course-quality-report-template/proposal.md.",
+                "$comment": "The course quality report as a report template, a seed object of OpenRegister's report-templates schema (POST /api/reports/generate). The score trend of one course is computed by the engine; the screen narrows it by teacher. Deliberate differences are named in openspec/changes/archive/2027-01-01-course-quality-report-template/proposal.md.",
                 "name": "Course quality report",
                 "slug": "course-quality",
                 "app": "learniq",
