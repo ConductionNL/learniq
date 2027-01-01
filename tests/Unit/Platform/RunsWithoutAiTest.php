@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Platform;
 
 use OCA\Learniq\Controller\AiProcessingDisclosureController;
+use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Lifecycle\AssessmentPublishGuard;
 use OCA\Learniq\Service\AiLocalityClassifier;
 use OCA\Learniq\Service\ItemPoolFilter;
@@ -78,7 +79,8 @@ class RunsWithoutAiTest extends TestCase {
 			$objects,
 			$classifier,
 			$this->createMock(SovereigntyPolicyService::class),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(DashboardRoleServiceInterface::class)
 		);
 
 		$response = $controller->index();
