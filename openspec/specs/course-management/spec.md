@@ -198,6 +198,7 @@ tool's scores feed. A `Lesson` with `contentType: lti` MUST set `contentRef` to 
   `LtiToolPlacement`'s UUID
 
 #### Scenario: A placement configured for grade passback names its curriculum mapping
+<!-- @e2e exclude covered by LtiToolPlacementGradePassbackFieldsTest::testAPlacementConfiguredForGradePassbackNamesItsCurriculumMapping (phpunit); no screen of its own is driven -->
 
 - **GIVEN** an `LtiToolPlacement` intended to feed AGS scores into the gradebook
 - **WHEN** it is saved with `curriculumPlanId`, `gradeEntryComponentId`, and `gradeScaleId` set
@@ -552,6 +553,7 @@ archives; no scholiq DOM surface for the parse itself (the resulting report and 
 "names every resource's outcome" and frontend requirements below).
 
 #### Scenario: A Common Cartridge package materialises its course structure
+<!-- @e2e exclude covered by CommonCartridgeImportGoldenTest::testEveryScenarioMakesTheRecordedCalls, CommonCartridgeImportGoldenTest::testPendingQtiEntriesResolveAgainstTheCreatedItems, CoursePackageImportServiceTest::testImportCommonCartridgeFixtureProducesExpectedReport (phpunit); no screen of its own is driven -->
 
 - **GIVEN** a valid IMS Common Cartridge 1.3 archive with an organization tree, web content resources, and
   embedded QTI assessment items
@@ -561,6 +563,7 @@ archives; no scholiq DOM surface for the parse itself (the resulting report and 
   for the embedded QTI content via the existing item-import machinery
 
 #### Scenario: A Moodle backup materialises the same structural shapes
+<!-- @e2e exclude covered by CoursePackageImportServiceTest::testImportMoodleFixtureProducesExpectedReport (phpunit); no screen of its own is driven -->
 
 - **GIVEN** a valid Moodle `.mbz` archive with sections, modules, and a quiz module using single-answer
   questions
@@ -569,6 +572,7 @@ archives; no scholiq DOM surface for the parse itself (the resulting report and 
   section/module structure and the supported quiz-question subset
 
 #### Scenario: An LTI resource becomes a placement, not an inline link
+<!-- @e2e exclude covered by CommonCartridgeResourceRouterTest::testBasicLtiCreatesDegradedPlacement, CommonCartridgeResourceRouterTest::testFailedLtiLessonRemovesItsPlacement, CommonCartridgeResourceRouterTest::testMaterialWithoutIdDropsTheResource, CommonCartridgeResourceRouterTest::testPlacementWithoutIdDropsTheResource (phpunit); no screen of its own is driven -->
 
 - **GIVEN** a Common Cartridge package containing a `basiclti` resource
 - **WHEN** the package is imported
@@ -1258,6 +1262,7 @@ file operation that raised the event. The `LessonOnboardingFile` schema MUST dec
 creation to the `teacherId` user with an action that opens the import page (`course-packages/import`).
 
 #### Scenario: A teacher drops a Word file in the folder
+<!-- @e2e exclude covered by LessonOnboardingFileListenerTest::testADocxInTheFolderIsRecordedForItsOwner (phpunit); no screen of its own is driven -->
 
 - **GIVEN** a teacher whose onboarding folder is `Lessen inbox`
 - **WHEN** `Breuken.docx` is created in that folder
@@ -1266,6 +1271,7 @@ creation to the `teacherId` user with an action that opens the import page (`cou
 - **AND** the file content has not been read
 
 #### Scenario: A file elsewhere or of another type is ignored
+<!-- @e2e exclude covered by LessonOnboardingFileListenerTest::testAFileOutsideTheFolderIsIgnored, LessonOnboardingFileListenerTest::testAnotherTypeIsIgnoredBeforeAnyLookup (phpunit); no screen of its own is driven -->
 
 - **GIVEN** the same teacher
 - **WHEN** `Breuken.docx` is created in another folder, or `foto.png` in the onboarding folder
@@ -1317,6 +1323,7 @@ to OpenRegister's `WordExtractor` flat text, one section, when that class is ava
 `imported` with `lessonId` and `courseId`.
 
 #### Scenario: A lesson plan with two headings and an image
+<!-- @e2e exclude covered by DocxLessonReaderTest::testHeadingsSplitSectionsAndContentStaysInPlace, LessonDraftBuilderTest::testSectionsBecomeOrderedBlocks, LessonOnboardingImporterTest::testADocxBecomesOneDraftLessonWithMaterials, LessonOnboardingImportGoldenTest (phpunit); no screen of its own is driven -->
 
 - **GIVEN** `Breuken.docx` with the headings "Start" and "Instructie", three paragraphs and one image under "Instructie"
 - **WHEN** the teacher imports it into the course "Rekenen groep 6"
@@ -1339,6 +1346,7 @@ and a truncated deck MUST say so there too. The lesson MUST be created as for a 
 `reason: reader-unavailable`, MUST create nothing, and MUST leave the row `detected`.
 
 #### Scenario: A deck with speaker notes
+<!-- @e2e exclude covered by PresentationLessonReaderTest::testSlidesMapToSections (phpunit); no screen of its own is driven -->
 
 - **GIVEN** `Fotosynthese.pptx` with three slides, the second hidden, the third with speaker notes
 - **WHEN** the teacher imports it
