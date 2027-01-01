@@ -1,121 +1,113 @@
 <?php
 
 /**
- * Unit tests for the `course-quality` report template fragment.
- *
- * The template is declarative, so the enforceable surface is its shape: one
- * data source on the CourseQualityScore roll-ups, every filter bound to a
- * declared parameter, and every grouped field a real property of that schema.
+ * The course quality report template: where it reads, which columns it lists and which formats it renders.
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Settings
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * SPDX-License-Identifier: EUPL-1.2
  *
+ * @version GIT: <git-id>
+ *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/course-quality-engine-template/specs
+ * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
  */
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters -- PHPUnit assertion helpers take positional arguments.
+
 namespace OCA\Learniq\Tests\Unit\Settings;
 
-use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Verifies the course-quality report template against the register schema.
+ * The shipped template, read as OpenRegister imports it.
  */
-#[CoversNothing]
 class CourseQualityReportTemplateTest extends TestCase {
 
 	/**
-	 * The shipped template.
+	 * The course-quality seed object of the register configuration.
 	 *
-	 * @var array<string, mixed>
+	 * @return array<string, mixed>
 	 */
-	private array $template;
+	private function template(): array {
+		$path = dirname(__DIR__, 3) . '/lib/Settings/learniq_register.json';
+		$base = json_decode((string)file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
 
-	/**
-	 * The CourseQualityScore schema properties.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private array $properties;
-
-	/**
-	 * Load the fragment and the register schema.
-	 *
-	 * @return void
-	 */
-	protected function setUp(): void {
-		$fragment = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/register.d/30-course-quality-template.json'), true, 512, JSON_THROW_ON_ERROR);
-		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true, 512, JSON_THROW_ON_ERROR);
-		$this->template = $fragment['components']['objects'][0];
-		$this->properties = $register['components']['schemas']['CourseQualityScore']['properties'];
-	}//end setUp()
-
-	/**
-	 * The template is owned by learniq and sits in the report-templates register.
-	 *
-	 * @return void
-	 */
-	public function testTemplateIsOwnedByLearniq(): void {
-		$this->assertSame('course-quality', $this->template['slug']);
-		$this->assertSame('learniq', $this->template['app']);
-		$this->assertSame('report-templates', $this->template['@self']['register']);
-		$this->assertSame('report-templates', $this->template['@self']['schema']);
-	}//end testTemplateIsOwnedByLearniq()
-
-	/**
-	 * Every filter of the single data source is bound to a declared parameter on a real property.
-	 *
-	 * @return void
-	 */
-	public function testDataSourceFiltersAreDeclaredParameters(): void {
-		$source = $this->template['dataSource'];
-		$this->assertSame('CourseQualityScore', $source['schema']);
-		$parameters = array_column($this->template['parameters'], 'name');
-		foreach ($source['filters'] as $property => $filter) {
-			$this->assertArrayHasKey($property, $this->properties);
-			$this->assertContains($filter['$param'], $parameters);
-		}
-
-		$required = array_column(array_filter($this->template['parameters'], static fn (array $p): bool => $p['required']), 'name');
-		$this->assertSame(['courseId'], array_values($required));
-	}//end testDataSourceFiltersAreDeclaredParameters()
-
-	/**
-	 * Each section groups and measures properties the schema really has.
-	 *
-	 * @return void
-	 */
-	public function testSectionsUseRealProperties(): void {
-		$keys = [];
-		foreach ($this->template['sections'] as $section) {
-			$keys[] = $section['key'];
-			$this->assertSame('grouped', $section['type']);
-			$this->assertArrayHasKey($section['groupBy'], $this->properties);
-			$this->assertArrayNotHasKey('register', $section, 'A template has one data source.');
-			$columns = ($section['metrics'] ?? [$section]);
-			foreach ($columns as $column) {
-				if (isset($column['expression']) === true) {
-					preg_match_all('/(?:SUM|AVG)\(([A-Za-z]+)\)/', $column['expression'], $named);
-					foreach ($named[1] as $field) {
-						$this->assertArrayHasKey($field, $this->properties);
-					}
-					continue;
-				}
-				$this->assertArrayHasKey($column['field'], $this->properties);
-				$this->assertContains($this->properties[$column['field']]['type'], ['integer', 'number']);
+		foreach (($base['components']['objects'] ?? []) as $object) {
+			if (($object['@self']['slug'] ?? null) === 'course-quality') {
+				return $object;
 			}
 		}
 
-		$this->assertSame(['score-per-year', 'trend-per-period'], $keys);
-	}//end testSectionsUseRealProperties()
+		$this->fail('No course quality report template is shipped.');
+	}//end template()
+
+	/**
+	 * The template reads the quality scores of one course, every teacher's rows, and declares no optional parameter.
+	 *
+	 * @return void
+	 */
+	public function testItReadsTheScoresOfOneCourseWithNoOptionalParameter(): void {
+		$template = $this->template();
+
+		$this->assertSame('report-templates', $template['@self']['schema']);
+		$this->assertSame('learniq', $template['app']);
+		$this->assertSame('course-quality-score', $template['dataSource']['schema']);
+		$this->assertSame(['$param' => 'course'], $template['dataSource']['filters']['courseId']);
+		// An optional parameter used in a filter makes the engine refuse a render that omits it.
+		$this->assertSame(['courseId'], array_keys($template['dataSource']['filters']));
+
+		$required = [];
+		foreach ($template['parameters'] as $parameter) {
+			$required[$parameter['name']] = $parameter['required'];
+		}
+
+		$this->assertSame(['course' => true], $required);
+	}//end testItReadsTheScoresOfOneCourseWithNoOptionalParameter()
+
+	/**
+	 * The trend lists the old report's five figures, oldest period first.
+	 *
+	 * @return void
+	 */
+	public function testTheTrendListsTheFiguresOldestFirst(): void {
+		$template = $this->template();
+
+		$this->assertCount(1, $template['sections']);
+		$section = $template['sections'][0];
+		$this->assertSame('rows', $section['type']);
+		$this->assertSame(
+			['academicYear', 'period', 'teacherId', 'averageOverallScore', 'responseCount', 'invitationCount', 'responseRate'],
+			$section['columns']
+		);
+		$this->assertSame(['field' => 'academicYear', 'direction' => 'asc'], $section['sort']);
+	}//end testTheTrendListsTheFiguresOldestFirst()
+
+	/**
+	 * Every column is a property of the quality score schema, and every format is one the engine writes.
+	 *
+	 * @return void
+	 */
+	public function testEveryColumnIsASchemaPropertyAndEveryFormatIsKnown(): void {
+		$path   = dirname(__DIR__, 3) . '/lib/Settings/learniq_register.json';
+		$base   = json_decode((string)file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+		$schema = $base['components']['schemas']['CourseQualityScore']['properties'];
+
+		foreach ($this->template()['sections'][0]['columns'] as $column) {
+			$this->assertArrayHasKey($column, $schema);
+		}
+
+		$this->assertSame(
+			['json', 'csv', 'xlsx', 'ods', 'html', 'pdf'],
+			$this->template()['formats']
+		);
+	}//end testEveryColumnIsASchemaPropertyAndEveryFormatIsKnown()
 }//end class

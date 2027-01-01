@@ -1,0 +1,6 @@
+- [x] Write the OpenSpec change for this report
+- [x] Define the template `course-quality` in learniq's register configuration
+- [x] Test that checks the template's source, parameters, columns and formats
+- [x] Point the screen at the engine (json output)
+- [ ] Export buttons for the engine's writers
+- [x] Remove the browser-side trend code; its test now covers the engine read
