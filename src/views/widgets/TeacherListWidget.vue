@@ -4,7 +4,7 @@
 <!--
  TeacherListWidget — one list of the teacher dashboard as a registered card
  (learniq#4154), so the teacher page can be declared instead of mounted from
- LearniqDashboards. `list` names which list: courses, assignments, sessions
+ the teacher dashboard page. `list` names which list: courses, assignments, sessions
  (to mark, linking to the register) or cohorts; `course-day-parts` draws the
  attendance per part of the day card over the same sessions.
 

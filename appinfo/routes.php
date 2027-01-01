@@ -41,6 +41,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'page#index',     'url' => '/',            'verb' => 'GET'],
         // ADR-024 §4 — manifest endpoint (bundled blob).
         ['name' => 'page#manifest',  'url' => '/api/manifest', 'verb' => 'GET'],
+        // learniq#4154 — the signed-in user's dashboard views, for the declared landing page.
+        ['name' => 'dashboardRoles#roles', 'url' => '/api/dashboard-roles', 'verb' => 'GET'],
 
         // Public credential verification — no auth, per ADR-031 external-system contract.
         // Controller: CredentialVerifyController (slug: credentialVerify).

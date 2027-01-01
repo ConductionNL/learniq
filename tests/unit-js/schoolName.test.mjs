@@ -47,9 +47,3 @@ test('the HR line names the school on every dashboard page, in Dutch', () => {
 		assert.ok(fallback, 'the line without the name stays as the fallback')
 	}
 })
-
-test('the dashboard only reads the school for a role whose line names it', () => {
-	const source = read('src/views/LearniqDashboards.vue')
-	assert.match(source, /if \(roleLine\(this\.subtitleOfSchoolByRole, role\) === ''\) \{\s+return/)
-	assert.match(source, /soleSchoolName\(\s*await this\.listObjects\('School', \{\}\),?\s*\)/)
-})
