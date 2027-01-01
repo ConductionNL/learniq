@@ -11033,7 +11033,7 @@
 			"type": "index",
 			"title": "Teaching activities",
 			"config": {
-				"_note": "timetabling-multi-year-hour-plan: the teaching activities a school year needs, derived from the hour plans by GET /api/hour-plans/activities (HourPlanController), a row per group, course and period. The quick filters pick the school year (the endpoint's academicYear parameter: empty is the next school year, current is this one). The groups whose programme has no active plan for their intake year are named above the rows, so a missing plan does not read as nothing to schedule. The two header actions download GET /api/hour-plans/activities.csv for the timetabling system (handlers exportNextYearActivities and exportCurrentYearActivities, wired in App.vue). Read only: the hour plans are edited on their own page, and Learniq places nothing in a week or a room. spec: openspec/specs/school-structure/spec.md#requirement-learniq-lists-the-teaching-activities-a-school-year-needs",
+				"_note": "timetabling-multi-year-hour-plan: the teaching activities a school year needs, derived from the hour plans by GET /api/hour-plans/activities (HourPlanController), a row per group, course and period. The quick filters pick the school year, the five the old page's picker offered (the endpoint's academicYear parameter: empty is the next school year; current, previous, two-years-ago and after-next are relative to today). The Period column reads periodLabel, which the endpoint fills with Whole year when a line has no period. The groups whose programme has no active plan for their intake year are named above the rows, so a missing plan does not read as nothing to schedule. The two header actions download GET /api/hour-plans/activities.csv for the timetabling system (handlers exportNextYearActivities and exportCurrentYearActivities, wired in App.vue). Read only: the hour plans are edited on their own page, and Learniq places nothing in a week or a room. spec: openspec/specs/school-structure/spec.md#requirement-learniq-lists-the-teaching-activities-a-school-year-needs",
 				"showTitle": true,
 				"readOnly": true,
 				"entitySource": "endpoint",
@@ -11058,7 +11058,7 @@
 						"label": "Course"
 					},
 					{
-						"key": "periodCode",
+						"key": "periodLabel",
 						"label": "Period"
 					},
 					{
@@ -11103,6 +11103,24 @@
 						"label": "This school year",
 						"filter": {
 							"academicYear": "current"
+						}
+					},
+					{
+						"label": "Previous school year",
+						"filter": {
+							"academicYear": "previous"
+						}
+					},
+					{
+						"label": "Two school years ago",
+						"filter": {
+							"academicYear": "two-years-ago"
+						}
+					},
+					{
+						"label": "School year after next",
+						"filter": {
+							"academicYear": "after-next"
 						}
 					}
 				],

@@ -200,11 +200,35 @@ class HourPlanController extends Controller {
 			return new JSONResponse(data: ['error' => 'The school year must read like 2026-2027.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		return ($this->activities->forYear(academicYear: $academicYear) + ['currentAcademicYear' => $current]);
+		$year = ($this->activities->forYear(academicYear: $academicYear) + ['currentAcademicYear' => $current]);
+		foreach (($year['activities'] ?? []) as $index => $row) {
+			$year['activities'][$index]['periodLabel'] = $this->periodLabel(periodCode: (string) ($row['periodCode'] ?? ''));
+		}
+
+		return $year;
 	}//end readYear()
 
 	/**
-	 * The school year a caller asked for: `current` is this one, empty is the next one.
+	 * What the period column shows: the period code, or "Whole year" for a line with none.
+	 *
+	 * @param string $periodCode The period code, possibly empty.
+	 *
+	 * @return string The label.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	private function periodLabel(string $periodCode): string {
+		if ($periodCode === '') {
+			return $this->l10n->t('Whole year');
+		}
+
+		return $periodCode;
+	}//end periodLabel()
+
+	/**
+	 * The school year a caller asked for: a year like 2026-2027, or a word relative to today.
+	 *
+	 * The words are `two-years-ago`, `previous`, `current`, `after-next` and, for no year at all, the next one.
 	 *
 	 * @param string $academicYear The asked year.
 	 * @param string $current      The school year today falls in.
@@ -214,16 +238,19 @@ class HourPlanController extends Controller {
 	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
 	 */
 	private function askedYear(string $academicYear, string $current): string {
-		if ($academicYear === 'current') {
-			return $current;
+		$offsets = [
+			'two-years-ago' => -2,
+			'previous'      => -1,
+			'current'       => 0,
+			''              => 1,
+			'after-next'    => 2,
+		];
+		if (isset($offsets[$academicYear]) === false) {
+			return $academicYear;
 		}
 
-		if ($academicYear === '') {
-			$first = ((int) substr($current, 0, 4) + 1);
-			return sprintf('%04d-%04d', $first, $first + 1);
-		}
-
-		return $academicYear;
+		$first = ((int) substr($current, 0, 4) + $offsets[$academicYear]);
+		return sprintf('%04d-%04d', $first, $first + 1);
 	}//end askedYear()
 
 	/**

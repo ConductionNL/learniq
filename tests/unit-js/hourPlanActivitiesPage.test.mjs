@@ -47,13 +47,13 @@ describe('the Teaching activities page', () => {
 		)
 	})
 
-	test('shows one column per key of the CSV export', () => {
+	test('shows one column per key of the activities answer', () => {
 		const keys = config.columns.map((column) => column.key)
 		assert.deepEqual(keys, [
 			'cohortName',
 			'programmeYear',
 			'courseName',
-			'periodCode',
+			'periodLabel',
 			'contactHours',
 			'otherHours',
 			'activityKind',
@@ -78,6 +78,24 @@ describe('the Teaching activities page', () => {
 		assert.equal(next.default, true)
 		assert.deepEqual(next.filter, {})
 		assert.deepEqual(current.filter, { academicYear: 'current' })
+	})
+
+	test('offers the five school years the old picker did, each word one the controller resolves', () => {
+		const words = config.quickFilters.map((tab) => tab.filter.academicYear ?? '')
+		assert.deepEqual(words, [
+			'',
+			'current',
+			'previous',
+			'two-years-ago',
+			'after-next',
+		])
+		const controller = read('lib/Controller/HourPlanController.php')
+		for (const word of words.filter((w) => w !== '')) {
+			assert.ok(
+				controller.includes(`'${word}'`),
+				`the controller does not resolve ${word}`,
+			)
+		}
 	})
 
 	test('no custom component is left behind', () => {
