@@ -1,0 +1,15 @@
+{
+  "change": "declarative-pages-g3-1-curriculum-coverage-matrix",
+  "project": "learniq",
+  "repo": "ConductionNL/learniq",
+  "base_branch": "main",
+  "tracking_issue": 4621,
+  "feature_branch": "feature/4621/declarative-pages-g3-1-curriculum-coverage-matrix",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Bump @conduction/nextcloud-vue", "status": "done"},
+    {"id": 2, "title": "Coverage read endpoint with PHPUnit test", "status": "todo"},
+    {"id": 3, "title": "CurriculumCoverageMatrix as a reports page", "status": "todo"},
+    {"id": 4, "title": "Delete CurriculumCoverageMatrixView and update its specs", "status": "todo"}
+  ]
+}
