@@ -28,6 +28,7 @@ use OCA\Learniq\Service\CurriculumCoverageMatrixBuilder;
 use OCA\Learniq\Service\CurriculumGapList;
 use OCA\Learniq\Service\CurriculumGoalOutline;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Learniq\Service\CurriculumCoverageMatrixBuilder::class)]
 #[CoversClass(\OCA\Learniq\Service\CurriculumGapList::class)]
 #[CoversClass(\OCA\Learniq\Service\CurriculumGoalOutline::class)]
+#[UsesClass(\OCA\Learniq\Service\CompetencyTree::class)]
 class CurriculumCoverageMatrixBuilderTest extends TestCase {
 
 	private const LABELS = [
