@@ -121,14 +121,20 @@ class AccessibilityStatementControllerTest extends TestCase {
 	}
 
 	/**
-	 * No published statement answers 404; a failing read answers 503.
+	 * No published statement is an empty table, not an error; a failing read answers 503.
 	 *
 	 * @return void
 	 */
 	public function testNoStatementAndAFailingRead(): void {
 		$none = $this->createMock(ConformanceEvidenceInterface::class);
 		$none->method('publishedStatement')->willReturn(null);
-		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller($none, 'admin')->show()->getStatus());
+		$none->expects($this->never())->method('forStatement');
+		$response = $this->controller($none, 'admin')->show();
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(
+			['statement' => null, 'summary' => null, 'criteria' => [], 'limitations' => [], 'may' => ['record' => true]],
+			$response->getData()
+		);
 
 		$failing = $this->createMock(ConformanceEvidenceInterface::class);
 		$failing->method('publishedStatement')->willThrowException(new RuntimeException('down'));

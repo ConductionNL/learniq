@@ -81,7 +81,7 @@ class AccessibilityStatementController extends Controller {
 	/**
 	 * The published statement's evidence, with `may.record` and each criterion's `mayRecord`.
 	 *
-	 * @return JSONResponse The evidence table, or an error with 401, 404 or 503.
+	 * @return JSONResponse The evidence table (an empty one when nothing is published), or an error with 401 or 503.
 	 *
 	 * @spec openspec/changes/declarative-pages-g1-1/specs/declarative-pages/spec.md
 	 */
@@ -94,11 +94,12 @@ class AccessibilityStatementController extends Controller {
 
 		try {
 			$published = $this->evidence->publishedStatement(statementId: null);
-			if ($published === null) {
-				return new JSONResponse(data: ['error' => 'No accessibility statement is published.'], statusCode: Http::STATUS_NOT_FOUND);
+			// No published statement is a page state, not an error: the page still
+			// shows its empty statement and the "Report an accessibility problem" entry.
+			$table = ['statement' => null, 'summary' => null, 'criteria' => [], 'limitations' => []];
+			if ($published !== null) {
+				$table = $this->evidence->forStatement(statement: $published);
 			}
-
-			$table = $this->evidence->forStatement(statement: $published);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				'AccessibilityStatementController: the statement could not be read: ' . $failure->getMessage(),
