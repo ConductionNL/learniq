@@ -21,8 +21,6 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
  * CnDetailCard elements the template carries (a v-for card counts once).
  */
 const views = {
-	BsaRiskDashboard: 1,
-	CourseQualityReport: 2,
 	EnrolmentForecastView: 3,
 	ExternalTrainingBulkRecordView: 3,
 	LearningRecordImportView: 2,

@@ -147,6 +147,7 @@ class SubstitutionCandidateServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#scenario-a-coordinator-covers-a-sick-teacher-s-lesson
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-a-coordinator-covers-a-sick-teachers-lesson
 	 */
 	public function testStandbyFirstFreeNextBusyLast(): void {
 		$out = $this->service()->forSession(session: $this->store['session'][0], cohort: $this->store['cohort'][0]);
@@ -162,6 +163,7 @@ class SubstitutionCandidateServiceTest extends TestCase {
 	 * A standby teacher with a lesson at that time is last with that reason.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-a-busy-standby-teacher-goes-last
 	 */
 	public function testBusyStandbyTeacherGoesLast(): void {
 		$out = $this->service()->forSession(session: $this->store['session'][0], cohort: $this->store['cohort'][0]);
@@ -207,6 +209,7 @@ class SubstitutionCandidateServiceTest extends TestCase {
 	 * A teacher's standby blocks in a week: a weekly slot on its weekday, a one-off on its date.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-a-coordinator-puts-a-teacher-on-standby
 	 */
 	public function testStandbyBlocksOfAWeek(): void {
 		$this->store['standby-slot'][] = ['id' => 'sb-6', 'teacherId' => 'eva', 'date' => '2026-10-01', 'startsAt' => '08:30', 'endsAt' => '09:20', 'validFrom' => '2026-08-01', 'validUntil' => '2027-07-31'];

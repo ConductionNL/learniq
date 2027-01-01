@@ -192,6 +192,7 @@ class DepartmentComplianceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/parity/capabilities.json#comp-roll-up-by-department
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-a-directorate-sees-its-departments-added-up
 	 */
 	public function testComplianceRollsUpPerDepartment(): void {
 		$rows = $this->makeRollup(coveredKeys: [])->byDepartment(new DateTimeImmutable('2026-09-27', new DateTimeZone('UTC')));
@@ -269,6 +270,7 @@ class DepartmentComplianceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/parity/capabilities.json#comp-assign-from-hr-roles
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-publishing-a-rule-enrols-its-audience
 	 */
 	public function testPublishAssignsOnlyTheAudience(): void {
 		$service = new RegulationAssignmentService($this->makeObjectService(), new RegulationAudienceResolver(), new NullLogger());

@@ -106,6 +106,7 @@ class ActionMatrixControllerTest extends TestCase {
 	 * Malformed writes answer 400 and leave the stored matrix as it was.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/action-authorization/spec.md#scenario-a-malformed-save-keeps-the-old-matrix
 	 */
 	public function testAMalformedWriteIsRejectedAndChangesNothing(): void {
 		$before = $this->completeMatrix();
@@ -225,6 +226,7 @@ class ActionMatrixControllerTest extends TestCase {
 	 * @spec openspec/specs/action-authorization/spec.md#requirement-an-administrator-changes-the-matrix-without-a-developer
 	 *
 	 * @return void
+	 * @spec   openspec/specs/action-authorization/spec.md#scenario-an-administrator-lets-team-leads-run-an-action
 	 */
 	public function testASavedMatrixTakesEffectOnTheNextGuardedCall(): void {
 		$this->stored = $this->completeMatrix();

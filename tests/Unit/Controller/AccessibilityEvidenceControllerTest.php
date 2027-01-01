@@ -126,6 +126,7 @@ class AccessibilityEvidenceControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/governance-wcag-evidence-report/specs/accessibility-evidence/spec.md#scenario-a-procurement-officer-asks-for-evidence
+	 * @spec   openspec/specs/accessibility-evidence/spec.md#scenario-a-procurement-officer-asks-for-evidence
 	 */
 	public function testAVisitorDownloadsTheCsv(): void {
 		$response = $this->controller(statements: [self::published()])->evidence(format: 'csv');

@@ -94,6 +94,7 @@ class InvigilatorAssignmentCheckTest extends TestCase {
 	 * An available invigilator is assigned and starts pending, whatever the client sent.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-an-invigilator-is-assigned-and-confirms
 	 */
 	public function testAnAvailableInvigilatorIsAssignedPending(): void {
 		$event = $this->create('inv-tue', ['lifecycle' => 'confirmed']);

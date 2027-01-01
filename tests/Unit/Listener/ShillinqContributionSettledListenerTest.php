@@ -193,6 +193,7 @@ class ShillinqContributionSettledListenerTest extends TestCase {
 	 * The settled edge stamps and grants the learner's pending entitlement for that fee only.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-the-course-opens-after-the-guardian-pays
 	 */
 	public function testTheSettledEdgeGrantsTheLearnersEntitlementForThatFee(): void {
 		$this->makeListener()->handle(
@@ -230,6 +231,7 @@ class ShillinqContributionSettledListenerTest extends TestCase {
 	 * Only the edge counts: a later save of a settled request, or a capture without settledAt, does nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-a-later-save-of-a-settled-request-changes-nothing
 	 */
 	public function testOnlyTheEdgeCounts(): void {
 		$listener = $this->makeListener();

@@ -132,6 +132,7 @@ class PortalWerkprocesAssessmentTest extends TestCase {
 	 * who assessed, for which company, and that the sign-in was `basic`.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-the-row-says-who-assessed-for-which-company
 	 */
 	public function testAnInvitedTrainerMayAssessAndTheRowSaysWho(): void {
 		$outcome = $this->service()->submit(trainerRef: self::TRAINER, trust: 'low', body: self::form());
@@ -169,6 +170,7 @@ class PortalWerkprocesAssessmentTest extends TestCase {
 	 * nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-school-that-demands-eherkenning
 	 */
 	public function testASchoolMayStillDemandEherkenning(): void {
 		$service = $this->service(floor: 'substantial');
@@ -187,6 +189,7 @@ class PortalWerkprocesAssessmentTest extends TestCase {
 	 * assurance than their session reached.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-client-cannot-dress-up-its-own-evidence
 	 */
 	public function testAClientCannotDressUpItsOwnEvidence(): void {
 		$this->service()->submit(
@@ -217,6 +220,7 @@ class PortalWerkprocesAssessmentTest extends TestCase {
 	 * placement are each refused without a write.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-another-trainers-placement-is-refused
 	 */
 	public function testOnlyHerOwnPlacementIsAccepted(): void {
 		$other = $this->service(otherOwner: true)->submit(trainerRef: self::TRAINER, trust: 'low', body: self::form());
@@ -252,6 +256,7 @@ class PortalWerkprocesAssessmentTest extends TestCase {
 	 * fragment, and a wrongly spelled assurance does not.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-the-stored-row-passes-the-shipped-schema
 	 */
 	public function testTheStoredRowPassesTheRealSchema(): void {
 		$this->service()->submit(trainerRef: self::TRAINER, trust: 'low', body: self::form());

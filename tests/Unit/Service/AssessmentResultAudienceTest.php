@@ -147,6 +147,7 @@ class AssessmentResultAudienceTest extends TestCase {
 	 * manager are stamped, and nothing else.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-a-manager-and-a-course-teacher-see-a-learners-result-a-peer-does-not
 	 */
 	public function testStampsTheCourseTeachersAndTheLearnersManager(): void {
 		$this->seedCourse();

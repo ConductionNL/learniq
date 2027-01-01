@@ -42,6 +42,7 @@ class PupilListHeadingTest extends TestCase {
 	 * Board vaartveld/LqList: "Uw mentorklas H4b: 27 leerlingen, 5 met een signaal".
 	 *
 	 * @return void
+	 * @spec   openspec/specs/pupil-dossier/spec.md#scenario-the-mentors-list-of-a-vo-school-reads-as-board-vaartveldlqlist
 	 */
 	public function testTheMentorClass(): void {
 		$list = ['cohortName' => 'H4b', 'mentor' => true, 'scope' => '', 'pupils' => 27, 'views' => [PupilList::VIEW_WITH_SIGNAL => 5]];

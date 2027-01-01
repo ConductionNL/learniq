@@ -40,6 +40,7 @@ class ScheduledLessonProjectionTest extends TestCase {
 	 * A lesson for 3HV-B in A1.12 on Tuesday 10:15 to 11:05 comes back scheduled, with its group and room.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-planner-schedules-a-lesson
 	 */
 	public function testALessonShowsWithItsGroupRoomAndScheduledState(): void {
 		$projector = new TimetableProjector(logger: new NullLogger(), noteReader: $this->createMock(type: LessonNoteReader::class));

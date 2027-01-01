@@ -221,6 +221,7 @@ class ApplicationConversionHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/enrolment-programme-mandatory-per-person/specs/programme-mandatory-parts/spec.md#scenario-an-author-marks-a-part-optional
+	 * @spec   openspec/specs/programme-mandatory-parts/spec.md#scenario-an-author-marks-a-part-optional
 	 */
 	public function testPlacementEnrolsEachPartWithTheProgrammeDefault(): void {
 		$programme = ['id' => 'programme-1', 'courseIds' => ['course-a', 'course-b', 'course-c'], 'mandatoryCourseIds' => ['course-a', 'course-b']];

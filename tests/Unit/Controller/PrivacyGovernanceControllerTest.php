@@ -91,6 +91,7 @@ class PrivacyGovernanceControllerTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-compliance-officer-opens-the-privacy-governance-dashboard
+	 * @spec   openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-compliance-officer-opens-the-overview
 	 */
 	public function testProvisionedGroupReportsMemberCount(): void {
 		$group = $this->createMock(IGroup::class);
@@ -189,6 +190,7 @@ class PrivacyGovernanceControllerTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-two-factor-adoption-degrades-to-unknown-rather-than-a-fabricated-zero
+	 * @spec   openspec/specs/avg-verwerkingsregister/spec.md#scenario-two-factor-adoption-is-unknown
 	 */
 	public function testTwoFactorRegistryFailureDegradesToUnknown(): void {
 		$user = $this->createMock(IUser::class);

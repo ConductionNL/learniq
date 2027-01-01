@@ -48,6 +48,7 @@ class FirstTodayCardTest extends TestCase {
 	 * Meester Daan's open register names the two parent reports and opens the roll call.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-meester-daan-before-845
 	 */
 	public function testTheOpenRegisterNamesTheParentReports(): void {
 		$card = $this->card()->describe(
@@ -196,6 +197,7 @@ class FirstTodayCardTest extends TestCase {
 	 * The committee's cards name the day to decide by and the examiner's answer, and the sittings the results come from.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-engels-spreken
 	 */
 	public function testTheExamCommitteeCardsNameTheTermAndTheSittings(): void {
 		$responded = $this->card()->describe(

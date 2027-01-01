@@ -140,6 +140,7 @@ class KeyManagementServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-rotating-the-signing-key-keeps-earlier-certificates-checkable
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-certificate-from-before-the-rotation
 	 */
 	public function testACertificateFromBeforeTheRotationStillVerifies(): void {
 		$service = $this->service();
@@ -164,6 +165,7 @@ class KeyManagementServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-rotating-the-signing-key-keeps-earlier-certificates-checkable
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-certificate-after-the-rotation
 	 */
 	public function testACertificateFromAfterTheRotationNamesTheNewKey(): void {
 		$service = $this->service();

@@ -97,6 +97,7 @@ class FindAllFilterKeysAreDeclaredTest extends TestCase {
 	 * Every statically resolvable findAll() filter key under lib/ is declared on its schema.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-the-known-list-shrinks-with-the-fix
 	 */
 	public function testEveryFindAllFilterKeyInLibIsDeclaredOnTheTargetSchema(): void {
 		$root = dirname(__DIR__, 3);
@@ -137,6 +138,7 @@ class FindAllFilterKeysAreDeclaredTest extends TestCase {
 	 * Control: the baseline comparison fails on a new violation AND on a fixed one.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-a-fixed-read-must-leave-the-known-list
 	 */
 	public function testTheBaselineFailsInBothDirections(): void {
 		$baseline = [
@@ -214,6 +216,7 @@ class FindAllFilterKeysAreDeclaredTest extends TestCase {
 	 * Control: an undeclared key in a literal filter is flagged; declared and context keys pass.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-a-new-undeclared-filter-key-fails-at-unit-time
 	 */
 	public function testTheDetectorFlagsAnUndeclaredKeyInALiteralFilter(): void {
 		$source = <<<'PHP'

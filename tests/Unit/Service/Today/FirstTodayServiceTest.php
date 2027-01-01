@@ -163,6 +163,7 @@ class FirstTodayServiceTest extends TestCase {
 	 * Nothing waits: no card, and every rule of the role was asked.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-nothing-first
 	 */
 	public function testNothingFirstAnswersNoRule(): void {
 		$service = $this->service(role: 'instructor', segment: 'vo', time: '10:30');

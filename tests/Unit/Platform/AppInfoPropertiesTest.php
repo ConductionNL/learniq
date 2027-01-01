@@ -48,6 +48,7 @@ class AppInfoPropertiesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-002
+	 * @spec   openspec/specs/platform-properties/spec.md#scenario-the-licence-is-declared-consistently
 	 */
 	public function testEveryDeclarationNamesTheEupl(): void {
 		$info = simplexml_load_file($this->root() . '/appinfo/info.xml');

@@ -238,6 +238,7 @@ class BpvPortalInvitationTest extends TestCase {
 	 * `practicalTrainerId` claim, with the address on her own record.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-a-trainer-is-invited-and-can-be-scoped
 	 */
 	public function testATrainerGetsHerOwnClaim(): void {
 		$result = $this->invitation()->invite(role: 'trainer', personRef: self::TRAINER, organisation: 'esdoorn');
@@ -323,6 +324,7 @@ class BpvPortalInvitationTest extends TestCase {
 	 * resolves nothing for.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-the-claim-is-the-one-the-portal-scopes-by
 	 */
 	public function testTheClaimsMatchWhatTheContributionsScopeBy(): void {
 		$this->invitation()->invite(role: 'trainer', personRef: self::TRAINER, organisation: 'esdoorn');
@@ -344,6 +346,7 @@ class BpvPortalInvitationTest extends TestCase {
 	 * and a missing organisation are each refused without an event.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-an-invitation-never-mints-a-person
 	 */
 	public function testAnInvitationNeverMintsAPerson(): void {
 		$unknown = $this->invitation()->invite(role: 'trainer', personRef: 'ghost', organisation: 'esdoorn');
@@ -392,6 +395,7 @@ class BpvPortalInvitationTest extends TestCase {
 	 * says so instead of throwing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-without-portaliq-the-invitation-says-so
 	 */
 	public function testWithoutPortaliqItSaysSo(): void {
 		$objectService = $this->createMock(ObjectService::class);

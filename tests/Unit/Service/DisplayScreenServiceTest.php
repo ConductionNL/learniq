@@ -78,6 +78,7 @@ class DisplayScreenServiceTest extends TestCase {
 	 * The token is answered once; only its hash is stored.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-team-lead-puts-the-hall-screen-live
 	 */
 	public function testHashStoredTokenReturnedOnce(): void {
 		$token = $this->service()->issueToken('screen-1');
@@ -107,6 +108,7 @@ class DisplayScreenServiceTest extends TestCase {
 	 * A revoked address stops working at once.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-revoked-address-shows-nothing
 	 */
 	public function testRevokedTokenIsRefused(): void {
 		$service = $this->service();

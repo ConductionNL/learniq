@@ -100,6 +100,7 @@ class OsoImportAcceptGuardTest extends TestCase {
 	 * A user outside admin/coordinator is denied.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-a-non-admincoordinator-actor-cannot-accept-or-reject-an-osoimportdossier
 	 */
 	public function testUnauthorisedActorIsDenied(): void {
 		$result = $this->makeGuard([])->check(self::DOSSIER, 'accept', 'actor-1');

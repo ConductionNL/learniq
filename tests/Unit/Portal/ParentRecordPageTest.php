@@ -188,6 +188,7 @@ class ParentRecordPageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/portal-parent-child-record/specs/portal-contribution/spec.md#requirement-a-guardian-sees-a-calendar-of-what-is-coming
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-trip-for-another-group-stays-off-veras-page
 	 */
 	public function testTheCalendarJoinsTheChildsSchool(): void {
 		foreach (['parentSchoolEvents', 'parentSchoolCalendar'] as $id) {

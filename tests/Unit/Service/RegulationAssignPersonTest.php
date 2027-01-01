@@ -138,6 +138,7 @@ class RegulationAssignPersonTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-new-colleague-joins-the-track-maintenance-department
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-someone-moves-to-a-department-in-scope
 	 */
 	public function testANewColleagueIsEnrolledInHerDepartmentsCourse(): void {
 		$result = $this->service()->assignPerson(profile: self::person(department: 'Spooronderhoud/Ploeg Noord'), today: self::TODAY);

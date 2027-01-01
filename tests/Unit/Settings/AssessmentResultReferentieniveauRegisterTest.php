@@ -56,6 +56,7 @@ class AssessmentResultReferentieniveauRegisterTest extends TestCase {
 	 * Every statutory level is accepted, and a level outside the six is refused.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-an-assessmentresult-records-the-referentieniveau-achieved
 	 */
 	public function testEveryStatutoryLevelIsAcceptedAndNoOtherOne(): void {
 		foreach (['1F', '1S', '2F', '2S', '3F', '3S'] as $level) {
@@ -81,6 +82,7 @@ class AssessmentResultReferentieniveauRegisterTest extends TestCase {
 	 * The level sits on the result next to the learner, so a learner's results read as a history by learner id.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-a-learners-referentieniveau-history-is-visible-over-time
 	 */
 	public function testTheLevelSitsOnTheResultNextToTheLearner(): void {
 		$schema = self::shippedSchema(slug: 'assessment-result');

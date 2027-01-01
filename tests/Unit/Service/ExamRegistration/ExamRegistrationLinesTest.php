@@ -137,6 +137,7 @@ class ExamRegistrationLinesTest extends TestCase {
 	 * The summary counts the complete participants.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-youssefs-birth-date
 	 */
 	public function testTheSummaryCountsTheCompleteParticipants(): void {
 		$lines = array_fill(0, 10, ['complete' => true]);

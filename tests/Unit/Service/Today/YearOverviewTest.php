@@ -83,6 +83,7 @@ class YearOverviewTest extends TestCase {
 	 * Two years of havo and one of vwo, each row with its counts; a group without a year is left out.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-the-teamleider-reads-her-years
 	 */
 	public function testOneRowPerYearOfAProgramme(): void {
 		$now        = new DateTimeImmutable('2026-10-05T10:00:00+02:00');
@@ -164,6 +165,7 @@ class YearOverviewTest extends TestCase {
 	 * and a row that is not a record add no hours.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-the-teamleider-reads-her-years
 	 */
 	public function testOnlyAbsencesWithoutNoticeCount(): void {
 		$rows = (new YearOverview(l10n: $this->l10n()))->rows(

@@ -198,6 +198,7 @@ class PortalHourWeekApprovalTest extends TestCase {
 	 * hours of a week with days is a return too.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-return-without-a-question
 	 */
 	public function testAReturnWithoutItsDayOrQuestionIsRefused(): void {
 		$bodies = [
@@ -249,6 +250,7 @@ class PortalHourWeekApprovalTest extends TestCase {
 	 * A plain approval keeps the student's number and adds the trainer's.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-the-trainer-approves-it-unchanged
 	 */
 	public function testAPlainApprovalKeepsBothNumbers(): void {
 		$outcome = $this->approvals()->approve(
@@ -274,6 +276,7 @@ class PortalHourWeekApprovalTest extends TestCase {
 	 * number and her reason. Being overruled is readable, never silent.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-the-trainer-corrects-it-and-both-numbers-stay
 	 */
 	public function testACorrectionKeepsWhatTheStudentEntered(): void {
 		$outcome = $this->approvals()->approve(

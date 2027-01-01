@@ -140,6 +140,7 @@ class GradeRollupAssessmentResultTest extends TestCase {
 	 * A graded result creates a concept auto-graded GradeEntry and links it back onto the result.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-graded-result-emits-a-gradeentry
 	 */
 	public function testAGradedResultCreatesAConceptEntryAndLinksIt(): void {
 		$this->recordSaves(['id' => 'ge-1']);

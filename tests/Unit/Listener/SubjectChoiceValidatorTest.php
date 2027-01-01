@@ -152,6 +152,7 @@ class SubjectChoiceValidatorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#scenario-a-choice-satisfying-every-rule-validates
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-learner-submits-a-valid-choice
 	 */
 	public function testValidChoiceMovesToValidated(): void {
 		$plan = [
@@ -215,6 +216,7 @@ class SubjectChoiceValidatorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#scenario-a-choice-exceeding-a-course-s-capacity-is-sent-back-for-revision
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-choice-exceeding-a-courses-capacity-is-sent-back-for-revision
 	 */
 	public function testCapacityExceededMovesToNeedsRevision(): void {
 		$plan = [
@@ -300,6 +302,7 @@ class SubjectChoiceValidatorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-learner-picks-and-submits-their-electives-from-the-picker
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-learner-submits-too-few-electives
 	 */
 	public function testTooFewElectivesNameTheMinimum(): void {
 		$plan    = ['id' => 'plan-1', 'electiveRules' => ['minElectives' => 2, 'maxElectives' => 2]];

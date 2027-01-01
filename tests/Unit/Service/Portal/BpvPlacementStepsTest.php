@@ -72,6 +72,7 @@ class BpvPlacementStepsTest extends TestCase {
 	 * Milan on Monday 5 October 2026: signed and planned, the midterm review on 13 October is next.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-milan-stands-at-his-midterm-review
 	 */
 	public function testMilansPlacementStandsAtTheMidtermReview(): void {
 		$placementId = null;

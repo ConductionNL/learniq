@@ -367,6 +367,7 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	 * unsigned credential is one the public verify route can never verify.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-no-signing-key-is-set-up
 	 */
 	public function testNoCredentialIsSavedWhenTheTenantHasNoSigningKey(): void {
 		$handler = $this->buildHandler(tenantHasKey: false);
@@ -383,6 +384,7 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-completing-a-course-issues-its-certificate-without-a-staff-action
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-learner-finishes-a-course-with-a-certificate
 	 */
 	public function testTheCertificateIsIssuedAtTheCompletionMoment(): void {
 		$json      = (string)file_get_contents(filename: __DIR__.'/../../../lib/Settings/learniq_register.json');
@@ -564,6 +566,7 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-rule-says-how-often-retraining-is-due
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-the-courses-own-validity-wins
 	 */
 	public function testTheCoursesOwnValidityWins(): void {
 		$this->completedAt = '2026-03-01T09:00:00+01:00';
