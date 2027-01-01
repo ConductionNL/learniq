@@ -45,14 +45,11 @@ export function teacherListSpec(list, { translate, rollCallRoute = null, rollCal
  * school-wide. The sessions list and the day parts card show the lessons
  * that started on `now`'s day or earlier.
  *
- * @param {string} list A list name, or course-day-parts.
- * @param {string} userId The reader's Nextcloud user id.
- * @param {object|null} scope The teacher scope, or null for school-wide.
- * @param {Date} now The moment to mark sessions by.
+ * @param {{list: string, userId: string, scope: (object|null), now: Date}} card The list name (or course-day-parts), the reader's user id, the teacher scope (null for school-wide) and the moment to mark sessions by.
  * @return {object} The filter.
  * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
  */
-export function teacherListFilter(list, userId, scope, now) {
+export function teacherListFilter({ list, userId, scope, now }) {
 	const byList = teacherWidgetFilters(userId, scope)
 	if (list === 'sessions' || list === 'course-day-parts') {
 		return sessionsToMarkFilter(byList.sessions, now)

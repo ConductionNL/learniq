@@ -85,7 +85,7 @@ export default {
 		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 		 */
 		filter() {
-			return teacherListFilter(this.list, getCurrentUser()?.uid ?? '', this.scope, new Date())
+			return teacherListFilter({ list: this.list, userId: getCurrentUser()?.uid ?? '', scope: this.scope, now: new Date() })
 		},
 	},
 }

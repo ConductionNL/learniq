@@ -49,22 +49,22 @@ test('an unknown list is refused, not drawn as an empty card', () => {
 test('a group teacher\'s card lists only their own groups; a school-wide reader gets no filter', () => {
 	const scope = { cohortIds: ['groep-7'], courseIds: ['course-po'], programmeIds: [], learnerIds: [] }
 	const now = new Date('2027-01-04T10:00:00Z')
-	assert.deepEqual(teacherListFilter('cohorts', 'juf-7', scope, now), { teacherIds: 'juf-7' })
-	assert.deepEqual(teacherListFilter('courses', 'juf-7', scope, now), { _ids: ['course-po'] })
-	assert.deepEqual(teacherListFilter('assignments', 'juf-7', scope, now), { cohortId: ['groep-7'] })
-	assert.deepEqual(teacherListFilter('courses', 'juf-7', null, now), {})
+	assert.deepEqual(teacherListFilter({ list: 'cohorts', userId: 'juf-7', scope, now }), { teacherIds: 'juf-7' })
+	assert.deepEqual(teacherListFilter({ list: 'courses', userId: 'juf-7', scope, now }), { _ids: ['course-po'] })
+	assert.deepEqual(teacherListFilter({ list: 'assignments', userId: 'juf-7', scope, now }), { cohortId: ['groep-7'] })
+	assert.deepEqual(teacherListFilter({ list: 'courses', userId: 'juf-7', scope: null, now }), {})
 })
 
 test('the sessions list and the day parts card show the lessons that started today or earlier', () => {
 	const scope = { cohortIds: ['groep-7'], courseIds: [], programmeIds: [], learnerIds: [] }
 	const now = new Date('2027-01-04T10:00:00Z')
 	for (const list of ['sessions', 'course-day-parts']) {
-		const filter = teacherListFilter(list, 'juf-7', scope, now)
+		const filter = teacherListFilter({ list, userId: 'juf-7', scope, now })
 		assert.deepEqual(filter.cohortId, ['groep-7'], list)
 		assert.equal(filter['_order[startsAt]'], 'desc', list)
 		assert.ok(new Date(filter['startsAt[lte]']) >= now, `${list} ends at the end of the day`)
 	}
-	assert.equal(teacherListFilter('sessions', 'x', null, now).cohortId, undefined, 'school-wide: no group filter')
+	assert.equal(teacherListFilter({ list: 'sessions', userId: 'x', scope: null, now }).cohortId, undefined, 'school-wide: no group filter')
 })
 
 test('both cards wait for a scoped teacher\'s scope from the first render, through one mixin', () => {
