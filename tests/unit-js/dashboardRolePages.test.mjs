@@ -21,17 +21,38 @@ const pages = JSON.parse(
 ).pages
 const registry = readFileSync(resolve(root, 'src/registry.js'), 'utf8')
 
-const ROLES = { DashboardTeacher: 'teacher' }
 const golden = JSON.parse(
 	readFileSync(resolve(root, 'tests/unit-js/fixtures/dashboardConfigs.json'), 'utf8'),
 )
 
-test('the teacher dashboard page mounts LearniqDashboards with its role in config', () => {
-	for (const [id, role] of Object.entries(ROLES)) {
-		const page = pages.find((candidate) => candidate.id === id)
-		assert.ok(page, `${id} is declared`)
-		assert.equal(page.component, 'LearniqDashboards', id)
-		assert.equal(page.config.role, role, id)
+test('the teacher dashboard is a declared dashboard page with the grid its component built', () => {
+	const page = pages.find((candidate) => candidate.id === 'DashboardTeacher')
+	assert.equal(page.type, 'dashboard')
+	assert.equal(page.component, undefined, 'it mounts no component')
+	assert.deepEqual(page.config.layout.slice(0, golden.teacher.layout.length), golden.teacher.layout)
+	const expected = {
+		'kpi-engagement-score': ['TeacherEngagementTileWidget', { tile: 'score' }],
+		'kpi-engagement-flags': ['TeacherEngagementTileWidget', { tile: 'flags' }],
+		'teacher-courses': ['TeacherListWidget', { list: 'courses' }],
+		'teacher-assignments': ['TeacherListWidget', { list: 'assignments' }],
+		'teacher-sessions': ['TeacherListWidget', { list: 'sessions' }],
+		'teacher-cohorts': ['TeacherListWidget', { list: 'cohorts' }],
+		'teacher-course-day-parts': ['TeacherListWidget', { list: 'course-day-parts' }],
+	}
+	golden.teacher.widgets.forEach((widget, index) => {
+		const declared = page.config.widgets[index]
+		const [type, content] = expected[widget.id]
+		assert.deepEqual(declared, { id: widget.id, title: widget.title, type, content }, widget.id)
+	})
+	assert.match(registry, /TeacherEngagementTileWidget: \{/)
+	assert.match(registry, /TeacherListWidget: \{/)
+	const admin = pages.find((candidate) => candidate.id === 'DashboardAdmin')
+	for (const id of ['planner-today', 'administration-today']) {
+		assert.deepEqual(
+			page.config.widgets.find((widget) => widget.id === id),
+			admin.config.widgets.find((widget) => widget.id === id),
+			`${id} works as on the admin page`,
+		)
 	}
 })
 
@@ -102,7 +123,7 @@ test('the learner page keeps the role lines of the old subtitle, and its greetin
 })
 
 test('the pass-through wrapper components and their registry entries are gone', () => {
-	for (const id of [...Object.keys(ROLES), 'DashboardAdmin', 'DashboardStudent']) {
+	for (const id of ['DashboardAdmin', 'DashboardTeacher', 'DashboardStudent']) {
 		assert.equal(existsSync(resolve(root, `src/views/${id}.vue`)), false, id)
 		assert.doesNotMatch(registry, new RegExp(`\\b${id}\\b`), `${id} in the registry`)
 	}
@@ -125,15 +146,11 @@ test('the two Today cards read their own endpoint only when the page gives them 
 	}
 })
 
-test('the Today mixin prefers the page\'s answer and reads its endpoint only without one', async () => {
-	const { todayAnswer } = await import('../../src/mixins/todayAnswer.js').catch(() => ({}))
+test('the Today mixin prefers the page\'s answer and reads its endpoint only without one', () => {
+	// The mixin imports @nextcloud/axios, which needs a browser window, so
+	// this checks its source rather than importing it under node.
 	const source = readFileSync(resolve(root, 'src/mixins/todayAnswer.js'), 'utf8')
 	assert.match(source, /return this\.today \?\? this\.loaded/)
 	assert.match(source, /if \(this\.today === null\) \{\s*this\.load\(\)/)
 	assert.match(source, /catch \{\s*this\.loaded = null/, 'a refusal leaves the card empty')
-	if (todayAnswer) {
-		const mixin = todayAnswer('/x')
-		assert.equal(mixin.computed.answer.call({ today: { a: 1 }, loaded: { b: 2 } }).a, 1)
-		assert.equal(mixin.computed.answer.call({ today: null, loaded: { b: 2 } }).b, 2)
-	}
 })
