@@ -92,11 +92,11 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRatesAreReadAsAMatrix(): void {
-		$response = $this->controller()->matrix('scenario-1', 'rates');
+		$response = $this->controller()->matrix('rates', 'scenario-1');
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
-		self::assertSame([['id' => '0', 'label' => 'havo 1']], $response->getData()['rows']);
-		self::assertSame(0.08, $response->getData()['cells'][0]['repeatRate']);
+		self::assertSame([['id' => 'scenario-1:0', 'label' => 'havo 1']], $response->getData()['rows']);
+		self::assertSame(0.08, $response->getData()['cells']['scenario-1:0']['repeatRate']);
 	}//end testTheRatesAreReadAsAMatrix()
 
 	/**
@@ -105,7 +105,7 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableProgrammeShowsItsId(): void {
-		$response = $this->controller()->matrix('scenario-1', 'intake');
+		$response = $this->controller()->matrix('intake', 'scenario-1');
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 		self::assertSame('p-gone', $response->getData()['rows'][0]['label']);
@@ -117,7 +117,7 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACellEditIsStored(): void {
-		$response = $this->controller()->saveCell('scenario-1', 'intake', '0', 'expected', '140');
+		$response = $this->controller()->saveCell('intake', 'scenario-1:0', 'expected', '140');
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 		self::assertSame(['value' => 140], $response->getData());
@@ -131,14 +131,15 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEndpointsRefuse(): void {
-		$refused = $this->controller()->saveCell('scenario-1', 'rates', '0', 'upRate', '1.5');
+		$refused = $this->controller()->saveCell('rates', 'scenario-1:0', 'upRate', '1.5');
 		self::assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
 		self::assertSame('A rate is a share from 0 to 1.', $refused->getData()['error']);
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->saveCell('nope', 'rates', '0', 'upRate', '0.5')->getStatus());
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->matrix('boom', 'rates')->getStatus());
-		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(false)->saveCell('scenario-1', 'rates', '0', 'upRate', '0.5')->getStatus());
-		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(false)->matrix('scenario-1', 'rates')->getStatus());
-		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(true, false)->matrix('scenario-1', 'rates')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->saveCell('rates', 'nope:0', 'upRate', '0.5')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->matrix('rates', 'boom')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->saveCell('rates', 'no-separator', 'upRate', '0.5')->getStatus());
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(false)->saveCell('rates', 'scenario-1:0', 'upRate', '0.5')->getStatus());
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(false)->matrix('rates', 'scenario-1')->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(true, false)->matrix('rates', 'scenario-1')->getStatus());
 		self::assertSame([], $this->saves);
 	}//end testTheEndpointsRefuse()
 }//end class

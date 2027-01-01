@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 class EnrolmentForecastMatrixTest extends TestCase {
 
 	private const SCENARIO = [
+		'id' => 's-1',
 		'name' => 'Basis',
 		'rates' => [
 			['programmeId' => 'p-havo', 'programmeYear' => 1, 'upRate' => 0.9, 'repeatRate' => 0.08, 'leaveRate' => 0.02],
@@ -66,10 +67,10 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	public function testTheRatesBecomeOneRowPerEntryWithTheirCells(): void {
 		$matrix = $this->service()->matrix(scenario: self::SCENARIO, part: 'rates', programmeNames: self::NAMES);
 
-		$this->assertSame([['id' => '0', 'label' => 'havo 1'], ['id' => '1', 'label' => 'vwo 2']], $matrix['rows']);
+		$this->assertSame([['id' => 's-1:0', 'label' => 'havo 1'], ['id' => 's-1:1', 'label' => 'vwo 2']], $matrix['rows']);
 		$this->assertSame([['key' => 'upRate', 'label' => 'nl:Moves up'], ['key' => 'repeatRate', 'label' => 'nl:Repeats'], ['key' => 'leaveRate', 'label' => 'nl:Leaves']], $matrix['columns']);
-		$this->assertSame(['upRate' => 0.9, 'repeatRate' => 0.08, 'leaveRate' => 0.02], $matrix['cells']['0']);
-		$this->assertNull($matrix['cells']['1']['leaveRate'], 'a missing rate is an empty cell');
+		$this->assertSame(['upRate' => 0.9, 'repeatRate' => 0.08, 'leaveRate' => 0.02], $matrix['cells']['s-1:0']);
+		$this->assertNull($matrix['cells']['s-1:1']['leaveRate'], 'a missing rate is an empty cell');
 	}
 
 	/**
@@ -81,8 +82,8 @@ class EnrolmentForecastMatrixTest extends TestCase {
 		$service = $this->service();
 
 		$matrix = $service->matrix(scenario: self::SCENARIO, part: 'intake', programmeNames: self::NAMES);
-		$this->assertSame([['id' => '0', 'label' => 'havo']], $matrix['rows']);
-		$this->assertSame(['0' => ['expected' => 120]], $matrix['cells']);
+		$this->assertSame([['id' => 's-1:0', 'label' => 'havo']], $matrix['rows']);
+		$this->assertSame(['s-1:0' => ['expected' => 120]], $matrix['cells']);
 
 		$unnamed = $service->matrix(scenario: self::SCENARIO, part: 'intake', programmeNames: []);
 		$this->assertSame('p-havo', $unnamed['rows'][0]['label']);

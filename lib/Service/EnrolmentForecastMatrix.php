@@ -66,16 +66,15 @@ class EnrolmentForecastMatrix {
 	/**
 	 * The matrix of one part of a scenario.
 	 *
-	 * Row ids are the index of the entry in the scenario's array, as the old
-	 * view used them; the label is the programme name, with the programme year
-	 * for the rates. The cells are keyed by that index, which PHP stores as an
-	 * int; a JSON list read as `cells[rowId]` in the browser gives the same cell.
+	 * A row id is `<scenario id>:<index of the entry>`, so a cell edit names its
+	 * scenario: the widget's save call carries the row id and no page token.
+	 * The label is the programme name, with the programme year for the rates.
 	 *
 	 * @param array<string,mixed> $scenario       The scenario record.
 	 * @param string              $part           `rates` or `intake`.
 	 * @param array<string,string> $programmeNames Programme id => name.
 	 *
-	 * @return array{rows: list<array{id: string, label: string}>, columns: list<array<string, string>>, cells: array<int, array<string, mixed>>}
+	 * @return array{rows: list<array{id: string, label: string}>, columns: list<array<string, string>>, cells: array<string, array<string, mixed>>}
 	 *
 	 * @throws InvalidArgumentException When the part is unknown.
 	 *
@@ -83,6 +82,7 @@ class EnrolmentForecastMatrix {
 	 */
 	public function matrix(array $scenario, string $part, array $programmeNames): array {
 		$columns = $this->columnsOf(part: $part);
+		$prefix  = (string) ($scenario['id'] ?? '').':';
 		$rows    = [];
 		$cells   = [];
 		foreach (array_values((array) ($scenario[$part] ?? [])) as $index => $entry) {
@@ -93,9 +93,9 @@ class EnrolmentForecastMatrix {
 				$label .= ' '.(string) $entry['programmeYear'];
 			}
 
-			$rows[] = ['id' => (string) $index, 'label' => $label];
+			$rows[] = ['id' => $prefix.$index, 'label' => $label];
 			foreach (array_keys($columns) as $key) {
-				$cells[(string) $index][$key] = $entry[$key] ?? null;
+				$cells[$prefix.$index][$key] = $entry[$key] ?? null;
 			}
 		}
 
@@ -112,7 +112,7 @@ class EnrolmentForecastMatrix {
 	 *
 	 * @param array<string,mixed> $scenario The scenario record.
 	 * @param string              $part     `rates` or `intake`.
-	 * @param string              $row      The row id (the entry's index).
+	 * @param string              $row      The entry's index in the part.
 	 * @param string              $column   The column key.
 	 * @param mixed               $value    The new value.
 	 *

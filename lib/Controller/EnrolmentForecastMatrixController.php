@@ -3,9 +3,11 @@
 /**
  * Learniq Enrolment Forecast Matrix Controller
  *
- * `GET` and `PUT /api/enrolment-forecasts/{id}/matrix/{part}`: the rates or the
- * intake of a scenario as the shared data-matrix widget reads them, and one
- * edited cell written back. Behind the same ADR-023 action
+ * `GET /api/enrolment-forecasts/matrix/{part}?scenario=<id>` and `PUT` on the
+ * same address with `{ row, column, value }`: the rates or the intake of a
+ * scenario as the shared data-matrix widget reads them, and one edited cell
+ * written back. A row id is `<scenario id>:<index>`, because the widget's save
+ * call carries no page token. Behind the same ADR-023 action
  * `report.enrolment-forecast` as compute; the scenario is read and written as
  * the caller, so its own authorization also applies.
  *
@@ -77,21 +79,21 @@ class EnrolmentForecastMatrixController extends Controller {
 	/**
 	 * The rates or the intake of a scenario as a data-matrix answer.
 	 *
-	 * @param string $id   The scenario.
-	 * @param string $part `rates` or `intake`.
+	 * @param string $part     `rates` or `intake`.
+	 * @param string $scenario The scenario id.
 	 *
 	 * @return JSONResponse `{ rows, columns, cells }`, or 400/401/403/404.
 	 *
 	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
 	 */
 	#[NoAdminRequired]
-	public function matrix(string $id, string $part): JSONResponse {
+	public function matrix(string $part, string $scenario=''): JSONResponse {
 		$refusal = $this->refusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$forecast = $this->load(id: $id);
+		$forecast = $this->load(id: $scenario);
 		if ($forecast === null) {
 			return new JSONResponse(data: ['error' => 'This scenario cannot be found, or you cannot see it.'], statusCode: Http::STATUS_NOT_FOUND);
 		}
@@ -108,9 +110,8 @@ class EnrolmentForecastMatrixController extends Controller {
 	/**
 	 * Write one edited cell of the rates or the intake into the scenario.
 	 *
-	 * @param string $id     The scenario.
 	 * @param string $part   `rates` or `intake`.
-	 * @param string $row    The row id (the entry's index).
+	 * @param string $row    The row id, `<scenario id>:<index>`.
 	 * @param string $column The column key.
 	 * @param mixed  $value  The new value.
 	 *
@@ -119,26 +120,33 @@ class EnrolmentForecastMatrixController extends Controller {
 	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
 	 */
 	#[NoAdminRequired]
-	public function saveCell(string $id, string $part, string $row='', string $column='', mixed $value=null): JSONResponse {
+	public function saveCell(string $part, string $row='', string $column='', mixed $value=null): JSONResponse {
 		$refusal = $this->refusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$forecast = $this->load(id: $id);
+		$separator = strrpos($row, ':');
+		$index     = '';
+		$forecast  = null;
+		if ($separator !== false) {
+			$index    = substr($row, $separator + 1);
+			$forecast = $this->load(id: substr($row, 0, $separator));
+		}
+
 		if ($forecast === null) {
 			return new JSONResponse(data: ['error' => 'This scenario cannot be found, or you cannot see it.'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		try {
-			$forecast = $this->matrices->withCell(scenario: $forecast, part: $part, row: $row, column: $column, value: $value);
+			$forecast = $this->matrices->withCell(scenario: $forecast, part: $part, row: $index, column: $column, value: $value);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		$this->saveInSchema(object: $forecast, register: self::REGISTER, schema: self::SCHEMA);
 
-		return new JSONResponse(data: ['value' => $forecast[$part][(int) $row][$column]]);
+		return new JSONResponse(data: ['value' => $forecast[$part][(int) $index][$column]]);
 	}//end saveCell()
 
 	/**

@@ -9,8 +9,8 @@ The old page picked a scenario from a select and kept everything on one screen. 
 The triage note pointed at `cells.embedded`. That shape does not fit here. `embedded` expects one **row record** per matrix row, each holding its cells in an array. In a scenario, all the rows live inside the one record: `rates` is an array of `{ programmeId, programmeYear, upRate, repeatRate, leaveRate }`, and `intake` is an array of `{ programmeId, expected }`. So there is no row record to point `rowSource` at.
 
 The widget's other mode fits: `source` (`{ url, params }`, read once) plus `save` (`{ url, method, payload }` with `{value}`, `{object.row}` and `{object.column}`). Two small endpoints carry it, in their own `EnrolmentForecastMatrixController` (the compute controller is at its coupling limit):
-- `GET /api/enrolment-forecasts/{id}/matrix/{part}` (`part` is `rates` or `intake`) returns `{ rows, columns, cells }`. It resolves the programme names the old view looked up in the browser.
-- `PUT /api/enrolment-forecasts/{id}/matrix/{part}` with `{ row, column, value }` writes one cell into the scenario record, as the caller, and validates that a rate is a number from 0 to 1.
+- `GET /api/enrolment-forecasts/matrix/{part}?scenario=<id>` (`part` is `rates` or `intake`) returns `{ rows, columns, cells }`. It resolves the programme names the old view looked up in the browser.
+- `PUT /api/enrolment-forecasts/matrix/{part}` with `{ row, column, value }` writes one cell into the scenario record, as the caller, and validates that a rate is a number from 0 to 1 and an intake a whole number. The row id is `<scenario id>:<index>` (see the notes below).
 
 Both sit behind the same `report.enrolment-forecast` check as compute. Saving per cell replaces the old Save scenario button, which then has no job left.
 
@@ -25,6 +25,6 @@ The old page built the CSV in the browser from the result. It moves to the serve
 
 ## Notes of 1 Jan 2027 (jc-8): what the widget actually does with `source` and `save`
 Read in `CnDataMatrixWidget.vue` of nextcloud-vue 2.313.0-dev.96:
-- `source.url` is used as written; only `source.params` resolve `@objectId` and `@object.<path>`. So the scenario id has to travel as a query parameter (`params: { scenario: "@objectId" }`), not in the path. The GET route moves to `/api/enrolment-forecasts/matrix/{part}?scenario=<id>`.
-- A cell edit in source mode saves only when `cells.valueField` is declared (`cells: { valueField: "value" }`), and then calls `save` with the tokens `{value}`, `{object.row}` and `{object.column}`. No page token reaches the save call. So the row ids carry the scenario: `<scenarioId>:<index>`, and the PUT takes `{ row, column, value }` in its body and splits the row id. `EnrolmentForecastMatrix` and `EnrolmentForecastMatrixController` move to that shape next.
+- `source.url` is used as written; only `source.params` resolve `@objectId` and `@object.<path>`. So the scenario id has to travel as a query parameter (`params: { scenario: "@objectId" }`), not in the path. The GET route is `/api/enrolment-forecasts/matrix/{part}?scenario=<id>`.
+- A cell edit in source mode saves only when `cells.valueField` is declared (`cells: { valueField: "value" }`), and then calls `save` with the tokens `{value}`, `{object.row}` and `{object.column}`. No page token reaches the save call. So the row ids carry the scenario: `<scenarioId>:<index>`, and the PUT takes `{ row, column, value }` in its body and splits the row id. `EnrolmentForecastMatrix` and `EnrolmentForecastMatrixController` use that shape.
 - Whether the widget shows `endpointCells` when `cells` is declared without a register is not yet checked on a stack. If it does not, that is a nextcloud-vue story (a `source` matrix that saves through `save` without a `cells` record store).
