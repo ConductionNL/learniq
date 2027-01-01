@@ -15,13 +15,13 @@
  * carry `@e2e exclude` in the spec.
  *
  * This file proves the DECLARATIVE index/detail pages for GroupPlan,
- * GroupPlanSubgroup, and GroupPlanEvaluation, and the one named custom view
- * (GroupPlanSubgroupLearnerContext.vue), resolve and render without a fatal
+ * GroupPlanSubgroup, and GroupPlanEvaluation, and the learner-context detail page
+ * (GroupPlanSubgroupLearnerContext), resolve and render without a fatal
  * error — mirroring pupil-dossier.spec.ts / eportfolio.spec.ts's lightweight
  * smoke-coverage pattern. Where a seeded GroupPlanSubgroup exists (this
- * change's own x-openregister-seed fixtures), the learner-context view is
- * additionally driven with a real subgroupId to assert the active-LearningPlan
- * link renders for a seeded intensief-subgroup member; the test is SKIPPED
+ * change's own x-openregister-seed fixtures), the learner-context page is
+ * additionally driven with a real subgroup id to assert the active-LearningPlan
+ * pill renders for a seeded intensief-subgroup member; the test is SKIPPED
  * (not failed) when the seeded dev instance carries no matching fixtures yet.
  */
 import type { Page } from '@playwright/test'
@@ -48,7 +48,7 @@ const GROUP_PLAN_SUBGROUP_DETAIL_URL =
 const GROUP_PLAN_EVALUATION_DETAIL_URL =
 	'/index.php/apps/learniq/group-plans/00000000-0000-0000-0000-000000000000/evaluations/00000000-0000-0000-0000-000000000000'
 const LEARNER_CONTEXT_URL =
-	'/index.php/apps/learniq/group-plans/subgroup-learner-context'
+	'/index.php/apps/learniq/group-plans/subgroups/00000000-0000-0000-0000-000000000000/learner-context'
 
 // `/index.php/` prefix is load-bearing on CI — a bare `php -S` does not rewrite
 // pretty URLs, and `server/apps/openregister/` exists without an index.php, so
@@ -197,9 +197,9 @@ test.describe('groepsplan — declarative index/detail pages', () => {
 	})
 })
 
-test.describe('groepsplan — GroupPlanSubgroupLearnerContext resolves (registry.js wiring)', () => {
-	// @e2e openspec/specs/learning-plan/spec.md#scenario-pages-are-manifest-declared-the-one-array-membership-lookup-uses-a-named-custom-view
-	test('GroupPlanSubgroupLearnerContext route renders its empty-state subgroup picker with no subgroupId query param', async ({
+test.describe('groepsplan — GroupPlanSubgroupLearnerContext is a declared detail page', () => {
+	// @e2e openspec/specs/learning-plan/spec.md#scenario-pages-are-manifest-declared-the-one-array-membership-lookup-uses-a-staff-only-endpoint
+	test('GroupPlanSubgroupLearnerContext shows the not-found state for an unknown subgroup', async ({
 		loggedInPage: page,
 	}) => {
 		const errors = collectFatalErrors(page)
@@ -215,7 +215,7 @@ test.describe('groepsplan — GroupPlanSubgroupLearnerContext resolves (registry
 	})
 
 	// @e2e learning-plan::a-subgroup-members-existing-learningplan-is-surfaced-without-a-duplicate-field
-	test('GroupPlanSubgroupLearnerContext shows an active LearningPlan link for a seeded intensief-subgroup member', async ({
+	test('GroupPlanSubgroupLearnerContext shows an active LearningPlan pill for a seeded intensief-subgroup member', async ({
 		loggedInPage: page,
 	}) => {
 		const subgroup = await findIntensiefSubgroup(page)
@@ -224,15 +224,14 @@ test.describe('groepsplan — GroupPlanSubgroupLearnerContext resolves (registry
 		const errors = collectFatalErrors(page)
 		const id = subgroup.id ?? subgroup.uuid
 
-		await page.goto(`${LEARNER_CONTEXT_URL}?subgroupId=${id}`)
+		await page.goto(`/index.php/apps/learniq/group-plans/subgroups/${id}/learner-context`)
 		await page.waitForSelector('body', { timeout: 15_000 })
 		await page.waitForLoadState('domcontentloaded')
 
 		// GroupPlanSubgroup.learnerIds is never surfaced via a stored
-		// learningPlanId/learningPlanIds field — the "active learning plan"
-		// text (or its "no active learning plan" counterpart) proves the
-		// live lookup ran, not a stored reference. The view draws it once
-		// its reads have answered, after domcontentloaded, so wait for it.
+		// learningPlanId/learningPlanIds field: the "Active learning plan"
+		// pill (or its "No active learning plan" counterpart) proves the
+		// live lookup ran, not a stored reference.
 		await expect(page.locator('body')).toContainText(/learning plan/i, {
 			timeout: 30_000,
 		})
