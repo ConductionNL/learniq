@@ -354,6 +354,8 @@ what learners have mastered.
 
 #### Scenario: The report is a menu entry, not a card
 
+<!-- @e2e exclude covered by tests/unit-js/curriculumCoverageMenuEntry.test.mjs 'the Curriculum coverage report has a menu entry that routes to its page' and 'no card of the Reports page opens the Curriculum coverage report' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the merged manifest
 - **WHEN** the Learning menu and the Reports page are read
 - **THEN** a "Curriculum coverage" entry routes to `CurriculumCoverageMatrix`, and no Reports card does

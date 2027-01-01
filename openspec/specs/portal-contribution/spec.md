@@ -656,11 +656,13 @@ The parent audience MUST declare an inbox collection (`kind: inbox`) over `repor
 When `ExamplePortalProvisioner` creates the `wilgenboom` portal it MUST also write its signed-out home: a hero with "Alles over school op één plek" and the sign-in panel, three cards ("Ziek of afwezig melden", "Oudergesprek boeken", "Cijfers en rapporten") and the school news. It MUST NOT write or change pages of a portal it did not create in the same run. Design of record: `LearniqHome.dc.html`.
 
 #### Scenario: A fresh example set gets the home
+<!-- @e2e exclude loading writes the portal home to OpenRegister, no screen of learniq; covered by tests/Unit/Portal/ExamplePortalProvisionerTest.php::testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing (the home page carries hero, quick tasks and news list) -->
 - GIVEN no `wilgenboom` portal exists
 - WHEN the po example set is loaded
 - THEN the portal's home shows the hero, the three cards and the news
 
 #### Scenario: An edited home is left alone
+<!-- @e2e exclude loading writes the portal home to OpenRegister, no screen of learniq; covered by tests/Unit/Portal/ExamplePortalProvisionerTest.php::testAnEditedPageOrMenuIsKept -->
 - GIVEN a `wilgenboom` portal whose home an editor changed
 - WHEN the po example set is loaded again
 - THEN the home keeps the editor's content
@@ -1109,6 +1111,7 @@ The parent audience's absence collection MUST project a line naming the teacher 
 The student audience's absence action MUST accept lesson hours and an open last day for a learner of eighteen or older, and MUST offer `reportRecovered` on her own open report.
 
 #### Scenario: Eighteen and ill
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ExcuseRecoveryActionTest.php::testAPupilReportsAndEndsHerOwnIllness (phpunit): the pupil's report needs no last day, takes lesson hours and she can end it with reportRecovered on her own row; that the report names her as the one who reported is not asserted -->
 - **GIVEN** a vwo 6 pupil of eighteen, signed in with her school account
 - **WHEN** she reports herself ill without a last day
 - **THEN** the report names her as the one who reported, and she can end it herself
