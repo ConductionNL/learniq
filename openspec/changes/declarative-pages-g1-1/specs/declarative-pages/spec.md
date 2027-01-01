@@ -20,6 +20,14 @@ The page `AiProcessingDisclosure` on `/ai-processing-disclosure` MUST be declare
 - **WHEN** it loads
 - **THEN** the manifest declares it as a detail page with a singleton endpoint source and info and table widgets, and `LearniqAiProcessingDisclosure` is no longer a routed `type: "custom"` page
 
+#### Scenario: A school explains one AI feature from its row
+
+- **GIVEN** a compliance officer or an administrator on the AI processing disclosure page, with Hermiq listing at least one AI feature
+- **WHEN** they pick "Explain" on a feature's row, write an explanation and save it
+- **THEN** the explanation is stored under that feature's slug in the school's disclosure text, the other features' explanations stay as they were, and the row shows the new explanation
+- **AND** an empty explanation removes that feature's explanation
+- **AND** for any other role the row has no "Explain" action, and the endpoint refuses the write
+
 ### Requirement: The accessibility statement is a manifest detail page
 
 The page `AccessibilityStatement` on `/accessibility` MUST be declared as a `type: "detail"` page over a singleton endpoint record, with the statement's limitations as a related index. No routed `type: "custom"` page MUST remain for it.

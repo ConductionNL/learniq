@@ -1163,7 +1163,38 @@
 									"text": "Install and enable the Hermiq app to see the EU AI Act high-risk AI-feature register here."
 								}
 							],
-							"emptyText": "No AI features are registered in Hermiq yet."
+							"emptyText": "No AI features are registered in Hermiq yet.",
+							"rowActions": [
+								{
+									"id": "explain-feature",
+									"label": "Explain",
+									"icon": "Pencil",
+									"type": "open-form",
+									"formTitle": "Explain this AI feature",
+									"formConfirmLabel": "Save",
+									"endpoint": {
+										"url": "/apps/learniq/api/ai-processing-disclosure/features/@row.slug/note",
+										"method": "PUT"
+									},
+									"formProperties": {
+										"note": {
+											"type": "string",
+											"title": "The school's explanation",
+											"format": "textarea",
+											"maxLength": 5000
+										}
+									},
+									"props": {
+										"note": "@row.note"
+									},
+									"errorText": "The explanation could not be saved. Try again.",
+									"visibleWhen": {
+										"field": "mayExplain",
+										"op": "eq",
+										"value": true
+									}
+								}
+							]
 						}
 					}
 				],

@@ -170,6 +170,7 @@ class AiProcessingDisclosureController extends Controller {
 		$verdict['aiProcessingActivity'] = $this->loadAiProcessingActivity();
 		$hermiqInstalled = $this->appManager->isInstalled(self::HERMIQ_APP_ID);
 
+		$canEdit  = in_array($this->roles->resolvePrimaryRole($user), self::EDITOR_ROLES, true);
 		$text     = $this->loadDisclosureText();
 		$features = [];
 		if ($hermiqInstalled === true) {
@@ -178,13 +179,12 @@ class AiProcessingDisclosureController extends Controller {
 					feature: $feature,
 					verdict: $verdict,
 					note: $text['featureNotes'][(string) ($feature['slug'] ?? '')] ?? null
-				),
+				) + ['mayExplain' => $canEdit],
 				$this->fetchHermiqFeatures()
 			);
 		}
 
-		$policy  = $this->loadSovereigntyPolicy();
-		$canEdit = in_array($this->roles->resolvePrimaryRole($user), self::EDITOR_ROLES, true);
+		$policy = $this->loadSovereigntyPolicy();
 
 		return new JSONResponse(
 			data: [

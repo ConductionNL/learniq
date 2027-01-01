@@ -6979,7 +6979,10 @@
         "Set the policy": "Set the policy",
         "Not open because": "Not open because",
         "You chose this keuzedeel.": "You chose this keuzedeel.",
-        "Not chosen": "Not chosen"
+        "Not chosen": "Not chosen",
+        "Explain": "Explain",
+        "Explain this AI feature": "Explain this AI feature",
+        "The explanation could not be saved. Try again.": "The explanation could not be saved. Try again."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

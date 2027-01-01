@@ -205,6 +205,19 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 		);
 		// A verified locality that meets the policy reads as compliant.
 		self::assertSame(['compliant', 'compliant', 'compliant'], array_column($data['features'], 'verdict'));
+		// A reader without an editor role gets no Explain action on any row.
+		self::assertSame([false, false, false], array_column($data['features'], 'mayExplain'));
+
+		$roles = $this->createMock(DashboardRoleServiceInterface::class);
+		$roles->method('resolvePrimaryRole')->willReturn('compliance-officer');
+		$asEditor = $this->buildController(
+			appManager: $appManager,
+			objectService: $objectService,
+			classifier: $classifier,
+			policyService: $policyService,
+			roles: $roles
+		)->index()->getData();
+		self::assertSame([true, true, true], array_column($asEditor['features'], 'mayExplain'));
 
 	}//end testTheSchoolsTextAndFeatureNotesComeWithTheFacts()
 
