@@ -11617,7 +11617,12 @@ OC.L10N.register(
         "Due date": "Uiterste datum",
         "Not open because": "Niet open omdat",
         "You chose this keuzedeel.": "Je hebt dit keuzedeel gekozen.",
-        "Not chosen": "Niet gekozen"
+        "Not chosen": "Niet gekozen",
+        "Credits": "Studiepunten",
+        "Your sign-up": "Jouw aanmelding",
+        "You are signed up.": "Je bent aangemeld.",
+        "Your request is waiting for approval.": "Je aanvraag wacht op goedkeuring.",
+        "You withdrew your sign-up.": "Je aanmelding is ingetrokken."
     },
     "nplurals=2; plural=(n != 1);"
 )

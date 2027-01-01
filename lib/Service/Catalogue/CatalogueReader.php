@@ -110,7 +110,9 @@ class CatalogueReader implements CatalogueReaderInterface {
 		$cards = [];
 		foreach ($this->published(schema: 'course') as $course) {
 			if ($this->matches(row: $course, search: $query['search'], filters: $query['filters']) === true) {
-				$cards[] = $this->card(row: $course, kind: 'course') + ['enrolment' => ($mine[(string)$course['id']] ?? null)];
+				$enrolment = ($mine[(string)$course['id']] ?? null);
+				// The card's enrolment id as a flat field, for the withdraw url of a declared page.
+				$cards[] = $this->card(row: $course, kind: 'course') + ['enrolment' => $enrolment, 'enrolmentId' => ($enrolment['id'] ?? null)];
 			}
 		}
 

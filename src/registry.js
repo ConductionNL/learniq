@@ -202,10 +202,6 @@ const CourseBuilder = lazyComponent(
 	() => import('./views/CourseBuilder.vue'),
 	'CourseBuilder',
 )
-const CourseCatalogue = lazyComponent(
-	() => import('./views/CourseCatalogue.vue'),
-	'CourseCatalogue',
-)
 // course-package-import-export: the one genuine new custom view this change
 // adds — uploads a Common Cartridge/Moodle course package and renders the
 // resulting CoursePackageImportReport's entries table.
@@ -682,7 +678,6 @@ export default {
 		},
 	},
 	CheckInPage: page(CheckInPage),
-	CourseCatalogue: page(CourseCatalogue),
 	CohortGradebookView: page(CohortGradebookView),
 	ExportRequestView: page(ExportRequestView),
 	LearningPlanEditorView: page(LearningPlanEditorView),

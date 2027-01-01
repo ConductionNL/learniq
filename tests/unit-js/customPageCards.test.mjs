@@ -60,7 +60,6 @@ const views = {
 	LessonComposer: 1,
 	CohortGradebookView: 1,
 	CourseBuilder: 3,
-	CourseCatalogue: 1,
 	CoursePreviewView: 1,
 	GradeImpactDetail: 4,
 	GroupPlanSubgroupLearnerContext: 2,
