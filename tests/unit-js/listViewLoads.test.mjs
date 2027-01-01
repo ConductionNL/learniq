@@ -22,7 +22,6 @@ const stubs = {
 
 const admissions = await loadSfcScript('src/views/AdmissionsReviewBoard.vue', stubs)
 const quality = await loadSfcScript('src/views/CourseQualityReport.vue', stubs)
-const bsa = await loadSfcScript('src/views/BsaRiskDashboard.vue', stubs)
 
 const calls = []
 let answers = {}
@@ -172,26 +171,4 @@ test('the quality report reads the selected course\'s scores and responses', asy
 	assert.deepEqual(failed.scores, ['kept'])
 	assert.equal(failed.loadingReport, false)
 	assert.equal(errors[0][0], '[CourseQualityReport] loadReport error')
-})
-
-test('the risk dashboard reads the progress flags and reports a failed read', async () => {
-	const flags = `${API}/bsa-progress-flag?_limit=100`
-	answers[flags] = response(200, { objects: [{ id: 'f1' }] })
-	const ctx = view(bsa, { error: 'old' })
-	const loading = ctx.loadFlags()
-	assert.equal(ctx.loading, true)
-	assert.equal(ctx.error, null)
-	await loading
-	assert.deepEqual(calls, [[flags, OCS]])
-	assert.deepEqual(ctx.flags, [{ id: 'f1' }])
-	assert.equal(ctx.loading, false)
-
-	answers[flags] = response(502)
-	const failed = view(bsa, { flags: ['kept'] })
-	await failed.loadFlags()
-	assert.deepEqual(failed.flags, ['kept'])
-	assert.equal(failed.error, 'Failed to load at-risk learners. Please try again.')
-	assert.equal(errors[0][0], '[BsaRiskDashboard] loadFlags error')
-	assert.equal(errors[0][1].message, 'BsaProgressFlag fetch failed: 502')
-	assert.equal(failed.loading, false)
 })

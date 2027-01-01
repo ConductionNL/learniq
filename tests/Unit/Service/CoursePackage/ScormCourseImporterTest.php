@@ -193,6 +193,8 @@ class ScormCourseImporterTest extends TestCase {
 	 * A single-SCO 1.2 zip: one scorm12 lesson pointing at the unpacked index.html, reported imported.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-single-sco-scorm-12-package
 	 */
 	public function testASingleScoPackageBecomesOneScorm12Lesson(): void {
 		$zip = $this->zip(['imsmanifest.xml' => self::manifest(name: 'single-sco-12.xml'), 'index.html' => '<html>SCO</html>']);
