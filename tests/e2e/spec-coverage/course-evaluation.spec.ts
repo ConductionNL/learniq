@@ -6,6 +6,8 @@
  * Covers (UI-observable surface):
  *   @e2e openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-opens-the-course-quality-report-and-sees-the-score-trend
  *   @e2e openspec/specs/course-evaluation/spec.md#scenario-a-reviewer-records-an-improvement-action-against-a-campaigns-results
+ *   @e2e openspec/changes/declarative-pages-g3-2-course-quality-report/specs/course-evaluation/spec.md#scenario-the-quality-report-is-a-declared-page
+ *   @e2e openspec/changes/declarative-pages-g3-2-course-quality-report/specs/course-evaluation/spec.md#scenario-every-function-stays-reachable
  *
  * The anonymity mechanism (guard/handler identity split), the eligibility/
  * duplicate-submission guard, the reminder dispatch, and the quality-score
@@ -15,9 +17,10 @@
  * EvaluationInvitationProvisioningHandlerTest) and the declarative register
  * shape (CourseEvaluationRegisterTest) — they carry `@e2e exclude` in the spec.
  * Here we assert the two drivable DOM scenarios: the CourseQualityReport
- * custom view renders (the one custom-view exception this capability adds),
- * and the declarative ImprovementAction manifest CRUD flow (index -> create)
- * renders, mirroring school-year-rollover's wizard-page e2e coverage pattern.
+ * page renders as a declared index over the score trend with its Draft
+ * improvement action, and the declarative ImprovementAction manifest CRUD
+ * flow (index -> create) renders, mirroring school-year-rollover's
+ * wizard-page e2e coverage pattern.
  *
  * Assertions are DOM-based; the admin session comes from the global setup.
  */
@@ -28,10 +31,8 @@ import { expect, test } from '../fixtures.ts'
 // See accessibility-conformance.spec.ts for the measurement.
 const QUALITY_REPORT_URL = '/index.php/apps/learniq/course-evaluation/quality-report'
 
-// The view this spec drives, named after the component file it covers. The
-// URL is unchanged — this makes the spec-to-component link readable in
-// executable code rather than only in the prose above (gate-26 matches a
-// page against its component stem, and the stem appeared only in comments).
+// The page this spec drives, named after its manifest page id. The URL is
+// unchanged since the page became a declared index.
 const CourseQualityReport = QUALITY_REPORT_URL
 
 const IMPROVEMENT_ACTIONS_URL =
@@ -51,7 +52,9 @@ function collectFatalErrors(errors: string[]): string[] {
 
 test.describe('course-evaluation — quality report and improvement actions', () => {
 	// @e2e openspec/specs/course-evaluation/spec.md#scenario-a-coordinator-opens-the-course-quality-report-and-sees-the-score-trend
-	test('course quality report page renders the course picker without a fatal error', async ({
+	// @e2e openspec/changes/declarative-pages-g3-2-course-quality-report/specs/course-evaluation/spec.md#scenario-the-quality-report-is-a-declared-page
+	// @e2e openspec/changes/declarative-pages-g3-2-course-quality-report/specs/course-evaluation/spec.md#scenario-every-function-stays-reachable
+	test('course quality report page renders the score trend and its draft action without a fatal error', async ({
 		loggedInPage: page,
 	}) => {
 		const errors: string[] = []
@@ -69,11 +72,12 @@ test.describe('course-evaluation — quality report and improvement actions', ()
 		// like an app outage. ADR-074 rule 4 / hydra gate 58.
 		await expect(page.locator('#learniq-app')).not.toBeEmpty({ timeout: 20_000 })
 
-		// The custom CourseQualityReport component resolved (not a blank/404
-		// shell) — its heading and course picker are present.
+		// The declared index resolved (not a blank/404 shell): its title and
+		// the Draft improvement action header action are present.
 		const bodyText = await page.innerText('body')
 		expect(bodyText.trim().length).toBeGreaterThan(0)
 		expect(bodyText).toContain('Course quality report')
+		await expect(page.getByText('Draft improvement action').first()).toBeVisible({ timeout: 20_000 })
 
 		const fatal = collectFatalErrors(errors)
 		expect(fatal, `unexpected fatal errors: ${fatal.join(' | ')}`).toHaveLength(

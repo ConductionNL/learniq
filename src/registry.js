@@ -207,13 +207,6 @@ const CoursePreviewView = lazyComponent(
 	() => import('./views/CoursePreviewView.vue'),
 	'CoursePreviewView',
 )
-// course-evaluation: the one genuine new custom view this change adds — a
-// coordinator/opleidingscommissie view of a course's CourseQualityScore
-// trend over time, response rate, and raw free-text answers.
-const CourseQualityReport = lazyComponent(
-	() => import('./views/CourseQualityReport.vue'),
-	'CourseQualityReport',
-)
 // curriculum-coverage-matrix-view: goals by year with planned and assessed
 // marked, plus the gap list per subject and year (read-only CnDataMatrix).
 const CurriculumCoverageMatrixView = lazyComponent(
@@ -670,7 +663,6 @@ export default {
 	CoursePackageImportView: page(CoursePackageImportView),
 	EnrolmentForecastView: page(EnrolmentForecastView),
 	MyEvaluationsView: page(MyEvaluationsView),
-	CourseQualityReport: page(CourseQualityReport),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
