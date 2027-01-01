@@ -87,8 +87,9 @@ class CatalogueReader implements CatalogueReaderInterface {
 	#[\Override]
 	public function entries(string $userId, string $search = '', array $filters = []): array {
 		$rows       = $this->enrolmentRows(userId: $userId);
-		$courses    = $this->courseCards(mine: $this->byCourse(rows: $rows), search: $search, filters: $filters);
-		$programmes = $this->programmeCards(rows: $rows, search: $search, filters: $filters);
+		$query      = ['search' => $search, 'filters' => $filters];
+		$courses    = $this->courseCards(mine: $this->byCourse(rows: $rows), query: $query);
+		$programmes = $this->programmeCards(rows: $rows, query: $query);
 
 		return [
 			'courses' => $courses,
@@ -100,16 +101,15 @@ class CatalogueReader implements CatalogueReaderInterface {
 	/**
 	 * The course cards that pass the search and filters.
 	 *
-	 * @param array<string, array{id: string, lifecycle: string, source: string, progressPercent: float}> $mine The learner's enrolments by course.
-	 * @param string                $search  Free text.
-	 * @param array<string, string> $filters The filters.
+	 * @param array<string, array{id: string, lifecycle: string, source: string, progressPercent: float}> $mine  The learner's enrolments by course.
+	 * @param array{search: string, filters: array<string, string>}                                      $query The search text and the filters.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function courseCards(array $mine, string $search, array $filters): array {
+	private function courseCards(array $mine, array $query): array {
 		$cards = [];
 		foreach ($this->published(schema: 'course') as $course) {
-			if ($this->matches(row: $course, search: $search, filters: $filters) === true) {
+			if ($this->matches(row: $course, search: $query['search'], filters: $query['filters']) === true) {
 				$cards[] = $this->card(row: $course, kind: 'course') + ['enrolment' => ($mine[(string)$course['id']] ?? null)];
 			}
 		}
@@ -120,16 +120,15 @@ class CatalogueReader implements CatalogueReaderInterface {
 	/**
 	 * The programme cards that pass the search and filters.
 	 *
-	 * @param list<array<string, mixed>> $rows    The learner's enrolment rows.
-	 * @param string                           $search  Free text.
-	 * @param array<string, string>            $filters The filters.
+	 * @param list<array<string, mixed>>                            $rows  The learner's enrolment rows.
+	 * @param array{search: string, filters: array<string, string>} $query The search text and the filters.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function programmeCards(array $rows, string $search, array $filters): array {
+	private function programmeCards(array $rows, array $query): array {
 		$cards = [];
 		foreach ($this->published(schema: 'programme') as $programme) {
-			if ($this->matches(row: $programme, search: $search, filters: $filters) === true) {
+			if ($this->matches(row: $programme, search: $query['search'], filters: $query['filters']) === true) {
 				$cards[] = $this->card(row: $programme, kind: 'programme') + [
 					'courseIds' => array_values((array)($programme['courseIds'] ?? [])),
 					'enrolment' => $this->programmeEnrolment(programmeId: (string)$programme['id'], rows: $rows),
