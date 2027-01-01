@@ -194,6 +194,7 @@ scope — the guard `portal-parent`'s own deferral comment named as this action'
 - **THEN** the write succeeds, with `submittedByRef` server-stamped to the guardian's own UUID
 
 #### Scenario: A guardian cannot report an absence for a child that is not theirs
+<!-- @e2e exclude covered by tests/Unit/Listener/ExcuseRequestOwnerStampTest.php::testAGuardianOfAnotherChildIsRefused (phpunit): a portal create of an excuse request whose learnerRef names a child that does not list the submitting guardian is stopped with reason excuse-guardian-unknown and nothing is written. Not asserted: the refusal as seen through the createExcuseRequest action's HTTP response -->
 - **GIVEN** a guardian who is not a `guardianRef` on some other child's `LearnerProfile`
 - **WHEN** they call `createExcuseRequest` with that other child's `learnerRef`
 - **THEN** the write is refused, because the supplied `learnerRef` does not resolve inside the guardian's own
