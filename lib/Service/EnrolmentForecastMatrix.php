@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use InvalidArgumentException;
+use OCP\IL10N;
 
 /**
  * Reads and edits the two editable matrices of an enrolment-forecast scenario.
@@ -53,6 +54,16 @@ class EnrolmentForecastMatrix {
 	];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param IL10N $l10n Translates the column labels.
+	 */
+	public function __construct(
+		private readonly IL10N $l10n,
+	) {
+	}//end __construct()
+
+	/**
 	 * The matrix of one part of a scenario.
 	 *
 	 * Row ids are the index of the entry in the scenario's array, as the old
@@ -64,7 +75,7 @@ class EnrolmentForecastMatrix {
 	 * @param string              $part           `rates` or `intake`.
 	 * @param array<string,string> $programmeNames Programme id => name.
 	 *
-	 * @return array{rows: list<array{id: string, label: string}>, columns: list<array{key: string}>, cells: array<int, array<string, mixed>>}
+	 * @return array{rows: list<array{id: string, label: string}>, columns: list<array<string, string>>, cells: array<int, array<string, mixed>>}
 	 *
 	 * @throws InvalidArgumentException When the part is unknown.
 	 *
@@ -90,7 +101,7 @@ class EnrolmentForecastMatrix {
 
 		return [
 			'rows'    => $rows,
-			'columns' => array_map(static fn (string $key): array => ['key' => $key], array_keys($columns)),
+			'columns' => array_map(fn (string $key): array => ['key' => $key, 'label' => $this->labelOf(key: $key)], array_keys($columns)),
 			'cells'   => $cells,
 		];
 
@@ -130,6 +141,22 @@ class EnrolmentForecastMatrix {
 		return $scenario;
 
 	}//end withCell()
+
+	/**
+	 * The translated label of a column, as the old page showed it.
+	 *
+	 * @param string $key The column key.
+	 *
+	 * @return string The label.
+	 */
+	private function labelOf(string $key): string {
+		return match ($key) {
+			'upRate' => $this->l10n->t('Moves up'),
+			'repeatRate' => $this->l10n->t('Repeats'),
+			'leaveRate' => $this->l10n->t('Leaves'),
+			default => $this->l10n->t('Expected learners'),
+		};
+	}//end labelOf()
 
 	/**
 	 * The editable columns of a part.

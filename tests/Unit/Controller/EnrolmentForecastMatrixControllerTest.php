@@ -28,6 +28,7 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -81,7 +82,7 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			caller: new CallerActions(userSession: $session, actionAuth: $auth),
 			objectService: $objects,
-			matrices: new EnrolmentForecastMatrix()
+			matrices: new EnrolmentForecastMatrix($this->createMock(IL10N::class))
 		);
 	}//end controller()
 

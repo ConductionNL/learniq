@@ -1384,6 +1384,7 @@
         "Learniq wallet offers": "Learniq-walletaanbiedingen",
         "Certificates can be offered to a wallet through integriq.": "Certificaten kunnen via integriq in een wallet worden aangeboden.",
         "No integriq API token is set (%s), so a certificate cannot be offered to a wallet.": "Er is geen integriq-API-token ingesteld (%s), dus een certificaat kan niet in een wallet worden aangeboden.",
+        "Expected learners": "Verwachte leerlingen",
         "Report {givenName} ill or absent": "{givenName} ziek of afwezig melden",
         "Reported absent": "Afwezig gemeld",
         "Mentor talk": "Mentorgesprek",

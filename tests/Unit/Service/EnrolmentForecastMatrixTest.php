@@ -21,6 +21,7 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Learniq\Service\EnrolmentForecastMatrix;
+use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -46,15 +47,27 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	private const NAMES = ['p-havo' => 'havo', 'p-vwo' => 'vwo'];
 
 	/**
+	 * The service with a translator that marks what it translated.
+	 *
+	 * @return EnrolmentForecastMatrix
+	 */
+	private function service(): EnrolmentForecastMatrix {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
+
+		return new EnrolmentForecastMatrix($l10n);
+	}
+
+	/**
 	 * The rates come out as one row per entry, labelled with the programme and year.
 	 *
 	 * @return void
 	 */
 	public function testTheRatesBecomeOneRowPerEntryWithTheirCells(): void {
-		$matrix = (new EnrolmentForecastMatrix())->matrix(scenario: self::SCENARIO, part: 'rates', programmeNames: self::NAMES);
+		$matrix = $this->service()->matrix(scenario: self::SCENARIO, part: 'rates', programmeNames: self::NAMES);
 
 		$this->assertSame([['id' => '0', 'label' => 'havo 1'], ['id' => '1', 'label' => 'vwo 2']], $matrix['rows']);
-		$this->assertSame([['key' => 'upRate'], ['key' => 'repeatRate'], ['key' => 'leaveRate']], $matrix['columns']);
+		$this->assertSame([['key' => 'upRate', 'label' => 'nl:Moves up'], ['key' => 'repeatRate', 'label' => 'nl:Repeats'], ['key' => 'leaveRate', 'label' => 'nl:Leaves']], $matrix['columns']);
 		$this->assertSame(['upRate' => 0.9, 'repeatRate' => 0.08, 'leaveRate' => 0.02], $matrix['cells']['0']);
 		$this->assertNull($matrix['cells']['1']['leaveRate'], 'a missing rate is an empty cell');
 	}
@@ -65,7 +78,7 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheIntakeIsLabelledByProgrammeAndFallsBackToTheId(): void {
-		$service = new EnrolmentForecastMatrix();
+		$service = $this->service();
 
 		$matrix = $service->matrix(scenario: self::SCENARIO, part: 'intake', programmeNames: self::NAMES);
 		$this->assertSame([['id' => '0', 'label' => 'havo']], $matrix['rows']);
@@ -81,9 +94,9 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyScenarioGivesAnEmptyMatrix(): void {
-		$matrix = (new EnrolmentForecastMatrix())->matrix(scenario: [], part: 'intake', programmeNames: []);
+		$matrix = $this->service()->matrix(scenario: [], part: 'intake', programmeNames: []);
 
-		$this->assertSame(['rows' => [], 'columns' => [['key' => 'expected']], 'cells' => []], $matrix);
+		$this->assertSame(['rows' => [], 'columns' => [['key' => 'expected', 'label' => 'nl:Expected learners']], 'cells' => []], $matrix);
 	}
 
 	/**
@@ -92,7 +105,7 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEditWritesOneCellAndKeepsTheRest(): void {
-		$service = new EnrolmentForecastMatrix();
+		$service = $this->service();
 
 		$rates = $service->withCell(scenario: self::SCENARIO, part: 'rates', row: '1', column: 'leaveRate', value: '0.05');
 		$this->assertSame(0.05, $rates['rates'][1]['leaveRate']);
@@ -110,7 +123,7 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidEditsAreRefused(): void {
-		$service = new EnrolmentForecastMatrix();
+		$service = $this->service();
 		$cases   = [
 			['rates', '0', 'upRate', '1.5', 'A rate is a share from 0 to 1.'],
 			['rates', '0', 'upRate', 'abc', 'A number is required.'],
