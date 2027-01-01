@@ -3,7 +3,7 @@
 /**
  * Learniq Portfolio Review Controller
  *
- * `GET /api/portfolios/{id}/review`: a portfolio with its entries, each
+ * `GET /api/portfolios/{portfolioId}/review`: a portfolio with its entries, each
  * reference resolved to a label, for the review page. It reads with the
  * caller's own rights, so the owner, the teacher and whoever the portfolio is
  * shared with see it, and nobody else does.
@@ -48,14 +48,14 @@ class PortfolioReviewController extends Controller {
 	 *
 	 * @param IRequest                        $request     The request.
 	 * @param IUserSession                    $userSession The caller.
-	 * @param PortfolioReviewServiceInterface $review      Reads the portfolio and its entries.
+	 * @param PortfolioReviewServiceInterface $reader      Reads the portfolio and its entries.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
-		private readonly PortfolioReviewServiceInterface $review,
+		private readonly PortfolioReviewServiceInterface $reader,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -63,7 +63,7 @@ class PortfolioReviewController extends Controller {
 	/**
 	 * A portfolio with its entries, each reference resolved to a label.
 	 *
-	 * @param string $id The portfolio.
+	 * @param string $portfolioId The portfolio.
 	 *
 	 * @return JSONResponse 200 with the portfolio, `canGrade` and `entries`; 401 without a user;
 	 *                      404 for a portfolio that does not exist or that the caller may not read.
@@ -72,16 +72,16 @@ class PortfolioReviewController extends Controller {
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
-	public function show(string $id): JSONResponse {
+	public function review(string $portfolioId): JSONResponse {
 		if ($this->userSession->isLoggedIn() === false) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(data: ['error' => 'Sign in to review a portfolio'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$answer = $this->review->read(portfolioId: $id);
+		$answer = $this->reader->read(portfolioId: $portfolioId);
 		if ($answer === null) {
 			return new JSONResponse(data: ['error' => 'Portfolio not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(data: $answer);
-	}//end show()
+	}//end review()
 }//end class

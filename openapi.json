@@ -5565,9 +5565,9 @@
                 }
             }
         },
-        "/portfolios/{id}/review": {
+        "/portfolios/{portfolioId}/review": {
             "get": {
-                "operationId": "portfolio-review-show",
+                "operationId": "portfolio-review-review",
                 "summary": "A portfolio with its entries, each reference resolved to a label",
                 "description": "A portfolio with its entries, each reference resolved to a label, read with the caller's own rights. Needs a signed-in Nextcloud user.",
                 "tags": [
@@ -5575,7 +5575,7 @@
                 ],
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "portfolioId",
                         "in": "path",
                         "required": true,
                         "description": "The portfolio.",

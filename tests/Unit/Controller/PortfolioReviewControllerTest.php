@@ -49,7 +49,7 @@ class PortfolioReviewControllerTest extends TestCase {
 		$session = $this->createStub(IUserSession::class);
 		$session->method('isLoggedIn')->willReturn($signedIn);
 
-		return new PortfolioReviewController(request: $this->createStub(IRequest::class), userSession: $session, review: $review);
+		return new PortfolioReviewController(request: $this->createStub(IRequest::class), userSession: $session, reader: $review);
 	}//end controller()
 
 	/**
@@ -60,11 +60,11 @@ class PortfolioReviewControllerTest extends TestCase {
 	 * @spec openspec/specs/eportfolio/spec.md#scenario-a-teacher-reviews-and-grades-a-submitted-course-bound-portfolio
 	 */
 	public function testAReadablePortfolioIsAnsweredAndAnUnreadableOneIsNotFound(): void {
-		$found = $this->controller()->show(id: 'pf-1');
+		$found = $this->controller()->review(portfolioId: 'pf-1');
 		self::assertSame(Http::STATUS_OK, $found->getStatus());
 		self::assertSame('Stage BOL', $found->getData()['title']);
 		self::assertTrue($found->getData()['canGrade']);
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->show(id: 'pf-hidden')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->review(portfolioId: 'pf-hidden')->getStatus());
 	}//end testAReadablePortfolioIsAnsweredAndAnUnreadableOneIsNotFound()
 
 	/**
@@ -75,6 +75,6 @@ class PortfolioReviewControllerTest extends TestCase {
 	 * @spec openspec/specs/eportfolio/spec.md#scenario-a-teacher-reviews-and-grades-a-submitted-course-bound-portfolio
 	 */
 	public function testARequestWithoutASessionIsUnauthorised(): void {
-		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(signedIn: false)->show(id: 'pf-1')->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(signedIn: false)->review(portfolioId: 'pf-1')->getStatus());
 	}//end testARequestWithoutASessionIsUnauthorised()
 }//end class
