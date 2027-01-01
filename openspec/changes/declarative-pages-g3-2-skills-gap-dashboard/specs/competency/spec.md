@@ -6,7 +6,7 @@ The skills gap view MUST be a declared `type: "dashboard"` page (`SkillsGapDashb
 
 #### Scenario: The page is declared and loads the comparison
 
-<!-- @e2e exclude covered by tests/Unit/Service/SkillsGapServiceTest.php (composer test:unit) and the manifest assertion in tests/Unit/Manifest/SkillsGapPageDeclaredTest.php -->
+<!-- @e2e exclude covered by tests/Unit/Service/SkillsGapServiceTest.php (composer test:unit) and the manifest assertion in tests/unit-js/skillsGapPageDeclared.test.mjs (npm run test:js-unit) -->
 
 - **GIVEN** the page `SkillsGapDashboard` on `/competencies/skills-gap`
 - **WHEN** it loads
