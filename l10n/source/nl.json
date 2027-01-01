@@ -5273,6 +5273,8 @@
         "Feature": "Functie",
         "Flagged {when}": "Gesignaleerd {when}",
         "Gap": "Ontbreekt",
+        "Load": "Laden",
+        "{below} of {total} below the target level": "{below} van {total} onder het streefniveau",
         "Cohort (id)": "Cohort (id)",
         "Learner (Nextcloud user id)": "Leerling (Nextcloud-gebruikers-id)",
         "Programme gaps": "Hiaten in het programma",
