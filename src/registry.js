@@ -345,6 +345,10 @@ const LearniqDashboards = lazyComponent(
 	() => import('./views/LearniqDashboards.vue'),
 	'LearniqDashboards',
 )
+const TeacherListWidget = lazyComponent(
+	() => import('./views/widgets/TeacherListWidget.vue'),
+	'TeacherListWidget',
+)
 const MyMandatoryTrainingWidget = lazyComponent(
 	() => import('./views/widgets/MyMandatoryTrainingWidget.vue'),
 	'MyMandatoryTrainingWidget',
@@ -739,6 +743,13 @@ export default {
 		_note: 'A button that opens LaunchPad in a new tab for heavier compliance analytics.',
 	},
 	LearniqDashboards: page(LearniqDashboards),
+	// One list of the teacher dashboard (learniq#4154), for the teacher page once it is declared.
+	// @custom-widget-ratchet exclude a group teacher's list narrows to the groups they teach, which no built-in list filter expresses
+	TeacherListWidget: {
+		kind: 'widget',
+		component: TeacherListWidget,
+		_note: 'A teacher dashboard list (courses, assignments, sessions to mark or cohorts), narrowed to a group teacher\'s own groups.',
+	},
 	// The learner home's two cards (learniq#4154). Each reads its own endpoint
 	// (mandatory obligations, programme progress), which no built-in widget does.
 	// @custom-widget-ratchet exclude the learner home became a declared page; its two cards read endpoints no built-in expresses
