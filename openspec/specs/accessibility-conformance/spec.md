@@ -43,6 +43,7 @@ MUST NOT be publishable (enforced by the publish guard in the following requirem
 
 #### Scenario: Statement page renders every mandatory field
 
+@e2e tests/e2e/accessibility-statement-evidence.spec.ts
 <!-- @e2e tests/e2e/spec-coverage/accessibility-conformance.spec.ts -->
 
 - **GIVEN** a `published` `AccessibilityStatement`
@@ -96,6 +97,7 @@ surface, a plain-language description, a justification for why it is not yet fix
 
 #### Scenario: Compliance officer views the limitations register
 
+@e2e tests/e2e/accessibility-statement-evidence.spec.ts
 <!-- @e2e tests/e2e/spec-coverage/accessibility-conformance.spec.ts -->
 
 - **GIVEN** one or more `AccessibilityLimitation` records
@@ -115,6 +117,7 @@ notification dialect.
 
 #### Scenario: A user submits a barrier report and it notifies the compliance officer
 
+@e2e tests/e2e/spec-coverage/accessibility-conformance.spec.ts
 <!-- @e2e tests/e2e/spec-coverage/accessibility-conformance.spec.ts -->
 
 - **GIVEN** an authenticated user on the accessibility statement page
@@ -150,6 +153,7 @@ evidence an `AccessibilityStatement` with `evaluationMethod: automated-scan` cit
 
 #### Scenario: The axe-core scan runs against manifest pages and fails on a violation
 
+@e2e tests/e2e/accessibility-axe-scan.spec.ts
 <!-- @e2e tests/e2e/accessibility-axe-scan.spec.ts -->
 
 - **GIVEN** the default Playwright `chromium` project runs

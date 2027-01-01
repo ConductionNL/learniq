@@ -63,6 +63,7 @@ Scholiq SHALL serve its per-user preferences, action authorization, repair-step 
 
 #### Scenario: SPA shell and deep links still render
 
+@e2e tests/e2e/shell.spec.ts
 - **GIVEN** a logged-in user
 - **WHEN** they open `/apps/scholiq/` and a deep link such as `/apps/scholiq/admin/health`
 - **THEN** the Vue SPA MUST render the requested manifest page exactly as before adoption

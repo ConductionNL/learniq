@@ -335,6 +335,7 @@ what learners have mastered.
 
 #### Scenario: A coordinator sees which goals of groep 5 are taught and tested
 
+@e2e tests/e2e/competency-coverage-groep-5.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/curriculumCoverage.test.mjs "the matrix shows goals under their domain, years as columns, cells only in a goal's years" (node unit test, npm run test:js-unit); the page renders the builder's rows in CnDataMatrix -->
 
 - **GIVEN** a framework whose domain "Getallen" holds K1 (planned and assessed, deepest depth "master") and K2
@@ -381,6 +382,7 @@ course, assignment or assessment in it is saved, not an empty grid.
 
 #### Scenario: A framework without coverage yet explains itself
 
+@e2e tests/e2e/competency-coverage-notice.spec.ts
 <!-- @e2e exclude partly covered by tests/unit-js/curriculumCoverage.test.mjs 'no coverage rows give an empty matrix, not an error' (node unit test: no rows give an empty matrix and no total); the notice is a template branch on an empty coverage list in CurriculumCoverageMatrixView.vue that no test renders -->
 
 - **GIVEN** a framework with no `CurriculumCoverage` rows
@@ -601,6 +603,7 @@ The skills-gap page MUST offer a view for a whole cohort. It MUST list each requ
 
 #### Scenario: A teacher opens the skills gap of a class
 
+@e2e tests/e2e/competency-cohort-skills-gap.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/cohortSkillsGap.test.mjs 'Argumenteren is listed with 15 of 27 learners below the target level, thinnest first' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** cohort 3HV-B of 27 learners, where 15 have not reached the target level on "Argumenteren"

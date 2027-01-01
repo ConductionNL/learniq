@@ -156,6 +156,7 @@ adding `ConferenceReport` to that composer is an explicit future follow-up, not 
 
 #### Scenario: A teacher records a conversation report after a completed slot
 
+@e2e tests/e2e/po-parent-flows.spec.ts
 <!-- @e2e exclude partly covered by ConferenceReportRegisterShapeTest::testAReportIsLinkedToItsSlotAndLearner, testRecordingMovesADraftToRecorded and testRecordingNotifiesTheLearner (phpunit: the report requires its slot, learner and teacher, moves draft to recorded through `record`, and declares a transition notification to the learner), and by conferenceReportDialog.test.mjs 'a first save creates the report from the form, records it when asked, announces and closes' (node: the dialog creates the report from the slot and records it). That the audit trail keeps each version is not asserted. -->
 
 - **GIVEN** a `ConferenceSlot` in `completed` status
@@ -188,6 +189,7 @@ cannot render) and `ConferenceScheduleBoard` (the coordinator's manual-override 
 The `parent` portal contribution MUST list the conference rounds in `booking-open` that invited one of the guardian's children, the guardian's bookings, and the scheduled times for their children, and MUST offer the action `createConferenceSignup` with the round, the child and a note. A portal booking MUST be refused unless the child lists the guardian in `guardianRefs` and the round is `booking-open` and invited the child. An accepted portal booking MUST carry the child's `learnerId`, the guardian's `guardianRef`, the round's tenant, and the lifecycle `submitted`, so the scheduling generator considers it. When the guardian names no teacher the round offers, the booking MUST request the round's teachers of the child's group, or else all the round's teachers.
 
 #### Scenario: A guardian books a conversation and sees the time
+@e2e tests/e2e/po-parent-flows.spec.ts
 - **GIVEN** a round for Groep 7 in `booking-open`, and guardian Fatima Hulstkamp of Vera (Groep 7) signed in to the portal
 - **WHEN** she books a conversation for Vera
 - **AND** the school closes booking and generates the schedule
@@ -214,6 +216,7 @@ The `send-invitations` transition MUST fill `invitedLearnerIds` (Nextcloud user 
 Members of `instructors` MUST be able to create a `ConferenceReport`, and MUST be able to read and update only the reports whose `teacherId` is their own user id. Another teacher's reports stay closed to them, because a report is part of the pupil's dossier.
 
 #### Scenario: The teacher records the gespreksverslag
+@e2e tests/e2e/po-parent-flows.spec.ts
 - **GIVEN** a completed slot
 - **WHEN** the group teacher records a report
 - **THEN** the report is stored and moves to `recorded`
@@ -278,6 +281,7 @@ When a round with direct booking moves to `booking-open` (`open-booking`, or `cr
 A portal booking of a free time MUST be refused unless the child lists the guardian in `guardianRefs`, the round uses direct booking, is `booking-open`, invited the child and its window has not closed, and the slot is `free` and offered to the child. The check and the write MUST run under exclusive locks on the slot and on the child in the round, so two families never book the same time. A child MUST NOT hold more booked times in a round than `maxBookingsPerChild` (one when empty). An accepted booking MUST set the slot to `booked` with the child, the guardian and the booking, and the booking to `booked` with the time and the teacher.
 
 #### Scenario: A guardian books a free time
+@e2e tests/e2e/po-parent-flows.spec.ts
 - **GIVEN** guardian Fatima Hulstkamp of Vera (Groep 7) signed in to the portal and a free time with Vera's teacher
 - **WHEN** she books it
 - **THEN** her conference times show the time as booked
@@ -308,6 +312,7 @@ A portal booking of a free time MUST be refused unless the child lists the guard
 Only the slot's teacher, or a member of `admin`, `coordinators`, `team-leads` or `administration-managers`, MUST be able to `acknowledge` (`booked` to `acknowledged`) or `decline` (`booked` or `acknowledged` to `declined`, with a required `declineNote`). The booking MUST follow the slot, carrying the note on a decline. A declined or cancelled time MUST be offered again as a new free slot while the round is `booking-open`. A parent MUST be able to cancel a time they booked until the booking window closes, and not after.
 
 #### Scenario: The teacher acknowledges and the parent sees it
+@e2e tests/e2e/po-parent-flows.spec.ts
 - **GIVEN** a time Fatima booked
 - **WHEN** the teacher acknowledges it
 - **THEN** Fatima's conference times show it as acknowledged
@@ -359,6 +364,7 @@ The parent portal contribution MUST declare a change rule on the bookings collec
 The conference rounds, conference slots and school calendar lists MUST declare their columns, and no column MUST show the tenant, a uuid reference or a Nextcloud user id. The school calendar MUST render its start and end as dates. The slot page MUST show its readable fields first (time, teacher, status) and MUST NOT show the tenant, the signup, the eligible pupils, the teacher's user id or the guardian reference. Every status these screens show MUST have a label, and every label and schema title they show MUST have a Dutch entry.
 
 #### Scenario: A teacher reads the list of conference slots
+@e2e tests/e2e/conference-screens-read-words.spec.ts
 - **GIVEN** Meester Daan opens Conference slots
 - **WHEN** the list renders
 - **THEN** it shows time, teacher, status, start and location
@@ -366,12 +372,14 @@ The conference rounds, conference slots and school calendar lists MUST declare t
 <!-- @e2e exclude Covered by node test tests/unit-js/conferenceSlotList.test.mjs (the five columns in order, no id columns) and conferenceScreensReadWords.test.mjs (no code columns, Dutch labels). Not asserted: the rendered table in a browser. -->
 
 #### Scenario: A round's status reads as a word
+@e2e tests/e2e/conference-screens-read-words.spec.ts
 - **GIVEN** a round whose lifecycle is `booking-closed`
 - **WHEN** a teacher reads the list of rounds in Dutch
 - **THEN** the status reads "Boeken gesloten"
 <!-- @e2e exclude covered by tests/unit-js/conferenceScreensReadWords.test.mjs 'a round\'s status reads as a word: booking-closed reads "Boeken gesloten" in the round list' (node unit test, npm run test:js-unit): the round list shows its status and the schema label translates to the Dutch word -->
 
 #### Scenario: The school calendar reads dates
+@e2e tests/e2e/conference-screens-read-words.spec.ts
 - **GIVEN** a school event that starts at "2025-12-18T17:30:00+01:00"
 - **WHEN** a coordinator opens the school calendar
 - **THEN** the start reads as a date, not as the stored timestamp
@@ -381,6 +389,7 @@ The conference rounds, conference slots and school calendar lists MUST declare t
 The teacher availability list MUST show the round by name, the teacher by display name, the free time blocks as days and times in the reader's language and time zone, and the status as a label. It MUST NOT show the round's uuid, the teacher's user id or the stored JSON of the blocks. The server MUST write the teacher's display name on the availability on every create and update, replacing a value a client sends, and an upgrade MUST write it on stored availabilities.
 
 #### Scenario: A coordinator reads the teacher availability list
+@e2e tests/e2e/conference-teacher-availability-reads-words.spec.ts
 - **GIVEN** Meester Daan submitted his availability for the autumn round, Thursday 15 October from 18:00 to 20:00
 - **WHEN** a coordinator opens Teacher availability in Dutch
 - **THEN** the row reads the round's name, "Meester Daan" and "di 10 nov 18:30 tot 20:00"
@@ -397,6 +406,7 @@ The teacher availability detail page MUST show the free time blocks as days and 
 
 #### Scenario: A coordinator opens a teacher's availability
 
+@e2e tests/e2e/conference-teacher-availability-reads-words.spec.ts
 <!-- @e2e exclude covered in part by tests/unit-js/teacherAvailabilityReadsWords.test.mjs 'a block reads as a day and two times in Dutch' and 'the availability page leaves the user id and tenant out' (node unit test, npm run test:js-unit: the time-block formatter reads "do 15 okt, hh:00–hh:00" and the detail page lists the blocks without the user id or tenant). Not asserted: that the detail page's Times field uses that formatter -->
 - **GIVEN** Meester Daan is free on Thursday 22 October from 18:00 to 20:00
 - **WHEN** a coordinator opens his availability in Dutch
@@ -424,6 +434,7 @@ The teacher availability detail page MUST show the free time blocks as days and 
 The parent audience MUST offer two forms. "Kies een tijd" (`bookConferenceSlot`) MUST require the child and the time (`requiredFields: [learnerRef, slotId]`). "Een gesprek met de docenten van uw kind aanvragen" (`createConferenceSignup`) MUST require the round and the child (`requiredFields: [conferenceRoundId, learnerRef]`) and MUST NOT ask for a time. Neither form may mark a field it needs as "niet verplicht". The child's "Oudergesprekken" page MUST show both forms.
 
 #### Scenario: Book a free time
+@e2e tests/e2e/po-parent-flows.spec.ts
 - GIVEN a round with direct booking that invites Vera
 - WHEN the guardian opens "Kies een tijd", picks Vera and a free time, and sends
 - THEN the time is booked for Vera, and the time field read "Tijd" without "niet verplicht"
@@ -436,6 +447,7 @@ The parent audience MUST offer two forms. "Kies een tijd" (`bookConferenceSlot`)
 - @e2e exclude refused by portaliq's requiredFields guard (portaliq#1139, RequiredFieldsGuardTest); learniq's declaration is pinned by tests/Unit/Portal/GuardianSitePagesTest.php
 
 #### Scenario: Send a preference
+@e2e tests/e2e/po-parent-flows.spec.ts
 - GIVEN a round where the school plans the times
 - WHEN the guardian opens "Een gesprek met de docenten van uw kind aanvragen", picks the round and Vera, and sends
 - THEN the request is stored without a time, and the form showed no time field
@@ -480,6 +492,7 @@ A teacher MUST be able to create a `TeacherAvailability` for a conference round 
 
 #### Scenario: A teacher submits her free evening
 
+@e2e tests/e2e/conference-teacher-submits-availability.spec.ts
 - **GIVEN** a conference round "Oudergesprekken november" in `draft` or `invitations-sent`
 - **WHEN** a teacher adds an availability for that round from 18:00 to 20:00 on Thursday and chooses "Submit"
 - **THEN** the availability is stored with her as teacher, her display name and that block, and reads `submitted`

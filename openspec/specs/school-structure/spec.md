@@ -705,6 +705,7 @@ Learniq MUST let a user in `instructors`, `team-leads` or `compliance-officers` 
 
 #### Scenario: A coordinator plans three years of a programme
 
+@e2e tests/e2e/hour-plan.spec.ts
 <!-- @e2e exclude pure grid and totals logic; covered by tests/unit-js/hourPlan.test.mjs ('a coordinator fills six courses over three years and sees each year next to its norm'). -->
 
 - **GIVEN** the programme "Medewerker marketing en communicatie" of three years with six courses
@@ -713,6 +714,7 @@ Learniq MUST let a user in `instructors`, `team-leads` or `compliance-officers` 
 
 #### Scenario: A year below its norm is marked
 
+@e2e tests/e2e/hour-plan.spec.ts
 <!-- @e2e exclude pure totals logic; covered by tests/unit-js/hourPlan.test.mjs ('a year below its norm is marked with the hours it is short'). -->
 
 - **GIVEN** an hour plan whose year two holds 640 contact hours and a norm of 700

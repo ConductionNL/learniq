@@ -319,6 +319,7 @@ A reissue MUST NOT change a credential's `id`, `learnerId`, `courseId`, `issuedA
 
 #### Scenario: The certificate's history shows the reissue
 
+@e2e tests/e2e/credential-reissue.spec.ts
 <!-- @e2e exclude covered by CredentialReissueServiceTest::testAReissueKeepsWhoAndWhenAndRecordsWhy (phpunit: the reissue writes who and why and never the issue date) and CredentialReissueServiceTest::testTheCredentialPagesReadAsRecorded -->
 
 - **GIVEN** a certificate issued on 12 June 2026 and reissued on 20 September 2026 by Sanne Jansen with the reason "tekst van de cursus aangepast"
@@ -378,6 +379,7 @@ Users in `hr` or `compliance-officers` MUST be able to create the Europass form 
 
 #### Scenario: An HR officer backfills an old certificate
 
+@e2e tests/e2e/credential-europass.spec.ts
 <!-- @e2e exclude covered by CredentialEuropassControllerTest::testStaffBackfillOnceAndNeverForARevokedCredential (phpunit: HR creates the form once, after which the download is served) -->
 
 - **GIVEN** a certificate issued last year with an empty `edciPayload`

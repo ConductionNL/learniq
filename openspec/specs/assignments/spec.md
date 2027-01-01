@@ -306,6 +306,7 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 
 #### Scenario: A learner completes a self-assessment after submitting
 
+@e2e tests/e2e/spec-coverage/peer-and-self-assessment.spec.ts
 <!-- @e2e exclude covered by RubricScoresCompletionGuardTest::testCompleteCoverageAndValidLearnerAllowsSubmitForSelfAssessment (phpunit) -->
 - **GIVEN** an Assignment with `selfAssessmentTiming: after-submission` and a Submission already in
   `submitted` state
@@ -327,6 +328,7 @@ When an Assignment has `selfAssessmentEnabled: true`, the hand-in MUST lead the 
 The Submission authorization MUST let every signed-in user create a submission, MUST let a learner named in `learnerIds` update it while its lifecycle is `draft` (file upload, saving the references, the `submit` transition), and MUST let `instructors`, `compliance-officers` and `team-leads` read and update it for marking. Because create cannot be narrowed by a match, the `submit` guard MUST refuse a caller who is not in `learnerIds`, except administrators and system calls. Late hand-in MUST be its own transition, `submitLate` (draft to `late`), because a guard cannot change a transition's target state: `SubmissionWindowGuard` MUST allow `submit` only inside the window and `submitLate` only after the deadline of an assignment with `allowLateSubmission`, and the hand-in screen MUST pick the transition that fits the deadline.
 
 #### Scenario: A learner hands in work
+@e2e tests/e2e/assignment-hand-in-screen.spec.ts
 - **GIVEN** a learner in no staff group and an open assignment
 - **WHEN** the learner hands in a file on the hand-in screen
 - **THEN** the draft is created, the file attached and the submission lands in `submitted`
@@ -355,6 +357,7 @@ learner who has not handed in, and MUST mark them overdue once `Assignment.dueAt
 section MUST render nothing for a user without the `teacher` or `admin` dashboard view.
 
 #### Scenario: Six of twenty-four have not handed in
+@e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/handInStatus.test.mjs::six of twenty-four have not handed in: 18 handed in, 2 started, 4 not started (node test: the summary counts 18 handed in, 2 started, 4 not started and lists the four learners who have not begun). The rendered section text is not asserted. -->
 
 
@@ -380,6 +383,7 @@ section MUST render nothing for a user without the `teacher` or `admin` dashboar
 - **THEN** that learner is marked overdue
 
 #### Scenario: A pupil does not see the roster
+@e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/handInStatus.test.mjs::only the teacher and admin views see the roster (node test: the student view alone gets no hand-in status). That the section renders nothing in the browser is not asserted. -->
 
 
@@ -400,6 +404,7 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: A teacher allocates reviewers
 
+@e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts
 <!-- @e2e exclude covered in part by tests/unit-js/peerReviewAllocation.test.mjs ('a teacher sees the button on a round-robin or random assignment') (node: the section is visible and offers allocation on a round-robin or random assignment). Not asserted: the click, the endpoint call and the created count shown afterwards -->
 
 
@@ -410,6 +415,7 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: Manual allocation offers no button
 
+@e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts
 <!-- @e2e exclude covered in part by tests/unit-js/peerReviewAllocation.test.mjs ('manual allocation shows the section without a button') (node: the section is visible and allocation is not offered). Not asserted: the wording that reviewers are added by hand -->
 
 
@@ -419,6 +425,7 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: Pupils and assignments without peer review show nothing
 
+@e2e tests/e2e/assignment-hand-in-status-and-peer-review.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/peerReviewAllocation.test.mjs ('pupils and assignments without peer review show nothing') (node: a student-only user, a disabled assignment and an empty assignment all give an invisible section) -->
 
 
@@ -442,6 +449,7 @@ submissions in `submitted`, `late` or `returned` as work to review and as the re
 
 #### Scenario: Drafts are neither reviewed nor reviewers
 
+@e2e tests/e2e/assignment-peer-review-drafts.spec.ts
 <!-- @e2e exclude covered by tests/Unit/PeerReview/PeerReviewAllocationServiceTest.php::testDraftsAreNeitherReviewedNorReviewers (phpunit: with a draft, a late and a returned submission among five, four are processed, eight reviews are created and the draft's learner neither is reviewed nor reviews) -->
 
 - **GIVEN** four handed-in submissions and one draft
@@ -711,6 +719,7 @@ outside this guarantee and documented as such.
 
 #### Scenario: The feedback summary never names a reviewer, whatever the anonymity
 
+@e2e tests/e2e/spec-coverage/peer-and-self-assessment.spec.ts
 <!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit, run for blind, double-blind and open) -->
 - **GIVEN** an Assignment with `peerReviewAnonymity` `blind`, `double-blind` or `open`, and a `released`
   `PeerReview` for one of its Submissions
@@ -824,6 +833,7 @@ so the guard runs again on the write; a refusal there MUST be answered the same 
 A user in `instructors`, `compliance-officers` or `team-leads` MUST be able to allocate markers to the handed-in submissions of an assignment with `markersPerSubmission` above 1, from the assignment's submissions list, for all submissions at once or for one. Allocation MUST create one `draft` `SubmissionMark` per marker and submission, MUST NOT create a second row for a (marker, submission) pair that already has one, MUST refuse more markers than `markersPerSubmission`, and MUST refuse a marker who is one of the submission's learners.
 
 #### Scenario: A coordinator allocates two markers to every hand-in
+@e2e tests/e2e/double-marking.spec.ts
 <!-- @e2e exclude partly covered by SubmissionMarkAllocationServiceTest::testAllocatesEveryHandedInSubmissionOnceOnly (phpunit: both markers are allocated to every handed-in submission and a second run adds no row). The "Allocate markers" dialog is not driven by a browser test. -->
 
 - **GIVEN** the assignment "Afstudeerverslag bedrijfskunde" with two markers per submission and twelve handed-in submissions
@@ -845,6 +855,7 @@ When a submission has allocated markers, the marking screen MUST save a marker's
 
 #### Scenario: The first marker hands in a mark
 
+@e2e tests/e2e/double-marking.spec.ts
 - **GIVEN** j.devries is allocated to a submission of "Afstudeerverslag bedrijfskunde"
 - **WHEN** j.devries opens the submission's marking screen, scores the rubric to 7,4 and saves
 - **THEN** j.devries's mark shows as submitted
@@ -904,6 +915,7 @@ The learner who handed in a Submission MUST be able to read its `PeerFeedbackSum
 - **THEN** no summary is returned
 
 #### Scenario: Nothing released yet
+@e2e tests/e2e/assignment-peer-feedback-summary.spec.ts
 <!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testIgnoresNonReleasedTransitions (phpunit): a review that is not released writes no summary -->
 - **GIVEN** Fenna's Submission whose PeerReviews are all `assigned` or `submitted`
 - **WHEN** Fenna opens her submission
@@ -915,6 +927,7 @@ An `Assignment` MUST carry a title, instructions, the course or group it belongs
 
 #### Scenario: A learner sees a published assignment with its date
 
+@e2e tests/e2e/assignment-hand-in-screen.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'an assignment carries its instructions and hand-in date' and 'a draft is read by the teacher groups only' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a teacher creates the assignment "Betoog schrijven" with instructions and a hand-in date of 14 March
@@ -923,6 +936,7 @@ An `Assignment` MUST carry a title, instructions, the course or group it belongs
 
 #### Scenario: A draft assignment stays with the teacher
 
+@e2e tests/e2e/assignment-hand-in-screen.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/assignmentDraftVisibility.test.mjs 'a draft is read by the teacher groups only' (node unit test, npm run test:js-unit): the register's read rule lists draft for the teacher groups only -->
 
 - **GIVEN** the assignment "Betoog schrijven" in `draft`
@@ -946,6 +960,7 @@ On the hand-in screen, a learner MUST be able to pick the file for their submiss
 
 #### Scenario: A learner picks a report from their drive
 
+@e2e tests/e2e/assignment-hand-in-screen.spec.ts
 - **GIVEN** a learner with `verslag.docx` in their Nextcloud files and an open assignment
 - **WHEN** the learner opens the hand-in screen, picks `verslag.docx` from their files and hands in
 - **THEN** the submission lands in `submitted` with `verslag.docx` attached
@@ -956,6 +971,7 @@ On the hand-in screen, a learner MUST be able to pick the file for their submiss
 
 #### Scenario: A learner tries to hand in after the deadline
 
+@e2e tests/e2e/assignment-hand-in-screen.spec.ts
 <!-- @e2e exclude covered by SubmissionWindowGuardTest::testALateHandInIsRefusedWithTheReason (phpunit): both transitions are refused with the exact sentence, so the draft cannot move -->
 
 - **GIVEN** an assignment whose deadline has passed and that does not accept late work

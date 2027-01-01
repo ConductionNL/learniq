@@ -690,6 +690,7 @@ The system MUST offer a share export, separate from the regular export, that ref
 
 #### Scenario: A course with no licence is refused
 
+@e2e tests/e2e/course-package-share-blockers.spec.ts
 <!-- @e2e exclude covered by CourseSharingGateTest::testMissingLicenceAndAuthorAreNamed (phpunit: no licence names `licence-missing` with the course id and name) and CourseSharingControllerTest::testARefusalCarriesTheBlockers (phpunit: a blocked share answers 422 and carries the blockers) -->
 - **GIVEN** a course with an author and no `license`
 - **WHEN** a teacher requests a share export with both confirmations
@@ -697,6 +698,7 @@ The system MUST offer a share export, separate from the regular export, that ref
 
 #### Scenario: All rights reserved is refused
 
+@e2e tests/e2e/course-package-share-blockers.spec.ts
 <!-- @e2e exclude covered by CourseSharingGateTest::testAllRightsReservedIsRefused (phpunit: `all-rights-reserved` gives exactly `licence-not-open`) -->
 - **GIVEN** a course with `license: "all-rights-reserved"`
 - **WHEN** a share export is requested
@@ -704,6 +706,7 @@ The system MUST offer a share export, separate from the regular export, that ref
 
 #### Scenario: A publisher-licensed material blocks the course
 
+@e2e tests/e2e/course-package-share-blockers.spec.ts
 <!-- @e2e exclude covered by CourseSharingGateTest::testClosedLessonAndMaterialLicencesAreNamed (phpunit: a material licensed `© Uitgeverij Voorbeeld` gives `material-licence-not-open` with that material's id) -->
 - **GIVEN** an openly licensed course with one material whose `license` is `© Uitgeverij Voorbeeld`
 - **WHEN** a share export is requested
@@ -742,6 +745,7 @@ The course package export page MUST offer a "Share outside the school" switch th
 Sharing is the ADR-023 action `course-package.share` (seed `["admin", "team-leads"]`); a teacher shares only after an administrator adds their group to that row in Action authorization. Without the right, the request is refused before the sharing gate runs.
 
 #### Scenario: A teacher sees why sharing is refused
+@e2e tests/e2e/course-package-share-refusal.spec.ts
 - **GIVEN** a teacher whose group the action matrix admits for `course-package.share`
 - **AND** the switch is on and the course has no author
 - **WHEN** the teacher submits
@@ -751,6 +755,7 @@ Sharing is the ADR-023 action `course-package.share` (seed `["admin", "team-lead
 Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (default register `learniq`) and MUST search and resolve shared courses only through OpenRegister's `GenericStoreService`. `GET /api/store/items` MUST answer `{outcome, cards, kinds, builtIn}`; each card MUST carry `slug`, `title`, `description`, `subject`, `level`, `goals`, `language`, `license`, `author`, `version`, `typeName` and `kind`, and nothing else. With no registry configured it MUST answer `not_configured` without a network call.
 
 #### Scenario: No registry configured
+@e2e tests/e2e/course-store-page-states.spec.ts
 <!-- @e2e exclude covered in part by tests/Unit/Controller/StoreControllerTest.php::testNoRegistryAnswersNotConfiguredWithNoCards (phpunit): the Store search answers the plane's not_configured outcome with an empty card list. Not asserted here: that no request leaves the server, which OpenRegister's GenericStoreService decides -->
 - **GIVEN** `registry_url` is empty for learniq
 - **WHEN** a signed-in user opens the Marketplace page
@@ -827,6 +832,7 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 `Course` and `Lesson` MUST declare four optional properties: `license` (one of `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `all-rights-reserved`), `author` (the name to credit), `subject` (the subject name as the Onderwijsbegrippenkader (OBK) gives it) and `educationalLevels` (an array of `po`, `so`, `vmbo`, `havo`, `vwo`, `mbo-1`, `mbo-2`, `mbo-3`, `mbo-4`, `hbo`, `wo`, `adult-education`, `professional-training`). None of them MAY be required, and `license` MUST have no default.
 
 #### Scenario: A teacher marks a course as openly licensed
+@e2e tests/e2e/course-licence-metadata.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/courseLicenceMetadata.test.mjs 'a course takes a licence, author, subject and levels' (node unit test, npm run test:js-unit); the four properties and their values are the register's, which the node test pins; the form is generated from them -->
 - **GIVEN** a `Course` in draft
 - **WHEN** the teacher sets `license: "CC-BY-SA-4.0"`, `author: "Sectie wiskunde, OSG De Vaart"`, `subject: "Rekenen/wiskunde"` and `educationalLevels: ["havo", "vwo"]`
@@ -851,6 +857,7 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 `license` and `educationalLevels.items` MUST declare `x-enum-labels` for every value, and every label MUST have an English key and a Dutch value in the catalogue.
 
 #### Scenario: A Dutch teacher picks a licence
+@e2e tests/e2e/course-licence-metadata.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/courseLicenceMetadata.test.mjs 'every licence value has a label, and the Dutch one reads for all-rights-reserved' (node unit test, npm run test:js-unit); the label and its Dutch catalogue value are what the test pins; the form shows the translated label -->
 - **GIVEN** a Dutch-language user opens the course form
 - **WHEN** the licence field renders
@@ -1031,11 +1038,13 @@ An upgrade MUST apply the store defaults to an existing matrix exactly once: it 
 The app MUST provide initial state `storeAccess` as `{install, publish}` for the signed-in user: `install` is whether the matrix admits `course-store.install`; `publish` is whether the matrix admits `course-package.share`, the installed OpenRegister can publish, and the store plane admits the user. The app MUST pass `canInstall` and `canPublish` from that state to every `type: "store"` page, and the Marketplace page MUST name `publishRoute: "CoursePackageExport"`. The export screen MUST show its publish button only when `storeAccess.publish` is true, and the export menu entry MUST admit `team-lead`. With a `CnStorePage` that predates these props, the page MUST keep showing Install to administrators only.
 
 #### Scenario: A teacher opens the Store
+@e2e tests/e2e/course-store-page-states.spec.ts
 - **GIVEN** a user in `instructors` only
 - **WHEN** the user opens the Marketplace page
 - **THEN** `storeAccess` is `{install: true, publish: false}` and the page config carries `canInstall: true` and `canPublish: false`
 
 #### Scenario: A team lead opens the export screen
+@e2e tests/e2e/course-store-roles-and-registry.spec.ts
 - **GIVEN** a user in `team-leads` whose primary role is `team-lead`
 - **WHEN** the user opens the menu (in the default simple structure: the settings foldout, where the course-package tools live)
 - **THEN** "Export course package" is listed, and the export screen shows "Publish to the course marketplace"
@@ -1045,6 +1054,7 @@ The Learniq admin settings page MUST offer a "Marketplace" section with the regi
 
 #### Scenario: An administrator connects a registry
 
+@e2e tests/e2e/course-store-roles-and-registry.spec.ts
 <!-- @e2e exclude covered in part by StoreRegistrySettingsControllerTest::testConnectingStoresTheTokenAsSensitive and ::testShowNeverReturnsTheToken (phpunit: saving stores the address, the register and the token, the token as sensitive, and the answer says a token is set without returning it). Not asserted: the admin settings section showing "A token is set" -->
 - **GIVEN** an administrator on the Learniq admin settings page
 - **WHEN** they enter `https://store.example.nl`, register `learniq` and token `YOUR_TOKEN_HERE`, and save
@@ -1052,6 +1062,7 @@ The Learniq admin settings page MUST offer a "Marketplace" section with the regi
 
 #### Scenario: A malformed address is refused
 
+@e2e tests/e2e/course-store-roles-and-registry.spec.ts
 <!-- @e2e exclude covered by StoreRegistrySettingsControllerTest::testMalformedInputIsRefused (phpunit: ftp, no scheme, credentials in the address, no host and a bad register each answer 400 and store nothing) -->
 - **GIVEN** an administrator
 - **WHEN** they save the address `ftp://store.example.nl` or `https://user:CHANGE_ME@store.example.nl`
@@ -1143,6 +1154,7 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 
 #### Scenario: A teacher reads the notes of a lesson
 
+@e2e tests/e2e/lesson-teacher-notes.spec.ts
 <!-- @e2e exclude covered in part by TeacherNoteLearnerAccessTest::testTeachersReadAndWriteNotes (phpunit: the teacher groups the register names can read and write a note). Not asserted: the composer listing them -->
 - **GIVEN** a teacher in `instructors`
 - **WHEN** the composer lists the lesson's notes
@@ -1164,6 +1176,7 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 
 #### Scenario: A teacher adds a note after the second block
 
+@e2e tests/e2e/lesson-teacher-notes.spec.ts
 <!-- @e2e exclude covered in part by tests/unit-js/teacherNotes.test.mjs 'notes leave the lesson blocks with their anchor and position', 'the serialiser never sends a note inside a lesson, whatever it is given' and 'diff creates new notes, updates changed ones and removes deleted ones by blockId' (node unit test, npm run test:js-unit: the notes leave the blocks with their anchor, the serialiser never sends one inside a lesson, and the note is created with its `afterBlockId`). Not asserted: the composer's save against the live objects API -->
 - **GIVEN** a lesson with blocks A and B
 - **WHEN** the teacher adds a note after B and saves
@@ -1171,6 +1184,7 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 
 #### Scenario: A teacher deletes a note
 
+@e2e tests/e2e/lesson-teacher-notes.spec.ts
 <!-- @e2e exclude covered in part by tests/unit-js/teacherNotes.test.mjs 'diff creates new notes, updates changed ones and removes deleted ones by blockId' (node unit test, npm run test:js-unit: a note the teacher removed is in the diff's delete list). Not asserted: the composer's save against the live objects API -->
 - **GIVEN** a lesson with one stored note
 - **WHEN** the teacher removes it in the composer and saves
@@ -1473,6 +1487,7 @@ A course MAY list what a participant brings; a participant's next course day and
 A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the catalogue. The `publish` transition (`draft` to `published`) MUST pass `CoursePublishGuard`. A published course MAY be archived, and an archived course MAY return to `draft`.
 
 #### Scenario: A new course stays out of sight until it is published
+@e2e tests/e2e/course-draft-publish-and-dutch-name.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/courseLifecycleRegister.test.mjs 'a new course starts in draft' and 'a signed-in user reads a course only once it is published' (node unit test, npm run test:js-unit); the catalogue list and the read rule are the register's, which the node test pins -->
 
 - **GIVEN** a teacher creates the course "Excel basis"
@@ -1480,6 +1495,7 @@ A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the ca
 - **THEN** "Excel basis" is not listed and the course is in `draft`
 
 #### Scenario: Publishing makes the course available
+@e2e tests/e2e/course-draft-publish-and-dutch-name.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/courseLifecycleRegister.test.mjs 'publishing moves draft to published through CoursePublishGuard' (node unit test, npm run test:js-unit); the guard's own logic is covered by its PHPUnit test -->
 
 - **GIVEN** the course "Excel basis" in `draft` that passes `CoursePublishGuard`
@@ -1491,6 +1507,7 @@ A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the ca
 A `Course` MUST be able to carry `name_nl` next to `name`, and a `language`. The course settings form MUST offer both names, and both MUST be stored on the course.
 
 #### Scenario: A teacher gives a course its Dutch name
+@e2e tests/e2e/course-draft-publish-and-dutch-name.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/courseLifecycleRegister.test.mjs 'a course keeps a Dutch name next to its name' (node unit test, npm run test:js-unit); the settings form is generated from the schema's properties, so the stored properties are what the test pins -->
 
 - **GIVEN** a course with `name` "Working at height"
@@ -1526,6 +1543,7 @@ In a media block of the lesson composer, an instructional designer MUST be able 
 
 #### Scenario: A designer adds a video to a lesson
 
+@e2e tests/e2e/lesson-media-file-picker.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/lessonFileAsMaterial.test.mjs, scenario "A designer adds a video to a lesson" (node test: the picked file becomes the lesson's Material and the block points at it) -->
 
 - **GIVEN** an instructional designer editing a lesson with a media block
@@ -1535,6 +1553,7 @@ In a media block of the lesson composer, an instructional designer MUST be able 
 
 #### Scenario: The designer closes the picker
 
+@e2e tests/e2e/lesson-media-file-picker.spec.ts
 <!-- @e2e exclude covered by tests/unit-js/lessonFileAsMaterial.test.mjs, scenario "The designer closes the picker" (node test: no Material is created and no error is shown) -->
 
 - **GIVEN** the file picker is open from a media block

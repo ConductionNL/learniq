@@ -41,6 +41,7 @@ combines an evidence-completeness precondition with actor-role scoping, neither 
 
 #### Scenario: Grant or reject blocked without a rationale and policy reference
 
+@e2e tests/e2e/exam-board-exemption-decision.spec.ts
 <!-- @e2e exclude lifecycle guard; covered by ExemptionDecisionGuardTest::testNeitherFieldSetBlocks and ::testBothFieldsSetAllowsTransition (phpunit) -->
 
 - **GIVEN** an `ExemptionCase` in `in-assessment` with no `decisionRationale`/`policyReference` supplied
@@ -58,6 +59,7 @@ unchanged.
 
 #### Scenario: Granting an exemption creates and publishes a GradeEntry
 
+@e2e tests/e2e/exam-board-exemption-decision.spec.ts
 <!-- @e2e exclude server-side transition listener; covered by ExemptionGrantHandlerTest::testGrantedCaseCreatesAndPublishesGradeEntry (phpunit) -->
 
 - **GIVEN** an `ExemptionCase` for `curriculumPlanId`/`componentId` reaches `granted`
