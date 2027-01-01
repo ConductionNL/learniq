@@ -1,0 +1,15 @@
+{
+  "change": "declarative-pages-g3-1-item-analysis-view",
+  "project": "learniq",
+  "repo": "ConductionNL/learniq",
+  "base_branch": "main",
+  "tracking_issue": 4623,
+  "feature_branch": "feature/4623/declarative-pages-g3-1-item-analysis-view",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "1. Bump @conduction/nextcloud-vue to a release carrying #3767", "status": "done"},
+    {"id": 2, "title": "2. Declare ItemAnalysisView as a reports page over the analysis endpoint", "status": "todo"},
+    {"id": 3, "title": "3. Delete ItemAnalysisView.vue, its CSS and specs", "status": "todo"},
+    {"id": 4, "title": "4. OpenSpec change and tests", "status": "in-progress"}
+  ]
+}
