@@ -175,6 +175,7 @@ The system MUST NOT expose an `App health` page or menu entry inside the Scholiq
 The system MUST land each user on the role-aware dashboard (route `/`, component `ScholiqDashboards`) at app root. The sidebar MUST show it as its first item, "Vandaag", in an unlabelled top block with "Mijn leren" (and "Groepen" for the roles that teach groups). The remaining items MUST sit in labelled groups named after what the role works on: "Onderwijs", then "Leerlingen" for the roles that work with pupils. No `Insight` group, and no `Dashboard`, `Learning` or `People` parent, MUST appear in the sidebar. The labels above are the Dutch ones the board `learniq/LqDashboard` draws.
 
 #### Scenario: A teacher sees the top block and two groups
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (the instructor's main entries, in order: Dashboard, My learning and Groups first, then the Learning and Learners blocks, no Insight, Learning or People parent) and 'the simple menu is flat, in order, and under two captions' (exactly the two captions Learning and Learners; node unit test, npm run test:js-unit); the sidebar is drawn by the library's CnAppNav from that menu -->
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** its unlabelled top block reads "Vandaag", "Mijn leren", "Groepen"
@@ -182,6 +183,7 @@ The system MUST land each user on the role-aware dashboard (route `/`, component
 - **AND** no `Insight` group and no `Dashboard`, `Learning` or `People` parent is shown
 
 #### Scenario: App root lands on Vandaag
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the page at / is the Today dashboard for the teaching roles, in the simple structure only' (the Dashboard page sits at route / for every role and is the Today dashboard for the teaching roles; node unit test, npm run test:js-unit); the active sidebar item follows the route in the library's CnAppNav -->
 - **GIVEN** an authenticated user
 - **WHEN** they open the app root
 - **THEN** the role-aware `ScholiqDashboards` page renders and the active sidebar item is "Vandaag"
@@ -190,6 +192,7 @@ The system MUST land each user on the role-aware dashboard (route `/`, component
 The "Onderwijs" group MUST list its items one level deep: no item in it MUST be a navigable parent or carry a disclosure control. For a teacher the group reads "Mijn rooster", "Lessen en opdrachten", "Cijfers"; for a learner it reads "Mijn rooster", "Cursuscatalogus", "Mijn leerdossier", "Inchecken", "Mijn werkgroepen", "Mijn evaluaties", "Keuzelessen", "Vakken kiezen". The former Learning leaves (`Courses`, `Curriculum`, `LearningPlans`, `Assignments`, `Assessments`, `Grades`) that no drawn item opens MUST stay routable and MUST be reachable as a card or link on the page of the item that covers them. The `LearningCards` tile-grid landing stays retired.
 
 #### Scenario: The teacher's Onderwijs group has no sub-items
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the simple menu is flat, in order, and under two captions' (no menu item has children) and 'each role sees its own menu' (the instructor's Learning block is My timetable, the lessons group and Grades; node unit test, npm run test:js-unit) -->
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** the group "Onderwijs" lists "Mijn rooster", "Lessen en opdrachten" and "Cijfers"
@@ -205,6 +208,7 @@ The "Onderwijs" group MUST list its items one level deep: no item in it MUST be 
 The "Leerlingen" group MUST list its items one level deep, with no navigable parent and no disclosure control, and MUST only render for the roles the boards draw it for. For a teacher, coordinator or study adviser it reads "Leerlingen", "Aanwezigheid", "Voortgang", "Zorg en dossier"; for hr and administrators "Leerlingen", "Aanwezigheid", "Personen", "Compliance"; for a compliance officer "Compliance"; for a team lead "Voortgang", "Aanmeldverzoeken"; for a confidential counsellor or care coordinator "Vertrouwelijke notities", "Vertrouwelijke meldingen". The former People leaves (`LearnerProfilesMenu`, `Enrolments`, `Attendance`, `Credentials`) MUST stay routable; the ones no drawn item opens MUST be reachable as a card or link on the page of the item that covers them. The `PeopleCards` tile-grid landing stays retired.
 
 #### Scenario: The teacher's Leerlingen group has no sub-items
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the simple menu is flat, in order, and under two captions' (no menu item has children) and 'each role sees its own menu' (the instructor's Learners block is Learners, Attendance, Progress and Care; node unit test, npm run test:js-unit) -->
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** the group "Leerlingen" lists "Leerlingen", "Aanwezigheid", "Voortgang" and "Zorg en dossier"
@@ -268,6 +272,7 @@ The main sidebar SHALL show, for each primary role, exactly the items its board 
 
 #### Scenario: A teacher's sidebar holds ten items in three blocks
 
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a teacher\'s sidebar holds ten items in three blocks, Onderwijs and Leerlingen without sub-items' and 'each role sees its own menu' (node unit tests, npm run test:js-unit; the first pins the ten entries under the Onderwijs and Leerlingen captions in the table's order, built with buildManifest) -->
 - GIVEN the effective manifest computed by `buildManifest()` for a teacher
 - WHEN the main sidebar items (not footer, not settings) are counted
 - THEN there are exactly 10, in the blocks and order of the table's teacher row
@@ -430,6 +435,7 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 
 #### Scenario: A teacher sees the teacher's ten
 
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'each role sees its own menu' (node unit test, npm run test:js-unit; the teacher's main list is the ten entries in that order, built with buildManifest) -->
 - **GIVEN** a user whose primary role is `instructor`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, Groups, My timetable, Lessons and assignments, Grades, Learners, Attendance, Progress and Care and dossier, and nothing else in the main list

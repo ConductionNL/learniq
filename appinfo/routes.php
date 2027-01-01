@@ -41,6 +41,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'page#index',     'url' => '/',            'verb' => 'GET'],
         // ADR-024 §4 — manifest endpoint (bundled blob).
         ['name' => 'page#manifest',  'url' => '/api/manifest', 'verb' => 'GET'],
+        // learniq#4154 — the signed-in user's dashboard views, for the declared landing page.
+        ['name' => 'dashboardRoles#roles', 'url' => '/api/dashboard-roles', 'verb' => 'GET'],
 
         // Public credential verification — no auth, per ADR-031 external-system contract.
         // Controller: CredentialVerifyController (slug: credentialVerify).
@@ -295,6 +297,7 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Teaching activities of a school year, derived from the hour plans
         // (timetabling-multi-year-hour-plan). Staff groups only, checked in the body.
         ['name' => 'hourPlan#activities', 'url' => '/api/hour-plans/activities', 'verb' => 'GET'],
+        ['name' => 'hourPlan#activitiesCsv', 'url' => '/api/hour-plans/activities.csv', 'verb' => 'GET'],
         // Room use report and its opening hours (timetabling-room-utilisation).
         // Staff groups only, checked in the body.
         ['name' => 'roomUtilisation#report', 'url' => '/api/reports/room-use', 'verb' => 'GET'],

@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The widget and layout declarations the role dashboards and the people
-// dashboard hand to CnDashboardPage, pinned as they are built: every tile,
-// its source and its place on the grid. The clock is frozen, so the
-// "sessions to mark" filter reads the same day every run.
+// The widget and layout declarations of the People and Learning dashboard
+// pages, pinned as their components built them: every tile and its place on
+// the grid. The role dashboards are pinned in dashboardRolePages.test.mjs.
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
@@ -12,55 +11,14 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { mock, test } from 'node:test'
-import { instanceOf, loadSfc } from './support/loadSfc.mjs'
+import { test } from 'node:test'
 
-const golden = JSON.parse(
-	readFileSync(new URL('./fixtures/dashboardConfigs.json', import.meta.url), 'utf8'),
-)
-
-/**
- * The declarations of both dashboards, built on a fixed day.
- *
- * @return {Promise<object>} The declarations by name.
- */
 const peopleGolden = JSON.parse(
 	readFileSync(new URL('./fixtures/peopleDashboard.json', import.meta.url), 'utf8'),
 )
 const learningGolden = JSON.parse(
 	readFileSync(new URL('./fixtures/learningDashboard.json', import.meta.url), 'utf8'),
 )
-
-async function buildAll() {
-	mock.timers.enable({ apis: ['Date'], now: new Date('2026-03-04T10:00:00Z') })
-	try {
-		const roles = await loadSfc('src/views/LearniqDashboards.vue')
-		const schoolWide = instanceOf(roles)
-		const scoped = instanceOf(roles, {
-			scope: { cohortIds: ['c1'], courseIds: ['k1'], learnerIds: ['p1', 'p2'], programmeIds: [] },
-			scopePending: false,
-		})
-		const pending = instanceOf(roles, { scope: null, scopePending: true })
-		const complianceView = instanceOf(await loadSfc('src/views/LearniqCompliance.vue'))
-		return JSON.parse(
-			JSON.stringify({
-				admin: schoolWide.adminConfig,
-				teacher: schoolWide.teacherConfig,
-				teacherScoped: scoped.teacherConfig,
-				teacherPending: pending.teacherConfig,
-				student: schoolWide.studentConfig,
-				complianceWidgets: complianceView.widgets,
-				complianceLayout: complianceView.layout,
-			}),
-		)
-	} finally {
-		mock.timers.reset()
-	}
-}
-
-test('the dashboards declare the same tiles, sources and grid as before', async () => {
-	assert.deepEqual(await buildAll(), golden)
-})
 
 test('the People dashboard page declares the tiles and grid its component built', () => {
 	// The People dashboard was a component until learniq#4154; its tiles and
@@ -108,14 +66,5 @@ test('the Learning dashboard page declares the tiles and grid its component buil
 	)
 	for (const widget of lists) {
 		assert.equal(widget.content.source.limit, 6, widget.id)
-	}
-})
-
-test('each build hands out fresh layout objects', async () => {
-	for (const file of ['src/views/LearniqCompliance.vue']) {
-		const view = await loadSfc(file)
-		const first = instanceOf(view).layout
-		first[0].gridX = 99
-		assert.equal(instanceOf(view).layout[0].gridX, 0, file)
 	}
 })

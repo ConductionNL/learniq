@@ -107,6 +107,21 @@
         {
             "saveObject": {
                 "object": {
+                    "courseId": "saved-1",
+                    "name": "Node I3",
+                    "order": 4,
+                    "contentType": "lti",
+                    "contentRef": "saved-11",
+                    "lifecycle": "draft",
+                    "tenant_id": "t1"
+                },
+                "register": "learniq",
+                "schema": "lesson"
+            }
+        },
+        {
+            "saveObject": {
+                "object": {
                     "title": "Title R9",
                     "kind": "document",
                     "fileRef": "",
@@ -125,7 +140,7 @@
                     "name": "Title R9",
                     "order": 0,
                     "contentType": "text",
-                    "contentRef": "saved-12",
+                    "contentRef": "saved-13",
                     "lifecycle": "draft",
                     "tenant_id": "t1"
                 },
@@ -245,7 +260,7 @@
                     "title": "Title R9",
                     "outcome": "imported",
                     "targetType": "material",
-                    "targetId": "saved-12",
+                    "targetId": "saved-13",
                     "reason": null
                 }
             ]
@@ -538,6 +553,21 @@
                 },
                 "register": "learniq",
                 "schema": "lti-tool-placement"
+            }
+        },
+        {
+            "saveObject": {
+                "object": {
+                    "courseId": "saved-1",
+                    "name": "Node I2",
+                    "order": 2,
+                    "contentType": "lti",
+                    "contentRef": "saved-10",
+                    "lifecycle": "draft",
+                    "tenant_id": "t1"
+                },
+                "register": "learniq",
+                "schema": "lesson"
             }
         },
         {

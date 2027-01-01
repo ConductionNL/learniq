@@ -13,7 +13,7 @@
 
  @spec openspec/specs/attendance/spec.md#requirement-a-trainer-registers-attendance-per-part-of-the-day
 -->
-<!-- @visual exclude Dashboard card rendered inside LearniqDashboards (teacher role); the visual surface is LearniqDashboards, which carries the baseline. -->
+<!-- @visual exclude Dashboard card rendered on the role dashboard pages (teacher role); the visual surface is the role dashboard page, which carries the baseline. -->
 <template>
 	<div class="course-day-parts" data-testid="course-day-parts-widget">
 		<NcLoadingIcon v-if="loading" :size="32" />

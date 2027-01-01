@@ -1262,6 +1262,8 @@ a row that belongs to another teacher (404) or that is not `detected` (409). Dis
 
 #### Scenario: A teacher dismisses a file
 
+<!-- @e2e exclude covered by tests/unit-js/lessonOnboarding.test.mjs ('dismissing sends only the lifecycle, and the lifecycle can take it', node test): the request carries only `lifecycle: dismissed` and the row schema's `dismiss` transition ends in `dismissed`; not asserted here: that the page's button sends it, or that the file is left unread. -->
+
 - **GIVEN** a detected row for `Rooster.docx`
 - **WHEN** the teacher chooses "Dismiss"
 - **THEN** the row moves to `dismissed`

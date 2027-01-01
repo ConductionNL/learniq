@@ -231,28 +231,9 @@ const CurriculumCoverageMatrixView = lazyComponent(
 	() => import('./views/CurriculumCoverageMatrixView.vue'),
 	'CurriculumCoverageMatrixView',
 )
-// Per-role dashboard route wrappers (group-gated menu items; replaces the
-// single role-switcher dashboard).
-const DashboardAdmin = lazyComponent(
-	() => import('./views/DashboardAdmin.vue'),
-	'DashboardAdmin',
-)
-const DashboardStudent = lazyComponent(
-	() => import('./views/DashboardStudent.vue'),
-	'DashboardStudent',
-)
-const DashboardTeacher = lazyComponent(
-	() => import('./views/DashboardTeacher.vue'),
-	'DashboardTeacher',
-)
 const EnrolmentForecastView = lazyComponent(
 	() => import('./views/EnrolmentForecastView.vue'),
 	'EnrolmentForecastView',
-)
-// assessment-course-evaluation-answer-page: a campaign's figures for staff.
-const EvaluationCampaignResultsView = lazyComponent(
-	() => import('./views/EvaluationCampaignResultsView.vue'),
-	'EvaluationCampaignResultsView',
 )
 const ExportRequestView = lazyComponent(
 	() => import('./views/ExportRequestView.vue'),
@@ -343,17 +324,53 @@ const LearniqAiProcessingDisclosure = lazyComponent(
 	() => import('./views/LearniqAiProcessingDisclosure.vue'),
 	'LearniqAiProcessingDisclosure',
 )
-const LearniqCompliance = lazyComponent(
-	() => import('./views/LearniqCompliance.vue'),
-	'LearniqCompliance',
+const DepartmentComplianceWidget = lazyComponent(
+	() => import('./views/widgets/DepartmentComplianceWidget.vue'),
+	'DepartmentComplianceWidget',
 )
-const LearniqDashboards = lazyComponent(
-	() => import('./views/LearniqDashboards.vue'),
-	'LearniqDashboards',
+const RegulationCoverageWidget = lazyComponent(
+	() => import('./views/widgets/RegulationCoverageWidget.vue'),
+	'RegulationCoverageWidget',
 )
-const LearniqLearnerHome = lazyComponent(
-	() => import('./views/LearniqLearnerHome.vue'),
-	'LearniqLearnerHome',
+const LaunchPadLinkWidget = lazyComponent(
+	() => import('./views/widgets/LaunchPadLinkWidget.vue'),
+	'LaunchPadLinkWidget',
+)
+const TeacherEngagementTileWidget = lazyComponent(
+	() => import('./views/widgets/TeacherEngagementTileWidget.vue'),
+	'TeacherEngagementTileWidget',
+)
+const TeacherListWidget = lazyComponent(
+	() => import('./views/widgets/TeacherListWidget.vue'),
+	'TeacherListWidget',
+)
+const AdministrationTodayWidget = lazyComponent(
+	() => import('./views/widgets/AdministrationTodayWidget.vue'),
+	'AdministrationTodayWidget',
+)
+const ManageCohortsWidget = lazyComponent(
+	() => import('./views/widgets/ManageCohortsWidget.vue'),
+	'ManageCohortsWidget',
+)
+const ManageCoursesWidget = lazyComponent(
+	() => import('./views/widgets/ManageCoursesWidget.vue'),
+	'ManageCoursesWidget',
+)
+const ManageProgrammesWidget = lazyComponent(
+	() => import('./views/widgets/ManageProgrammesWidget.vue'),
+	'ManageProgrammesWidget',
+)
+const PlannerTodayWidget = lazyComponent(
+	() => import('./views/widgets/PlannerTodayWidget.vue'),
+	'PlannerTodayWidget',
+)
+const MyMandatoryTrainingWidget = lazyComponent(
+	() => import('./views/widgets/MyMandatoryTrainingWidget.vue'),
+	'MyMandatoryTrainingWidget',
+)
+const MyProgrammeProgressWidget = lazyComponent(
+	() => import('./views/widgets/MyProgrammeProgressWidget.vue'),
+	'MyProgrammeProgressWidget',
 )
 const LessonComposer = lazyComponent(
 	() => import('./views/LessonComposer.vue'),
@@ -372,10 +389,6 @@ const MarkSubmissionView = lazyComponent(
 const MyEvaluationsView = lazyComponent(
 	() => import('./views/MyEvaluationsView.vue'),
 	'MyEvaluationsView',
-)
-const MyKeuzedelen = lazyComponent(
-	() => import('./views/MyKeuzedelen.vue'),
-	'MyKeuzedelen',
 )
 // portable-learning-record: the three genuine new custom views this change
 // adds — the learner's aggregate dashboard + export/share actions, the
@@ -433,10 +446,6 @@ const QtiImportView = lazyComponent(
 const RapportvergaderingReviewView = lazyComponent(
 	() => import('./views/RapportvergaderingReviewView.vue'),
 	'RapportvergaderingReviewView',
-)
-const RegulationDetailPage = lazyComponent(
-	() => import('./views/RegulationDetailPage.vue'),
-	'RegulationDetailPage',
 )
 const ReissueCertificatesView = lazyComponent(
 	() => import('./views/ReissueCertificatesView.vue'),
@@ -687,13 +696,9 @@ export default {
 	CourseBuilder: page(CourseBuilder),
 	CoursePackageImportView: page(CoursePackageImportView),
 	EnrolmentForecastView: page(EnrolmentForecastView),
-	EvaluationCampaignResultsView: page(EvaluationCampaignResultsView),
 	MyEvaluationsView: page(MyEvaluationsView),
 	CourseQualityReport: page(CourseQualityReport),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
-	DashboardAdmin: page(DashboardAdmin),
-	DashboardTeacher: page(DashboardTeacher),
-	DashboardStudent: page(DashboardStudent),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
 	GroupPlanSubgroupLearnerContext: page(GroupPlanSubgroupLearnerContext),
@@ -713,7 +718,6 @@ export default {
 	CoursePreviewView: page(CoursePreviewView),
 	AllocateMarkersView: page(AllocateMarkersView),
 	MyLearningRecordView: page(MyLearningRecordView),
-	MyKeuzedelen: page(MyKeuzedelen),
 	MyTimetable: page(MyTimetable),
 	PeerReviewMarkingView: page(PeerReviewMarkingView),
 	// The People dashboard's fast finder (learniq#4154). It searches several
@@ -729,13 +733,88 @@ export default {
 	ProctoringReviewQueue: page(ProctoringReviewQueue),
 	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
-	RegulationDetailPage: page(RegulationDetailPage),
 	RolloverWizard: page(RolloverWizard),
 	LearniqAccessibilityStatement: page(LearniqAccessibilityStatement),
 	LearniqAiProcessingDisclosure: page(LearniqAiProcessingDisclosure),
-	LearniqCompliance: page(LearniqCompliance),
-	LearniqDashboards: page(LearniqDashboards),
-	LearniqLearnerHome: page(LearniqLearnerHome),
+	// The compliance page's three cards (learniq#4154): the per-department roll-up and the
+	// per-rule coverage each read their own endpoint, and the link opens LaunchPad.
+	// @custom-widget-ratchet exclude the compliance page became a declared page; its cards read endpoints no built-in expresses
+	DepartmentComplianceWidget: {
+		kind: 'widget',
+		component: DepartmentComplianceWidget,
+		_note: 'Compliance per department, rolled up from the learners in each.',
+	},
+	// @custom-widget-ratchet exclude the compliance page became a declared page; its cards read endpoints no built-in expresses
+	RegulationCoverageWidget: {
+		kind: 'widget',
+		component: RegulationCoverageWidget,
+		_note: 'Every active regulation\'s coverage next to each other, filterable by department.',
+	},
+	// @custom-widget-ratchet exclude the compliance page header action is a button to another app, which no built-in widget expresses
+	LaunchPadLinkWidget: {
+		kind: 'widget',
+		component: LaunchPadLinkWidget,
+		_note: 'A button that opens LaunchPad in a new tab for heavier compliance analytics.',
+	},
+	// One engagement tile of the teacher dashboard (learniq#4154).
+	// @custom-widget-ratchet exclude a group teacher's tile counts only their own pupils, which a declared stat source cannot name
+	TeacherEngagementTileWidget: {
+		kind: 'widget',
+		component: TeacherEngagementTileWidget,
+		_note: 'The teacher\'s average engagement score or open engagement flags, counting only a group teacher\'s own pupils.',
+	},
+	// One list of the teacher dashboard (learniq#4154), for the teacher page once it is declared.
+	// @custom-widget-ratchet exclude a group teacher's list narrows to the groups they teach, which no built-in list filter expresses
+	TeacherListWidget: {
+		kind: 'widget',
+		component: TeacherListWidget,
+		_note: 'A teacher dashboard list (courses, assignments, sessions to mark or cohorts), narrowed to a group teacher\'s own groups.',
+	},
+	// The admin dashboard's cards (learniq#4154), declared on the admin dashboard page.
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	AdministrationTodayWidget: {
+		kind: 'widget',
+		component: AdministrationTodayWidget,
+		_note: 'The administration\'s Today: the registration list that asks for attention, certificates to issue, expiring ones and coming exams.',
+	},
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	ManageCohortsWidget: {
+		kind: 'widget',
+		component: ManageCohortsWidget,
+		_note: 'The cohorts list of the admin dashboard, with a link to the cohorts index.',
+	},
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	ManageCoursesWidget: {
+		kind: 'widget',
+		component: ManageCoursesWidget,
+		_note: 'The courses list of the admin dashboard, with a link to the courses index.',
+	},
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	ManageProgrammesWidget: {
+		kind: 'widget',
+		component: ManageProgrammesWidget,
+		_note: 'The programmes list of the admin dashboard, with a link to the programmes index.',
+	},
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	PlannerTodayWidget: {
+		kind: 'widget',
+		component: PlannerTodayWidget,
+		_note: 'The planner\'s Today: course days that ask for a decision, days to confirm and the coming occupancy.',
+	},
+	// The learner home's two cards (learniq#4154). Each reads its own endpoint
+	// (mandatory obligations, programme progress), which no built-in widget does.
+	// @custom-widget-ratchet exclude the learner home became a declared page; its two cards read endpoints no built-in expresses
+	MyMandatoryTrainingWidget: {
+		kind: 'widget',
+		component: MyMandatoryTrainingWidget,
+		_note: 'The signed-in learner\'s mandatory training obligations with their deadlines.',
+	},
+	// @custom-widget-ratchet exclude the learner home became a declared page; its two cards read endpoints no built-in expresses
+	MyProgrammeProgressWidget: {
+		kind: 'widget',
+		component: MyProgrammeProgressWidget,
+		_note: 'Progress through each programme the learner is enrolled in; mandatory courses counted, optional ones apart.',
+	},
 	SelfAssessmentView: page(SelfAssessmentView),
 	SkillsGapDashboard: page(SkillsGapDashboard),
 	SubjectChoicePicker: page(SubjectChoicePicker),

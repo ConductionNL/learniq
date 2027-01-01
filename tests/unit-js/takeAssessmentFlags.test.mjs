@@ -131,3 +131,67 @@ test('a blocked second tab with no session of its attempt appends nothing', asyn
 	await view().flagConcurrentSessionForBlockedTab('r-1')
 	assert.deepEqual(flags, [])
 })
+
+/**
+ * A window whose localStorage holds the given entries.
+ *
+ * @param {object} entries key to stored JSON string
+ * @return {void}
+ */
+function withStorage(entries) {
+	globalThis.window.localStorage = {
+		getItem: (key) => entries[key] ?? null,
+		setItem: (key, value) => {
+			entries[key] = value
+		},
+		removeItem: (key) => {
+			delete entries[key]
+		},
+	}
+}
+
+test('a second tab is blocked from the items and flagged when another tab holds a live lock', async () => {
+	const key = 'learniq-native-test-mode-lock-r-1'
+	withStorage({ [key]: JSON.stringify({ tabId: 'other-tab', updatedAt: Date.now() }) })
+	globalThis.fetch = async () => ({
+		ok: true,
+		json: async () => ({ results: [{ id: 'p-1', assessmentResultId: 'r-1' }] }),
+	})
+	const started = []
+	const ctx = view({
+		tabId: 'this-tab',
+		resultId: 'r-1',
+		assessmentId: 'a-1',
+		loading: false,
+		error: null,
+		showTestModeIntro: true,
+		showTabLockBlocked: false,
+		getOrCreateResult: async () => {},
+		createProctoringSession: async () => started.push('session'),
+		attachNativeHardening: () => started.push('hardening'),
+		loadItems: async () => started.push('items'),
+		startTimer: () => started.push('timer'),
+	})
+
+	await ctx.startNativeTestMode()
+
+	assert.equal(ctx.showTabLockBlocked, true, 'the second tab shows the blocked screen')
+	assert.deepEqual(started, [], 'no session, hardening, items or timer start in the blocked tab')
+	assert.deepEqual(flags, [['concurrent-session-detected', 'high']])
+})
+
+test('a tab claims the lock when none is held, the holder is this tab, or the heartbeat is stale', () => {
+	const key = 'learniq-native-test-mode-lock-r-1'
+	const cases = {
+		'no lock': null,
+		'its own lock': JSON.stringify({ tabId: 'this-tab', updatedAt: Date.now() }),
+		'a stale lock of another tab': JSON.stringify({ tabId: 'other-tab', updatedAt: Date.now() - 20000 }),
+	}
+	for (const [label, stored] of Object.entries(cases)) {
+		withStorage(stored === null ? {} : { [key]: stored })
+		const ctx = view({ tabId: 'this-tab', tabLockInterval: null, tabLockKey: null })
+		assert.equal(ctx.acquireTabLock('r-1'), false, `${label}: the tab is not blocked`)
+		assert.equal(ctx.tabLockKey, key, `${label}: the tab holds the lock`)
+		ctx.releaseTabLock()
+	}
+})

@@ -144,13 +144,25 @@ final class PlannerToday {
 	 * @return bool
 	 */
 	private function isUndecidedShortDay(array $day, string $today): bool {
-		if ($day['decision'] !== null || $day['minimum'] === null || $day['minimum'] <= 0) {
+		if ($day['decision'] !== null || $this->isShort(day: $day) === false) {
 			return false;
 		}
 
-		return $day['participants'] < $day['minimum'] && $day['date'] !== null && $day['date'] >= $today;
+		return $day['date'] !== null && $day['date'] >= $today;
 
 	}//end isUndecidedShortDay()
+
+	/**
+	 * Whether a day has a minimum and its participants do not reach it.
+	 *
+	 * @param array{date: string|null, decision: string|null, minimum: int|null, participants: int, decideBy: string|null} $day The day's facts.
+	 *
+	 * @return bool
+	 */
+	private function isShort(array $day): bool {
+		return $day['minimum'] !== null && $day['minimum'] > 0 && $day['participants'] < $day['minimum'];
+
+	}//end isShort()
 
 	/**
 	 * A Y-m-d string as a date, or null.

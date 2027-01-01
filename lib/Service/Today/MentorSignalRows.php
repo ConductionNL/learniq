@@ -79,7 +79,7 @@ final class MentorSignalRows {
 			'attendance' => $this->attendanceText(signal: $signal, l10n: $l10n),
 			'grades'     => $this->gradesText(signal: $signal, l10n: $l10n),
 			'illness'    => $l10n->n('Ill today. %n day ill since the summer', 'Ill today. %n days ill since the summer', (int)$signal['days']),
-			default      => $this->careText(signal: $signal, staff: $staff, l10n: $l10n),
+			default      => $this->careText(signal: self::withAuthorName(signal: $signal, staff: $staff), l10n: $l10n),
 		};
 	}//end what()
 
@@ -128,19 +128,34 @@ final class MentorSignalRows {
 	/**
 	 * The line of a care signal: a new note and who wrote it, else the support request's domain.
 	 *
-	 * @param array<string, mixed>                $signal The signal.
-	 * @param array<string, array<string, mixed>> $staff  Staff rows by user id.
-	 * @param IL10N                               $l10n   The reader's language.
+	 * @param array<string, mixed> $signal The signal, with `authorName` when a note has an author.
+	 * @param IL10N                $l10n   The reader's language.
 	 *
 	 * @return string
 	 */
-	private function careText(array $signal, array $staff, IL10N $l10n): string {
-		if (isset($signal['authorId']) === true) {
-			return $l10n->t('New note from %1$s', [self::staffName(staff: $staff, uid: (string)$signal['authorId'])]);
+	private function careText(array $signal, IL10N $l10n): string {
+		if (isset($signal['authorName']) === true) {
+			return $l10n->t('New note from %1$s', [$signal['authorName']]);
 		}
 
 		return $l10n->t('Support request: %1$s', [(string)($signal['domain'] ?? '')]);
 	}//end careText()
+
+	/**
+	 * The signal with the display name of its note's author, when it has one.
+	 *
+	 * @param array<string, mixed>                $signal The signal.
+	 * @param array<string, array<string, mixed>> $staff  Staff rows by user id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withAuthorName(array $signal, array $staff): array {
+		if (isset($signal['authorId']) === true) {
+			$signal['authorName'] = self::staffName(staff: $staff, uid: (string)$signal['authorId']);
+		}
+
+		return $signal;
+	}//end withAuthorName()
 
 	/**
 	 * The pill of a kind.

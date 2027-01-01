@@ -71,14 +71,19 @@ class TodayPartsTest extends TestCase {
 	/**
 	 * A part is built afresh on every call, so one Today's part never carries state into the next.
 	 *
-	 * @param string $method The TodayParts method.
+	 * @param string       $method The TodayParts method.
+	 * @param class-string $class  The class the part is built as.
 	 *
 	 * @return void
 	 */
 	#[DataProvider('parts')]
-	public function testEachCallBuildsAFreshPart(string $method): void {
+	public function testEachCallBuildsAFreshPart(string $method, string $class): void {
 		$parts = new TodayParts(l10n: $this->createMock(type: IL10N::class));
 
-		$this->assertNotSame(expected: $parts->$method(), actual: $parts->$method());
+		$first  = $parts->$method();
+		$second = $parts->$method();
+
+		$this->assertInstanceOf(expected: $class, actual: $first);
+		$this->assertNotSame(expected: $first, actual: $second);
 	}//end testEachCallBuildsAFreshPart()
 }//end class

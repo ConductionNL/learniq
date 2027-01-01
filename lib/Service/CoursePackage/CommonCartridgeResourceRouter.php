@@ -32,11 +32,28 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\CoursePackage;
 
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Maps a single Common Cartridge resource onto Learniq objects + a report entry.
  */
 class CommonCartridgeResourceRouter {
+
+	/**
+	 * How the log names an object of each schema whose removal failed.
+	 *
+	 * @var array<string, string>
+	 */
+	private const DISCARD_LABELS = ['material' => 'Material', 'lti-tool-placement' => 'LTI placement'];
+
+	/**
+	 * Why an imported LTI placement is reported degraded: the package binds no deployment.
+	 *
+	 * @var string
+	 */
+	private const LTI_UNBOUND_REASON = 'LTI placement created without a configured OpenConnector deployment; '
+		. 'an admin must bind a deployment before this tool can be launched.';
+
 	/**
 	 * Creates the Learniq objects the package materialises.
 	 *
@@ -136,7 +153,7 @@ class CommonCartridgeResourceRouter {
 		}
 
 		if ($classification === 'basiclti') {
-			return $this->importBasicLti(resource: $resource, courseId: $slot->courseId, tenantId: $package->tenantId);
+			return $this->importBasicLti(slot: $slot, package: $package);
 		}
 
 		if ($classification === 'discussion') {
@@ -185,15 +202,8 @@ class CommonCartridgeResourceRouter {
 	private function importWebContent(ResourceSlot $slot, PackageContext $package): array {
 		$resource = $slot->resource;
 		$materialId = $this->createWebMaterial(slot: $slot, package: $package);
-		$lesson = ['courseId' => $slot->courseId, 'title' => $slot->lessonTitle ?? $resource['title'], 'order' => $slot->lessonOrder ?? 0];
-		$lesson += ['contentType' => 'text', 'contentRef' => (string)$materialId];
-		try {
-			$this->objectWriter->createLesson(lesson: $lesson, tenantId: $package->tenantId);
-		} catch (\Throwable $e) {
-			// The resource is reported dropped, so its Material must not stay behind.
-			$this->discardMaterial(materialId: $materialId);
-			throw $e;
-		}
+		$owner = ['schema' => 'material', 'uuid' => $materialId, 'contentType' => 'text'];
+		$this->createSlotLesson(slot: $slot, owner: $owner + ['tenantId' => $package->tenantId]);
 
 		$result = ['outcome' => 'imported', 'targetType' => 'material', 'targetId' => $materialId, 'reason' => null];
 		return $this->reporter->entry(
@@ -229,28 +239,61 @@ class CommonCartridgeResourceRouter {
 	}//end createWebMaterial()
 
 	/**
-	 * Remove a Material whose Lesson could not be created; a failed removal is logged.
+	 * Create the Lesson that shows a resource's object; when it fails, remove that object and rethrow.
 	 *
-	 * @param string|null $materialId The created Material UUID.
+	 * The resource is then reported dropped, so the object it would have shown
+	 * must not stay behind.
+	 *
+	 * @param ResourceSlot                                                                   $slot  The resource and its slot.
+	 * @param array{schema: string, uuid: string|null, contentType: string, tenantId: string} $owner The shown object and tenant.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the shown object got no id or the Lesson cannot be saved.
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
+	 */
+	private function createSlotLesson(ResourceSlot $slot, array $owner): void {
+		if ($owner['uuid'] === null || $owner['uuid'] === '') {
+			// A Lesson that points at nothing is never saved: the resource is reported dropped instead.
+			throw new RuntimeException((self::DISCARD_LABELS[$owner['schema']] ?? $owner['schema']).' could not be created, so no Lesson shows it');
+		}
+
+		$lesson = ['courseId' => $slot->courseId, 'title' => $slot->lessonTitle ?? $slot->resource['title'], 'order' => $slot->lessonOrder ?? 0];
+		$lesson += ['contentType' => $owner['contentType'], 'contentRef' => (string) $owner['uuid']];
+		try {
+			$this->objectWriter->createLesson(lesson: $lesson, tenantId: $owner['tenantId']);
+		} catch (\Throwable $e) {
+			$this->discardObject(schema: $owner['schema'], uuid: $owner['uuid']);
+			throw $e;
+		}
+	}//end createSlotLesson()
+
+	/**
+	 * Remove an object whose Lesson could not be created; a failed removal is logged.
+	 *
+	 * @param string      $schema The object's schema slug (`material`, `lti-tool-placement`).
+	 * @param string|null $uuid   The created object's UUID.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-course-package-import-export/design.md#fidelity--loss-table
 	 */
-	private function discardMaterial(?string $materialId): void {
-		if ($materialId === null) {
+	private function discardObject(string $schema, ?string $uuid): void {
+		if ($uuid === null) {
 			return;
 		}
 
 		try {
-			$this->objectWriter->delete(schema: 'material', uuid: $materialId);
+			$this->objectWriter->delete(schema: $schema, uuid: $uuid);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				'[CommonCartridgeResourceRouter] Material {id} of a dropped resource could not be removed: {msg}',
-				['id' => $materialId, 'msg' => $e->getMessage()]
+				'[CommonCartridgeResourceRouter] '.(self::DISCARD_LABELS[$schema] ?? $schema)
+				.' {id} of a dropped resource could not be removed: {msg}',
+				['id' => $uuid, 'msg' => $e->getMessage()]
 			);
 		}
-	}//end discardMaterial()
+	}//end discardObject()
 
 	/**
 	 * Materialise a `weblink` resource as a `link`-kind Material.
@@ -284,30 +327,31 @@ class CommonCartridgeResourceRouter {
 	}//end importWebLink()
 
 	/**
-	 * Materialise a `basiclti` resource as a degraded LtiToolPlacement.
+	 * Materialise a `basiclti` resource as a degraded LtiToolPlacement plus the `lti` Lesson that shows it.
 	 *
-	 * @param array<string, mixed> $resource One `CommonCartridgeParser` resource row.
-	 * @param string|null $courseId Enclosing Course UUID, when known.
-	 * @param string $tenantId Tenant UUID.
+	 * The Lesson names the placement in `contentRef`, the shape a manually placed
+	 * LTI tool has. When the Lesson cannot be saved the placement is removed again,
+	 * so a dropped resource leaves nothing behind.
+	 *
+	 * @param ResourceSlot   $slot    The resource and its Course and Lesson slot.
+	 * @param PackageContext $package The extracted package, its importer and tenant.
 	 *
 	 * @return array<string, mixed> The report entry for this resource.
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
 	 */
-	private function importBasicLti(array $resource, ?string $courseId, string $tenantId): array {
-		$placementId = $this->objectWriter->createLtiPlacement(courseId: $courseId, tenantId: $tenantId);
+	private function importBasicLti(ResourceSlot $slot, PackageContext $package): array {
+		$resource    = $slot->resource;
+		$placementId = $this->objectWriter->createLtiPlacement(courseId: $slot->courseId, tenantId: $package->tenantId);
+		$owner       = ['schema' => 'lti-tool-placement', 'uuid' => $placementId, 'contentType' => 'lti'];
+		$this->createSlotLesson(slot: $slot, owner: $owner + ['tenantId' => $package->tenantId]);
 
+		$result = ['outcome' => 'degraded', 'targetType' => 'lti-tool-placement', 'targetId' => $placementId];
 		return $this->reporter->entry(
 			resourceIdentifier: $resource['identifier'],
 			resourceType: $resource['type'],
 			title: $resource['title'],
-			result: [
-				'outcome' => 'degraded',
-				'targetType' => 'lti-tool-placement',
-				'targetId' => $placementId,
-				'reason' => 'LTI placement created without a configured OpenConnector deployment; '
-				. 'an admin must bind a deployment before this tool can be launched.',
-			]
+			result: $result + ['reason' => self::LTI_UNBOUND_REASON]
 		);
 	}//end importBasicLti()
 

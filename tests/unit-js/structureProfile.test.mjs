@@ -1152,6 +1152,12 @@ function todayConfigFor(role) {
 	)
 	config.views = kept
 	config.widgets = config.widgets.filter((widget) => !dropped.has(widget.id))
+	// A null takes the base page's key out of the overlaid config.
+	for (const key of Object.keys(config)) {
+		if (config[key] === null) {
+			delete config[key]
+		}
+	}
 	return config
 }
 
@@ -1174,7 +1180,7 @@ test('the page at / is the Today dashboard for the teaching roles, in the simple
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
 	)
-	assert.equal(manifestPage.type, 'custom')
+	assert.equal(manifestPage.type, 'dashboard')
 	assert.deepEqual(TODAY.when, { 'user.primaryRole': { in: TODAY_ROLES } })
 	for (const role of ROLES) {
 		const page = build(SIMPLE, role).pages.find(
@@ -1220,7 +1226,7 @@ test('an overlay with a condition is skipped when nothing can judge the conditio
 		fragments: structuredClone(FRAGMENTS),
 		profileFile: structuredClone(SIMPLE),
 	})
-	assert.equal(built.pages.find((page) => page.id === 'Dashboard').type, 'custom')
+	assert.equal(built.pages.find((page) => page.id === 'Dashboard').type, 'dashboard')
 })
 
 test('the Today dashboard holds library widgets only, each laid out once, none overlapping', () => {
@@ -2266,9 +2272,6 @@ test('pupils and guardians get Report a concern as a button on their start page,
 		const full = build(FULL, role).pages.find((item) => item.id === 'Dashboard')
 		assert.equal(full.config?.headerActions, undefined, role)
 	}
-	// The start page hands the buttons to its dashboard.
-	const source = readText('src/views/LearniqDashboards.vue')
-	assert.match(source, /:headerActions="headerActions"/)
 })
 
 /**

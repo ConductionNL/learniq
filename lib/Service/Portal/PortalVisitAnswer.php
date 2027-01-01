@@ -114,22 +114,48 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 				return $checked;
 			}
 
-			$saved = $this->objectService->saveObject(
-				object: self::answered(visit: $checked, answer: $answer),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::VISIT_SCHEMA), uuid: $visitId),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$saved = $this->saveAnswer(visit: $checked, answer: $answer);
 		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[PortalVisitAnswer] A visit answer could not be stored: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return new PortalOutcome(status: 502, body: ['error' => 'downstream_error'], reason: 'downstream');
-		}//end try
+			return $this->downstreamFailure(exception: $exception);
+		}
 
 		return self::stored(saved: $saved, visitId: $visitId);
 	}//end store()
+
+	/**
+	 * Save the answered visit, unscoped: the portal trainer is no Nextcloud user.
+	 *
+	 * @param array<string, mixed>                                                         $visit  The stored visit.
+	 * @param array{trainerRef: string, visitId: string, outcome: string, response: string} $answer The portal answer.
+	 *
+	 * @return mixed The saved visit as ObjectService returns it.
+	 */
+	private function saveAnswer(array $visit, array $answer): mixed {
+		return $this->objectService->saveObject(
+			object: self::answered(visit: $visit, answer: $answer),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::REGISTER, schema: self::VISIT_SCHEMA),
+				uuid: $answer['visitId']
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveAnswer()
+
+	/**
+	 * Log a failed store and answer 502.
+	 *
+	 * @param Throwable $exception What went wrong downstream.
+	 *
+	 * @return PortalOutcome
+	 */
+	private function downstreamFailure(Throwable $exception): PortalOutcome {
+		$this->logger->error(
+			'[PortalVisitAnswer] A visit answer could not be stored: {msg}',
+			['msg' => $exception->getMessage(), 'exception' => $exception]
+		);
+		return new PortalOutcome(status: 502, body: ['error' => 'downstream_error'], reason: 'downstream');
+	}//end downstreamFailure()
 
 	/**
 	 * The 200 answer for a stored visit: its id, lifecycle and planned moment.
