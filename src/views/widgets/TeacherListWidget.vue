@@ -66,7 +66,9 @@ export default {
 		return {
 			// The group teacher's scope; null = school-wide.
 			scope: null,
-			pending: false,
+			// A scoped teacher's list asks nothing until the scope is read. It is set
+			// here, not in mounted(), because the list below fetches in its created().
+			pending: isScopedTeacher(loadState('learniq', 'primaryRole', '')),
 		}
 	},
 
@@ -115,10 +117,9 @@ export default {
 		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 		 */
 		async loadScope() {
-			if (!isScopedTeacher(loadState('learniq', 'primaryRole', ''))) {
+			if (!this.pending) {
 				return
 			}
-			this.pending = true
 			try {
 				this.scope = await sharedTeacherScope(getCurrentUser()?.uid ?? '', async (schema, filter) => {
 					const response = await axios.get(generateUrl(scopeListPath(schema, filter)))

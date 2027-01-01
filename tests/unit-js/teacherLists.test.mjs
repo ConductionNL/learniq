@@ -49,6 +49,7 @@ test('an unknown list is refused, not drawn as an empty card', () => {
 test('the widget narrows a scoped teacher\'s list and marks sessions by today', () => {
 	const source = readFileSync(new URL('../../src/views/widgets/TeacherListWidget.vue', import.meta.url), 'utf8')
 	assert.match(source, /isScopedTeacher\(loadState\('learniq', 'primaryRole', ''\)\)/)
+	assert.match(source, /pending: isScopedTeacher\(loadState\('learniq', 'primaryRole', ''\)\)/, 'a scoped teacher\'s list waits from the first render, before the list below fetches')
 	assert.match(source, /sharedTeacherScope\(/)
 	assert.match(source, /return sessions \? sessionsToMarkFilter\(own, new Date\(\)\) : own/)
 	assert.match(source, /this\.list === 'sessions' \|\| this\.list === 'course-day-parts'/, 'the day parts card reads the sessions to mark')
