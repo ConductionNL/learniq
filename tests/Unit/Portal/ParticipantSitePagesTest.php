@@ -92,6 +92,7 @@ class ParticipantSitePagesTest extends TestCase {
 	 * and every field a block reads is projected.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-a-participant-with-an-open-offer
 	 */
 	public function testTheOverviewShowsTheNextCourseDayFirst(): void {
 		$manifest = self::manifest();
@@ -159,6 +160,7 @@ class ParticipantSitePagesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/guardian-and-participant-pages-follow-the-boards/specs/portal-contribution/spec.md#requirement-the-participant-reads-his-next-course-day-once
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-toms-overview
 	 */
 	public function testTheNextCourseDayShowsOnce(): void {
 		$overview = array_column(self::manifest()['pages'], null, 'id')['participantOverview'];

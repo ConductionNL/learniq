@@ -55,6 +55,7 @@ class WalletOfferTokenCheckTest extends TestCase {
 	 * Without the token, after an offer failed on it, the check warns and names the key.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-an-offer-failed-for-want-of-the-token
 	 */
 	public function testAFailedOfferWithoutATokenWarnsAndNamesTheKey(): void {
 		$observation = json_encode(['status' => 'unconfigured', 'reason' => 'No integriq API token is set.', 'since' => '2026-10-15 12:00']);

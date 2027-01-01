@@ -115,6 +115,7 @@ class ExamPeriodNoticeHandlerTest extends TestCase {
 	 * Publishing writes the line, the text, the moment and the flag, and keeps the week.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fenna-reads-that-toetsweek-1-is-ready
 	 */
 	public function testPublishingWritesThePupilsMessage(): void {
 		$saved = [];

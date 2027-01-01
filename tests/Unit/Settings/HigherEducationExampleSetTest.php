@@ -382,6 +382,7 @@ class HigherEducationExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-item-bank-exams-agree-with-their-statistics
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-p-value-matches-the-stored-responses
 	 */
 	public function testTheItemBankExamsAgreeWithTheirStatistics(): void {
 		$items   = self::by(rows: self::of(schema: 'item'), field: 'uuid');
@@ -587,6 +588,8 @@ class HigherEducationExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-higher-education-set-loads-and-removes-cleanly
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size-higher-education-set-loads-and-removes-cleanly
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-removal-covers-every-object-once
 	 */
 	public function testTheServiceOffersAndRemovesExactlyThisSet(): void {
 		$appManager = $this->createMock(IAppManager::class);
@@ -675,6 +678,7 @@ class HigherEducationExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#scenario-the-file-is-reproducible
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-file-is-reproducible-higher-education-set-loads-and-removes-cleanly
 	 */
 	public function testTheFileIsWhatTheGeneratorProduces(): void {
 		$python = trim((string)shell_exec('command -v python3 2>/dev/null'));

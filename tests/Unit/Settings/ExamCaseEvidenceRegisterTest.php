@@ -52,6 +52,7 @@ class ExamCaseEvidenceRegisterTest extends TestCase {
 	 * @param string $schema The schema name.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-evidence-attachments-are-read-via-the-or-attachment-list
 	 */
 	#[DataProvider('caseSchemas')]
 	public function testEvidenceIsNotAPropertyOfTheCase(string $schema): void {

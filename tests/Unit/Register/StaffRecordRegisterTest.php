@@ -73,6 +73,7 @@ final class StaffRecordRegisterTest extends TestCase {
 	 * working days fits every declared property.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-staff-members-roles-qualifications-and-working-days-are-recorded
 	 */
 	public function testAStaffMembersRolesQualificationsAndWorkingDaysAreRecorded(): void {
 		$properties = self::staff()['properties'];

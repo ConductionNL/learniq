@@ -141,6 +141,7 @@ class PokActivationGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bpv/spec.md#scenario-a-listed-parents-signature-completes-it
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-parent-signs-a-minors-agreement
 	 */
 	public function testAListedParentsSignatureCompletesIt(): void {
 		$signatures   = self::threeSignatures();
@@ -215,6 +216,7 @@ class PokActivationGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bpv/spec.md#scenario-an-adults-agreement-needs-no-parent
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-pok-version-requires-all-three-roles-signed
 	 */
 	public function testAllThreeRolesSignedAllowsActivation(): void {
 		$signatures = [
@@ -232,6 +234,7 @@ class PokActivationGuardTest extends TestCase {
 	 * Zero, one, or two of three roles signed → activation blocked.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-activation-blocked-until-fully-signed
 	 */
 	public function testIncompleteSignaturesBlockActivation(): void {
 		$cases = [

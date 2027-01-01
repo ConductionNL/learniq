@@ -406,6 +406,7 @@ class TimetableFeedControllerTest extends TestCase {
 	 *
 	 * @spec openspec/specs/timetable-calendar-feed/spec.md#scenario-a-learner-subscribes-in-their-calendar
 	 * @spec openspec/specs/timetable-calendar-feed/spec.md#scenario-a-cancelled-lesson-is-shown-as-cancelled
+	 * @spec   openspec/specs/timetable-calendar-feed/spec.md#scenario-a-seed-subscribes-a-pupils-calendar-to-her-timetable
 	 */
 	public function testFeedServesTheOwnersLessonsAsICalendar(): void {
 		$controller = $this->controller();
@@ -516,6 +517,7 @@ class TimetableFeedControllerTest extends TestCase {
 	 * Reset: a new address makes the old one 404 at once; revoking ends the new one.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-calendar-feed/spec.md#scenario-a-leaked-address-is-reset
 	 */
 	public function testResetMakesTheOldAddressAnswer404(): void {
 		$controller = $this->controller();
@@ -569,6 +571,7 @@ class TimetableFeedControllerTest extends TestCase {
 	 * A policy that hides teachers from learners keeps the substitute's name out.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-calendar-feed/spec.md#scenario-a-feed-respects-visibility
 	 */
 	public function testHiddenTeachersPolicyKeepsTheSubstitutesNameOut(): void {
 		$this->data['timetable-visibility-policy'] = [['id' => 'p-1', 'learnerSeesTeachers' => 'none']];

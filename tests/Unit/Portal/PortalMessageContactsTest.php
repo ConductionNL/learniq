@@ -142,6 +142,7 @@ class PortalMessageContactsTest extends TestCase {
 	 * a mentor; her completed 3HV-A enrolment names nobody.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-last-years-group-names-nobody
 	 */
 	public function testAPupilWritesToTheTeachersOfHerActiveGroupOnly(): void {
 		$contacts = $this->over(set: 'vo');

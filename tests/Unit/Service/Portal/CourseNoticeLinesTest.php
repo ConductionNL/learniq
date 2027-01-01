@@ -36,6 +36,7 @@ class CourseNoticeLinesTest extends TestCase {
 	 * as the board draws it, and links to that enrolment's page.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-linda-reads-that-one-birth-date-is-still-missing
 	 */
 	public function testANoticeNamesItsSenderAndItsEnrolment(): void {
 		$notice = (new CourseNoticeLines())->stamped(notice: [

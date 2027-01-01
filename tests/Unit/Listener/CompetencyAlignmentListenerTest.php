@@ -125,6 +125,7 @@ class CompetencyAlignmentListenerTest extends TestCase {
 	 * A new lesson's alignments derive its flat goal list.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-lesson-practises-one-goal-and-introduces-another
 	 */
 	public function testAlignmentsDeriveCompetencyIds(): void {
 		$event = $this->create(
@@ -147,6 +148,7 @@ class CompetencyAlignmentListenerTest extends TestCase {
 	 * An open depth is accepted on an assignment.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-depth-may-be-left-open
 	 */
 	public function testNullDepthIsAccepted(): void {
 		$event = $this->create(
@@ -163,6 +165,7 @@ class CompetencyAlignmentListenerTest extends TestCase {
 	 * A row that never had alignments keeps its flat list untouched.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-legacy-row-keeps-its-flat-list
 	 */
 	public function testLegacyRowIsLeftAlone(): void {
 		$event = $this->create($this->listener(slug: 'course'), ['competencyIds' => ['goal-a']]);
@@ -176,6 +179,7 @@ class CompetencyAlignmentListenerTest extends TestCase {
 	 * Editing only the flat list makes the alignments follow it.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-editing-only-the-flat-list-updates-the-alignments
 	 */
 	public function testFlatListEditUpdatesAlignments(): void {
 		$stored = [
@@ -205,6 +209,7 @@ class CompetencyAlignmentListenerTest extends TestCase {
 	 * Emptying the alignments empties the flat list.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-emptying-the-alignments-empties-the-flat-list
 	 */
 	public function testEmptiedAlignmentsEmptyTheFlatList(): void {
 		$stored = [
@@ -251,6 +256,7 @@ class CompetencyAlignmentListenerTest extends TestCase {
 	 * A depth from another framework is refused with the allowed levels.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-depth-from-another-framework-is-refused
 	 */
 	public function testUnknownDepthIsRefusedWithTheAllowedLevels(): void {
 		$event = $this->create(
@@ -271,6 +277,7 @@ class CompetencyAlignmentListenerTest extends TestCase {
 	 * The same goal twice is refused, and so is a goal that does not exist.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-the-same-goal-twice-is-refused
 	 */
 	public function testDuplicateGoalIsRefused(): void {
 		$twice = $this->create(

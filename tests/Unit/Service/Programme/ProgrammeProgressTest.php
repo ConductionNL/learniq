@@ -107,6 +107,8 @@ class ProgrammeProgressTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/enrolment-programme-mandatory-per-person/specs/programme-mandatory-parts/spec.md#scenario-optional-parts-do-not-block-completion
+	 * @spec   openspec/specs/programme-mandatory-parts/spec.md#scenario-optional-parts-do-not-count
+	 * @spec   openspec/specs/programme-mandatory-parts/spec.md#scenario-optional-parts-do-not-block-completion
 	 */
 	public function testOptionalPartsDoNotBlockCompletion(): void {
 		$service = $this->service();
@@ -137,6 +139,7 @@ class ProgrammeProgressTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/enrolment-programme-mandatory-per-person/specs/programme-mandatory-parts/spec.md#scenario-a-manager-makes-a-part-mandatory-for-one-person
+	 * @spec   openspec/specs/programme-mandatory-parts/spec.md#scenario-a-manager-makes-a-part-mandatory-for-one-person
 	 */
 	public function testAPartMadeMandatoryForOnePersonCountsForThatPersonOnly(): void {
 		$service = $this->service();

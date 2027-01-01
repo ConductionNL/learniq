@@ -171,6 +171,7 @@ class SigningServiceTest extends TestCase {
 	 * The coordinator's signature carries the server's facts, not the client's.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-the-coordinator-signs-a-learning-plan
 	 */
 	public function testTheCoordinatorSignsAndTheServerSetsTheFacts(): void {
 		$result = $this->service(records: $this->plan())->sign(userId: 'co', request: new SignatureRequest(subject: 'learning-plan', id: 'plan-1', role: 'coordinator', capture: self::TYPED));
@@ -199,6 +200,7 @@ class SigningServiceTest extends TestCase {
 	 * A role the user does not hold is refused and nothing is written.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-role-the-signer-does-not-hold-is-refused
 	 */
 	public function testARoleTheSignerDoesNotHoldIsRefused(): void {
 		$service = $this->service(records: $this->plan());
@@ -220,6 +222,7 @@ class SigningServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#requirement-the-learners-own-signature-is-required-and-counted-when-the-template-asks-for-it
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-someone-else-cannot-sign-as-the-learner
 	 */
 	public function testSomeoneElseCannotSignAsTheLearner(): void {
 		$service = $this->service(records: $this->plan(), groups: ['instructors' => ['teach']], profileParents: ['mum']);
@@ -268,6 +271,7 @@ class SigningServiceTest extends TestCase {
 	 * A listed parent signs an agreement; student and school come from the placement and the group.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-listed-parent-signs-a-work-placement-agreement
 	 */
 	public function testTheRolesOnAnAgreementAndAParentSigning(): void {
 		$service = $this->service(records: $this->agreement(), groups: ['coordinators' => ['bpv-office']], agreementParents: ['dad']);
@@ -342,6 +346,7 @@ class SigningServiceTest extends TestCase {
 	 * Both signature schemas deny direct creation, so the endpoint is the only writer.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-signature-cannot-be-created-through-the-objects-api
 	 */
 	public function testTheSignatureSchemasDenyDirectCreation(): void {
 		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/learniq_register.json'), true);

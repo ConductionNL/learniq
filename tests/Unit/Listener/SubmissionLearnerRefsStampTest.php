@@ -150,6 +150,7 @@ class SubmissionLearnerRefsStampTest extends TestCase {
 	 * A learner without a profile adds nothing, so the submission stays out of the portal.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/report-card/spec.md#scenario-a-pupil-without-a-profile-stays-out-of-the-portal
 	 */
 	public function testALearnerWithoutAProfileStaysOutOfThePortal(): void {
 		$event = $this->creating(['learnerIds' => ['pupil-9'], 'learnerRefs' => ['lp-2']]);

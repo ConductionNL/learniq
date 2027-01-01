@@ -36,6 +36,7 @@ class ExamObjectionDeadlineStampTest extends TestCase {
 	 * An objection filed on Friday 25 September is decided by Friday 9 October.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-engels-spreken
 	 */
 	public function testTheDeadlineIsTenWorkingDaysAfterSubmission(): void {
 		$event = $this->create(data: ['submittedAt' => '2026-09-25T10:00:00+02:00', 'decideBy' => '2027-01-01', 'termWorkingDays' => 99]);

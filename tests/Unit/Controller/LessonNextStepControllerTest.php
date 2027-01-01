@@ -135,6 +135,7 @@ class LessonNextStepControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#scenario-a-learner-who-fails-is-sent-to-a-refresher
+	 * @spec   openspec/specs/content-adaptive-path/spec.md#scenario-a-learner-who-fails-is-sent-to-a-refresher
 	 */
 	public function testAnEnrolledLearnerGetsTheirNextStep(): void {
 		$response = $this->controller(uid: 'jan')->nextStep(lessonId: 'l-quiz');

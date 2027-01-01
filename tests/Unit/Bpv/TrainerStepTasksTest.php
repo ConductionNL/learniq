@@ -206,6 +206,7 @@ final class TrainerStepTasksTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-an-assessment-to-write-is-a-task
 	 */
 	public function testAnAssessmentToWriteIsATask(): void {
 		$this->tasks()->syncPlacement(self::PLACEMENT);
