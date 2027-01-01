@@ -25,7 +25,9 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\AttendanceWindowAggregator;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Learniq\Support\EntityRow;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * summary counts a learner's records in those sessions per status.
  */
 #[CoversClass(AttendanceWindowAggregator::class)]
+#[UsesClass(EntityRow::class)]
 final class AttendanceWindowAggregatorTest extends TestCase {
 
 	/**
