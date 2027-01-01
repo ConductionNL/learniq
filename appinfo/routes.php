@@ -286,6 +286,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // its result on it. #[NoAdminRequired] + report.enrolment-forecast in the body.
         // The free-text answers of one course's evaluation responses and its latest campaign (declarative-pages-g3-2-course-quality-report). Read as the caller.
         ['name' => 'courseEvaluationFreeText#index', 'url' => '/api/course-evaluation/free-text', 'verb' => 'GET'],
+        // One item's statistics per assessment, its distractor rows and an assessment's reliability (declarative-pages-g3-1-item-analysis-view). Read as the caller.
+        ['name' => 'itemAnalysis#show', 'url' => '/api/items/{itemId}/analysis', 'verb' => 'GET'],
         ['name' => 'enrolmentForecast#compute', 'url' => '/api/enrolment-forecasts/{id}/compute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         // Other timetables within the school's visibility policy
         // (timetabling-visibility-rules). The policy check is in the body.
