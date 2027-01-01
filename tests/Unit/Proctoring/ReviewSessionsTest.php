@@ -103,4 +103,33 @@ class ReviewSessionsTest extends TestCase {
 
 		$this->assertSame('allowed', $saved['flags'][0]['reviewDecision']);
 	}
+
+	/**
+	 * A full first page is followed by the next page; a failing later page makes the whole read null.
+	 */
+	public function testSessionsPagesUntilAShortPage(): void {
+		$full = array_fill(0, 500, ['id' => 's']);
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->exactly(2))->method('findAll')
+			->with($this->callback(static fn (array $config): bool => in_array($config['offset'], [0, 500], true)), false, false)
+			->willReturnOnConsecutiveCalls($full, [['id' => 'last']]);
+
+		$sessions = (new ReviewSessions(objectService: $objects, logger: $this->createStub(LoggerInterface::class)))->sessions();
+
+		$this->assertCount(501, $sessions);
+		$this->assertSame(['id' => 'last'], $sessions[500]);
+	}
+
+	/**
+	 * A second page that fails is not a partial list.
+	 */
+	public function testSessionsIsNullWhenALaterPageFails(): void {
+		$objects = $this->createStub(ObjectService::class);
+		$objects->method('findAll')->willReturnOnConsecutiveCalls(
+			array_fill(0, 500, ['id' => 's']),
+			$this->throwException(new RuntimeException('down'))
+		);
+
+		$this->assertNull((new ReviewSessions(objectService: $objects, logger: $this->createStub(LoggerInterface::class)))->sessions());
+	}
 }
