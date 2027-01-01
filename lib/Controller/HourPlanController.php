@@ -113,7 +113,8 @@ class HourPlanController extends Controller {
 	 *
 	 * The same list, year default and reader check as `activities()`, one
 	 * row per activity, with translated column headers. A value holding a
-	 * comma, semicolon, quote or line break is quoted.
+	 * comma, semicolon, quote or line break is quoted, and a value a
+	 * spreadsheet would read as a formula starts with an apostrophe.
 	 *
 	 * @param string $academicYear The school year, `YYYY-YYYY`; empty for the next one.
 	 *
@@ -130,7 +131,42 @@ class HourPlanController extends Controller {
 			return $answer;
 		}
 
-		$columns = [
+		return new DataDownloadResponse(
+			data: $this->csvBody(activities: ($answer['activities'] ?? [])),
+			filename: 'teaching-activities-'.$answer['academicYear'].'.csv',
+			contentType: 'text/csv; charset=utf-8'
+		);
+	}//end activitiesCsv()
+
+	/**
+	 * The CSV file: a header line and one line per activity.
+	 *
+	 * @param array<int,array<string,mixed>> $activities The activities.
+	 *
+	 * @return string
+	 */
+	private function csvBody(array $activities): string {
+		$columns = $this->csvColumns();
+		$lines   = [$this->csvLine(values: array_values($columns))];
+		foreach ($activities as $row) {
+			$values = [];
+			foreach (array_keys($columns) as $key) {
+				$values[] = ($row[$key] ?? '');
+			}
+
+			$lines[] = $this->csvLine(values: $values);
+		}
+
+		return implode("\n", $lines)."\n";
+	}//end csvBody()
+
+	/**
+	 * The CSV columns in the page's order: activity key to translated header.
+	 *
+	 * @return array<string,string>
+	 */
+	private function csvColumns(): array {
+		return [
 			'cohortName'    => $this->l10n->t('Group'),
 			'programmeYear' => $this->l10n->t('Year of the programme'),
 			'courseName'    => $this->l10n->t('Course'),
@@ -140,23 +176,7 @@ class HourPlanController extends Controller {
 			'activityKind'  => $this->l10n->t('Kind of activity'),
 			'teacherIds'    => $this->l10n->t('Teachers'),
 		];
-
-		$lines = [$this->csvLine(values: array_values($columns))];
-		foreach (($answer['activities'] ?? []) as $row) {
-			$values = [];
-			foreach (array_keys($columns) as $key) {
-				$values[] = ($row[$key] ?? '');
-			}
-
-			$lines[] = $this->csvLine(values: $values);
-		}
-
-		return new DataDownloadResponse(
-			data: implode("\n", $lines)."\n",
-			filename: 'teaching-activities-'.$answer['academicYear'].'.csv',
-			contentType: 'text/csv; charset=utf-8'
-		);
-	}//end activitiesCsv()
+	}//end csvColumns()
 
 	/**
 	 * Check the caller and read the activities of a school year.
@@ -166,16 +186,9 @@ class HourPlanController extends Controller {
 	 * @return array<string,mixed>|JSONResponse The answer, or the refusal to send.
 	 */
 	private function readYear(string $academicYear): array|JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->mayRead(uid: $user->getUID()) === false) {
-			return new JSONResponse(
-				data: ['error' => 'Only teachers, team leads and compliance officers can read the teaching activities.'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+		$refusal = $this->refusal();
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$current = $this->schoolYear->yearOf(date: $this->time->getDateTime()->format('Y-m-d'));
@@ -192,31 +205,63 @@ class HourPlanController extends Controller {
 	}//end readYear()
 
 	/**
-	 * One CSV line; a list value is joined with spaces.
+	 * The refusal for a caller who may not read the activities, or null.
+	 *
+	 * @return JSONResponse|null 401 without a user, 403 outside the staff groups.
+	 */
+	private function refusal(): ?JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->mayRead(uid: $user->getUID()) === true) {
+			return null;
+		}
+
+		return new JSONResponse(
+			data: ['error' => 'Only teachers, team leads and compliance officers can read the teaching activities.'],
+			statusCode: Http::STATUS_FORBIDDEN
+		);
+	}//end refusal()
+
+	/**
+	 * One CSV line.
 	 *
 	 * @param array<int,mixed> $values The cells.
 	 *
 	 * @return string
 	 */
 	private function csvLine(array $values): string {
-		$cells = [];
-		foreach ($values as $value) {
-			$text = '';
-			if (is_array($value) === true) {
-				$text = implode(' ', $value);
-			} else if ($value !== null) {
-				$text = (string) $value;
-			}
+		return implode(',', array_map(fn (mixed $value): string => $this->csvCell(value: $value), $values));
+	}//end csvLine()
 
-			if (preg_match('/[",\n;]/', $text) === 1) {
-				$text = '"'.str_replace('"', '""', $text).'"';
-			}
-
-			$cells[] = $text;
+	/**
+	 * One CSV cell: a list is joined with spaces, a formula-like value gets a
+	 * leading apostrophe, and a value with a separator, quote or line break is quoted.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 */
+	private function csvCell(mixed $value): string {
+		$text = '';
+		if (is_array($value) === true) {
+			$text = implode(' ', $value);
+		} else if ($value !== null) {
+			$text = (string) $value;
 		}
 
-		return implode(',', $cells);
-	}//end csvLine()
+		if (preg_match('/^[=+\-@]/', $text) === 1) {
+			$text = "'".$text;
+		}
+
+		if (preg_match('/[",\r\n;]/', $text) === 1) {
+			$text = '"'.str_replace('"', '""', $text).'"';
+		}
+
+		return $text;
+	}//end csvCell()
 
 	/**
 	 * Whether the caller is an admin or in a reader group.

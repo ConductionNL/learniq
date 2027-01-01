@@ -36,6 +36,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use ReflectionProperty;
 
 /**
@@ -199,6 +200,7 @@ class HourPlanControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		self::assertSame(expected: '2026-2027', actual: $response->getData()['currentAcademicYear']);
 	}//end testAnAskedYearIsReadAsAsked()
+
 	/**
 	 * The CSV holds translated headers and one row per activity, quoting a value with a comma.
 	 *
@@ -240,4 +242,22 @@ class HourPlanControllerTest extends TestCase {
 			actual: $this->controller(uid: 'coord', groups: ['team-leads'])->activitiesCsv(academicYear: '2026')->getStatus()
 		);
 	}//end testTheCsvRefusesAsTheListDoes()
+
+	/**
+	 * A cell a spreadsheet would read as a formula starts with an apostrophe, and a carriage return is quoted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	public function testTheCsvGuardsFormulasAndQuotesCarriageReturns(): void {
+		$controller = $this->controller(uid: 'coord', groups: ['instructors']);
+		$cell       = new ReflectionMethod(objectOrMethod: $controller, method: 'csvCell');
+
+		self::assertSame(expected: "'=SUM(A1)", actual: $cell->invoke($controller, '=SUM(A1)'));
+		self::assertSame(expected: "'@cmd", actual: $cell->invoke($controller, '@cmd'));
+		self::assertSame(expected: "\"'+1,2\"", actual: $cell->invoke($controller, '+1,2'));
+		self::assertSame(expected: "\"line\rbreak\"", actual: $cell->invoke($controller, "line\rbreak"));
+		self::assertSame(expected: '40', actual: $cell->invoke($controller, 40));
+	}//end testTheCsvGuardsFormulasAndQuotesCarriageReturns()
 }//end class
