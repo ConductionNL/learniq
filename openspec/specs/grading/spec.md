@@ -115,6 +115,7 @@ batching/timing of an already-eligible notification, not whether the visibility 
   to fire only once `visibleFrom` (the next school day, 10:00) has passed
 
 #### Scenario: Teacher overrides the default visibility window
+<!-- @e2e tests/e2e/grading-visibility-window-override.spec.ts; also covered by GradeRollupHandlerTest::testExplicitOverridePropagatesToGradeEntryAndNotifications (phpunit) -->
 
 - **GIVEN** a teacher batch-publishes a cohort's `GradeEntry`s and explicitly sets `visibleFrom` to
   "right now" as part of the publish action
