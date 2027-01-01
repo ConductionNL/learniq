@@ -101,6 +101,7 @@ test('each widget gets the filter of its schema', () => {
 	assert.deepEqual(filters.courses, { _ids: ['course-po'] })
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-coordinator-keeps-the-school-wide-view
 test('school-wide roles get no filter', () => {
 	assert.deepEqual(teacherWidgetFilters('ib-1', null), {
 		cohorts: {},
@@ -110,6 +111,7 @@ test('school-wide roles get no filter', () => {
 	})
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-teacher-without-a-group-sees-empty-lists
 test('a teacher without a group gets lists that match nothing, not the whole school', () => {
 	const filters = teacherWidgetFilters(
 		'juf-new',
@@ -188,6 +190,7 @@ test('the scope holds the pupils of the cohorts the teacher teaches, and no othe
 	assert.deepEqual([...scope.learnerIds].sort(), ['noor', 'tim', 'vera'])
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-the-teacher-of-groep-7-sees-the-engagement-of-groep-7
 test('an engagement tile of a group teacher counts only the pupils of their groups', () => {
 	const source = {
 		register: 'learniq',
@@ -210,6 +213,7 @@ test('an engagement tile of a group teacher counts only the pupils of their grou
 	)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-coordinator-keeps-the-school-wide-tiles
 test('an engagement tile of a school-wide role keeps counting the whole school', () => {
 	const source = {
 		register: 'learniq',
@@ -221,6 +225,7 @@ test('an engagement tile of a school-wide role keeps counting the whole school',
 	assert.deepEqual(teacherTileSource(source, null, false), source)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-teacher-without-pupils-gets-no-school-wide-number
 test('an engagement tile never asks for the whole school while the scope loads or is empty', () => {
 	const source = {
 		register: 'learniq',

@@ -186,6 +186,51 @@ class HourPlanControllerTest extends TestCase {
 	}//end testNoYearReadsTheNextSchoolYearFromTheSchoolsStart()
 
 	/**
+	 * The word `current` reads the school year today falls in, for a page tab that cannot know the year.
+	 *
+	 * @return void
+	 */
+	public function testTheWordCurrentReadsTheSchoolYearTodayFallsIn(): void {
+		$response = $this->controller(
+			uid: 'coord',
+			groups: ['team-leads'],
+			today: '2026-08-20',
+			start: '09-01',
+			asked: '2025-2026'
+		)->activities(academicYear: 'current');
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: '2025-2026', actual: $response->getData()['currentAcademicYear']);
+	}//end testTheWordCurrentReadsTheSchoolYearTodayFallsIn()
+
+	/**
+	 * The relative words reach the years the old picker offered: two back, one back and two ahead.
+	 *
+	 * @return void
+	 */
+	public function testTheRelativeWordsReachTheOtherYearsOfThePicker(): void {
+		foreach (['two-years-ago' => '2024-2025', 'previous' => '2025-2026', 'after-next' => '2028-2029'] as $word => $year) {
+			$response = $this->controller(
+				uid: 'coord',
+				groups: ['team-leads'],
+				today: '2026-10-20',
+				start: '09-01',
+				asked: $year
+			)->activities(academicYear: $word);
+			self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus(), message: $word);
+		}
+	}//end testTheRelativeWordsReachTheOtherYearsOfThePicker()
+
+	/**
+	 * Each activity carries the label its period column shows: the period code, or "Whole year" when it has none.
+	 *
+	 * @return void
+	 */
+	public function testEachActivityCarriesAPeriodLabel(): void {
+		$response = $this->controller(uid: 'coord', groups: ['team-leads'], start: '09-01')->activities(academicYear: '2026-2027');
+		self::assertSame(expected: 'P1', actual: $response->getData()['activities'][0]['periodLabel']);
+	}//end testEachActivityCarriesAPeriodLabel()
+
+	/**
 	 * A year asked for is read as asked, whatever today is.
 	 *
 	 * @return void

@@ -85,6 +85,7 @@ import { calendarFeedCardProps } from './utils/calendarFeedCard.js'
 import { callerTenantOrganisation } from './utils/callerTenant.js'
 import { createConnectionHandlers } from './utils/connectionRegistry.js'
 import { createCourseDayHandlers } from './utils/courseDayBoard.js'
+import { createHourPlanActivitiesHandlers } from './utils/hourPlanActivitiesExport.js'
 import { createFormatters } from './utils/timeBlocks.js'
 
 export default {
@@ -148,6 +149,12 @@ export default {
 			 */
 			headerActionHandlers: {
 				...createConnectionHandlers({
+					generateUrl,
+					assign: (url) => window.location.assign(url),
+				}),
+
+				// The Teaching activities page's two CSV downloads.
+				...createHourPlanActivitiesHandlers({
 					generateUrl,
 					assign: (url) => window.location.assign(url),
 				}),

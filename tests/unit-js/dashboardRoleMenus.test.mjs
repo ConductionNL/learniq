@@ -89,6 +89,7 @@ function assertMenu(role, sees, hidden) {
 
 const ADMIN_ONLY = ['LearniqSettingsMenu', 'GroupCompliance', 'GroupDataExchange', 'DataExchange', 'XapiStatementsMenu']
 
+// @spec openspec/specs/dashboard/spec.md#scenario-an-instructor-group-member-sees-the-teaching-entries-and-no-administration-entry
 test('an instructor sees the teaching entries and none of the administration ones', () => {
 	assertMenu(
 		'instructor',
@@ -97,6 +98,7 @@ test('an instructor sees the teaching entries and none of the administration one
 	)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-coordinator-group-member-also-sees-the-timetable-conflict-queue-and-the-admissions-entries
 test('a coordinator also sees the timetable conflict queue and the admissions entries', () => {
 	assertMenu(
 		'coordinator',
@@ -105,6 +107,7 @@ test('a coordinator also sees the timetable conflict queue and the admissions en
 	)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-guardian-group-member-sees-none-of-the-role-gated-entries
 test('a guardian sees none of the role-gated entries', () => {
 	const { shown, gated } = menuFor('guardian')
 	assert.ok(gated.size > 0, 'the menu has role-gated entries')
@@ -112,6 +115,7 @@ test('a guardian sees none of the role-gated entries', () => {
 	assertMenu('guardian', ['MyTimetableMenu'], ['BookConferenceSlotsMenu', 'ConferenceRoundsMenu', ...ADMIN_ONLY])
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-learner-with-no-privileged-group-membership-sees-exactly-the-learner-entries
 test('a learner sees exactly the six learner entries of the role-gated menu', () => {
 	const { shown, gated } = menuFor('learner')
 	assert.deepEqual(
