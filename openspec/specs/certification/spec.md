@@ -627,6 +627,7 @@ The system MUST let hr and compliance-officers upload a CSV of existing certific
 - **WHEN** a compliance officer uploads it
 - **THEN** the preview shows 3 rows as ready and nothing is stored
 - **AND** after "Overnemen" 3 certificates exist with `source: migrated`
+<!-- @e2e exclude covered in part by CredentialMigrationRunTest::testACleanFileOfThreeRowsPreviewsReadyThenIsTakenOver (phpunit): the preview shows three ready rows and stores nothing, the commit stores three with source migrated; the upload and the "Overnemen" button need a browser -->
 
 #### Scenario: A row with an unknown learner
 
@@ -642,6 +643,7 @@ The system MUST let hr and compliance-officers upload a CSV of existing certific
 - **GIVEN** a file that was already taken over
 - **WHEN** it is uploaded again
 - **THEN** every row shows as already present and nothing new is written
+<!-- @e2e exclude covered in part by CredentialMigrationRunTest::testTheSameFileTwiceWritesNothingNew (phpunit): the second upload shows every row as already migrated and writes nothing; the page rendering needs a browser -->
 
 ### Requirement: A migrated certificate keeps its dates and is not signed as learniq's own
 

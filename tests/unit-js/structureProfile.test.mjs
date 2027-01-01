@@ -722,8 +722,9 @@ test('the full profile is exactly the plain manifest build', () => {
 	// 361 with SchoolActivities (school-activities-staff-side); 363 with
 	// ExamObjections and ExamObjectionDetail (exam-committee-today-and-keuzedelen T3);
 	// 364 with InvoicesNeedingAttention (academy-invoices-on-the-portal T3);
-	// 363 once the screen address page became a dialog (secret-address-card).
-	assert.equal(plain.pages.length, 363)
+	// 363 once the screen address page became a dialog (secret-address-card);
+	// 362 once the risk dashboard became the open view of BsaProgressFlags.
+	assert.equal(plain.pages.length, 362)
 })
 
 test('menu-layout.json holds no profile key, so the full profile cannot gain an overlay', () => {

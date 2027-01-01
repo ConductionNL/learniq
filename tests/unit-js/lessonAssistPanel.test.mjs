@@ -243,4 +243,5 @@ test('a feature that is not enabled also switches the panel off', async () => {
 	await vm.runOutline()
 	assert.equal(vm.switchedOff, true)
 	assert.equal(vm.message, '')
+	assert.deepEqual(vm.emitted.map((event) => event[0]), ['off'], 'no draft block is added to the lesson')
 })

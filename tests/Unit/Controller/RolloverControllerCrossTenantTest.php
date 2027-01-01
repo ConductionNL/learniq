@@ -54,6 +54,7 @@ class RolloverControllerCrossTenantTest extends TestCase {
 	 * A plan of another tenant returns 404 and is neither previewed nor saved.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/tenancy/spec.md#scenario-another-tenants-rollover-plan-reads-as-absent
 	 */
 	public function testPreviewOfAnotherTenantsPlanIsNotFoundAndWritesNothing(): void {
 		$objectService = $this->planStore(planTenant: self::OTHER_TENANT);
