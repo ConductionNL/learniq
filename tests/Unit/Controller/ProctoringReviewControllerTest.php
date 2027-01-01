@@ -29,7 +29,10 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCA\Learniq\Proctoring\FlagDecision;
+use OCA\Learniq\Proctoring\ReviewContext;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -38,6 +41,10 @@ use RuntimeException;
  * Staff get the rows and decide flags; everyone else is refused.
  */
 #[CoversClass(ProctoringReviewController::class)]
+#[UsesClass(ReviewQueue::class)]
+#[UsesClass(ReviewContextReader::class)]
+#[UsesClass(ReviewContext::class)]
+#[UsesClass(FlagDecision::class)]
 class ProctoringReviewControllerTest extends TestCase {
 
 	private ReviewSessions&Stub $sessions;

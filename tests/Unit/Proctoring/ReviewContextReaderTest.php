@@ -23,7 +23,9 @@ use OCA\Learniq\Proctoring\FlagDecision;
 use OCA\Learniq\Proctoring\ReviewContextReader;
 use OCA\Learniq\Proctoring\ReviewSessions;
 use OCP\IUserManager;
+use OCA\Learniq\Proctoring\ReviewContext;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ReviewContextReader::class)]
 #[CoversClass(FlagDecision::class)]
+#[UsesClass(ReviewContext::class)]
 class ReviewContextReaderTest extends TestCase {
 
 	/**
