@@ -76,6 +76,28 @@ class ItemAnalysisTest extends TestCase {
 	}//end testDistractorsSkipInsufficientData()
 
 	/**
+	 * A named assessment keeps only its options; without one, several assessments name themselves in the label.
+	 *
+	 * @return void
+	 */
+	public function testDistractorsPerAssessment(): void {
+		$statistics   = self::statistics();
+		$option       = ['optionId' => 'A', 'selectedByHighGroup' => 7, 'selectedByLowGroup' => 4];
+		$statistics[] = ['itemId' => 'item-1', 'assessmentId' => 'c', 'sampleSize' => 35, 'insufficientData' => false, 'distractorAnalysis' => [$option]];
+		$analysis     = new ItemAnalysis();
+
+		self::assertSame(
+			expected: [['assessmentId' => 'c', 'option' => 'A', 'highGroup' => 7, 'lowGroup' => 4]],
+			actual: $analysis->distractorsOf(statistics: $statistics, itemId: 'item-1', assessmentId: 'c')
+		);
+		self::assertSame(
+			expected: ['b: A', 'b: B', 'c: A'],
+			actual: array_column($analysis->distractorsOf(statistics: $statistics, itemId: 'item-1'), 'option')
+		);
+		self::assertSame(expected: [], actual: $analysis->distractorsOf(statistics: $statistics, itemId: 'item-1', assessmentId: 'a'));
+	}//end testDistractorsPerAssessment()
+
+	/**
 	 * The reliability of the asked assessment is returned; none asked or none computed gives null.
 	 *
 	 * @return void

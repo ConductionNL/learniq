@@ -49,20 +49,29 @@ final class ItemAnalysis {
 	/**
 	 * The distractor counts of one item as chart rows: one per assessment and answer option.
 	 *
-	 * @param array<int,array<string,mixed>> $statistics Every item-statistics row the caller may read.
-	 * @param string                         $itemId     The item to keep.
+	 * With an assessment named only that assessment's options are returned. Without one, rows of
+	 * several assessments carry the assessment in their option label, so two assessments' option A
+	 * stay two distinguishable bars instead of two bars with the same label.
+	 *
+	 * @param array<int,array<string,mixed>> $statistics   Every item-statistics row the caller may read.
+	 * @param string                         $itemId       The item to keep.
+	 * @param string                         $assessmentId The assessment to keep, '' for every assessment.
 	 *
 	 * @return array<int,array<string,int|string>> assessmentId, option, highGroup, lowGroup.
 	 *
 	 * @spec openspec/changes/declarative-pages-g3-1-item-analysis-view/specs/navigation/spec.md#requirement-the-item-analysis-page-is-a-declared-reports-page
 	 */
-	public function distractorsOf(array $statistics, string $itemId): array {
-		$rows = [];
+	public function distractorsOf(array $statistics, string $itemId, string $assessmentId=''): array {
+		$kept = [];
 		foreach (self::rowsOf(statistics: $statistics, itemId: $itemId) as $row) {
-			if ((bool)($row['insufficientData'] ?? false) === false) {
-				$rows[] = self::optionRows(row: $row);
+			$inScope = ($assessmentId === '' || (string)($row['assessmentId'] ?? '') === $assessmentId);
+			if ($inScope === true && (bool)($row['insufficientData'] ?? false) === false) {
+				$kept[] = $row;
 			}
 		}
+
+		$labelled = count(array_unique(array_map(static fn (array $row): string => (string)($row['assessmentId'] ?? ''), $kept))) > 1;
+		$rows     = array_map(static fn (array $row): array => self::optionRows(row: $row, withAssessment: $labelled), $kept);
 
 		return array_merge(...$rows);
 	}//end distractorsOf()
@@ -119,17 +128,24 @@ final class ItemAnalysis {
 	/**
 	 * The chart rows of one statistics row's answer options.
 	 *
-	 * @param array<string,mixed> $row An item-statistics row.
+	 * @param array<string,mixed> $row            An item-statistics row.
+	 * @param bool                $withAssessment Whether the option label names the assessment.
 	 *
 	 * @return array<int,array<string,int|string>>
 	 */
-	private static function optionRows(array $row): array {
-		$options = array_filter((array)($row['distractorAnalysis'] ?? []), 'is_array');
+	private static function optionRows(array $row, bool $withAssessment): array {
+		$options    = array_filter((array)($row['distractorAnalysis'] ?? []), 'is_array');
+		$assessment = (string)($row['assessmentId'] ?? '');
+		$prefix     = '';
+		if ($withAssessment === true) {
+			$prefix = $assessment.': ';
+		}
+
 		return array_values(
 			array_map(
 				static fn (array $option): array => [
-					'assessmentId' => (string)($row['assessmentId'] ?? ''),
-					'option'       => (string)($option['optionId'] ?? ''),
+					'assessmentId' => $assessment,
+					'option'       => $prefix.(string)($option['optionId'] ?? ''),
 					'highGroup'    => (int)($option['selectedByHighGroup'] ?? 0),
 					'lowGroup'     => (int)($option['selectedByLowGroup'] ?? 0),
 				],
