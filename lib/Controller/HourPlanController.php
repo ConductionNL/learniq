@@ -313,7 +313,7 @@ class HourPlanController extends Controller {
 			$text = (string) $value;
 		}
 
-		if (preg_match('/^[=+\-@]/', $text) === 1) {
+		if (preg_match('/^[=+\-@\t\r]/', $text) === 1) {
 			$text = "'".$text;
 		}
 
