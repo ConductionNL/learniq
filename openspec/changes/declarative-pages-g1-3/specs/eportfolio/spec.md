@@ -19,6 +19,8 @@ entries with each reference resolved to a label, read with the caller's own righ
   `GradebookView` as a `concept` entry
 
 #### Scenario: The review shows each entry's evidence
+@e2e exclude covered by PortfolioReviewServiceTest::testEntriesAreResolvedAndASubmittedCourseBoundPortfolioCanBeGraded and PortfolioReviewServiceTest::testAMissingReferenceShowsNothingAndAnUnlabelledOneItsId (phpunit)
+
 
 - **GIVEN** a portfolio with a reflection, a file and a submission entry
 - **WHEN** a reader who may read the portfolio opens its review page
@@ -26,6 +28,8 @@ entries with each reference resolved to a label, read with the caller's own righ
   submission's title under it
 
 #### Scenario: A reader who may not read the portfolio gets nothing
+@e2e exclude covered by PortfolioReviewControllerTest::testAReadablePortfolioIsAnsweredAndAnUnreadableOneIsNotFound (phpunit); the rights themselves are OpenRegister's (_rbac)
+
 
 - **GIVEN** a portfolio the caller may not read
 - **WHEN** they request `GET /api/portfolios/{id}/review`
