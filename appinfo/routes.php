@@ -284,6 +284,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'contactHours#index', 'url' => '/api/reports/contact-hours', 'verb' => 'GET'],
         // Enrolment forecast (timetabling-enrolment-forecast): compute a scenario and store
         // its result on it. #[NoAdminRequired] + report.enrolment-forecast in the body.
+        // The cohort x period grade averages the group trend page reads (declarative-pages-g3-2-group-trend-heatmap). Read as the caller.
+        ['name' => 'groupTrend#index', 'url' => '/api/analytics/group-trend', 'verb' => 'GET'],
         ['name' => 'enrolmentForecast#compute', 'url' => '/api/enrolment-forecasts/{id}/compute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         // Other timetables within the school's visibility policy
         // (timetabling-visibility-rules). The policy check is in the body.
