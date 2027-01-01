@@ -169,7 +169,6 @@ class ElectiveBoard implements ElectiveBoardInterface {
 	 */
 	private function lessonState(array $offer, array $lesson, array $signUps, DateTimeImmutable $now): array {
 		$window = $this->electives->window(offer: $offer, startsAt: (string)$lesson['startsAt']);
-		$taken = count(array_filter($signUps, fn (array $row): bool => $this->electives->lessonKey(row: $row) === $lesson['key']));
 
 		return [
 			'key' => $lesson['key'],
@@ -178,13 +177,42 @@ class ElectiveBoard implements ElectiveBoardInterface {
 			'title' => $lesson['title'],
 			'startsAt' => $lesson['startsAt'],
 			'endsAt' => $lesson['endsAt'],
-			'freePlaces' => max(0, (int)($offer['capacityPerLesson'] ?? 0) - $taken),
+			'freePlaces' => $this->freePlaces(offer: $offer, signUps: $signUps, lessonKey: $lesson['key']),
+			...$this->windowFields(window: $window, now: $now),
+		];
+	}//end lessonState()
+
+	/**
+	 * How many places of a lesson are still free.
+	 *
+	 * @param array<string, mixed>             $offer     The offer.
+	 * @param array<int, array<string, mixed>> $signUps   The offer's active sign-ups.
+	 * @param string                           $lessonKey The lesson's key.
+	 *
+	 * @return int
+	 */
+	private function freePlaces(array $offer, array $signUps, string $lessonKey): int {
+		$taken = count(array_filter($signUps, fn (array $row): bool => $this->electives->lessonKey(row: $row) === $lessonKey));
+
+		return max(0, (int)($offer['capacityPerLesson'] ?? 0) - $taken);
+	}//end freePlaces()
+
+	/**
+	 * When a lesson's sign-up window opens and closes, and whether it is open now.
+	 *
+	 * @param array<string, mixed> $window The lesson's window.
+	 * @param DateTimeImmutable    $now    Now.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function windowFields(array $window, DateTimeImmutable $now): array {
+		return [
 			'opensAt' => $window['opensAt']?->format(DateTimeInterface::ATOM),
 			'closesAt' => $window['closesAt']?->format(DateTimeInterface::ATOM),
 			'windowOpen' => $this->electives->isOpen(window: $window, now: $now),
 			'opensLater' => ($window['opensAt'] !== null && $window['opensAt'] > $now),
 		];
-	}//end lessonState()
+	}//end windowFields()
 
 	/**
 	 * A learner's display name, or the uid when the account is unknown.
