@@ -1174,7 +1174,7 @@ test('the page at / is the Today dashboard for the teaching roles, in the simple
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
 	)
-	assert.equal(manifestPage.type, 'custom')
+	assert.equal(manifestPage.type, 'dashboard')
 	assert.deepEqual(TODAY.when, { 'user.primaryRole': { in: TODAY_ROLES } })
 	for (const role of ROLES) {
 		const page = build(SIMPLE, role).pages.find(
@@ -1220,7 +1220,7 @@ test('an overlay with a condition is skipped when nothing can judge the conditio
 		fragments: structuredClone(FRAGMENTS),
 		profileFile: structuredClone(SIMPLE),
 	})
-	assert.equal(built.pages.find((page) => page.id === 'Dashboard').type, 'custom')
+	assert.equal(built.pages.find((page) => page.id === 'Dashboard').type, 'dashboard')
 })
 
 test('the Today dashboard holds library widgets only, each laid out once, none overlapping', () => {
