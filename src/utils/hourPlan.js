@@ -304,8 +304,10 @@ export function activitiesCsv(activities, headers) {
 		'teacherIds',
 	]
 	const quote = (value) => {
-		const text = Array.isArray(value) ? value.join(' ') : String(value ?? '')
-		return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+		const joined = Array.isArray(value) ? value.join(' ') : String(value ?? '')
+		// A cell a spreadsheet would run as a formula is written as text.
+		const text = /^[=+\-@\t\r]/.test(joined) ? `'${joined}` : joined
+		return /[",\r\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 	}
 	const lines = [keys.map((k) => quote(headers[k] ?? k)).join(',')]
 	for (const row of activities || []) {

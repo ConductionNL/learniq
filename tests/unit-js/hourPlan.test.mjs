@@ -113,6 +113,17 @@ test('the activities CSV quotes what needs quoting', () => {
 	assert.ok(csv.startsWith('Group,programmeYear'))
 })
 
+test('the activities CSV writes a formula-leading cell as text', () => {
+	const row = (courseName) => ({ cohortName: 'MV2A', programmeYear: 2, courseName, periodCode: 'P1', contactHours: 1, otherHours: 0, activityKind: 'lesson', teacherIds: [] })
+	const cell = (courseName) => activitiesCsv([row(courseName)], {}).split('\n')[1].split(',')[2]
+	assert.equal(cell('=1+1'), "'=1+1")
+	assert.equal(cell('+SUM(A)'), "'+SUM(A)")
+	assert.equal(cell('-2+3'), "'-2+3")
+	assert.equal(cell('@cmd'), "'@cmd")
+	assert.equal(cell('\tx'), "'\tx")
+	assert.ok(activitiesCsv([row('\rx')], {}).includes('"\'\rx"'))
+})
+
 test('a plan without a length has one year, and a period without a label shows its code', () => {
 	assert.deepEqual(planColumns({}), [
 		{ programmeYear: 1, periodCode: null, label: '' },
