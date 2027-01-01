@@ -4,3 +4,4 @@
 - [x] Point the screen at the engine (json output)
 - [x] Export buttons for the engine's writers
 - [x] Remove the browser-side trend code; its test now covers the engine read
+- [x] Figure parity test: the engine trend against the old screen code on the training fixture and a two-teacher fixture (`tests/unit-js/courseQualityParity.test.mjs`)
