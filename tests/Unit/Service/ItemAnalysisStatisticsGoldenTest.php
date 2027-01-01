@@ -78,7 +78,7 @@ class ItemAnalysisStatisticsGoldenTest extends TestCase {
 				['itemId' => 'other', 'response' => ['value' => 'A'], 'autoScore' => $other, 'manualScore' => null],
 			],
 		];
-	}//end attempt()
+	}//end makeAttempt()
 
 	/**
 	 * The service over one assessment, one item and 30 graded attempts.

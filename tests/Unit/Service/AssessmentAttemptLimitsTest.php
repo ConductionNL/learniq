@@ -121,7 +121,7 @@ class AssessmentAttemptLimitsTest extends TestCase {
 			],
 			$override
 		);
-	}//end attempt()
+	}//end makeAttempt()
 
 	/**
 	 * A start with attempts left is let through with the server's stamp; the

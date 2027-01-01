@@ -172,7 +172,7 @@ class PortalAttemptServiceTest extends TestCase {
 				$overrides
 			)
 		);
-	}//end attempt()
+	}//end makeAttempt()
 
 	/**
 	 * Only open tests and the attempt in progress are listed: not a draft, a

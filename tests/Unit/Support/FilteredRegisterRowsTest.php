@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Support;
 
+use PHPUnit\Framework\Attributes\CoversTrait;
 use OCA\Learniq\Support\FilteredRegisterRows;
 use OCA\OpenRegister\Service\ObjectService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(FilteredRegisterRows::class)]
+#[CoversTrait(FilteredRegisterRows::class)]
 class FilteredRegisterRowsTest extends TestCase {
 
 	/**

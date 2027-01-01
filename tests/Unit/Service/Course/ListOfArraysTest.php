@@ -13,14 +13,14 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service\Course;
 
+use PHPUnit\Framework\Attributes\CoversTrait;
 use OCA\Learniq\Service\Course\ListOfArrays;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the ListOfArrays trait.
  */
-#[CoversClass(ListOfArrays::class)]
+#[CoversTrait(ListOfArrays::class)]
 class ListOfArraysTest extends TestCase {
 
 	/**
