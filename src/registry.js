@@ -249,15 +249,6 @@ const GradeImpactDetail = lazyComponent(
 	() => import('./views/GradeImpactDetail.vue'),
 	'GradeImpactDetail',
 )
-// groepsplan: the one genuine new custom view this change adds — resolves
-// each GroupPlanSubgroup member learner's active LearningPlan (if any); the
-// manifest's equality-only filter DSL cannot express the learnerIds
-// array-membership lookup. Every other GroupPlan/GroupPlanSubgroup/
-// GroupPlanEvaluation screen is a declarative manifest page.
-const GroupPlanSubgroupLearnerContext = lazyComponent(
-	() => import('./views/GroupPlanSubgroupLearnerContext.vue'),
-	'GroupPlanSubgroupLearnerContext',
-)
 // learning-progress-and-analytics: cohort x period grade-trend heat map —
 // the one genuine new custom view this change adds.
 const GroupTrendHeatmap = lazyComponent(
@@ -696,7 +687,6 @@ export default {
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
-	GroupPlanSubgroupLearnerContext: page(GroupPlanSubgroupLearnerContext),
 	GroupTrendHeatmap: page(GroupTrendHeatmap),
 	HourPlanActivities: page(HourPlanActivities),
 	HourPlanEditor: page(HourPlanEditor),

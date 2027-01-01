@@ -80,6 +80,10 @@
             "description": "cmi5 launch start and fetch-URL token redemption."
         },
         {
+            "name": "dashboard-roles",
+            "description": "The dashboard views the signed-in user may open."
+        },
+        {
             "name": "lesson-package",
             "description": "Files of a SCORM lesson's unpacked package, for the lesson player."
         },
@@ -342,6 +346,10 @@
         {
             "name": "store-registry-settings",
             "description": "Admin-only read and write of the course registry connection."
+        },
+        {
+            "name": "subgroup-learner-context",
+            "description": "The learners of a group plan subgroup and their active learning plans, for staff."
         },
         {
             "name": "submission-mark",
@@ -1221,6 +1229,51 @@
                 "operationId": "catalogue-sign-up-programme",
                 "summary": "Sign the caller up for a programme",
                 "description": "Sign the caller up for a programme. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "catalogue"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The programme uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/catalogue/programmes/{id}/withdraw": {
+            "post": {
+                "operationId": "catalogue-withdraw-programme",
+                "summary": "Withdraw every sign-up the caller made through a programme",
+                "description": "Withdraw every sign-up the caller made through a programme. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "catalogue"
                 ],
@@ -2592,6 +2645,34 @@
                 }
             }
         },
+        "/dashboard-roles": {
+            "get": {
+                "operationId": "dashboard-roles-roles",
+                "summary": "The dashboard views the signed-in user may open",
+                "description": "The dashboard views the signed-in user may open, highest first, and the one that opens by default. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "dashboard-roles"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/display-screens/{id}/revoke": {
             "post": {
                 "operationId": "display-screen-revoke",
@@ -3638,6 +3719,51 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/group-plan-subgroups/{id}/learner-context": {
+            "get": {
+                "operationId": "subgroup-learner-context-show",
+                "summary": "The learners of a subgroup with their active learning plan",
+                "description": "The learners of a subgroup with their active learning plan, for staff only. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "subgroup-learner-context"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The subgroup.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
