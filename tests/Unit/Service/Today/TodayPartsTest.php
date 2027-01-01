@@ -50,15 +50,6 @@ class TodayPartsTest extends TestCase {
 	}//end parts()
 
 	/**
-	 * The first argument of each case of parts(), for the tests that need no more.
-	 *
-	 * @return array<string, array<int, mixed>>
-	 */
-	public static function partsFirst1(): array {
-		return array_map(static fn (array $case): array => array_slice($case, 0, 1), self::parts());
-	}//end partsFirst1()
-
-	/**
 	 * Every part is its own class and speaks the reader's language.
 	 *
 	 * @param string       $method The TodayParts method.
@@ -80,14 +71,19 @@ class TodayPartsTest extends TestCase {
 	/**
 	 * A part is built afresh on every call, so one Today's part never carries state into the next.
 	 *
-	 * @param string $method The TodayParts method.
+	 * @param string       $method The TodayParts method.
+	 * @param class-string $class  The class the part is built as.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('partsFirst1')]
-	public function testEachCallBuildsAFreshPart(string $method): void {
+	#[DataProvider('parts')]
+	public function testEachCallBuildsAFreshPart(string $method, string $class): void {
 		$parts = new TodayParts(l10n: $this->createMock(type: IL10N::class));
 
-		$this->assertNotSame(expected: $parts->$method(), actual: $parts->$method());
+		$first  = $parts->$method();
+		$second = $parts->$method();
+
+		$this->assertInstanceOf(expected: $class, actual: $first);
+		$this->assertNotSame(expected: $first, actual: $second);
 	}//end testEachCallBuildsAFreshPart()
 }//end class

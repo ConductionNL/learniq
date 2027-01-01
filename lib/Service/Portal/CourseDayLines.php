@@ -98,30 +98,52 @@ class CourseDayLines {
 		}
 
 		if (count($days) > 2) {
-			$byMonth = [];
-			foreach ($days as $day) {
-				$byMonth[self::MONTHS[((int)$day->format('n') - 1)]][] = $day->format('j');
-			}
-
-			$parts = [];
-			foreach ($byMonth as $month => $numbers) {
-				$parts[] = $this->listOf(items: $numbers) . ' ' . $month;
-			}
-
-			return $this->listOf(items: $parts);
+			return $this->monthsLabel(days: $days);
 		}
 
 		$parts = [];
 		foreach ($days as $index => $day) {
-			$next = ($days[$index + 1] ?? null);
 			$parts[] = $this->dayAndDate(day: $day);
-			if ($next !== null && $next->format('Y-m') === $day->format('Y-m')) {
+			if ($this->sameMonth(day: $day, next: ($days[($index + 1)] ?? null)) === true) {
 				$parts[$index] = $this->weekday(day: $day) . ' ' . $day->format('j');
 			}
 		}
 
 		return implode(' en ', $parts);
 	}//end dayLabel()
+
+	/**
+	 * The days grouped by month, "3, 4 en 10 november" or "3 en 4 oktober en 10 november".
+	 *
+	 * @param array<int, DateTimeImmutable> $days The course days.
+	 *
+	 * @return string
+	 */
+	private function monthsLabel(array $days): string {
+		$byMonth = [];
+		foreach ($days as $day) {
+			$byMonth[self::MONTHS[((int)$day->format('n') - 1)]][] = $day->format('j');
+		}
+
+		$parts = [];
+		foreach ($byMonth as $month => $numbers) {
+			$parts[] = $this->listOf(items: $numbers) . ' ' . $month;
+		}
+
+		return $this->listOf(items: $parts);
+	}//end monthsLabel()
+
+	/**
+	 * Whether the next day falls in the same month as the day.
+	 *
+	 * @param DateTimeImmutable      $day  The day.
+	 * @param DateTimeImmutable|null $next The next course day, if any.
+	 *
+	 * @return bool
+	 */
+	private function sameMonth(DateTimeImmutable $day, ?DateTimeImmutable $next): bool {
+		return $next !== null && $next->format('Y-m') === $day->format('Y-m');
+	}//end sameMonth()
 
 	/**
 	 * "08.30 tot 16.30 uur": the first day's start to its end.
@@ -139,16 +161,13 @@ class CourseDayLines {
 		}
 
 		$starts = [];
-		$ends = [];
+		$ends   = [];
 		foreach ($sessions as $session) {
-			$start = $this->date(value: ($session['startsAt'] ?? null));
-			$end = $this->date(value: ($session['endsAt'] ?? null));
-			if ($start === null || $end === null || $start->format('Y-m-d') !== $firstDay->format('Y-m-d')) {
-				continue;
+			$times = $this->timesOn(session: $session, day: $firstDay);
+			if ($times !== null) {
+				$starts[] = $times[0];
+				$ends[]   = $times[1];
 			}
-
-			$starts[] = $start->format('H.i');
-			$ends[] = $end->format('H.i');
 		}
 
 		if ($starts === []) {
@@ -157,6 +176,24 @@ class CourseDayLines {
 
 		return min($starts) . ' tot ' . max($ends) . ' uur';
 	}//end timeLabel()
+
+	/**
+	 * The start and end time ("08.30", "16.30") of a session on the given day; null for another day or a session without times.
+	 *
+	 * @param array<string, mixed> $session The session.
+	 * @param DateTimeImmutable    $day     The day.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private function timesOn(array $session, DateTimeImmutable $day): ?array {
+		$start = $this->date(value: ($session['startsAt'] ?? null));
+		$end   = $this->date(value: ($session['endsAt'] ?? null));
+		if ($start === null || $end === null || $start->format('Y-m-d') !== $day->format('Y-m-d')) {
+			return null;
+		}
+
+		return [$start->format('H.i'), $end->format('H.i')];
+	}//end timesOn()
 
 	/**
 	 * 12.00 on the working day before the first course day: until then the

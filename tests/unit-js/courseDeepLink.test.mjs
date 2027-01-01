@@ -45,6 +45,7 @@ function appRouter() {
 	return createRouter({ history: createMemoryHistory(), routes })
 }
 
+// @spec openspec/specs/navigation/spec.md#scenario-deep-link-to-a-page-survives-the-pipeline-refactor
 test('a course deep link resolves to the Course detail page for its id', () => {
 	const resolved = appRouter().resolve('/courses/some-uuid')
 

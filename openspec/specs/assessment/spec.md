@@ -188,6 +188,7 @@ when one exists.
 - **THEN** the second tab is blocked from rendering assessment items
 - **AND** a `concurrent-session-detected` flag with `severity: "high"` is appended to the `ProctoringSession`
   for review
+<!-- @e2e exclude a browser-storage lock with no screen of its own; covered by tests/unit-js/takeAssessmentFlags.test.mjs 'a second tab is blocked from the items and flagged when another tab holds a live lock' and 'a blocked second tab flags the attempt's session as concurrent, severity high' (node unit tests, npm run test:js-unit; seen red with the lock's freshness window set to zero) -->
 
 ### Requirement: An attempt starts only inside the availability window and with the access code
 The server SHALL refuse to create an `AssessmentResult` (start an attempt) when the current time is before
@@ -590,7 +591,7 @@ model"; PO methodetoetsen scored per subject per block).
 
 ### Requirement: ItemBankDetail exposes a QTI export action
 
-`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 3.0 export package via the
+`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 2.1 export package via the
 already-built `GET /api/assessment/qti-export` route (finding 6.3 — the backend existed with no UI trigger).
 
 #### Scenario: A coordinator exports an item bank as QTI
@@ -599,7 +600,7 @@ already-built `GET /api/assessment/qti-export` route (finding 6.3 — the backen
 
 - **GIVEN** an `ItemBank` with items
 - **WHEN** a coordinator clicks the "Export QTI package" action on `ItemBankDetail`
-- **THEN** a QTI 3.0 ZIP download begins, sourced from the existing `/api/assessment/qti-export` endpoint
+- **THEN** a QTI 2.1 ZIP download begins (`item-bank_<id>_qti21.zip`), sourced from the existing `/api/assessment/qti-export` endpoint
 
 ### Requirement: AssessmentDetail surfaces exam accommodations
 
@@ -951,6 +952,7 @@ A write to `proctoring-session` by a user outside `instructors` and `compliance-
 - **WHEN** the user chooses Annul
 - **THEN** the flag is `annulled`, `reviewedBy` is that user and `reviewedAt` is the server time
 - **AND** the linked `AssessmentResult` is unchanged
+- @e2e exclude covered in part by PHPUnit `ProctoringFlagReviewGuardTest::testStaffDecideAndTheServerStampsWhoDecided`: a compliance officer's annul is stored as `annulled`, with `reviewedBy` the caller and `reviewedAt` the server time over a forged body; the linked `AssessmentResult` is not touched by the guard and is not asserted there
 
 #### Scenario: A decision is not changed afterwards
 

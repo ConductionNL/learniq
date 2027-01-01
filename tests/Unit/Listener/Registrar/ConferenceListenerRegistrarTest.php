@@ -25,6 +25,7 @@ namespace OCA\Learniq\Tests\Unit\Listener\Registrar;
 
 use OCA\Learniq\Listener\ConferenceFreeSlotGenerator;
 use OCA\Learniq\Listener\Registrar\ConferenceListenerRegistrar;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,12 +40,20 @@ class ConferenceListenerRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFreeSlotGeneratorIsWiredToTransitionsOnce(): void {
+		ObjectEventSubscription::reset();
 		$context = $this->createMock(IRegistrationContext::class);
+		// The generator is narrowed to the learniq register, so it goes through
+		// OpenRegister's subscription: the context only gets the proxy listener.
 		$context->expects(self::once())
 			->method('registerEventListener')
-			->with(ObjectTransitionedEvent::class, ConferenceFreeSlotGenerator::class);
+			->with(ObjectTransitionedEvent::class, 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener');
 
 		(new ConferenceListenerRegistrar())->register($context);
+
+		self::assertSame(
+			[['listener' => ConferenceFreeSlotGenerator::class, 'registers' => ['learniq'], 'schemas' => null]],
+			ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class)
+		);
 	}//end testTheFreeSlotGeneratorIsWiredToTransitionsOnce()
 
 	/**
@@ -53,6 +62,7 @@ class ConferenceListenerRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingElseIsRegistered(): void {
+		ObjectEventSubscription::reset();
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects(self::never())->method('registerService');
 		$context->expects(self::never())->method('registerMiddleware');

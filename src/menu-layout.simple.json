@@ -1928,11 +1928,10 @@
 					{
 						"id": "school",
 						"label": "School today",
-						"visibleWhen": {
-							"endpoint": "/apps/learniq/api/today/counts",
-							"field": "role",
-							"op": "eq",
-							"value": "head"
+						"visibleIf": {
+							"user.primaryRole": {
+								"in": ["administration-manager", "team-lead", "admin"]
+							}
 						},
 						"layout": [
 							{
@@ -2336,7 +2335,11 @@
 						],
 						"emptyText": "No placements where you are the school coach"
 					}
-				]
+				],
+				"register": null,
+				"gridFloat": null,
+				"descriptionByRole": null,
+				"descriptionSchool": null
 			}
 		},
 		{

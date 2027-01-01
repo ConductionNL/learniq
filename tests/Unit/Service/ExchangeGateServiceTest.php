@@ -295,6 +295,24 @@ class ExchangeGateServiceTest extends TestCase {
 	}//end testAnSwvFileWaitsForAParent()
 
 	/**
+	 * Once a parent approved the review, the SWV file is no longer held at the parent condition and the gate moves to its next one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-parent-approves
+	 */
+	public function testAnApprovedReviewLetsAnSwvFileThrough(): void {
+		$this->rows['learniq/dossier-review'] = [['id' => 'dr-1', 'exchangeJobId' => 'job-3', 'status' => 'pending']];
+		$this->assertSame('parent-review-pending', $this->gate->evaluate('job-3', 'swv', 'export', 'support-request/sr-1', [])['code']);
+
+		$this->rows['learniq/dossier-review'][0]['status'] = 'approved';
+		$decision = $this->gate->evaluate('job-3', 'swv', 'export', 'support-request/sr-1', []);
+
+		$this->assertNotContains($decision['code'], ['parent-review-pending', 'parent-review-rejected'], 'An approved review is no longer what holds the file.');
+		$this->assertSame('disclosure-undefined', $decision['code'], 'The gate goes on to its next condition.');
+	}//end testAnApprovedReviewLetsAnSwvFileThrough()
+
+	/**
 	 * A partner link awaiting approval blocks its target; a target without one is free.
 	 *
 	 * @return void

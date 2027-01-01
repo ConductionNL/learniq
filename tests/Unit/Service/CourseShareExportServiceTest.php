@@ -137,6 +137,7 @@ class CourseShareExportServiceTest extends TestCase {
 	 * consent record with the confirming user.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-school-leader-sees-who-shared-what
 	 */
 	public function testAnOpenCourseIsStrippedAndRecorded(): void {
 		$package = $this->service($this->openCourse())->buildPackage('course-1', 'docent-07', true, true);

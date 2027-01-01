@@ -44,7 +44,7 @@ const SHAPES = [
 	[{ total: 0 }, { total: 0 }],
 ]
 
-for (const file of ['src/views/GroupPlanSubgroupLearnerContext.vue', 'src/views/PupilDossierTimelineView.vue']) {
+for (const file of ['src/views/PupilDossierTimelineView.vue']) {
 	test(`${file}: fetchSchema reads one schema's rows and throws on a refusal`, async () => {
 		const vm = instanceOf(await loadSfc(file, STUBS), { $route: { query: {}, params: {} } })
 		for (const [json, expected] of SHAPES) {

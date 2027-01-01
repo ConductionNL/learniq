@@ -186,6 +186,7 @@ use OCA\Learniq\Kernel\Contracts\SovereigntyPolicyServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SsoAttributeMappingApplierInterface;
 use OCA\Learniq\Kernel\Contracts\StandbyCalendarInterface;
 use OCA\Learniq\Kernel\Contracts\StoreAccessServiceInterface;
+use OCA\Learniq\Kernel\Contracts\SubgroupLearnerContextServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SubmissionMarkAllocationServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SubmissionMarkReaderInterface;
 use OCA\Learniq\Kernel\Contracts\SubstitutionCandidateServiceInterface;
@@ -466,6 +467,7 @@ final class ContractBindings {
 		SsoAttributeMappingApplierInterface::class => SsoAttributeMappingApplier::class,
 		StandbyCalendarInterface::class => StandbyCalendar::class,
 		StoreAccessServiceInterface::class => StoreAccessService::class,
+		SubgroupLearnerContextServiceInterface::class => SubgroupLearnerContextService::class,
 		SubmissionMarkAllocationServiceInterface::class => SubmissionMarkAllocationService::class,
 		SubmissionMarkReaderInterface::class => SubmissionMarkReader::class,
 		SubstitutionCandidateServiceInterface::class => SubstitutionCandidateService::class,

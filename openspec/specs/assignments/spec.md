@@ -332,6 +332,7 @@ The Submission authorization MUST let every signed-in user create a submission, 
 - **THEN** the draft is created, the file attached and the submission lands in `submitted`
 
 #### Scenario: A learner hands in late work after the deadline
+@e2e exclude Lifecycle guard and portal write; covered by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php (testAfterTheWindowOnlySubmitLatePasses, testRegisterDeclaresSubmitLateIntoLate) and tests/Unit/Service/Portal/PortalSubmissionHandInTest.php (testAfterTheDeadlineLateWorkIsHandedInLate)
 - **GIVEN** an assignment whose deadline has passed and that accepts late work
 - **WHEN** the learner hands in on the hand-in screen
 - **THEN** the screen fires `submitLate`, the submission lands in `late`, and `submit` on the same draft is refused with a reason
@@ -354,6 +355,7 @@ learner who has not handed in, and MUST mark them overdue once `Assignment.dueAt
 section MUST render nothing for a user without the `teacher` or `admin` dashboard view.
 
 #### Scenario: Six of twenty-four have not handed in
+<!-- @e2e exclude covered by tests/unit-js/handInStatus.test.mjs::six of twenty-four have not handed in: 18 handed in, 2 started, 4 not started (node test: the summary counts 18 handed in, 2 started, 4 not started and lists the four learners who have not begun). The rendered section text is not asserted. -->
 
 
 - **GIVEN** an assignment for a cohort of 24 learners, with 18 submissions in `submitted`, `late`
@@ -378,6 +380,7 @@ section MUST render nothing for a user without the `teacher` or `admin` dashboar
 - **THEN** that learner is marked overdue
 
 #### Scenario: A pupil does not see the roster
+<!-- @e2e exclude covered by tests/unit-js/handInStatus.test.mjs::only the teacher and admin views see the roster (node test: the student view alone gets no hand-in status). That the section renders nothing in the browser is not asserted. -->
 
 
 - **GIVEN** a user whose dashboard views are only `student`
@@ -490,7 +493,7 @@ the `instructors`, `compliance-officers` and `team-leads` groups only. When `reo
 Submission's learners MUST receive a `resubmissionRequested` notification.
 
 #### Scenario: A teacher reopens returned work with a new date
-
+@e2e exclude Declared lifecycle transition; covered by tests/Unit/Settings/SubmissionResubmissionRegisterTest.php (testReopenRequiresTheDateAndStaff: returned to draft with the date required; testReopenNotifiesTheLearners)
 
 - **GIVEN** a Submission in `returned`
 - **WHEN** a teacher chooses "Ask to hand in again" and enters a date
@@ -821,6 +824,7 @@ so the guard runs again on the write; a refusal there MUST be answered the same 
 A user in `instructors`, `compliance-officers` or `team-leads` MUST be able to allocate markers to the handed-in submissions of an assignment with `markersPerSubmission` above 1, from the assignment's submissions list, for all submissions at once or for one. Allocation MUST create one `draft` `SubmissionMark` per marker and submission, MUST NOT create a second row for a (marker, submission) pair that already has one, MUST refuse more markers than `markersPerSubmission`, and MUST refuse a marker who is one of the submission's learners.
 
 #### Scenario: A coordinator allocates two markers to every hand-in
+<!-- @e2e exclude partly covered by SubmissionMarkAllocationServiceTest::testAllocatesEveryHandedInSubmissionOnceOnly (phpunit: both markers are allocated to every handed-in submission and a second run adds no row). The "Allocate markers" dialog is not driven by a browser test. -->
 
 - **GIVEN** the assignment "Afstudeerverslag bedrijfskunde" with two markers per submission and twelve handed-in submissions
 - **WHEN** the coordinator opens the submissions list, chooses "Allocate markers", picks j.devries and a.bakker and confirms

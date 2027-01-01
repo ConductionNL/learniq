@@ -78,6 +78,21 @@
         {
             "saveObject": {
                 "object": {
+                    "courseId": "saved-1",
+                    "name": "External tool",
+                    "order": 3,
+                    "contentType": "lti",
+                    "contentRef": "saved-6",
+                    "lifecycle": "draft",
+                    "tenant_id": "t1"
+                },
+                "register": "learniq",
+                "schema": "lesson"
+            }
+        },
+        {
+            "saveObject": {
+                "object": {
                     "title": "Useful link",
                     "kind": "link",
                     "fileRef": "",
@@ -103,7 +118,7 @@
         {
             "saveObject": {
                 "object": {
-                    "itemBankId": "saved-8",
+                    "itemBankId": "saved-9",
                     "title": "Quiz item 1",
                     "interactionType": "choice",
                     "qtiBody": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<assessmentItem xmlns=\"http://www.imsglobal.org/xsd/imsqti_v2p1\" identifier=\"item1\" title=\"Quiz item 1\" adaptive=\"false\" timeDependent=\"false\">\n  <responseDeclaration identifier=\"RESPONSE\" cardinality=\"single\" baseType=\"identifier\">\n    <correctResponse>\n      <value>ChoiceA</value>\n    </correctResponse>\n  </responseDeclaration>\n  <outcomeDeclaration identifier=\"SCORE\" cardinality=\"single\" baseType=\"float\">\n    <defaultValue><value>1</value></defaultValue>\n  </outcomeDeclaration>\n  <itemBody>\n    <p>What is 2 + 2?</p>\n    <choiceInteraction responseIdentifier=\"RESPONSE\" shuffle=\"false\" maxChoices=\"1\">\n      <simpleChoice identifier=\"ChoiceA\">4</simpleChoice>\n      <simpleChoice identifier=\"ChoiceB\">5</simpleChoice>\n    </choiceInteraction>\n  </itemBody>\n</assessmentItem>\n",
@@ -157,7 +172,7 @@
                             "title": "item1.xml",
                             "outcome": "imported",
                             "targetType": "item",
-                            "targetId": "saved-9",
+                            "targetId": "saved-10",
                             "reason": null
                         },
                         {
@@ -175,7 +190,7 @@
                             "title": "weblink1.xml",
                             "outcome": "imported",
                             "targetType": "material",
-                            "targetId": "saved-7",
+                            "targetId": "saved-8",
                             "reason": null
                         },
                         {
@@ -232,7 +247,7 @@
                         "title": "item1.xml",
                         "outcome": "imported",
                         "targetType": "item",
-                        "targetId": "saved-9",
+                        "targetId": "saved-10",
                         "reason": null
                     },
                     {
@@ -250,7 +265,7 @@
                         "title": "weblink1.xml",
                         "outcome": "imported",
                         "targetType": "material",
-                        "targetId": "saved-7",
+                        "targetId": "saved-8",
                         "reason": null
                     },
                     {
@@ -264,7 +279,7 @@
                     }
                 ],
                 "tenant_id": "t1",
-                "id": "saved-10"
+                "id": "saved-11"
             }
         }
     ],

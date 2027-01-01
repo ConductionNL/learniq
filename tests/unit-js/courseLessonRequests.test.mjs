@@ -119,6 +119,7 @@ test('LessonComposer save patches the lesson body', async () => {
 	assert.deepEqual([vm.saveError, vm.saveDone, vm.saving], ['', true, false])
 })
 
+// @spec openspec/specs/course-management/spec.md#scenario-a-pending-draft-blocks-the-save
 test('a pending AI draft blocks the save: nothing is sent and the composer asks to keep or discard it', async () => {
 	const vm = instanceOf(await loadSfc('src/views/LessonComposer.vue', STUBS), { courseId: 'c1', lessonId: 'l1' })
 	vm.blocks = [
@@ -132,6 +133,7 @@ test('a pending AI draft blocks the save: nothing is sent and the composer asks 
 	assert.deepEqual([vm.saveDone, vm.saving], [false, false])
 })
 
+// @spec openspec/specs/course-management/spec.md#scenario-a-teacher-adds-a-suggested-goal
 test('an added suggested goal is saved in competencyIds, and the lifecycle is not sent', async () => {
 	const vm = instanceOf(await loadSfc('src/views/LessonComposer.vue', STUBS), {
 		courseId: 'c1',
