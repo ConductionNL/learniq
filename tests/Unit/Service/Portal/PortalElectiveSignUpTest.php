@@ -359,6 +359,8 @@ class PortalElectiveSignUpTest extends TestCase {
 	 * unknown reason reads as not found.
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-full
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-full-lesson-is-refused
 	 */
 	public function testTheMessagesAreTranslated(): void {
 		self::assertSame(expected: 'nl:This support lesson is full.', actual: $this->service()->message(reason: 'full', user: $this->user));

@@ -58,6 +58,7 @@ final class ColleagueNotesTest extends TestCase {
 	 * A team-visible note from a colleague in the window becomes one row.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-3hv-b-on-monday-mentors-today-lists-what-parents-and-colleagues-wrote-about
 	 */
 	public function testATeamVisibleNoteBecomesARow(): void {
 		$rows = $this->rows(

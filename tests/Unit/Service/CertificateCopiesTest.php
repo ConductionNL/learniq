@@ -125,6 +125,7 @@ class CertificateCopiesTest extends TestCase {
 	 * CalculationEvaluator too (portal-certificates tasks).
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-toms-certificate-on-monday-5-october-2026
 	 */
 	public function testTheExpiryLineReadsInWeeks(): void {
 		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true);

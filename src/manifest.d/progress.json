@@ -3732,10 +3732,20 @@
 		{
 			"id": "EnrolmentForecast",
 			"route": "/reports/enrolment-forecast",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Enrolment forecast",
-			"component": "EnrolmentForecastView",
-			"_note": "timetabling-enrolment-forecast: scenarios on the enrolment-forecast schema; POST /api/enrolment-forecasts/{id}/compute behind report.enrolment-forecast; opened from the Reports page card (category progress)."
+			"_note": "timetabling-enrolment-forecast: scenarios on the enrolment-forecast schema; POST /api/enrolment-forecasts/{id}/compute behind report.enrolment-forecast; opened from the Reports page card (category progress). A type:dashboard page with no grid widgets: the page owns the header; the body is ONE kind:'section' widget (EnrolmentForecastView) because the scenario is one editable record that the compute action posts and rereads.",
+			"config": {
+				"widgets": [],
+				"layout": [],
+				"bodyWidgets": [
+					{
+						"id": "enrolment-forecast",
+						"component": "EnrolmentForecastView",
+						"placement": "after-grid"
+					}
+				]
+			}
 		},
 		{
 			"id": "EvaluationCampaignResults",

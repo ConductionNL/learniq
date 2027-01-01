@@ -155,6 +155,8 @@ class ConferenceSlotBookingStampTest extends TestCase {
 	 * is written.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-guardian-cannot-book-for-another-child
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-guardian-cannot-book-for-another-familys-child
 	 */
 	public function testAGuardianCannotBookForAnotherFamilysChild(): void {
 		$event = $this->booking(child: self::DAAN, guardian: self::FATIMA, slot: self::SLOT_1);
@@ -172,6 +174,7 @@ class ConferenceSlotBookingStampTest extends TestCase {
 	 * school plans the times is refused.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-booking-closes-at-the-declared-close-time
 	 */
 	public function testATimeOutsideTheChildsOfferOrAClosedOrPlannedRoundIsRefused(): void {
 		$this->store->rows['conference-slot'][0]['eligibleLearnerRefs'] = [self::DAAN];
@@ -234,6 +237,7 @@ class ConferenceSlotBookingStampTest extends TestCase {
 	 * refused and the time stays with the first.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-second-booking-of-the-same-time-is-refused
 	 */
 	public function testTheSecondFamilyOnTheSameTimeIsRefused(): void {
 		$first = $this->booking(child: self::VERA, guardian: self::FATIMA, slot: self::SLOT_1);
@@ -254,6 +258,7 @@ class ConferenceSlotBookingStampTest extends TestCase {
 	 * it. The lock refuses the second; the first books.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-two-families-at-the-same-moment
 	 */
 	public function testTwoFamiliesAtTheSameMomentNeverBothGetTheTime(): void {
 		$second = $this->booking(child: self::DAAN, guardian: self::MARK, slot: self::SLOT_1);
