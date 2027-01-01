@@ -39,6 +39,8 @@ The subject choice picker MUST show the time slots of each elective and MUST war
 
 #### Scenario: Two electives overlap
 
+<!-- @e2e exclude pure slot comparison logic; the warning pair and slot are covered by tests/unit-js/electiveSlots.test.mjs ('Scheikunde and Aardrijkskunde in the same Tuesday hour clash, named as the picker words it'). -->
+
 - **GIVEN** a learner choosing Scheikunde and Aardrijkskunde that meet on Tuesday in the third hour
 - **WHEN** the learner selects both
 - **THEN** the picker warns "Scheikunde en Aardrijkskunde zijn op hetzelfde moment: dinsdag 3e uur."

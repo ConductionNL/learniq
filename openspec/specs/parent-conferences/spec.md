@@ -363,6 +363,7 @@ The conference rounds, conference slots and school calendar lists MUST declare t
 - **WHEN** the list renders
 - **THEN** it shows time, teacher, status, start and location
 - **AND** no tenant id, uuid or user id
+<!-- @e2e exclude Covered by node test tests/unit-js/conferenceSlotList.test.mjs (the five columns in order, no id columns) and conferenceScreensReadWords.test.mjs (no code columns, Dutch labels). Not asserted: the rendered table in a browser. -->
 
 #### Scenario: A round's status reads as a word
 - **GIVEN** a round whose lifecycle is `booking-closed`
