@@ -30,7 +30,10 @@ describe('the Teaching activities page', () => {
 		assert.equal(page.type, 'index')
 		assert.equal(page.route, '/teaching-activities')
 		assert.equal(config.entitySource, 'endpoint')
-		assert.equal(config.sourceConfig.url, '/apps/learniq/api/hour-plans/activities')
+		assert.equal(
+			config.sourceConfig.url,
+			'/apps/learniq/api/hour-plans/activities',
+		)
 		assert.equal(config.sourceConfig.rowsPath, 'activities')
 		assert.equal(config.readOnly, true)
 	})
@@ -38,18 +41,30 @@ describe('the Teaching activities page', () => {
 	test('reads the groups without a plan from the answer key the controller returns', () => {
 		assert.equal(config.sourceConfig.notePath, 'cohortsWithoutPlanNames')
 		assert.match(config.sourceConfig.noteText, /\{groups\}/)
-		assert.match(read('lib/Service/HourPlanActivityService.php'), /'cohortsWithoutPlanNames'/)
+		assert.match(
+			read('lib/Service/HourPlanActivityService.php'),
+			/'cohortsWithoutPlanNames'/,
+		)
 	})
 
 	test('shows one column per key of the CSV export', () => {
 		const keys = config.columns.map((column) => column.key)
 		assert.deepEqual(keys, [
-			'cohortName', 'programmeYear', 'courseName', 'periodCode',
-			'contactHours', 'otherHours', 'activityKind', 'teacherIds',
+			'cohortName',
+			'programmeYear',
+			'courseName',
+			'periodCode',
+			'contactHours',
+			'otherHours',
+			'activityKind',
+			'teacherIds',
 		])
 		const controller = read('lib/Controller/HourPlanController.php')
 		for (const key of keys) {
-			assert.ok(controller.includes(`'${key}'`), `the CSV has no column ${key}`)
+			assert.ok(
+				controller.includes(`'${key}'`),
+				`the CSV has no column ${key}`,
+			)
 		}
 	})
 
@@ -67,7 +82,9 @@ describe('the Teaching activities page', () => {
 
 	test('no custom component is left behind', () => {
 		assert.equal(page.component, undefined)
-		assert.ok(!fs.existsSync(path.join(ROOT, 'src/views/HourPlanActivities.vue')))
+		assert.ok(
+			!fs.existsSync(path.join(ROOT, 'src/views/HourPlanActivities.vue')),
+		)
 		assert.ok(!read('src/registry.js').includes('HourPlanActivities'))
 	})
 })
@@ -94,10 +111,15 @@ describe('the export handlers', () => {
 
 	test('the current school year download asks for the current year', () => {
 		handlers.exportCurrentYearActivities()
-		assert.equal(calls.at(-1), `/index.php${ACTIVITIES_CSV_PATH}?academicYear=current`)
+		assert.equal(
+			calls.at(-1),
+			`/index.php${ACTIVITIES_CSV_PATH}?academicYear=current`,
+		)
 	})
 
 	test('the download path is the route the app registers', () => {
-		assert.ok(read('appinfo/routes.php').includes("'/api/hour-plans/activities.csv'"))
+		assert.ok(
+			read('appinfo/routes.php').includes("'/api/hour-plans/activities.csv'"),
+		)
 	})
 })
