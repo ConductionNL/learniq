@@ -236,6 +236,7 @@ open questions are all scored.
 - **GIVEN** a submitted attempt with an unscored essay answer
 - **WHEN** a teacher opens Score open answers from the results list, enters a score and saves
 - **THEN** the attempt's `manualScore` for that item is stored and the attempt can be graded
+@e2e tests/e2e/assessment-scoring.spec.ts
 
 #### Scenario: A finished attempt's answers cannot be changed
 - **GIVEN** a submitted attempt
@@ -613,6 +614,7 @@ accommodation surface on the assessment itself").
 - **GIVEN** an approved `ExamAccommodation` naming a specific `assessmentId`
 - **WHEN** a teacher opens that `Assessment`'s detail page
 - **THEN** the accommodation appears in the assessment's accommodations list
+@e2e tests/e2e/assessment-detail-surfaces.spec.ts
 
 ### Requirement: AssessmentResult tracks referentieniveau
 
@@ -907,12 +909,14 @@ Learniq MUST offer a page at `/assessments/proctoring/review` that lists every `
 - **GIVEN** a native test-mode session with two pending flags and a user in `instructors`
 - **WHEN** the user opens Assessments and chooses "Proctoring review"
 - **THEN** the page lists that session with "2 open flags"
+@e2e tests/e2e/proctoring-review.spec.ts
 
 #### Scenario: A learner does not see the entry
 
 - **GIVEN** a user in no staff group
 - **WHEN** the user opens the navigation
 - **THEN** no proctoring review entry is shown
+@e2e tests/e2e/proctoring-review.spec.ts
 
 ### Requirement: Each session card says whose test it was and what happened
 
@@ -923,12 +927,14 @@ A session card MUST show the assessment title, the learner's display name, the p
 - **GIVEN** a `tab-hidden` flag at 10.14 on an attempt that started at 10.02
 - **WHEN** the reviewer opens the queue
 - **THEN** the flag reads "Switched tab or minimised the window" with "12 minutes in"
+@e2e tests/e2e/proctoring-flag-decisions.spec.ts
 
 #### Scenario: A decided flag shows who decided
 
 - **GIVEN** a flag Pieter Jansen allowed on 6 October at 15.20
 - **WHEN** another reviewer opens the session
 - **THEN** the flag reads "Allowed by Pieter Jansen on 6 October" and offers no buttons
+@e2e tests/e2e/proctoring-review.spec.ts
 
 ### Requirement: Only staff decide a flag, and the server records who did
 
@@ -939,12 +945,14 @@ A write to `proctoring-session` by a user outside `instructors` and `compliance-
 - **GIVEN** a learner with an active session holding a pending `fullscreen-exit` flag
 - **WHEN** the learner PATCHes the session with that flag's `reviewDecision` set to `allowed`
 - **THEN** the write is refused and the flag stays `pending`
+@e2e tests/e2e/proctoring-review.spec.ts
 
 #### Scenario: Native test mode still appends a flag
 
 - **GIVEN** a learner with an active session
 - **WHEN** the browser appends a new `window-blur` flag with `reviewDecision: "pending"`
 - **THEN** the write is accepted
+@e2e tests/e2e/proctoring-review.spec.ts
 
 #### Scenario: A reviewer annuls a flag
 
@@ -952,13 +960,14 @@ A write to `proctoring-session` by a user outside `instructors` and `compliance-
 - **WHEN** the user chooses Annul
 - **THEN** the flag is `annulled`, `reviewedBy` is that user and `reviewedAt` is the server time
 - **AND** the linked `AssessmentResult` is unchanged
-- @e2e exclude covered in part by PHPUnit `ProctoringFlagReviewGuardTest::testStaffDecideAndTheServerStampsWhoDecided`: a compliance officer's annul is stored as `annulled`, with `reviewedBy` the caller and `reviewedAt` the server time over a forged body; the linked `AssessmentResult` is not touched by the guard and is not asserted there
+@e2e tests/e2e/proctoring-flag-decisions.spec.ts
 
 #### Scenario: A decision is not changed afterwards
 
 - **GIVEN** a flag already `allowed`
 - **WHEN** a staff user writes `annulled` on it
 - **THEN** the write is refused
+@e2e tests/e2e/proctoring-flag-decisions.spec.ts
 
 ### Requirement: Items in an item bank are reused by more than one test
 

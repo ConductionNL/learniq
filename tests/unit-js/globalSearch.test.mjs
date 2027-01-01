@@ -16,12 +16,14 @@ import {
 	STAFF_ROLES,
 } from '../../src/utils/globalSearch.js'
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-blank-term-builds-no-requests
 test('a blank search term builds no requests', () => {
 	assert.deepEqual(buildGlobalSearchRequests(''), [])
 	assert.deepEqual(buildGlobalSearchRequests('   '), [])
 	assert.deepEqual(buildGlobalSearchRequests(undefined), [])
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-real-term-builds-one-learner-profile-and-one-cohort-request
 test('a real term builds exactly one learner-profile and one cohort request, both searchable schemas', () => {
 	const requests = buildGlobalSearchRequests(' Bram ')
 	assert.equal(requests.length, 2)
@@ -53,6 +55,7 @@ test('limit defaults to 8 and a caller-supplied limit is honoured', () => {
 	assert.ok(garbageRequests.every((r) => r.params._limit === 8))
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-row-with-no-roles-set-defaults-to-learner
 test('classifyPersonKind: no roles at all defaults to learner, not staff', () => {
 	assert.equal(classifyPersonKind(undefined), 'learner')
 	assert.equal(classifyPersonKind(null), 'learner')
@@ -67,6 +70,7 @@ test('classifyPersonKind: a guardian (parent role) is not classified as staff', 
 	assert.equal(classifyPersonKind(['parent']), 'learner')
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-every-declared-staff-role-classifies-as-staff-not-learner
 test('classifyPersonKind: every declared staff role classifies as staff', () => {
 	for (const role of STAFF_ROLES) {
 		assert.equal(classifyPersonKind([role]), 'staff', `role "${role}" MUST classify as staff`)

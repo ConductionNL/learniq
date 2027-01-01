@@ -545,7 +545,7 @@ The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block
 - AND the task opens the booking page
 
 #### Scenario: No open round, no task block
-<!-- @e2e exclude partly covered by tests/Unit/Portal/GuardianTasksAndSelfAssessmentTest.php::testTheGuardianTaskIsOnePerChildAndNamesTheChild (phpunit): the overview's tasks block reads only open invitations (filter status open), so with no open round it has no row; that an empty tasks block is not shown is portaliq's tasks component and is not driven -->
+<!-- @e2e exclude partly covered by tests/Unit/Portal/GuardianTasksAndSelfAssessmentTest.php::testTheGuardianTaskIsOnePerChildAndNamesTheChild and tests/Unit/Portal/GuardianNoOpenRoundTaskTest.php::testNoOpenRoundLeavesTheTaskBlockWithNothingToShow (phpunit): the overview's tasks block reads only open invitations (filter status open), so with no open round it has no row; that an empty tasks block is not shown is portaliq's tasks component and is not driven -->
 - GIVEN no conference round in `booking-open` for any of her children
 - WHEN the guardian opens `/mijn`
 - THEN no task block shows

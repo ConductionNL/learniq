@@ -11046,10 +11046,115 @@
 		{
 			"id": "HourPlanActivities",
 			"route": "/teaching-activities",
-			"type": "custom",
+			"type": "index",
 			"title": "Teaching activities",
-			"component": "HourPlanActivities",
-			"_note": "timetabling-multi-year-hour-plan: the teaching activities a school year needs, derived from the hour plans by GET /api/hour-plans/activities, with CSV export for the timetabling system."
+			"config": {
+				"_note": "timetabling-multi-year-hour-plan: the teaching activities a school year needs, derived from the hour plans by GET /api/hour-plans/activities (HourPlanController), a row per group, course and period. The quick filters pick the school year, the five the old page's picker offered (the endpoint's academicYear parameter: empty is the next school year; current, previous, two-years-ago and after-next are relative to today). The Period column reads periodLabel, which the endpoint fills with Whole year when a line has no period. The groups whose programme has no active plan for their intake year are named above the rows, so a missing plan does not read as nothing to schedule. The two header actions download GET /api/hour-plans/activities.csv for the timetabling system (handlers exportNextYearActivities and exportCurrentYearActivities, wired in App.vue). Read only: the hour plans are edited on their own page, and Learniq places nothing in a week or a room. spec: openspec/specs/school-structure/spec.md#requirement-learniq-lists-the-teaching-activities-a-school-year-needs",
+				"showTitle": true,
+				"readOnly": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/hour-plans/activities",
+					"rowsPath": "activities",
+					"notePath": "cohortsWithoutPlanNames",
+					"noteText": "These groups have no active hour plan for their intake year: {groups}",
+					"refusedText": "Only teachers, team leads and compliance officers can read the teaching activities."
+				},
+				"columns": [
+					{
+						"key": "cohortName",
+						"label": "Group"
+					},
+					{
+						"key": "programmeYear",
+						"label": "Year of the programme"
+					},
+					{
+						"key": "courseName",
+						"label": "Course"
+					},
+					{
+						"key": "periodLabel",
+						"label": "Period"
+					},
+					{
+						"key": "contactHours",
+						"label": "Contact hours"
+					},
+					{
+						"key": "otherHours",
+						"label": "Other hours"
+					},
+					{
+						"key": "activityKind",
+						"label": "Kind of activity",
+						"enum": [
+							"lesson",
+							"practical",
+							"work-placement",
+							"self-study",
+							"exam"
+						],
+						"enumLabels": {
+							"lesson": "Lesson",
+							"practical": "Practical",
+							"work-placement": "Work placement",
+							"self-study": "Self study",
+							"exam": "Exam"
+						}
+					},
+					{
+						"key": "teacherIds",
+						"label": "Teachers",
+						"sortable": false
+					}
+				],
+				"quickFilters": [
+					{
+						"label": "Next school year",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "This school year",
+						"filter": {
+							"academicYear": "current"
+						}
+					},
+					{
+						"label": "Previous school year",
+						"filter": {
+							"academicYear": "previous"
+						}
+					},
+					{
+						"label": "Two school years ago",
+						"filter": {
+							"academicYear": "two-years-ago"
+						}
+					},
+					{
+						"label": "School year after next",
+						"filter": {
+							"academicYear": "after-next"
+						}
+					}
+				],
+				"headerActions": [
+					{
+						"id": "export-next-year-activities",
+						"label": "Export next school year as CSV",
+						"icon": "Download",
+						"handler": "exportNextYearActivities"
+					},
+					{
+						"id": "export-current-year-activities",
+						"label": "Export this school year as CSV",
+						"icon": "Download",
+						"handler": "exportCurrentYearActivities"
+					}
+				]
+			}
 		},
 		{
 			"id": "RoomUtilisationReport",

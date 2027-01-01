@@ -87,9 +87,10 @@ class HourPlanController extends Controller {
 	 *
 	 * Without a school year it answers the next one, the year being planned,
 	 * counted from the day the school's year starts (`school_year_start`).
-	 * Every answer names `currentAcademicYear`, the year today falls in.
+	 * `current` reads the year today falls in. Every answer names
+	 * `currentAcademicYear`, the year today falls in.
 	 *
-	 * @param string $academicYear The school year, `YYYY-YYYY`; empty for the next one.
+	 * @param string $academicYear The school year, `YYYY-YYYY`; `current` for this one; empty for the next one.
 	 *
 	 * @return JSONResponse 200 with `academicYear`, `currentAcademicYear`, `activities` and `cohortsWithoutPlan`;
 	 *                      400 for an unreadable year; 401 without a user; 403 outside the staff groups.
@@ -116,7 +117,7 @@ class HourPlanController extends Controller {
 	 * comma, semicolon, quote or line break is quoted, and a value a
 	 * spreadsheet would read as a formula starts with an apostrophe.
 	 *
-	 * @param string $academicYear The school year, `YYYY-YYYY`; empty for the next one.
+	 * @param string $academicYear The school year, `YYYY-YYYY`; `current` for this one; empty for the next one.
 	 *
 	 * @return DataDownloadResponse|JSONResponse 200 with `teaching-activities-<year>.csv`;
 	 *                                           400 for an unreadable year; 401 without a user; 403 outside the staff groups.
@@ -181,9 +182,11 @@ class HourPlanController extends Controller {
 	/**
 	 * Check the caller and read the activities of a school year.
 	 *
-	 * @param string $academicYear The school year, `YYYY-YYYY`; empty for the next one.
+	 * @param string $academicYear The school year, `YYYY-YYYY`; `current` for this one; empty for the next one.
 	 *
 	 * @return array<string,mixed>|JSONResponse The answer, or the refusal to send.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
 	 */
 	private function readYear(string $academicYear): array|JSONResponse {
 		$refusal = $this->refusal();
@@ -191,18 +194,76 @@ class HourPlanController extends Controller {
 			return $refusal;
 		}
 
-		$current = $this->schoolYear->yearOf(date: $this->time->getDateTime()->format('Y-m-d'));
-		if ($academicYear === '') {
-			$first        = ((int) substr($current, 0, 4) + 1);
-			$academicYear = sprintf('%04d-%04d', $first, $first + 1);
-		}
-
+		$current      = $this->schoolYear->yearOf(date: $this->time->getDateTime()->format('Y-m-d'));
+		$academicYear = $this->askedYear(academicYear: $academicYear, current: $current);
 		if ($this->activities->intakeYearOf(academicYear: $academicYear, programmeYear: 1) === null) {
 			return new JSONResponse(data: ['error' => 'The school year must read like 2026-2027.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		return ($this->activities->forYear(academicYear: $academicYear) + ['currentAcademicYear' => $current]);
+		return $this->withPeriodLabels(year: ($this->activities->forYear(academicYear: $academicYear) + ['currentAcademicYear' => $current]));
 	}//end readYear()
+
+	/**
+	 * The activities of a year, each with the label its period column shows.
+	 *
+	 * @param array<string,mixed> $year The answer of the activities service.
+	 *
+	 * @return array<string,mixed> The same answer with a `periodLabel` on every activity.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	private function withPeriodLabels(array $year): array {
+		foreach (($year['activities'] ?? []) as $index => $row) {
+			$year['activities'][$index]['periodLabel'] = $this->periodLabel(periodCode: (string) ($row['periodCode'] ?? ''));
+		}
+
+		return $year;
+	}//end withPeriodLabels()
+
+	/**
+	 * What the period column shows: the period code, or "Whole year" for a line with none.
+	 *
+	 * @param string $periodCode The period code, possibly empty.
+	 *
+	 * @return string The label.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	private function periodLabel(string $periodCode): string {
+		if ($periodCode === '') {
+			return $this->l10n->t('Whole year');
+		}
+
+		return $periodCode;
+	}//end periodLabel()
+
+	/**
+	 * The school year a caller asked for: a year like 2026-2027, or a word relative to today.
+	 *
+	 * The words are `two-years-ago`, `previous`, `current`, `after-next` and, for no year at all, the next one.
+	 *
+	 * @param string $academicYear The asked year.
+	 * @param string $current      The school year today falls in.
+	 *
+	 * @return string The year to read.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	private function askedYear(string $academicYear, string $current): string {
+		$offsets = [
+			'two-years-ago' => -2,
+			'previous'      => -1,
+			'current'       => 0,
+			''              => 1,
+			'after-next'    => 2,
+		];
+		if (isset($offsets[$academicYear]) === false) {
+			return $academicYear;
+		}
+
+		$first = ((int) substr($current, 0, 4) + $offsets[$academicYear]);
+		return sprintf('%04d-%04d', $first, $first + 1);
+	}//end askedYear()
 
 	/**
 	 * The refusal for a caller who may not read the activities, or null.

@@ -747,7 +747,7 @@ For a school year, learniq MUST list per cohort the hour plan lines that apply t
 <!-- @e2e exclude covered by HourPlanActivityServiceTest::testActivitiesOfASchoolYear (phpunit) and tests/unit-js/hourPlan.test.mjs 'the activities CSV quotes what needs quoting' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** cohort "MV2A" in its second year and an active hour plan for its intake
-- **WHEN** a timetabler opens "Teaching activities", picks 2026-2027 and exports
+- **WHEN** a timetabler opens "Teaching activities", picks "This school year" (the endpoint reads `academicYear=current`; no year means the next school year, a year like 2026-2027 names one) and exports
 - **THEN** the file holds a row per course of year two for MV2A with its period, contact hours and teacher
 
 #### Scenario: A learner cannot read the activity list
