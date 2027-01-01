@@ -29,7 +29,7 @@ use OCA\Learniq\Service\SubgroupLearnerContextService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * Tests for SubgroupLearnerContextService.
@@ -48,7 +48,7 @@ class SubgroupLearnerContextServiceTest extends TestCase {
 	private function service(?array $subgroup, array $plans = [], bool $throws = false): SubgroupLearnerContextService {
 		$store = $this->createMock(ObjectService::class);
 		if ($throws === true) {
-			$store->method('find')->willThrowException(new RuntimeException('gone'));
+			$store->method('find')->willThrowException(new DoesNotExistException('gone'));
 		} else {
 			$store->method('find')->willReturn($subgroup === null ? null : OrEntityFactory::make($subgroup, 'group-plan-subgroup'));
 		}

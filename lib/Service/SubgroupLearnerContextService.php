@@ -29,9 +29,8 @@ namespace OCA\Learniq\Service;
 
 use OCA\Learniq\Kernel\Contracts\SubgroupLearnerContextServiceInterface;
 use OCA\Learniq\Support\SerialisedRow;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Support\SystemRowRead;
 use OCA\OpenRegister\Service\ObjectService;
-use Throwable;
 
 /**
  * Pairs the learners of a subgroup with their active learning plans.
@@ -73,69 +72,55 @@ class SubgroupLearnerContextService implements SubgroupLearnerContextServiceInte
 	 */
 	#[\Override]
 	public function read(string $subgroupId): ?array {
-		$subgroup = $this->readSubgroup(subgroupId: $subgroupId);
+		$subgroup = (new SystemRowRead(objects: $this->objectService))->byId(schema: 'group-plan-subgroup', id: $subgroupId);
 		if ($subgroup === null) {
 			return null;
-		}
-
-		$learnerIds = [];
-		foreach ((array)($subgroup['learnerIds'] ?? []) as $learnerId) {
-			if (is_string($learnerId) === true && $learnerId !== '') {
-				$learnerIds[] = $learnerId;
-			}
-		}
-
-		$plans = [];
-		if ($learnerIds !== []) {
-			$plans = $this->activePlansByLearner();
-		}
-
-		$members = [];
-		foreach ($learnerIds as $learnerId) {
-			$plan      = ($plans[$learnerId] ?? null);
-			$members[] = [
-				'learnerId'     => $learnerId,
-				'hasActivePlan' => $plan !== null,
-				'planKind'      => (string)($plan['kind'] ?? ''),
-				'planId'        => (string)($plan['id'] ?? ($plan['uuid'] ?? '')),
-			];
 		}
 
 		return [
 			'id'      => $subgroupId,
 			'name'    => (string)($subgroup['name'] ?? ''),
-			'members' => $members,
+			'members' => $this->members(learnerIds: $this->learnerIdsOf(subgroup: $subgroup)),
 		];
 	}//end read()
 
 	/**
-	 * The subgroup, or null when it does not exist.
+	 * The learner ids of a subgroup, without blanks.
 	 *
-	 * @param string $subgroupId The GroupPlanSubgroup.
+	 * @param array<string, mixed> $subgroup The subgroup row.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return array<int, string>
 	 */
-	private function readSubgroup(string $subgroupId): ?array {
-		if ($subgroupId === '') {
-			return null;
+	private function learnerIdsOf(array $subgroup): array {
+		$learnerIds = array_filter((array)($subgroup['learnerIds'] ?? []), 'is_string');
+
+		return array_values(array_filter($learnerIds, static fn (string $id): bool => $id !== ''));
+	}//end learnerIdsOf()
+
+	/**
+	 * Each learner with their active plan, if any.
+	 *
+	 * @param array<int, string> $learnerIds The learners.
+	 *
+	 * @return array<int, array{learnerId: string, hasActivePlan: bool, planKind: string, planId: string}>
+	 */
+	private function members(array $learnerIds): array {
+		if ($learnerIds === []) {
+			return [];
 		}
 
-		try {
-			$object = $this->objectService->find(
-				id: $subgroupId,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: 'group-plan-subgroup'),
-				_rbac: false
-			);
-		} catch (Throwable) {
-			return null;
-		}
+		$plans = $this->activePlansByLearner();
 
-		if ($object === null) {
-			return null;
-		}
-
-		return (new SerialisedRow())->asArray(object: $object);
-	}//end readSubgroup()
+		return array_map(
+			static fn (string $learnerId): array => [
+				'learnerId'     => $learnerId,
+				'hasActivePlan' => isset($plans[$learnerId]),
+				'planKind'      => (string)($plans[$learnerId]['kind'] ?? ''),
+				'planId'        => (string)($plans[$learnerId]['id'] ?? ($plans[$learnerId]['uuid'] ?? '')),
+			],
+			$learnerIds
+		);
+	}//end members()
 
 	/**
 	 * The active learning plans, by learner. The first plan of a learner wins.
