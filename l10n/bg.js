@@ -593,7 +593,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Всички ваши класове: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Вашият менторски клас %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Клас %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n със сигнал","%n със сигнал"]
+        "_%n with a signal_::_%n with a signal_": ["%n със сигнал","%n със сигнал"],
+        "Download {format}": "Изтегляне на {format}",
+        "The export could not be made.": "Експортът не можа да бъде създаден."
     },
     "nplurals=2; plural=(n != 1);"
 )

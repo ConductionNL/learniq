@@ -737,7 +737,9 @@
         "_%n with a signal_::_%n with a signal_": [
             "Sinyali olan %n",
             "Sinyali olan %n"
-        ]
+        ],
+        "Download {format}": "{format} indir",
+        "The export could not be made.": "Dışa aktarma oluşturulamadı."
     },
     "plurals": null
 }

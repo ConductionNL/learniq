@@ -792,7 +792,9 @@
             "%n ar signālu",
             "%n ar signālu",
             "%n ar signālu"
-        ]
+        ],
+        "Download {format}": "Lejupielādēt {format}",
+        "The export could not be made.": "Eksportu neizdevās izveidot."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

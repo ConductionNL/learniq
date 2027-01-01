@@ -11622,6 +11622,7 @@ OC.L10N.register(
         "No assessments yet": "Nog geen toetsen",
         "No learning plans yet": "Nog geen leerplannen",
         "Due date": "Uiterste datum",
+        "Download {format}": "{format} downloaden",
         "Not open because": "Niet open omdat",
         "You chose this keuzedeel.": "Je hebt dit keuzedeel gekozen.",
         "Not chosen": "Niet gekozen",

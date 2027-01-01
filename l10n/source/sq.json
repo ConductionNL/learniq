@@ -738,7 +738,9 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n me sinjal",
             "%n me sinjal"
-        ]
+        ],
+        "Download {format}": "Shkarko {format}",
+        "The export could not be made.": "Eksporti nuk mund të krijohej."
     },
     "plurals": null
 }

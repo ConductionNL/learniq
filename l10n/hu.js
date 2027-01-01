@@ -593,7 +593,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Az összes osztálya: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Az Ön osztálya %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "%1$s osztály: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n jelzéssel","%n jelzéssel"]
+        "_%n with a signal_::_%n with a signal_": ["%n jelzéssel","%n jelzéssel"],
+        "Download {format}": "{format} letöltése",
+        "The export could not be made.": "Az exportálás nem sikerült."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -593,7 +593,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Όλα τα τμήματά σας: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Το τμήμα σας ως μέντορας %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Τμήμα %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n με σήμα","%n με σήμα"]
+        "_%n with a signal_::_%n with a signal_": ["%n με σήμα","%n με σήμα"],
+        "Download {format}": "Λήψη {format}",
+        "The export could not be made.": "Δεν ήταν δυνατή η δημιουργία της εξαγωγής."
     },
     "nplurals=2; plural=(n != 1);"
 )

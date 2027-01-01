@@ -593,7 +593,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Visos jūsų klasės: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Jūsų auklėjamoji klasė %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Klasė %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n su signalu","%n su signalu","%n su signalu"]
+        "_%n with a signal_::_%n with a signal_": ["%n su signalu","%n su signalu","%n su signalu"],
+        "Download {format}": "Atsisiųsti {format}",
+        "The export could not be made.": "Nepavyko sukurti eksporto."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

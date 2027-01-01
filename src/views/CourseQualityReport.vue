@@ -139,6 +139,21 @@
 					<NcButton variant="secondary" @click="draftImprovementAction">
 						{{ t('learniq', 'Draft improvement action') }}
 					</NcButton>
+
+					<div class="course-quality-report__exports">
+						<NcButton
+							v-for="format in exportFormats"
+							:key="format"
+							variant="tertiary"
+							:disabled="exporting"
+							@click="exportReport(format)">
+							{{
+								t('learniq', 'Download {format}', {
+									format: format.toUpperCase(),
+								})
+							}}
+						</NcButton>
+					</div>
 				</template>
 			</template>
 		</template>
@@ -148,9 +163,13 @@
 <script>
 import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import {
+	EXPORT_FORMATS,
+	exportFilename,
+	exportRequest,
 	rowsForTeacher,
 	teachersOf,
 	trendRequest,
@@ -174,6 +193,8 @@ export default {
 		return {
 			loadingCourses: true,
 			loadingReport: false,
+			exporting: false,
+			exportFormats: EXPORT_FORMATS,
 			courses: [],
 			campaigns: [],
 			selectedCourseId: '',
@@ -411,6 +432,40 @@ export default {
 		},
 
 		/**
+		 * Download the whole course quality report in one of the engine's
+		 * writers; the engine applies the reader's rights to the file too.
+		 *
+		 * @param {string} format One of EXPORT_FORMATS.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/course-quality-report-template/specs/course-evaluation/spec.md
+		 */
+		async exportReport(format) {
+			this.exporting = true
+			try {
+				const response = await axios.post(
+					generateUrl('/apps/openregister/api/reports/generate'),
+					exportRequest(this.selectedCourseId, format),
+					{ responseType: 'blob' },
+				)
+				const link = document.createElement('a')
+				link.href = URL.createObjectURL(response.data)
+				link.download = exportFilename(
+					response.headers?.['content-disposition'],
+					this.selectedCourseId,
+					format,
+				)
+				link.click()
+				URL.revokeObjectURL(link.href)
+			} catch (err) {
+				// eslint-disable-next-line no-console
+				console.error('[CourseQualityReport] export error', err)
+				showError(this.t('learniq', 'The export could not be made.'))
+			} finally {
+				this.exporting = false
+			}
+		},
+
+		/**
 		 * Navigate to the ImprovementAction create route, pre-filled with
 		 * the selected course and (best-effort resolved) campaign via query
 		 * params — CnDetailPage's isCreateMode reads these and filters them
@@ -462,6 +517,13 @@ export default {
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
 	margin-top: 4px;
+}
+
+.course-quality-report__exports {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--default-grid-baseline, 8px);
+	margin-top: calc(var(--default-grid-baseline, 8px) * 2);
 }
 
 .course-quality-report__field {

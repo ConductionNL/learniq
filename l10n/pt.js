@@ -593,7 +593,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Todas as suas turmas: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "A sua turma de tutoria %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Turma %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n com um sinal","%n com um sinal"]
+        "_%n with a signal_::_%n with a signal_": ["%n com um sinal","%n com um sinal"],
+        "Download {format}": "Transferir {format}",
+        "The export could not be made.": "Não foi possível criar a exportação."
     },
     "nplurals=2; plural=(n != 1);"
 )

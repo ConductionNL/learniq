@@ -593,7 +593,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Kõik teie klassid: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Teie juhatatav klass %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Klass %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n signaaliga","%n signaaliga"]
+        "_%n with a signal_::_%n with a signal_": ["%n signaaliga","%n signaaliga"],
+        "Download {format}": "Laadi alla {format}",
+        "The export could not be made.": "Eksporti ei õnnestunud luua."
     },
     "nplurals=2; plural=(n != 1);"
 )

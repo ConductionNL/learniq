@@ -738,7 +738,9 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n með merki",
             "%n með merki"
-        ]
+        ],
+        "Download {format}": "Sækja {format}",
+        "The export could not be made.": "Ekki tókst að búa til útflutninginn."
     },
     "plurals": null
 }

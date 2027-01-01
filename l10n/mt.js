@@ -593,7 +593,9 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Il-klassijiet kollha tiegħek: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Il-klassi tal-mentor tiegħek %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Klassi %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n b'sinjal","%n b'sinjal","%n b'sinjal","%n b'sinjal"]
+        "_%n with a signal_::_%n with a signal_": ["%n b'sinjal","%n b'sinjal","%n b'sinjal","%n b'sinjal"],
+        "Download {format}": "Niżżel {format}",
+        "The export could not be made.": "L-esportazzjoni ma setgħetx issir."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

@@ -738,7 +738,9 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n med et signal",
             "%n med et signal"
-        ]
+        ],
+        "Download {format}": "Last ned {format}",
+        "The export could not be made.": "Eksporten kunne ikke lages."
     },
     "plurals": null
 }
