@@ -371,10 +371,6 @@ const MyEvaluationsView = lazyComponent(
 	() => import('./views/MyEvaluationsView.vue'),
 	'MyEvaluationsView',
 )
-const MyKeuzedelen = lazyComponent(
-	() => import('./views/MyKeuzedelen.vue'),
-	'MyKeuzedelen',
-)
 // portable-learning-record: the three genuine new custom views this change
 // adds — the learner's aggregate dashboard + export/share actions, the
 // coordinator's prior-record upload + live coverage report, and the public
@@ -704,7 +700,6 @@ export default {
 	CoursePreviewView: page(CoursePreviewView),
 	AllocateMarkersView: page(AllocateMarkersView),
 	MyLearningRecordView: page(MyLearningRecordView),
-	MyKeuzedelen: page(MyKeuzedelen),
 	MyTimetable: page(MyTimetable),
 	PeerReviewMarkingView: page(PeerReviewMarkingView),
 	// The People dashboard's fast finder (learniq#4154). It searches several

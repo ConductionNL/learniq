@@ -7690,7 +7690,10 @@
         "No assignments yet": "Nog geen opdrachten",
         "No assessments yet": "Nog geen toetsen",
         "No learning plans yet": "Nog geen leerplannen",
-        "Due date": "Uiterste datum"
+        "Due date": "Uiterste datum",
+        "Not open because": "Niet open omdat",
+        "You chose this keuzedeel.": "Je hebt dit keuzedeel gekozen.",
+        "Not chosen": "Niet gekozen"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
