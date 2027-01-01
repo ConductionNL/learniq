@@ -58,6 +58,7 @@ class ConferenceInvitationsTest extends TestCase {
 	 * other open; every row passes the real schema fragment.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fatimas-overview
 	 */
 	public function testEachInvitedChildGetsARowAndOnlyTheOneWithoutATimeIsOpen(): void {
 		$writes = ConferenceInvitations::writesFor(round: $this->round(), takenRefs: [self::VERA], existing: []);
@@ -120,6 +121,8 @@ class ConferenceInvitationsTest extends TestCase {
 	 * id. Another round's invitation carries none of it.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fenna-reads-her-mentors-message-and-chooses-a-time
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-parent-evening-sends-no-pupil-message
 	 */
 	public function testARoundPupilsBookGivesHerAMessageWithChooseATime(): void {
 		$round = array_merge(

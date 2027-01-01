@@ -138,6 +138,7 @@ class ExchangeControllersTest extends TestCase {
 	 * A coordinator checks why a job waits: the decision, never the records.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-a-coordinator-checks-why-a-job-waits
 	 */
 	public function testACoordinatorChecksWhyAJobWaits(): void {
 		$response = $this->gateController(['id' => 'job-1', 'ownerApp' => 'learniq', 'exchangeTarget' => 'bron-rod', 'exchangeDirection' => 'export'])->show('job-1');
@@ -296,6 +297,7 @@ class ExchangeControllersTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-a-user-requests-an-export-to-a-chosen-target-from-the-data-exchange-page
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-an-administrator-sends-pupil-data-to-rod
 	 */
 	public function testACohortIsSentToRod(): void {
 		$this->params = ['target' => 'bron-rod', 'cohortId' => 'cohort-4'];
@@ -324,6 +326,7 @@ class ExchangeControllersTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-a-user-requests-an-export-to-a-chosen-target-from-the-data-exchange-page
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-a-user-without-the-right
 	 */
 	public function testAUserWithoutTheRightIsRefused(): void {
 		$this->params = ['target' => 'bron-rod'];

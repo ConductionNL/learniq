@@ -197,6 +197,7 @@ class ContributionRaiserTest extends TestCase {
 	 * A group fee goes to the first guardian with an e-mail, the learner is the beneficiary, and the payload follows the contract.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-the-ouderbijdrage-goes-to-the-parents-of-group-7a
 	 */
 	public function testAGroupFeeIsRaisedForTheGuardiansOfItsLearners(): void {
 		$result = $this->makeRaiser()->raise(feeItem: $this->schoolkassa(), administrationId: 'adm-school-1', options: ['dueDate' => '2026-11-01']);
@@ -225,6 +226,7 @@ class ContributionRaiserTest extends TestCase {
 	 * A paid course charges its live enrolments, the adult learner pays, and a pending entitlement carries the request.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-a-paid-course-waits-for-its-payment
 	 */
 	public function testAPaidCourseCreatesAPendingEntitlementLinkedToTheRequest(): void {
 		$result = $this->makeRaiser()->raise(feeItem: $this->paidCourse(), administrationId: 'adm-bedrijf');
@@ -248,6 +250,7 @@ class ContributionRaiserTest extends TestCase {
 	 * Raising twice is safe: shillinq skips, and no second entitlement appears.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-raising-twice-is-safe
 	 */
 	public function testRaisingTwiceIsSafe(): void {
 		$raiser = $this->makeRaiser();

@@ -64,6 +64,8 @@ class TimetableOnlineLessonLinkTest extends TestCase {
 	 * @param mixed $link The stored value.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-online-lesson-link/spec.md#scenario-an-unsafe-link-is-refused
+	 * @spec   openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-lesson-without-a-link-shows-none
 	 */
 	#[DataProvider('unsafeLinks')]
 	public function testAnUnsafeLinkIsDropped(mixed $link): void {
@@ -74,6 +76,7 @@ class TimetableOnlineLessonLinkTest extends TestCase {
 	 * An https link is kept as it was stored.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
 	 */
 	public function testAnHttpsLinkIsKept(): void {
 		self::assertSame('https://meet.example.org/les-3b', $this->projector()->httpsOrNull('https://meet.example.org/les-3b'));

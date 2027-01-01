@@ -53,6 +53,7 @@ class SchoolStructureRegisterScenariosTest extends TestCase {
 	 * Scenario: A coordinator creates a Room with capacity and facilities.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-coordinator-creates-a-room-with-capacity-and-facilities
 	 */
 	public function testARoomCarriesCapacityKindAndFacilities(): void {
 		$room = $this->schemas['Room'];
@@ -69,6 +70,7 @@ class SchoolStructureRegisterScenariosTest extends TestCase {
 	 * Scenario: A Session references a real Room instead of only a free-text location.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-session-references-a-real-room-instead-of-only-a-free-text-location
 	 */
 	public function testASessionReferencesARoomAndKeepsItsLocationField(): void {
 		$session = $this->schemas['Session'];
@@ -83,6 +85,7 @@ class SchoolStructureRegisterScenariosTest extends TestCase {
 	 * Scenario: A school and its locations are recorded.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-school-and-its-locations-are-recorded
 	 */
 	public function testALocationResolvesBackToItsSchool(): void {
 		$location = $this->schemas['Vestiging'];
@@ -96,6 +99,7 @@ class SchoolStructureRegisterScenariosTest extends TestCase {
 	 * Scenario: A montessori school records its pedagogical concept.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-montessori-school-records-its-pedagogical-concept
 	 */
 	public function testAMontessoriSchoolRecordsItsPedagogicalConcept(): void {
 		$concept = $this->schemas['School']['properties']['pedagogicalConcept'];
@@ -111,6 +115,7 @@ class SchoolStructureRegisterScenariosTest extends TestCase {
 	 * Scenario: A vestiging with a separate onderwijslocatie is recorded.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-vestiging-with-a-separate-onderwijslocatie-is-recorded
 	 */
 	public function testALocationKeepsBothCodesIndependently(): void {
 		$properties = $this->schemas['Vestiging']['properties'];
@@ -126,6 +131,7 @@ class SchoolStructureRegisterScenariosTest extends TestCase {
 	 * Scenario: A groep is assigned to its location.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-groep-is-assigned-to-its-location
 	 */
 	public function testACohortNamesExactlyOneLocation(): void {
 		$location = $this->schemas['Cohort']['properties']['locationId'];
@@ -139,6 +145,7 @@ class SchoolStructureRegisterScenariosTest extends TestCase {
 	 * Scenario: A coordinator adds a note to a group.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-structure/spec.md#scenario-a-coordinator-adds-a-note-to-a-group
 	 */
 	public function testACohortCarriesAFreeTextNote(): void {
 		$notes = $this->schemas['Cohort']['properties']['notes'];

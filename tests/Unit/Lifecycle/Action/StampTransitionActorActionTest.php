@@ -71,6 +71,7 @@ class StampTransitionActorActionTest extends TestCase {
 	 * The actor lands in the declared field and overwrites a caller-supplied value.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/external-training-recording/spec.md#scenario-a-second-officer-verifies-a-learners-certificate
 	 */
 	public function testActorFieldEndsUpOnTheSavedObject(): void {
 		$object = ['id' => 'accommodation-1', 'approvedBy' => 'someone-else', 'lifecycle' => 'approved'];

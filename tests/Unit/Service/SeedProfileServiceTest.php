@@ -874,6 +874,7 @@ class SeedProfileServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-reload-in-another-week-moves-what-exists-and-a-reload-in-the-same-week-writes-nothing
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-reload-in-the-same-week
 	 */
 	public function testASameWeekReloadMovesNothingThatExists(): void {
 		$this->writeProfile('po.json', 'po', 1);
@@ -906,6 +907,7 @@ class SeedProfileServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-reload-in-another-week-moves-what-exists-and-a-reload-in-the-same-week-writes-nothing
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-reload-two-weeks-later
 	 */
 	public function testAReloadInALaterWeekMovesWhatExistsFirst(): void {
 		$this->writeProfile('po.json', 'po', 1);

@@ -114,6 +114,8 @@ class ExternalTrainingServiceTest extends TestCase {
 	 * A verified, unexpired external record covers the learner.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-verified-classroom-training-turns-coverage-green
+	 * @spec   openspec/specs/external-training-recording/spec.md#scenario-a-second-officer-verifies-a-learners-certificate
 	 */
 	public function testVerifiedExternalRecordCovers(): void {
 		$svc = $this->serviceReturning([
@@ -143,6 +145,7 @@ class ExternalTrainingServiceTest extends TestCase {
 	 * An expired external record does NOT cover the learner.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-expired-external-validity-drops-coverage
 	 */
 	public function testExpiredExternalRecordDoesNotCover(): void {
 		$svc = $this->serviceReturning([
@@ -200,6 +203,7 @@ class ExternalTrainingServiceTest extends TestCase {
 	 * Bulk entry creates one record per unique learner sharing one batchId.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/external-training-recording/spec.md#scenario-classroom-session-recorded-for-the-whole-board
 	 */
 	public function testBulkRecordCreatesOnePerLearnerWithSharedBatch(): void {
 		$saved = [];
@@ -389,6 +393,7 @@ class ExternalTrainingServiceTest extends TestCase {
 	 * Coverage asks only for verified records of this learner and regulation, so a submitted one never counts.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/external-training-recording/spec.md#scenario-a-submitted-record-does-not-count-yet
 	 */
 	public function testCoverageQueriesOnlyVerifiedExternalRecords(): void {
 		$queries = [];

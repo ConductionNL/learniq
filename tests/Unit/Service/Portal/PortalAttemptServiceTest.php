@@ -172,7 +172,7 @@ class PortalAttemptServiceTest extends TestCase {
 				$overrides
 			)
 		);
-	}//end attempt()
+	}//end makeAttempt()
 
 	/**
 	 * Only open tests and the attempt in progress are listed: not a draft, a
@@ -208,6 +208,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * A test outside its window cannot be started, and nothing is written.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-a-test-outside-its-window-cannot-be-started
 	 */
 	public function testATestOutsideItsWindowIsNotAvailable(): void {
 		$this->register->put('exam', 'exam-future', $this->exam(['availableFrom' => '2026-10-02T09:00:00+02:00']));
@@ -257,6 +258,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * attempt as the pupil, passing the code on for the attempt gate.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-the-access-code-is-required
 	 */
 	public function testTheAccessCodeIsRequired(): void {
 		$this->register->put('exam', 'exam-code', $this->exam(['accessCode' => 'ROOM-12']));
@@ -329,6 +331,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * With one attempt allowed, a second start after hand-in is refused.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-one-attempt-unless-retakes-are-allowed
 	 */
 	public function testASecondAttemptIsRefusedWhenOnlyOneIsAllowed(): void {
 		$this->makeAttempt('done-1', ['lifecycle' => 'submitted']);
@@ -360,6 +363,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * An attempt in progress is resumed, with its saved answers, not duplicated.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-reloading-the-assessment-resumes-the-in-progress-attempt-instead-of-duplicating-it
 	 */
 	public function testAnOpenAttemptIsResumedNotDuplicated(): void {
 		$this->makeAttempt('busy-1');
@@ -377,6 +381,7 @@ class PortalAttemptServiceTest extends TestCase {
 	 * and shows 7.5 extra minutes in the task list.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-extra-time-moves-the-deadline
 	 */
 	public function testExtraTimeMovesTheDeadline(): void {
 		$this->register->put(

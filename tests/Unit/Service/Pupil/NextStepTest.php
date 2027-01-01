@@ -34,6 +34,7 @@ class NextStepTest extends TestCase {
 	 * A booked conference within 14 days comes first, with who chose and confirmed the time.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/pupil-dossier/spec.md#scenario-veras-page
 	 */
 	public function testVerasBookedConferenceIsTheNextStep(): void {
 		$step = (new NextStep())->first(

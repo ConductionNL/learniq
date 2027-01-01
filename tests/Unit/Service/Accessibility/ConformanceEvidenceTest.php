@@ -136,6 +136,7 @@ class ConformanceEvidenceTest extends TestCase {
 	 *
 	 * @spec openspec/changes/governance-wcag-evidence-report/specs/accessibility-evidence/spec.md#scenario-an-owner-records-results
 	 * @spec openspec/changes/governance-wcag-evidence-report/specs/accessibility-evidence/spec.md#scenario-untested-criteria-are-visible
+	 * @spec   openspec/specs/accessibility-evidence/spec.md#scenario-untested-criteria-are-visible
 	 */
 	public function testTheTableShowsResultsAndCountsTheUntested(): void {
 		$records = [

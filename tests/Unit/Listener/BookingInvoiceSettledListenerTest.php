@@ -49,6 +49,7 @@ class BookingInvoiceSettledListenerTest extends TestCase {
 	 * Only the settled edge reaches markPaid, with the request after the update.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-f-2026-1122-is-paid
 	 */
 	public function testTheSettledEdgeOfABookingInvoiceMarksItPaid(): void {
 		$marked = [];

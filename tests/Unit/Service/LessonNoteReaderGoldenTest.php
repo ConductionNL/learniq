@@ -45,6 +45,7 @@ class LessonNoteReaderGoldenTest extends TestCase {
 	 * Every caller sees and may write what was recorded.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-learner-reads-the-topic-before-class
 	 */
 	public function testNotesPerCallerMatchGolden(): void {
 		$reader = new LessonNoteReader($this->objects(), $this->groupManager(), new CapturingLogger());

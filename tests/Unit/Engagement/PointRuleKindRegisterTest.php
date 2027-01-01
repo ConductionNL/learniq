@@ -49,6 +49,7 @@ class PointRuleKindRegisterTest extends TestCase {
 	 * Only the four real events are kinds, and no peer-review kind exists.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/engagement/spec.md#scenario-no-pointrulekind-exists-for-peer-review
 	 */
 	public function testNoPointRuleKindExistsForPeerReview(): void {
 		$kinds = $this->kinds();

@@ -167,6 +167,7 @@ class SessionChangeBatchServiceTest extends TestCase {
 	 * A completed lesson is refused, the other three are cancelled.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetabling/spec.md#scenario-a-lesson-that-already-took-place-is-refused
 	 */
 	public function testRefusedLessonDoesNotStopTheBatch(): void {
 		$batch = $this->service()->apply(

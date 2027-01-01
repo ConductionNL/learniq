@@ -139,6 +139,7 @@ class HourDayLinesTest extends TestCase {
 	 * no other line changes; a day the week does not hold answers null.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-the-dentist-on-tuesday
 	 */
 	public function testAQuestionLandsOnTheDayItNames(): void {
 		$days = [self::day(), self::day(extra: ['date' => '2026-10-06']), 'garbage'];

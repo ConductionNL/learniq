@@ -55,6 +55,7 @@ class AssessmentItemReferencesRegisterTest extends TestCase {
 	 * Two tests refer to the same item by its id, so the item is held once and not copied into either test.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-two-tests-use-the-same-item
 	 */
 	public function testTwoTestsReferToTheSameItemById(): void {
 		$this->assertNull(self::schemaError(slug: 'exam', payload: self::testWithTheItem('Toets blok 3')));
@@ -81,6 +82,7 @@ class AssessmentItemReferencesRegisterTest extends TestCase {
 	 * A timed test with a pass mark stores its time limit, its scoring scheme and its pass mark.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-a-teacher-builds-a-timed-test-with-a-pass-mark
 	 */
 	public function testATimedTestKeepsItsTimeLimitAndPassMark(): void {
 		$payload                     = self::testWithTheItem('Toets blok 3');

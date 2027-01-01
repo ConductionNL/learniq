@@ -36,6 +36,7 @@ class AttestationRevocationGuardTest extends TestCase {
 	 * Revoke with a reason is allowed.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-revoke-with-a-reason
 	 */
 	public function testRevokeWithAReasonIsAllowed(): void {
 		$result = (new AttestationRevocationGuard())->check(
@@ -66,6 +67,7 @@ class AttestationRevocationGuardTest extends TestCase {
 	 * @param array<string,mixed> $object The attestation at its target state.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-revoke-without-a-reason
 	 */
 	#[DataProvider('noReason')]
 	public function testRevokeWithoutAReasonIsRefused(array $object): void {

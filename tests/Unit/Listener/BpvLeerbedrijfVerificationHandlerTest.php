@@ -119,6 +119,8 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 	 * the BpvPlacement.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-verification-resolves-to-a-pluggable-provider-without-a-bundled-adapter
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-recognised-company
 	 */
 	public function testConfiguredProviderWritesVerifiedResultBack(): void {
 		$fakeProvider = new class implements ProvidesLeerbedrijfVerification {
@@ -165,6 +167,8 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
+	 * @spec   openspec/specs/bpv/spec.md#scenario-the-integriq-provider-is-the-default
+	 * @spec   openspec/specs/bpv/spec.md#scenario-integriq-has-no-sbb-source
 	 */
 	public function testWithoutANamedProviderTheIntegriqProviderChecksAndFailsClosed(): void {
 		foreach ([null, '', 'integriq'] as $named) {
@@ -315,6 +319,7 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 	 * transition engine).
 	 *
 	 * @return void
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-company-sbb-does-not-recognise
 	 */
 	public function testRejectedResultIsWrittenBackWithoutTransition(): void {
 		$fakeProvider = new class implements ProvidesLeerbedrijfVerification {
@@ -373,6 +378,7 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-recognition-that-ends-during-the-placement-is-flagged
+	 * @spec   openspec/specs/bpv/spec.md#scenario-recognition-ends-mid-placement
 	 */
 	public function testARecognitionEndingMidPlacementIsFlagged(): void {
 		$fakeProvider = new class implements ProvidesLeerbedrijfVerification {

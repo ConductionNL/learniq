@@ -93,6 +93,7 @@ class PupilAttendanceWeeksTest extends TestCase {
 	 * A row per week from the first school week to this one, a column per weekday.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/pupil-dossier/spec.md#scenario-fennas-autumn
 	 */
 	public function testWeeksAndWeekdays(): void {
 		$answer = $this->fenna();

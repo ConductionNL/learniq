@@ -549,6 +549,7 @@ class RollCallServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-the-register-can-be-changed-the-same-day
+	 * @spec   openspec/specs/attendance/spec.md#scenario-yesterday-is-read-only-for-the-teacher
 	 */
 	public function testAnEarlierSavedDayIsReadOnlyForTheTeacher(): void {
 		$wednesday = $this->service()->open(user: $this->user('juf-7'), cohortId: self::G7, date: '2026-09-30', sessionId: null);
@@ -595,6 +596,7 @@ class RollCallServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-day-without-a-lesson-gets-one-when-the-register-is-saved
+	 * @spec   openspec/specs/attendance/spec.md#scenario-the-first-register-of-a-new-school-year
 	 */
 	public function testSavingADayWithoutALessonCreatesOne(): void {
 		$this->store['session'] = array_values(array_filter($this->store['session'], static fn (array $s): bool => $s['id'] !== self::TODAY_SESSION));

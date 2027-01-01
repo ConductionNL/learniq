@@ -130,6 +130,7 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-a-teacher-creates-the-chess-club
 	 */
 	public function testCreateIsAuthoredByTheSessionUser(): void {
 		$response = $this->controller()->create();
@@ -145,6 +146,7 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-an-activity-without-a-capacity-is-refused
 	 */
 	public function testAnInvalidDraftIs400(): void {
 		$response = $this->controller(body: ['title' => 'Schaakclub', 'capacity' => 0])->create();
@@ -159,6 +161,7 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-the-chess-club-closes
 	 */
 	public function testCloseAnswers(): void {
 		$controller = $this->controller();

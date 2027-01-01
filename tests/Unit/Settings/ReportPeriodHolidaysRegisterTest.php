@@ -64,6 +64,7 @@ class ReportPeriodHolidaysRegisterTest extends TestCase {
 	 * Both default to empty arrays and neither is required, so an older row reads as empty.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/report-card/spec.md#scenario-a-pre-existing-reportperiod-without-holidays-or-study-days-is-unaffected
 	 */
 	public function testAPeriodWithoutThemReadsAsEmpty(): void {
 		$schema = $this->schema();

@@ -155,6 +155,7 @@ class ReportCardPublishHandlerTest extends TestCase {
 	 * @spec openspec/specs/report-card/spec.md#scenario-publishing-notifies-the-learner-directly-and-fans-out-to-each-parent
 	 * @spec openspec/specs/report-card/spec.md#requirement-report-card-parent-notifications-find-the-learners-profile-on-ncuserid
 	 * @spec openspec/specs/report-card/spec.md#scenario-both-parents-are-notified
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-published-report-card-is-a-message
 	 */
 	public function testTwoParentsYieldTwoNotificationsWithDistinctIdempotencyKeys(): void {
 		$now = new DateTime('2026-07-13T09:00:00+00:00');

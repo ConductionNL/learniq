@@ -299,6 +299,7 @@ class LearnerDocumentsTest extends TestCase {
 	 * title he gave it, newest first; another learner's document is not.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-milan-adds-his-first-aid-diploma
 	 */
 	public function testWhatSheAddedHerselfIsListedUnderAddedByYou(): void {
 		$reader = $this->reader(
@@ -335,6 +336,7 @@ class LearnerDocumentsTest extends TestCase {
 	 * does not even read her documents.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-two-enrolments-one-listing
 	 */
 	public function testHerOwnDocumentShowsOnlyUnderHerCurrentEnrolment(): void {
 		$rows   = [
