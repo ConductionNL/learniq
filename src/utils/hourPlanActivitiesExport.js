@@ -25,6 +25,7 @@ export function createHourPlanActivitiesHandlers({ generateUrl, assign }) {
 		 * Download the activities of the next school year (the endpoint's default).
 		 *
 		 * @return {void}
+		 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
 		 */
 		exportNextYearActivities() {
 			assign(generateUrl(ACTIVITIES_CSV_PATH))
@@ -34,6 +35,7 @@ export function createHourPlanActivitiesHandlers({ generateUrl, assign }) {
 		 * Download the activities of this school year.
 		 *
 		 * @return {void}
+		 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
 		 */
 		exportCurrentYearActivities() {
 			assign(generateUrl(ACTIVITIES_CSV_PATH) + '?academicYear=current')

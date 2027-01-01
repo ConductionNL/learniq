@@ -182,9 +182,11 @@ class HourPlanController extends Controller {
 	/**
 	 * Check the caller and read the activities of a school year.
 	 *
-	 * @param string $academicYear The school year, `YYYY-YYYY`; empty for the next one.
+	 * @param string $academicYear The school year, `YYYY-YYYY`; `current` for this one; empty for the next one.
 	 *
 	 * @return array<string,mixed>|JSONResponse The answer, or the refusal to send.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
 	 */
 	private function readYear(string $academicYear): array|JSONResponse {
 		$refusal = $this->refusal();
@@ -192,22 +194,37 @@ class HourPlanController extends Controller {
 			return $refusal;
 		}
 
-		$current = $this->schoolYear->yearOf(date: $this->time->getDateTime()->format('Y-m-d'));
-		if ($academicYear === 'current') {
-			$academicYear = $current;
-		}
-
-		if ($academicYear === '') {
-			$first        = ((int) substr($current, 0, 4) + 1);
-			$academicYear = sprintf('%04d-%04d', $first, $first + 1);
-		}
-
+		$current      = $this->schoolYear->yearOf(date: $this->time->getDateTime()->format('Y-m-d'));
+		$academicYear = $this->askedYear(academicYear: $academicYear, current: $current);
 		if ($this->activities->intakeYearOf(academicYear: $academicYear, programmeYear: 1) === null) {
 			return new JSONResponse(data: ['error' => 'The school year must read like 2026-2027.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		return ($this->activities->forYear(academicYear: $academicYear) + ['currentAcademicYear' => $current]);
 	}//end readYear()
+
+	/**
+	 * The school year a caller asked for: `current` is this one, empty is the next one.
+	 *
+	 * @param string $academicYear The asked year.
+	 * @param string $current      The school year today falls in.
+	 *
+	 * @return string The year to read.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	private function askedYear(string $academicYear, string $current): string {
+		if ($academicYear === 'current') {
+			return $current;
+		}
+
+		if ($academicYear === '') {
+			$first = ((int) substr($current, 0, 4) + 1);
+			return sprintf('%04d-%04d', $first, $first + 1);
+		}
+
+		return $academicYear;
+	}//end askedYear()
 
 	/**
 	 * The refusal for a caller who may not read the activities, or null.
