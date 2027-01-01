@@ -174,22 +174,35 @@ class RoomUseTally {
 		$roomCount = count($this->rooms);
 		$out = [];
 		foreach ($this->weekdayWindows() as $weekday => $window) {
-			$hours = [];
-			for ($hour = intdiv($window['opens'], 60); ($hour * 60) < $window['closes']; $hour++) {
-				$capacity = 60 * $roomCount * $window['count'];
-				$share = 0.0;
-				if ($capacity > 0) {
-					$share = round(min(1, ($this->grid[$weekday][$hour] ?? 0) / $capacity), 3);
-				}
-
-				$hours[] = ['hour' => $hour, 'share' => $share];
-			}
-
-			$out[] = ['weekday' => $weekday, 'hours' => $hours];
+			$out[] = ['weekday' => $weekday, 'hours' => $this->hourShares(weekday: $weekday, window: $window, roomCount: $roomCount)];
 		}
 
 		return $out;
 	}//end grid()
+
+	/**
+	 * The share of the rooms in use for each clock hour of one weekday's opening window.
+	 *
+	 * @param int                 $weekday   The weekday.
+	 * @param array<string,mixed> $window    The opening window: opens, closes and how many such days there are.
+	 * @param int                 $roomCount How many rooms are counted.
+	 *
+	 * @return array<int,array{hour:int,share:float}>
+	 */
+	private function hourShares(int $weekday, array $window, int $roomCount): array {
+		$hours = [];
+		for ($hour = intdiv($window['opens'], 60); ($hour * 60) < $window['closes']; $hour++) {
+			$capacity = 60 * $roomCount * $window['count'];
+			$share = 0.0;
+			if ($capacity > 0) {
+				$share = round(min(1, ($this->grid[$weekday][$hour] ?? 0) / $capacity), 3);
+			}
+
+			$hours[] = ['hour' => $hour, 'share' => $share];
+		}
+
+		return $hours;
+	}//end hourShares()
 
 	/**
 	 * The lessons without a room: their number and the first few.
