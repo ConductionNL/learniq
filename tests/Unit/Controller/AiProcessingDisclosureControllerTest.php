@@ -123,6 +123,7 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 		self::assertSame('third-country', $data['features'][0]['locality']);
 		self::assertTrue($data['features'][0]['verified']);
 		self::assertFalse($data['features'][0]['policyCompliant']);
+		self::assertSame('violates', $data['features'][0]['verdict']);
 		self::assertArrayHasKey('aiProcessingActivity', $data['features'][0]);
 		self::assertSame('scholiq-ai-features', $data['features'][0]['aiProcessingActivity']['code']);
 
@@ -202,6 +203,8 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 			['A teacher checks every flag.', null, null],
 			array_column($data['features'], 'note')
 		);
+		// A verified locality that meets the policy reads as compliant.
+		self::assertSame(['compliant', 'compliant', 'compliant'], array_column($data['features'], 'verdict'));
 
 	}//end testTheSchoolsTextAndFeatureNotesComeWithTheFacts()
 
@@ -293,6 +296,9 @@ class AiProcessingDisclosureControllerTest extends TestCase {
 		// upgraded to a compliant-looking value.
 		self::assertSame('unverified', $data['features'][0]['locality']);
 		self::assertFalse($data['features'][0]['verified']);
+		// The verdict the page shows is unverified, never compliant, even
+		// though the permissive policy would let the feature run.
+		self::assertSame('unverified', $data['features'][0]['verdict']);
 
 	}//end testUnverifiedLocalitySurfacedAsUnverifiedEvenUnderPermissivePolicy()
 

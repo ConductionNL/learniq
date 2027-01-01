@@ -1128,11 +1128,39 @@
 									"value": "{locality}"
 								},
 								{
+									"label": "Verdict",
+									"value": "{verdict}"
+								},
+								{
+									"label": "Evidence",
+									"value": [
+										"{evidence}",
+										"—"
+									]
+								},
+								{
 									"label": "Explanation",
 									"value": [
 										"{note}",
 										"—"
 									]
+								}
+							],
+							"valueLabels": {
+								"verdict": {
+									"unverified": "Unverified",
+									"compliant": "Compliant",
+									"violates": "Violates policy"
+								}
+							},
+							"emptyTexts": [
+								{
+									"when": {
+										"field": "hermiqInstalled",
+										"op": "eq",
+										"value": false
+									},
+									"text": "Install and enable the Hermiq app to see the EU AI Act high-risk AI-feature register here."
 								}
 							],
 							"emptyText": "No AI features are registered in Hermiq yet."

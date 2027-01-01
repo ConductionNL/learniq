@@ -224,9 +224,34 @@ class AiProcessingDisclosureController extends Controller {
 			'verified' => $verdict['verified'],
 			'evidence' => $verdict['evidence'],
 			'policyCompliant' => $verdict['policyCompliant'],
+			'verdict' => self::verdictOf(verified: $verdict['verified'], policyCompliant: $verdict['policyCompliant']),
 			'note' => $note,
 		];
 	}//end disclosedFeature()
+
+	/**
+	 * The verdict the page shows for a feature: `unverified` unless the
+	 * locality is verified (an unverified claim never reads as compliant),
+	 * else `compliant` or `violates` against the school's policy.
+	 *
+	 * @param mixed $verified        Whether the locality is verified; only `true` counts.
+	 * @param mixed $policyCompliant Whether the locality meets the school's policy.
+	 *
+	 * @return string `unverified`, `compliant` or `violates`.
+	 *
+	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-an-unverified-locality-never-renders-as-compliant
+	 */
+	private static function verdictOf(mixed $verified, mixed $policyCompliant): string {
+		if ($verified !== true) {
+			return 'unverified';
+		}
+
+		if ($policyCompliant === true) {
+			return 'compliant';
+		}
+
+		return 'violates';
+	}//end verdictOf()
 
 	/**
 	 * Cross-app read of Hermiq's `agentaifeature` register. Never throws —
