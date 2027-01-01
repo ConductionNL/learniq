@@ -22,3 +22,9 @@ The old page built the CSV in the browser from the result. It moves to the serve
 
 ## Risks
 - `data-matrix` with `source` reads once. After Compute, the page refresh has to read the result matrices again. Check this on a running stack; if it does not, the result widgets need a `@object.computedAt` parameter, so the source address changes.
+
+## Notes of 1 Jan 2027 (jc-8): what the widget actually does with `source` and `save`
+Read in `CnDataMatrixWidget.vue` of nextcloud-vue 2.313.0-dev.96:
+- `source.url` is used as written; only `source.params` resolve `@objectId` and `@object.<path>`. So the scenario id has to travel as a query parameter (`params: { scenario: "@objectId" }`), not in the path. The GET route moves to `/api/enrolment-forecasts/matrix/{part}?scenario=<id>`.
+- A cell edit in source mode saves only when `cells.valueField` is declared (`cells: { valueField: "value" }`), and then calls `save` with the tokens `{value}`, `{object.row}` and `{object.column}`. No page token reaches the save call. So the row ids carry the scenario: `<scenarioId>:<index>`, and the PUT takes `{ row, column, value }` in its body and splits the row id. `EnrolmentForecastMatrix` and `EnrolmentForecastMatrixController` move to that shape next.
+- Whether the widget shows `endpointCells` when `cells` is declared without a register is not yet checked on a stack. If it does not, that is a nextcloud-vue story (a `source` matrix that saves through `save` without a `cells` record store).
