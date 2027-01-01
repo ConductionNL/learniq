@@ -11659,7 +11659,9 @@ OC.L10N.register(
         "Your sign-up": "Jouw aanmelding",
         "You are signed up.": "Je bent aangemeld.",
         "Your request is waiting for approval.": "Je aanvraag wacht op goedkeuring.",
-        "You withdrew your sign-up.": "Je aanmelding is ingetrokken."
+        "You withdrew your sign-up.": "Je aanmelding is ingetrokken.",
+        "Forecast scenario": "Prognosescenario",
+        "The forecast is computed.": "De prognose is berekend."
     },
     "nplurals=2; plural=(n != 1);"
 )

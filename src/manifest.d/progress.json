@@ -3651,10 +3651,113 @@
 		{
 			"id": "EnrolmentForecast",
 			"route": "/reports/enrolment-forecast",
-			"type": "custom",
+			"type": "index",
 			"title": "Enrolment forecast",
-			"component": "EnrolmentForecastView",
-			"_note": "timetabling-enrolment-forecast: scenarios on the enrolment-forecast schema; POST /api/enrolment-forecasts/{id}/compute behind report.enrolment-forecast; opened from the Reports page card (category progress)."
+			"_note": "declarative-pages-g3-2-enrolment-forecast: the forecast scenarios (enrolment-forecast schema); Copy is the built-in row action, a row opens EnrolmentForecastDetail. Opened from the Reports page card (category progress).",
+			"config": {
+				"register": "learniq",
+				"schema": "enrolment-forecast",
+				"columns": [
+					"name",
+					"targetYear",
+					"targetGroupSize"
+				],
+				"rowRoute": "EnrolmentForecastDetail"
+			}
+		},
+		{
+			"id": "EnrolmentForecastDetail",
+			"route": "/reports/enrolment-forecast/:id",
+			"type": "detail",
+			"title": "Forecast scenario",
+			"_note": "declarative-pages-g3-2-enrolment-forecast: one scenario. The rates per programme year and the expected intake are editable data-matrix widgets over GET/PUT /api/enrolment-forecasts/matrix/{rates|intake} (a cell saves at once, replacing Save scenario); Compute forecast calls POST /api/enrolment-forecasts/{id}/compute behind report.enrolment-forecast. The result matrices and the CSV export follow (design.md).",
+			"config": {
+				"register": "learniq",
+				"schema": "enrolment-forecast",
+				"headerActions": [
+					{
+						"id": "compute",
+						"label": "Compute forecast",
+						"icon": "Calculator",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/learniq/api/enrolment-forecasts/@objectId/compute",
+						"successMessage": "The forecast is computed."
+					}
+				],
+				"widgets": [
+					{
+						"id": "forecast-data",
+						"type": "data",
+						"title": "Scenario",
+						"icon": "TrendingUp",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"targetYear",
+								"targetGroupSize"
+							]
+						}
+					},
+					{
+						"id": "forecast-rates",
+						"type": "data-matrix",
+						"title": "Rates per programme year",
+						"icon": "TableEdit",
+						"content": {
+							"rowHeader": "Programme",
+							"cellType": "number",
+							"source": {
+								"url": "/apps/learniq/api/enrolment-forecasts/matrix/rates",
+								"params": {
+									"scenario": "@objectId"
+								}
+							},
+							"cells": {
+								"valueField": "value"
+							},
+							"save": {
+								"url": "/apps/learniq/api/enrolment-forecasts/matrix/rates",
+								"method": "PUT",
+								"payload": {
+									"row": "{object.row}",
+									"column": "{object.column}",
+									"value": "{value}"
+								}
+							}
+						}
+					},
+					{
+						"id": "forecast-intake",
+						"type": "data-matrix",
+						"title": "Expected intake in year 1",
+						"icon": "TableEdit",
+						"content": {
+							"rowHeader": "Programme",
+							"cellType": "number",
+							"source": {
+								"url": "/apps/learniq/api/enrolment-forecasts/matrix/intake",
+								"params": {
+									"scenario": "@objectId"
+								}
+							},
+							"cells": {
+								"valueField": "value"
+							},
+							"save": {
+								"url": "/apps/learniq/api/enrolment-forecasts/matrix/intake",
+								"method": "PUT",
+								"payload": {
+									"row": "{object.row}",
+									"column": "{object.column}",
+									"value": "{value}"
+								}
+							}
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": "EvaluationCampaignResults",

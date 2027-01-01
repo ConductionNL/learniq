@@ -6984,7 +6984,9 @@
         "Your sign-up": "Your sign-up",
         "You are signed up.": "You are signed up.",
         "Your request is waiting for approval.": "Your request is waiting for approval.",
-        "You withdrew your sign-up.": "You withdrew your sign-up."
+        "You withdrew your sign-up.": "You withdrew your sign-up.",
+        "Forecast scenario": "Forecast scenario",
+        "The forecast is computed.": "The forecast is computed."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

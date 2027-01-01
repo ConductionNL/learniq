@@ -1,4 +1,4 @@
-- [ ] Check that `@conduction/nextcloud-vue` in `package.json` is a release carrying ConductionNL/nextcloud-vue#3767; bump it if not.
+- [x] Check that `@conduction/nextcloud-vue` in `package.json` is a release carrying ConductionNL/nextcloud-vue#3767; bump it if not.
 - [ ] `EnrolmentForecast`: declare as reports page with scenario list and compute action.
 - [ ] Delete `EnrolmentForecastView` and any CSS that is no longer used, and update or remove its specs.
 - [x] Write the OpenSpec change `openspec/changes/declarative-pages-g3-2-enrolment-forecast/` (proposal, tasks, spec delta) with this story's Given/When/Then as its scenarios, then the tests.
