@@ -86,24 +86,9 @@ class CatalogueReader implements CatalogueReaderInterface {
 	 */
 	#[\Override]
 	public function entries(string $userId, string $search = '', array $filters = []): array {
-		$rows = $this->enrolmentRows(userId: $userId);
-		$mine = $this->byCourse(rows: $rows);
-		$courses = [];
-		foreach ($this->published(schema: 'course') as $course) {
-			if ($this->matches(row: $course, search: $search, filters: $filters) === true) {
-				$courses[] = $this->card(row: $course, kind: 'course') + ['enrolment' => ($mine[(string)$course['id']] ?? null)];
-			}
-		}
-
-		$programmes = [];
-		foreach ($this->published(schema: 'programme') as $programme) {
-			if ($this->matches(row: $programme, search: $search, filters: $filters) === true) {
-				$programmes[] = $this->card(row: $programme, kind: 'programme') + [
-					'courseIds' => array_values((array)($programme['courseIds'] ?? [])),
-					'enrolment' => $this->programmeEnrolment(programmeId: (string)$programme['id'], rows: $rows),
-				];
-			}
-		}
+		$rows       = $this->enrolmentRows(userId: $userId);
+		$courses    = $this->courseCards(mine: $this->byCourse(rows: $rows), search: $search, filters: $filters);
+		$programmes = $this->programmeCards(rows: $rows, search: $search, filters: $filters);
 
 		return [
 			'courses' => $courses,
@@ -111,6 +96,49 @@ class CatalogueReader implements CatalogueReaderInterface {
 			'entries' => [...$programmes, ...$courses],
 		];
 	}//end entries()
+
+	/**
+	 * The course cards that pass the search and filters.
+	 *
+	 * @param array<string, array{id: string, lifecycle: string, source: string, progressPercent: float}> $mine The learner's enrolments by course.
+	 * @param string                $search  Free text.
+	 * @param array<string, string> $filters The filters.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function courseCards(array $mine, string $search, array $filters): array {
+		$cards = [];
+		foreach ($this->published(schema: 'course') as $course) {
+			if ($this->matches(row: $course, search: $search, filters: $filters) === true) {
+				$cards[] = $this->card(row: $course, kind: 'course') + ['enrolment' => ($mine[(string)$course['id']] ?? null)];
+			}
+		}
+
+		return $cards;
+	}//end courseCards()
+
+	/**
+	 * The programme cards that pass the search and filters.
+	 *
+	 * @param list<array<string, mixed>> $rows    The learner's enrolment rows.
+	 * @param string                           $search  Free text.
+	 * @param array<string, string>            $filters The filters.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function programmeCards(array $rows, string $search, array $filters): array {
+		$cards = [];
+		foreach ($this->published(schema: 'programme') as $programme) {
+			if ($this->matches(row: $programme, search: $search, filters: $filters) === true) {
+				$cards[] = $this->card(row: $programme, kind: 'programme') + [
+					'courseIds' => array_values((array)($programme['courseIds'] ?? [])),
+					'enrolment' => $this->programmeEnrolment(programmeId: (string)$programme['id'], rows: $rows),
+				];
+			}
+		}
+
+		return $cards;
+	}//end programmeCards()
 
 	/**
 	 * The learner's live and past enrolments, keyed by course id; a live one
