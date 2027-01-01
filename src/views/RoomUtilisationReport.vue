@@ -2,7 +2,9 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- RoomUtilisationReport (route /reports/room-use, timetabling-room-utilisation).
+ RoomUtilisationReport (route /reports/room-use, timetabling-room-utilisation),
+ the one body section of the declared dashboard page of the same name; the
+ page draws the header and the intro.
 
  How well rooms are used over a period: per room the hours in use against the
  hours the building is open, the occupancy and the average fill, a weekday by
@@ -16,18 +18,6 @@
 -->
 <template>
 	<div class="room-use lq-board-page">
-		<header>
-			<CnPageHeader :title="t('learniq', 'Room use')" />
-			<p class="room-use__intro">
-				{{
-					t(
-						'learniq',
-						'How many of the open hours each room is used, and how full it is. Cancelled lessons do not count.',
-					)
-				}}
-			</p>
-		</header>
-
 		<div class="room-use__filters">
 			<NcDateTimePickerNative
 				id="room-use-from"
@@ -270,7 +260,7 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
+import { CnDetailCard } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -292,7 +282,6 @@ export default {
 
 	components: {
 		CnDetailCard,
-		CnPageHeader,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcDateTimePickerNative,
