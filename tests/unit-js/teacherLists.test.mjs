@@ -50,5 +50,7 @@ test('the widget narrows a scoped teacher\'s list and marks sessions by today', 
 	const source = readFileSync(new URL('../../src/views/widgets/TeacherListWidget.vue', import.meta.url), 'utf8')
 	assert.match(source, /isScopedTeacher\(loadState\('learniq', 'primaryRole', ''\)\)/)
 	assert.match(source, /sharedTeacherScope\(/)
-	assert.match(source, /this\.list === 'sessions' \? sessionsToMarkFilter\(own, new Date\(\)\) : own/)
+	assert.match(source, /return sessions \? sessionsToMarkFilter\(own, new Date\(\)\) : own/)
+	assert.match(source, /this\.list === 'sessions' \|\| this\.list === 'course-day-parts'/, 'the day parts card reads the sessions to mark')
+	assert.match(source, /<CourseDayPartsWidget\s+v-if="list === 'course-day-parts'"/)
 })

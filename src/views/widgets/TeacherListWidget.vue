@@ -5,7 +5,8 @@
  TeacherListWidget — one list of the teacher dashboard as a registered card
  (learniq#4154), so the teacher page can be declared instead of mounted from
  LearniqDashboards. `list` names which list: courses, assignments, sessions
- (to mark, linking to the register) or cohorts.
+ (to mark, linking to the register) or cohorts; `course-day-parts` draws the
+ attendance per part of the day card over the same sessions.
 
  A group teacher (a scoped primary role) sees only their own groups: the card
  reads the scope once per page through sharedTeacherScope(); school-wide roles
@@ -15,7 +16,12 @@
  @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 -->
 <template>
+	<CourseDayPartsWidget
+		v-if="list === 'course-day-parts'"
+		:filter="filter"
+		:pending="pending" />
 	<ManageListWidget
+		v-else
 		:schema="spec.schema"
 		:schemaLabel="spec.label"
 		:columns="spec.columns"
@@ -33,6 +39,7 @@ import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
+import CourseDayPartsWidget from './CourseDayPartsWidget.vue'
 import ManageListWidget from './ManageListWidget.vue'
 import { ROLL_CALL_PATH, rollCallRoute, sessionsToMarkFilter } from '../../utils/rollCall.js'
 import { teacherListSpec } from '../../utils/teacherLists.js'
@@ -42,11 +49,12 @@ import { scopeListPath, sharedTeacherScope } from '../../utils/teacherScopeRead.
 export default {
 	name: 'TeacherListWidget',
 
-	components: { ManageListWidget },
+	components: { CourseDayPartsWidget, ManageListWidget },
 
 	props: {
 		/**
-		 * Which list: `courses`, `assignments`, `sessions` or `cohorts`.
+		 * Which list: `courses`, `assignments`, `sessions` or `cohorts`, or
+		 * `course-day-parts` for the attendance per part of the day card.
 		 */
 		list: {
 			type: String,
@@ -70,6 +78,9 @@ export default {
 		 * @spec openspec/specs/dashboard/spec.md#requirement-per-role-group-gated-dashboard-menu-items
 		 */
 		spec() {
+			if (this.list === 'course-day-parts') {
+				return {}
+			}
 			return teacherListSpec(this.list, {
 				translate: (text) => this.t('learniq', text),
 				rollCallRoute,
@@ -86,8 +97,9 @@ export default {
 		 */
 		filter() {
 			const byList = teacherWidgetFilters(getCurrentUser()?.uid ?? '', this.scope)
-			const own = byList[this.list] ?? {}
-			return this.list === 'sessions' ? sessionsToMarkFilter(own, new Date()) : own
+			const sessions = this.list === 'sessions' || this.list === 'course-day-parts'
+			const own = byList[sessions ? 'sessions' : this.list] ?? {}
+			return sessions ? sessionsToMarkFilter(own, new Date()) : own
 		},
 	},
 
