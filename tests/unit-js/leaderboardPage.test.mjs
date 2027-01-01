@@ -47,8 +47,14 @@ test('the ranking is a table on the authorizing endpoint for the chosen cohort',
 		url: '/apps/learniq/api/leaderboard/@workspace.cohort',
 		responsePath: 'results',
 	})
-	assert.deepEqual(table.content.columns.map((c) => c.key), ['rank', 'learnerName', 'level', 'totalPoints'])
+	assert.deepEqual(table.content.columns.map((c) => c.key), ['rank', 'learnerId', 'level', 'totalPoints'])
 	assert.ok(table.content.emptyText)
+})
+
+test('the ranking carries no name: pupils see each other by id only', () => {
+	const table = widgets['leaderboard-rankings']
+	assert.ok(!table.content.columns.some((c) => /name/i.test(c.key)))
+	assert.doesNotMatch(read('lib/Controller/LeaderboardController.php'), /learnerName|getDisplayName/)
 })
 
 test('the opt-out switch is a registered widget on the page', () => {
@@ -57,7 +63,8 @@ test('the opt-out switch is a registered widget on the page', () => {
 	assert.deepEqual(page.config.layout.map((l) => l.widgetId), ['leaderboard-opt-out', 'leaderboard-rankings'])
 })
 
-const http = { gets: [], puts: [], answer: null }
+const http = { gets: [], puts: [], answer: null, failPut: false }
+const shown = []
 const component = await loadSfc('src/views/LeaderboardOptOutWidget.vue', {
 	'@nextcloud/axios': {
 		default: {
@@ -68,12 +75,16 @@ const component = await loadSfc('src/views/LeaderboardOptOutWidget.vue', {
 			},
 			put: async (url, body) => {
 				http.puts.push([url, body])
+				if (http.failPut) throw new Error('500')
 				return { data: {} }
 			},
 		},
 	},
 	'@nextcloud/router': {
 		generateUrl: (path, params = {}) => `/nc${path.replace(/\{(\w+)\}/g, (_, key) => params[key])}`,
+	},
+	'@nextcloud/dialogs': {
+		showError: (message) => shown.push(message),
 	},
 })
 
@@ -87,6 +98,16 @@ test('the switch shows the stored opt-out, and unreadable counts as not opted ou
 	http.answer = new Error('500')
 	await vm.load()
 	assert.equal(vm.optedOut, false)
+})
+
+test('a failed save says so and leaves the switch where it was', async () => {
+	const vm = instanceOf(component, { optedOut: false })
+	http.failPut = true
+	await vm.toggle(true)
+	http.failPut = false
+	assert.equal(vm.optedOut, false)
+	assert.equal(vm.saving, false)
+	assert.equal(shown.at(-1), 'Your choice could not be saved. Please try again.')
 })
 
 test('toggling saves the preference and then moves the switch', async () => {

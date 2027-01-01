@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Your own points and level are always visible to you regardless of this setting.": "Your own points and level are always visible to you regardless of this setting.",
+        "Your choice could not be saved. Please try again.": "Your choice could not be saved. Please try again.",
         "Ranked points for cohorts that have opted in to a leaderboard.": "Ranked points for cohorts that have opted in to a leaderboard.",
         "Your visibility": "Your visibility",
         "Rank": "Rank",
@@ -105,13 +107,7 @@
         "This link is no longer valid.": "This link is no longer valid.",
         "You have been granted access to a portable learning record": "You have been granted access to a portable learning record",
         "Leaderboard": "Leaderboard",
-        "Ranked points for cohorts that have opted in to a leaderboard. Your own points and level are always visible to you regardless of this setting.": "Ranked points for cohorts that have opted in to a leaderboard. Your own points and level are always visible to you regardless of this setting.",
-        "No active leaderboards": "No active leaderboards",
-        "A coordinator has not opted any cohort into a leaderboard yet.": "A coordinator has not opted any cohort into a leaderboard yet.",
         "Hide me from this leaderboard": "Hide me from this leaderboard",
-        "You are not a member of this cohort.": "You are not a member of this cohort.",
-        "Failed to load the leaderboard. Please try again.": "Failed to load the leaderboard. Please try again.",
-        "No ranked learners": "No ranked learners",
         "Every member of this cohort has opted out, or nobody has earned points yet.": "Every member of this cohort has opted out, or nobody has earned points yet.",
         "My points": "My points",
         "Your concern is sent to the confidential counsellor.": "Your concern is sent to the confidential counsellor.",

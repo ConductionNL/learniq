@@ -14,8 +14,8 @@
  * LeaderboardControllerTest) — they carry `@e2e exclude` on their respective
  * spec requirements. Here we assert the two declarative-page-renderer-facing
  * surfaces this change adds: the always-visible student points/level KPI
- * widget, and the one custom-view exception (LeaderboardView), mirroring
- * study-progress's BsaRiskDashboard e2e coverage pattern.
+ * widget, and the Leaderboard page (a declared dashboard since learniq#4628,
+ * with the opt-out switch as its one registered widget).
  *
  * Assertions are DOM-based; the admin session comes from the global setup.
  */
@@ -115,8 +115,8 @@ test.describe('engagement-gamification — points/level widget and leaderboard',
 		await page.waitForSelector('body', { timeout: 15_000 })
 		await page.waitForLoadState('domcontentloaded')
 
-		// The page resolved the custom LeaderboardView component (its heading,
-		// or the empty/error/loading state) rather than a blank/404 shell.
+		// The declared Leaderboard dashboard rendered (its header, the table or
+		// its empty/refusal state) rather than a blank/404 shell.
 		const bodyText = await page.innerText('body')
 		expect(bodyText.trim().length).toBeGreaterThan(0)
 		expect(bodyText).toContain('Leaderboard')

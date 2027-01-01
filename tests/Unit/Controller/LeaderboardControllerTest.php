@@ -33,7 +33,6 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
-use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -42,14 +41,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Tests for LeaderboardController::getRankings().
  */
 class LeaderboardControllerTest extends TestCase {
-
-	/**
-	 * Display names the user manager knows, by user id.
-	 *
-	 * @var array<string, string>
-	 */
-	private array $displayNames = [];
-
 
 	private const COHORT_ID = 'cohort-1';
 
@@ -139,11 +130,6 @@ class LeaderboardControllerTest extends TestCase {
 			}
 		);
 
-		$userManager = $this->createMock(IUserManager::class);
-		$userManager->method('getDisplayName')->willReturnCallback(
-			fn (string $uid): ?string => ($this->displayNames[$uid] ?? null)
-		);
-
 		return new LeaderboardController(
 			request: $this->createMock(IRequest::class),
 			caller: new CallerGroups(
@@ -151,8 +137,7 @@ class LeaderboardControllerTest extends TestCase {
 				groupManager: $groupManager
 			),
 			objectService: $objectService,
-			config: $config,
-			userManager: $userManager
+			config: $config
 		);
 	}//end makeController()
 
@@ -223,35 +208,6 @@ class LeaderboardControllerTest extends TestCase {
 		self::assertSame('learner-1', $results[1]['learnerId']);
 		self::assertSame(2, $results[1]['rank']);
 	}//end testActiveLeaderboardReturnsSortedRanking()
-
-	/**
-	 * A ranked learner is shown with their display name, and with their id
-	 * when the account has none, so the page never shows a bare id for a
-	 * known learner.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/declarative-pages-g3-2-leaderboard-view/specs/engagement/spec.md#requirement-the-leaderboard-page-is-manifest-config
-	 */
-	public function testRankedLearnersCarryTheirDisplayName(): void {
-		$this->displayNames = ['learner-2' => 'Sanne de Vries'];
-		$controller = $this->makeController(
-			cohort: ['id' => self::COHORT_ID, 'learnerIds' => ['learner-1', 'learner-2'], 'teacherIds' => [], 'tenant_id' => 'tenant-a'],
-			leaderboardActive: true,
-			engagementRows: [
-				['learnerId' => 'learner-1', 'totalPoints' => 10],
-				['learnerId' => 'learner-2', 'totalPoints' => 40],
-			],
-			levels: [],
-			isAdmin: false,
-			uid: 'learner-1',
-		);
-
-		$results = $this->body($controller->getRankings(self::COHORT_ID))['results'];
-
-		self::assertSame('Sanne de Vries', $results[0]['learnerName']);
-		self::assertSame('learner-1', $results[1]['learnerName']);
-	}//end testRankedLearnersCarryTheirDisplayName()
 
 	/**
 	 * An opted-out learner does not appear in the ranking another cohort
@@ -526,8 +482,8 @@ class LeaderboardControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 		self::assertSame(
 			[
-				['learnerId' => 'learner-2', 'learnerName' => 'learner-2', 'totalPoints' => 50.0, 'level' => 'Gold', 'rank' => 1],
-				['learnerId' => 'learner-1', 'learnerName' => 'learner-1', 'totalPoints' => 0.0, 'level' => null, 'rank' => 2],
+				['learnerId' => 'learner-2', 'totalPoints' => 50.0, 'level' => 'Gold', 'rank' => 1],
+				['learnerId' => 'learner-1', 'totalPoints' => 0.0, 'level' => null, 'rank' => 2],
 			],
 			$this->body($response)['results']
 		);

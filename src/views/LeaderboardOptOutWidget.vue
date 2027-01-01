@@ -25,7 +25,7 @@
 			{{
 				t(
 					'learniq',
-					'Ranked points for cohorts that have opted in to a leaderboard. Your own points and level are always visible to you regardless of this setting.',
+					'Your own points and level are always visible to you regardless of this setting.',
 				)
 			}}
 		</p>
@@ -34,6 +34,7 @@
 
 <script>
 import axios from '@nextcloud/axios'
+import { showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 
@@ -89,7 +90,8 @@ export default {
 		},
 
 		/**
-		 * Save the opt-out; the switch only moves once the save succeeded.
+		 * Save the opt-out; the switch only moves once the save succeeded, and a
+		 * failed save says so.
 		 *
 		 * @param {boolean} value The new opt-out state.
 		 * @return {Promise<void>}
@@ -100,6 +102,8 @@ export default {
 			try {
 				await axios.put(this.url(), { value: value ? 'true' : '' })
 				this.optedOut = value
+			} catch {
+				showError(this.t('learniq', 'Your choice could not be saved. Please try again.'))
 			} finally {
 				this.saving = false
 			}
