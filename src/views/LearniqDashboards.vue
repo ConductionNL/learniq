@@ -138,27 +138,12 @@ import { roleLine, soleSchoolName } from '../utils/schoolName.js'
 import {
 	appendFilter,
 	isScopedTeacher,
-	teacherScope,
 	teacherTileSource,
 	teacherWidgetFilters,
 } from '../utils/teacherScope.js'
+import { noScopedRows, readTeacherScope } from '../utils/teacherScopeRead.js'
 
 const VALID_ROLES = ['admin', 'teacher', 'student']
-
-/**
- * The scope of a teacher whose groups could not be read: empty lists, never
- * the whole school.
- *
- * @return {{cohortIds: Array, courseIds: Array, programmeIds: Array, learnerIds: Array}}
- */
-function noScopedRows() {
-	return {
-		cohortIds: [],
-		courseIds: [],
-		programmeIds: [],
-		learnerIds: [],
-	}
-}
 
 /** The admin dashboard grid: the KPI row, then the three manage lists. */
 const ADMIN_LAYOUT = [
@@ -822,16 +807,12 @@ export default {
 		 *
 		 * @param {string} userId The teacher's Nextcloud user id.
 		 * @return {Promise<object>} The teacher's scope.
+		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 		 */
 		async readTeacherScope(userId) {
-			const cohorts = await this.listObjects('Cohort', {
-				teacherIds: userId,
-			})
-			const { programmeIds } = teacherScope({ userId, cohorts })
-			const programmes = programmeIds.length
-				? await this.listObjects('Programme', { _ids: programmeIds })
-				: []
-			return teacherScope({ userId, cohorts, programmes })
+			return readTeacherScope(userId, (schema, filter) =>
+				this.listObjects(schema, filter),
+			)
 		},
 
 		/**

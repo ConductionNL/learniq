@@ -11622,7 +11622,10 @@ OC.L10N.register(
         "Last set by": "Laatst ingesteld door",
         "Last set on": "Laatst ingesteld op",
         "Change the policy": "Beleid wijzigen",
-        "Set the policy": "Beleid instellen"
+        "Set the policy": "Beleid instellen",
+        "Not open because": "Niet open omdat",
+        "You chose this keuzedeel.": "Je hebt dit keuzedeel gekozen.",
+        "Not chosen": "Niet gekozen"
     },
     "nplurals=2; plural=(n != 1);"
 )

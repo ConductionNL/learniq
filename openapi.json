@@ -3687,6 +3687,53 @@
                 }
             }
         },
+        "/hour-plans/activities.csv": {
+            "get": {
+                "operationId": "hour-plan-activities-csv",
+                "summary": "The teaching activities of a school year as a CSV file",
+                "description": "The teaching activities of a school year as a CSV file, for the timetabling system. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "hour-plan"
+                ],
+                "parameters": [
+                    {
+                        "name": "academicYear",
+                        "in": "query",
+                        "required": false,
+                        "description": "The school year, `YYYY-YYYY`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/l10n/ai-translated": {
             "get": {
                 "operationId": "ai-translation-review-index",

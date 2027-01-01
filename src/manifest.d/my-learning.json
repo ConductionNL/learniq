@@ -884,10 +884,80 @@
 		{
 			"id": "MyKeuzedelen",
 			"route": "/my-keuzedelen",
-			"type": "custom",
+			"type": "index",
 			"title": "Keuzedelen",
-			"component": "MyKeuzedelen",
-			"_note": "exam-committee-today-and-keuzedelen: the keuzedelen open to the student, through GET /api/keuzedelen; choosing goes through POST /api/keuzedelen/{offerId}/choose so KeuzedeelRules decides. No menu entry of its own (the learner menu is capped): reached from the Keuzedelen link on MyElectives."
+			"_note": "exam-committee-today-and-keuzedelen: the keuzedelen open to the student, read from GET /api/keuzedelen (its offers, and her line of choice shown above them); Choose posts to POST /api/keuzedelen/{offerId}/choose so KeuzedeelRules decides, and is offered only on an offer she has not chosen and that carries no refusal. No menu entry of its own (the learner menu is capped): reached from the Keuzedelen link on MyElectives. spec: openspec/specs/enrolment/spec.md#requirement-an-mbo-student-chooses-a-keuzedeel-inside-its-window",
+			"config": {
+				"showTitle": true,
+				"readOnly": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/keuzedelen",
+					"rowsPath": "offers",
+					"notePath": "line"
+				},
+				"viewModes": [
+					"cards",
+					"table"
+				],
+				"viewMode": "cards",
+				"columns": [
+					{
+						"key": "code",
+						"label": "Code"
+					},
+					{
+						"key": "name",
+						"label": "Keuzedeel"
+					},
+					{
+						"key": "period",
+						"label": "Period"
+					},
+					{
+						"key": "studyLoadHours",
+						"label": "Study load (SBU)",
+						"widget": "number"
+					},
+					{
+						"key": "chosen",
+						"label": "Chosen",
+						"widgetProps": {
+							"trueLabel": "Chosen",
+							"falseLabel": "Not chosen"
+						}
+					},
+					{
+						"key": "refusal",
+						"label": "Not open because"
+					}
+				],
+				"emptyText": "There are no keuzedelen to choose right now.",
+				"actions": [
+					{
+						"id": "choose-keuzedeel",
+						"label": "Choose",
+						"icon": "CheckCircleOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/learniq/api/keuzedelen/@objectId/choose",
+						"successMessage": "You chose this keuzedeel.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "chosen",
+									"op": "neq",
+									"value": true
+								},
+								{
+									"field": "refusal",
+									"op": "empty"
+								}
+							]
+						}
+					}
+				]
+			}
 		}
 	]
 }
