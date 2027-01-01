@@ -2677,6 +2677,30 @@ test('Attendance offers a link to the register of today, and the page it names s
 	)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-instructor-sees-teaching--my-learning
+test('an instructor opens Today on the teacher view with Docent and Mentor to choose, and keeps My learning', () => {
+	const simple = build(SIMPLE, 'instructor')
+	const main = mainOf(simple)
+	assert.deepEqual([main[0].label, routeName(main[0].route)], ['Today', 'Dashboard'])
+	assert.ok(main.some((item) => item.id === 'GroupMyLearning'), 'My learning stays in the menu')
+	// The role choice is on the page, not a menu item per role.
+	const routes = shown(simple).map((item) => routeName(item.route))
+	assert.ok(!routes.includes('DashboardTeacher'))
+	const today = simple.pages.find((page) => page.id === 'Dashboard')
+	assert.equal(today.type, 'dashboard')
+	const views = today.config.views.map((view) => view.id)
+	assert.ok(views.includes('teacher') && views.includes('mentor'))
+	// The school view is for a head only, so a teacher opens on Teacher.
+	const school = today.config.views.find((view) => view.id === 'school')
+	assert.deepEqual([school.visibleWhen.field, school.visibleWhen.op, school.visibleWhen.value], ['role', 'eq', 'head'])
+	assert.equal(today.config.views.find((view) => view.id === 'teacher').visibleWhen.op, 'neq')
+	// In the full structure the Teaching entry opens the teacher dashboard.
+	const full = mainOf(build(FULL, 'instructor'))
+	const teaching = full.find((item) => item.label === 'Teaching')
+	assert.equal(routeName(teaching.route), 'DashboardTeacher')
+	assert.ok(full.some((item) => item.id === 'GroupMyLearning'))
+})
+
 // @spec openspec/specs/dashboard/spec.md#scenario-learner-sees-only-the-my-learning-item-and-lands-on-it
 test('a learner sees Today with no role choice, and Today is the role dashboard that opens on the student view', () => {
 	const manifest = build(SIMPLE, 'learner')

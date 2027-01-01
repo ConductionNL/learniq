@@ -47,6 +47,7 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 - **AND** the app root lands on the student dashboard (my enrolments, my grades, due assignments, mandatory training)
 
 #### Scenario: Instructor sees Teaching + My learning
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'an instructor opens Today on the teacher view with Docent and Mentor to choose, and keeps My learning' (node unit test, npm run test:js-unit) and DashboardRoleServiceTest::testInstructorResolvesToTeacher (phpunit) -->
 - **GIVEN** a signed-in user in the `scholiq-teacher` group
 - **WHEN** they open the navigation
 - **THEN** "Vandaag" opens the teacher view, with the role choice offering the views this user has (Docent, and Mentor when they mentor a group)
