@@ -8,7 +8,7 @@ The old page picked a scenario from a select and kept everything on one screen. 
 ### The two editable matrices read and write through an app endpoint
 The triage note pointed at `cells.embedded`. That shape does not fit here. `embedded` expects one **row record** per matrix row, each holding its cells in an array. In a scenario, all the rows live inside the one record: `rates` is an array of `{ programmeId, programmeYear, upRate, repeatRate, leaveRate }`, and `intake` is an array of `{ programmeId, expected }`. So there is no row record to point `rowSource` at.
 
-The widget's other mode fits: `source` (`{ url, params }`, read once) plus `save` (`{ url, method, payload }` with `{value}`, `{object.row}` and `{object.column}`). Two small endpoints of the existing `EnrolmentForecastController` carry it:
+The widget's other mode fits: `source` (`{ url, params }`, read once) plus `save` (`{ url, method, payload }` with `{value}`, `{object.row}` and `{object.column}`). Two small endpoints carry it, in their own `EnrolmentForecastMatrixController` (the compute controller is at its coupling limit):
 - `GET /api/enrolment-forecasts/{id}/matrix/{part}` (`part` is `rates` or `intake`) returns `{ rows, columns, cells }`. It resolves the programme names the old view looked up in the browser.
 - `PUT /api/enrolment-forecasts/{id}/matrix/{part}` with `{ row, column, value }` writes one cell into the scenario record, as the caller, and validates that a rate is a number from 0 to 1.
 

@@ -287,6 +287,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The free-text answers of one course's evaluation responses and its latest campaign (declarative-pages-g3-2-course-quality-report). Read as the caller.
         ['name' => 'courseEvaluationFreeText#index', 'url' => '/api/course-evaluation/free-text', 'verb' => 'GET'],
         ['name' => 'enrolmentForecast#compute', 'url' => '/api/enrolment-forecasts/{id}/compute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'enrolmentForecastMatrix#matrix', 'url' => '/api/enrolment-forecasts/{id}/matrix/{part}', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'part' => 'rates|intake']],
+        ['name' => 'enrolmentForecastMatrix#saveCell', 'url' => '/api/enrolment-forecasts/{id}/matrix/{part}', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+', 'part' => 'rates|intake']],
         // Other timetables within the school's visibility policy
         // (timetabling-visibility-rules). The policy check is in the body.
         ['name' => 'timetableVisibility#timetable', 'url' => '/api/timetable/of', 'verb' => 'GET'],
