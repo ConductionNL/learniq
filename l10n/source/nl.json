@@ -7705,7 +7705,9 @@
         "Your sign-up": "Jouw aanmelding",
         "You are signed up.": "Je bent aangemeld.",
         "Your request is waiting for approval.": "Je aanvraag wacht op goedkeuring.",
-        "You withdrew your sign-up.": "Je aanmelding is ingetrokken."
+        "You withdrew your sign-up.": "Je aanmelding is ingetrokken.",
+        "No gaps: every goal is planned and assessed.": "Geen hiaten: elk doel is gepland en getoetst.",
+        "No goals to show for this framework yet.": "Er zijn voor dit raamwerk nog geen doelen om te tonen."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

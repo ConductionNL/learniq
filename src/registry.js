@@ -209,10 +209,6 @@ const CoursePreviewView = lazyComponent(
 )
 // curriculum-coverage-matrix-view: goals by year with planned and assessed
 // marked, plus the gap list per subject and year (read-only CnDataMatrix).
-const CurriculumCoverageMatrixView = lazyComponent(
-	() => import('./views/CurriculumCoverageMatrixView.vue'),
-	'CurriculumCoverageMatrixView',
-)
 const EnrolmentForecastView = lazyComponent(
 	() => import('./views/EnrolmentForecastView.vue'),
 	'EnrolmentForecastView',
@@ -661,7 +657,6 @@ export default {
 	CourseBuilder: page(CourseBuilder),
 	CoursePackageImportView: page(CoursePackageImportView),
 	MyEvaluationsView: page(MyEvaluationsView),
-	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
 	GroupTrendHeatmap: page(GroupTrendHeatmap),

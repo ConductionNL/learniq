@@ -84,15 +84,15 @@ class CurriculumCoverageControllerTest extends TestCase {
 		$response = $this->controller(bySchema: [], refuse: true)->show();
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
-		self::assertSame(['rows' => [], 'columns' => [], 'cells' => [], 'gaps' => []], $response->getData());
+		self::assertSame(['rows' => [], 'columns' => [], 'cells' => []], $response->getData());
 	}//end testNoFrameworkAnswersAnEmptyMatrix()
 
 	/**
-	 * A framework's goals come back as rows under their domain, with a word per year and the gap list.
+	 * A framework's goals come back as rows under their domain with a word per year, and its gaps as groups of cards.
 	 *
 	 * @return void
 	 */
-	public function testAFrameworkAnswersItsMatrixAndGapList(): void {
+	public function testAFrameworkAnswersItsMatrixAndGapGroups(): void {
 		$controller = $this->controller(
 			bySchema: [
 				'competency'          => [
@@ -112,9 +112,12 @@ class CurriculumCoverageControllerTest extends TestCase {
 		self::assertSame([['id' => 'g1', 'label' => 'D1.1 · Counting', 'group' => 'D1 · Numbers']], $data['rows']);
 		self::assertSame([['key' => 'y:groep 2', 'label' => 'groep 2']], $data['columns']);
 		self::assertSame(['y:groep 2' => 'Planned'], $data['cells']['g1']);
-		self::assertSame('No subject', $data['gaps'][0]['subject']);
-		self::assertSame(['D1.1 · Counting'], $data['gaps'][0]['notCovered']);
-	}//end testAFrameworkAnswersItsMatrixAndGapList()
+
+		$gaps = $controller->gaps(frameworkId: 'fw-1')->getData();
+
+		self::assertSame('No subject · groep 2', $gaps['groups'][0]['title']);
+		self::assertSame([['key' => 'n-0-0', 'title' => 'D1.1 · Counting', 'meta' => 'Not covered']], $gaps['groups'][0]['items']);
+	}//end testAFrameworkAnswersItsMatrixAndGapGroups()
 
 	/**
 	 * A caller who may not read the framework's rows is refused, and no matrix is answered.
@@ -127,4 +130,36 @@ class CurriculumCoverageControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		self::assertSame(['error' => 'unreadable'], $response->getData());
 	}//end testAnUnreadableFrameworkIsRefused()
+
+	/**
+	 * The framework picker lists each readable framework by name and edition.
+	 *
+	 * @return void
+	 */
+	public function testTheFrameworkPickerListsFrameworksByNameAndEdition(): void {
+		$controller = $this->controller(
+			bySchema: ['competency-framework' => [['id' => 'fw-1', 'name' => 'Kerndoelen', 'edition' => '2026'], ['id' => 'fw-2']]]
+		);
+
+		self::assertSame(
+			[['value' => 'fw-1', 'label' => 'Kerndoelen · 2026'], ['value' => 'fw-2', 'label' => 'fw-2']],
+			$controller->frameworks()->getData()
+		);
+	}//end testTheFrameworkPickerListsFrameworksByNameAndEdition()
+
+	/**
+	 * The subject picker starts with all subjects and ends with no subject when the coverage has such a row.
+	 *
+	 * @return void
+	 */
+	public function testTheSubjectPickerOffersAllSubjectsAndNoSubject(): void {
+		$controller = $this->controller(
+			bySchema: ['curriculum-coverage' => [['subjectScope' => 'none', 'year' => null]]]
+		);
+
+		self::assertSame(
+			[['value' => 'all', 'label' => 'All subjects'], ['value' => 'none', 'label' => 'No subject']],
+			$controller->subjects(frameworkId: 'fw-1')->getData()
+		);
+	}//end testTheSubjectPickerOffersAllSubjectsAndNoSubject()
 }//end class

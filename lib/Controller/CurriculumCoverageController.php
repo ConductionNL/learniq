@@ -70,19 +70,19 @@ class CurriculumCoverageController extends Controller {
 	}//end __construct()
 
 	/**
-	 * The matrix of one framework, narrowed to a subject, and its gap list.
+	 * The matrix of one framework, narrowed to a subject.
 	 *
 	 * @param string $frameworkId The competency framework.
 	 * @param string $subject     'all' (default), 'none' or a Course uuid.
 	 *
-	 * @return JSONResponse The matrix (`rows`, `columns`, `cells`) and the `gaps`.
+	 * @return JSONResponse The matrix: `rows`, `columns` and `cells`.
 	 *
 	 * @spec openspec/changes/declarative-pages-g3-1-curriculum-coverage-matrix/specs/declarative-pages/spec.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $frameworkId = '', string $subject = 'all'): JSONResponse {
 		if ($frameworkId === '') {
-			return new JSONResponse(data: ['rows' => [], 'columns' => [], 'cells' => [], 'gaps' => []]);
+			return new JSONResponse(data: ['rows' => [], 'columns' => [], 'cells' => []]);
 		}
 
 		$goals    = $this->rows(schema: 'competency', frameworkId: $frameworkId);
@@ -91,14 +91,123 @@ class CurriculumCoverageController extends Controller {
 			return new JSONResponse(data: ['error' => 'unreadable'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
-		$labels = $this->labels();
-		$result = $this->matrix->matrix(goals: $goals, coverageRows: $coverage, subjectKey: $subject, labels: $labels);
-
-		$names          = $this->subjectNames(coverage: $coverage);
-		$result['gaps'] = $this->gaps->build(goals: $goals, coverageRows: $coverage, subjectNames: $names, labels: $labels);
+		$result = $this->matrix->matrix(goals: $goals, coverageRows: $coverage, subjectKey: $subject, labels: $this->labels());
 
 		return new JSONResponse(data: $result);
 	}//end show()
+
+	/**
+	 * The gap list of one framework as groups of cards: per subject and year, what nothing covers and what is taught but never tested.
+	 *
+	 * @param string $frameworkId The competency framework.
+	 *
+	 * @return JSONResponse `{ groups: [{ id, title, items: [{ key, title, meta }] }] }`.
+	 *
+	 * @spec openspec/changes/declarative-pages-g3-1-curriculum-coverage-matrix/specs/declarative-pages/spec.md
+	 */
+	#[NoAdminRequired]
+	public function gaps(string $frameworkId = ''): JSONResponse {
+		if ($frameworkId === '') {
+			return new JSONResponse(data: ['groups' => []]);
+		}
+
+		$goals    = $this->rows(schema: 'competency', frameworkId: $frameworkId);
+		$coverage = $this->rows(schema: 'curriculum-coverage', frameworkId: $frameworkId);
+		if ($goals === null || $coverage === null) {
+			return new JSONResponse(data: ['error' => 'unreadable'], statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		$labels   = $this->labels();
+		$sections = $this->gaps->build(goals: $goals, coverageRows: $coverage, subjectNames: $this->subjectNames(coverage: $coverage), labels: $labels);
+
+		$groups = [];
+		foreach ($sections as $index => $section) {
+			$items = [];
+			foreach ($section['notCovered'] as $text) {
+				$items[] = ['key' => 'n-'.$index.'-'.count($items), 'title' => $text, 'meta' => $labels['notCovered']];
+			}
+
+			foreach ($section['plannedNotAssessed'] as $text) {
+				$items[] = ['key' => 'p-'.$index.'-'.count($items), 'title' => $text, 'meta' => $labels['planned']];
+			}
+
+			$groups[] = ['id' => (string) $index, 'title' => $section['subject'].' · '.$section['year'], 'items' => $items];
+		}
+
+		return new JSONResponse(data: ['groups' => $groups]);
+	}//end gaps()
+
+	/**
+	 * The frameworks the caller may read, as picker options.
+	 *
+	 * @return JSONResponse A list of `{ value, label }`, the framework's name and edition as the label.
+	 *
+	 * @spec openspec/changes/declarative-pages-g3-1-curriculum-coverage-matrix/specs/declarative-pages/spec.md
+	 */
+	#[NoAdminRequired]
+	public function frameworks(): JSONResponse {
+		$options = [];
+		foreach ($this->schemaRows(schema: 'competency-framework') ?? [] as $framework) {
+			$label = trim(implode(' · ', array_filter([(string) ($framework['name'] ?? ''), (string) ($framework['edition'] ?? '')])));
+			if ($label === '') {
+				$label = $framework['id'];
+			}
+
+			$options[] = ['value' => $framework['id'], 'label' => $label];
+		}
+
+		return new JSONResponse(data: $options);
+	}//end frameworks()
+
+	/**
+	 * The subjects a framework's coverage names, as picker options: all subjects, each named course, and no subject.
+	 *
+	 * @param string $frameworkId The competency framework.
+	 *
+	 * @return JSONResponse A list of `{ value, label }`.
+	 *
+	 * @spec openspec/changes/declarative-pages-g3-1-curriculum-coverage-matrix/specs/declarative-pages/spec.md
+	 */
+	#[NoAdminRequired]
+	public function subjects(string $frameworkId = ''): JSONResponse {
+		$labels   = $this->labels();
+		$coverage = [];
+		if ($frameworkId !== '') {
+			$coverage = $this->rows(schema: 'curriculum-coverage', frameworkId: $frameworkId) ?? [];
+		}
+
+		$options = [['value' => 'all', 'label' => $labels['allSubjects']]];
+		foreach ($this->subjectNames(coverage: $coverage) as $id => $name) {
+			$options[] = ['value' => $id, 'label' => $name];
+		}
+
+		foreach ($coverage as $row) {
+			if (($row['subjectScope'] ?? '') === 'none') {
+				$options[] = ['value' => 'none', 'label' => $labels['noSubject']];
+				break;
+			}
+		}
+
+		return new JSONResponse(data: $options);
+	}//end subjects()
+
+	/**
+	 * Every row of one schema, read with the caller's rights.
+	 *
+	 * @param string $schema The schema slug.
+	 *
+	 * @return array<int, array<string, mixed>>|null The rows, or null when the caller may not read them.
+	 */
+	private function schemaRows(string $schema): ?array {
+		try {
+			$filters = ['register' => self::REGISTER, 'schema' => $schema];
+			$found   = $this->objects->findAll(config: ['filters' => $filters, 'limit' => 500]);
+		} catch (\Throwable) {
+			return null;
+		}
+
+		return array_map(fn (mixed $row): array => $this->toArray(value: $row), array_values((array) $found));
+	}//end schemaRows()
 
 	/**
 	 * A framework's rows of one schema, read with the caller's rights.

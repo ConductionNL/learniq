@@ -1,6 +1,6 @@
 - [x] Write the OpenSpec change `openspec/changes/declarative-pages-g3-1-curriculum-coverage-matrix/`
 - [x] Bump `@conduction/nextcloud-vue` to a release that carries ConductionNL/nextcloud-vue#3965 and #3969 (2.313.0-dev.94)
 - [x] The matrix and gap list builders (`CurriculumCoverageMatrixBuilder`, `CurriculumGapList`, `CurriculumGoalOutline`) with their PHPUnit test
-- [ ] Endpoint `GET /api/curriculum/coverage` answering the builders for a framework and subject, with its PHPUnit test
-- [ ] `CurriculumCoverageMatrix`: declare as reports page (framework and subject pickers, `data-matrix` widget over the endpoint, gap table)
-- [ ] Delete `CurriculumCoverageMatrixView` and its CSS, and update or remove its specs
+- [x] Endpoint `GET /api/curriculum/coverage` answering the builders for a framework and subject, with its PHPUnit test
+- [x] `CurriculumCoverageMatrix`: declare as a dashboard page (framework and subject pickers, `data-matrix` widget over the endpoint, `grouped-cards` gap widget over `GET /api/curriculum/coverage/gaps`)
+- [x] Delete `CurriculumCoverageMatrixView` and its CSS, and update or remove its specs
