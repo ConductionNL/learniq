@@ -101,6 +101,9 @@
                     "programmeId": "p-mmc",
                     "intakeYear": "2026-2027"
                 }
+            ],
+            "cohortsWithoutPlanNames": [
+                "MV1A"
             ]
         },
         "queries": [
@@ -188,7 +191,8 @@
                     "note": null
                 }
             ],
-            "cohortsWithoutPlan": []
+            "cohortsWithoutPlan": [],
+            "cohortsWithoutPlanNames": []
         },
         "queries": [
             {
@@ -243,7 +247,8 @@
         "out": {
             "academicYear": "2027-2028",
             "activities": [],
-            "cohortsWithoutPlan": []
+            "cohortsWithoutPlan": [],
+            "cohortsWithoutPlanNames": []
         },
         "queries": [
             {
@@ -259,7 +264,8 @@
         "out": {
             "academicYear": "next",
             "activities": [],
-            "cohortsWithoutPlan": []
+            "cohortsWithoutPlan": [],
+            "cohortsWithoutPlanNames": []
         },
         "queries": [
             {
