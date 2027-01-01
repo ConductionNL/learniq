@@ -495,6 +495,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'catalogue#withdrawProgramme', 'url' => '/api/catalogue/programmes/{id}/withdraw', 'verb' => 'POST'],
         // Learner context of a group plan subgroup (staff): each member learner and their active learning plan.
         ['name' => 'subgroupLearnerContext#show', 'url' => '/api/group-plan-subgroups/{id}/learner-context', 'verb' => 'GET'],
+        // Skills gap of the caller, of a learner (manager or staff) or of a cohort (staff).
+        ['name' => 'skillsGap#show', 'url' => '/api/skills-gap', 'verb' => 'GET'],
         // Programme progress of the signed-in learner (enrolment-programme-mandatory-per-person).
         ['name' => 'programmeProgress#mine', 'url' => '/api/programmes/progress', 'verb' => 'GET'],
         // Portal catalogue receivers (pattern of #1096 and #1142): assertion
