@@ -483,6 +483,7 @@ MUST be no PHP CRUD controller.
 A user in `instructors`, `team-leads` or `compliance-officers` MUST be able to create an optional lesson offer with its lessons, a capacity per lesson, the eligible cohorts and a sign-up window, either fixed dates or relative to each lesson (opening a number of days before it and closing a number of hours before it).
 
 #### Scenario: A coordinator offers weekly extra maths
+<!-- @e2e tests/e2e/spec-coverage/timetabling-elective-lesson-signup.spec.ts -->
 
 - **GIVEN** a coordinator on the optional lessons page
 - **WHEN** they create "Keuzewerktijd wiskunde" for the havo 4 and 5 groups, four Thursday lessons, 24 places each, opening 7 days and closing 12 hours before each lesson, and open it
@@ -493,6 +494,7 @@ A user in `instructors`, `team-leads` or `compliance-officers` MUST be able to c
 An eligible learner MUST be able to sign up for a lesson of an open offer while its window is open and a place is free, and MUST be able to withdraw inside the window. The sign-up MUST always be made in the caller's own name.
 
 #### Scenario: A learner signs up for Thursday
+<!-- @e2e tests/e2e/spec-coverage/timetabling-elective-lesson-signup.spec.ts -->
 
 - **GIVEN** learner j.bakker in havo 4 and the first Thursday lesson with 13 free places, its window open
 - **WHEN** j.bakker opens "Optional lessons" and chooses "Sign up" on that lesson
@@ -510,6 +512,7 @@ An eligible learner MUST be able to sign up for a lesson of an open offer while 
 After the window closes, a coordinator MUST see per lesson the eligible learners who did not sign up and MUST be able to place them on the lesson while a place is free. A placed sign-up MUST be recorded as placed and by whom.
 
 #### Scenario: A coordinator places a learner after the deadline
+<!-- @e2e tests/e2e/spec-coverage/timetabling-elective-lesson-signup.spec.ts -->
 
 - **GIVEN** the window of the first Thursday lesson has closed with 12 free places, and learner t.smit did not sign up
 - **WHEN** the coordinator opens the lesson, finds t.smit under "Not signed up" and chooses "Place"
