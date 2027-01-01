@@ -4,7 +4,7 @@
 <!--
  PlannerTodayWidget: the planner's Today card for course days
  (training-provider-course-days T6). Shows the answer of
- GET /api/course-days/today, which LearniqDashboards reads once and only
+ GET /api/course-days/today, which the page reads once and only
  shows to a holder of the course-day.plan action: first the course days
  under their minimum whose go/no-go decision is due, each with the next day
  of the course that has places; then the bookings and enrolments to confirm;
@@ -12,7 +12,7 @@
 
  @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 -->
-<!-- @visual exclude Dashboard card rendered inside LearniqDashboards (planner); the visual surface is LearniqDashboards, which carries the baseline. -->
+<!-- @visual exclude Dashboard card rendered on the role dashboard pages (planner); the visual surface is the role dashboard page, which carries the baseline. -->
 <template>
 	<div class="planner-today" data-testid="planner-today-widget">
 		<ul v-if="decisions.length > 0" class="planner-today__decisions">

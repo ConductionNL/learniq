@@ -100,6 +100,7 @@ The system MUST provide a `LearningDashboard` page (component `LearningDashboard
 - **GIVEN** the user is on the `LearningDashboard`
 - **WHEN** they use a manage-list entry point (e.g. the courses list)
 - **THEN** the browser navigates to the corresponding learning leaf route (e.g. `/courses`)
+<!-- @e2e exclude Covered by node test tests/unit-js/learningDashboardManageLists.test.mjs (each manage list links to an existing leaf page, the courses list to /courses, and opens an existing detail page). Not asserted: the browser click. -->
 
 #### Scenario: Learning dashboard is not a nested dashboard
 <!-- @e2e exclude Structural/anti-pattern assertion — enforced by the hydra dashboard-antipattern gate and the manifest/component unit tests (LearningDashboard is a page component, never referenced as a widget slot on another dashboard); not a positive DOM behaviour distinct from the single-CnDashboardPage scenario above. -->
@@ -117,6 +118,7 @@ The system MUST provide a `PeopleDashboard` page (component `PeopleDashboard`, r
 - **AND** people-domain KPI tiles (e.g. learners, enrolments, attendance, credentials) are shown as distinct widgets
 
 #### Scenario: People dashboard manage-lists link into the people leaves
+<!-- @e2e exclude covered in part by tests/unit-js/structureProfile.test.mjs 'the People dashboard is a declared page whose lists open the people leaves' (node unit test, npm run test:js-unit: the four lists of the declared `PeopleDashboard` page each carry a view-all route to LearnerProfiles, Enrolments, AttendanceRecords and Credentials, and their columns and row routes resolve). Not asserted: following the link in the browser -->
 - **GIVEN** the user is on the `PeopleDashboard`
 - **WHEN** they use a manage-list entry point (e.g. the learners list)
 - **THEN** the browser navigates to the corresponding people leaf route (e.g. `/learner-profiles`)

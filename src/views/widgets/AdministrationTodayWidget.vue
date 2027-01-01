@@ -4,7 +4,7 @@
 <!--
  AdministrationTodayWidget: the administration's Today card for exams and
  certificates (exam-registration-and-certificate-issue T6). Shows the answer
- of GET /api/exam-registrations/today, which LearniqDashboards reads once and
+ of GET /api/exam-registrations/today, which the page reads once and
  only shows to a holder of the exam-registration.manage action: first the
  registration list that closes soonest with somebody incomplete, then the
  course days whose certificates are to be issued, the certificates expiring
@@ -12,7 +12,7 @@
 
  @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
 -->
-<!-- @visual exclude Dashboard card rendered inside LearniqDashboards (administration); the visual surface is LearniqDashboards, which carries the baseline. -->
+<!-- @visual exclude Dashboard card rendered on the role dashboard pages (administration); the visual surface is the role dashboard page, which carries the baseline. -->
 <template>
 	<div class="administration-today" data-testid="administration-today-widget">
 		<section v-if="card" class="administration-today__first">

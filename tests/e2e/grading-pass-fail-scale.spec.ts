@@ -9,7 +9,7 @@
  * Every assertion reads the Final grade page.
  *
  * Covers:
- *   @e2e openspec/specs/grading/spec.md#scenario-a-training-company-marks-pass-or-fail
+ *   @e2e grading::a-training-company-marks-pass-or-fail
  */
 
 import type { Locator, Page } from '@playwright/test'

@@ -202,10 +202,6 @@ const CourseBuilder = lazyComponent(
 	() => import('./views/CourseBuilder.vue'),
 	'CourseBuilder',
 )
-const CourseCatalogue = lazyComponent(
-	() => import('./views/CourseCatalogue.vue'),
-	'CourseCatalogue',
-)
 // course-package-import-export: the one genuine new custom view this change
 // adds — uploads a Common Cartridge/Moodle course package and renders the
 // resulting CoursePackageImportReport's entries table.
@@ -252,15 +248,6 @@ const FlowDetailSidebar = lazyComponent(
 const GradeImpactDetail = lazyComponent(
 	() => import('./views/GradeImpactDetail.vue'),
 	'GradeImpactDetail',
-)
-// groepsplan: the one genuine new custom view this change adds — resolves
-// each GroupPlanSubgroup member learner's active LearningPlan (if any); the
-// manifest's equality-only filter DSL cannot express the learnerIds
-// array-membership lookup. Every other GroupPlan/GroupPlanSubgroup/
-// GroupPlanEvaluation screen is a declarative manifest page.
-const GroupPlanSubgroupLearnerContext = lazyComponent(
-	() => import('./views/GroupPlanSubgroupLearnerContext.vue'),
-	'GroupPlanSubgroupLearnerContext',
 )
 // learning-progress-and-analytics: cohort x period grade-trend heat map —
 // the one genuine new custom view this change adds.
@@ -330,10 +317,6 @@ const RegulationCoverageWidget = lazyComponent(
 const LaunchPadLinkWidget = lazyComponent(
 	() => import('./views/widgets/LaunchPadLinkWidget.vue'),
 	'LaunchPadLinkWidget',
-)
-const LearniqDashboards = lazyComponent(
-	() => import('./views/LearniqDashboards.vue'),
-	'LearniqDashboards',
 )
 const TeacherEngagementTileWidget = lazyComponent(
 	() => import('./views/widgets/TeacherEngagementTileWidget.vue'),
@@ -677,7 +660,6 @@ export default {
 		},
 	},
 	CheckInPage: page(CheckInPage),
-	CourseCatalogue: page(CourseCatalogue),
 	CohortGradebookView: page(CohortGradebookView),
 	ExportRequestView: page(ExportRequestView),
 	LearningPlanEditorView: page(LearningPlanEditorView),
@@ -700,7 +682,6 @@ export default {
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
-	GroupPlanSubgroupLearnerContext: page(GroupPlanSubgroupLearnerContext),
 	GroupTrendHeatmap: page(GroupTrendHeatmap),
 	HourPlanEditor: page(HourPlanEditor),
 	RoomUtilisationReport: page(RoomUtilisationReport),
@@ -754,7 +735,6 @@ export default {
 		component: LaunchPadLinkWidget,
 		_note: 'A button that opens LaunchPad in a new tab for heavier compliance analytics.',
 	},
-	LearniqDashboards: page(LearniqDashboards),
 	// One engagement tile of the teacher dashboard (learniq#4154).
 	// @custom-widget-ratchet exclude a group teacher's tile counts only their own pupils, which a declared stat source cannot name
 	TeacherEngagementTileWidget: {

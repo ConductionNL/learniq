@@ -165,6 +165,7 @@ match `studentActivityCollections()`'s `Submission.learnerRefs` already uses. It
 `parentExcuseRequests`, `parentReportCards`) SHALL each additionally declare `groupByField: 'learnerRef'`.
 
 #### Scenario: A guardian with two children sees a directory naming both
+<!-- @e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testParentChildrenCollectionMatchesDirectly (phpunit): parentChildren reads learner-profile rows whose guardianRefs array holds the guardian, so every child she is a guardian of, and projects guardianRefs (the co-guardian group) and the beeldmateriaal consent with its review date; a collection declaration with no screen of its own -->
 - **GIVEN** a guardian who is a `guardianRef` on two `LearnerProfile` rows
 - **WHEN** their `parentChildren` collection is read
 - **THEN** it lists both children, each with the guardian's own co-guardian group and current beeldmateriaal consent
@@ -274,6 +275,7 @@ read under the pupil's scope.
 Every `parent` create action that names a child MUST declare `learnerRef` as a required cross reference over `learner-profile` scoped by `guardianRefs` and the `guardianRef` claim, and MUST offer the child as a choice among the guardian's own children. Every parent collection MUST declare readable `columns`.
 
 #### Scenario: A guardian reports an absence by picking the child
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ParentPortalCollectionsTest.php::testTheAbsenceFormPicksTheChildFromHerOwnChildren and ::testChildProofAndPickerReadTheGuardiansLearnerProfiles (phpunit): the form's child field is a required choice fed by her own learner profiles, and the write carries the required proof that the child is hers; listing the names and refusing the write are portaliq's and are not driven -->
 - **GIVEN** a guardian with one child
 - **WHEN** she opens "Report a child's absence"
 - **THEN** the child field lists her child by name
@@ -368,6 +370,7 @@ The parent audience MUST declare "My children" as the record page of `parentChil
 The record page MUST show three figure cards from the child's `attendance-summary` row with the latest `schoolYear`: absent days with the days with and without permission, late arrivals with the minutes in total, and unexcused absent days, highlighted. The school year the cards read MUST show beside them.
 
 #### Scenario: Vera's figures
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ParentRecordPageTest.php::testTheFigureCardsReadTheAttendanceSummary (phpunit): the child's page declares three cards on the latest school year's summary, absent days with the days with and without permission, late arrivals with the minutes, and unexcused days highlighted, each field projected; that a card is marked only above zero is portaliq's kpi card and is not driven -->
 - GIVEN Vera's summary for 2025-2026
 - WHEN Fatima opens Vera
 - THEN she reads the absent days, with and without permission, the late arrivals and the unexcused days, marked when above zero
@@ -542,6 +545,7 @@ The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block
 - AND the task opens the booking page
 
 #### Scenario: No open round, no task block
+<!-- @e2e exclude partly covered by tests/Unit/Portal/GuardianTasksAndSelfAssessmentTest.php::testTheGuardianTaskIsOnePerChildAndNamesTheChild and tests/Unit/Portal/GuardianNoOpenRoundTaskTest.php::testNoOpenRoundLeavesTheTaskBlockWithNothingToShow (phpunit): the overview's tasks block reads only open invitations (filter status open), so with no open round it has no row; that an empty tasks block is not shown is portaliq's tasks component and is not driven -->
 - GIVEN no conference round in `booking-open` for any of her children
 - WHEN the guardian opens `/mijn`
 - THEN no task block shows
@@ -551,6 +555,7 @@ The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block
 The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board draws: "{title} ziek of afwezig melden" on `createExcuseRequest` with `withRecord: true`, and "Bericht aan {teacher}" on the message form with the child's teacher chosen. The overview (wilgenboom/MijnOverzicht) carries no quick actions; grades and conferences are reached from the menu.
 
 #### Scenario: Report Vera sick from the overview
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ParentRecordPageTest.php::testMyChildrenIsTheRecordPageOfEachChild (phpunit): the child's page declares the cta "Report {givenName} ill or absent" on createExcuseRequest with withRecord true, so the form opens with that child chosen; tapping the button and the opened form are portaliq's and are not driven -->
 - GIVEN the guardian on Vera's page (wilgenboom/Detail)
 - WHEN she taps "Vera ziek of afwezig melden"
 - THEN the absence form opens with Vera already chosen
@@ -651,11 +656,13 @@ The parent audience MUST declare an inbox collection (`kind: inbox`) over `repor
 When `ExamplePortalProvisioner` creates the `wilgenboom` portal it MUST also write its signed-out home: a hero with "Alles over school op één plek" and the sign-in panel, three cards ("Ziek of afwezig melden", "Oudergesprek boeken", "Cijfers en rapporten") and the school news. It MUST NOT write or change pages of a portal it did not create in the same run. Design of record: `LearniqHome.dc.html`.
 
 #### Scenario: A fresh example set gets the home
+<!-- @e2e exclude loading writes the portal home to OpenRegister, no screen of learniq; covered by tests/Unit/Portal/ExamplePortalProvisionerTest.php::testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing (the home page carries hero, quick tasks and news list) -->
 - GIVEN no `wilgenboom` portal exists
 - WHEN the po example set is loaded
 - THEN the portal's home shows the hero, the three cards and the news
 
 #### Scenario: An edited home is left alone
+<!-- @e2e exclude loading writes the portal home to OpenRegister, no screen of learniq; covered by tests/Unit/Portal/ExamplePortalProvisionerTest.php::testAnEditedPageOrMenuIsKept -->
 - GIVEN a `wilgenboom` portal whose home an editor changed
 - WHEN the po example set is loaded again
 - THEN the home keeps the editor's content
@@ -802,6 +809,7 @@ A school MUST be able to ask the guardians of a cohort or of named learners for 
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: The request is on her list of things to do
+<!-- @e2e exclude partly covered by tests/Unit/Portal/GuardianSitePagesTest.php::testTheGuardianOverviewIsHomeAndSwitchesChildren, tests/Unit/Portal/ParentPermissionSlipsTest.php::testTasksBlockHasNoLabelAndReadsTheCollectionByDeadline and ::testCollectionListsOpenRequestsThroughTheChildJoin (phpunit): her overview carries a tasks block over her children's open permission requests, due on respondBy; that a request she already answered drops off and the rendered list are not driven -->
 - GIVEN the request is open and she has not answered
 - WHEN she opens her overview
 - THEN it is among the things she still has to do, with its deadline
@@ -1103,6 +1111,7 @@ The parent audience's absence collection MUST project a line naming the teacher 
 The student audience's absence action MUST accept lesson hours and an open last day for a learner of eighteen or older, and MUST offer `reportRecovered` on her own open report.
 
 #### Scenario: Eighteen and ill
+<!-- @e2e exclude partly covered by tests/Unit/Portal/ExcuseRecoveryActionTest.php::testAPupilReportsAndEndsHerOwnIllness (phpunit): the pupil's report needs no last day, takes lesson hours and she can end it with reportRecovered on her own row; that the report names her as the one who reported is not asserted -->
 - **GIVEN** a vwo 6 pupil of eighteen, signed in with her school account
 - **WHEN** she reports herself ill without a last day
 - **THEN** the report names her as the one who reported, and she can end it herself
@@ -1482,6 +1491,7 @@ Every course and programme item of the public index MUST carry a `slug` made fro
 A company booking, and each participant's course day on it, MUST stop being coming the day after its last course day, within an hour. A participant's next course day MUST be the first coming one from today. A booking MUST stay coming on each of its course days.
 
 #### Scenario: Tom on the Friday after his exam day
+<!-- @e2e exclude covered by tests/Unit/Service/Portal/EmployerBookingFactsTest.php::testABookingStopsBeingComingAfterItsLastDay (a participant's course day stops being coming the day after it) and tests/Unit/Portal/ParticipantSitePagesCollectionsTest.php::testComingDaysFilterAndSortDifferFromAllDays (the next course day reads only coming days, the soonest first) (phpunit); a fact and a declaration with no screen of their own -->
 - **GIVEN** Tom's F-gassen day was Thursday 8 October and his next course starts on 3 November
 - **WHEN** he opens Mijn academie on Friday 9 October
 - **THEN** "Uw volgende cursusdag" is 3 November and the F-gassen day is not listed as coming
@@ -1548,6 +1558,7 @@ The "Volgende stap" card on the student's placement page MUST carry a button "Ze
 Every field an employer reads on an opened booking MUST carry a label from learniq's catalogue, and the booking's state MUST read as words, so no field falls back to its English schema title or a stored value.
 
 #### Scenario: Linda opens the F-gassen booking (opened booking names its fields in the reader's language)
+<!-- @e2e exclude covered by tests/Unit/Portal/PortalLabelTranslatorTest.php::testAnOpenedBookingNamesItsFieldsInDutch (phpunit): through the Dutch catalogue the booking's fields read "Inschrijvingsnummer", "Dagen", "Tijd", "Waar" and "Ingeschreven op" and its state "Bevestigd"; a declaration with no screen of its own -->
 - **GIVEN** Linda reads Mijn academie in Dutch
 - **WHEN** she opens the F-gassen booking
 - **THEN** its fields read "Inschrijvingsnummer", "Dagen", "Tijd", "Waar" and "Ingeschreven op", and its state "Bevestigd"

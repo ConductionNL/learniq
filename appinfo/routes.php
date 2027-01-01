@@ -41,6 +41,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'page#index',     'url' => '/',            'verb' => 'GET'],
         // ADR-024 §4 — manifest endpoint (bundled blob).
         ['name' => 'page#manifest',  'url' => '/api/manifest', 'verb' => 'GET'],
+        // learniq#4154 — the signed-in user's dashboard views, for the declared landing page.
+        ['name' => 'dashboardRoles#roles', 'url' => '/api/dashboard-roles', 'verb' => 'GET'],
 
         // Public credential verification — no auth, per ADR-031 external-system contract.
         // Controller: CredentialVerifyController (slug: credentialVerify).
@@ -485,6 +487,9 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'catalogue#signUpCourse', 'url' => '/api/catalogue/courses/{id}/sign-up', 'verb' => 'POST'],
         ['name' => 'catalogue#signUpProgramme', 'url' => '/api/catalogue/programmes/{id}/sign-up', 'verb' => 'POST'],
         ['name' => 'catalogue#withdraw', 'url' => '/api/enrolments/{id}/withdraw', 'verb' => 'POST'],
+        ['name' => 'catalogue#withdrawProgramme', 'url' => '/api/catalogue/programmes/{id}/withdraw', 'verb' => 'POST'],
+        // Learner context of a group plan subgroup (staff): each member learner and their active learning plan.
+        ['name' => 'subgroupLearnerContext#show', 'url' => '/api/group-plan-subgroups/{id}/learner-context', 'verb' => 'GET'],
         // Programme progress of the signed-in learner (enrolment-programme-mandatory-per-person).
         ['name' => 'programmeProgress#mine', 'url' => '/api/programmes/progress', 'verb' => 'GET'],
         // Portal catalogue receivers (pattern of #1096 and #1142): assertion

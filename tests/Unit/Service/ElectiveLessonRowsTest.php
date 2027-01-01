@@ -207,6 +207,23 @@ class ElectiveLessonRowsTest extends TestCase {
 	}//end testEachComingLessonIsARowWithItsPlaces()
 
 	/**
+	 * A lesson that starts in ten hours, with its window closing twelve hours
+	 * before the start, reads closed and keeps its six free places; the full
+	 * lesson two days later still reads full.
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-the-window-has-closed
+	 *
+	 * @return void
+	 */
+	public function testALessonStartingWithinTheClosingHoursReadsClosed(): void {
+		$rows = $this->rows()->rows(offer: $this->offer(), now: new DateTimeImmutable('2026-10-06T05:20:00+02:00'));
+
+		self::assertSame(expected: 'closed', actual: $rows['tue-6']['lifecycle']);
+		self::assertSame(expected: 6, actual: $rows['tue-6']['placesLeft']);
+		self::assertSame(expected: 'full', actual: $rows['thu-8']['lifecycle']);
+	}//end testALessonStartingWithinTheClosingHoursReadsClosed()
+
+	/**
 	 * A lesson that has started is no longer a row, and an offer that is
 	 * not open has none.
 	 *

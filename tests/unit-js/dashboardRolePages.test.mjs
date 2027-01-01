@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The per-role dashboard pages are configuration: each names the shared
-// LearniqDashboards component and carries its role in `config.role`; the
-// pass-through wrapper components are gone.
+// The per-role dashboard pages and the start page are configuration:
+// declared dashboard pages over registered widgets, with no page component.
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
@@ -129,9 +128,13 @@ test('the pass-through wrapper components and their registry entries are gone', 
 	}
 })
 
-test('LearniqDashboards still takes the role as a prop', () => {
-	const view = readFileSync(resolve(root, 'src/views/LearniqDashboards.vue'), 'utf8')
-	assert.match(view, /role: \{\s*type: String/)
+test('the start page at / is a declared dashboard page and the role component is gone', () => {
+	const landing = pages.find((candidate) => candidate.id === 'Dashboard')
+	assert.equal(landing.route, '/')
+	assert.equal(landing.type, 'dashboard')
+	assert.equal(landing.component, undefined, 'it mounts no component')
+	assert.equal(existsSync(resolve(root, 'src/views/LearniqDashboards.vue')), false)
+	assert.doesNotMatch(registry, /LearniqDashboards/)
 })
 
 test('the two Today cards read their own endpoint only when the page gives them no answer', () => {
@@ -153,4 +156,21 @@ test('the Today mixin prefers the page\'s answer and reads its endpoint only wit
 	assert.match(source, /return this\.today \?\? this\.loaded/)
 	assert.match(source, /if \(this\.today === null\) \{\s*this\.load\(\)/)
 	assert.match(source, /catch \{\s*this\.loaded = null/, 'a refusal leaves the card empty')
+})
+
+test('the landing page shows the reader\'s default view only, with the grids of the role pages', () => {
+	const page = pages.find((candidate) => candidate.id === 'Dashboard')
+	assert.equal(page.type, 'dashboard')
+	assert.equal(page.route, '/')
+	assert.equal(page.component, undefined, 'it mounts no component')
+	const roles = { admin: 'DashboardAdmin', teacher: 'DashboardTeacher', student: 'DashboardStudent' }
+	assert.deepEqual(page.config.views.map((view) => view.id), Object.keys(roles))
+	for (const view of page.config.views) {
+		const rolePage = pages.find((candidate) => candidate.id === roles[view.id])
+		assert.deepEqual(view.widgets, rolePage.config.widgets, `${view.id} widgets`)
+		assert.deepEqual(view.layout, rolePage.config.layout, `${view.id} layout`)
+		assert.deepEqual(view.visibleWhen, { endpoint: '/apps/learniq/api/dashboard-roles', field: 'default', op: 'eq', value: view.id }, `${view.id} shows only as the default`)
+	}
+	assert.equal(page.config.title, 'Today')
+	assert.equal(page.config.greeting, 'date')
 })

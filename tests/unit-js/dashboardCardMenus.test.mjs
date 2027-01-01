@@ -19,18 +19,15 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
-// People, Learning and the learner home are declared dashboard pages now; only LearniqDashboards is still a component.
-const views = ['LearniqDashboards']
-
-for (const view of views) {
-	test(`${view} draws its dashboard cards without an Actions menu`, () => {
-		const source = readFileSync(resolve(root, `src/views/${view}.vue`), 'utf8')
-		const page = source.match(/<CnDashboardPage\b[^>]*>/)
-		assert.ok(page, 'the view renders a CnDashboardPage')
-		assert.match(page[0], /:showWidgetActions="false"/)
-		assert.match(page[0], /:showActionsMenu="false"/)
-	})
-}
+test('the start page and the three role dashboards are declared pages without an Actions menu', () => {
+	const pages = JSON.parse(readFileSync(resolve(root, 'src/manifest.d/dashboard.json'), 'utf8')).pages
+	for (const id of ['Dashboard', 'DashboardAdmin', 'DashboardTeacher', 'DashboardStudent']) {
+		const page = pages.find((p) => p.id === id)
+		assert.equal(page.type, 'dashboard', id)
+		assert.equal(page.config.showActionsMenu, false, id)
+		assert.equal(page.config.showWidgetActions, false, id)
+	}
+})
 
 test('the learner home is a declared dashboard page without an Actions menu', () => {
 	const page = JSON.parse(readFileSync(resolve(root, 'src/manifest.d/my-learning.json'), 'utf8')).pages.find((p) => p.id === 'LearnerHome')

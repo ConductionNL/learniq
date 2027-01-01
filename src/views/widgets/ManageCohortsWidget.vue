@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!-- Dashboard manage-cohorts widget: top-N cohorts with learner count. -->
-<!-- @visual exclude Dashboard card rendered inside LearniqDashboards (manage cohorts); the visual surface is LearniqDashboards, which carries the baseline. -->
+<!-- @visual exclude Dashboard card rendered on the role dashboard pages (manage cohorts); the visual surface is the role dashboard page, which carries the baseline. -->
 <template>
 	<ManageListWidget
 		schema="Cohort"

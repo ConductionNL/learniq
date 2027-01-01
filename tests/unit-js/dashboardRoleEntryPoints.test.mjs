@@ -61,15 +61,18 @@ function entriesFor(role) {
 		.map((item) => item.id)
 }
 
+// @spec openspec/specs/dashboard/spec.md#scenario-an-instructor-sees-the-mentor-entry-point
 test('an instructor is shown the Mentor entry and neither of the other two', () => {
 	assert.deepEqual(entriesFor('instructor'), ['DashboardMentorMenu'])
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-coordinator-sees-the-ib-er-entry-point-and-an-administration-manager-sees-the-director-entry-point
 test('a coordinator is shown the IB-er entry and an administration manager the Director entry', () => {
 	assert.deepEqual(entriesFor('coordinator'), ['DashboardIbMenu'])
 	assert.deepEqual(entriesFor('administration-manager'), ['DashboardDirectorMenu'])
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-an-admin-sees-all-three-new-entries
 test('an administrator is shown all three entries', () => {
 	assert.deepEqual(entriesFor('admin').sort(), ['DashboardDirectorMenu', 'DashboardIbMenu', 'DashboardMentorMenu'])
 })

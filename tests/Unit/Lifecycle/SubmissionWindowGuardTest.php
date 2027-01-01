@@ -219,6 +219,8 @@ class SubmissionWindowGuardTest extends TestCase {
 	 * After the window, `submit` is refused and `submitLate` lands the work in `late`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-hands-in-late-work-after-the-deadline
 	 */
 	public function testAfterTheWindowOnlySubmitLatePasses(): void {
 		$guard = $this->makeGuard($this->assignment('-1 hour', true));
