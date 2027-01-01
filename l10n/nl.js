@@ -11628,7 +11628,12 @@ OC.L10N.register(
         "{count} seats": "{count} plaatsen",
         "Not open because": "Niet open omdat",
         "You chose this keuzedeel.": "Je hebt dit keuzedeel gekozen.",
-        "Not chosen": "Niet gekozen"
+        "Not chosen": "Niet gekozen",
+        "Statement": "Verklaring",
+        "Fully compliant": "Volledig toegankelijk",
+        "Partially compliant": "Gedeeltelijk toegankelijk",
+        "Not compliant": "Niet toegankelijk",
+        "No criteria are recorded for this statement.": "Voor deze verklaring zijn nog geen criteria vastgelegd."
     },
     "nplurals=2; plural=(n != 1);"
 )

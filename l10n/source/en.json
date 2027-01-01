@@ -6982,7 +6982,12 @@
         "{count} seats": "{count} seats",
         "Not open because": "Not open because",
         "You chose this keuzedeel.": "You chose this keuzedeel.",
-        "Not chosen": "Not chosen"
+        "Not chosen": "Not chosen",
+        "Statement": "Statement",
+        "Fully compliant": "Fully compliant",
+        "Partially compliant": "Partially compliant",
+        "Not compliant": "Not compliant",
+        "No criteria are recorded for this statement.": "No criteria are recorded for this statement."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

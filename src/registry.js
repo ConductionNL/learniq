@@ -307,14 +307,6 @@ const LearningRecordShareVerifyView = lazyComponent(
 	() => import('./views/LearningRecordShareVerifyView.vue'),
 	'LearningRecordShareVerifyView',
 )
-// accessibility-conformance-statement: the toegankelijkheidsverklaring
-// disclosure surface — a purpose-built read surface over the published
-// AccessibilityStatement plus its linked AccessibilityLimitation rows
-// (mirrors LearniqCompliance's role), reachable by every authenticated user.
-const LearniqAccessibilityStatement = lazyComponent(
-	() => import('./views/LearniqAccessibilityStatement.vue'),
-	'LearniqAccessibilityStatement',
-)
 const DepartmentComplianceWidget = lazyComponent(
 	() => import('./views/widgets/DepartmentComplianceWidget.vue'),
 	'DepartmentComplianceWidget',
@@ -739,7 +731,6 @@ export default {
 	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
 	RolloverWizard: page(RolloverWizard),
-	LearniqAccessibilityStatement: page(LearniqAccessibilityStatement),
 	// The compliance page's three cards (learniq#4154): the per-department roll-up and the
 	// per-rule coverage each read their own endpoint, and the link opens LaunchPad.
 	// @custom-widget-ratchet exclude the compliance page became a declared page; its cards read endpoints no built-in expresses

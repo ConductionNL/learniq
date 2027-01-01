@@ -14,7 +14,7 @@
  * verified by PHPUnit (AccessibilityStatementPublishGuardTest) — those
  * scenarios carry `@e2e exclude` in the spec.
  *
- * This file proves the DECLARATIVE pages (LearniqAccessibilityStatement.vue,
+ * This file proves the DECLARATIVE pages (the AccessibilityStatement detail page,
  * the AccessibilityLimitation index, and the AccessibilityFeedbackCreate
  * no-id create-mode route) resolve and render without a fatal error, and —
  * where the register/seed state allows — that the mandatory-field labels,

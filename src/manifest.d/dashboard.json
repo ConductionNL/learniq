@@ -1311,10 +1311,204 @@
 		{
 			"id": "AccessibilityStatement",
 			"route": "/accessibility",
-			"type": "custom",
+			"type": "detail",
 			"title": "Accessibility statement",
-			"component": "LearniqAccessibilityStatement",
-			"_note": "accessibility-conformance-statement: the toegankelijkheidsverklaring disclosure surface, mirrors LearniqCompliance's role as a purpose-built read surface over cross-schema data (the published AccessibilityStatement plus its linked AccessibilityLimitation rows). No generic lib index/detail analogue: no :id route param, this is a singleton disclosure page. Reachable by every authenticated user (no visibleIf role gate on its Accessibility nav entry) - hosts the persistent 'Report an accessibility problem' entry point that opens AccessibilityFeedbackCreate."
+			"_note": "accessibility-conformance-statement + declarative-pages-g1-1: the toegankelijkheidsverklaring as a singleton detail page over AccessibilityStatementController (GET /api/accessibility/statement), which serves the published statement's public evidence (statement fields, summary, criteria, limitations) plus may.record for compliance officers and admins, copied onto each criterion row as mayRecord. Reachable by every signed-in user. The Record result row action opens CriterionResultRowDialog, which reads the statement context itself; OpenRegister's RBAC on accessibility-criterion-result still decides every write. The header action opens the generic AccessibilityFeedback create route.",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/accessibility/statement",
+					"singleton": true
+				},
+				"readOnly": true,
+				"headerActions": [
+					{
+						"id": "report-barrier",
+						"label": "Report an accessibility problem",
+						"icon": "MessageAlertOutline",
+						"type": "navigate",
+						"target": "/accessibility/feedback/new"
+					}
+				],
+				"widgets": [
+					{
+						"id": "a11y-statement",
+						"type": "facts",
+						"title": "Statement",
+						"content": {
+							"fields": [
+								{
+									"path": "statement.channelTitle",
+									"label": "Channel"
+								},
+								{
+									"path": "statement.status",
+									"label": "Conformance status",
+									"map": {
+										"fully-compliant": "Fully compliant",
+										"partially-compliant": "Partially compliant",
+										"non-compliant": "Not compliant"
+									}
+								},
+								{
+									"path": "statement.evaluationMethod",
+									"label": "Evaluation method"
+								},
+								{
+									"path": "statement.evaluationDate",
+									"label": "Evaluation date",
+									"format": "date"
+								},
+								{
+									"path": "statement.standardApplied",
+									"label": "Standard applied"
+								},
+								{
+									"path": "statement.feedbackContact",
+									"label": "Feedback contact"
+								},
+								{
+									"path": "statement.escalationRoute",
+									"label": "Escalation route"
+								},
+								{
+									"path": "statement.lastReviewedAt",
+									"label": "Last reviewed",
+									"format": "date"
+								}
+							],
+							"emptyText": "No accessibility statement published yet"
+						}
+					},
+					{
+						"id": "a11y-criteria",
+						"type": "record-list",
+						"title": "Conformance per WCAG criterion",
+						"content": {
+							"objectRows": {
+								"path": "criteria"
+							},
+							"presentation": "table",
+							"columns": [
+								{
+									"label": "Criterion",
+									"value": "{criterion}"
+								},
+								{
+									"label": "Title",
+									"value": "{title}"
+								},
+								{
+									"label": "Level",
+									"value": "{level}"
+								},
+								{
+									"label": "Result",
+									"value": "{result}"
+								},
+								{
+									"label": "Tested on",
+									"value": [
+										"{testedOn}",
+										"—"
+									]
+								},
+								{
+									"label": "Evidence",
+									"value": [
+										"{evidenceReference}",
+										"—"
+									]
+								}
+							],
+							"rowActions": [
+								{
+									"id": "record-result",
+									"label": "Record result",
+									"icon": "Pencil",
+									"type": "open-modal",
+									"target": "CriterionResultRowDialog",
+									"visibleWhen": {
+										"field": "mayRecord",
+										"op": "eq",
+										"value": true
+									}
+								}
+							],
+							"emptyText": "No criteria are recorded for this statement."
+						}
+					},
+					{
+						"id": "a11y-limitations",
+						"type": "record-list",
+						"title": "Known limitations",
+						"content": {
+							"objectRows": {
+								"path": "limitations"
+							},
+							"presentation": "table",
+							"columns": [
+								{
+									"label": "Criterion",
+									"value": "{wcagCriterion}"
+								},
+								{
+									"label": "Severity",
+									"value": [
+										"{severity}",
+										"—"
+									]
+								},
+								{
+									"label": "Affected surface",
+									"value": [
+										"{affectedSurface}",
+										"—"
+									]
+								},
+								{
+									"label": "State",
+									"value": "{lifecycle}"
+								},
+								{
+									"label": "Planned fix",
+									"value": [
+										"{plannedFixDate}",
+										"—"
+									]
+								}
+							],
+							"emptyText": "No known limitations are currently logged."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "a11y-statement",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					},
+					{
+						"id": "2",
+						"widgetId": "a11y-criteria",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 8
+					},
+					{
+						"id": "3",
+						"widgetId": "a11y-limitations",
+						"gridX": 0,
+						"gridY": 12,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
+				]
+			}
 		},
 		{
 			"id": "AccessibilityLimitations",
@@ -1554,7 +1748,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "accessibility-feedback",
-				"_note": "accessibility-conformance-statement: a dedicated no-id detail route so CnDetailPage's isCreateMode (ADR-062) opens an empty create form - the same pattern as course-evaluation's ImprovementActionCreate. Reached from LearniqAccessibilityStatement.vue's persistent 'Report an accessibility problem' entry point. Creation is open to any authenticated user (AccessibilityFeedback carries no x-openregister-authorization.create restriction) - the opposite RBAC posture from the statement/limitation authoring pages above, deliberately (design.md Decision 3). Vue Router 4 ranks this static 'new' segment above AccessibilityFeedbackDetail's dynamic :id segment regardless of declaration order."
+				"_note": "accessibility-conformance-statement: a dedicated no-id detail route so CnDetailPage's isCreateMode (ADR-062) opens an empty create form - the same pattern as course-evaluation's ImprovementActionCreate. Reached from the AccessibilityStatement page's persistent 'Report an accessibility problem' header action. Creation is open to any authenticated user (AccessibilityFeedback carries no x-openregister-authorization.create restriction) - the opposite RBAC posture from the statement/limitation authoring pages above, deliberately (design.md Decision 3). Vue Router 4 ranks this static 'new' segment above AccessibilityFeedbackDetail's dynamic :id segment regardless of declaration order."
 			}
 		},
 		{
