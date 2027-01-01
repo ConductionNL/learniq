@@ -725,14 +725,37 @@
 				},
 				"rowRoute": "ApplicationDetail",
 				"columns": [
-					{ "key": "applicant", "label": "Applicant" },
-					{ "key": "roundKind", "label": "Round" },
-					{ "key": "deadline", "label": "Deadline", "type": "date" },
-					{ "key": "remaining", "label": "Seats remaining" },
-					{ "key": "submittedAt", "label": "Submitted", "type": "date" }
+					{
+						"key": "applicant",
+						"label": "Applicant"
+					},
+					{
+						"key": "roundKind",
+						"label": "Round"
+					},
+					{
+						"key": "deadline",
+						"label": "Deadline",
+						"type": "date"
+					},
+					{
+						"key": "remaining",
+						"label": "Seats remaining"
+					},
+					{
+						"key": "submittedAt",
+						"label": "Submitted",
+						"type": "date"
+					}
 				],
 				"actions": [
-					{ "id": "record-decision", "label": "Record decision", "primary": true, "handler": "navigate", "route": "ApplicationDetail" }
+					{
+						"id": "record-decision",
+						"label": "Record decision",
+						"primary": true,
+						"handler": "navigate",
+						"route": "ApplicationDetail"
+					}
 				]
 			}
 		},

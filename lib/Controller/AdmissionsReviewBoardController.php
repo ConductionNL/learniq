@@ -36,6 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use JsonSerializable;
 use Throwable;
 
 /**
@@ -51,16 +52,16 @@ class AdmissionsReviewBoardController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest        $request       HTTP request.
-	 * @param IUserSession    $userSession   Current user session.
 	 * @param ObjectService   $objectService OpenRegister object access (reads as the caller).
+	 * @param IRequest        $request       HTTP request.
 	 * @param LoggerInterface $logger        Logger.
+	 * @param IUserSession    $userSession   Current user session.
 	 */
 	public function __construct(
-		IRequest $request,
-		private readonly IUserSession $userSession,
 		private readonly ObjectService $objectService,
+		IRequest $request,
 		private readonly LoggerInterface $logger,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -103,11 +104,30 @@ class AdmissionsReviewBoardController extends Controller {
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-coordinator-reviews-pending-applications-on-the-review-board
 	 */
 	public static function join(array $applications, array $rounds): array {
-		$roundsById = [];
-		foreach ($rounds as $round) {
-			$roundsById[(string) ($round['id'] ?? ($round['uuid'] ?? ''))] = $round;
+		$roundsById = array_combine(array_map(self::idOf(...), $rounds), $rounds);
+
+		$placed = self::placedPerRound(applications: $applications);
+		$rows   = [];
+		foreach ($applications as $application) {
+			$roundId = (string) ($application['admissionsRoundId'] ?? '');
+			if (($application['lifecycle'] ?? null) === self::PENDING) {
+				$rows[] = self::boardRow(application: $application, round: (($roundsById[$roundId] ?? []) + ['placed' => ($placed[$roundId] ?? 0)]));
+			}
 		}
 
+		usort($rows, static fn (array $a, array $b): int => strcmp((string) $a['submittedAt'], (string) $b['submittedAt']));
+
+		return $rows;
+	}//end join()
+
+	/**
+	 * How many applications each round has placed or converted.
+	 *
+	 * @param array<int,array<string,mixed>> $applications Every application.
+	 *
+	 * @return array<string,int>
+	 */
+	private static function placedPerRound(array $applications): array {
 		$placed = [];
 		foreach ($applications as $application) {
 			if (in_array($application['lifecycle'] ?? null, self::PLACED, true) === true) {
@@ -116,43 +136,71 @@ class AdmissionsReviewBoardController extends Controller {
 			}
 		}
 
-		$rows = [];
-		foreach ($applications as $application) {
-			if (($application['lifecycle'] ?? null) !== self::PENDING) {
-				continue;
-			}
+		return $placed;
+	}//end placedPerRound()
 
-			$roundId  = (string) ($application['admissionsRoundId'] ?? '');
-			$round    = ($roundsById[$roundId] ?? null);
-			$capacity = ($round['capacity'] ?? null);
-			$given    = (string) ($application['applicantGivenName'] ?? '');
-			$family   = (string) ($application['applicantFamilyName'] ?? '');
-			$id       = ($application['id'] ?? ($application['uuid'] ?? null));
-			$name     = trim($given.' '.$family);
-			if ($name === '') {
-				$name = (string) $id;
-			}
+	/**
+	 * One board row: the application with its round and the seats left.
+	 *
+	 * @param array<string,mixed> $application The pending application.
+	 * @param array<string,mixed>      $round       Its round (empty when unknown), plus `placed`: the applications it has placed.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function boardRow(array $application, array $round): array {
+		return [
+			'id'          => ($application['id'] ?? ($application['uuid'] ?? null)),
+			'applicant'   => self::applicantName(application: $application),
+			'roundKind'   => ($round['kind'] ?? null),
+			'deadline'    => ($round['applicationDeadline'] ?? null),
+			'capacity'    => ($round['capacity'] ?? null),
+			'remaining'   => self::seatsLeft(capacity: ($round['capacity'] ?? null), placed: $round['placed']),
+			'submittedAt' => ($application['submittedAt'] ?? null),
+		];
+	}//end boardRow()
 
-			$remaining = null;
-			if ($capacity !== null) {
-				$remaining = max(0, ((int) $capacity - ($placed[$roundId] ?? 0)));
-			}
-
-			$rows[] = [
-				'id'          => $id,
-				'applicant'   => $name,
-				'roundKind'   => ($round['kind'] ?? null),
-				'deadline'    => ($round['applicationDeadline'] ?? null),
-				'capacity'    => $capacity,
-				'remaining'   => $remaining,
-				'submittedAt' => ($application['submittedAt'] ?? null),
-			];
+	/**
+	 * The seats a round has left, never below zero; null for an uncapped or unknown round.
+	 *
+	 * @param mixed $capacity The round's capacity.
+	 * @param int   $placed   Applications placed or converted.
+	 *
+	 * @return int|null
+	 */
+	private static function seatsLeft(mixed $capacity, int $placed): ?int {
+		if ($capacity === null) {
+			return null;
 		}
 
-		usort($rows, static fn (array $a, array $b): int => strcmp((string) $a['submittedAt'], (string) $b['submittedAt']));
+		return max(0, ((int) $capacity - $placed));
+	}//end seatsLeft()
 
-		return $rows;
-	}//end join()
+	/**
+	 * The applicant's full name, else the application id.
+	 *
+	 * @param array<string,mixed> $application The application.
+	 *
+	 * @return string
+	 */
+	private static function applicantName(array $application): string {
+		$name = trim(((string) ($application['applicantGivenName'] ?? '')).' '.((string) ($application['applicantFamilyName'] ?? '')));
+		if ($name !== '') {
+			return $name;
+		}
+
+		return self::idOf(row: $application);
+	}//end applicantName()
+
+	/**
+	 * A row's id, else its uuid, as a string.
+	 *
+	 * @param array<string,mixed> $row The row.
+	 *
+	 * @return string
+	 */
+	private static function idOf(array $row): string {
+		return (string) ($row['id'] ?? ($row['uuid'] ?? ''));
+	}//end idOf()
 
 	/**
 	 * Every object of a schema as an array.
@@ -163,9 +211,10 @@ class AdmissionsReviewBoardController extends Controller {
 	 */
 	private function read(string $schema): array {
 		$rows = $this->objectService->findAll(config: ['filters' => ['register' => 'learniq', 'schema' => $schema], 'limit' => 1000]);
-		$out  = [];
+
+		$out = [];
 		foreach ($rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			if ($row instanceof JsonSerializable) {
 				$row = $row->jsonSerialize();
 			}
 
