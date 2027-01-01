@@ -149,6 +149,7 @@ import Package from 'vue-material-design-icons/Package.vue'
 import PackageDown from 'vue-material-design-icons/PackageDown.vue'
 import PackageVariant from 'vue-material-design-icons/PackageVariant.vue'
 import Pen from 'vue-material-design-icons/Pen.vue'
+import Pencil from 'vue-material-design-icons/Pencil.vue'
 import Percent from 'vue-material-design-icons/Percent.vue'
 import Phone from 'vue-material-design-icons/Phone.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
@@ -328,6 +329,7 @@ export default {
 	Package,
 	PackageDown,
 	PackageVariant,
+	Pencil,
 	Pen,
 	Percent,
 	Phone,

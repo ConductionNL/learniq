@@ -209,8 +209,32 @@ class ConformanceEvidence implements ConformanceEvidenceInterface {
 			'statement' => self::publicStatement(statement: $statement),
 			'summary' => self::summaryOf(rows: $rows),
 			'criteria' => $rows,
+			'limitations' => self::publicLimitations(limitations: $limitations),
 		];
 	}//end build()
+
+	/**
+	 * The known limitations with their public fields only.
+	 *
+	 * @param array<int,array<string,mixed>> $limitations The limitation rows.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function publicLimitations(array $limitations): array {
+		$rows = [];
+		foreach ($limitations as $limitation) {
+			$rows[] = [
+				'id' => self::idOf(row: $limitation),
+				'wcagCriterion' => self::text(value: $limitation['wcagCriterion'] ?? null),
+				'severity' => self::text(value: $limitation['severity'] ?? null),
+				'affectedSurface' => self::text(value: $limitation['affectedSurface'] ?? null),
+				'lifecycle' => self::text(value: $limitation['lifecycle'] ?? null),
+				'plannedFixDate' => self::text(value: $limitation['plannedFixDate'] ?? null),
+			];
+		}
+
+		return $rows;
+	}//end publicLimitations()
 
 	/**
 	 * The rows keyed by their id.

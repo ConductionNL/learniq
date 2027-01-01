@@ -286,20 +286,14 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	})
 
 	authed('AI processing disclosure', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/ai-processing-disclosure')).toBe(
-			'LearniqAiProcessingDisclosure',
-		)
+		// declarative-pages-g1-1: a singleton endpoint detail page.
+		expect(manifestPageFor('/ai-processing-disclosure').type).toBe('detail')
 		const errors = collectFatalErrors(page)
-		await openPage(
-			page,
-			'/ai-processing-disclosure',
-			'.ai-processing-disclosure',
-		)
-		await expect(
-			page.getByText(
-				/A school-verifiable record of where this school's AI-assisted processing runs/i,
-			),
-		).toBeVisible({ timeout: 20_000 })
+		await goTo(page, '/ai-processing-disclosure')
+		await expect(page.getByText(/Locality policy/i).first()).toBeVisible({
+			timeout: 20_000,
+		})
+		await expect(page.getByText(/AI features/i).first()).toBeVisible()
 		assertNoFatalErrors(errors)
 	})
 

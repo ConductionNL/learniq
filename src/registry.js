@@ -290,15 +290,6 @@ const LearniqAccessibilityStatement = lazyComponent(
 	() => import('./views/LearniqAccessibilityStatement.vue'),
 	'LearniqAccessibilityStatement',
 )
-// sovereign-ai-guarantee: the AI-processing disclosure surface a school hands
-// to its DPO — mirrors LearniqAccessibilityStatement's singleton, no-:id-route
-// shape. Composes AiProcessingDisclosureController's server-side read with an
-// inline SovereigntyPolicy editor (writes via OpenRegister's generic
-// object-create/update endpoint, no bespoke write controller, per ADR-022).
-const LearniqAiProcessingDisclosure = lazyComponent(
-	() => import('./views/LearniqAiProcessingDisclosure.vue'),
-	'LearniqAiProcessingDisclosure',
-)
 const DepartmentComplianceWidget = lazyComponent(
 	() => import('./views/widgets/DepartmentComplianceWidget.vue'),
 	'DepartmentComplianceWidget',
@@ -706,7 +697,6 @@ export default {
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
 	RolloverWizard: page(RolloverWizard),
 	LearniqAccessibilityStatement: page(LearniqAccessibilityStatement),
-	LearniqAiProcessingDisclosure: page(LearniqAiProcessingDisclosure),
 	// The compliance page's three cards (learniq#4154): the per-department roll-up and the
 	// per-rule coverage each read their own endpoint, and the link opens LaunchPad.
 	// @custom-widget-ratchet exclude the compliance page became a declared page; its cards read endpoints no built-in expresses

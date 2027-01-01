@@ -45,7 +45,6 @@ const views = {
 	AdmissionsReviewBoard: 1,
 	TimetableConflictQueue: 1,
 	// The school's own text card joined in ai-disclosure-for-every-user.
-	LearniqAiProcessingDisclosure: 3,
 	AssessmentScoringView: 1,
 	ExportRequestView: 1,
 	LessonPlayer: 1,

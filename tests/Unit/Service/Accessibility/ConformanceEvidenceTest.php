@@ -165,6 +165,12 @@ class ConformanceEvidenceTest extends TestCase {
 		self::assertSame('not-tested', $rows['1.1.1']['result']);
 		self::assertSame(['pass' => 1, 'fail' => 1, 'not-applicable' => 1, 'not-tested' => 47, 'total' => 50], $table['summary']);
 
+		self::assertSame(
+			[['id' => 'l-1', 'wcagCriterion' => '2.1.1 Keyboard', 'severity' => null, 'affectedSurface' => null, 'lifecycle' => null, 'plannedFixDate' => null]],
+			$table['limitations'],
+			'the known limitations are listed with their public fields only'
+		);
+
 		foreach ($calls as $call) {
 			self::assertSame([false, false], [$call['rbac'], $call['multitenancy']], 'an anonymous reader sees what is published');
 			self::assertSame('statement-1', $call['config']['filters']['accessibilityStatementId']);
