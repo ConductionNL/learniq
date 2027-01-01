@@ -142,11 +142,7 @@ class AccessibilityEvidenceController extends Controller {
 				return new JSONResponse(data: ['error' => 'No accessibility statement is published.'], statusCode: Http::STATUS_NOT_FOUND);
 			}
 
-			// The signed-in page records criterion results against the statement's tenant.
-			$table = $this->evidence->forStatement(statement: $published);
-			$table['statement']['tenant_id'] = $published['tenant_id'] ?? null;
-
-			return new JSONResponse(data: $table);
+			return new JSONResponse(data: $this->pageTable(published: $published));
 		} catch (Throwable $failure) {
 			$this->logger->error(
 				'AccessibilityEvidenceController: the statement could not be read: ' . $failure->getMessage(),
@@ -155,6 +151,25 @@ class AccessibilityEvidenceController extends Controller {
 			return new JSONResponse(data: ['error' => 'The statement could not be read.'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 	}//end statement()
+
+	/**
+	 * The conformance table of a published statement, with the statement's tenant.
+	 *
+	 * The signed-in page records criterion results against that tenant; the
+	 * public export leaves it out.
+	 *
+	 * @param array<string,mixed> $published The published statement.
+	 *
+	 * @return array<string,mixed> The table for the statement page.
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+	 */
+	private function pageTable(array $published): array {
+		$table = $this->evidence->forStatement(statement: $published);
+		$table['statement']['tenant_id'] = $published['tenant_id'] ?? null;
+
+		return $table;
+	}//end pageTable()
 
 	/**
 	 * The public accessibility statement page, with the evidence download links.
