@@ -57,6 +57,9 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Controller: AccessibilityStatementController (slug: accessibilityStatement), declarative-pages-g1-1.
         // Signed in: the same evidence plus whether the reader may record a criterion result.
         ['name' => 'accessibilityStatement#show', 'url' => '/api/accessibility/statement', 'verb' => 'GET'],
+        // Controller: ProctoringReviewQueueController (slug: proctoringReviewQueue), declarative-pages-g1-1.
+        // Signed in: one row per open proctoring flag, for the review queue page.
+        ['name' => 'proctoringReviewQueue#index', 'url' => '/api/proctoring/review-queue', 'verb' => 'GET'],
         // Europass download (learner or hr/compliance) and one-time backfill (hr/compliance).
         // Controller: CredentialEuropassController (slug: credentialEuropass).
         ['name' => 'credentialEuropass#download', 'url' => '/api/credentials/{id}/europass', 'verb' => 'GET'],
