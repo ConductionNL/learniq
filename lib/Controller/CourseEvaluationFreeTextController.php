@@ -29,6 +29,7 @@ namespace OCA\Learniq\Controller;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Service\Analytics\FreeTextAnswers;
 use OCA\Learniq\Support\EntityRow;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -65,17 +66,30 @@ class CourseEvaluationFreeTextController extends Controller {
 	/**
 	 * The free-text answers of a course, and its latest campaign.
 	 *
+	 * A `scoreId` names one row of the quality report's score trend instead: its
+	 * course and teacher are read from that course-quality-score object.
+	 *
 	 * @param string $courseId  The course.
 	 * @param string $teacherId One teacher, or empty for every teacher.
+	 * @param string $scoreId   A course-quality-score object, in place of the course and teacher.
 	 *
-	 * @return JSONResponse `{ results, campaignId }`, 400 without a course, or 500 when a read fails.
+	 * @return JSONResponse `{ results, campaignId, courseId }`, 400 without a course, 404 for an unknown score, or 500 when a read fails.
 	 *
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/course-evaluation/spec.md#requirement-frontend-is-declarative-with-one-named-custom-view-for-the-quality-report
 	 */
 	#[NoAdminRequired]
-	public function index(string $courseId = '', string $teacherId = ''): JSONResponse {
+	public function index(string $courseId = '', string $teacherId = '', string $scoreId = ''): JSONResponse {
+		if ($scoreId !== '') {
+			$scope = $this->scopeOfScore(scoreId: $scoreId);
+			if ($scope === null) {
+				return new JSONResponse(data: ['message' => 'This score row could not be found.'], statusCode: Http::STATUS_NOT_FOUND);
+			}
+
+			[$courseId, $teacherId] = $scope;
+		}
+
 		if ($courseId === '') {
 			return new JSONResponse(data: ['message' => 'A course is required.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
@@ -107,8 +121,32 @@ class CourseEvaluationFreeTextController extends Controller {
 		return [
 			'results'    => $this->answers->flatten(responses: $responses, teacherId: $teacherId),
 			'campaignId' => $this->answers->latestCampaign(campaigns: $campaigns, courseId: $courseId),
+			'courseId'   => $courseId,
 		];
 	}//end load()
+
+	/**
+	 * The course and teacher of one score-trend row, read as the caller.
+	 *
+	 * @param string $scoreId The course-quality-score object.
+	 *
+	 * @return array{0: string, 1: string}|null The course and teacher, or null when the row is not readable.
+	 */
+	private function scopeOfScore(string $scoreId): ?array {
+		try {
+			$row = $this->objectService->find(id: $scoreId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'course-quality-score'));
+		} catch (Throwable $exception) {
+			unset($exception);
+			return null;
+		}
+
+		if ($row === null) {
+			return null;
+		}
+
+		$data = (new EntityRow())->asArray(row: $row);
+		return [(string)($data['courseId'] ?? ''), (string)($data['teacherId'] ?? '')];
+	}//end scopeOfScore()
 
 	/**
 	 * Every row of a schema the caller may read.
