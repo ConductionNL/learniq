@@ -487,6 +487,7 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'catalogue#signUpCourse', 'url' => '/api/catalogue/courses/{id}/sign-up', 'verb' => 'POST'],
         ['name' => 'catalogue#signUpProgramme', 'url' => '/api/catalogue/programmes/{id}/sign-up', 'verb' => 'POST'],
         ['name' => 'catalogue#withdraw', 'url' => '/api/enrolments/{id}/withdraw', 'verb' => 'POST'],
+        ['name' => 'catalogue#withdrawProgramme', 'url' => '/api/catalogue/programmes/{id}/withdraw', 'verb' => 'POST'],
         // Programme progress of the signed-in learner (enrolment-programme-mandatory-per-person).
         ['name' => 'programmeProgress#mine', 'url' => '/api/programmes/progress', 'verb' => 'GET'],
         // Portal catalogue receivers (pattern of #1096 and #1142): assertion
