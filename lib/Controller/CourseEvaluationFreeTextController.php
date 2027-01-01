@@ -81,32 +81,34 @@ class CourseEvaluationFreeTextController extends Controller {
 		}
 
 		try {
-			$responses = $this->read(schema: 'course-evaluation-response', filters: ['courseId' => $courseId]);
-			$campaigns = $this->read(schema: 'evaluation-campaign', filters: []);
+			$body = $this->load(courseId: $courseId, teacherId: $teacherId);
 		} catch (Throwable $exception) {
 			unset($exception);
 			return new JSONResponse(data: ['message' => 'The answers could not be read.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		return new JSONResponse(data: $this->answer(responses: $responses, campaigns: $campaigns, courseId: $courseId, teacherId: $teacherId));
+		return new JSONResponse(data: $body);
 	}//end index()
 
 	/**
-	 * The answer body.
+	 * The answer body: the course's free-text answers and its latest campaign, read as the caller.
 	 *
-	 * @param array<int,array<string,mixed>> $responses The course's responses.
-	 * @param array<int,array<string,mixed>> $campaigns The campaigns.
-	 * @param string                         $courseId  The course.
-	 * @param string                         $teacherId One teacher, or empty.
+	 * @param string $courseId  The course.
+	 * @param string $teacherId One teacher, or empty.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/course-evaluation/spec.md#requirement-frontend-is-declarative-with-one-named-custom-view-for-the-quality-report
 	 */
-	private function answer(array $responses, array $campaigns, string $courseId, string $teacherId): array {
+	private function load(string $courseId, string $teacherId): array {
+		$responses = $this->read(schema: 'course-evaluation-response', filters: ['courseId' => $courseId]);
+		$campaigns = $this->read(schema: 'evaluation-campaign', filters: []);
+
 		return [
 			'results'    => $this->answers->flatten(responses: $responses, teacherId: $teacherId),
 			'campaignId' => $this->answers->latestCampaign(campaigns: $campaigns, courseId: $courseId),
 		];
-	}//end answer()
+	}//end load()
 
 	/**
 	 * Every row of a schema the caller may read.
