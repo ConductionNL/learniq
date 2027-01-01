@@ -106,6 +106,7 @@ class PortalFieldWordsTest extends TestCase {
 	 * read 330 or 335 on a "Te laat" row, and the date without seconds.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-late-arrival
 	 */
 	public function testAttendanceReadsMinutesLate(): void {
 		$provider = new PortalContributionProvider();

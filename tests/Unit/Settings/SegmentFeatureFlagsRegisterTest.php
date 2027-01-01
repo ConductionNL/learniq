@@ -64,6 +64,8 @@ class SegmentFeatureFlagsRegisterTest extends TestCase {
 	 * mismatch (single lowercase word, no separators).
 	 *
 	 * @return void
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-an-administrator-records-the-schools-segment
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-an-instance-with-no-learniqsettings-object-yet-defaults-safely
 	 */
 	public function testLearniqSettingsIsAFlatSingletonDefaultingToCorporate(): void {
 		$schema = $this->config['components']['schemas']['LearniqSettings'];

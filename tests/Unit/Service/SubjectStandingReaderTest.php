@@ -139,6 +139,7 @@ class SubjectStandingReaderTest extends TestCase {
 	 * Last year's final grade of the same course stops being current.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/grading/spec.md#scenario-last-years-final-grade-is-not-current
 	 */
 	public function testOlderFinalGradesAreNoLongerCurrent(): void {
 		(new SubjectStandingReader(objectService: $this->objects()))->retireOthers(learnerId: 'noor', courseId: 'course-wa', curriculumPlanId: 'plan-wiskunde');

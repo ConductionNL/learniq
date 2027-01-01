@@ -68,6 +68,7 @@ class LessonNoteReaderTest extends TestCase {
 	 * A planninq lesson gets its notes through the timetable reference.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-learner-reads-the-topic-before-class
 	 */
 	public function testPlanninqLessonMatchesOnTheReference(): void {
 		$notes = [

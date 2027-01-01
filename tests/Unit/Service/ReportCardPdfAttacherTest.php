@@ -153,6 +153,7 @@ class ReportCardPdfAttacherTest extends TestCase {
 	 * The rendered PDF is written on the card under the period and the learner's name.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/report-card/spec.md#scenario-first-render
 	 */
 	public function testFirstRenderWritesThePdfOnTheCard(): void {
 		$card = $this->card();
@@ -192,6 +193,7 @@ class ReportCardPdfAttacherTest extends TestCase {
 	 * A re-render under another name removes the earlier PDF and keeps other files.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/report-card/spec.md#scenario-a-re-render-replaces-the-file
 	 */
 	public function testAReRenderRemovesTheEarlierPdfOnly(): void {
 		$card    = $this->card();

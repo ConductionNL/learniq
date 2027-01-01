@@ -99,6 +99,7 @@ class RolloverServiceTest extends TestCase {
 	 * An unparseable cohort name yields a null action (blocks preview).
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-year-rollover/spec.md#scenario-unmappable-cohort-blocks-preview
 	 */
 	public function testProposeDefaultMappingBlocksUnparseableName(): void {
 		$svc = $this->makeService();
@@ -161,6 +162,7 @@ class RolloverServiceTest extends TestCase {
 	 * previewMatchesMappings is false when no report is stored, true when it matches.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-year-rollover/spec.md#scenario-editing-a-previewed-plan-invalidates-the-preview
 	 */
 	public function testPreviewMatchesMappings(): void {
 		$objectService = $this->createMock(ObjectService::class);
@@ -191,6 +193,7 @@ class RolloverServiceTest extends TestCase {
 	 * records per-mapping progress.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-year-rollover/spec.md#scenario-klas-2a-becomes-3a
 	 */
 	public function testExecuteCreatesCohortArchivesAndRecordsProgress(): void {
 		$saved = [];

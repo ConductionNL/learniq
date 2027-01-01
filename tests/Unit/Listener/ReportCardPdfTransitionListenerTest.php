@@ -208,6 +208,7 @@ class ReportCardPdfTransitionListenerTest extends TestCase {
 	 * Publishing a card that has no PDF renders it after the publish (REQ: publishing renders its PDF).
 	 *
 	 * @return void
+	 * @spec   openspec/specs/report-card/spec.md#scenario-publish-renders-the-pdf
 	 */
 	public function testPublishToParentsRendersTheMissingPdf(): void {
 		$captured = $this->captureSave();

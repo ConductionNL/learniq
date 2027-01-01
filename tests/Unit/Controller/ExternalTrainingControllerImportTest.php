@@ -147,6 +147,7 @@ class ExternalTrainingControllerImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#scenario-an-officer-uploads-a-providers-attendance-list
+	 * @spec   openspec/specs/external-training-upload/spec.md#scenario-an-officer-uploads-a-providers-attendance-list
 	 */
 	public function testThePreviewWritesNothingAndTheConfirmUsesTheCallersTenant(): void {
 		$preview = $this->controller()->import(rows: [self::row('P1'), self::row('P2')]);
@@ -167,6 +168,7 @@ class ExternalTrainingControllerImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#scenario-a-learner-cannot-upload
+	 * @spec   openspec/specs/external-training-upload/spec.md#scenario-a-learner-cannot-upload
 	 */
 	public function testALearnerCannotUpload(): void {
 		$this->expectException(OCSForbiddenException::class);

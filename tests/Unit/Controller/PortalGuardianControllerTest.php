@@ -42,6 +42,7 @@ class PortalGuardianControllerTest extends TestCase {
 	 * A teacher is refused and nothing is invited.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-a-teacher-cannot-invite-a-guardian
 	 */
 	public function testATeacherMayNotInvite(): void {
 		$invitations = $this->createMock(GuardianPortalInvitation::class);
@@ -56,6 +57,7 @@ class PortalGuardianControllerTest extends TestCase {
 	 * An administration manager invites; a bad address is a 400.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-an-unknown-channel-is-refused
 	 */
 	public function testAnAdministrationManagerInvites(): void {
 		$invitations = $this->createMock(GuardianPortalInvitation::class);
@@ -86,6 +88,7 @@ class PortalGuardianControllerTest extends TestCase {
 	 * not belong to, and an invitation they may make names them as issuer.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-identity/spec.md#scenario-another-schools-portal-is-refused
 	 */
 	public function testTheOrganisationMustBeTheCallersOwnAndTheIssuerIsRecorded(): void {
 		$invitations = $this->createMock(GuardianPortalInvitation::class);

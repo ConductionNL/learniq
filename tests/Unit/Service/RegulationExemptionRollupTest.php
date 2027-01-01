@@ -112,6 +112,7 @@ class RegulationExemptionRollupTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-an-exempt-learner-is-not-a-gap
+	 * @spec   openspec/specs/compliance-exemptions/spec.md#scenario-an-exempt-learner-is-not-a-gap
 	 */
 	public function testAnExemptLearnerIsNotAGap(): void {
 		$this->store->rows['regulation-exemption'] = [self::exemption(n: 9)];
@@ -129,6 +130,7 @@ class RegulationExemptionRollupTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-the-exemption-lapses
+	 * @spec   openspec/specs/compliance-exemptions/spec.md#scenario-the-exemption-lapses
 	 */
 	public function testTheExemptionLapses(): void {
 		$this->store->rows['regulation-exemption'] = [self::exemption(n: 9, fields: ['validUntil' => '2026-09-30'])];

@@ -117,6 +117,7 @@ class ConcernReportRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/support-confidential-concern-report/specs/confidential-counsel/spec.md#scenario-the-notification-is-anonymous
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-the-notification-is-anonymous
 	 */
 	public function testTheNotificationIsAnonymous(): void {
 		$notices = $this->schemas['ConcernReport']['x-openregister-notifications'];
@@ -166,6 +167,7 @@ class ConcernReportRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/support-confidential-concern-report/specs/confidential-counsel/spec.md#scenario-a-mentor-sees-only-the-report-form
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-mentor-sees-only-the-report-form
 	 */
 	public function testTheMenusAreGated(): void {
 		$fragment = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.d/confidential-counsel.json'), true);

@@ -52,6 +52,7 @@ class EngagementRegisterTest extends TestCase {
 	 * Every engagement object is a registered OpenRegister schema.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/engagement/spec.md#scenario-engagement-objects-persist-in-openregister-with-the-correct-lifecycle-and-immutability
 	 */
 	public function testEveryEngagementObjectIsARegisteredSchema(): void {
 		foreach (['PointRule', 'PointAward', 'EngagementLevel', 'LearnerEngagement', 'Leaderboard'] as $name) {

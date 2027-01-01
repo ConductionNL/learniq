@@ -66,6 +66,7 @@ class AttendanceFlagReportGuardTest extends TestCase {
 	 * The report is not sent yet: a queued job, and a job integriq does not know, refuse.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-the-report-is-not-sent-yet
 	 */
 	public function testTheReportIsNotSentYet(): void {
 		$calls = [];

@@ -139,6 +139,7 @@ class ExamplePortalContentEventsTest extends TestCase {
 	 * A second load writes no second event and reports it kept.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-second-load-writes-no-second-event
 	 */
 	public function testASecondLoadKeepsTheEvent(): void {
 		$content = $this->content(stored: ['schoolEvent' => [['@self' => ['id' => 'ev-1'], 'title' => 'Informatieavond profielkeuze, klas 3']]]);
@@ -151,6 +152,7 @@ class ExamplePortalContentEventsTest extends TestCase {
 	 * A news item that names an event the portal does not have gets no reference and no `event` key.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-news-item-names-an-event-that-is-not-there
 	 */
 	public function testANewsItemNamingAMissingEventIsWrittenWithoutAReference(): void {
 		$content = $this->content(stored: []);

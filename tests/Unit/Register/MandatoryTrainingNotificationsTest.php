@@ -83,6 +83,7 @@ class MandatoryTrainingNotificationsTest extends TestCase {
 	 * The learner is reminded daily from three days before a mandatory course is due.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-three-days-before-the-deadline
 	 */
 	public function testTheLearnerIsRemindedThreeDaysBeforeTheDueDate(): void {
 		$rule = $this->rule('dueReminder');
@@ -99,6 +100,7 @@ class MandatoryTrainingNotificationsTest extends TestCase {
 	 * Past the due date, the manager and the hr group are told daily.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-past-the-deadline
 	 */
 	public function testTheManagerAndHrAreToldOnceItIsOverdue(): void {
 		$rule = $this->rule('overdue');

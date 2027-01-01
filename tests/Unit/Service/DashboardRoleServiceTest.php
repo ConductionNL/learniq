@@ -190,6 +190,7 @@ class DashboardRoleServiceTest extends TestCase {
 	 * @spec openspec/specs/confidential-counsel/spec.md#requirement-the-confidential-counsellor-has-one-declared-scope
 	 *
 	 * @return void
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-teacher-who-is-also-the-vertrouwenspersoon-keeps-the-teacher-view
 	 */
 	public function testTeacherWhoIsAlsoConfidentialCounsellorKeepsTheTeacherRole(): void {
 		$service = $this->serviceWith(
@@ -210,6 +211,7 @@ class DashboardRoleServiceTest extends TestCase {
 	 * @spec openspec/specs/confidential-counsel/spec.md#requirement-the-confidential-counsellor-has-one-declared-scope
 	 *
 	 * @return void
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-an-external-vertrouwenspersoon-is-not-a-learner
 	 */
 	public function testConfidentialCounsellorOnlyResolvesToItsOwnRole(): void {
 		$service = $this->serviceWith(isAdmin: false, groups: ['confidential-counsellors' => true]);

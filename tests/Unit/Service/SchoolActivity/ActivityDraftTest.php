@@ -50,6 +50,7 @@ class ActivityDraftTest extends TestCase {
 	 * A full body becomes a draft with its author; optional fields are cleaned.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-a-teacher-creates-the-chess-club
 	 */
 	public function testAFullBodyIsADraft(): void {
 		$draft = (new ActivityDraft())->build(
@@ -97,6 +98,7 @@ class ActivityDraftTest extends TestCase {
 	 * @param array<string, mixed> $extra The broken field.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-an-activity-without-a-capacity-is-refused
 	 */
 	#[DataProvider('brokenBodies')]
 	public function testABrokenBodyIsRefused(array $extra): void {

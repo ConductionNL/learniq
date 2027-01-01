@@ -58,6 +58,7 @@ class PupilVoiceGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.4
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-deliberation-blocked-from-recording-without-pupil-voice-or-a-waiver
 	 */
 	public function testBlocksWhenNeitherHeardNorWaivedIsSet(): void {
 		$object = [

@@ -140,6 +140,7 @@ class CertificatePdfDelegationServiceTest extends TestCase {
 	 * A rendered PDF stores its reference; the request carries the template, the data and the token.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-the-pdf-is-rendered
 	 */
 	public function testARenderedPdfStoresItsReference(): void {
 		$this->client->expects($this->once())
@@ -184,6 +185,7 @@ class CertificatePdfDelegationServiceTest extends TestCase {
 	 * Without filinq the certificate is unavailable, with a reason that names filinq.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-filinq-is-not-installed
 	 */
 	public function testWithoutFilinqThePdfIsUnavailable(): void {
 		$this->filinq = false;
@@ -251,6 +253,7 @@ class CertificatePdfDelegationServiceTest extends TestCase {
 	 * The payload prints the verification URL as link and QR target, and falls back to the course's title.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-every-pdf-shows-how-to-check-it
 	 */
 	public function testThePayloadPrintsHowToCheckIt(): void {
 		$payload = CertificatePdfDelegationService::payload(

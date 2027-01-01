@@ -59,6 +59,7 @@ class PupilListTest extends TestCase {
 	 * conference she has a time for, a running plan and no signal.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/pupil-dossier/spec.md#scenario-the-mentors-list-of-a-vo-school-reads-as-board-vaartveldlqlist
 	 */
 	public function testVerasRowCarriesWhatThePrimaryListShows(): void {
 		$row = self::rowOf(

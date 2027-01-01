@@ -135,6 +135,7 @@ class CourseEvaluationResponseSubmittedHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/course-evaluation/spec.md#scenario-submitting-flips-the-caller-s-own-invitation-not-anyone-else-s
+	 * @spec   openspec/specs/course-evaluation/spec.md#scenario-submitting-flips-the-callers-own-invitation-not-anyone-elses
 	 */
 	public function testFlipsCallersOwnInvitationOnly(): void {
 		$invitations = [
