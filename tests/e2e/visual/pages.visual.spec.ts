@@ -157,6 +157,11 @@ function manifestComponentFor(route: string): string | null {
 	return entry?.component ?? null
 }
 
+function manifestPageFor(route: string): { type?: string } {
+	const pages = (effectiveManifest as { pages?: Array<{ route?: string; type?: string }> }).pages ?? []
+	return pages.find((p) => p.route === route) ?? {}
+}
+
 /**
  * Console errors raised while the page loaded, minus the network/font noise
  * every spec in this repo filters.
@@ -234,10 +239,10 @@ async function goTo(page: Page, path: string): Promise<void> {
 
 authed.describe('gate-26 — every page component renders its own screen', () => {
 	authed('Compliance dashboard', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/compliance')).toBe('LearniqCompliance')
+		expect(manifestPageFor('/compliance').type).toBe('dashboard')
 		const errors = collectFatalErrors(page)
 		await goTo(page, '/compliance')
-		// The header action is rendered by this view only.
+		// The LaunchPad button is a registered widget on the declared page.
 		await expect(
 			page.getByRole('button', { name: /View in LaunchPad/i }),
 		).toBeVisible({ timeout: 20_000 })
@@ -246,11 +251,9 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	})
 
 	authed('Role-resolved dashboard (app root)', async ({ loggedInPage: page }) => {
-		// The landing surface. It resolves to the caller's own view from the
-		// `dashboardRole` initial state rather than taking a role prop, so the
-		// assertion is that the root route mounts THIS component at all —
-		// gate-26 flagged it as an uncovered page component after the rename.
-		expect(manifestComponentFor('/')).toBe('LearniqDashboards')
+		// The landing surface is a declared dashboard page: it shows the
+		// reader's default view (`dashboardRole`), one view gated per role.
+		expect(manifestPageFor('/').type).toBe('dashboard')
 		const errors = collectFatalErrors(page)
 		await goTo(page, '/')
 		await expect(page.locator('#app-navigation-vue').first()).toBeVisible({
@@ -272,10 +275,10 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	})
 
 	authed('Learner home dashboard', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/learner')).toBe('LearniqLearnerHome')
+		expect(manifestPageFor('/learner').type).toBe('dashboard')
 		const errors = collectFatalErrors(page)
 		await goTo(page, '/learner')
-		// The single widget this view mounts.
+		// The two cards the declared dashboard mounts.
 		await expect(page.getByText(/My mandatory training/i).first()).toBeVisible({
 			timeout: 20_000,
 		})
@@ -371,9 +374,21 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	authed(
 		'Regulation detail, resolved by business slug',
 		async ({ loggedInPage: page }) => {
-			expect(manifestComponentFor('/compliance/regulations/:slug')).toBe(
-				'RegulationDetailPage',
-			)
+			const detail = (
+				effectiveManifest as {
+					pages?: Array<{
+						route?: string
+						type?: string
+						component?: string
+						config?: { lookupField?: string }
+					}>
+				}
+			).pages?.find((p) => p.route === '/compliance/regulations/:slug')
+			// A declared detail page: the shared page finds the regulation by its
+			// own `slug` property when the usual id/uuid/@self.slug read misses.
+			expect(detail?.type).toBe('detail')
+			expect(detail?.component).toBeUndefined()
+			expect(detail?.config?.lookupField).toBe('slug')
 			const errors = collectFatalErrors(page)
 			// `AVG` is shipped by lib/Settings/learniq_register.json and named
 			// again by tests/e2e/seed-example-data.mjs. Both carry the SAME
@@ -384,11 +399,24 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 			// resolving. ci-seed.sh gates on it.
 			//
 			// Resolving a REAL slug is what distinguishes "the route mounted the
-			// component" from "the component resolved this record" — the not-found
-			// branch renders a different subtree entirely.
-			await openPage(page, '/compliance/regulations/AVG', '.regulation-detail')
-			await expect(page.getByText(/Regulation not found/i)).toHaveCount(0)
+			// page" from "the page resolved this record": the not-found state
+			// renders without the detail page's body.
+			await openPage(page, '/compliance/regulations/AVG', '.cn-detail-page')
+			await expect(page.getByText(/not found/i)).toHaveCount(0)
 			assertNoFatalErrors(errors)
+		},
+	)
+
+	// @spec openspec/changes/declarative-pages/specs/compliance-pages/spec.md#scenario-a-link-to-no-regulation-shows-the-shared-not-found-state
+	authed(
+		'Regulation detail, unknown slug shows the not-found state',
+		async ({ loggedInPage: page }) => {
+			// No regulation has `NOPE` as id, uuid or `slug`, so the lookup the
+			// detail page runs (`lookupField: "slug"`) finds nothing.
+			await goTo(page, '/compliance/regulations/NOPE')
+			await expect(page.getByText(/not found/i).first()).toBeVisible({
+				timeout: 20_000,
+			})
 		},
 	)
 

@@ -4,7 +4,7 @@
 <!--
  AdministrationTodayWidget: the administration's Today card for exams and
  certificates (exam-registration-and-certificate-issue T6). Shows the answer
- of GET /api/exam-registrations/today, which LearniqDashboards reads once and
+ of GET /api/exam-registrations/today, which the page reads once and
  only shows to a holder of the exam-registration.manage action: first the
  registration list that closes soonest with somebody incomplete, then the
  course days whose certificates are to be issued, the certificates expiring
@@ -12,7 +12,7 @@
 
  @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
 -->
-<!-- @visual exclude Dashboard card rendered inside LearniqDashboards (administration); the visual surface is LearniqDashboards, which carries the baseline. -->
+<!-- @visual exclude Dashboard card rendered on the role dashboard pages (administration); the visual surface is the role dashboard page, which carries the baseline. -->
 <template>
 	<div class="administration-today" data-testid="administration-today-widget">
 		<section v-if="card" class="administration-today__first">
@@ -109,6 +109,7 @@
 
 <script>
 import { getLanguage } from '@nextcloud/l10n'
+import { todayAnswer } from '../../mixins/todayAnswer.js'
 import {
 	comingExamRows,
 	expiringRows,
@@ -120,10 +121,7 @@ import { dayAndMonth } from '../../utils/plannerToday.js'
 export default {
 	name: 'AdministrationTodayWidget',
 
-	props: {
-		/** The answer of GET /api/exam-registrations/today. */
-		today: { type: Object, default: null },
-	},
+	mixins: [todayAnswer('/apps/learniq/api/exam-registrations/today')],
 
 	computed: {
 		/**
@@ -133,7 +131,7 @@ export default {
 		 * @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
 		 */
 		card() {
-			return registrationCard(this.today)
+			return registrationCard(this.answer)
 		},
 
 		/**
@@ -151,7 +149,7 @@ export default {
 		 * @spec openspec/specs/certification/spec.md#requirement-the-certificates-of-a-finished-course-day-are-issued-in-one-action
 		 */
 		toIssue() {
-			return issueRows(this.today, this.locale)
+			return issueRows(this.answer, this.locale)
 		},
 
 		/**
@@ -161,7 +159,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-20-exam-registration-and-certificate-issue/tasks.md
 		 */
 		expiring() {
-			return expiringRows(this.today, this.locale)
+			return expiringRows(this.answer, this.locale)
 		},
 
 		/**
@@ -169,7 +167,7 @@ export default {
 		 * @spec exclude Presentation-only date formatting.
 		 */
 		expiringBefore() {
-			return dayAndMonth(this.today?.expiring?.before ?? null, this.locale)
+			return dayAndMonth(this.answer?.expiring?.before ?? null, this.locale)
 		},
 
 		/**
@@ -179,7 +177,7 @@ export default {
 		 * @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
 		 */
 		comingExams() {
-			return comingExamRows(this.today, this.locale)
+			return comingExamRows(this.answer, this.locale)
 		},
 	},
 

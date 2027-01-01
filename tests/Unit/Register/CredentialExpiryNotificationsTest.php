@@ -3,7 +3,7 @@
 /**
  * Learniq credential expiry notifications test.
  *
- * The credential reminds its learner, and only its learner, at 30 days before the expiry and on the expiry itself.
+ * The credential reminds its learner, the learner's manager and the compliance officers at 90, 60 and 30 days before the expiry, and tells the learner on the expiry itself.
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Register
@@ -72,22 +72,33 @@ class CredentialExpiryNotificationsTest extends TestCase {
 	}//end testTheLearnerIsToldWhenTheCredentialExpires()
 
 	/**
-	 * Both expiry rules go to the learner alone, and no 90 or 60 day tier exists.
+	 * The reminders reach the learner, the manager and the compliance officers, the expiry only the learner, and no tier lies outside 90, 60 and 30 days.
 	 *
 	 * @return void
 	 */
-	public function testOnlyTheLearnerIsNotifiedAndNoOtherTierExists(): void {
+	public function testEachReminderReachesTheLearnerTheManagerAndTheComplianceOfficers(): void {
 		$rules = $this->rules();
 
-		foreach (['expiringSoon', 'expired'] as $name) {
-			$this->assertSame([['kind' => 'field', 'field' => 'learnerUserId']], $rules[$name]['recipients'], $name);
+		$this->assertSame([['kind' => 'field', 'field' => 'learnerUserId']], $rules['expired']['recipients']);
+
+		foreach (['expiringIn90Days', 'expiringIn60Days', 'expiringSoon'] as $name) {
+			$this->assertSame(
+				[
+					['kind' => 'field', 'field' => 'learnerUserId'],
+					['kind' => 'field', 'field' => 'learnerManagerUserId'],
+					['kind' => 'groups', 'groups' => ['compliance-officers']],
+				],
+				$rules[$name]['recipients'],
+				$name
+			);
 		}
 
 		foreach ($rules as $name => $rule) {
 			$limit = ($rule['trigger']['condition']['lte'] ?? null);
 			if ($limit !== null) {
-				$this->assertSame(30, $limit, $name);
+				$this->assertContains($limit, [90, 60, 30], $name);
 			}
 		}
-	}//end testOnlyTheLearnerIsNotifiedAndNoOtherTierExists()
+
+	}//end testEachReminderReachesTheLearnerTheManagerAndTheComplianceOfficers()
 }//end class

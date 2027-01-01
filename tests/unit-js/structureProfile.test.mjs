@@ -1163,6 +1163,16 @@ function todayConfigFor(role) {
 	)
 	config.views = kept
 	config.widgets = config.widgets.filter((widget) => !dropped.has(widget.id))
+	// A dropped default view falls back to the first kept view.
+	if (config.defaultView && !kept.some((view) => view.id === config.defaultView) && kept.length > 0) {
+		config.defaultView = kept[0].id
+	}
+	// A null takes the base page's key out of the overlaid config.
+	for (const key of Object.keys(config)) {
+		if (config[key] === null) {
+			delete config[key]
+		}
+	}
 	return config
 }
 
@@ -1189,7 +1199,7 @@ test('the page at / is the Today dashboard for the teaching roles, in the simple
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
 	)
-	assert.equal(manifestPage.type, 'custom')
+	assert.equal(manifestPage.type, 'dashboard')
 	assert.deepEqual(TODAY.when, { 'user.primaryRole': { in: TODAY_ROLES } })
 	for (const role of ROLES) {
 		const page = build(SIMPLE, role).pages.find(
@@ -1235,7 +1245,7 @@ test('an overlay with a condition is skipped when nothing can judge the conditio
 		fragments: structuredClone(FRAGMENTS),
 		profileFile: structuredClone(SIMPLE),
 	})
-	assert.equal(built.pages.find((page) => page.id === 'Dashboard').type, 'custom')
+	assert.equal(built.pages.find((page) => page.id === 'Dashboard').type, 'dashboard')
 })
 
 test('the Today dashboard holds library widgets only, each laid out once, none overlapping', () => {
@@ -2290,9 +2300,6 @@ test('pupils and guardians get Report a concern as a button on their start page,
 		const full = build(FULL, role).pages.find((item) => item.id === 'Dashboard')
 		assert.equal(full.config?.headerActions, undefined, role)
 	}
-	// The start page hands the buttons to its dashboard.
-	const source = readText('src/views/LearniqDashboards.vue')
-	assert.match(source, /:headerActions="headerActions"/)
 })
 
 /**
@@ -2373,7 +2380,11 @@ test('a head gets the School today view, the first card with her tiles right und
 	// no teacher widgets; the head's four tiles sit right under the first card.
 	const counts = '/apps/learniq/api/today/counts'
 	const condition = (id) => TODAY.config.views.find((view) => view.id === id).visibleWhen
-	assert.deepEqual(condition('school'), { endpoint: counts, field: 'role', op: 'eq', value: 'head' })
+	// The head's view is decided from her role without a request (learniq#3613), so its lists load at once;
+	// these are the roles FirstTodayRules::roleFor maps to head.
+	const school = TODAY.config.views.find((view) => view.id === 'school')
+	assert.equal(school.visibleWhen, undefined)
+	assert.deepEqual(school.visibleIf, { 'user.primaryRole': { in: ['administration-manager', 'team-lead', 'admin'] } })
 	assert.deepEqual(condition('teacher'), { endpoint: counts, field: 'role', op: 'neq', value: 'head' })
 	const rows = [...SCHOOL.layout].sort((a, b) => a.gridY - b.gridY).map((item) => [item.widgetId, item.gridX, item.gridWidth])
 	assert.deepEqual(rows, [
