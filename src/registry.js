@@ -345,6 +345,26 @@ const LearniqDashboards = lazyComponent(
 	() => import('./views/LearniqDashboards.vue'),
 	'LearniqDashboards',
 )
+const AdministrationTodayWidget = lazyComponent(
+	() => import('./views/widgets/AdministrationTodayWidget.vue'),
+	'AdministrationTodayWidget',
+)
+const ManageCohortsWidget = lazyComponent(
+	() => import('./views/widgets/ManageCohortsWidget.vue'),
+	'ManageCohortsWidget',
+)
+const ManageCoursesWidget = lazyComponent(
+	() => import('./views/widgets/ManageCoursesWidget.vue'),
+	'ManageCoursesWidget',
+)
+const ManageProgrammesWidget = lazyComponent(
+	() => import('./views/widgets/ManageProgrammesWidget.vue'),
+	'ManageProgrammesWidget',
+)
+const PlannerTodayWidget = lazyComponent(
+	() => import('./views/widgets/PlannerTodayWidget.vue'),
+	'PlannerTodayWidget',
+)
 const MyMandatoryTrainingWidget = lazyComponent(
 	() => import('./views/widgets/MyMandatoryTrainingWidget.vue'),
 	'MyMandatoryTrainingWidget',
@@ -739,6 +759,37 @@ export default {
 		_note: 'A button that opens LaunchPad in a new tab for heavier compliance analytics.',
 	},
 	LearniqDashboards: page(LearniqDashboards),
+	// The admin dashboard's cards (learniq#4154), declared on the admin dashboard page.
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	AdministrationTodayWidget: {
+		kind: 'widget',
+		component: AdministrationTodayWidget,
+		_note: 'The administration\'s Today: the registration list that asks for attention, certificates to issue, expiring ones and coming exams.',
+	},
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	ManageCohortsWidget: {
+		kind: 'widget',
+		component: ManageCohortsWidget,
+		_note: 'The cohorts list of the admin dashboard, with a link to the cohorts index.',
+	},
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	ManageCoursesWidget: {
+		kind: 'widget',
+		component: ManageCoursesWidget,
+		_note: 'The courses list of the admin dashboard, with a link to the courses index.',
+	},
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	ManageProgrammesWidget: {
+		kind: 'widget',
+		component: ManageProgrammesWidget,
+		_note: 'The programmes list of the admin dashboard, with a link to the programmes index.',
+	},
+	// @custom-widget-ratchet exclude the admin dashboard became a declared page; this card reads data no built-in widget expresses
+	PlannerTodayWidget: {
+		kind: 'widget',
+		component: PlannerTodayWidget,
+		_note: 'The planner\'s Today: course days that ask for a decision, days to confirm and the coming occupancy.',
+	},
 	// The learner home's two cards (learniq#4154). Each reads its own endpoint
 	// (mandatory obligations, programme progress), which no built-in widget does.
 	// @custom-widget-ratchet exclude the learner home became a declared page; its two cards read endpoints no built-in expresses

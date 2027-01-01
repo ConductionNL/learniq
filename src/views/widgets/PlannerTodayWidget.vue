@@ -166,6 +166,7 @@
 
 <script>
 import { getLanguage } from '@nextcloud/l10n'
+import { todayAnswer } from '../../mixins/todayAnswer.js'
 import {
 	dayAndMonth,
 	decisionCards,
@@ -177,10 +178,7 @@ import { weekStrip } from '../../utils/plannerWeekStrip.js'
 export default {
 	name: 'PlannerTodayWidget',
 
-	props: {
-		/** The answer of GET /api/course-days/today. */
-		today: { type: Object, default: null },
-	},
+	mixins: [todayAnswer('/apps/learniq/api/course-days/today')],
 
 	computed: {
 		/**
@@ -198,7 +196,7 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 		 */
 		decisions() {
-			return decisionCards(this.today, this.locale)
+			return decisionCards(this.answer, this.locale)
 		},
 
 		/**
@@ -208,7 +206,7 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 		 */
 		occupancy() {
-			return occupancyRows(this.today, this.locale)
+			return occupancyRows(this.answer, this.locale)
 		},
 
 		/**
@@ -216,7 +214,7 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 		 */
 		toConfirm() {
-			return toConfirmCount(this.today)
+			return toConfirmCount(this.answer)
 		},
 
 		/**
@@ -226,7 +224,7 @@ export default {
 		 * @return {Array<object>} Monday to Friday.
 		 */
 		week() {
-			return weekStrip(this.today, this.locale)
+			return weekStrip(this.answer, this.locale)
 		},
 
 		/**
@@ -234,7 +232,7 @@ export default {
 		 * @spec exclude Presentation-only date formatting.
 		 */
 		until() {
-			return dayAndMonth(this.today?.occupancy?.until ?? null, this.locale)
+			return dayAndMonth(this.answer?.occupancy?.until ?? null, this.locale)
 		},
 	},
 
