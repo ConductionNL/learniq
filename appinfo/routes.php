@@ -328,6 +328,9 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'elective#signUp', 'url' => '/api/electives/{offerId}/sign-up', 'verb' => 'POST', 'requirements' => ['offerId' => '[^/]+']],
         ['name' => 'elective#roster', 'url' => '/api/electives/{offerId}/roster', 'verb' => 'GET', 'requirements' => ['offerId' => '[^/]+']],
         ['name' => 'elective#place', 'url' => '/api/electives/{offerId}/place', 'verb' => 'POST', 'requirements' => ['offerId' => '[^/]+']],
+        // declarative-pages-g1-1-proctoring-review-queue: the rows and the flag decision of the declared review queue page.
+        ['name' => 'proctoringReview#index', 'url' => '/api/proctoring/review-queue', 'verb' => 'GET'],
+        ['name' => 'proctoringReview#decide', 'url' => '/api/proctoring/sessions/{sessionId}/flags/{flagId}/decision', 'verb' => 'POST'],
         // school-activities-staff-side: the staff side of portaliq's term-long activities, behind activity.manage.
         ['name' => 'schoolActivity#index', 'url' => '/api/school-activities', 'verb' => 'GET'],
         // School-activities-create-close-supervise: create, close and supervisors, so portaliq's admin can drop its staff routes.
