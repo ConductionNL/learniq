@@ -95,6 +95,7 @@ The system MUST provide a `LearningDashboard` page (component `LearningDashboard
 - **WHEN** the `LearningDashboard` renders
 - **THEN** exactly one `CnDashboardPage` is present and its heading appears once
 - **AND** learning-domain KPI tiles (e.g. courses, assignments, assessments, grades) are shown as distinct widgets
+<!-- @e2e exclude covered in part by tests/unit-js/dashboardConfigs.test.mjs 'the Learning dashboard page declares the tiles and grid its component built' (node unit test, npm run test:js-unit): the page declares its course count tile, six lists and grid; the single rendered CnDashboardPage and its heading need a browser -->
 
 #### Scenario: Learning dashboard manage-lists link into the learning leaves
 - **GIVEN** the user is on the `LearningDashboard`
@@ -116,6 +117,7 @@ The system MUST provide a `PeopleDashboard` page (component `PeopleDashboard`, r
 - **WHEN** the `PeopleDashboard` renders
 - **THEN** exactly one `CnDashboardPage` is present and its heading appears once
 - **AND** people-domain KPI tiles (e.g. learners, enrolments, attendance, credentials) are shown as distinct widgets
+<!-- @e2e exclude covered in part by tests/unit-js/dashboardConfigs.test.mjs 'the People dashboard page declares the tiles and grid its component built' (node unit test, npm run test:js-unit): the page declares its stat tiles as distinct widgets on one grid; the single rendered CnDashboardPage and its heading need a browser -->
 
 #### Scenario: People dashboard manage-lists link into the people leaves
 <!-- @e2e exclude covered in part by tests/unit-js/structureProfile.test.mjs 'the People dashboard is a declared page whose lists open the people leaves' (node unit test, npm run test:js-unit: the four lists of the declared `PeopleDashboard` page each carry a view-all route to LearnerProfiles, Enrolments, AttendanceRecords and Credentials, and their columns and row routes resolve). Not asserted: following the link in the browser -->
@@ -412,6 +414,7 @@ In the simple structure the page at `/` MUST be a typed dashboard titled Today f
 - **THEN** the page MUST be titled Today
 - **AND** it MUST open on the School today view, because an administrator's Today role is the head (see "A head's Today holds only what a head acts on"): the First today card with the head's tiles right under it, and none of the Teacher view's lessons
 - **AND** the Teaching dashboard MUST be one card away
+<!-- @e2e exclude covered in part by tests/unit-js/structureProfile.test.mjs 'the page at / is the Today dashboard for the teaching roles, in the simple structure only' (node unit test, npm run test:js-unit): in the simple structure the admin's page at / is a dashboard titled Today; the card contents and the Teaching dashboard link need a browser -->
 
 #### Scenario: A school's teacher reads the counters of her own day
 <!-- @e2e exclude not driven: tests/unit-js/structureProfile.test.mjs pins the Today tiles' endpoints and captions, but no test renders the primary and secondary school wording for a teacher -->

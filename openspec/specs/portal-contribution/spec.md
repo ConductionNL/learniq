@@ -1571,6 +1571,7 @@ When a course date has a capacity, its row in the public index MUST say how many
 - **GIVEN** F-gassen with 4 places and a booking for 3, Waterzijdig inregelen with 6 places and none taken
 - **WHEN** a visitor opens the academy's home
 - **THEN** F-gassen reads "Nog 1 plek" and Waterzijdig inregelen "6 plekken vrij"
+<!-- @e2e exclude covered in part by CoursePlacesTest::testNextCourseDaysCountTheirPlacesLeft (phpunit): 4 places with a booking for 3 leave one, 6 places with none leave six, each with its note; the Dutch wording and the academy home render need a browser -->
 
 ### Requirement: The placement page shows the agreements and the work processes
 
