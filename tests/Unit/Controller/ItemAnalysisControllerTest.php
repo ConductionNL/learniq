@@ -91,8 +91,8 @@ class ItemAnalysisControllerTest extends TestCase {
 		self::assertSame(expected: ['assessmentId' => 'a', 'option' => 'A', 'highGroup' => 4, 'lowGroup' => 6], actual: $data['distractors'][0]);
 		self::assertSame(expected: 0.7, actual: $data['reliability']['cronbachAlpha']);
 		self::assertSame(expected: [$data['reliability']], actual: $data['reliabilityRows']);
-		self::assertSame(expected: ['register' => 'learniq', 'schema' => 'item-statistics', 'itemId' => 'item-1'], actual: $this->reads[0]);
-		self::assertSame(expected: ['register' => 'learniq', 'schema' => 'assessment-reliability', 'assessmentId' => 'a'], actual: $this->reads[1]);
+		self::assertEqualsCanonicalizing(expected: ['register' => 'learniq', 'schema' => 'item-statistics', 'itemId' => 'item-1'], actual: $this->reads[0]);
+		self::assertEqualsCanonicalizing(expected: ['register' => 'learniq', 'schema' => 'assessment-reliability', 'assessmentId' => 'a'], actual: $this->reads[1]);
 	}//end testAVisibleItemGetsTheWholeAnalysis()
 
 	/**

@@ -25,6 +25,7 @@ namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Service\Analytics\ItemAnalysis;
+use OCA\Learniq\Service\SchemaRows;
 use OCA\Learniq\Support\EntityRow;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
@@ -44,7 +45,14 @@ use Throwable;
 class ItemAnalysisController extends Controller {
 
 	private const REGISTER = 'learniq';
-	private const LIMIT = 1000;
+	private const PAGE_LIMIT = 200;
+
+	/**
+	 * Reads the rows of a schema as the caller, page by page.
+	 *
+	 * @var SchemaRows
+	 */
+	private readonly SchemaRows $schemaRows;
 
 	/**
 	 * Constructor.
@@ -59,6 +67,7 @@ class ItemAnalysisController extends Controller {
 		private readonly ItemAnalysis $analysis,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->schemaRows = new SchemaRows(objectService: $objectService, limit: self::PAGE_LIMIT);
 	}//end __construct()
 
 	/**
@@ -79,33 +88,49 @@ class ItemAnalysisController extends Controller {
 				return new JSONResponse(data: ['message' => 'This item could not be found.'], statusCode: Http::STATUS_NOT_FOUND);
 			}
 
-			$statistics = $this->read(schema: 'item-statistics', filters: ['itemId' => $itemId]);
-			$reliabilities = [];
-			if ($assessmentId !== '') {
-				$reliabilities = $this->read(schema: 'assessment-reliability', filters: ['assessmentId' => $assessmentId]);
-			}
-
-			$reliability     = $this->analysis->reliabilityOf(reliabilities: $reliabilities, assessmentId: $assessmentId);
-			$reliabilityRows = [];
-			if ($reliability !== null) {
-				$reliabilityRows = [$reliability];
-			}
-
-			return new JSONResponse(
-				data: [
-					'itemId'          => $itemId,
-					'title'           => (string)($item['title'] ?? ''),
-					'statistics'      => $this->analysis->statisticsOf(statistics: $statistics, itemId: $itemId),
-					'distractors'     => $this->analysis->distractorsOf(statistics: $statistics, itemId: $itemId),
-					'reliability'     => $reliability,
-					'reliabilityRows' => $reliabilityRows,
-				]
-			);
+			return new JSONResponse(data: ['title' => (string)($item['title'] ?? '')] + $this->analysisOf(itemId: $itemId, assessmentId: $assessmentId));
 		} catch (Throwable $exception) {
 			unset($exception);
 			return new JSONResponse(data: ['message' => 'The item analysis could not be read.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
+		}
 	}//end show()
+
+	/**
+	 * The analysis answer for an item the caller can see, without its title.
+	 *
+	 * @param string $itemId       The item.
+	 * @param string $assessmentId The assessment whose reliability to add, '' for none.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function analysisOf(string $itemId, string $assessmentId): array {
+		$statistics  = $this->schemaRows->serialised(schema: 'item-statistics', filters: ['itemId' => $itemId]);
+		$reliability = $this->reliability(assessmentId: $assessmentId);
+
+		return [
+			'itemId'          => $itemId,
+			'statistics'      => $this->analysis->statisticsOf(statistics: $statistics, itemId: $itemId),
+			'distractors'     => $this->analysis->distractorsOf(statistics: $statistics, itemId: $itemId),
+			'reliability'     => $reliability,
+			'reliabilityRows' => array_values(array_filter([$reliability])),
+		];
+	}//end analysisOf()
+
+	/**
+	 * The reliability of the named assessment, or null when none is named or none was computed.
+	 *
+	 * @param string $assessmentId The assessment, '' for none.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function reliability(string $assessmentId): ?array {
+		if ($assessmentId === '') {
+			return null;
+		}
+
+		$rows = $this->schemaRows->serialised(schema: 'assessment-reliability', filters: ['assessmentId' => $assessmentId]);
+		return $this->analysis->reliabilityOf(reliabilities: $rows, assessmentId: $assessmentId);
+	}//end reliability()
 
 	/**
 	 * The item as the caller may see it, or [] when it does not exist or is hidden.
@@ -128,23 +153,4 @@ class ItemAnalysisController extends Controller {
 
 		return (new EntityRow())->asArray(row: $row);
 	}//end item()
-
-	/**
-	 * Rows of one schema the caller may read, narrowed by filters.
-	 *
-	 * @param string               $schema  The schema slug.
-	 * @param array<string,string> $filters Field filters.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function read(string $schema, array $filters): array {
-		$rows = $this->objectService->findAll(
-			[
-				'filters' => ['register' => self::REGISTER, 'schema' => $schema] + $filters,
-				'limit'   => self::LIMIT,
-			]
-		);
-
-		return array_map(static fn (mixed $row): array => (new EntityRow())->asArray(row: $row), $rows);
-	}//end read()
 }//end class

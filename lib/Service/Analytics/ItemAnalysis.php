@@ -41,21 +41,7 @@ final class ItemAnalysis {
 	 * @spec openspec/changes/declarative-pages-g3-1-item-analysis-view/specs/navigation/spec.md#requirement-the-item-analysis-page-is-a-declared-reports-page
 	 */
 	public function statisticsOf(array $statistics, string $itemId): array {
-		$rows = [];
-		foreach ($statistics as $row) {
-			if ((string)($row['itemId'] ?? '') !== $itemId) {
-				continue;
-			}
-
-			$rows[] = [
-				'assessmentId'         => (string)($row['assessmentId'] ?? ''),
-				'sampleSize'           => (int)($row['sampleSize'] ?? 0),
-				'pValue'               => self::number(value: ($row['pValue'] ?? null)),
-				'itemTotalCorrelation' => self::number(value: ($row['itemTotalCorrelation'] ?? null)),
-				'insufficientData'     => (bool)($row['insufficientData'] ?? false),
-			];
-		}
-
+		$rows = array_map(self::statisticRow(...), self::rowsOf(statistics: $statistics, itemId: $itemId));
 		usort($rows, static fn (array $a, array $b): int => strcmp($a['assessmentId'], $b['assessmentId']));
 		return $rows;
 	}//end statisticsOf()
@@ -72,26 +58,13 @@ final class ItemAnalysis {
 	 */
 	public function distractorsOf(array $statistics, string $itemId): array {
 		$rows = [];
-		foreach ($statistics as $row) {
-			if ((string)($row['itemId'] ?? '') !== $itemId || (bool)($row['insufficientData'] ?? false) === true) {
-				continue;
-			}
-
-			foreach ((array)($row['distractorAnalysis'] ?? []) as $option) {
-				if (is_array($option) === false) {
-					continue;
-				}
-
-				$rows[] = [
-					'assessmentId' => (string)($row['assessmentId'] ?? ''),
-					'option'       => (string)($option['optionId'] ?? ''),
-					'highGroup'    => (int)($option['selectedByHighGroup'] ?? 0),
-					'lowGroup'     => (int)($option['selectedByLowGroup'] ?? 0),
-				];
+		foreach (self::rowsOf(statistics: $statistics, itemId: $itemId) as $row) {
+			if ((bool)($row['insufficientData'] ?? false) === false) {
+				$rows[] = self::optionRows(row: $row);
 			}
 		}
 
-		return $rows;
+		return array_merge(...$rows);
 	}//end distractorsOf()
 
 	/**
@@ -105,26 +78,82 @@ final class ItemAnalysis {
 	 * @spec openspec/changes/declarative-pages-g3-1-item-analysis-view/specs/navigation/spec.md#requirement-the-item-analysis-page-is-a-declared-reports-page
 	 */
 	public function reliabilityOf(array $reliabilities, string $assessmentId): ?array {
-		if ($assessmentId === '') {
-			return null;
-		}
-
 		foreach ($reliabilities as $row) {
-			if ((string)($row['assessmentId'] ?? '') !== $assessmentId) {
-				continue;
+			if ($assessmentId !== '' && (string)($row['assessmentId'] ?? '') === $assessmentId) {
+				return self::reliabilityRow(row: $row);
 			}
-
-			return [
-				'cronbachAlpha'    => self::number(value: ($row['cronbachAlpha'] ?? null)),
-				'sampleSize'       => (int)($row['sampleSize'] ?? 0),
-				'itemCount'        => (int)($row['itemCount'] ?? 0),
-				'insufficientData' => (bool)($row['insufficientData'] ?? false),
-				'minSampleSize'    => (int)($row['reliabilityMinSampleSize'] ?? 30),
-			];
 		}
 
 		return null;
 	}//end reliabilityOf()
+
+	/**
+	 * The rows that belong to one item.
+	 *
+	 * @param array<int,array<string,mixed>> $statistics Item-statistics rows.
+	 * @param string                         $itemId     The item to keep.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function rowsOf(array $statistics, string $itemId): array {
+		return array_values(array_filter($statistics, static fn (array $row): bool => (string)($row['itemId'] ?? '') === $itemId));
+	}//end rowsOf()
+
+	/**
+	 * One statistics row in the answer's shape.
+	 *
+	 * @param array<string,mixed> $row An item-statistics row.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function statisticRow(array $row): array {
+		return [
+			'assessmentId'         => (string)($row['assessmentId'] ?? ''),
+			'sampleSize'           => (int)($row['sampleSize'] ?? 0),
+			'pValue'               => self::number(value: ($row['pValue'] ?? null)),
+			'itemTotalCorrelation' => self::number(value: ($row['itemTotalCorrelation'] ?? null)),
+			'insufficientData'     => (bool)($row['insufficientData'] ?? false),
+		];
+	}//end statisticRow()
+
+	/**
+	 * The chart rows of one statistics row's answer options.
+	 *
+	 * @param array<string,mixed> $row An item-statistics row.
+	 *
+	 * @return array<int,array<string,int|string>>
+	 */
+	private static function optionRows(array $row): array {
+		$options = array_filter((array)($row['distractorAnalysis'] ?? []), 'is_array');
+		return array_values(
+			array_map(
+				static fn (array $option): array => [
+					'assessmentId' => (string)($row['assessmentId'] ?? ''),
+					'option'       => (string)($option['optionId'] ?? ''),
+					'highGroup'    => (int)($option['selectedByHighGroup'] ?? 0),
+					'lowGroup'     => (int)($option['selectedByLowGroup'] ?? 0),
+				],
+				$options
+			)
+		);
+	}//end optionRows()
+
+	/**
+	 * One reliability row in the answer's shape.
+	 *
+	 * @param array<string,mixed> $row An assessment-reliability row.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function reliabilityRow(array $row): array {
+		return [
+			'cronbachAlpha'    => self::number(value: ($row['cronbachAlpha'] ?? null)),
+			'sampleSize'       => (int)($row['sampleSize'] ?? 0),
+			'itemCount'        => (int)($row['itemCount'] ?? 0),
+			'insufficientData' => (bool)($row['insufficientData'] ?? false),
+			'minSampleSize'    => (int)($row['reliabilityMinSampleSize'] ?? 30),
+		];
+	}//end reliabilityRow()
 
 	/**
 	 * A figure rounded to two decimals, or null when there is none.
