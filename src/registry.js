@@ -345,6 +345,10 @@ const LearniqDashboards = lazyComponent(
 	() => import('./views/LearniqDashboards.vue'),
 	'LearniqDashboards',
 )
+const TeacherEngagementTileWidget = lazyComponent(
+	() => import('./views/widgets/TeacherEngagementTileWidget.vue'),
+	'TeacherEngagementTileWidget',
+)
 const TeacherListWidget = lazyComponent(
 	() => import('./views/widgets/TeacherListWidget.vue'),
 	'TeacherListWidget',
@@ -743,6 +747,13 @@ export default {
 		_note: 'A button that opens LaunchPad in a new tab for heavier compliance analytics.',
 	},
 	LearniqDashboards: page(LearniqDashboards),
+	// One engagement tile of the teacher dashboard (learniq#4154).
+	// @custom-widget-ratchet exclude a group teacher's tile counts only their own pupils, which a declared stat source cannot name
+	TeacherEngagementTileWidget: {
+		kind: 'widget',
+		component: TeacherEngagementTileWidget,
+		_note: 'The teacher\'s average engagement score or open engagement flags, counting only a group teacher\'s own pupils.',
+	},
 	// One list of the teacher dashboard (learniq#4154), for the teacher page once it is declared.
 	// @custom-widget-ratchet exclude a group teacher's list narrows to the groups they teach, which no built-in list filter expresses
 	TeacherListWidget: {

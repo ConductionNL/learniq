@@ -39,3 +39,33 @@ export function teacherListSpec(list, { translate, rollCallRoute = null, rollCal
 		throw new Error(`Unknown teacher list: ${list}`)
 	}
 }
+
+/** The engagement tiles TeacherEngagementTileWidget accepts. */
+export const TEACHER_ENGAGEMENT_TILES = ['score', 'flags']
+
+/**
+ * The content of one teacher engagement tile, as CnStatWidget takes it. A
+ * group teacher's tile counts only their own pupils; while the scope is read,
+ * or when they have no pupils, the tile has no source and asks nothing
+ * (teacherTileSource()).
+ *
+ * @param {string} tile score or flags.
+ * @param {{translate: function(string): string, sourceFor: function(object): (object|null)}} options How to translate, and how to narrow the declared source to the reader's scope.
+ * @return {{label: string, variant?: string, clickRoute: object, source?: object}} The stat content.
+ * @spec openspec/changes/teacher-dashboard-engagement-tiles/specs/dashboard/spec.md#requirement-the-engagement-tiles-of-a-group-teacher-count-only-their-own-groups
+ */
+export function teacherEngagementContent(tile, { translate, sourceFor }) {
+	let content
+	let source
+	if (tile === 'score') {
+		content = { label: translate('Avg. engagement score'), clickRoute: { path: '/progress/engagement-scores' } }
+		source = { register: 'learniq', schema: 'engagement-score', metric: 'avg', field: 'score' }
+	} else if (tile === 'flags') {
+		content = { label: translate('Open engagement flags'), variant: 'warning', clickRoute: { path: '/progress/engagement-flags' } }
+		source = { register: 'learniq', schema: 'engagement-risk-flag', metric: 'count', filter: { lifecycle: 'open' } }
+	} else {
+		throw new Error(`Unknown teacher engagement tile: ${tile}`)
+	}
+	const narrowed = sourceFor(source)
+	return narrowed ? { ...content, source: narrowed } : content
+}
