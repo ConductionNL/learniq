@@ -6972,7 +6972,12 @@
         "Due date": "Due date",
         "Not open because": "Not open because",
         "You chose this keuzedeel.": "You chose this keuzedeel.",
-        "Not chosen": "Not chosen"
+        "Not chosen": "Not chosen",
+        "Credits": "Credits",
+        "Your sign-up": "Your sign-up",
+        "You are signed up.": "You are signed up.",
+        "Your request is waiting for approval.": "Your request is waiting for approval.",
+        "You withdrew your sign-up.": "You withdrew your sign-up."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

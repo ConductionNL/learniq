@@ -237,10 +237,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 			return new PortalOutcome(status: Http::STATUS_NOT_FOUND, body: ['error' => 'not_found'], reason: 'not-found');
 		}
 
-		$withdrawable = ($enrolment['source'] ?? '') === 'self'
-			&& in_array(($enrolment['lifecycle'] ?? ''), CatalogueReader::LIVE_STATES, true) === true
-			&& (float)($enrolment['progressPercent'] ?? 0) <= 0.0;
-		if ($withdrawable === false) {
+		if ($this->isWithdrawable(enrolment: $enrolment) === false) {
 			return new PortalOutcome(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => 'not_withdrawable'], reason: 'not-withdrawable');
 		}
 
@@ -258,6 +255,66 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 
 		return new PortalOutcome(status: Http::STATUS_OK, body: ['enrolmentId' => $enrolmentId, 'lifecycle' => 'withdrawn']);
 	}//end withdraw()
+
+	/**
+	 * Withdraw every live enrolment the caller made through a programme sign-up.
+	 * Nothing is withdrawn unless every one of them may be.
+	 *
+	 * @param PortalLearner $learner     The caller.
+	 * @param string        $programmeId The programme uuid.
+	 *
+	 * @return PortalOutcome 200 with the withdrawn ids, 404 when there is none, 422 when one may not be.
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-changes-their-mind
+	 */
+	#[\Override]
+	public function withdrawProgramme(PortalLearner $learner, string $programmeId): PortalOutcome {
+		$ids = $this->reader->programmeEnrolmentIds(userId: $learner->ncUserId, programmeId: $programmeId);
+		if ($ids === []) {
+			return new PortalOutcome(status: Http::STATUS_NOT_FOUND, body: ['error' => 'not_found'], reason: 'not-found');
+		}
+
+		if ($this->allWithdrawable(ids: $ids) === false) {
+			return new PortalOutcome(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => 'not_withdrawable'], reason: 'not-withdrawable');
+		}
+
+		foreach ($ids as $id) {
+			$this->withdraw(learner: $learner, enrolmentId: $id);
+		}
+
+		return new PortalOutcome(status: Http::STATUS_OK, body: ['programmeId' => $programmeId, 'withdrawn' => $ids, 'lifecycle' => 'withdrawn']);
+	}//end withdrawProgramme()
+
+	/**
+	 * Whether every one of these enrolments exists and may be withdrawn.
+	 *
+	 * @param array<int, string> $ids The enrolment uuids.
+	 *
+	 * @return bool
+	 */
+	private function allWithdrawable(array $ids): bool {
+		foreach ($ids as $id) {
+			$enrolment = $this->read(schema: self::ENROLMENT, id: $id);
+			if ($enrolment === null || $this->isWithdrawable(enrolment: $enrolment) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end allWithdrawable()
+
+	/**
+	 * Whether an enrolment is the learner's own live self sign-up with no progress.
+	 *
+	 * @param array<string, mixed> $enrolment The enrolment row.
+	 *
+	 * @return bool
+	 */
+	private function isWithdrawable(array $enrolment): bool {
+		return ($enrolment['source'] ?? '') === 'self'
+			&& in_array(($enrolment['lifecycle'] ?? ''), CatalogueReader::LIVE_STATES, true) === true
+			&& (float)($enrolment['progressPercent'] ?? 0) <= 0.0;
+	}//end isWithdrawable()
 
 	/**
 	 * Whether the enrolment exists and is the learner's own: the per-object
