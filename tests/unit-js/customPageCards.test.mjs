@@ -39,7 +39,6 @@ const views = {
 	PeerReviewMarkingView: 3,
 	SubjectChoicePicker: 1,
 	MyLearningRecordView: 10,
-	GroupTrendHeatmap: 1,
 	AllocateMarkersView: 1,
 	ContactHoursReport: 2,
 	BookConferenceSlotsView: 1,

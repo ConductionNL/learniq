@@ -80,7 +80,9 @@ class GroupTrendController extends Controller {
 			return new JSONResponse(data: ['message' => 'The grade trends could not be read.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		return new JSONResponse(data: $this->matrix->build(cohorts: $cohorts, entries: $entries));
+		$published = array_values(array_filter($entries, static fn (array $entry): bool => ($entry['lifecycle'] ?? null) === 'published'));
+
+		return new JSONResponse(data: $this->matrix->build(cohorts: $cohorts, entries: $published));
 	}//end index()
 
 	/**

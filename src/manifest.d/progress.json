@@ -1479,10 +1479,38 @@
 		{
 			"id": "GroupTrendHeatmap",
 			"route": "/progress/group-trend-heatmap",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Group trend heat map",
-			"component": "GroupTrendHeatmap",
-			"_note": "learning-progress-and-analytics: the one genuine custom-view exception for the student-analytics capability — a teacher/admin cohort x period grade-trend heat map over EXISTING GradeEntry data (cohortId, gradedAt, period, value) via OpenRegister's existing list API. No new schema for the trend itself. Closes the dashboard capability spec's Acceptance Criteria claim of a skill-area heat map that had no implementation anywhere in src/views/** at HEAD."
+			"config": {
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"widgets": [
+					{
+						"id": "group-trend",
+						"type": "data-matrix",
+						"title": "Average published grade per cohort and grading period, sourced from existing grade data.",
+						"content": {
+							"rowHeader": "Cohort",
+							"cellType": "number",
+							"readOnly": true,
+							"emptyText": "No published grade entries found yet — the heat map will fill in as cohorts are graded.",
+							"source": {
+								"url": "/apps/learniq/api/analytics/group-trend"
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "group-trend",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
+				]
+			}
 		},
 		{
 			"id": "PortfolioTemplates",

@@ -102,7 +102,10 @@ class GroupTrendMatrixTest extends TestCase {
 		$objectService->method('findAll')->willReturnCallback(
 			static fn (array $config): array => match ($config['filters']['schema']) {
 				'Cohort' => [['id' => 'c1', 'name' => 'Alpha']],
-				default => [['cohortId' => 'c1', 'period' => 'P1', 'value' => 8, 'lifecycle' => 'published']],
+				default => [
+					['cohortId' => 'c1', 'period' => 'P1', 'value' => 8, 'lifecycle' => 'published'],
+					['cohortId' => 'c1', 'period' => 'P1', 'value' => 2, 'lifecycle' => 'draft'],
+				],
 			}
 		);
 		$controller = new GroupTrendController($this->createStub(IRequest::class), $objectService, new GroupTrendMatrix());

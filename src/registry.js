@@ -249,12 +249,6 @@ const GradeImpactDetail = lazyComponent(
 	() => import('./views/GradeImpactDetail.vue'),
 	'GradeImpactDetail',
 )
-// learning-progress-and-analytics: cohort x period grade-trend heat map —
-// the one genuine new custom view this change adds.
-const GroupTrendHeatmap = lazyComponent(
-	() => import('./views/GroupTrendHeatmap.vue'),
-	'GroupTrendHeatmap',
-)
 // timetabling-multi-year-hour-plan: the hour plan grid.
 const HourPlanEditor = lazyComponent(
 	() => import('./views/HourPlanEditor.vue'),
@@ -682,7 +676,6 @@ export default {
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
-	GroupTrendHeatmap: page(GroupTrendHeatmap),
 	HourPlanEditor: page(HourPlanEditor),
 	RoomUtilisationReport: page(RoomUtilisationReport),
 	ItemAnalysisView: page(ItemAnalysisView),
