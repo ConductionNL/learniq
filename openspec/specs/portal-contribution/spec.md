@@ -1580,6 +1580,7 @@ When a course date has a capacity, its row in the public index MUST say how many
 The student's placement page MUST show the placement's agreements under the heading "Agreements", and a table of her own work processes narrowed to the open placement: code, name, hours and her estimate in words.
 
 #### Scenario: Milan's placement
+<!-- @e2e exclude covered by tests/Unit/Portal/MilanPlacementExampleTest.php::testMilansPlacementNamesItsAgreementsAndWorkProcesses (phpunit: the example set's placement and work process, the estimate in words and the Dutch headings) and PortalContributionProviderTest::testThePlacementShowsItsAgreementsAndWorkProcesses (phpunit: the page's blocks and columns); the page in a browser is not driven -->
 - **GIVEN** Milan's placement at Bakker Techniek BV
 - **WHEN** he opens it
 - **THEN** "Afspraken" names "Maandag tot en met woensdag, 08.00 tot 16.30 uur" and crebo 25743, and "Werkprocessen" lists B1-K1-W1 "Bereidt het werk voor", 14 uur, "Goed"
@@ -1820,6 +1821,7 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 The `praktijkopleider` audience MUST declare pages under `group: Mijn omgeving`. The first MUST be `poOverview`, "Overzicht", with `home: true`, showing her students with an active or upcoming placement as cards (`display: cards` over `poLearners`), each with its placement period through lookups on `poBpvPlacements`, and no progress figure, because no hours fields exist. Learniq MUST raise a portal task for her when a step opens (a POK to sign, an assessment to write) and complete it when the step is done, so portaliq lists it first on `/mijn`. The default collection pages MUST declare `menu: false`. Every block MUST read only her own placements, assessments and shares. Design of record: `LearniqTrainer.dc.html`.
 
 #### Scenario: Karin sees her two students
+<!-- @e2e exclude covered by tests/Unit/Portal/TrainerOverviewStudentsTest.php (phpunit): the overview is her home page with her students as cards titled by name, each with periodFrom and periodTo looked up on her own placements and no progress figure; in the mbo example set the trainer at Bakker Techniek BV has exactly Milan's and Aylin's active placements. The page in a browser is not driven -->
 - GIVEN trainer Karin Smit with active placements for Milan and Aylin
 - WHEN she signs in on the stageportaal
 - THEN "Overzicht" shows a card for Milan and one for Aylin with their placement periods

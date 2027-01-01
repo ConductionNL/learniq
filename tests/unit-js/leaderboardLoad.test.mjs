@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The leaderboard screen's first load, pinned through the component's own
+// The leaderboard screen's first load and its opt-out switch, pinned through the component's own
 // method with a stubbed axios: the active leaderboards become the cohort
 // picker, and the first one's rankings are read.
 //
@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { instanceOf, loadSfc } from './support/loadSfc.mjs'
 
-const http = { calls: [], answers: {} }
+const http = { calls: [], answers: {}, puts: [], putFails: false }
 const component = await loadSfc('src/views/LeaderboardView.vue', {
 	'@nextcloud/axios': {
 		default: {
@@ -20,6 +20,11 @@ const component = await loadSfc('src/views/LeaderboardView.vue', {
 				const answer = http.answers[url.split('?')[0]]
 				if (answer instanceof Error || answer === undefined) throw answer ?? new Error('404')
 				return answer
+			},
+			put: async (url, body) => {
+				http.puts.push([url, body])
+				if (http.putFails) throw new Error('500')
+				return { data: {} }
 			},
 		},
 	},
@@ -38,6 +43,8 @@ const BOARDS = '/nc/apps/openregister/api/objects/learniq/Leaderboard'
 function screen(answers) {
 	http.calls = []
 	http.answers = answers
+	http.puts = []
+	http.putFails = false
 	return instanceOf(component)
 }
 
@@ -79,4 +86,46 @@ test('a failed read leaves an empty picker', async () => {
 	await vm.loadLeaderboards()
 	assert.deepEqual(vm.leaderboardOptions, [])
 	assert.equal(vm.loadingLeaderboards, false)
+})
+
+const PREFERENCE = '/nc/apps/learniq/api/preferences/leaderboardoptout'
+
+test('the opt-out switch starts from the stored preference, and off when it cannot be read', async () => {
+	const on = screen({ [PREFERENCE]: { data: { value: 'true' } } })
+	await on.loadOptOutState()
+	assert.deepEqual(http.calls, [PREFERENCE])
+	assert.equal(on.optedOut, true)
+
+	for (const answers of [{ [PREFERENCE]: { data: { value: '' } } }, { [PREFERENCE]: { data: null } }, {}]) {
+		const vm = screen(answers)
+		vm.optedOut = true
+		await vm.loadOptOutState()
+		assert.equal(vm.optedOut, false)
+	}
+})
+
+test('hiding yourself saves the preference and then reads the ranking again', async () => {
+	const vm = screen({ '/nc/apps/learniq/api/leaderboard/c1': { data: { results: [{ rank: 1, userId: 'other' }] } } })
+	vm.selectedCohortId = 'c1'
+	await vm.toggleOptOut(true)
+	assert.deepEqual(http.puts, [[PREFERENCE, { value: 'true' }]])
+	assert.equal(vm.optedOut, true)
+	// The ranking is read after the save, so the next list already leaves the reader out.
+	assert.deepEqual(http.calls, ['/nc/apps/learniq/api/leaderboard/c1'])
+	assert.deepEqual(vm.rankings, [{ rank: 1, userId: 'other' }])
+	assert.equal(vm.optOutSaving, false)
+
+	await vm.toggleOptOut(false)
+	assert.deepEqual(http.puts[1], [PREFERENCE, { value: '' }])
+	assert.equal(vm.optedOut, false)
+})
+
+test('a failed save keeps the old setting and reads no ranking', async () => {
+	const vm = screen({})
+	vm.selectedCohortId = 'c1'
+	http.putFails = true
+	await assert.rejects(vm.toggleOptOut(true))
+	assert.equal(vm.optedOut, false)
+	assert.deepEqual(http.calls, [])
+	assert.equal(vm.optOutSaving, false)
 })

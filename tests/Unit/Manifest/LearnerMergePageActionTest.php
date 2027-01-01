@@ -104,6 +104,24 @@ class LearnerMergePageActionTest extends TestCase {
 	}//end testTheRegisterGuardsTheMergeTransition()
 
 	/**
+	 * The merge is an update of the profile, and only hr and compliance-officers may update it,
+	 * so a user in `instructors` only is offered no merge.
+	 *
+	 * @spec openspec/specs/learner-account-merge/spec.md#scenario-a-teacher-does-not-see-the-action
+	 *
+	 * @return void
+	 */
+	public function testOnlyHrAndComplianceOfficersMayUpdateAProfile(): void {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true);
+		$schema   = $register['components']['schemas']['LearnerProfile'];
+
+		$this->assertSame(['hr', 'compliance-officers'], $schema['authorization']['update']);
+		$this->assertNotContains('instructors', $schema['authorization']['update']);
+		$this->assertContains('instructors', $schema['authorization']['read']);
+
+	}//end testOnlyHrAndComplianceOfficersMayUpdateAProfile()
+
+	/**
 	 * A merged profile shows "Merged into" as a link to the survivor.
 	 *
 	 * @return void

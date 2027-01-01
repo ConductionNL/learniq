@@ -72,6 +72,8 @@ class EnrolmentForecastServiceTest extends TestCase {
 	/**
 	 * Havo 4 next year: 104 from havo 3 plus the repeaters of havo 4.
 	 *
+	 * @spec openspec/specs/student-analytics/spec.md#scenario-a-deputy-head-forecasts-havo-4
+	 *
 	 * @return void
 	 */
 	public function testHavoFourFromHavoThreeAndRepeaters(): void {
