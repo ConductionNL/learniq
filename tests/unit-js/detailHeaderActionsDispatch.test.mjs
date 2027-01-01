@@ -60,7 +60,11 @@ function run(action) {
 	const pushed = []
 	let handled = false
 	const original = console.warn
+	const originalOpen = window.open
 	console.warn = (...args) => warnings.push(args.join(' '))
+	// An `/index.php/...` target (a download or another page of the instance)
+	// is a page load, not a route: it counts as reached when it stays in the app.
+	window.open = (url) => { handled = typeof url === 'string' && url.startsWith('/index.php/apps/learniq/') }
 	try {
 		const handlers = createConnectionHandlers({ generateUrl: (p) => p, assign: () => { handled = true } })
 		dispatchAction(action, {
@@ -70,6 +74,7 @@ function run(action) {
 		})
 	} finally {
 		console.warn = original
+		window.open = originalOpen
 	}
 	let page = null
 	for (const to of pushed) {

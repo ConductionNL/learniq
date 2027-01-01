@@ -293,14 +293,6 @@ const LearningRecordShareVerifyView = lazyComponent(
 	() => import('./views/LearningRecordShareVerifyView.vue'),
 	'LearningRecordShareVerifyView',
 )
-// accessibility-conformance-statement: the toegankelijkheidsverklaring
-// disclosure surface — a purpose-built read surface over the published
-// AccessibilityStatement plus its linked AccessibilityLimitation rows
-// (mirrors LearniqCompliance's role), reachable by every authenticated user.
-const LearniqAccessibilityStatement = lazyComponent(
-	() => import('./views/LearniqAccessibilityStatement.vue'),
-	'LearniqAccessibilityStatement',
-)
 // sovereign-ai-guarantee: the AI-processing disclosure surface a school hands
 // to its DPO — mirrors LearniqAccessibilityStatement's singleton, no-:id-route
 // shape. Composes AiProcessingDisclosureController's server-side read with an
@@ -717,7 +709,6 @@ export default {
 	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
 	RolloverWizard: page(RolloverWizard),
-	LearniqAccessibilityStatement: page(LearniqAccessibilityStatement),
 	LearniqAiProcessingDisclosure: page(LearniqAiProcessingDisclosure),
 	// The compliance page's three cards (learniq#4154): the per-department roll-up and the
 	// per-rule coverage each read their own endpoint, and the link opens LaunchPad.

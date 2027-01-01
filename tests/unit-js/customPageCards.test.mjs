@@ -26,7 +26,6 @@ const views = {
 	EnrolmentForecastView: 3,
 	ExternalTrainingBulkRecordView: 3,
 	LearningRecordImportView: 2,
-	LearniqAccessibilityStatement: 1,
 	RolloverWizard: 3,
 	RoomUtilisationReport: 3,
 	SkillsGapDashboard: 4,

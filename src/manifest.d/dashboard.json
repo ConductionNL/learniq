@@ -1603,23 +1603,26 @@
 					{
 						"id": "report-problem",
 						"label": "Report an accessibility problem",
-						"href": "/apps/learniq/accessibility/feedback/new"
+						"type": "navigate",
+						"target": "/accessibility/feedback/new"
 					},
 					{
 						"id": "evidence-csv",
 						"label": "Download evidence as CSV",
-						"href": "/apps/learniq/api/accessibility/evidence?format=csv"
+						"type": "navigate",
+						"target": "/index.php/apps/learniq/api/accessibility/evidence?format=csv&statement=@objectId"
 					},
 					{
 						"id": "evidence-json",
 						"label": "Download evidence as JSON",
-						"href": "/apps/learniq/api/accessibility/evidence?format=json"
+						"type": "navigate",
+						"target": "/index.php/apps/learniq/api/accessibility/evidence?format=json&statement=@objectId"
 					},
 					{
 						"id": "public-page",
 						"label": "Public statement page",
-						"href": "/apps/learniq/public/accessibility-statement",
-						"target": "_blank"
+						"type": "navigate",
+						"target": "/index.php/apps/learniq/public/accessibility-statement?statement=@objectId"
 					}
 				],
 				"showRelatedObjects": false,
