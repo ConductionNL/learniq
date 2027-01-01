@@ -120,9 +120,20 @@ test('the two Today cards read their own endpoint only when the page gives them 
 	}
 	for (const [name, url] of Object.entries(cards)) {
 		const source = readFileSync(resolve(root, `src/views/widgets/${name}.vue`), 'utf8')
-		assert.match(source, /if \(this\.today === null\) \{\s*this\.load\(\)/, `${name} loads only without the page's answer`)
-		assert.ok(source.includes(`generateUrl('${url}')`), `${name} reads ${url}`)
-		assert.match(source, /return this\.today \?\? this\.loaded/, `${name} prefers the page's answer`)
-		assert.doesNotMatch(source, /decisionCards\(this\.today|registrationCard\(this\.today/, `${name} renders from the combined answer`)
+		assert.ok(source.includes(`mixins: [todayAnswer('${url}')]`), `${name} reads ${url} through the shared mixin`)
+		assert.doesNotMatch(source, /\(this\.today[,)]/, `${name} renders from the combined answer`)
+	}
+})
+
+test('the Today mixin prefers the page\'s answer and reads its endpoint only without one', async () => {
+	const { todayAnswer } = await import('../../src/mixins/todayAnswer.js').catch(() => ({}))
+	const source = readFileSync(resolve(root, 'src/mixins/todayAnswer.js'), 'utf8')
+	assert.match(source, /return this\.today \?\? this\.loaded/)
+	assert.match(source, /if \(this\.today === null\) \{\s*this\.load\(\)/)
+	assert.match(source, /catch \{\s*this\.loaded = null/, 'a refusal leaves the card empty')
+	if (todayAnswer) {
+		const mixin = todayAnswer('/x')
+		assert.equal(mixin.computed.answer.call({ today: { a: 1 }, loaded: { b: 2 } }).a, 1)
+		assert.equal(mixin.computed.answer.call({ today: null, loaded: { b: 2 } }).b, 2)
 	}
 })
