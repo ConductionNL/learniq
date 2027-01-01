@@ -6976,7 +6976,10 @@
         "Last set by": "Last set by",
         "Last set on": "Last set on",
         "Change the policy": "Change the policy",
-        "Set the policy": "Set the policy"
+        "Set the policy": "Set the policy",
+        "Seats remaining": "Seats remaining",
+        "{count} seat": "{count} seat",
+        "{count} seats": "{count} seats"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
