@@ -490,21 +490,201 @@
 		{
 			"id": "DashboardTeacher",
 			"route": "/dashboards/teaching",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Teaching",
-			"component": "LearniqDashboards",
-			"_note": "Per-role dashboard (ADR-009 §6): this page renders LearniqDashboards in its teacher view, picked by config.role. Backs the group-gated Teaching menu item (visibleIf user.canTeachDashboard).",
+			"_note": "Per-role dashboard (ADR-009 §6): the teacher page, declared here instead of LearniqDashboards. The engagement tiles are TeacherEngagementTileWidget and the four lists plus the attendance per part of the day are TeacherListWidget (content.tile / content.list); a group teacher's cards narrow to their own groups through one shared scope read. The planner's and the administration's Today cards work as on DashboardAdmin. Backs the group-gated Teaching menu item (visibleIf user.canTeachDashboard).",
 			"config": {
-				"role": "teacher",
+				"register": "learniq",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"gridFloat": false,
 				"title": "Today",
 				"greeting": "date",
-				"subtitleByRole": {
-					"hr": "HR employee · school-wide, all locations",
+				"descriptionByRole": {
+					"hr": "HR employee · school-wide, all locations of {school}",
 					"team-lead": "team lead · school-wide: a team lead sees all courses, assignments, lessons and groups",
 					"confidential-counsellor": "confidential adviser · your own mandatory training courses and points"
 				},
-				"subtitleOfSchoolByRole": {
-					"hr": "HR employee · school-wide, all locations of {school}"
+				"widgets": [
+					{
+						"id": "kpi-engagement-score",
+						"title": "Avg. engagement score",
+						"type": "TeacherEngagementTileWidget",
+						"content": {
+							"tile": "score"
+						}
+					},
+					{
+						"id": "kpi-engagement-flags",
+						"title": "Open engagement flags",
+						"type": "TeacherEngagementTileWidget",
+						"content": {
+							"tile": "flags"
+						}
+					},
+					{
+						"id": "teacher-courses",
+						"title": "My courses",
+						"type": "TeacherListWidget",
+						"content": {
+							"list": "courses"
+						}
+					},
+					{
+						"id": "teacher-assignments",
+						"title": "Assignments to grade",
+						"type": "TeacherListWidget",
+						"content": {
+							"list": "assignments"
+						}
+					},
+					{
+						"id": "teacher-sessions",
+						"title": "Sessions to mark",
+						"type": "TeacherListWidget",
+						"content": {
+							"list": "sessions"
+						}
+					},
+					{
+						"id": "teacher-cohorts",
+						"title": "My cohorts",
+						"type": "TeacherListWidget",
+						"content": {
+							"list": "cohorts"
+						}
+					},
+					{
+						"id": "teacher-course-day-parts",
+						"title": "Attendance per part of the day",
+						"type": "TeacherListWidget",
+						"content": {
+							"list": "course-day-parts"
+						}
+					},
+					{
+						"id": "planner-today",
+						"title": "Course days today",
+						"type": "PlannerTodayWidget",
+						"visibleWhen": {
+							"endpoint": "/apps/learniq/api/course-days/today",
+							"field": "today",
+							"op": "notEmpty"
+						}
+					},
+					{
+						"id": "administration-today",
+						"title": "Exams and certificates today",
+						"type": "AdministrationTodayWidget",
+						"visibleWhen": {
+							"any": [
+								{
+									"endpoint": "/apps/learniq/api/exam-registrations/today",
+									"field": "first",
+									"op": "notEmpty"
+								},
+								{
+									"endpoint": "/apps/learniq/api/exam-registrations/today",
+									"field": "toIssue",
+									"op": "notEmpty"
+								},
+								{
+									"endpoint": "/apps/learniq/api/exam-registrations/today",
+									"field": "expiring.rows",
+									"op": "notEmpty"
+								},
+								{
+									"endpoint": "/apps/learniq/api/exam-registrations/today",
+									"field": "comingExams",
+									"op": "notEmpty"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "kpi-engagement-score",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 2,
+						"widgetId": "kpi-engagement-flags",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 3,
+						"widgetId": "teacher-courses",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 4,
+						"widgetId": "teacher-assignments",
+						"gridX": 6,
+						"gridY": 2,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 5,
+						"widgetId": "teacher-sessions",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 6,
+						"widgetId": "teacher-cohorts",
+						"gridX": 6,
+						"gridY": 6,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": 7,
+						"widgetId": "teacher-course-day-parts",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 12,
+						"gridHeight": 3
+					},
+					{
+						"id": 8,
+						"widgetId": "planner-today",
+						"gridX": 0,
+						"gridY": 13,
+						"gridWidth": 12,
+						"gridHeight": 6
+					},
+					{
+						"id": 9,
+						"widgetId": "administration-today",
+						"gridX": 0,
+						"gridY": 19,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
+				],
+				"descriptionSchool": {
+					"register": "learniq",
+					"schema": "school",
+					"without": {
+						"hr": "HR employee · school-wide, all locations"
+					}
 				}
 			}
 		},
