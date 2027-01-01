@@ -1690,7 +1690,7 @@
 							"wcagCriterion",
 							"severity",
 							"affectedSurface",
-							"status",
+							"lifecycle",
 							"plannedFixDate"
 						]
 					}
