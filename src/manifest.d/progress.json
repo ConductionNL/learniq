@@ -1493,7 +1493,7 @@
 							"rowHeader": "Cohort",
 							"cellType": "number",
 							"readOnly": true,
-							"emptyText": "No published grade entries found yet — the heat map will fill in as cohorts are graded.",
+							"emptyText": "No published grades yet. The heat map fills in as cohorts are graded.",
 							"source": {
 								"url": "/apps/learniq/api/analytics/group-trend"
 							}

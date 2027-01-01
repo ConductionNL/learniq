@@ -43,6 +43,42 @@ final class GroupTrendMatrix {
 	 * @spec openspec/specs/student-analytics/spec.md#requirement-cohortgroup-test-score-trend-renders-as-a-heat-map-over-existing-data
 	 */
 	public function build(array $cohorts, array $entries): array {
+		$names = $this->namesById(cohorts: $cohorts);
+		$sums = $this->tally(entries: $entries);
+
+		$periods = [];
+		$rows = [];
+		$cells = [];
+		foreach ($sums as $cohortId => $byPeriod) {
+			$cohortId = (string)$cohortId;
+			$rows[] = ['id' => $cohortId, 'label' => ($names[$cohortId] ?? $cohortId)];
+			foreach ($byPeriod as $period => $tally) {
+				$periods[(string)$period] = true;
+				$cells[$cohortId][(string)$period] = round($tally['sum'] / (float)$tally['count'], 2);
+			}
+		}
+
+		usort($rows, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
+		$periodKeys = array_map('strval', array_keys($periods));
+		sort($periodKeys, SORT_NATURAL);
+
+		return [
+			'rows'    => $rows,
+			'columns' => array_map(static fn (string $period): array => ['key' => $period, 'label' => $period], $periodKeys),
+			'cells'   => $cells,
+		];
+	}//end build()
+
+	/**
+	 * The cohort names by id.
+	 *
+	 * @param array<int,array<string,mixed>> $cohorts The cohorts.
+	 *
+	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/student-analytics/spec.md#requirement-cohortgroup-test-score-trend-renders-as-a-heat-map-over-existing-data
+	 */
+	private function namesById(array $cohorts): array {
 		$names = [];
 		foreach ($cohorts as $cohort) {
 			$id = (string)($cohort['id'] ?? $cohort['uuid'] ?? '');
@@ -51,40 +87,30 @@ final class GroupTrendMatrix {
 			}
 		}
 
+		return $names;
+	}//end namesById()
+
+	/**
+	 * The sum and count of the numeric grades per cohort and period.
+	 *
+	 * @param array<int,array<string,mixed>> $entries The grade entries.
+	 *
+	 * @return array<string,array<string,array{sum: float, count: int}>>
+	 *
+	 * @spec openspec/specs/student-analytics/spec.md#requirement-cohortgroup-test-score-trend-renders-as-a-heat-map-over-existing-data
+	 */
+	private function tally(array $entries): array {
 		$sums = [];
-		$periods = [];
 		foreach ($entries as $entry) {
 			$cohortId = (string)($entry['cohortId'] ?? '');
 			$period = (string)($entry['period'] ?? '');
 			$value = $entry['value'] ?? null;
-			if ($cohortId === '' || $period === '' || is_numeric($value) === false) {
-				continue;
-			}
-
-			$periods[$period] = true;
-			$sums[$cohortId][$period]['sum'] = ($sums[$cohortId][$period]['sum'] ?? 0.0) + (float)$value;
-			$sums[$cohortId][$period]['count'] = ($sums[$cohortId][$period]['count'] ?? 0) + 1;
-		}
-
-		$periodKeys = array_map('strval', array_keys($periods));
-		sort($periodKeys, SORT_NATURAL);
-
-		$rows = [];
-		$cells = [];
-		foreach (array_keys($sums) as $cohortId) {
-			$cohortId = (string)$cohortId;
-			$rows[] = ['id' => $cohortId, 'label' => ($names[$cohortId] ?? $cohortId)];
-			foreach ($sums[$cohortId] as $period => $tally) {
-				$cells[$cohortId][(string)$period] = round($tally['sum'] / $tally['count'], 2);
+			if ($cohortId !== '' && $period !== '' && is_numeric($value) === true) {
+				$sums[$cohortId][$period]['sum'] = ($sums[$cohortId][$period]['sum'] ?? 0.0) + (float)$value;
+				$sums[$cohortId][$period]['count'] = ($sums[$cohortId][$period]['count'] ?? 0) + 1;
 			}
 		}
 
-		usort($rows, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
-
-		return [
-			'rows'    => $rows,
-			'columns' => array_map(static fn (string $period): array => ['key' => $period, 'label' => $period], $periodKeys),
-			'cells'   => $cells,
-		];
-	}//end build()
+		return $sums;
+	}//end tally()
 }//end class
