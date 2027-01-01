@@ -59,24 +59,3 @@ for (const file of ['src/views/PupilDossierTimelineView.vue']) {
 		await assert.rejects(() => vm.fetchSchema('incident', 'x=1'), { message: 'incident fetch failed: 404' })
 	})
 }
-
-test('ItemAnalysisView reads the item statistics and the reliability, and throws on a refusal', async () => {
-	const vm = instanceOf(await loadSfc('src/views/ItemAnalysisView.vue', STUBS), { itemId: 'i1', assessmentId: 'a1' })
-	answer = { status: 200, json: { results: [{ itemId: 'i1', n: 1 }, { itemId: 'i2' }, { itemId: 'i1', n: 2 }] } }
-	await vm.loadItemStatistics()
-	assert.deepEqual(vm.itemStatisticsList, [{ itemId: 'i1', n: 1 }, { itemId: 'i1', n: 2 }])
-	answer = { status: 200, json: [{ assessmentId: 'a0' }, { assessmentId: 'a1', alpha: 0.8 }] }
-	await vm.loadReliability()
-	assert.deepEqual(vm.reliability, { assessmentId: 'a1', alpha: 0.8 })
-	answer = { status: 200, json: { objects: [] } }
-	await vm.loadReliability()
-	assert.equal(vm.reliability, null)
-	assert.deepEqual(calls.map((c) => [c.url, c.init]), [
-		['/nc/apps/openregister/api/objects/learniq/item-statistics?_limit=200', { headers: READ }],
-		['/nc/apps/openregister/api/objects/learniq/assessment-reliability?_limit=200', { headers: READ }],
-		['/nc/apps/openregister/api/objects/learniq/assessment-reliability?_limit=200', { headers: READ }],
-	])
-	answer = { status: 500, json: null }
-	await assert.rejects(() => vm.loadItemStatistics(), { message: 'ItemStatistics fetch failed: 500' })
-	await assert.rejects(() => vm.loadReliability(), { message: 'AssessmentReliability fetch failed: 500' })
-})

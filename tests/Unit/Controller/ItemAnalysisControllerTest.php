@@ -90,6 +90,7 @@ class ItemAnalysisControllerTest extends TestCase {
 		self::assertSame(expected: 'a', actual: $data['statistics'][0]['assessmentId']);
 		self::assertSame(expected: ['assessmentId' => 'a', 'option' => 'A', 'highGroup' => 4, 'lowGroup' => 6], actual: $data['distractors'][0]);
 		self::assertSame(expected: 0.7, actual: $data['reliability']['cronbachAlpha']);
+		self::assertSame(expected: [$data['reliability']], actual: $data['reliabilityRows']);
 		self::assertSame(expected: ['register' => 'learniq', 'schema' => 'item-statistics', 'itemId' => 'item-1'], actual: $this->reads[0]);
 		self::assertSame(expected: ['register' => 'learniq', 'schema' => 'assessment-reliability', 'assessmentId' => 'a'], actual: $this->reads[1]);
 	}//end testAVisibleItemGetsTheWholeAnalysis()
@@ -103,6 +104,7 @@ class ItemAnalysisControllerTest extends TestCase {
 		$data = $this->controller()->show(itemId: 'item-1')->getData();
 
 		self::assertNull($data['reliability']);
+		self::assertSame(expected: [], actual: $data['reliabilityRows']);
 		self::assertCount(expectedCount: 1, haystack: $this->reads);
 	}//end testNoAssessmentReadsNoReliability()
 

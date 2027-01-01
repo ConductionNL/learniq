@@ -246,10 +246,6 @@ const HourPlanEditor = lazyComponent(
 	() => import('./views/HourPlanEditor.vue'),
 	'HourPlanEditor',
 )
-const ItemAnalysisView = lazyComponent(
-	() => import('./views/ItemAnalysisView.vue'),
-	'ItemAnalysisView',
-)
 const ItemAuthorView = lazyComponent(
 	() => import('./views/ItemAuthorView.vue'),
 	'ItemAuthorView',
@@ -669,7 +665,6 @@ export default {
 	GroupTrendHeatmap: page(GroupTrendHeatmap),
 	HourPlanEditor: page(HourPlanEditor),
 	RoomUtilisationReport: page(RoomUtilisationReport),
-	ItemAnalysisView: page(ItemAnalysisView),
 	ItemAuthorView: page(ItemAuthorView),
 	LeaderboardView: page(LeaderboardView),
 	LearningRecordImportView: page(LearningRecordImportView),
