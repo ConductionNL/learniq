@@ -24,7 +24,6 @@ const views = {
 	BsaRiskDashboard: 1,
 	CourseQualityReport: 2,
 	EnrolmentForecastView: 3,
-	EvaluationCampaignResultsView: 1,
 	ExternalTrainingBulkRecordView: 3,
 	LearningRecordImportView: 2,
 	LearniqAccessibilityStatement: 1,

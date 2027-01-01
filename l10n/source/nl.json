@@ -7700,7 +7700,10 @@
         "Set the policy": "Beleid instellen",
         "Seats remaining": "Plaatsen over",
         "{count} seat": "{count} plaats",
-        "{count} seats": "{count} plaatsen"
+        "{count} seats": "{count} plaatsen",
+        "Not open because": "Niet open omdat",
+        "You chose this keuzedeel.": "Je hebt dit keuzedeel gekozen.",
+        "Not chosen": "Niet gekozen"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

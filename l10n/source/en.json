@@ -6979,7 +6979,10 @@
         "Set the policy": "Set the policy",
         "Seats remaining": "Seats remaining",
         "{count} seat": "{count} seat",
-        "{count} seats": "{count} seats"
+        "{count} seats": "{count} seats",
+        "Not open because": "Not open because",
+        "You chose this keuzedeel.": "You chose this keuzedeel.",
+        "Not chosen": "Not chosen"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

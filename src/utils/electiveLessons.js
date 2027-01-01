@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The server's reason for a refused elective choice, as MyKeuzedelen shows it.
+ * The server's reason for a refused elective choice, as the learner pages show it.
  * (The optional-lesson pages are grouped-cards widgets in the manifest; their
  * api-call actions show the server's reason themselves.)
  *
