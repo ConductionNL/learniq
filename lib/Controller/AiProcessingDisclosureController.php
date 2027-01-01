@@ -53,7 +53,6 @@ use OCA\Learniq\Kernel\Contracts\SovereigntyPolicyServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -68,6 +67,11 @@ use Throwable;
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-003
  */
 class AiProcessingDisclosureController extends Controller {
+
+	/**
+	 * HTTP status for a caller who is not signed in.
+	 */
+	private const STATUS_UNAUTHORIZED = 401;
 
 	/**
 	 * App id of the central AI governance/inference app (Hermiq).
@@ -158,7 +162,7 @@ class AiProcessingDisclosureController extends Controller {
 	public function index(): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: self::STATUS_UNAUTHORIZED);
 		}
 
 		$verdict = $this->localityClassifier->classifyActiveProvider();
