@@ -342,6 +342,7 @@ Per ADR-044 §5, this change SHALL NOT remove any `pages[]` entry or make any pr
 - @e2e exclude Build-time verification script — see test-plan.md
 
 #### Scenario: Every pre-change deep link still resolves
+<!-- @e2e tests/e2e/pages.spec.ts ("<page> (<path>) loads without fatal error", one test per route of the table) -->
 
 - GIVEN the existing Gate-19 e2e route table (`tests/e2e/pages.spec.ts`)
 - WHEN it is run unmodified against the post-change build
