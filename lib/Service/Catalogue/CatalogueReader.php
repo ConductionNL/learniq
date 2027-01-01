@@ -154,6 +154,30 @@ class CatalogueReader implements CatalogueReaderInterface {
 	}//end enrolmentsByCourse()
 
 	/**
+	 * The ids of the learner's live enrolments made through a programme sign-up.
+	 *
+	 * @param string $userId      The learner.
+	 * @param string $programmeId The programme uuid.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-changes-their-mind
+	 */
+	public function programmeEnrolmentIds(string $userId, string $programmeId): array {
+		if ($programmeId === '') {
+			return [];
+		}
+
+		$live = array_filter(
+			$this->enrolmentRows(userId: $userId),
+			static fn (array $row): bool => (string)($row['programmeId'] ?? '') === $programmeId
+				&& in_array((string)($row['lifecycle'] ?? ''), self::LIVE_STATES, true) === true
+		);
+
+		return array_values(array_map(static fn (array $row): string => (string)$row['id'], $live));
+	}//end programmeEnrolmentIds()
+
+	/**
 	 * The learner's enrolment rows, as arrays.
 	 *
 	 * @param string $userId The learner.
