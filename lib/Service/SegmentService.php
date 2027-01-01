@@ -290,12 +290,11 @@ class SegmentService implements SegmentServiceInterface {
 
 		$data = ['segment' => $segment, 'setBy' => $actor, 'setAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)];
 
-		$current = $this->currentRow();
 		$this->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::SETTINGS_SCHEMA),
-				uuid: $current['uuid'] ?? null
+				uuid: ($this->currentRow()['uuid'] ?? null)
 			),
 			_rbac: false
 		);
@@ -339,16 +338,7 @@ class SegmentService implements SegmentServiceInterface {
 		}
 
 		try {
-			$this->rowsRead = $this->objectService->findAll(
-				[
-					'filters' => [
-						'register' => self::LEARNIQ_REGISTER,
-						'schema'   => self::SETTINGS_SCHEMA,
-					],
-					'limit'    => self::MAX_ROWS,
-				],
-				_rbac: false
-			);
+			$this->rowsRead = $this->objectService->findAll(self::settingsQuery(), _rbac: false);
 			return $this->rowsRead;
 		} catch (Throwable $e) {
 			$this->logger->info(
@@ -358,6 +348,21 @@ class SegmentService implements SegmentServiceInterface {
 			return null;
 		}
 	}//end settingsRows()
+
+	/**
+	 * The query that reads every LearniqSettings row.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function settingsQuery(): array {
+		return [
+			'filters' => [
+				'register' => self::LEARNIQ_REGISTER,
+				'schema'   => self::SETTINGS_SCHEMA,
+			],
+			'limit'   => self::MAX_ROWS,
+		];
+	}//end settingsQuery()
 
 	/**
 	 * The serialised rows that name one of the known segments, in order.

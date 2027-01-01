@@ -76,37 +76,82 @@ final class AbsenceFinder {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
 	 */
 	public function collect(array $found, array $group, array $lessons): array {
-		$cohort = (array)($group['cohort'] ?? []);
 		foreach ($lessons as $session) {
-			$order     = (string)($session['startsAt'] ?? '');
-			$sessionId = self::idOf(row: $session);
-			$hour      = (new LessonFacts())->hourOf(session: $session);
-			foreach ((array)(((array)($group['marks'] ?? []))[$sessionId] ?? []) as $learnerId => $mark) {
-				$status = (string)(((array)$mark)['status'] ?? '');
-				if ($status === '' || in_array($status, self::THERE, true) === true || isset($found[$learnerId]) === true) {
-					continue;
-				}
-
-				$found[$learnerId] = ['order' => $order, 'cohort' => $cohort, 'mark' => (array)$mark, 'hour' => $hour, 'report' => null];
-			}
-
-			foreach ((array)($group['reportRows'] ?? []) as $learnerId => $report) {
-				$report = (array)$report;
-				if ($this->coversHour(report: $report, hour: $hour) === false) {
-					continue;
-				}
-
-				if (isset($found[$learnerId]) === false) {
-					$found[$learnerId] = ['order' => $order, 'cohort' => $cohort, 'mark' => null, 'hour' => $hour, 'report' => $report];
-					continue;
-				}
-
-				$found[$learnerId]['report'] = ($found[$learnerId]['report'] ?? $report);
-			}
+			$lesson = [
+				'order'  => (string)($session['startsAt'] ?? ''),
+				'cohort' => (array)($group['cohort'] ?? []),
+				'hour'   => (new LessonFacts())->hourOf(session: $session),
+			];
+			$marks  = (array)(((array)($group['marks'] ?? []))[self::idOf(row: $session)] ?? []);
+			$found  = ($found + self::markedIn(marks: $marks, lesson: $lesson));
+			$found  = self::withReports(found: $found, reported: $this->reportedIn(reports: (array)($group['reportRows'] ?? []), lesson: $lesson));
 		}
 
 		return $found;
 	}//end collect()
+
+	/**
+	 * The pupils whose register mark for a lesson says they are not there, by id.
+	 *
+	 * @param array<string, mixed> $marks  The lesson's saved marks by pupil.
+	 * @param array<string, mixed> $lesson The lesson: its `order` (start), `cohort` and `hour`.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function markedIn(array $marks, array $lesson): array {
+		$missed = [];
+		foreach ($marks as $learnerId => $mark) {
+			$status = (string)(((array)$mark)['status'] ?? '');
+			if ($status === '' || in_array($status, self::THERE, true) === true) {
+				continue;
+			}
+
+			$missed[$learnerId] = (['mark' => (array)$mark, 'report' => null] + $lesson);
+		}
+
+		return $missed;
+	}//end markedIn()
+
+	/**
+	 * The pupils an absence report covers for a lesson, by id.
+	 *
+	 * @param array<string, mixed> $reports The group's absence reports by pupil.
+	 * @param array<string, mixed> $lesson  The lesson: its `order` (start), `cohort` and `hour`.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function reportedIn(array $reports, array $lesson): array {
+		$covered = [];
+		foreach ($reports as $learnerId => $report) {
+			$report = (array)$report;
+			if ($this->coversHour(report: $report, hour: $lesson['hour']) === true) {
+				$covered[$learnerId] = (['mark' => null, 'report' => $report] + $lesson);
+			}
+		}
+
+		return $covered;
+	}//end reportedIn()
+
+	/**
+	 * Add the reported pupils; a pupil already found keeps her first lesson and gets the report.
+	 *
+	 * @param array<string, array<string, mixed>> $found    The pupils found so far, by id.
+	 * @param array<string, array<string, mixed>> $reported The pupils a report covers, by id.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function withReports(array $found, array $reported): array {
+		foreach ($reported as $learnerId => $entry) {
+			if (isset($found[$learnerId]) === false) {
+				$found[$learnerId] = $entry;
+				continue;
+			}
+
+			$found[$learnerId]['report'] = ($found[$learnerId]['report'] ?? $entry['report']);
+		}
+
+		return $found;
+	}//end withReports()
 
 	/**
 	 * Whether a report covers a lesson hour: a report without hours covers the whole day.

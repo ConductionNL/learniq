@@ -226,6 +226,24 @@ class GuardianPortalInvitationTest extends TestCase {
 	}//end testBadInputIsRefusedWithoutDispatching()
 
 	/**
+	 * The invitation request (GuardianInvitationRequest) carries the email
+	 * address and organisation trimmed: padding typed around them neither
+	 * refuses a good address nor reaches portaliq.
+	 *
+	 * @return void
+	 */
+	public function testThePaddedEmailAndOrganisationReachPortaliqTrimmed(): void {
+		$result = $this->invitation(profile: $this->guardianProfile())
+			->invite(guardianRef: self::GUARDIAN, email: "  fatima@example.org\t", organisation: " de-wilgenboom \n");
+
+		$this->assertSame(expected: 'invited', actual: $result['status']);
+		$provision = $this->dispatched[0];
+		$this->assertInstanceOf(expected: FakeProvisionEvent::class, actual: $provision);
+		$this->assertSame(expected: 'fatima@example.org', actual: $provision->email);
+		$this->assertSame(expected: 'de-wilgenboom', actual: $provision->organisation);
+	}//end testThePaddedEmailAndOrganisationReachPortaliqTrimmed()
+
+	/**
 	 * Without portaliq nothing is dispatched and the answer says so.
 	 *
 	 * @return void

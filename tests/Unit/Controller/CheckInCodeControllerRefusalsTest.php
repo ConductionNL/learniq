@@ -25,6 +25,7 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\CheckInCodeController;
 use OCA\Learniq\Service\CheckIn\CheckInCodeService;
+use OCA\Learniq\Service\StaffGroupCheck;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -34,6 +35,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,7 +43,7 @@ use PHPUnit\Framework\TestCase;
  * counts nothing for a window that has no session yet.
  */
 #[CoversClass(CheckInCodeController::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\StaffGroupCheck::class)]
+#[UsesClass(StaffGroupCheck::class)]
 class CheckInCodeControllerRefusalsTest extends TestCase {
 
 	/**

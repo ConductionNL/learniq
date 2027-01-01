@@ -161,6 +161,7 @@ class HourPlanActivityServiceTest extends TestCase {
 
 		// MV1A started in 2026-2027, which has no active plan.
 		self::assertSame(['c-mv1a'], array_column($out['cohortsWithoutPlan'], 'cohortId'));
+		self::assertSame(['MV1A'], $out['cohortsWithoutPlanNames']);
 		self::assertSame('2026-2027', $out['cohortsWithoutPlan'][0]['intakeYear']);
 	}//end testActivitiesOfASchoolYear()
 

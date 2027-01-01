@@ -297,8 +297,8 @@ if [ "$SEEDED_COUNT" -lt "$MIN_SEEDED_SCHEMAS" ]; then
 fi
 
 # ── 3c. One record answers to the business key `AVG` ─────────────────────────
-# /compliance/regulations/:slug is a BUSINESS-key route, and RegulationDetailPage
-# tries OpenRegister's native single-object matcher first. That matcher compares
+# /compliance/regulations/:slug is a BUSINESS-key route, and its detail page
+# (`lookupField: "slug"`) tries OpenRegister's native single-object matcher first. That matcher compares
 # the identifier against four columns — _id, _uuid, _slug, _uri — and _slug is
 # fed by `@self.slug ?? data.slug`. Regulation's own required property is called
 # `slug`, so a regulation lands with `_slug: "AVG"` whether or not anyone meant

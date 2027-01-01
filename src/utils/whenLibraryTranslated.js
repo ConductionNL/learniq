@@ -13,6 +13,8 @@
  *
  * @param {Promise|null|undefined} ready What registerTranslations() returned.
  * @param {() => void} mount Mounts the app.
+ *
+ * @spec openspec/specs/i18n-locale-parity/spec.md#requirement-a-user-on-the-dutch-locale-reads-the-screens-and-notifications-in-dutch
  */
 export function whenLibraryTranslated(ready, mount) {
 	if (ready && typeof ready.then === 'function') {

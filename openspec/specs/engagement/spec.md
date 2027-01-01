@@ -17,6 +17,8 @@ how `GradeScale.bands[]` values are interpreted but promoted to independently ed
 
 #### Scenario: Engagement objects persist in OpenRegister with the correct lifecycle and immutability
 
+<!-- @e2e exclude covered by EngagementRegisterTest::testEveryEngagementObjectIsARegisteredSchema, testRulesAndLeaderboardsHaveTheDraftActiveArchivedLifecycle, testAPointAwardIsAppendOnly and testLearnerEngagementIsReadOnlyAndALevelHasNoLifecycle (phpunit: all five schemas are registered, rules and leaderboards carry their lifecycle, PointAward is appendOnly and LearnerEngagement readOnly) -->
+
 - **GIVEN** the `engagement` schemas are registered
 - **WHEN** a `PointRule`, `PointAward`, `EngagementLevel`, `LearnerEngagement`, or `Leaderboard` is created
 - **THEN** each is stored as an OpenRegister object with its declared lifecycle
@@ -37,6 +39,8 @@ implemented in the `assignments` capability and is out of scope for this capabil
 
 #### Scenario: Completing mandatory training awards enrolment-completed points
 
+<!-- @e2e exclude covered by PointAwardTriggerHandlerTest::testEnrolmentCompletedAwardsPoints (phpunit); a backend listener or job with no screen of its own -->
+
 - **GIVEN** an `active` `PointRule` with `kind: enrolment-completed`
 - **AND** a learner's `Enrolment` about to transition to `completed` via the existing xAPI completion bridge
 - **WHEN** the transition fires
@@ -44,6 +48,8 @@ implemented in the `assignments` capability and is out of scope for this capabil
   `sourceObjectId`
 
 #### Scenario: An on-time submission awards submission-on-time points, a late one does not
+
+<!-- @e2e exclude covered by PointAwardTriggerHandlerTest::testOnTimeSubmissionAwardsEveryLearner and testLateSubmissionAwardsNothing (phpunit); a backend listener or job with no screen of its own -->
 
 - **GIVEN** an `active` `PointRule` with `kind: submission-on-time`
 - **AND** a learner's `Submission` transitions from `draft` to `submitted` with `isLate: false`
@@ -53,6 +59,8 @@ implemented in the `assignments` capability and is out of scope for this capabil
   for that rule
 
 #### Scenario: A passing GradeEntry awards finalgrade-passed points
+
+<!-- @e2e exclude covered by PointAwardTriggerHandlerTest::testPassingGradeEntryAwardsPoints and testFailingGradeEntryAwardsNothing (phpunit); a backend listener or job with no screen of its own -->
 
 - **GIVEN** an `active` `PointRule` with `kind: finalgrade-passed`
 - **AND** a `GradeEntry` transitions to `published`, and `GradeFormulaEvaluator::evaluate()` for the
@@ -80,12 +88,16 @@ award time and MUST NOT be recomputed or altered by a later edit to the originat
 
 #### Scenario: Republishing a revised GradeEntry does not duplicate the award
 
+<!-- @e2e exclude covered by PointAwardTriggerHandlerTest::testRepublishDoesNotDuplicateAward (phpunit); a backend listener or job with no screen of its own -->
+
 - **GIVEN** a learner already holds a `PointAward` for `(learnerId, pointRuleId, curriculumPlanId)`
 - **WHEN** the same `GradeEntry` is `revise`d and then `republish`ed, and `GradeFormulaEvaluator` again
   returns `passed: true` for the same `curriculumPlanId`
 - **THEN** no second `PointAward` is created for that triple
 
 #### Scenario: Editing a PointRule's points value does not reprice existing awards
+
+<!-- @e2e exclude covered by EngagementRegisterShapeTest::testAnAwardKeepsItsOwnPointsAndIsAppendOnly (phpunit: an award stores its own points as a number, not a reference to the rule, and is append-only, so a later rule edit cannot reach it) -->
 
 - **GIVEN** a learner holds a `PointAward` with `points: 10` from a `PointRule` whose `points` was `10` at
   award time
@@ -106,11 +118,15 @@ register (only `count`/`count_distinct` are precedented). Recomputation MUST be 
 
 #### Scenario: A new PointAward recomputes totals and level
 
+<!-- @e2e exclude partly covered by PointEngagementEvaluatorTest::testLevelResolutionAtExactThreshold and testTotalsSumCorrectly (phpunit: the evaluator sums the awards and resolves the level at its exact threshold). That the write of LearnerEngagement.levelId follows a new award is not asserted here. -->
+
 - **GIVEN** a learner whose `LearnerEngagement.totalPoints` is below an `EngagementLevel`'s `minPoints`
 - **WHEN** a new `PointAward` pushes their summed points at or above that threshold
 - **THEN** `LearnerEngagement.levelId` updates to that `EngagementLevel`
 
 #### Scenario: A streak milestone awards a bonus PointAward exactly once
+
+<!-- @e2e exclude covered by LearnerEngagementRollupJobTest::testStreakCrossingAwardsBonusExactlyOnce and testBonusAwardRollupDoesNotReTriggerMilestoneCheck (phpunit); a backend listener or job with no screen of its own -->
 
 - **GIVEN** an `active` `PointRule` with `kind: streak-milestone` and `milestoneDays: 7`
 - **AND** a learner whose `currentStreakDays` is about to cross from 6 to 7
@@ -130,11 +146,15 @@ leaving their own `LearnerEngagement` fully visible to themselves regardless of 
 
 #### Scenario: No ranking is served without an active Leaderboard
 
+<!-- @e2e exclude covered by LeaderboardControllerTest::testNoLeaderboardRowRefused (phpunit: a cohort without an active leaderboard answers 404 and no ranking) -->
+
 - **GIVEN** a Cohort with no `Leaderboard` row, or one whose `Leaderboard` is `draft`/`archived`
 - **WHEN** `LeaderboardController::getRankings()` is called for that cohort
 - **THEN** the request is refused (no ranking is returned)
 
 #### Scenario: An opted-out learner is excluded from the ranking but keeps their own view
+
+<!-- @e2e exclude partly covered by LeaderboardControllerTest::testOptedOutLearnerExcludedFromRanking (phpunit: the opted-out learner is missing from the returned list). That they still read their own LearnerEngagement is not asserted. -->
 
 - **GIVEN** an `active` `Leaderboard` for a Cohort, and a member learner with `pref_leaderboardOptOut` set
 - **WHEN** another cohort member requests the ranking

@@ -748,6 +748,7 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 - **THEN** the response outcome is `not_configured`, the card list is empty, and no request left the server
 
 #### Scenario: A teacher finds a shared course
+<!-- @e2e exclude covered by CourseStoreRegistryObjectTest::testASharedHavoCourseCardShowsTitleLineAndAuthor (the registry object carries the card's title, line and author; the search itself is the store plane) (phpunit) -->
 - **GIVEN** a configured registry holding a shared package "Betoog schrijven, havo 4" licensed CC BY-SA 4.0
 - **WHEN** the teacher searches "betoog"
 - **THEN** a card shows the title, `Nederlandse taal · havo · CC-BY-SA-4.0` under it, and the author
@@ -1260,6 +1261,8 @@ a row that belongs to another teacher (404) or that is not `detected` (409). Dis
 `dismissed` without reading the file.
 
 #### Scenario: A teacher dismisses a file
+
+<!-- @e2e exclude covered by tests/unit-js/lessonOnboarding.test.mjs ('dismissing sends only the lifecycle, and the lifecycle can take it', node test): the request carries only `lifecycle: dismissed` and the row schema's `dismiss` transition ends in `dismissed`; not asserted here: that the page's button sends it, or that the file is left unread. -->
 
 - **GIVEN** a detected row for `Rooster.docx`
 - **WHEN** the teacher chooses "Dismiss"

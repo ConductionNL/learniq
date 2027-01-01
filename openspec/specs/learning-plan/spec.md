@@ -363,7 +363,7 @@ connector that would land scores as ordinary `GradeEntry` rows (`sourceKind`), r
 an `approach`, and an `intendedOutcome`. The system MUST NOT store a denormalised link from
 `GroupPlanSubgroup` to a learner's `LearningPlan` or `SupportRequest` — a learner already carries both via
 their own `learnerId`; `GroupPlanSubgroup` MUST instead be resolvable to those objects at read time via a
-learner-ID lookup (see the frontend requirement below for the one named view this requires, since the
+learner-ID lookup (see the frontend requirement below for the endpoint this requires, since the
 manifest's equality-only filter DSL cannot express an array-membership match against `learnerIds`).
 
 #### Scenario: A subgroup member's existing LearningPlan is surfaced without a duplicate field
@@ -418,27 +418,34 @@ instead.
 - **AND** the new plan's `resultsAnalysis.evidenceRefs` MAY include the prior plan's
   `GroupPlanEvaluation` UUID as analysis evidence
 
-### Requirement: GroupPlan frontend is declarative with one named custom view for the cross-schema learner lookup
+### Requirement: GroupPlan frontend is declarative, with the cross-schema learner lookup behind a staff-only endpoint
 
 Frontend MUST be declarative: `src/manifest.json` index+detail pages for `GroupPlan`/`GroupPlanSubgroup`/
 `GroupPlanEvaluation`, following the same page-and-sub-object-list-widget convention already used by
-`LearningPlan`/`LearningPlanEvaluation`/`Signature`. Exactly one named custom view,
-`GroupPlanSubgroupLearnerContext.vue`, MUST render on the `GroupPlanSubgroup` detail page to resolve each
-member learner's active `LearningPlan` (if any) — the one lookup the manifest's equality-only `object-list`
-filter DSL cannot express, since `learnerIds` is a multi-value array and no filter in `src/manifest.json`
-supports array-membership matching. There MUST be no PHP CRUD controller.
+`LearningPlan`/`LearningPlanEvaluation`/`Signature`. The learner context of a subgroup MUST be a declared
+`type: "detail"` page (`GroupPlanSubgroupLearnerContext`, route `/group-plans/subgroups/:id/learner-context`) that reads one
+record from `GET /api/group-plan-subgroups/{id}/learner-context` (`entitySource: "endpoint"`) and lists each
+member learner with their active `LearningPlan` (if any), the one lookup the manifest's equality-only
+`object-list` filter DSL cannot express, since `learnerIds` is a multi-value array. The endpoint MUST be
+readable by staff only (admin and teacher views) and MUST answer 404 for an unknown subgroup. The `GroupPlanSubgroup`
+detail page MUST open it from a "Learner context" header action. There MUST be no PHP CRUD controller for the schemas.
 
-#### Scenario: Pages are manifest-declared; the one array-membership lookup uses a named custom view
-
+#### Scenario: Pages are manifest-declared; the one array-membership lookup uses a staff-only endpoint
 
 <!-- @e2e tests/e2e/spec-coverage/groepsplan.spec.ts -->
 
 - **GIVEN** the `learning-plan` frontend is configured
 - **WHEN** the app renders `GroupPlan`/`GroupPlanSubgroup`/`GroupPlanEvaluation` index and detail screens
 - **THEN** index/detail pages come from `src/manifest.json`
-- **AND** the `GroupPlanSubgroup` detail page's learner-context panel is the one named custom view,
-  `GroupPlanSubgroupLearnerContext.vue`
+- **AND** the `GroupPlanSubgroup` learner context is a declared detail page over the learner-context endpoint, with no page component of its own
 - **AND** there is no PHP CRUD controller for any of the three new schemas
+
+#### Scenario: A reader who is not staff is refused
+<!-- @e2e exclude covered by tests/Unit/Controller/SubgroupLearnerContextControllerTest.php (composer test:unit) -->
+
+- **GIVEN** a signed-in user whose learniq views hold neither `admin` nor `teacher`
+- **WHEN** they request the learner context of a subgroup
+- **THEN** the answer is 403, and 404 when the subgroup does not exist
 
 ### Requirement: LearningPlan declares a materialised six-week activation clock
 

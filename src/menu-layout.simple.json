@@ -2335,7 +2335,11 @@
 						],
 						"emptyText": "No placements where you are the school coach"
 					}
-				]
+				],
+				"register": null,
+				"gridFloat": null,
+				"descriptionByRole": null,
+				"descriptionSchool": null
 			}
 		},
 		{

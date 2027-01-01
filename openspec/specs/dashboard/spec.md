@@ -241,6 +241,7 @@ same manifest file. These entries render the SAME operational dashboard content
 explicitly out of scope for this requirement — see the change's proposal.md).
 
 #### Scenario: An instructor sees the Mentor entry point
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleEntryPoints.test.mjs 'an instructor is shown the Mentor entry and neither of the other two' and 'each entry opens the page the Teaching entry opens' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `instructor`
 - **WHEN** they open the navigation
@@ -248,6 +249,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
   entry routes to
 
 #### Scenario: A coordinator sees the IB-er entry point, and an administration-manager sees the Director entry point
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleEntryPoints.test.mjs 'a coordinator is shown the IB-er entry and an administration manager the Director entry' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `coordinator`
 - **WHEN** they open the navigation
@@ -257,6 +259,7 @@ explicitly out of scope for this requirement — see the change's proposal.md).
 - **THEN** a **Director** nav entry is shown
 
 #### Scenario: An admin sees all three new entries
+<!-- @e2e exclude covered by tests/unit-js/dashboardRoleEntryPoints.test.mjs 'an administrator is shown all three entries' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the navigation
@@ -346,11 +349,13 @@ When the user's primary role is `instructor`, the teacher dashboard's "Avg. enga
 - **AND** "Open engagement flags" counts the open flags of Groep 7's pupils only
 
 #### Scenario: A coordinator keeps the school-wide tiles
+<!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'an engagement tile of a school-wide role keeps counting the whole school' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles aggregate every engagement row in the school
 
 #### Scenario: A teacher without pupils gets no school-wide number
+<!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'an engagement tile never asks for the whole school while the scope loads or is empty' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a teacher whose cohorts list no pupils, or who teaches no cohort
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles show no number
@@ -500,6 +505,7 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 - **AND** the course list shows only the courses Groep 7 runs
 
 #### Scenario: A coordinator keeps the school-wide view
+<!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'school-wide roles get no filter' (node unit test, npm run test:js-unit) -->
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** the lists show every group in the school

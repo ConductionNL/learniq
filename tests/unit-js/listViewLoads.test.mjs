@@ -142,7 +142,7 @@ test('the heat map keeps only published grade entries with a cohort', async () =
 	}
 })
 
-test('the quality report reads courses and campaigns; a failed read leaves an empty object', async () => {
+test('the quality report reads courses and campaigns; a refused read leaves an empty list', async () => {
 	const courses = `${API}/Course?_limit=500`
 	const campaigns = `${API}/evaluation-campaign?_limit=200`
 	answers[courses] = response(200, { results: [{ id: 'k1' }] })
@@ -153,13 +153,13 @@ test('the quality report reads courses and campaigns; a failed read leaves an em
 	await loading
 	assert.deepEqual(calls, [[courses, OCS], [campaigns, OCS]])
 	assert.deepEqual(ctx.courses, [{ id: 'k1' }])
-	assert.deepEqual(ctx.campaigns, {})
+	assert.deepEqual(ctx.campaigns, [])
 	assert.equal(ctx.loadingCourses, false)
 
 	answers[courses] = response(403)
 	answers[campaigns] = response(200, { objects: [{ id: 'm1' }] })
 	await ctx.loadCourses()
-	assert.deepEqual(ctx.courses, {})
+	assert.deepEqual(ctx.courses, [])
 	assert.deepEqual(ctx.campaigns, [{ id: 'm1' }])
 	assert.equal(errors.length, 0)
 

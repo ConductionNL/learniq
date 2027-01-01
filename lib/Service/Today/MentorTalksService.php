@@ -175,17 +175,29 @@ class MentorTalksService {
 			return [[], [], []];
 		}
 
-		$rounds   = $talks->roundsOf(groups: $groups, rounds: $this->reader->rows(schema: 'conference-round'), uid: $uid);
+		$rounds = $talks->roundsOf(groups: $groups, rounds: $this->reader->rows(schema: 'conference-round'), uid: $uid);
+
+		return [$groups, $rounds, $this->slotsOf(rounds: $rounds, uid: $uid)];
+	}//end read()
+
+	/**
+	 * Her slots in the given rounds.
+	 *
+	 * @param list<array<string, mixed>> $rounds The rounds.
+	 * @param string                     $uid    The mentor.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function slotsOf(array $rounds, string $uid): array {
 		$roundIds = array_flip(array_map(static fn (array $round): string => self::idOf(row: $round), $rounds));
-		$slots    = array_values(
+
+		return array_values(
 			array_filter(
 				$this->reader->rows(schema: 'conference-slot', filters: ['teacherId' => $uid]),
 				static fn (array $slot): bool => isset($roundIds[(string)($slot['conferenceRoundId'] ?? '')]) === true
 			)
 		);
-
-		return [$groups, $rounds, $slots];
-	}//end read()
+	}//end slotsOf()
 
 	/**
 	 * The open invitations of the rounds for the pupils who still have to choose.

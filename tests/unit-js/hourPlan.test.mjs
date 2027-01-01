@@ -186,3 +186,24 @@ test('a new cell becomes a lesson line, an empty or negative cell adds nothing',
 		7,
 	)
 })
+
+test('a coordinator fills six courses over three years and sees each year next to its norm', () => {
+	let lines = []
+	for (const programmeYear of [1, 2, 3]) {
+		for (const courseId of ['c1', 'c2']) {
+			lines = setCell(lines, { courseId, programmeYear, periodCode: 'P1', hours: 100 })
+			lines = setCell(lines, { courseId, programmeYear, periodCode: 'P2', hours: 150 })
+		}
+	}
+	const yearNorms = [1, 2, 3].map((programmeYear) => ({ programmeYear, contactHours: 700 }))
+	const totals = yearTotals({ durationYears: 3, lines, yearNorms })
+
+	assert.deepEqual(
+		totals.map((row) => [row.programmeYear, row.contactHours, row.norm, row.shortBy]),
+		[
+			[1, 500, 700, 200],
+			[2, 500, 700, 200],
+			[3, 500, 700, 200],
+		],
+	)
+})

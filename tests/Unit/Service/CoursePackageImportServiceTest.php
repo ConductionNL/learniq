@@ -161,6 +161,8 @@ class CoursePackageImportServiceTest extends TestCase {
 	 * every one of the 6 fixture resources produces exactly one entry.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-common-cartridge-package-materialises-its-course-structure
 	 */
 	public function testImportCommonCartridgeFixtureProducesExpectedReport(): void {
 		$report = $this->service()->import(self::CC_FIXTURE, 'minimal-cc.imscc', 'admin', 'tenant-1');
@@ -200,6 +202,8 @@ class CoursePackageImportServiceTest extends TestCase {
 	 * dropped forum module and the degraded assign/quiz-question rows.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-moodle-backup-materialises-the-same-structural-shapes
 	 */
 	public function testImportMoodleFixtureProducesExpectedReport(): void {
 		$report = $this->service()->import(self::MOODLE_FIXTURE, 'minimal-moodle.mbz', 'admin', 'tenant-1');
@@ -347,6 +351,7 @@ class CoursePackageImportServiceTest extends TestCase {
 	 * A file shorter than any magic number fails as unrecognised.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-zip-that-is-not-a-scorm-package
 	 */
 	public function testATooShortFileIsUnrecognised(): void {
 		$path = tempnam(sys_get_temp_dir(), 'lq-short-');

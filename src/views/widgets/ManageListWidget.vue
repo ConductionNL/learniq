@@ -21,7 +21,7 @@
    pending    — true while the caller is still working out the filter; the
                 widget shows its loading state and waits.
 -->
-<!-- @visual exclude Shared list card behind the Manage* dashboard widgets, rendered inside LearniqDashboards, PeopleDashboard and LearningDashboard; the visual surface is LearniqDashboards, which carries the baseline. -->
+<!-- @visual exclude Shared list card behind the Manage* dashboard widgets, rendered on the role dashboard pages, PeopleDashboard and LearningDashboard; the visual surface is the role dashboard page, which carries the baseline. -->
 <template>
 	<CnDataTable
 		:rows="rows"

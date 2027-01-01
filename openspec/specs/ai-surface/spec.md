@@ -13,17 +13,20 @@ Consolidates Scholiq's AI surfaces into a single interactive "Assistant" navigat
 The system SHALL NOT present the inherited generic "Assistant" AI-chat surface. Specifically: `src/manifest.json.menu[]` SHALL contain no entry with `id: "AssistantMenu"`; `src/manifest.json.pages[]` SHALL contain no page with `id: "Assistant"` (`route: "/assistant"`, `type: "chat"`); `src/menu-layout.json#settingsSection` SHALL NOT list `AssistantMenu`; and consequently the nc-vue `CnAppRoot` floating "Open AI chat" FAB — which renders only while a `type: "chat"` page is declared — SHALL NOT be rendered. This removal does not touch the EU AI Act `AiFeature` governance register.
 
 #### Scenario: Assistant menu entry is absent
+<!-- @e2e exclude covered in part by tests/unit-js/assistantSurfaceAbsent.test.mjs (node test: no menu entry has the id AssistantMenu); that the shell draws nothing in a browser is not asserted -->
 - **GIVEN** the parsed `src/manifest.json`
 - **WHEN** its `menu[]` array is inspected
 - **THEN** no entry with `id: "AssistantMenu"` is present
 
 #### Scenario: Assistant chat page is absent
+<!-- @e2e exclude covered in part by tests/unit-js/assistantSurfaceAbsent.test.mjs (node test: no page is the assistant and the settings section does not list AssistantMenu); that the shell draws nothing in a browser is not asserted -->
 - **GIVEN** the parsed `src/manifest.json`
 - **WHEN** its `pages[]` array is inspected
 - **THEN** no page with `id: "Assistant"` (`route: "/assistant"`, `type: "chat"`) is present
 - **AND** `src/menu-layout.json#settingsSection` does not list `AssistantMenu`
 
 #### Scenario: No "Open AI chat" FAB is rendered
+<!-- @e2e exclude covered in part by tests/unit-js/assistantSurfaceAbsent.test.mjs (node test: no page is of type chat, so the shell has no chat to open); that the shell draws nothing in a browser is not asserted -->
 - **GIVEN** the Scholiq app shell has no `type: "chat"` page declared
 - **WHEN** any Scholiq page is rendered
 - **THEN** nc-vue's `CnAppRoot` renders no floating "Open AI chat" action button
@@ -48,6 +51,7 @@ The system SHALL surface EU AI Act AI-feature governance from the Nextcloud **Ad
 - **AND** no local AI-features table is rendered and the page does not error
 
 #### Scenario: Settings still shows the AVG Art. 30 AI processing block
+<!-- @e2e exclude covered by tests/unit-js/aiProcessingSettingsBlock.test.mjs 'the settings page still lists the AI-assisted learning processing block' (node unit test, npm run test:js-unit) and AiFeatureGovernanceIsDelegatedTest::testTheProcessingDeclarationIsRetained (phpunit) -->
 - **GIVEN** the Scholiq Admin Settings page is open
 - **WHEN** the AVG Art. 30 processing register is rendered
 - **THEN** the `scholiq-ai-features` AI-assisted learning processing block remains visible
