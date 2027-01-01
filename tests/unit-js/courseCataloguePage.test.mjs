@@ -30,7 +30,7 @@ const page = fragment.pages.find((p) => p.id === 'CourseCatalogue')
  * @return {unknown}
  */
 function read(row, field) {
-	return field.split('.').reduce((o, k) => (o == null ? o : o[k]), row)
+	return field.split('.').reduce((o, k) => (o === null || o === undefined ? o : o[k]), row)
 }
 
 /**
