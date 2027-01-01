@@ -50,6 +50,7 @@ test('an unknown tile is refused', () => {
 test('the card draws the library stat widget and waits for a scoped teacher\'s scope', () => {
 	const source = readFileSync(new URL('../../src/views/widgets/TeacherEngagementTileWidget.vue', import.meta.url), 'utf8')
 	assert.match(source, /<CnStatWidget :content="content" \/>/)
+	assert.match(source, /inheritAttrs: false/, 'the page cell attributes do not override the tile content')
 	assert.match(source, /pending: scoped/)
 	assert.match(source, /teacherTileSource\(source, this\.scope, this\.pending\)/)
 })

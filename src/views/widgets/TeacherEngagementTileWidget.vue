@@ -27,6 +27,9 @@ import { scopeListPath, sharedTeacherScope } from '../../utils/teacherScopeRead.
 export default {
 	name: 'TeacherEngagementTileWidget',
 
+	// The page's cell attributes (such as its content) must not reach CnStatWidget.
+	inheritAttrs: false,
+
 	components: { CnStatWidget },
 
 	props: {
