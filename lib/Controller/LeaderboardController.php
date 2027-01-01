@@ -115,6 +115,8 @@ class LeaderboardController extends Controller {
 	 * @param ObjectService $objectService OR object query/persistence.
 	 * @param IConfig $config Nextcloud config (opt-out preference reads).
 	 * @param IUserManager|null $userManager Display names of the ranked learners.
+	 *
+	 * @spec openspec/changes/declarative-pages-g3-2-leaderboard-view/specs/engagement/spec.md#requirement-the-leaderboard-page-is-manifest-config
 	 */
 	public function __construct(
 		IRequest $request,
