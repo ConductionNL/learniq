@@ -900,7 +900,9 @@
 						"icon": "FileDocumentEditOutline",
 						"handler": "navigate",
 						"route": "BsaWarningDetail",
-						"params": { "id": "new" },
+						"params": {
+							"id": "new"
+						},
 						"query": {
 							"learnerId": "{learnerId}",
 							"programmeId": "{programmeId}",
