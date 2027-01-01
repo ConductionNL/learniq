@@ -1695,7 +1695,7 @@
 						"register": "learniq",
 						"schema": "accessibility-limitation",
 						"filter": {
-							"accessibilityStatementId": "@objectId"
+							"accessibilityStatementId": "@object.id"
 						},
 						"columns": [
 							"wcagCriterion",
