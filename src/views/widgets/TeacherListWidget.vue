@@ -36,20 +36,18 @@
 
 <script>
 import { getCurrentUser } from '@nextcloud/auth'
-import axios from '@nextcloud/axios'
-import { loadState } from '@nextcloud/initial-state'
-import { generateUrl } from '@nextcloud/router'
 import CourseDayPartsWidget from './CourseDayPartsWidget.vue'
 import ManageListWidget from './ManageListWidget.vue'
-import { ROLL_CALL_PATH, rollCallRoute, sessionsToMarkFilter } from '../../utils/rollCall.js'
-import { teacherListSpec } from '../../utils/teacherLists.js'
-import { isScopedTeacher, teacherWidgetFilters } from '../../utils/teacherScope.js'
-import { scopeListPath, sharedTeacherScope } from '../../utils/teacherScopeRead.js'
+import teacherScopeCard from '../../mixins/teacherScopeCard.js'
+import { ROLL_CALL_PATH, rollCallRoute } from '../../utils/rollCall.js'
+import { teacherListFilter, teacherListSpec } from '../../utils/teacherLists.js'
 
 export default {
 	name: 'TeacherListWidget',
 
 	components: { CourseDayPartsWidget, ManageListWidget },
+
+	mixins: [teacherScopeCard],
 
 	props: {
 		/**
@@ -60,14 +58,6 @@ export default {
 			type: String,
 			required: true,
 		},
-	},
-
-	data() {
-		return {
-			// The group teacher's scope; null = school-wide.
-			scope: null,
-			pending: false,
-		}
 	},
 
 	computed: {
@@ -89,45 +79,13 @@ export default {
 		},
 
 		/**
-		 * The list filter: the teacher's own groups, or none school-wide. The
-		 * sessions list shows the lessons that started today or earlier.
+		 * The list filter: the teacher's own groups, or none school-wide.
 		 *
 		 * @return {object}
 		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 		 */
 		filter() {
-			const byList = teacherWidgetFilters(getCurrentUser()?.uid ?? '', this.scope)
-			const sessions = this.list === 'sessions' || this.list === 'course-day-parts'
-			const own = byList[sessions ? 'sessions' : this.list] ?? {}
-			return sessions ? sessionsToMarkFilter(own, new Date()) : own
-		},
-	},
-
-	mounted() {
-		this.loadScope()
-	},
-
-	methods: {
-		/**
-		 * Read the group teacher's scope, shared with the other cards.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
-		 */
-		async loadScope() {
-			if (!isScopedTeacher(loadState('learniq', 'primaryRole', ''))) {
-				return
-			}
-			this.pending = true
-			try {
-				this.scope = await sharedTeacherScope(getCurrentUser()?.uid ?? '', async (schema, filter) => {
-					const response = await axios.get(generateUrl(scopeListPath(schema, filter)))
-					const data = response.data ?? {}
-					return data.results ?? (Array.isArray(data) ? data : [])
-				})
-			} finally {
-				this.pending = false
-			}
+			return teacherListFilter({ list: this.list, userId: getCurrentUser()?.uid ?? '', scope: this.scope, now: new Date() })
 		},
 	},
 }
