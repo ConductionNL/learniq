@@ -25,12 +25,14 @@ namespace OCA\Learniq\Tests\Unit\Portal;
 
 use OCA\Learniq\Portal\StudentPortalPages;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the pupil's timetable, homework, absence summary and documents read.
  */
 #[CoversClass(\OCA\Learniq\Portal\StudentPortalPages::class)]
+#[UsesClass(\OCA\Learniq\Portal\StudentFlowActions::class)]
 class StudentPortalPagesBlocksTest extends TestCase {
 
 	/**
