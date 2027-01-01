@@ -85,7 +85,11 @@ class ItemAnalysisController extends Controller {
 				$reliabilities = $this->read(schema: 'assessment-reliability', filters: ['assessmentId' => $assessmentId]);
 			}
 
-			$reliability = $this->analysis->reliabilityOf(reliabilities: $reliabilities, assessmentId: $assessmentId);
+			$reliability     = $this->analysis->reliabilityOf(reliabilities: $reliabilities, assessmentId: $assessmentId);
+			$reliabilityRows = [];
+			if ($reliability !== null) {
+				$reliabilityRows = [$reliability];
+			}
 
 			return new JSONResponse(
 				data: [
@@ -94,7 +98,7 @@ class ItemAnalysisController extends Controller {
 					'statistics'      => $this->analysis->statisticsOf(statistics: $statistics, itemId: $itemId),
 					'distractors'     => $this->analysis->distractorsOf(statistics: $statistics, itemId: $itemId),
 					'reliability'     => $reliability,
-					'reliabilityRows' => ($reliability === null ? [] : [$reliability]),
+					'reliabilityRows' => $reliabilityRows,
 				]
 			);
 		} catch (Throwable $exception) {
