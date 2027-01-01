@@ -108,6 +108,68 @@ class EnrolmentForecastMatrix {
 	}//end matrix()
 
 	/**
+	 * The stored forecast of a scenario as a read-only matrix.
+	 *
+	 * `years` lists the learners and groups per programme year, `subjects` the
+	 * same per programme year and subject; a subject whose numbers are estimated
+	 * says so in its Estimate column. A scenario that was never computed gives
+	 * an empty matrix with its columns.
+	 *
+	 * @param array<string,mixed> $scenario The scenario record, with its `result`.
+	 * @param string              $part     `years` or `subjects`.
+	 *
+	 * @return array{rows: list<array{id: string, label: string}>, columns: list<array<string, string>>, cells: array<string, array<string, mixed>>}
+	 *
+	 * @throws InvalidArgumentException When the part is unknown.
+	 *
+	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
+	 */
+	public function result(array $scenario, string $part): array {
+		if ($part !== 'years' && $part !== 'subjects') {
+			throw new InvalidArgumentException('Unknown part: '.$part);
+		}
+
+		$result  = (array) ($scenario['result'] ?? []);
+		$entries = (array) ($result['programmeYears'] ?? []);
+		$columns = ['learners' => $this->l10n->t('Learners'), 'groupsNeeded' => $this->l10n->t('Groups needed')];
+		if ($part === 'subjects') {
+			$entries = (array) ($result['subjects'] ?? []);
+			$columns = ['learners' => $this->l10n->t('Learners'), 'estimate' => $this->l10n->t('Estimate'), 'groupsNeeded' => $this->l10n->t('Groups needed')];
+		}
+
+		$rows  = [];
+		$cells = [];
+		foreach ($entries as $entry) {
+			$entry = (array) $entry;
+			$id    = (string) ($entry['programmeId'] ?? '').'-'.(string) ($entry['programmeYear'] ?? '');
+			$label = trim((string) ($entry['programmeName'] ?? '').' '.(string) ($entry['programmeYear'] ?? ''));
+			if ($part === 'subjects') {
+				$id   .= '-'.(string) ($entry['courseId'] ?? '');
+				$label .= ', '.(string) ($entry['courseName'] ?? '');
+			}
+
+			$rows[]     = ['id' => $id, 'label' => $label];
+			$cells[$id] = [
+				'learners'     => $entry['learners'] ?? null,
+				'groupsNeeded' => $entry['groupsNeeded'] ?? null,
+			];
+			if ($part === 'subjects') {
+				$cells[$id]['estimate'] = '';
+				if (($entry['isEstimated'] ?? false) === true) {
+					$cells[$id]['estimate'] = $this->l10n->t('estimated');
+				}
+			}
+		}
+
+		$columnList = [];
+		foreach ($columns as $key => $label) {
+			$columnList[] = ['key' => $key, 'label' => $label];
+		}
+
+		return ['rows' => $rows, 'columns' => $columnList, 'cells' => $cells];
+	}//end result()
+
+	/**
 	 * The scenario with one cell of one part set to a new value.
 	 *
 	 * @param array<string,mixed> $scenario The scenario record.

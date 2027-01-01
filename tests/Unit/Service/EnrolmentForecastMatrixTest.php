@@ -144,4 +144,48 @@ class EnrolmentForecastMatrixTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * The stored forecast reads as per-year and per-subject matrices.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredForecastReadsAsMatrices(): void {
+		$scenario = ['result' => [
+			'programmeYears' => [['programmeId' => 'p-havo', 'programmeName' => 'havo', 'programmeYear' => 2, 'learners' => 118, 'groupsNeeded' => 4]],
+			'subjects' => [
+				['programmeId' => 'p-havo', 'programmeName' => 'havo', 'programmeYear' => 2, 'courseId' => 'c-du', 'courseName' => 'Duits', 'learners' => 40, 'groupsNeeded' => 2, 'isEstimated' => true],
+				['programmeId' => 'p-havo', 'programmeName' => 'havo', 'programmeYear' => 2, 'courseId' => 'c-fa', 'courseName' => 'Frans', 'learners' => 30, 'groupsNeeded' => 1, 'isEstimated' => false],
+			],
+		]];
+		$service = $this->service();
+
+		$years = $service->result(scenario: $scenario, part: 'years');
+		$this->assertSame([['id' => 'p-havo-2', 'label' => 'havo 2']], $years['rows']);
+		$this->assertSame(['learners' => 118, 'groupsNeeded' => 4], $years['cells']['p-havo-2']);
+		$this->assertSame(['learners', 'groupsNeeded'], array_column($years['columns'], 'key'));
+
+		$subjects = $service->result(scenario: $scenario, part: 'subjects');
+		$this->assertSame('havo 2, Duits', $subjects['rows'][0]['label']);
+		$this->assertSame('nl:estimated', $subjects['cells']['p-havo-2-c-du']['estimate']);
+		$this->assertSame('', $subjects['cells']['p-havo-2-c-fa']['estimate']);
+		$this->assertSame(['learners', 'estimate', 'groupsNeeded'], array_column($subjects['columns'], 'key'));
+	}
+
+	/**
+	 * A scenario that was never computed gives an empty result; an unknown part is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUncomputedScenarioGivesAnEmptyResult(): void {
+		$service = $this->service();
+
+		$empty = $service->result(scenario: [], part: 'years');
+		$this->assertSame([], $empty['rows']);
+		$this->assertSame([], $empty['cells']);
+		$this->assertCount(2, $empty['columns']);
+
+		$this->expectException(InvalidArgumentException::class);
+		$service->result(scenario: [], part: 'rates');
+	}
 }

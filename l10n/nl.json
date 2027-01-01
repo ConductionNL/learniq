@@ -769,6 +769,7 @@
         "Group size": "Groepsgrootte",
         "Forecast": "Prognose",
         "Final": "Definitief",
+        "Groups needed": "Benodigde groepen",
         "estimated": "geschat",
         "Accused learner account": "Account van de beschuldigde leerling",
         "XapiDocument": "xAPI-document",
@@ -1379,6 +1380,7 @@
             "%n leerlingen"
         ],
         "Shared with you": "Gedeeld met u",
+        "Estimate": "Schatting",
         "Add to wallet": "In wallet zetten",
         "Wallet offer link": "Wallet-link",
         "Learniq wallet offers": "Learniq-walletaanbiedingen",

@@ -112,6 +112,19 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 	}//end testAnUnreadableProgrammeShowsItsId()
 
 	/**
+	 * The stored forecast is served through the same endpoint.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredForecastIsServed(): void {
+		$response = $this->controller()->matrix('years', 'scenario-1');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame([], $response->getData()['rows'], 'the scenario was never computed');
+		self::assertCount(2, $response->getData()['columns']);
+	}//end testTheStoredForecastIsServed()
+
+	/**
 	 * A cell edit is stored in the scenario and the stored value answered.
 	 *
 	 * @return void

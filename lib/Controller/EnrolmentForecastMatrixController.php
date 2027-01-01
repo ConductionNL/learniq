@@ -79,7 +79,7 @@ class EnrolmentForecastMatrixController extends Controller {
 	/**
 	 * The rates or the intake of a scenario as a data-matrix answer.
 	 *
-	 * @param string $part     `rates` or `intake`.
+	 * @param string $part     `rates` or `intake`, or `years` or `subjects` for the stored forecast.
 	 * @param string $scenario The scenario id.
 	 *
 	 * @return JSONResponse `{ rows, columns, cells }`, or 400/401/403/404.
@@ -99,6 +99,10 @@ class EnrolmentForecastMatrixController extends Controller {
 		}
 
 		try {
+			if ($part === 'years' || $part === 'subjects') {
+				return new JSONResponse(data: $this->matrices->result(scenario: $forecast, part: $part));
+			}
+
 			$matrix = $this->matrices->matrix(scenario: $forecast, part: $part, programmeNames: $this->programmeNames(forecast: $forecast, part: $part));
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
