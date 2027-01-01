@@ -74,60 +74,16 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	 */
 	#[\Override]
 	public function forLearner(string $learnerId): array {
-		$competencies = $this->rows(schema: 'competency', filters: []);
-		$index        = [];
-		foreach ($competencies as $competency) {
-			$index[$this->idOf(row: $competency)] = $competency;
-		}
+		$competencies  = $this->rows(schema: 'competency', filters: []);
+		$attained      = $this->attainedRows(learnerId: $learnerId, competencies: $competencies);
+		$missing       = $this->missing(competencies: $competencies, attained: $attained);
+		$programme     = array_flip($this->programmeRequirements(learnerId: $learnerId));
+		$forRoles      = $this->requiredForRoles(competencies: $competencies, roles: $this->rolesOf(learnerId: $learnerId));
+		$programmeGaps = array_values(array_filter($missing, static fn (array $row): bool => isset($programme[$row['id']])));
+		$roleGaps      = array_values(array_filter($missing, static fn (array $row): bool => isset($forRoles[$row['id']])));
+		$lists         = ['programmeGaps' => $programmeGaps, 'roleGaps' => $roleGaps, 'attained' => $attained];
 
-		$attainedIds = [];
-		$attained    = [];
-		foreach ($this->rows(schema: 'competency-attainment', filters: ['learnerId' => $learnerId]) as $row) {
-			$level = (string)($row['proficiencyLevelId'] ?? '');
-			if ($level === '') {
-				continue;
-			}
-
-			$competencyId = (string)($row['competencyId'] ?? '');
-			$attainedIds[$competencyId] = true;
-			$attained[] = [
-				'id'                 => $competencyId,
-				'code'               => (string)($index[$competencyId]['code'] ?? $competencyId),
-				'title'              => (string)($index[$competencyId]['title'] ?? ''),
-				'proficiencyLevelId' => $level,
-			];
-		}
-
-		$roles           = $this->rolesOf(learnerId: $learnerId);
-		$programmeNeeded = array_flip($this->programmeRequirements(learnerId: $learnerId));
-		$programmeGaps   = [];
-		$roleGaps        = [];
-		foreach ($competencies as $competency) {
-			$id = $this->idOf(row: $competency);
-			if (isset($attainedIds[$id]) === true) {
-				continue;
-			}
-
-			if (isset($programmeNeeded[$id]) === true) {
-				$programmeGaps[] = $this->gapRow(competency: $competency);
-			}
-
-			if (count(array_intersect((array)($competency['requiredForRoles'] ?? []), $roles)) > 0) {
-				$roleGaps[] = $this->gapRow(competency: $competency);
-			}
-		}
-
-		return [
-			'learnerId'     => $learnerId,
-			'programmeGaps' => $programmeGaps,
-			'roleGaps'      => $roleGaps,
-			'attained'      => $attained,
-			'counts'        => [
-				'programmeGaps' => count($programmeGaps),
-				'roleGaps'      => count($roleGaps),
-				'attained'      => count($attained),
-			],
-		];
+		return ['learnerId' => $learnerId] + $lists + ['counts' => array_map('count', $lists)];
 	}//end forLearner()
 
 	/**
@@ -141,57 +97,18 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	 */
 	#[\Override]
 	public function forCohort(string $cohortId): ?array {
-		$cohort = (new SystemRowRead(objects: $this->objectService))->byId(schema: 'cohort', id: $cohortId);
+		$reader = new SystemRowRead(objects: $this->objectService);
+		$cohort = $reader->byId(schema: 'cohort', id: $cohortId);
 		if ($cohort === null) {
 			return null;
 		}
 
-		$learners    = $this->strings(value: $cohort['learnerIds'] ?? []);
-		$programme   = (new SystemRowRead(objects: $this->objectService))->byId(schema: 'programme', id: (string)($cohort['programmeId'] ?? ''));
-		$required    = array_flip($this->strings(value: $programme['requiredCompetencyIds'] ?? []));
-		$frameworks  = [];
-		foreach ($this->rows(schema: 'competency-framework', filters: []) as $framework) {
-			$frameworks[$this->idOf(row: $framework)] = $framework;
-		}
+		$learners  = $this->strings(value: $cohort['learnerIds'] ?? []);
+		$programme = $reader->byId(schema: 'programme', id: (string)($cohort['programmeId'] ?? ''));
+		$required  = array_flip($this->strings(value: $programme['requiredCompetencyIds'] ?? []));
+		$reached   = $this->reachedTarget(learners: $learners);
 
-		$reached = [];
-		foreach ($learners as $learner) {
-			foreach ($this->rows(schema: 'competency-attainment', filters: ['learnerId' => $learner]) as $row) {
-				$framework = $frameworks[(string)($row['frameworkId'] ?? '')] ?? null;
-				if ($this->reachesTarget(framework: $framework, levelId: (string)($row['proficiencyLevelId'] ?? '')) === true) {
-					$reached[$learner . '|' . (string)($row['competencyId'] ?? '')] = true;
-				}
-			}
-		}
-
-		$rows = [];
-		foreach ($this->rows(schema: 'competency', filters: []) as $competency) {
-			$id = $this->idOf(row: $competency);
-			if (isset($required[$id]) === false) {
-				continue;
-			}
-
-			$below = count(array_filter($learners, static fn (string $learner): bool => isset($reached[$learner . '|' . $id]) === false));
-			$rows[] = [
-				'id'    => $id,
-				'code'  => (string)($competency['code'] ?? $id),
-				'title' => (string)($competency['title'] ?? ''),
-				'below' => $below,
-				'total' => count($learners),
-			];
-		}
-
-		usort(
-			$rows,
-			static function (array $a, array $b): int {
-				$byBelow = ($b['below'] <=> $a['below']);
-				if ($byBelow !== 0) {
-					return $byBelow;
-				}
-
-				return strcmp($a['code'], $b['code']);
-			}
-		);
+		$rows = $this->cohortRows(required: $required, cohort: ['learners' => $learners, 'reached' => $reached]);
 
 		return ['cohortId' => $cohortId, 'cohortName' => (string)($cohort['name'] ?? ''), 'rows' => $rows];
 	}//end forCohort()
@@ -216,6 +133,127 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	}//end managerOf()
 
 	/**
+	 * The learner's attainments that carry a level, as display rows.
+	 *
+	 * @param string                           $learnerId    The learner.
+	 * @param array<int, array<string, mixed>> $competencies All competencies.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private function attainedRows(string $learnerId, array $competencies): array {
+		$index = [];
+		foreach ($competencies as $competency) {
+			$index[$this->idOf(row: $competency)] = $competency;
+		}
+
+		$attained = [];
+		foreach ($this->rows(schema: 'competency-attainment', filters: ['learnerId' => $learnerId]) as $row) {
+			$id = (string)($row['competencyId'] ?? '');
+			if ((string)($row['proficiencyLevelId'] ?? '') !== '') {
+				$known      = $this->gapRow(competency: $index[$id] ?? ['id' => $id]);
+				$attained[] = ['id' => $id, 'code' => $known['code'], 'title' => $known['title'], 'proficiencyLevelId' => (string)$row['proficiencyLevelId']];
+			}
+		}
+
+		return $attained;
+	}//end attainedRows()
+
+	/**
+	 * The competencies the learner has not attained, as gap rows.
+	 *
+	 * @param array<int, array<string, mixed>>  $competencies All competencies.
+	 * @param array<int, array<string, string>> $attained     The attained rows.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private function missing(array $competencies, array $attained): array {
+		$attainedIds = array_flip(array_column($attained, 'id'));
+		$open        = array_filter($competencies, fn (array $row): bool => isset($attainedIds[$this->idOf(row: $row)]) === false);
+
+		return array_values(array_map(fn (array $row): array => $this->gapRow(competency: $row), $open));
+	}//end missing()
+
+	/**
+	 * The ids of the competencies required for one of the roles.
+	 *
+	 * @param array<int, array<string, mixed>> $competencies All competencies.
+	 * @param array<int, string>               $roles        The learner's roles.
+	 *
+	 * @return array<string, bool> The ids as keys.
+	 */
+	private function requiredForRoles(array $competencies, array $roles): array {
+		$ids = [];
+		foreach ($competencies as $competency) {
+			if (count(array_intersect((array)($competency['requiredForRoles'] ?? []), $roles)) > 0) {
+				$ids[$this->idOf(row: $competency)] = true;
+			}
+		}
+
+		return $ids;
+	}//end requiredForRoles()
+
+	/**
+	 * The `learner|competency` pairs that reach their framework's target.
+	 *
+	 * @param array<int, string> $learners The cohort's learners.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function reachedTarget(array $learners): array {
+		$frameworks = $this->frameworksById();
+		$reached    = [];
+		foreach ($learners as $learner) {
+			foreach ($this->rows(schema: 'competency-attainment', filters: ['learnerId' => $learner]) as $row) {
+				$framework = $frameworks[(string)($row['frameworkId'] ?? '')] ?? null;
+				if ($this->reachesTarget(framework: $framework, levelId: (string)($row['proficiencyLevelId'] ?? '')) === true) {
+					$reached[$learner . '|' . (string)($row['competencyId'] ?? '')] = true;
+				}
+			}
+		}
+
+		return $reached;
+	}//end reachedTarget()
+
+	/**
+	 * The competency frameworks by id.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function frameworksById(): array {
+		$frameworks = [];
+		foreach ($this->rows(schema: 'competency-framework', filters: []) as $framework) {
+			$frameworks[$this->idOf(row: $framework)] = $framework;
+		}
+
+		return $frameworks;
+	}//end frameworksById()
+
+	/**
+	 * The required competencies with how many learners are below target, the thinnest first.
+	 *
+	 * @param array<string, int>                                                $required The required competency ids (as keys).
+	 * @param array{learners: array<int, string>, reached: array<string, bool>} $cohort   The learners and the pairs that reach target.
+	 *
+	 * @return array<int, array{id: string, code: string, title: string, below: int, total: int}>
+	 */
+	private function cohortRows(array $required, array $cohort): array {
+		$rows = [];
+		foreach ($this->rows(schema: 'competency', filters: []) as $competency) {
+			$id = $this->idOf(row: $competency);
+			if (isset($required[$id]) === true) {
+				$isBelow = static fn (string $learner): bool => isset($cohort['reached'][$learner . '|' . $id]) === false;
+				$below   = count(array_filter($cohort['learners'], $isBelow));
+				$gap    = $this->gapRow(competency: $competency);
+				$rows[] = ['id' => $id, 'code' => $gap['code'], 'title' => $gap['title'], 'below' => $below, 'total' => count($cohort['learners'])];
+			}
+		}
+
+		usort($rows, static fn (array $a, array $b): int => [$b['below'], $a['code']] <=> [$a['below'], $b['code']]);
+
+		return $rows;
+	}//end cohortRows()
+
+	/**
 	 * The competency ids the programmes of the learner's enrolled courses require.
 	 *
 	 * @param string $learnerId The learner.
@@ -223,28 +261,45 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	 * @return array<int, string>
 	 */
 	private function programmeRequirements(string $learnerId): array {
-		$reader    = new SystemRowRead(objects: $this->objectService);
-		$courseIds = [];
-		foreach ($this->rows(schema: 'enrolment', filters: ['learnerId' => $learnerId]) as $enrolment) {
-			$courseIds[(string)($enrolment['courseId'] ?? '')] = true;
-		}
+		$enrolments = $this->rows(schema: 'enrolment', filters: ['learnerId' => $learnerId]);
+		$courses    = $this->byIds(schema: 'course', ids: $this->collect(rows: $enrolments, field: 'courseId'));
+		$programmes = $this->byIds(schema: 'programme', ids: $this->collect(rows: $courses, field: 'programmeIds'));
 
-		$programmeIds = [];
-		foreach (array_keys($courseIds) as $courseId) {
-			foreach ($this->strings(value: ($reader->byId(schema: 'course', id: (string)$courseId)['programmeIds'] ?? [])) as $programmeId) {
-				$programmeIds[$programmeId] = true;
-			}
-		}
-
-		$required = [];
-		foreach (array_keys($programmeIds) as $programmeId) {
-			foreach ($this->strings(value: ($reader->byId(schema: 'programme', id: (string)$programmeId)['requiredCompetencyIds'] ?? [])) as $id) {
-				$required[$id] = true;
-			}
-		}
-
-		return array_map('strval', array_keys($required));
+		return $this->collect(rows: $programmes, field: 'requiredCompetencyIds');
 	}//end programmeRequirements()
+
+	/**
+	 * The distinct non-blank strings a field holds across rows; a field is a string or a list of strings.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The rows.
+	 * @param string                           $field The field.
+	 *
+	 * @return array<int, string>
+	 */
+	private function collect(array $rows, string $field): array {
+		$found = [];
+		foreach ($rows as $row) {
+			foreach ($this->strings(value: $row[$field] ?? []) as $value) {
+				$found[$value] = true;
+			}
+		}
+
+		return array_map('strval', array_keys($found));
+	}//end collect()
+
+	/**
+	 * The rows of one schema with the given ids.
+	 *
+	 * @param string             $schema The schema slug.
+	 * @param array<int, string> $ids    The uuids.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function byIds(string $schema, array $ids): array {
+		$reader = new SystemRowRead(objects: $this->objectService);
+
+		return array_values(array_filter(array_map(static fn (string $id): ?array => $reader->byId(schema: $schema, id: $id), $ids)));
+	}//end byIds()
 
 	/**
 	 * The roles on a learner's profile.
@@ -265,7 +320,7 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	 * @return array<string, mixed>
 	 */
 	private function profileOf(string $learnerId): array {
-		return $this->rows(schema: 'learner-profile', filters: ['ncUserId' => $learnerId], limit: 1)[0] ?? [];
+		return $this->rows(schema: 'learner-profile', filters: ['ncUserId' => $learnerId])[0] ?? [];
 	}//end profileOf()
 
 	/**
@@ -277,10 +332,23 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	 * @return bool
 	 */
 	private function reachesTarget(?array $framework, string $levelId): bool {
+		$orders = $this->levelOrders(framework: $framework);
+		$target = ($orders[(string)($framework['targetLevelId'] ?? '')] ?? null);
 		if ($levelId === '') {
 			return false;
 		}
 
+		return $target === null || (isset($orders[$levelId]) === true && $orders[$levelId] >= $target);
+	}//end reachesTarget()
+
+	/**
+	 * The order of each proficiency level of a framework, by level id.
+	 *
+	 * @param array<string, mixed>|null $framework The CompetencyFramework.
+	 *
+	 * @return array<string, float>
+	 */
+	private function levelOrders(?array $framework): array {
 		$orders = [];
 		foreach ((array)($framework['proficiencyLevels'] ?? []) as $level) {
 			if (is_array($level) === true && is_numeric($level['order'] ?? null) === true) {
@@ -288,13 +356,8 @@ class SkillsGapService implements SkillsGapServiceInterface {
 			}
 		}
 
-		$target = ($orders[(string)($framework['targetLevelId'] ?? '')] ?? null);
-		if ($target === null) {
-			return true;
-		}
-
-		return isset($orders[$levelId]) === true && $orders[$levelId] >= $target;
-	}//end reachesTarget()
+		return $orders;
+	}//end levelOrders()
 
 	/**
 	 * One competency as a gap row.
@@ -321,7 +384,7 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	}//end idOf()
 
 	/**
-	 * The non-blank strings of a list value.
+	 * The non-blank strings of a list value; a single string counts as a list of one.
 	 *
 	 * @param mixed $value The value.
 	 *
@@ -336,13 +399,12 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	 *
 	 * @param string               $schema  The schema slug.
 	 * @param array<string, mixed> $filters Property filters.
-	 * @param int                  $limit   The most rows.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function rows(string $schema, array $filters, int $limit = self::READ_LIMIT): array {
+	private function rows(string $schema, array $filters): array {
 		$found = $this->objectService->findAll(
-			['filters' => array_merge(['register' => self::REGISTER, 'schema' => $schema], $filters), 'limit' => $limit],
+			['filters' => array_merge(['register' => self::REGISTER, 'schema' => $schema], $filters), 'limit' => self::READ_LIMIT],
 			_rbac: false
 		);
 

@@ -62,7 +62,7 @@ class SkillsGapControllerTest extends TestCase {
 		$roles = $this->createMock(DashboardRoleServiceInterface::class);
 		$roles->method('resolveViews')->willReturn($views);
 
-		return new SkillsGapController(request: $this->createMock(IRequest::class), userSession: $session, skillsGap: $service, dashboardRoleService: $roles);
+		return new SkillsGapController(dashboardRoleService: $roles, skillsGap: $service, userSession: $session, request: $this->createMock(IRequest::class));
 	}//end controller()
 
 	/**
