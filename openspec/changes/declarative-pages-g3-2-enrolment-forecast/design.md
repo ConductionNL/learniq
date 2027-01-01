@@ -18,7 +18,7 @@ Both sit behind the same `report.enrolment-forecast` check as compute. Saving pe
 Compute forecast is an `api-call` header action on the detail page (`POST /api/enrolment-forecasts/@objectId/compute`, confirm off). A success sends `cn:page:refresh`, so the page reads the scenario again. The compute endpoint stores the result on the scenario. The result's two tables (per programme year and per subject, with column totals) are read-only `data-matrix` widgets over the same endpoint: `GET /api/enrolment-forecasts/matrix/years?scenario=<id>` and `.../subjects`, built from the stored result.
 
 ### Export CSV
-The old page built the CSV in the browser from the result. It moves to the server as `GET /api/enrolment-forecasts/{id}/export.csv`, linked as a header action, so no registered widget is needed.
+The old page built the CSV in the browser from the result. It moves to the server as `GET /api/enrolment-forecasts/{id}/export.csv` (`EnrolmentForecastExportController`), linked as a header action, so no registered widget is needed. The old page wrote `row.estimated`, a field the result does not have, so its estimated column was always empty; the server writes `yes` for an estimated subject.
 
 ## Risks
 - `data-matrix` with `source` reads once. After Compute, the page refresh has to read the result matrices again. Check this on a running stack; if it does not, the result widgets need a `@object.computedAt` parameter, so the source address changes.

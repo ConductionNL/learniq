@@ -188,4 +188,25 @@ class EnrolmentForecastMatrixTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$service->result(scenario: [], part: 'rates');
 	}
+
+	/**
+	 * The CSV holds a header, one line per programme year and one per subject.
+	 *
+	 * @return void
+	 */
+	public function testTheForecastExportsAsCsv(): void {
+		$scenario = ['name' => 'Basis "krimp"', 'result' => [
+			'programmeYears' => [['programmeName' => 'havo', 'programmeYear' => 2, 'learners' => 118, 'groupsNeeded' => 4]],
+			'subjects' => [['programmeName' => 'havo', 'programmeYear' => 2, 'courseName' => 'Duits', 'learners' => 40, 'groupsNeeded' => 2, 'isEstimated' => true]],
+		]];
+
+		$this->assertSame(
+			implode("\n", [
+				'"scenario","programme","year","subject","learners","estimated","groups"',
+				'"Basis ""krimp""","havo","2","","118","","4"',
+				'"Basis ""krimp""","havo","2","Duits","40","yes","2"',
+			]),
+			$this->service()->csv(scenario: $scenario)
+		);
+	}
 }

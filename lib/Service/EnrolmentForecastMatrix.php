@@ -170,6 +170,53 @@ class EnrolmentForecastMatrix {
 	}//end result()
 
 	/**
+	 * The stored forecast of a scenario as CSV, in the columns the old page exported.
+	 *
+	 * Every cell is quoted; a quote inside a value is doubled.
+	 *
+	 * @param array<string,mixed> $scenario The scenario record, with its `result`.
+	 *
+	 * @return string The CSV text, a header row first.
+	 *
+	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
+	 */
+	public function csv(array $scenario): string {
+		$result = (array) ($scenario['result'] ?? []);
+		$name   = (string) ($result['scenario'] ?? ($scenario['name'] ?? ''));
+		$lines  = [['scenario', 'programme', 'year', 'subject', 'learners', 'estimated', 'groups']];
+		foreach ((array) ($result['programmeYears'] ?? []) as $row) {
+			$row     = (array) $row;
+			$lines[] = [$name, $row['programmeName'] ?? '', $row['programmeYear'] ?? '', '', $row['learners'] ?? '', '', $row['groupsNeeded'] ?? ''];
+		}
+
+		foreach ((array) ($result['subjects'] ?? []) as $row) {
+			$row       = (array) $row;
+			$estimated = '';
+			if (($row['isEstimated'] ?? false) === true) {
+				$estimated = 'yes';
+			}
+
+			$lines[] = [
+				$name,
+				$row['programmeName'] ?? '',
+				$row['programmeYear'] ?? '',
+				$row['courseName'] ?? '',
+				$row['learners'] ?? '',
+				$estimated,
+				$row['groupsNeeded'] ?? '',
+			];
+		}
+
+		$text = [];
+		foreach ($lines as $line) {
+			$quoted = array_map(static fn ($cell): string => '"'.str_replace('"', '""', (string) $cell).'"', $line);
+			$text[] = implode(',', $quoted);
+		}
+
+		return implode("\n", $text);
+	}//end csv()
+
+	/**
 	 * The scenario with one cell of one part set to a new value.
 	 *
 	 * @param array<string,mixed> $scenario The scenario record.

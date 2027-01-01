@@ -289,6 +289,7 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'enrolmentForecast#compute', 'url' => '/api/enrolment-forecasts/{id}/compute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'enrolmentForecastMatrix#matrix', 'url' => '/api/enrolment-forecasts/matrix/{part}', 'verb' => 'GET', 'requirements' => ['part' => 'rates|intake|years|subjects']],
         ['name' => 'enrolmentForecastMatrix#saveCell', 'url' => '/api/enrolment-forecasts/matrix/{part}', 'verb' => 'PUT', 'requirements' => ['part' => 'rates|intake']],
+        ['name' => 'enrolmentForecastExport#export', 'url' => '/api/enrolment-forecasts/{id}/export.csv', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         // Other timetables within the school's visibility policy
         // (timetabling-visibility-rules). The policy check is in the body.
         ['name' => 'timetableVisibility#timetable', 'url' => '/api/timetable/of', 'verb' => 'GET'],
