@@ -37,7 +37,8 @@ interface PortfolioReviewServiceInterface {
 	 *
 	 * @param string $portfolioId The Portfolio.
 	 *
-	 * @return array{id: string, title: string, kind: string, lifecycle: string, gradeValue: mixed, canGrade: bool, entries: array<int, array{id: string, evidenceKind: string, title: string, detail: string}>}|null
+	 * @return array{id: string, title: string, kind: string, lifecycle: string, gradeValue: mixed, canGrade: bool,
+	 *     entries: array<int, array{id: string, evidenceKind: string, title: string, detail: string}>}|null
 	 *         Null when the portfolio does not exist.
 	 *
 	 * @spec openspec/specs/eportfolio/spec.md#scenario-a-teacher-reviews-and-grades-a-submitted-course-bound-portfolio

@@ -76,7 +76,8 @@ class PortfolioReviewService implements PortfolioReviewServiceInterface {
 	 *
 	 * @param string $portfolioId The Portfolio.
 	 *
-	 * @return array{id: string, title: string, kind: string, lifecycle: string, gradeValue: mixed, canGrade: bool, entries: array<int, array{id: string, evidenceKind: string, title: string, detail: string}>}|null
+	 * @return array{id: string, title: string, kind: string, lifecycle: string, gradeValue: mixed, canGrade: bool,
+	 *     entries: array<int, array{id: string, evidenceKind: string, title: string, detail: string}>}|null
 	 *
 	 * @spec openspec/specs/eportfolio/spec.md#scenario-a-teacher-reviews-and-grades-a-submitted-course-bound-portfolio
 	 */
@@ -164,7 +165,11 @@ class PortfolioReviewService implements PortfolioReviewServiceInterface {
 	 */
 	private function referenceLabel(string $kind, array $entry): string {
 		$reference = self::REFERENCES[$kind] ?? null;
-		$refId     = $reference === null ? '' : (string)($entry[$reference['field']] ?? '');
+		if ($reference === null) {
+			return '';
+		}
+
+		$refId = (string)($entry[$reference['field']] ?? '');
 		if ($refId === '') {
 			return '';
 		}
