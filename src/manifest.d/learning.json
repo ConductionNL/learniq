@@ -11159,10 +11159,21 @@
 		{
 			"id": "RoomUtilisationReport",
 			"route": "/reports/room-use",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Room use",
-			"component": "RoomUtilisationReport",
-			"_note": "timetabling-room-utilisation: how well rooms are used over a period, computed by GET /api/reports/room-use. Reached from a Reports card (D8), no menu entry."
+			"_note": "timetabling-room-utilisation: how well rooms are used over a period, computed by GET /api/reports/room-use. Reached from a Reports card (D8), no menu entry. A type:dashboard page with no grid widgets: the page owns the header and the intro; the body is ONE kind:'section' widget (RoomUtilisationReport) because the period, room kind and building filters feed one request and the report carries a computed weekday by hour grid that no stat, chart or table widget expresses.",
+			"config": {
+				"description": "How many of the open hours each room is used, and how full it is. Cancelled lessons do not count.",
+				"widgets": [],
+				"layout": [],
+				"bodyWidgets": [
+					{
+						"id": "room-use-report",
+						"component": "RoomUtilisationReport",
+						"placement": "after-grid"
+					}
+				]
+			}
 		}
 	]
 }

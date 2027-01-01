@@ -668,7 +668,6 @@ export default {
 	GradeImpactDetail: page(GradeImpactDetail),
 	GroupTrendHeatmap: page(GroupTrendHeatmap),
 	HourPlanEditor: page(HourPlanEditor),
-	RoomUtilisationReport: page(RoomUtilisationReport),
 	ItemAnalysisView: page(ItemAnalysisView),
 	ItemAuthorView: page(ItemAuthorView),
 	LeaderboardView: page(LeaderboardView),
@@ -787,6 +786,11 @@ export default {
 	// --- Body sections (manifest `config.bodyWidgets`), resolved by
 	//     CnBodySections. Not grid widgets, so not counted by the
 	//     custom-widget ratchet. ---
+	RoomUtilisationReport: {
+		kind: 'section',
+		component: RoomUtilisationReport,
+		_note: 'Body section of the declarative type:"dashboard" RoomUtilisationReport page (timetabling-room-utilisation): per-room occupancy, the weekday by hour grid and the lessons without a room, from ONE GET /api/reports/room-use, with its own period and room filters and the CSV export. A section because the filters and the report are one request and no chart or table widget takes a computed weekday grid.',
+	},
 	AssignmentHandInStatus: {
 		kind: 'section',
 		component: AssignmentHandInStatus,
