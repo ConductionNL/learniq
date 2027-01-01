@@ -121,6 +121,32 @@ class SkillsGapServiceTest extends TestCase {
 	}//end testAProgrammeGapAnAttainedAndARoleGap()
 
 	/**
+	 * An attainment below the framework's target level leaves the competency a gap; one at the target is attained.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/competency/spec.md#scenario-a-learner-sees-an-unmet-programme-required-competency-as-a-gap
+	 */
+	public function testAnAttainmentBelowTheTargetLevelIsAGap(): void {
+		$rows                          = $this->learnerRows();
+		$rows['competency-framework']  = [[
+			'id'                => 'fw-1',
+			'targetLevelId'     => 'l-2',
+			'proficiencyLevels' => [['levelId' => 'l-1', 'order' => 1], ['levelId' => 'l-2', 'order' => 2]],
+		]];
+		$rows['competency-attainment'] = [
+			['learnerId' => 'anna', 'competencyId' => 'c-1', 'frameworkId' => 'fw-1', 'proficiencyLevelId' => 'l-1'],
+			['learnerId' => 'anna', 'competencyId' => 'c-2', 'frameworkId' => 'fw-1', 'proficiencyLevelId' => 'l-2'],
+		];
+
+		$answer = $this->service(rows: $rows)->forLearner(learnerId: 'anna');
+
+		self::assertSame(['c-1'], array_column($answer['programmeGaps'], 'id'));
+		self::assertSame([], $answer['roleGaps']);
+		self::assertSame(['c-2'], array_column($answer['attained'], 'id'));
+	}//end testAnAttainmentBelowTheTargetLevelIsAGap()
+
+	/**
 	 * A learner without enrolment or profile has no gaps and the manager reads from the profile.
 	 *
 	 * @return void

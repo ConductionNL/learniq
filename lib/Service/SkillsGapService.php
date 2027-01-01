@@ -133,7 +133,10 @@ class SkillsGapService implements SkillsGapServiceInterface {
 	}//end managerOf()
 
 	/**
-	 * The learner's attainments that carry a level, as display rows.
+	 * The learner's attainments at or above their framework's target level, as display rows.
+	 *
+	 * An attainment below the target level is left out, so the competency stays a gap (a framework
+	 * without a target level counts any level as reached).
 	 *
 	 * @param string                           $learnerId    The learner.
 	 * @param array<int, array<string, mixed>> $competencies All competencies.
@@ -146,10 +149,12 @@ class SkillsGapService implements SkillsGapServiceInterface {
 			$index[$this->idOf(row: $competency)] = $competency;
 		}
 
-		$attained = [];
+		$frameworks = $this->frameworksById();
+		$attained   = [];
 		foreach ($this->rows(schema: 'competency-attainment', filters: ['learnerId' => $learnerId]) as $row) {
-			$id = (string)($row['competencyId'] ?? '');
-			if ((string)($row['proficiencyLevelId'] ?? '') !== '') {
+			$id        = (string)($row['competencyId'] ?? '');
+			$framework = $frameworks[(string)($row['frameworkId'] ?? '')] ?? null;
+			if ($this->reachesTarget(framework: $framework, levelId: (string)($row['proficiencyLevelId'] ?? '')) === true) {
 				$known      = $this->gapRow(competency: $index[$id] ?? ['id' => $id]);
 				$attained[] = ['id' => $id, 'code' => $known['code'], 'title' => $known['title'], 'proficiencyLevelId' => (string)$row['proficiencyLevelId']];
 			}
