@@ -10,7 +10,7 @@ Every one of these stays reachable, with the same rights check (the endpoints ar
 
 | Function | Today | In the declared page |
 | --- | --- | --- |
-| Page title and week caption | `CnPageHeader` in the view | The dashboard page's own header; the lesson-hours caption moves into the widget |
+| Page title and week caption | `CnPageHeader` in the view, "Week timetable" over the lesson-hour grid | The dashboard page's header reads "My timetable"; over the lesson-hour grid the widget keeps the heading "Week timetable" ("Weekrooster") with the week caption under it |
 | Whose timetable (own, mentor class, other allowed timetables) | `CnSegmentedControl` in the header | Inside the week widget |
 | Previous week, This week, Next week | Header buttons | Inside the week widget |
 | Views: lesson hours, week, today | Options menu (radio) | Inside the week widget |

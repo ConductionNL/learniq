@@ -66,3 +66,9 @@ test('the widget keeps the changes card and the week card, without a page root o
 	assert.ok(!markup.includes('lq-board-page'))
 	assert.ok(!markup.includes('<CnPageHeader'))
 })
+
+test('the lesson-hour grid is still headed "Week timetable" (living scenario: a school opens on the week as lesson hours)', () => {
+	const markup = widget.slice(0, widget.indexOf('\n<script'))
+	assert.match(markup, /v-if="mode === 'grid'" class="my-timetable__heading"/)
+	assert.ok(markup.includes("{{ t('learniq', 'Week timetable') }}"))
+})

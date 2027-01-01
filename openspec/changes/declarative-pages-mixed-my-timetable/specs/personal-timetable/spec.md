@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: My timetable is a declared dashboard page
-The system MUST provide the `MyTimetable` page (route `/my-timetable`, title "My timetable") declared in the manifest as a `type: "dashboard"` page with no page component of its own. The week, its controls (whose timetable, previous, this and next week, the views, the calendar feed), today's changes and its session actions MUST be one registered widget. Every function the hand-written page offered MUST stay reachable with the same rights check.
+The system MUST provide the `MyTimetable` page (route `/my-timetable`, title "My timetable") declared in the manifest as a `type: "dashboard"` page with no page component of its own. The week, its controls (whose timetable, previous, this and next week, the views, the calendar feed), today's changes and its session actions MUST be one registered widget. Every function the hand-written page offered MUST stay reachable with the same rights check, and over the lesson-hour grid the widget MUST keep the heading "Week timetable" ("Weekrooster") that the scenario "A school opens on the week as lesson hours" names.
 
 #### Scenario: The page is declared, not hand-written
 <!-- @e2e exclude covered by a node unit test over the assembled manifest (npm run test:js-unit) -->

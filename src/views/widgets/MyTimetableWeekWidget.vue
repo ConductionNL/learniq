@@ -19,9 +19,14 @@
 <template>
 	<div class="my-timetable">
 		<div class="my-timetable__header">
-			<p v-if="mode === 'grid'" class="my-timetable__caption">
-				{{ gridCaption }}
-			</p>
+			<div v-if="mode === 'grid'" class="my-timetable__heading">
+				<h2 class="my-timetable__title" data-testid="timetable-grid-title">
+					{{ t('learniq', 'Week timetable') }}
+				</h2>
+				<p class="my-timetable__caption">
+					{{ gridCaption }}
+				</p>
+			</div>
 			<div class="my-timetable__controls">
 				<!-- week-timetable-grid T3: a mentor switches to her mentor class's week
 				     (board vaartveld/LqBoard: "Mijn rooster | Mentorklas H4b"). -->
@@ -413,7 +418,7 @@ export default {
 		ChevronLeft,
 		ChevronRight,
 		CnDetailCard,
-			CnSegmentedControl,
+		CnSegmentedControl,
 		CnSecretAddressCard,
 		CnWeekGrid,
 		LessonNoteDialog,
@@ -635,6 +640,12 @@ export default {
 			)
 		},
 
+		/**
+		 * The days the week or today view draws, each with its sessions.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+		 */
 		visibleDays() {
 			if (this.mode === 'today') {
 				const todayCol = this.days.find((d) => d.isToday)
@@ -990,6 +1001,11 @@ export default {
 
 <style scoped lang="scss">
 .my-timetable {
+	&__title {
+		margin: 0;
+		font-size: 1.25em;
+	}
+
 	&__caption {
 		margin: 0;
 		color: var(--color-text-maxcontrast);
