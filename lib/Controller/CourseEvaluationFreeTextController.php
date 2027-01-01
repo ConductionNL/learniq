@@ -66,12 +66,11 @@ class CourseEvaluationFreeTextController extends Controller {
 	/**
 	 * The free-text answers of a course, and its latest campaign.
 	 *
-	 * A `scoreId` names one row of the quality report's score trend instead: its
-	 * course and teacher are read from that course-quality-score object.
+	 * A `scoreId` query parameter names one row of the quality report's score
+	 * trend instead: its course and teacher are read from that course-quality-score object.
 	 *
 	 * @param string $courseId  The course.
 	 * @param string $teacherId One teacher, or empty for every teacher.
-	 * @param string $scoreId   A course-quality-score object, in place of the course and teacher.
 	 *
 	 * @return JSONResponse `{ results, campaignId, courseId }`, 400 without a course, 404 for an unknown score, or 500 when a read fails.
 	 *
@@ -80,29 +79,57 @@ class CourseEvaluationFreeTextController extends Controller {
 	 * @spec openspec/specs/course-evaluation/spec.md#requirement-frontend-is-declarative-with-one-named-custom-view-for-the-quality-report
 	 */
 	#[NoAdminRequired]
-	public function index(string $courseId = '', string $teacherId = '', string $scoreId = ''): JSONResponse {
-		if ($scoreId !== '') {
-			$scope = $this->scopeOfScore(scoreId: $scoreId);
-			if ($scope === null) {
-				return new JSONResponse(data: ['message' => 'This score row could not be found.'], statusCode: Http::STATUS_NOT_FOUND);
-			}
-
-			[$courseId, $teacherId] = $scope;
+	public function index(string $courseId = '', string $teacherId = ''): JSONResponse {
+		$scope = $this->scopeOf(courseId: $courseId, teacherId: $teacherId);
+		if ($scope === null) {
+			return new JSONResponse(data: ['message' => 'This score row could not be found.'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		if ($courseId === '') {
+		if ($scope[0] === '') {
 			return new JSONResponse(data: ['message' => 'A course is required.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->answer(courseId: $scope[0], teacherId: $scope[1]);
+	}//end index()
+
+	/**
+	 * The answer for a course: its free-text answers, or 500 when a read fails.
+	 *
+	 * @param string $courseId  The course.
+	 * @param string $teacherId One teacher, or empty.
+	 *
+	 * @return JSONResponse
+	 */
+	private function answer(string $courseId, string $teacherId): JSONResponse {
 		try {
-			$body = $this->load(courseId: $courseId, teacherId: $teacherId);
+			return new JSONResponse(data: $this->load(courseId: $courseId, teacherId: $teacherId));
 		} catch (Throwable $exception) {
 			unset($exception);
 			return new JSONResponse(data: ['message' => 'The answers could not be read.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
+	}//end answer()
 
-		return new JSONResponse(data: $body);
-	}//end index()
+	/**
+	 * The course and teacher to read: those given, or those of the `scoreId` query parameter's score row.
+	 *
+	 * @param string $courseId  The course given.
+	 * @param string $teacherId The teacher given.
+	 *
+	 * @return array{0: string, 1: string}|null The course and teacher, or null when the named score row is not readable.
+	 */
+	private function scopeOf(string $courseId, string $teacherId): ?array {
+		$scoreId = (string)$this->request->getParam('scoreId', '');
+		if ($scoreId === '') {
+			return [$courseId, $teacherId];
+		}
+
+		$score = $this->scoreData(scoreId: $scoreId);
+		if ($score === []) {
+			return null;
+		}
+
+		return [(string)($score['courseId'] ?? ''), (string)($score['teacherId'] ?? '')];
+	}//end scopeOf()
 
 	/**
 	 * The answer body: the course's free-text answers and its latest campaign, read as the caller.
@@ -126,27 +153,25 @@ class CourseEvaluationFreeTextController extends Controller {
 	}//end load()
 
 	/**
-	 * The course and teacher of one score-trend row, read as the caller.
+	 * One score-trend row, read as the caller; empty when it is gone or not readable.
 	 *
 	 * @param string $scoreId The course-quality-score object.
 	 *
-	 * @return array{0: string, 1: string}|null The course and teacher, or null when the row is not readable.
+	 * @return array<string,mixed>
 	 */
-	private function scopeOfScore(string $scoreId): ?array {
+	private function scoreData(string $scoreId): array {
+		$data = [];
 		try {
 			$row = $this->objectService->find(id: $scoreId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'course-quality-score'));
+			if ($row !== null) {
+				$data = (new EntityRow())->asArray(row: $row);
+			}
 		} catch (Throwable $exception) {
 			unset($exception);
-			return null;
 		}
 
-		if ($row === null) {
-			return null;
-		}
-
-		$data = (new EntityRow())->asArray(row: $row);
-		return [(string)($data['courseId'] ?? ''), (string)($data['teacherId'] ?? '')];
-	}//end scopeOfScore()
+		return $data;
+	}//end scoreData()
 
 	/**
 	 * Every row of a schema the caller may read.

@@ -46,9 +46,11 @@ class CourseEvaluationFreeTextControllerTest extends TestCase {
 	/**
 	 * The controller over a store with two responses, one campaign and one score row.
 	 *
+	 * @param string $scoreId The scoreId query parameter.
+	 *
 	 * @return CourseEvaluationFreeTextController
 	 */
-	private function controller(): CourseEvaluationFreeTextController {
+	private function controller(string $scoreId=''): CourseEvaluationFreeTextController {
 		$responses = [
 			['id' => 'r1', 'courseId' => 'course-1', 'teacherId' => 't1', 'answers' => [['textValue' => 'Clear lectures'], ['numericValue' => 4]]],
 			['id' => 'r2', 'courseId' => 'course-1', 'teacherId' => 't2', 'answers' => [['textValue' => 'Too fast']]],
@@ -74,8 +76,11 @@ class CourseEvaluationFreeTextControllerTest extends TestCase {
 			}
 		);
 
+		$request = $this->createStub(type: IRequest::class);
+		$request->method('getParam')->willReturnMap([['scoreId', '', $scoreId]]);
+
 		return new CourseEvaluationFreeTextController(
-			request: $this->createStub(type: IRequest::class),
+			request: $request,
 			objectService: $objects,
 			answers: new FreeTextAnswers()
 		);
@@ -103,7 +108,7 @@ class CourseEvaluationFreeTextControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAScoreRowGivesTheAnswersOfItsCourseAndTeacher(): void {
-		$response = $this->controller()->index(scoreId: 'score-1');
+		$response = $this->controller(scoreId: 'score-1')->index();
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$data = $response->getData();
@@ -119,7 +124,7 @@ class CourseEvaluationFreeTextControllerTest extends TestCase {
 	 */
 	public function testAnUnknownScoreRowAnswers404(): void {
 		foreach (['missing', 'boom'] as $id) {
-			$response = $this->controller()->index(scoreId: $id);
+			$response = $this->controller(scoreId: $id)->index();
 			self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 		}
 
