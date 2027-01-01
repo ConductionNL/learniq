@@ -165,7 +165,9 @@
 </template>
 
 <script>
+import axios from '@nextcloud/axios'
 import { getLanguage } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 import {
 	dayAndMonth,
 	decisionCards,
@@ -182,7 +184,24 @@ export default {
 		today: { type: Object, default: null },
 	},
 
+	data() {
+		return {
+			// The answer this widget read itself, when the page gave none.
+			loaded: null,
+		}
+	},
+
 	computed: {
+		/**
+		 * The answer the cards read: the page's, else the one this widget read.
+		 *
+		 * @return {object|null} The answer.
+		 * @spec openspec/specs/dashboard/spec.md#requirement-per-role-group-gated-dashboard-menu-items
+		 */
+		answer() {
+			return this.today ?? this.loaded
+		},
+
 		/**
 		 * @return {string} The reader's language.
 		 * @spec exclude Presentation-only locale lookup.
@@ -198,7 +217,7 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 		 */
 		decisions() {
-			return decisionCards(this.today, this.locale)
+			return decisionCards(this.answer, this.locale)
 		},
 
 		/**
@@ -208,7 +227,7 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 		 */
 		occupancy() {
-			return occupancyRows(this.today, this.locale)
+			return occupancyRows(this.answer, this.locale)
 		},
 
 		/**
@@ -216,7 +235,7 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 		 */
 		toConfirm() {
-			return toConfirmCount(this.today)
+			return toConfirmCount(this.answer)
 		},
 
 		/**
@@ -226,7 +245,7 @@ export default {
 		 * @return {Array<object>} Monday to Friday.
 		 */
 		week() {
-			return weekStrip(this.today, this.locale)
+			return weekStrip(this.answer, this.locale)
 		},
 
 		/**
@@ -234,11 +253,34 @@ export default {
 		 * @spec exclude Presentation-only date formatting.
 		 */
 		until() {
-			return dayAndMonth(this.today?.occupancy?.until ?? null, this.locale)
+			return dayAndMonth(this.answer?.occupancy?.until ?? null, this.locale)
 		},
 	},
 
+	mounted() {
+		if (this.today === null) {
+			this.load()
+		}
+	},
+
 	methods: {
+		/**
+		 * Read GET /api/course-days/today once, when the page declared
+		 * this card and gave it no answer. A refusal leaves it empty; the
+		 * page's visibleWhen keeps the card off for a reader it refuses.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboard/spec.md#requirement-per-role-group-gated-dashboard-menu-items
+		 */
+		async load() {
+			try {
+				const response = await axios.get(generateUrl('/apps/learniq/api/course-days/today'))
+				this.loaded = response.data && typeof response.data === 'object' ? response.data : null
+			} catch {
+				this.loaded = null
+			}
+		},
+
 		/**
 		 * @param {object} day A decision card.
 		 * @return {string} "Hybride warmtepomp on 22 October has 4 participants. The minimum is 6."
@@ -324,6 +366,8 @@ export default {
 			return trainers + ' · ' + rooms
 		},
 	},
+
+
 }
 </script>
 
