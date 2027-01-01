@@ -26,13 +26,17 @@ use OCA\Learniq\Controller\HourPlanController;
 use OCA\Learniq\Service\Calendar\SchoolYear;
 use OCA\Learniq\Service\HourPlanActivityService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataDownloadResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 /**
  * Only staff groups read the activities; the year must be readable.
@@ -83,7 +87,25 @@ class HourPlanControllerTest extends TestCase {
 			$forYear = $service->expects(self::once())->method('forYear')->with($asked);
 		}
 
-		$forYear->willReturn(['academicYear' => '2026-2027', 'activities' => [['cohortId' => 'c-mv2a']], 'cohortsWithoutPlan' => []]);
+		$forYear->willReturn(
+			[
+				'academicYear'       => '2026-2027',
+				'activities'         => [
+					[
+						'cohortId'      => 'c-mv2a',
+						'cohortName'    => 'MV2A',
+						'programmeYear' => 2,
+						'courseName'    => 'Welding, basic',
+						'periodCode'    => 'P1',
+						'contactHours'  => 40,
+						'otherHours'    => 0,
+						'activityKind'  => 'lesson',
+						'teacherIds'    => ['jan', 'piet'],
+					],
+				],
+				'cohortsWithoutPlan' => [],
+			]
+		);
 
 		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
@@ -97,6 +119,8 @@ class HourPlanControllerTest extends TestCase {
 		);
 		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime($today));
+		$l10n = $this->createMock(type: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:'.$text);
 
 		return new HourPlanController(
 			request: $this->createMock(type: IRequest::class),
@@ -104,7 +128,8 @@ class HourPlanControllerTest extends TestCase {
 			groupManager: $groupManager,
 			activities: $service,
 			schoolYear: new SchoolYear(appConfig: $config),
-			time: $time
+			time: $time,
+			l10n: $l10n
 		);
 	}//end controller()
 
@@ -174,4 +199,45 @@ class HourPlanControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		self::assertSame(expected: '2026-2027', actual: $response->getData()['currentAcademicYear']);
 	}//end testAnAskedYearIsReadAsAsked()
+	/**
+	 * The CSV holds translated headers and one row per activity, quoting a value with a comma.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	public function testStaffDownloadsTheActivitiesAsCsv(): void {
+		$response = $this->controller(uid: 'coord', groups: ['instructors'])->activitiesCsv(academicYear: '2026-2027');
+		self::assertInstanceOf(expected: DataDownloadResponse::class, actual: $response);
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		// The headers are read directly, because getHeaders() needs a running server.
+		$headers = (new ReflectionProperty(class: Response::class, property: 'headers'))->getValue(object: $response);
+		self::assertStringContainsString(needle: 'teaching-activities-2026-2027.csv', haystack: (string) $headers['Content-Disposition']);
+		self::assertSame(expected: 'text/csv; charset=utf-8', actual: $headers['Content-Type']);
+		self::assertSame(
+			expected: "T:Group,T:Year of the programme,T:Course,T:Period,T:Contact hours,T:Other hours,T:Kind of activity,T:Teachers\n"
+				."MV2A,2,\"Welding, basic\",P1,40,0,lesson,jan piet\n",
+			actual: $response->render()
+		);
+	}//end testStaffDownloadsTheActivitiesAsCsv()
+
+	/**
+	 * The CSV is refused as the list is: a learner, no caller, an unreadable year.
+	 *
+	 * @return void
+	 */
+	public function testTheCsvRefusesAsTheListDoes(): void {
+		self::assertSame(
+			expected: Http::STATUS_FORBIDDEN,
+			actual: $this->controller(uid: 'pupil', groups: ['learners'])->activitiesCsv(academicYear: '2026-2027')->getStatus()
+		);
+		self::assertSame(
+			expected: Http::STATUS_UNAUTHORIZED,
+			actual: $this->controller(uid: null)->activitiesCsv()->getStatus()
+		);
+		self::assertSame(
+			expected: Http::STATUS_BAD_REQUEST,
+			actual: $this->controller(uid: 'coord', groups: ['team-leads'])->activitiesCsv(academicYear: '2026')->getStatus()
+		);
+	}//end testTheCsvRefusesAsTheListDoes()
 }//end class

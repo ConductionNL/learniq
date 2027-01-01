@@ -5,7 +5,8 @@
  *
  * `GET /api/hour-plans/activities?academicYear=YYYY-YYYY`: the teaching
  * activities a school year needs, derived from the hour plans, for the
- * activities page, its CSV export, and a timetabler's tools. Readable by
+ * activities page and a timetabler's tools. `GET /api/hour-plans/activities.csv`
+ * answers the same list as a CSV file for the timetabling system. Readable by
  * `instructors`, `team-leads` and `compliance-officers` (and admins); the
  * check is in the method body (gate 7).
  *
@@ -36,9 +37,11 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -63,6 +66,7 @@ class HourPlanController extends Controller {
 	 * @param HourPlanActivityServiceInterface $activities   Derives the activities.
 	 * @param SchoolYear              $schoolYear   The school's school year, which says the day it starts.
 	 * @param ITimeFactory            $time         Today.
+	 * @param IL10N                   $l10n         Translates the CSV's column headers.
 	 *
 	 * @return void
 	 */
@@ -73,6 +77,7 @@ class HourPlanController extends Controller {
 		private readonly HourPlanActivityServiceInterface $activities,
 		private readonly SchoolYear $schoolYear,
 		private readonly ITimeFactory $time,
+		private readonly IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -95,6 +100,72 @@ class HourPlanController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function activities(string $academicYear = ''): JSONResponse {
+		$answer = $this->readYear(academicYear: $academicYear);
+		if ($answer instanceof JSONResponse) {
+			return $answer;
+		}
+
+		return new JSONResponse(data: $answer, statusCode: Http::STATUS_OK);
+	}//end activities()
+
+	/**
+	 * The teaching activities of a school year as a CSV file.
+	 *
+	 * The same list, year default and reader check as `activities()`, one
+	 * row per activity, with translated column headers. A value holding a
+	 * comma, semicolon, quote or line break is quoted.
+	 *
+	 * @param string $academicYear The school year, `YYYY-YYYY`; empty for the next one.
+	 *
+	 * @return DataDownloadResponse|JSONResponse 200 with `teaching-activities-<year>.csv`;
+	 *                                           400 for an unreadable year; 401 without a user; 403 outside the staff groups.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function activitiesCsv(string $academicYear = ''): DataDownloadResponse|JSONResponse {
+		$answer = $this->readYear(academicYear: $academicYear);
+		if ($answer instanceof JSONResponse) {
+			return $answer;
+		}
+
+		$columns = [
+			'cohortName'    => $this->l10n->t('Group'),
+			'programmeYear' => $this->l10n->t('Year of the programme'),
+			'courseName'    => $this->l10n->t('Course'),
+			'periodCode'    => $this->l10n->t('Period'),
+			'contactHours'  => $this->l10n->t('Contact hours'),
+			'otherHours'    => $this->l10n->t('Other hours'),
+			'activityKind'  => $this->l10n->t('Kind of activity'),
+			'teacherIds'    => $this->l10n->t('Teachers'),
+		];
+
+		$lines = [$this->csvLine(values: array_values($columns))];
+		foreach (($answer['activities'] ?? []) as $row) {
+			$values = [];
+			foreach (array_keys($columns) as $key) {
+				$values[] = ($row[$key] ?? '');
+			}
+
+			$lines[] = $this->csvLine(values: $values);
+		}
+
+		return new DataDownloadResponse(
+			data: implode("\n", $lines)."\n",
+			filename: 'teaching-activities-'.$answer['academicYear'].'.csv',
+			contentType: 'text/csv; charset=utf-8'
+		);
+	}//end activitiesCsv()
+
+	/**
+	 * Check the caller and read the activities of a school year.
+	 *
+	 * @param string $academicYear The school year, `YYYY-YYYY`; empty for the next one.
+	 *
+	 * @return array<string,mixed>|JSONResponse The answer, or the refusal to send.
+	 */
+	private function readYear(string $academicYear): array|JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
@@ -109,7 +180,7 @@ class HourPlanController extends Controller {
 
 		$current = $this->schoolYear->yearOf(date: $this->time->getDateTime()->format('Y-m-d'));
 		if ($academicYear === '') {
-			$first = ((int)substr($current, 0, 4) + 1);
+			$first        = ((int) substr($current, 0, 4) + 1);
 			$academicYear = sprintf('%04d-%04d', $first, $first + 1);
 		}
 
@@ -117,11 +188,35 @@ class HourPlanController extends Controller {
 			return new JSONResponse(data: ['error' => 'The school year must read like 2026-2027.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse(
-			data: ($this->activities->forYear(academicYear: $academicYear) + ['currentAcademicYear' => $current]),
-			statusCode: Http::STATUS_OK
-		);
-	}//end activities()
+		return ($this->activities->forYear(academicYear: $academicYear) + ['currentAcademicYear' => $current]);
+	}//end readYear()
+
+	/**
+	 * One CSV line; a list value is joined with spaces.
+	 *
+	 * @param array<int,mixed> $values The cells.
+	 *
+	 * @return string
+	 */
+	private function csvLine(array $values): string {
+		$cells = [];
+		foreach ($values as $value) {
+			$text = '';
+			if (is_array($value) === true) {
+				$text = implode(' ', $value);
+			} else if ($value !== null) {
+				$text = (string) $value;
+			}
+
+			if (preg_match('/[",\n;]/', $text) === 1) {
+				$text = '"'.str_replace('"', '""', $text).'"';
+			}
+
+			$cells[] = $text;
+		}
+
+		return implode(',', $cells);
+	}//end csvLine()
 
 	/**
 	 * Whether the caller is an admin or in a reader group.
