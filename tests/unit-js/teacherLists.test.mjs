@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { TEACHER_LISTS, teacherListSpec } from '../../src/utils/teacherLists.js'
+import { TEACHER_LISTS, teacherListFilter, teacherListSpec } from '../../src/utils/teacherLists.js'
 
 const translate = (text) => `[${text}]`
 const route = (row) => ({ path: `/roll-call/${row.id}` })
@@ -46,12 +46,36 @@ test('an unknown list is refused, not drawn as an empty card', () => {
 	assert.throws(() => teacherListSpec('pupils', { translate }), /Unknown teacher list: pupils/)
 })
 
-test('the widget narrows a scoped teacher\'s list and marks sessions by today', () => {
-	const source = readFileSync(new URL('../../src/views/widgets/TeacherListWidget.vue', import.meta.url), 'utf8')
-	assert.match(source, /isScopedTeacher\(loadState\('learniq', 'primaryRole', ''\)\)/)
-	assert.match(source, /pending: isScopedTeacher\(loadState\('learniq', 'primaryRole', ''\)\)/, 'a scoped teacher\'s list waits from the first render, before the list below fetches')
-	assert.match(source, /sharedTeacherScope\(/)
-	assert.match(source, /return sessions \? sessionsToMarkFilter\(own, new Date\(\)\) : own/)
-	assert.match(source, /this\.list === 'sessions' \|\| this\.list === 'course-day-parts'/, 'the day parts card reads the sessions to mark')
-	assert.match(source, /<CourseDayPartsWidget\s+v-if="list === 'course-day-parts'"/)
+test('a group teacher\'s card lists only their own groups; a school-wide reader gets no filter', () => {
+	const scope = { cohortIds: ['groep-7'], courseIds: ['course-po'], programmeIds: [], learnerIds: [] }
+	const now = new Date('2027-01-04T10:00:00Z')
+	assert.deepEqual(teacherListFilter('cohorts', 'juf-7', scope, now), { teacherIds: 'juf-7' })
+	assert.deepEqual(teacherListFilter('courses', 'juf-7', scope, now), { _ids: ['course-po'] })
+	assert.deepEqual(teacherListFilter('assignments', 'juf-7', scope, now), { cohortId: ['groep-7'] })
+	assert.deepEqual(teacherListFilter('courses', 'juf-7', null, now), {})
+})
+
+test('the sessions list and the day parts card show the lessons that started today or earlier', () => {
+	const scope = { cohortIds: ['groep-7'], courseIds: [], programmeIds: [], learnerIds: [] }
+	const now = new Date('2027-01-04T10:00:00Z')
+	for (const list of ['sessions', 'course-day-parts']) {
+		const filter = teacherListFilter(list, 'juf-7', scope, now)
+		assert.deepEqual(filter.cohortId, ['groep-7'], list)
+		assert.equal(filter['_order[startsAt]'], 'desc', list)
+		assert.ok(new Date(filter['startsAt[lte]']) >= now, `${list} ends at the end of the day`)
+	}
+	assert.equal(teacherListFilter('sessions', 'x', null, now).cohortId, undefined, 'school-wide: no group filter')
+})
+
+test('both cards wait for a scoped teacher\'s scope from the first render, through one mixin', () => {
+	const mixin = readFileSync(new URL('../../src/mixins/teacherScopeCard.js', import.meta.url), 'utf8')
+	assert.match(mixin, /pending: isScopedTeacher\(loadState\('learniq', 'primaryRole', ''\)\)/, 'set in data(), before a list below fetches in created()')
+	assert.match(mixin, /sharedTeacherScope\(/)
+	assert.match(mixin, /finally \{\s*this\.pending = false/)
+	for (const name of ['TeacherListWidget', 'TeacherEngagementTileWidget']) {
+		const source = readFileSync(new URL(`../../src/views/widgets/${name}.vue`, import.meta.url), 'utf8')
+		assert.match(source, /mixins: \[teacherScopeCard\]/, name)
+	}
+	const list = readFileSync(new URL('../../src/views/widgets/TeacherListWidget.vue', import.meta.url), 'utf8')
+	assert.match(list, /<CourseDayPartsWidget\s+v-if="list === 'course-day-parts'"/)
 })

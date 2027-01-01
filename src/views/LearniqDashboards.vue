@@ -807,6 +807,7 @@ export default {
 		 *
 		 * @param {string} userId The teacher's Nextcloud user id.
 		 * @return {Promise<object>} The teacher's scope.
+		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 		 */
 		async readTeacherScope(userId) {
 			return readTeacherScope(userId, (schema, filter) =>

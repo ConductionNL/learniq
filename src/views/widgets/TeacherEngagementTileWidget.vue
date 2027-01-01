@@ -16,18 +16,16 @@
 
 <script>
 import { CnStatWidget } from '@conduction/nextcloud-vue'
-import { getCurrentUser } from '@nextcloud/auth'
-import axios from '@nextcloud/axios'
-import { loadState } from '@nextcloud/initial-state'
-import { generateUrl } from '@nextcloud/router'
+import teacherScopeCard from '../../mixins/teacherScopeCard.js'
 import { teacherEngagementContent } from '../../utils/teacherLists.js'
-import { isScopedTeacher, teacherTileSource } from '../../utils/teacherScope.js'
-import { scopeListPath, sharedTeacherScope } from '../../utils/teacherScopeRead.js'
+import { teacherTileSource } from '../../utils/teacherScope.js'
 
 export default {
 	name: 'TeacherEngagementTileWidget',
 
 	components: { CnStatWidget },
+
+	mixins: [teacherScopeCard],
 
 	// The page's cell attributes (such as its content) must not reach CnStatWidget.
 	inheritAttrs: false,
@@ -40,16 +38,6 @@ export default {
 			type: String,
 			required: true,
 		},
-	},
-
-	data() {
-		const scoped = isScopedTeacher(loadState('learniq', 'primaryRole', ''))
-		return {
-			// The group teacher's scope; null = school-wide.
-			scope: null,
-			// A scoped teacher's tile asks nothing until the scope is read.
-			pending: scoped,
-		}
 	},
 
 	computed: {
@@ -67,31 +55,5 @@ export default {
 		},
 	},
 
-	mounted() {
-		this.loadScope()
-	},
-
-	methods: {
-		/**
-		 * Read the group teacher's scope, shared with the other cards.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/teacher-dashboard-engagement-tiles/specs/dashboard/spec.md#requirement-the-engagement-tiles-of-a-group-teacher-count-only-their-own-groups
-		 */
-		async loadScope() {
-			if (!this.pending) {
-				return
-			}
-			try {
-				this.scope = await sharedTeacherScope(getCurrentUser()?.uid ?? '', async (schema, filter) => {
-					const response = await axios.get(generateUrl(scopeListPath(schema, filter)))
-					const data = response.data ?? {}
-					return data.results ?? (Array.isArray(data) ? data : [])
-				})
-			} finally {
-				this.pending = false
-			}
-		},
-	},
 }
 </script>
