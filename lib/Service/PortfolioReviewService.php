@@ -27,9 +27,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use OCA\Learniq\Kernel\Contracts\PortfolioReviewServiceInterface;
-use OCA\Learniq\Support\ReadableObject;
 use OCA\Learniq\Support\SerialisedRow;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use Throwable;
 
 /**
  * Reads a portfolio and its entries for review.
@@ -37,7 +38,6 @@ use OCA\OpenRegister\Service\ObjectService;
  * @spec openspec/specs/eportfolio/spec.md#scenario-a-teacher-reviews-and-grades-a-submitted-course-bound-portfolio
  */
 class PortfolioReviewService implements PortfolioReviewServiceInterface {
-	use ReadableObject;
 
 	/**
 	 * The register the schemas live in.
@@ -83,11 +83,25 @@ class PortfolioReviewService implements PortfolioReviewServiceInterface {
 	 */
 	#[\Override]
 	public function read(string $portfolioId): ?array {
-		$portfolio = $this->readable(id: $portfolioId, schema: 'portfolio');
+		$portfolio = $this->readable(schema: 'portfolio', id: $portfolioId);
 		if ($portfolio === null) {
 			return null;
 		}
 
+		$entries = array_map(fn (array $entry): array => $this->entry(entry: $entry), $this->entriesOf(portfolioId: $portfolioId));
+
+		return array_merge($this->summary(portfolioId: $portfolioId, portfolio: $portfolio), ['entries' => $entries]);
+	}//end read()
+
+	/**
+	 * The portfolio's own fields the review shows, and whether it can be graded.
+	 *
+	 * @param string               $portfolioId The Portfolio.
+	 * @param array<string, mixed> $portfolio   The Portfolio row.
+	 *
+	 * @return array{id: string, title: string, kind: string, lifecycle: string, gradeValue: mixed, canGrade: bool}
+	 */
+	private function summary(string $portfolioId, array $portfolio): array {
 		$kind      = (string)($portfolio['kind'] ?? '');
 		$lifecycle = (string)($portfolio['lifecycle'] ?? '');
 
@@ -99,9 +113,8 @@ class PortfolioReviewService implements PortfolioReviewServiceInterface {
 			'gradeValue' => $portfolio['gradeValue'] ?? null,
 			// Only a submitted course-bound portfolio can move to graded (PortfolioGradeEmitHandler).
 			'canGrade'   => $kind === 'course-bound' && $lifecycle === 'submitted',
-			'entries'    => array_map(fn (array $entry): array => $this->entry(entry: $entry), $this->entriesOf(portfolioId: $portfolioId)),
 		];
-	}//end read()
+	}//end summary()
 
 	/**
 	 * The entries of a portfolio.
@@ -174,11 +187,33 @@ class PortfolioReviewService implements PortfolioReviewServiceInterface {
 			return '';
 		}
 
-		$record = $this->readable(id: $refId, schema: $reference['schema']);
+		$record = $this->readable(schema: $reference['schema'], id: $refId);
 		if ($record === null) {
 			return '';
 		}
 
 		return (string)($record['title'] ?? ($record['name'] ?? ($record['feedbackText'] ?? $refId)));
 	}//end referenceLabel()
+
+	/**
+	 * One object the caller may read, as an array; null for an empty id, one the caller may not read, or any failure.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param string $id     The uuid.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function readable(string $schema, string $id): ?array {
+		if ($id === '') {
+			return null;
+		}
+
+		try {
+			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema), _rbac: true);
+		} catch (Throwable $exception) {
+			return null;
+		}
+
+		return $object?->jsonSerialize();
+	}//end readable()
 }//end class

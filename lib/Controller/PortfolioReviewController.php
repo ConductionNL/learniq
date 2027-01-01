@@ -73,7 +73,7 @@ class PortfolioReviewController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function show(string $id): JSONResponse {
-		if ($this->userSession->getUser() === null) {
+		if ($this->userSession->isLoggedIn() === false) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 

@@ -25,7 +25,6 @@ use OCA\Learniq\Controller\PortfolioReviewController;
 use OCA\Learniq\Kernel\Contracts\PortfolioReviewServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
@@ -48,7 +47,7 @@ class PortfolioReviewControllerTest extends TestCase {
 		);
 
 		$session = $this->createStub(IUserSession::class);
-		$session->method('getUser')->willReturn($signedIn === true ? $this->createStub(IUser::class) : null);
+		$session->method('isLoggedIn')->willReturn($signedIn);
 
 		return new PortfolioReviewController(request: $this->createStub(IRequest::class), userSession: $session, review: $review);
 	}//end controller()
