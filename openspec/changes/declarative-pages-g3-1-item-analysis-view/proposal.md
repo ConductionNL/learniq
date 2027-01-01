@@ -13,5 +13,5 @@ Story: ConductionNL/learniq#4623, split from #4159.
 
 ## Impact
 - Capability `navigation`: the item analysis page is declared, not custom.
-- New route and controller for the analysis read, with unit tests and a Newman request (staff 200, learner refused).
+- New route and controller for the analysis read, with unit tests. A Newman request (staff 200, learner refused) follows with the release-tier suite.
 - `src/manifest.d/learning.json`, `src/registry.js`, `package.json` and its lock file.

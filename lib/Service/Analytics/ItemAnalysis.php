@@ -53,17 +53,17 @@ final class ItemAnalysis {
 	 * several assessments carry the assessment in their option label, so two assessments' option A
 	 * stay two distinguishable bars instead of two bars with the same label.
 	 *
-	 * @param array<int,array<string,mixed>> $statistics   Every item-statistics row the caller may read.
-	 * @param string                         $itemId       The item to keep.
-	 * @param string                         $assessmentId The assessment to keep, '' for every assessment.
+	 * @param array<int,array<string,mixed>> $statistics Every item-statistics row the caller may read.
+	 * @param array{itemId: string, assessmentId?: string} $scope The item to keep and the assessment to keep, '' or absent for every assessment.
 	 *
 	 * @return array<int,array<string,int|string>> assessmentId, option, highGroup, lowGroup.
 	 *
 	 * @spec openspec/changes/declarative-pages-g3-1-item-analysis-view/specs/navigation/spec.md#requirement-the-item-analysis-page-is-a-declared-reports-page
 	 */
-	public function distractorsOf(array $statistics, string $itemId, string $assessmentId=''): array {
-		$kept = [];
-		foreach (self::rowsOf(statistics: $statistics, itemId: $itemId) as $row) {
+	public function distractorsOf(array $statistics, array $scope): array {
+		$assessmentId = (string)($scope['assessmentId'] ?? '');
+		$kept         = [];
+		foreach (self::rowsOf(statistics: $statistics, itemId: $scope['itemId']) as $row) {
 			$inScope = ($assessmentId === '' || (string)($row['assessmentId'] ?? '') === $assessmentId);
 			if ($inScope === true && (bool)($row['insufficientData'] ?? false) === false) {
 				$kept[] = $row;
@@ -134,12 +134,8 @@ final class ItemAnalysis {
 	 * @return array<int,array<string,int|string>>
 	 */
 	private static function optionRows(array $row, bool $withAssessment): array {
-		$options    = array_filter((array)($row['distractorAnalysis'] ?? []), 'is_array');
 		$assessment = (string)($row['assessmentId'] ?? '');
-		$prefix     = '';
-		if ($withAssessment === true) {
-			$prefix = $assessment.': ';
-		}
+		$prefix     = self::labelPrefix(assessment: $assessment, withAssessment: $withAssessment);
 
 		return array_values(
 			array_map(
@@ -149,10 +145,26 @@ final class ItemAnalysis {
 					'highGroup'    => (int)($option['selectedByHighGroup'] ?? 0),
 					'lowGroup'     => (int)($option['selectedByLowGroup'] ?? 0),
 				],
-				$options
+				array_filter((array)($row['distractorAnalysis'] ?? []), 'is_array')
 			)
 		);
 	}//end optionRows()
+
+	/**
+	 * The assessment prefix of an option label, empty when the chart shows one assessment.
+	 *
+	 * @param string $assessment     The assessment id.
+	 * @param bool   $withAssessment Whether the label names the assessment.
+	 *
+	 * @return string
+	 */
+	private static function labelPrefix(string $assessment, bool $withAssessment): string {
+		if ($withAssessment === false) {
+			return '';
+		}
+
+		return $assessment.': ';
+	}//end labelPrefix()
 
 	/**
 	 * One reliability row in the answer's shape.

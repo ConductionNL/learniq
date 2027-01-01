@@ -64,7 +64,7 @@ class ItemAnalysisTest extends TestCase {
 	 * @return void
 	 */
 	public function testDistractorsSkipInsufficientData(): void {
-		$rows = (new ItemAnalysis())->distractorsOf(statistics: self::statistics(), itemId: 'item-1');
+		$rows = (new ItemAnalysis())->distractorsOf(statistics: self::statistics(), scope: ['itemId' => 'item-1']);
 
 		self::assertSame(
 			expected: [
@@ -88,13 +88,13 @@ class ItemAnalysisTest extends TestCase {
 
 		self::assertSame(
 			expected: [['assessmentId' => 'c', 'option' => 'A', 'highGroup' => 7, 'lowGroup' => 4]],
-			actual: $analysis->distractorsOf(statistics: $statistics, itemId: 'item-1', assessmentId: 'c')
+			actual: $analysis->distractorsOf(statistics: $statistics, scope: ['itemId' => 'item-1', 'assessmentId' => 'c'])
 		);
 		self::assertSame(
 			expected: ['b: A', 'b: B', 'c: A'],
-			actual: array_column($analysis->distractorsOf(statistics: $statistics, itemId: 'item-1'), 'option')
+			actual: array_column($analysis->distractorsOf(statistics: $statistics, scope: ['itemId' => 'item-1']), 'option')
 		);
-		self::assertSame(expected: [], actual: $analysis->distractorsOf(statistics: $statistics, itemId: 'item-1', assessmentId: 'a'));
+		self::assertSame(expected: [], actual: $analysis->distractorsOf(statistics: $statistics, scope: ['itemId' => 'item-1', 'assessmentId' => 'a']));
 	}//end testDistractorsPerAssessment()
 
 	/**

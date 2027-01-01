@@ -110,7 +110,7 @@ class ItemAnalysisController extends Controller {
 		return [
 			'itemId'          => $itemId,
 			'statistics'      => $this->analysis->statisticsOf(statistics: $statistics, itemId: $itemId),
-			'distractors'     => $this->analysis->distractorsOf(statistics: $statistics, itemId: $itemId, assessmentId: $assessmentId),
+			'distractors'     => $this->analysis->distractorsOf(statistics: $statistics, scope: ['itemId' => $itemId, 'assessmentId' => $assessmentId]),
 			'reliability'     => $reliability,
 			'reliabilityRows' => array_values(array_filter([$reliability])),
 		];
