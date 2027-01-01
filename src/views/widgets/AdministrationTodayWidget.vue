@@ -108,9 +108,8 @@
 </template>
 
 <script>
-import axios from '@nextcloud/axios'
 import { getLanguage } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
+import { todayAnswer } from '../../mixins/todayAnswer.js'
 import {
 	comingExamRows,
 	expiringRows,
@@ -122,29 +121,9 @@ import { dayAndMonth } from '../../utils/plannerToday.js'
 export default {
 	name: 'AdministrationTodayWidget',
 
-	props: {
-		/** The answer of GET /api/exam-registrations/today. */
-		today: { type: Object, default: null },
-	},
-
-	data() {
-		return {
-			// The answer this widget read itself, when the page gave none.
-			loaded: null,
-		}
-	},
+	mixins: [todayAnswer('/apps/learniq/api/exam-registrations/today')],
 
 	computed: {
-		/**
-		 * The answer the cards read: the page's, else the one this widget read.
-		 *
-		 * @return {object|null} The answer.
-		 * @spec openspec/specs/dashboard/spec.md#requirement-per-role-group-gated-dashboard-menu-items
-		 */
-		answer() {
-			return this.today ?? this.loaded
-		},
-
 		/**
 		 * The registration list that asks for attention first.
 		 *
@@ -202,30 +181,7 @@ export default {
 		},
 	},
 
-	mounted() {
-		if (this.today === null) {
-			this.load()
-		}
-	},
-
 	methods: {
-		/**
-		 * Read GET /api/exam-registrations/today once, when the page declared
-		 * this card and gave it no answer. A refusal leaves it empty; the
-		 * page's visibleWhen keeps the card off for a reader it refuses.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/specs/dashboard/spec.md#requirement-per-role-group-gated-dashboard-menu-items
-		 */
-		async load() {
-			try {
-				const response = await axios.get(generateUrl('/apps/learniq/api/exam-registrations/today'))
-				this.loaded = response.data && typeof response.data === 'object' ? response.data : null
-			} catch {
-				this.loaded = null
-			}
-		},
-
 		/**
 		 * @param {{date: string, course: string, body: string, participants: number}} exam A coming exam.
 		 * @return {string} "8 October: F-gassen at Examenbureau, 11 participants"
@@ -241,8 +197,6 @@ export default {
 			)
 		},
 	},
-
-
 }
 </script>
 
