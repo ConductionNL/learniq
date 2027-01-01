@@ -177,7 +177,7 @@ class ElectiveBoard implements ElectiveBoardInterface {
 			'title' => $lesson['title'],
 			'startsAt' => $lesson['startsAt'],
 			'endsAt' => $lesson['endsAt'],
-			'freePlaces' => $this->freePlaces(offer: $offer, signUps: $signUps, lessonKey: $lesson['key']),
+			'freePlaces' => $this->freePlaces(offer: $offer, taken: $this->taken(signUps: $signUps, lessonKey: $lesson['key'])),
 			...$this->windowFields(window: $window, now: $now),
 		];
 	}//end lessonState()
@@ -185,17 +185,26 @@ class ElectiveBoard implements ElectiveBoardInterface {
 	/**
 	 * How many places of a lesson are still free.
 	 *
-	 * @param array<string, mixed>             $offer     The offer.
+	 * @param array<string, mixed> $offer The offer.
+	 * @param int                  $taken How many of the lesson's places are taken.
+	 *
+	 * @return int
+	 */
+	private function freePlaces(array $offer, int $taken): int {
+		return max(0, (int)($offer['capacityPerLesson'] ?? 0) - $taken);
+	}//end freePlaces()
+
+	/**
+	 * How many of the offer's active sign-ups are on a lesson.
+	 *
 	 * @param array<int, array<string, mixed>> $signUps   The offer's active sign-ups.
 	 * @param string                           $lessonKey The lesson's key.
 	 *
 	 * @return int
 	 */
-	private function freePlaces(array $offer, array $signUps, string $lessonKey): int {
-		$taken = count(array_filter($signUps, fn (array $row): bool => $this->electives->lessonKey(row: $row) === $lessonKey));
-
-		return max(0, (int)($offer['capacityPerLesson'] ?? 0) - $taken);
-	}//end freePlaces()
+	private function taken(array $signUps, string $lessonKey): int {
+		return count(array_filter($signUps, fn (array $row): bool => $this->electives->lessonKey(row: $row) === $lessonKey));
+	}//end taken()
 
 	/**
 	 * When a lesson's sign-up window opens and closes, and whether it is open now.

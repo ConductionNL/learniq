@@ -171,10 +171,9 @@ class RoomUseTally {
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
 	 */
 	public function grid(): array {
-		$roomCount = count($this->rooms);
 		$out = [];
 		foreach ($this->weekdayWindows() as $weekday => $window) {
-			$out[] = ['weekday' => $weekday, 'hours' => $this->hourShares(weekday: $weekday, window: $window, roomCount: $roomCount)];
+			$out[] = ['weekday' => $weekday, 'hours' => $this->hourShares(weekday: $weekday, window: $window)];
 		}
 
 		return $out;
@@ -183,13 +182,13 @@ class RoomUseTally {
 	/**
 	 * The share of the rooms in use for each clock hour of one weekday's opening window.
 	 *
-	 * @param int                 $weekday   The weekday.
-	 * @param array<string,mixed> $window    The opening window: opens, closes and how many such days there are.
-	 * @param int                 $roomCount How many rooms are counted.
+	 * @param int                 $weekday The weekday.
+	 * @param array<string,mixed> $window  The opening window: opens, closes and how many such days there are.
 	 *
 	 * @return array<int,array{hour:int,share:float}>
 	 */
-	private function hourShares(int $weekday, array $window, int $roomCount): array {
+	private function hourShares(int $weekday, array $window): array {
+		$roomCount = count($this->rooms);
 		$hours = [];
 		for ($hour = intdiv($window['opens'], 60); ($hour * 60) < $window['closes']; $hour++) {
 			$capacity = 60 * $roomCount * $window['count'];
