@@ -341,21 +341,41 @@ class CommonCartridgeResourceRouterTest extends TestCase {
 	}//end testFailedLessonRemovesItsMaterial()
 
 	/**
-	 * A Material save that answered no UUID leaves nothing to remove when its Lesson fails.
+	 * A Material save that answered no UUID drops the resource; no Lesson is created and nothing is removed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
 	 */
-	public function testFailedLessonWithoutMaterialIdRemovesNothing(): void {
+	public function testMaterialWithoutIdDropsTheResource(): void {
 		$this->saveAnswers['material'] = null;
-		$this->saveAnswers['lesson'] = new RuntimeException('lesson store down');
 
 		$entry = $this->route(resource: self::resource(classification: 'webcontent', type: 'webcontent'));
 
-		$this->assertSame('Import failed: lesson store down', $entry['reason']);
-		$this->assertSame('', $this->saves[1][1]['contentRef']);
+		$this->assertSame('dropped', $entry['outcome']);
+		$this->assertSame('Import failed: Material could not be created, so no Lesson shows it', $entry['reason']);
+		$this->assertSame(['material'], array_column($this->saves, 0));
 		$this->assertSame([], $this->deletes);
 		$this->assertCount(1, $this->logger->records);
-	}//end testFailedLessonWithoutMaterialIdRemovesNothing()
+	}//end testMaterialWithoutIdDropsTheResource()
+
+	/**
+	 * An LTI placement save that answered no UUID drops the resource, naming the failed placement.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
+	 */
+	public function testPlacementWithoutIdDropsTheResource(): void {
+		$this->saveAnswers['lti-tool-placement'] = null;
+
+		$entry = $this->route(resource: self::resource(classification: 'basiclti', type: 'imsbasiclti_xmlv1p0'));
+
+		$this->assertSame('dropped', $entry['outcome']);
+		$this->assertSame('Import failed: LTI placement could not be created, so no Lesson shows it', $entry['reason']);
+		$this->assertSame(['lti-tool-placement'], array_column($this->saves, 0));
+		$this->assertSame([], $this->deletes);
+	}//end testPlacementWithoutIdDropsTheResource()
 
 	/**
 	 * A failed Material removal is logged, and the report still names the Lesson's failure.
@@ -468,9 +488,12 @@ class CommonCartridgeResourceRouterTest extends TestCase {
 	}//end testQtiResourcesArePendingWithoutWriting()
 
 	/**
-	 * Basic LTI becomes a draft placement reported `degraded`, since no deployment is bound.
+	 * Basic LTI becomes a draft placement reported `degraded`, since no deployment is bound,
+	 * and an `lti` Lesson whose contentRef names that placement.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
 	 */
 	public function testBasicLtiCreatesDegradedPlacement(): void {
 		$entry = $this->route(resource: self::resource(classification: 'basiclti', type: 'imsbasiclti_xmlv1p0'));
@@ -498,10 +521,41 @@ class CommonCartridgeResourceRouterTest extends TestCase {
 						'tenant_id' => 'tenant-1',
 					],
 				],
+				[
+					'lesson',
+					[
+						'courseId' => 'course-1',
+						'name' => 'Lesson title',
+						'order' => 3,
+						'contentType' => 'lti',
+						'contentRef' => 'lti-1',
+						'lifecycle' => 'draft',
+						'tenant_id' => 'tenant-1',
+					],
+				],
 			],
 			$this->saves
 		);
 	}//end testBasicLtiCreatesDegradedPlacement()
+
+	/**
+	 * A failed Lesson for an LTI resource removes its placement and reports the resource dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-lti-resource-becomes-a-placement-not-an-inline-link
+	 */
+	public function testFailedLtiLessonRemovesItsPlacement(): void {
+		$this->saveAnswers['lesson'] = new RuntimeException('lesson store down');
+
+		$entry = $this->route(resource: self::resource(classification: 'basiclti', type: 'imsbasiclti_xmlv1p0'));
+
+		$this->assertSame(
+			self::entry('imsbasiclti_xmlv1p0', 'dropped', null, null, 'Import failed: lesson store down'),
+			$entry
+		);
+		$this->assertSame([['lti-1', 'learniq', 'lti-tool-placement']], $this->deletes);
+	}//end testFailedLtiLessonRemovesItsPlacement()
 
 	/**
 	 * A discussion has no Learniq schema and is dropped with a migration hint.

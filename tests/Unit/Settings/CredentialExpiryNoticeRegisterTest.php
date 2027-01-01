@@ -55,7 +55,7 @@ class CredentialExpiryNoticeRegisterTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The learner is told once when the days left drop to 30 or fewer.
+	 * The learner, the learner's manager and the compliance officers are told once when the days left drop to 30 or fewer.
 	 *
 	 * @return void
 	 */
@@ -67,7 +67,14 @@ class CredentialExpiryNoticeRegisterTest extends TestCase {
 		$this->assertSame(expected: 'daysUntilExpiry', actual: $notice['trigger']['field']);
 		$this->assertSame(expected: ['lte' => 30], actual: $notice['trigger']['condition']);
 		$this->assertSame(expected: ['gt' => 30], actual: $notice['trigger']['previously'], message: 'told once, on the day it crosses 30');
-		$this->assertSame(expected: [['kind' => 'field', 'field' => 'learnerUserId']], actual: $notice['recipients']);
+		$this->assertSame(
+			expected: [
+				['kind' => 'field', 'field' => 'learnerUserId'],
+				['kind' => 'field', 'field' => 'learnerManagerUserId'],
+				['kind' => 'groups', 'groups' => ['compliance-officers']],
+			],
+			actual: $notice['recipients']
+		);
 
 	}//end testTheLearnerIsToldWhenThirtyDaysRemain()
 

@@ -231,20 +231,6 @@ const CurriculumCoverageMatrixView = lazyComponent(
 	() => import('./views/CurriculumCoverageMatrixView.vue'),
 	'CurriculumCoverageMatrixView',
 )
-// Per-role dashboard route wrappers (group-gated menu items; replaces the
-// single role-switcher dashboard).
-const DashboardAdmin = lazyComponent(
-	() => import('./views/DashboardAdmin.vue'),
-	'DashboardAdmin',
-)
-const DashboardStudent = lazyComponent(
-	() => import('./views/DashboardStudent.vue'),
-	'DashboardStudent',
-)
-const DashboardTeacher = lazyComponent(
-	() => import('./views/DashboardTeacher.vue'),
-	'DashboardTeacher',
-)
 const EnrolmentForecastView = lazyComponent(
 	() => import('./views/EnrolmentForecastView.vue'),
 	'EnrolmentForecastView',
@@ -343,17 +329,29 @@ const LearniqAiProcessingDisclosure = lazyComponent(
 	() => import('./views/LearniqAiProcessingDisclosure.vue'),
 	'LearniqAiProcessingDisclosure',
 )
-const LearniqCompliance = lazyComponent(
-	() => import('./views/LearniqCompliance.vue'),
-	'LearniqCompliance',
+const DepartmentComplianceWidget = lazyComponent(
+	() => import('./views/widgets/DepartmentComplianceWidget.vue'),
+	'DepartmentComplianceWidget',
+)
+const RegulationCoverageWidget = lazyComponent(
+	() => import('./views/widgets/RegulationCoverageWidget.vue'),
+	'RegulationCoverageWidget',
+)
+const LaunchPadLinkWidget = lazyComponent(
+	() => import('./views/widgets/LaunchPadLinkWidget.vue'),
+	'LaunchPadLinkWidget',
 )
 const LearniqDashboards = lazyComponent(
 	() => import('./views/LearniqDashboards.vue'),
 	'LearniqDashboards',
 )
-const LearniqLearnerHome = lazyComponent(
-	() => import('./views/LearniqLearnerHome.vue'),
-	'LearniqLearnerHome',
+const MyMandatoryTrainingWidget = lazyComponent(
+	() => import('./views/widgets/MyMandatoryTrainingWidget.vue'),
+	'MyMandatoryTrainingWidget',
+)
+const MyProgrammeProgressWidget = lazyComponent(
+	() => import('./views/widgets/MyProgrammeProgressWidget.vue'),
+	'MyProgrammeProgressWidget',
 )
 const LessonComposer = lazyComponent(
 	() => import('./views/LessonComposer.vue'),
@@ -433,10 +431,6 @@ const QtiImportView = lazyComponent(
 const RapportvergaderingReviewView = lazyComponent(
 	() => import('./views/RapportvergaderingReviewView.vue'),
 	'RapportvergaderingReviewView',
-)
-const RegulationDetailPage = lazyComponent(
-	() => import('./views/RegulationDetailPage.vue'),
-	'RegulationDetailPage',
 )
 const ReissueCertificatesView = lazyComponent(
 	() => import('./views/ReissueCertificatesView.vue'),
@@ -691,9 +685,6 @@ export default {
 	MyEvaluationsView: page(MyEvaluationsView),
 	CourseQualityReport: page(CourseQualityReport),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
-	DashboardAdmin: page(DashboardAdmin),
-	DashboardTeacher: page(DashboardTeacher),
-	DashboardStudent: page(DashboardStudent),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
 	GroupPlanSubgroupLearnerContext: page(GroupPlanSubgroupLearnerContext),
@@ -729,13 +720,44 @@ export default {
 	ProctoringReviewQueue: page(ProctoringReviewQueue),
 	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
-	RegulationDetailPage: page(RegulationDetailPage),
 	RolloverWizard: page(RolloverWizard),
 	LearniqAccessibilityStatement: page(LearniqAccessibilityStatement),
 	LearniqAiProcessingDisclosure: page(LearniqAiProcessingDisclosure),
-	LearniqCompliance: page(LearniqCompliance),
+	// The compliance page's three cards (learniq#4154): the per-department roll-up and the
+	// per-rule coverage each read their own endpoint, and the link opens LaunchPad.
+	// @custom-widget-ratchet exclude the compliance page became a declared page; its cards read endpoints no built-in expresses
+	DepartmentComplianceWidget: {
+		kind: 'widget',
+		component: DepartmentComplianceWidget,
+		_note: 'Compliance per department, rolled up from the learners in each.',
+	},
+	// @custom-widget-ratchet exclude the compliance page became a declared page; its cards read endpoints no built-in expresses
+	RegulationCoverageWidget: {
+		kind: 'widget',
+		component: RegulationCoverageWidget,
+		_note: 'Every active regulation\'s coverage next to each other, filterable by department.',
+	},
+	// @custom-widget-ratchet exclude the compliance page header action is a button to another app, which no built-in widget expresses
+	LaunchPadLinkWidget: {
+		kind: 'widget',
+		component: LaunchPadLinkWidget,
+		_note: 'A button that opens LaunchPad in a new tab for heavier compliance analytics.',
+	},
 	LearniqDashboards: page(LearniqDashboards),
-	LearniqLearnerHome: page(LearniqLearnerHome),
+	// The learner home's two cards (learniq#4154). Each reads its own endpoint
+	// (mandatory obligations, programme progress), which no built-in widget does.
+	// @custom-widget-ratchet exclude the learner home became a declared page; its two cards read endpoints no built-in expresses
+	MyMandatoryTrainingWidget: {
+		kind: 'widget',
+		component: MyMandatoryTrainingWidget,
+		_note: 'The signed-in learner\'s mandatory training obligations with their deadlines.',
+	},
+	// @custom-widget-ratchet exclude the learner home became a declared page; its two cards read endpoints no built-in expresses
+	MyProgrammeProgressWidget: {
+		kind: 'widget',
+		component: MyProgrammeProgressWidget,
+		_note: 'Progress through each programme the learner is enrolled in; mandatory courses counted, optional ones apart.',
+	},
 	SelfAssessmentView: page(SelfAssessmentView),
 	SkillsGapDashboard: page(SkillsGapDashboard),
 	SubjectChoicePicker: page(SubjectChoicePicker),

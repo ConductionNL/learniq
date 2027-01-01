@@ -41,7 +41,6 @@ async function buildAll() {
 			scopePending: false,
 		})
 		const pending = instanceOf(roles, { scope: null, scopePending: true })
-		const complianceView = instanceOf(await loadSfc('src/views/LearniqCompliance.vue'))
 		return JSON.parse(
 			JSON.stringify({
 				admin: schoolWide.adminConfig,
@@ -49,8 +48,6 @@ async function buildAll() {
 				teacherScoped: scoped.teacherConfig,
 				teacherPending: pending.teacherConfig,
 				student: schoolWide.studentConfig,
-				complianceWidgets: complianceView.widgets,
-				complianceLayout: complianceView.layout,
 			}),
 		)
 	} finally {
@@ -108,14 +105,5 @@ test('the Learning dashboard page declares the tiles and grid its component buil
 	)
 	for (const widget of lists) {
 		assert.equal(widget.content.source.limit, 6, widget.id)
-	}
-})
-
-test('each build hands out fresh layout objects', async () => {
-	for (const file of ['src/views/LearniqCompliance.vue']) {
-		const view = await loadSfc(file)
-		const first = instanceOf(view).layout
-		first[0].gridX = 99
-		assert.equal(instanceOf(view).layout[0].gridX, 0, file)
 	}
 })
