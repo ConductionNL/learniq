@@ -12,10 +12,8 @@
  *   @e2e openspec/specs/dashboard/spec.md#single-cndashboardpage-per-route
  *   @e2e openspec/specs/dashboard/spec.md#widgets-declared-on-the-manifest-page
  *
- * The role-aware dashboard is a single LearniqDashboards component (one
- * CnDashboardPage) reached from a single "Dashboards" menu entry; it selects the
- * view from the user's server-resolved primaryRole and exposes an in-component
- * switcher to multi-role users. These tests assert the no-nesting invariant and
+ * The start page at `/` is a declared dashboard page (one CnDashboardPage)
+ * that shows the user's server-resolved default view. These tests assert the no-nesting invariant and
  * the single-menu-entry / role-switcher behaviour against the live shell.
  *
  * Assertions are DOM-based; the admin session comes from the global setup.
@@ -24,18 +22,15 @@ import { expect, test } from '../fixtures.ts'
 
 const APP_URL = '/index.php/apps/learniq/'
 
-// The view this spec drives, named after the component file it covers. The
-// URL is unchanged — this makes the spec-to-component link readable in
-// executable code rather than only in the prose above (gate-26 matches a
-// page against its component stem, and the stem appeared only in comments).
-const LearniqDashboards = APP_URL
+// The start page this spec drives: the app root, a declared dashboard page.
+const landingPage = APP_URL
 
 test.describe('dashboard — role-aware dashboard surface', () => {
 	// @e2e openspec/specs/dashboard/spec.md#single-cndashboardpage-per-route
 	test('single-cndashboardpage-per-route: no dashboard-in-dashboard nesting', async ({
 		loggedInPage: page,
 	}) => {
-		await page.goto(LearniqDashboards)
+		await page.goto(landingPage)
 		await page.waitForSelector('body', { timeout: 15_000 })
 		await page.waitForLoadState('domcontentloaded')
 
@@ -69,7 +64,7 @@ test.describe('dashboard — role-aware dashboard surface', () => {
 	test('widgets-declared-on-the-manifest-page: manifest dashboard page declares per-widget slots', async ({
 		loggedInPage: page,
 	}) => {
-		await page.goto(LearniqDashboards)
+		await page.goto(landingPage)
 		await page.waitForSelector('body', { timeout: 15_000 })
 
 		// Read the served manifest and assert the dashboard page declares its tiles
@@ -107,7 +102,7 @@ test.describe('dashboard — role-aware dashboard surface', () => {
 	test('role-switcher and single Dashboards entry: only one Dashboards menu item, switcher when multi-role', async ({
 		loggedInPage: page,
 	}) => {
-		await page.goto(LearniqDashboards)
+		await page.goto(landingPage)
 		await page.waitForSelector('body', { timeout: 15_000 })
 		await page.waitForLoadState('domcontentloaded')
 

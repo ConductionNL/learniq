@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The per-role dashboard pages are configuration: each names the shared
-// LearniqDashboards component and carries its role in `config.role`; the
-// pass-through wrapper components are gone.
+// The per-role dashboard pages and the start page are configuration:
+// declared dashboard pages over registered widgets, with no page component.
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
@@ -129,9 +128,13 @@ test('the pass-through wrapper components and their registry entries are gone', 
 	}
 })
 
-test('LearniqDashboards still takes the role as a prop', () => {
-	const view = readFileSync(resolve(root, 'src/views/LearniqDashboards.vue'), 'utf8')
-	assert.match(view, /role: \{\s*type: String/)
+test('the start page at / is a declared dashboard page and the role component is gone', () => {
+	const landing = pages.find((candidate) => candidate.id === 'Dashboard')
+	assert.equal(landing.route, '/')
+	assert.equal(landing.type, 'dashboard')
+	assert.equal(landing.component, undefined, 'it mounts no component')
+	assert.equal(existsSync(resolve(root, 'src/views/LearniqDashboards.vue')), false)
+	assert.doesNotMatch(registry, /LearniqDashboards/)
 })
 
 test('the two Today cards read their own endpoint only when the page gives them no answer', () => {

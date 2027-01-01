@@ -2272,9 +2272,6 @@ test('pupils and guardians get Report a concern as a button on their start page,
 		const full = build(FULL, role).pages.find((item) => item.id === 'Dashboard')
 		assert.equal(full.config?.headerActions, undefined, role)
 	}
-	// The start page hands the buttons to its dashboard.
-	const source = readText('src/views/LearniqDashboards.vue')
-	assert.match(source, /:headerActions="headerActions"/)
 })
 
 /**

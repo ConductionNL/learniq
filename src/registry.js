@@ -336,10 +336,6 @@ const LaunchPadLinkWidget = lazyComponent(
 	() => import('./views/widgets/LaunchPadLinkWidget.vue'),
 	'LaunchPadLinkWidget',
 )
-const LearniqDashboards = lazyComponent(
-	() => import('./views/LearniqDashboards.vue'),
-	'LearniqDashboards',
-)
 const TeacherEngagementTileWidget = lazyComponent(
 	() => import('./views/widgets/TeacherEngagementTileWidget.vue'),
 	'TeacherEngagementTileWidget',
@@ -760,7 +756,6 @@ export default {
 		component: LaunchPadLinkWidget,
 		_note: 'A button that opens LaunchPad in a new tab for heavier compliance analytics.',
 	},
-	LearniqDashboards: page(LearniqDashboards),
 	// One engagement tile of the teacher dashboard (learniq#4154).
 	// @custom-widget-ratchet exclude a group teacher's tile counts only their own pupils, which a declared stat source cannot name
 	TeacherEngagementTileWidget: {

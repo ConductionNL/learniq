@@ -251,11 +251,9 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	})
 
 	authed('Role-resolved dashboard (app root)', async ({ loggedInPage: page }) => {
-		// The landing surface. It resolves to the caller's own view from the
-		// `dashboardRole` initial state rather than taking a role prop, so the
-		// assertion is that the root route mounts THIS component at all —
-		// gate-26 flagged it as an uncovered page component after the rename.
-		expect(manifestComponentFor('/')).toBe('LearniqDashboards')
+		// The landing surface is a declared dashboard page: it shows the
+		// reader's default view (`dashboardRole`), one view gated per role.
+		expect(manifestPageFor('/').type).toBe('dashboard')
 		const errors = collectFatalErrors(page)
 		await goTo(page, '/')
 		await expect(page.locator('#app-navigation-vue').first()).toBeVisible({
