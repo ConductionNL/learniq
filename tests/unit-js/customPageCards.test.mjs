@@ -32,7 +32,6 @@ const views = {
 	SkillsGapDashboard: 4,
 	MyEvaluationsView: 2,
 	CheckInPage: 1,
-	ProctoringReviewQueue: 1,
 	PupilDossierTimelineView: 2,
 	CurriculumCoverageMatrixView: 3,
 	ItemAnalysisView: 2,
