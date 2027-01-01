@@ -80,6 +80,10 @@
             "description": "cmi5 launch start and fetch-URL token redemption."
         },
         {
+            "name": "dashboard-roles",
+            "description": "The dashboard views the signed-in user may open."
+        },
+        {
             "name": "lesson-package",
             "description": "Files of a SCORM lesson's unpacked package, for the lesson player."
         },
@@ -2637,6 +2641,34 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/dashboard-roles": {
+            "get": {
+                "operationId": "dashboard-roles-roles",
+                "summary": "The dashboard views the signed-in user may open",
+                "description": "The dashboard views the signed-in user may open, highest first, and the one that opens by default. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "dashboard-roles"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     }
                 }
             }
