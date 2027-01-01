@@ -672,6 +672,8 @@ Migrated certificates MUST count toward compliance coverage while valid, and the
 
 #### Scenario: A migrated certificate lapses
 
+<!-- @e2e exclude covered by CredentialRenewalListenerTest::testAMigratedCertificateLapsesIntoTheRefresher (phpunit); a backend listener with no screen of its own -->
+
 - **GIVEN** a migrated certificate that expires today, for a course with a refresher
 - **WHEN** it expires
 - **THEN** the learner is signed up for the refresher

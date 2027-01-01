@@ -1517,12 +1517,16 @@ In a media block of the lesson composer, an instructional designer MUST be able 
 
 #### Scenario: A designer adds a video to a lesson
 
+<!-- @e2e exclude covered by tests/unit-js/lessonFileAsMaterial.test.mjs, scenario "A designer adds a video to a lesson" (node test: the picked file becomes the lesson's Material and the block points at it) -->
+
 - **GIVEN** an instructional designer editing a lesson with a media block
 - **WHEN** they choose "Upload a new file…" and pick `intro.mp4` from their files
 - **THEN** a `Material` with title `intro.mp4`, kind `video` and that `fileRef` exists for the lesson
 - **AND** the media block now points at that Material
 
 #### Scenario: The designer closes the picker
+
+<!-- @e2e exclude covered by tests/unit-js/lessonFileAsMaterial.test.mjs, scenario "The designer closes the picker" (node test: no Material is created and no error is shown) -->
 
 - **GIVEN** the file picker is open from a media block
 - **WHEN** the designer closes it without choosing a file
