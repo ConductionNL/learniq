@@ -19,7 +19,7 @@
  */
 import { expect, test } from '../fixtures.ts'
 
-const RISK_DASHBOARD_URL = '/index.php/apps/learniq/study-progress/risk-dashboard'
+const RISK_DASHBOARD_URL = '/index.php/apps/learniq/study-progress/flags'
 
 // The view this spec drives, named after the component file it covers. The
 // URL is unchanged — this makes the spec-to-component link readable in
@@ -44,7 +44,7 @@ test.describe('bsa-study-progress-guard — BSA risk dashboard', () => {
 		await page.waitForLoadState('domcontentloaded')
 
 		// The dashboard heading or its empty/error/loading state must be
-		// present (the page resolved to the BsaRiskDashboard index page, not a
+		// present (the risk dashboard resolved to the BsaProgressFlags index page, not a
 		// blank/404 shell).
 		const bodyText = await page.innerText('body')
 		expect(bodyText.trim().length).toBeGreaterThan(0)

@@ -8,7 +8,7 @@ The frontend MUST be declarative: `src/manifest.json` index/detail pages for `Bs
 
 @e2e tests/e2e/spec-coverage/study-progress.spec.ts
 
-- **GIVEN** the page `BsaRiskDashboard` on `/study-progress/risk-dashboard`
-- **WHEN** it loads
-- **THEN** the manifest declares it as an index page over `bsa-progress-flag` opened on `lifecycle: open`, and `BsaRiskDashboard` is no longer a routed `type: "custom"` page
+- **GIVEN** the risk dashboard menu entry and Reports card
+- **WHEN** the coordinator opens them
+- **THEN** they open the `BsaProgressFlags` index page over `bsa-progress-flag`, opened on `lifecycle: open`, and there is no custom `BsaRiskDashboard` page
 - **AND** each listed flag offers Draft warning, which opens the `BsaWarning` form with the flag's learner, programme, academic year and id in the address

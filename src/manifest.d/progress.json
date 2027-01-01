@@ -3429,7 +3429,7 @@
 								{
 									"id": "BsaRiskDashboardMenu",
 									"label": "Risk dashboard",
-									"route": "BsaRiskDashboard",
+									"route": "BsaProgressFlags",
 									"order": 300,
 									"icon": "ViewDashboardOutline",
 									"description": "Study-progress risk overview",

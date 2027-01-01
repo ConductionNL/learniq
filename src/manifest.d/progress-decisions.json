@@ -17,7 +17,7 @@
 					"id": "BsaRiskDashboardMenu",
 					"label": "Risk dashboard",
 					"icon": "ViewDashboardOutline",
-					"route": "BsaRiskDashboard",
+					"route": "BsaProgressFlags",
 					"order": 610,
 					"visibleIf": {
 						"user.primaryRole": {
@@ -396,6 +396,27 @@
 				"register": "learniq",
 				"schema": "bsa-progress-flag",
 				"readOnly": true,
+				"defaultFilters": {
+					"lifecycle": "open"
+				},
+				"actions": [
+					{
+						"id": "draft-warning",
+						"label": "Draft warning",
+						"icon": "FileDocumentEditOutline",
+						"handler": "navigate",
+						"route": "BsaWarningDetail",
+						"params": {
+							"id": "new"
+						},
+						"query": {
+							"learnerId": "{learnerId}",
+							"programmeId": "{programmeId}",
+							"academicYear": "{academicYear}",
+							"bsaProgressFlagId": "{id}"
+						}
+					}
+				],
 				"columns": [
 					{
 						"key": "learnerId",
@@ -866,52 +887,6 @@
 						"showTitle": false
 					}
 				]
-			}
-		},
-		{
-			"id": "BsaRiskDashboard",
-			"route": "/study-progress/risk-dashboard",
-			"type": "index",
-			"title": "BSA risk dashboard",
-			"description": "Learners currently flagged at risk of a negative bindend studieadvies (BSA), against their trajectory's norm and interim-check window.",
-			"config": {
-				"showTitle": true,
-				"register": "learniq",
-				"schema": "bsa-progress-flag",
-				"readOnly": true,
-				"defaultFilters": {
-					"lifecycle": "open"
-				},
-				"columns": [
-					{
-						"key": "learnerId",
-						"label": "Learner",
-						"widget": "learnerName"
-					},
-					"academicYear",
-					"ectsEarned",
-					"ectsRequiredAtCheck",
-					"flaggedAt"
-				],
-				"actions": [
-					{
-						"id": "draft-warning",
-						"label": "Draft warning",
-						"icon": "FileDocumentEditOutline",
-						"handler": "navigate",
-						"route": "BsaWarningDetail",
-						"params": {
-							"id": "new"
-						},
-						"query": {
-							"learnerId": "{learnerId}",
-							"programmeId": "{programmeId}",
-							"academicYear": "{academicYear}",
-							"bsaProgressFlagId": "{id}"
-						}
-					}
-				],
-				"_note": "The risk dashboard is the open BsaProgressFlags as an index. Draft warning opens the BsaWarning form for the flagged learner, with the flag's learner, programme, academic year and id in the address, as the former custom view did."
 			}
 		}
 	]
