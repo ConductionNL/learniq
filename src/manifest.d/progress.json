@@ -3568,11 +3568,79 @@
 		},
 		{
 			"id": "EvaluationCampaignResults",
-			"route": "/course-evaluation/campaigns/:campaignId/results",
-			"type": "custom",
+			"route": "/course-evaluation/campaigns/:id/results",
+			"type": "detail",
 			"title": "Evaluation results",
-			"component": "EvaluationCampaignResultsView",
-			"_note": "Mounts EvaluationCampaignResultsView (assessment-course-evaluation-answer-page): invitations, responses and the mean overall score of one campaign from learniq's staff-only GET /api/evaluations/campaigns/{campaignId}/results, with the mean withheld under five responses. Custom on purpose: three computed figures, not a list or record page of one schema."
+			"_note": "assessment-course-evaluation-answer-page: invitations, responses and the mean overall score of one campaign, read as one record from learniq's staff-only GET /api/evaluations/campaigns/{id}/results (entitySource endpoint). The server leaves the mean null under five responses (design D2), so the mean tile shows its emptyText instead. A reader who is not staff gets a 403 and an unknown campaign a 404; both show the shared not-found state. Opened from the campaign detail page's Results header action.",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/evaluations/campaigns/{id}/results"
+				},
+				"breadcrumb": {
+					"label": "Evaluation campaigns",
+					"route": "EvaluationCampaigns"
+				},
+				"widgets": [
+					{
+						"id": "campaign-invited",
+						"type": "stat",
+						"title": "Invited",
+						"content": {
+							"label": "Invited",
+							"objectField": "invitationCount",
+							"icon": "AccountMultipleOutline"
+						}
+					},
+					{
+						"id": "campaign-answered",
+						"type": "stat",
+						"title": "Answered",
+						"content": {
+							"label": "Answered",
+							"objectField": "responseCount",
+							"icon": "Check"
+						}
+					},
+					{
+						"id": "campaign-mean",
+						"type": "stat",
+						"title": "Average overall score",
+						"content": {
+							"label": "Average overall score",
+							"objectField": "meanOverallScore",
+							"icon": "StarOutline",
+							"emptyText": "Shown from 5 answers, so nobody can be recognised."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "campaign-invited",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "2",
+						"widgetId": "campaign-answered",
+						"gridX": 4,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "3",
+						"widgetId": "campaign-mean",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					}
+				]
+			}
 		}
 	]
 }

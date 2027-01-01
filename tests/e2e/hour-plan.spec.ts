@@ -84,12 +84,9 @@ test.describe('Hour plans', () => {
 		await page.goto('/index.php/apps/learniq/teaching-activities', {
 			waitUntil: 'domcontentloaded',
 		})
-		await page.getByRole('combobox', { name: 'School year' }).click()
-		await page.getByRole('option', { name: '2026-2027' }).click()
+		await page.getByText('This school year', { exact: true }).click()
 		await expect(
-			page.getByRole('heading', {
-				name: `MV2A ${suffix}, year 2 of the programme`,
-			}),
+			page.getByRole('cell', { name: `MV2A ${suffix}` }).first(),
 		).toBeVisible({ timeout: 30_000 })
 	})
 })

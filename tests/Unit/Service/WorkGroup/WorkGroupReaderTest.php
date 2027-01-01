@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  */
 #[CoversClass(\OCA\Learniq\Service\WorkGroup\WorkGroupReader::class)]
 #[UsesTrait(\OCA\Learniq\Support\FindOrNull::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Support\SystemRowRead::class)]
 class WorkGroupReaderTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

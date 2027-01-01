@@ -188,6 +188,7 @@ when one exists.
 - **THEN** the second tab is blocked from rendering assessment items
 - **AND** a `concurrent-session-detected` flag with `severity: "high"` is appended to the `ProctoringSession`
   for review
+<!-- @e2e exclude a browser-storage lock with no screen of its own; covered by tests/unit-js/takeAssessmentFlags.test.mjs 'a second tab is blocked from the items and flagged when another tab holds a live lock' and 'a blocked second tab flags the attempt's session as concurrent, severity high' (node unit tests, npm run test:js-unit; seen red with the lock's freshness window set to zero) -->
 
 ### Requirement: An attempt starts only inside the availability window and with the access code
 The server SHALL refuse to create an `AssessmentResult` (start an attempt) when the current time is before
@@ -235,6 +236,7 @@ open questions are all scored.
 - **GIVEN** a submitted attempt with an unscored essay answer
 - **WHEN** a teacher opens Score open answers from the results list, enters a score and saves
 - **THEN** the attempt's `manualScore` for that item is stored and the attempt can be graded
+@e2e tests/e2e/assessment-scoring.spec.ts
 
 #### Scenario: A finished attempt's answers cannot be changed
 - **GIVEN** a submitted attempt
@@ -590,14 +592,16 @@ model"; PO methodetoetsen scored per subject per block).
 
 ### Requirement: ItemBankDetail exposes a QTI export action
 
-`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 3.0 export package via the
+`ItemBankDetail` MUST declare a header action that downloads the item bank's QTI 2.1 export package via the
 already-built `GET /api/assessment/qti-export` route (finding 6.3 — the backend existed with no UI trigger).
 
 #### Scenario: A coordinator exports an item bank as QTI
 
+<!-- @e2e exclude covered by tests/Unit/Controller/QtiExportControllerTest.php::testThePackageDownloads and ::testRequestsWithoutAUserOrBankAreRefused, with tests/Unit/Manifest/ItemBankQtiExportActionTest.php::testTheItemBankPageOffersTheQtiExport (phpunit): the action navigates to the export route with the bank's id and the route answers a zip package as a download named after the bank; the contents of the package are the export service's and are not run here -->
+
 - **GIVEN** an `ItemBank` with items
 - **WHEN** a coordinator clicks the "Export QTI package" action on `ItemBankDetail`
-- **THEN** a QTI 3.0 ZIP download begins, sourced from the existing `/api/assessment/qti-export` endpoint
+- **THEN** a QTI 2.1 ZIP download begins (`item-bank_<id>_qti21.zip`), sourced from the existing `/api/assessment/qti-export` endpoint
 
 ### Requirement: AssessmentDetail surfaces exam accommodations
 
@@ -610,6 +614,7 @@ accommodation surface on the assessment itself").
 - **GIVEN** an approved `ExamAccommodation` naming a specific `assessmentId`
 - **WHEN** a teacher opens that `Assessment`'s detail page
 - **THEN** the accommodation appears in the assessment's accommodations list
+@e2e tests/e2e/assessment-detail-surfaces.spec.ts
 
 ### Requirement: AssessmentResult tracks referentieniveau
 
@@ -904,12 +909,14 @@ Learniq MUST offer a page at `/assessments/proctoring/review` that lists every `
 - **GIVEN** a native test-mode session with two pending flags and a user in `instructors`
 - **WHEN** the user opens Assessments and chooses "Proctoring review"
 - **THEN** the page lists that session with "2 open flags"
+@e2e tests/e2e/proctoring-review.spec.ts
 
 #### Scenario: A learner does not see the entry
 
 - **GIVEN** a user in no staff group
 - **WHEN** the user opens the navigation
 - **THEN** no proctoring review entry is shown
+@e2e tests/e2e/proctoring-review.spec.ts
 
 ### Requirement: Each session card says whose test it was and what happened
 
@@ -920,12 +927,14 @@ A session card MUST show the assessment title, the learner's display name, the p
 - **GIVEN** a `tab-hidden` flag at 10.14 on an attempt that started at 10.02
 - **WHEN** the reviewer opens the queue
 - **THEN** the flag reads "Switched tab or minimised the window" with "12 minutes in"
+@e2e tests/e2e/proctoring-flag-decisions.spec.ts
 
 #### Scenario: A decided flag shows who decided
 
 - **GIVEN** a flag Pieter Jansen allowed on 6 October at 15.20
 - **WHEN** another reviewer opens the session
 - **THEN** the flag reads "Allowed by Pieter Jansen on 6 October" and offers no buttons
+@e2e tests/e2e/proctoring-review.spec.ts
 
 ### Requirement: Only staff decide a flag, and the server records who did
 
@@ -936,12 +945,14 @@ A write to `proctoring-session` by a user outside `instructors` and `compliance-
 - **GIVEN** a learner with an active session holding a pending `fullscreen-exit` flag
 - **WHEN** the learner PATCHes the session with that flag's `reviewDecision` set to `allowed`
 - **THEN** the write is refused and the flag stays `pending`
+@e2e tests/e2e/proctoring-review.spec.ts
 
 #### Scenario: Native test mode still appends a flag
 
 - **GIVEN** a learner with an active session
 - **WHEN** the browser appends a new `window-blur` flag with `reviewDecision: "pending"`
 - **THEN** the write is accepted
+@e2e tests/e2e/proctoring-review.spec.ts
 
 #### Scenario: A reviewer annuls a flag
 
@@ -949,12 +960,14 @@ A write to `proctoring-session` by a user outside `instructors` and `compliance-
 - **WHEN** the user chooses Annul
 - **THEN** the flag is `annulled`, `reviewedBy` is that user and `reviewedAt` is the server time
 - **AND** the linked `AssessmentResult` is unchanged
+@e2e tests/e2e/proctoring-flag-decisions.spec.ts
 
 #### Scenario: A decision is not changed afterwards
 
 - **GIVEN** a flag already `allowed`
 - **WHEN** a staff user writes `annulled` on it
 - **THEN** the write is refused
+@e2e tests/e2e/proctoring-flag-decisions.spec.ts
 
 ### Requirement: Items in an item bank are reused by more than one test
 
@@ -997,12 +1010,16 @@ The scoring page MUST show one open question at a time, with every submitted att
 
 #### Scenario: A teacher marks question 3 for the whole class
 
+<!-- @e2e exclude covered by tests/unit-js/scoringPerQuestion.test.mjs 'Scenario "A teacher marks question 3 for the whole class": one question, every attempt, saved on each' (node unit test that mounts AssessmentScoringView, npm run test:js-unit) -->
+
 - **GIVEN** a test with two open questions and 25 submitted attempts
 - **WHEN** a teacher opens "Score open answers", which shows "Question 1 of 2", scores all 25 answers and saves
 - **THEN** each attempt's `manualScore` for question 1 is stored
 - **AND** after "Next question" the page shows question 2 with the 25 answers to it
 
 #### Scenario: A score above the maximum is refused
+
+<!-- @e2e exclude covered by tests/unit-js/scoringPerQuestion.test.mjs 'Scenario "A score above the maximum is refused": the field says so and nothing is saved' (node unit test that mounts AssessmentScoringView, npm run test:js-unit) -->
 
 - **GIVEN** an open question with a maximum score of 4
 - **WHEN** the teacher enters 5 for one learner

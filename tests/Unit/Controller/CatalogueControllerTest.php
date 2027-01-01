@@ -74,6 +74,7 @@ class CatalogueControllerTest extends TestCase {
 		$signUps->method('requireOwnEnrolment')->willReturnCallback(static fn (PortalLearner $l, string $id): bool => $id !== 'other');
 		$signUps->method('signUpProgramme')->willReturnCallback(static fn (PortalLearner $l, string $id): PortalOutcome => new PortalOutcome(status: 200, body: ['programme' => $id]));
 		$signUps->method('withdraw')->willReturnCallback(static fn (PortalLearner $l, string $id): PortalOutcome => new PortalOutcome(status: 200, body: ['withdrawn' => $id]));
+		$signUps->method('withdrawProgramme')->willReturnCallback(static fn (PortalLearner $l, string $id): PortalOutcome => new PortalOutcome(status: 200, body: ['programmeWithdrawn' => $id]));
 		$signUps->method('catalogue')->willReturn(new PortalOutcome(status: 200, body: ['courses' => [], 'programmes' => []]));
 
 		return $signUps;
@@ -132,6 +133,7 @@ class CatalogueControllerTest extends TestCase {
 
 		self::assertSame(['programme' => 'p-1'], $controller->signUpProgramme(id: 'p-1')->getData());
 		self::assertSame(['withdrawn' => 'e-1'], $controller->withdraw(id: 'e-1')->getData());
+		self::assertSame(['programmeWithdrawn' => 'p-1'], $controller->withdrawProgramme(id: 'p-1')->getData());
 
 		$closed = $controller->signUpProgramme(id: 'closed');
 		self::assertSame(404, $closed->getStatus());
@@ -151,7 +153,7 @@ class CatalogueControllerTest extends TestCase {
 		$controller = $this->controller(params: [], seen: $seen, profileRef: null);
 		$expected = ['error' => 'not_a_learner', 'message' => 'Your account has no learner profile yet. Ask your school or administrator to add one.'];
 
-		foreach ([$controller->signUpCourse(id: 'c-1'), $controller->signUpProgramme(id: 'p-1'), $controller->withdraw(id: 'e-1')] as $response) {
+		foreach ([$controller->signUpCourse(id: 'c-1'), $controller->signUpProgramme(id: 'p-1'), $controller->withdraw(id: 'e-1'), $controller->withdrawProgramme(id: 'p-1')] as $response) {
 			self::assertSame(403, $response->getStatus());
 			self::assertSame($expected, $response->getData());
 		}

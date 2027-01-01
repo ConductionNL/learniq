@@ -58,19 +58,26 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 - **AND** in no successful or unsuccessful response does the JSON body ever contain the private key
 
 ### Requirement: Detect expiries on a daily schedule
-The system MUST detect expiries on a daily schedule and dispatch notifications to the learner,
-at 30 days before the expiry and on the expiry itself.
+The system MUST detect expiries on a daily schedule and dispatch notifications at 90, 60 and 30 days before the expiry, to the learner, the learner's manager and the
+compliance officers, and to the learner on the expiry itself.
 
-Planned, not built: reminders at 90 and 60 days, and reminders to managers and compliance officers.
-They are not part of this requirement until the register sends them.
+The tiers are declared as `x-openregister-notifications` on `Credential`, not written as a service: `expiringIn90Days`,
+`expiringIn60Days` and `expiringSoon` (30 days) are `calculatedChange` notices on `daysUntilExpiry`, each firing when the
+days left cross its boundary. Each reaches the learner (`learnerUserId`), the learner's manager (`learnerManagerUserId`)
+and the `compliance-officers` group. `learnerManagerUserId` is a materialised calculation that reads
+`LearnerProfile.managerId` through the `learner` reference, because a notification recipient reads a field of the
+credential itself.
 
 #### Scenario: Daily expiry detection dispatches tiered notifications
+
+<!-- @e2e exclude Scheduled detection and delivery run inside OpenRegister, with no page to drive; the declared tiers and recipients are covered by tests/Unit/Register/CredentialExpiryTiersTest.php (PHPUnit). -->
 
 
 - **GIVEN** certifications carrying expiry dates
 - **WHEN** the daily expiry-detection schedule runs
-- **THEN** the learner is notified when the credential comes within 30 days of expiring, and again when it expires
-- **AND** no other tier and no other recipient is notified
+- **THEN** the learner, the learner's manager and the compliance officers are notified when the credential comes within 90, 60 and 30 days of expiring
+- **AND** the learner is notified again when it expires
+- **AND** no other tier is notified
 <!-- @e2e exclude Scheduled backend notification without a DOM surface; covered by CredentialExpiryNotificationsTest (phpunit) -->
 
 ### Requirement: Auto-enrol on renewal or content-version change

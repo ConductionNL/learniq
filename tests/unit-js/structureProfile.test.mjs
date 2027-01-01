@@ -647,6 +647,7 @@ const SIMPLE_MAIN_BY_ROLE = {
 /** The one page that gains a menu entry it never had. Everything else mirrors the full menu. */
 const NEW_DOORS = ['Cohorts']
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-full-structure-is-unchanged
 test('the full profile is exactly the plain manifest build', () => {
 	const plain = buildManifest(
 		structuredClone(BASE),
@@ -730,6 +731,8 @@ test('menu-layout.json holds no profile key, so the full profile cannot gain an 
 	assert.equal(FULL.pages, undefined)
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-every-page-keeps-its-route
+// @spec openspec/specs/navigation/spec.md#scenario-an-overlay-only-appends
 test('both profiles hold the same pages, and an overlay only appends', () => {
 	// Compared without the full profile's pageDefaults, which hold back a
 	// library default the simple profile takes (tested above).
@@ -841,6 +844,11 @@ test('the simple menu is flat, in order, and under two captions', () => {
 	assert.equal(new Set(orders).size, orders.length, 'two entries share an order')
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-a-teacher-sees-the-top-block-and-two-groups
+// @spec openspec/specs/navigation/spec.md#scenario-the-teachers-onderwijs-group-has-no-sub-items
+// @spec openspec/specs/navigation/spec.md#scenario-the-teachers-leerlingen-group-has-no-sub-items
+// @spec openspec/specs/navigation/spec.md#scenario-a-teachers-sidebar-holds-ten-items-in-three-blocks
+// @spec openspec/specs/navigation/spec.md#scenario-a-teacher-sees-the-teachers-ten
 test('each role sees its own menu', () => {
 	for (const [role, expected] of Object.entries(SIMPLE_MAIN_BY_ROLE)) {
 		const ids = mainOf(build(SIMPLE, role))
@@ -863,6 +871,7 @@ test('a team lead finds Export course package in the settings foldout of the sim
 	assert.ok(!settingsIds('learner').includes('CoursePackageExportMenu'), 'learner')
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-no-role-goes-over-the-ceiling-in-any-segment
 test('no role gets more than ten main entries, an administrator twelve, a flag two more', () => {
 	for (const state of [NEVER, ...CHOSEN]) {
 		for (const role of ROLES) {
@@ -929,6 +938,7 @@ test('a gate in the simple file names only roles the resolver can emit', () => {
 	}
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-simple-menu-never-widens-a-gate
 test('the simple menu never shows a role a page the full menu does not show it', () => {
 	for (const state of [NEVER, ...CHOSEN]) {
 		for (const role of ROLES) {
@@ -986,6 +996,7 @@ test('no entry and no link opens a page that needs something in its address', ()
 	}
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-an-unlinked-entry-is-named
 test('nothing the full menu offers a role is lost without being named', () => {
 	for (const role of ROLES) {
 		assert.deepEqual(
@@ -1152,6 +1163,16 @@ function todayConfigFor(role) {
 	)
 	config.views = kept
 	config.widgets = config.widgets.filter((widget) => !dropped.has(widget.id))
+	// A dropped default view falls back to the first kept view.
+	if (config.defaultView && !kept.some((view) => view.id === config.defaultView) && kept.length > 0) {
+		config.defaultView = kept[0].id
+	}
+	// A null takes the base page's key out of the overlaid config.
+	for (const key of Object.keys(config)) {
+		if (config[key] === null) {
+			delete config[key]
+		}
+	}
 	return config
 }
 
@@ -1170,11 +1191,15 @@ test('the BPV coach view is gated to the roles the BPV menu items are for', () =
 	assert.equal(Object.hasOwn(own, 'visibleIf'), false, 'the gate never reaches the library')
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-learner-keeps-the-role-dashboard
+// @spec openspec/specs/dashboard/spec.md#scenario-the-full-structure-is-unchanged
+// @spec openspec/specs/navigation/spec.md#scenario-app-root-lands-on-vandaag
+// @spec openspec/specs/navigation/spec.md#scenario-the-links-exist-in-the-simple-structure-only
 test('the page at / is the Today dashboard for the teaching roles, in the simple structure only', () => {
 	const manifestPage = build(FULL, 'admin').pages.find(
 		(page) => page.id === 'Dashboard',
 	)
-	assert.equal(manifestPage.type, 'custom')
+	assert.equal(manifestPage.type, 'dashboard')
 	assert.deepEqual(TODAY.when, { 'user.primaryRole': { in: TODAY_ROLES } })
 	for (const role of ROLES) {
 		const page = build(SIMPLE, role).pages.find(
@@ -1220,7 +1245,7 @@ test('an overlay with a condition is skipped when nothing can judge the conditio
 		fragments: structuredClone(FRAGMENTS),
 		profileFile: structuredClone(SIMPLE),
 	})
-	assert.equal(built.pages.find((page) => page.id === 'Dashboard').type, 'custom')
+	assert.equal(built.pages.find((page) => page.id === 'Dashboard').type, 'dashboard')
 })
 
 test('the Today dashboard holds library widgets only, each laid out once, none overlapping', () => {
@@ -1276,6 +1301,7 @@ test('a tile label is at most eighteen characters', () => {
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-tile-and-its-list-agree
 test('every number on Today uses the filter of the list it opens', () => {
 	const pages = build(FULL, 'admin').pages
 	const counts = todayCounts()
@@ -1446,6 +1472,7 @@ async function libraryVisibleWhen() {
 	return import('../../node_modules/@conduction/nextcloud-vue/src/utils/visibleWhen.js')
 }
 
+// @spec openspec/specs/dashboard/spec.md#scenario-nothing-open-no-card
 test('the First today card shows for open flags and hides for none, by the library own rule', async () => {
 	const { compareVisibleWhen, readVisibleWhenValue } = await libraryVisibleWhen()
 	const card = TEACHER.widgets.find((widget) => widget.type === 'banner')
@@ -1622,7 +1649,7 @@ test('every widget type on Today is one the installed library build registers', 
 		`installed nextcloud-vue is ${pkg.version}`,
 	)
 	const range = readJson('package.json').dependencies['@conduction/nextcloud-vue']
-	const floor = range.match(/^\^2\.(\d+)\./)
+	const floor = range.match(/^\^?2\.(\d+)\./)
 	assert.ok(
 		floor && Number(floor[1]) >= 60,
 		`the declared range ${range} allows a build without these widgets`,
@@ -1634,6 +1661,7 @@ test('every widget type on Today is one the installed library build registers', 
 	)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-the-links-follow-the-role
 test('Today links no page the full menu keeps from a role it is for', () => {
 	for (const role of TODAY_ROLES) {
 		const offered = reachable(build(FULL, role))
@@ -1933,6 +1961,7 @@ function buildNav(
 	}).nav
 }
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-brand-block-names-the-instance
 test('the simple navigation opens with the brand block, named after the instance', () => {
 	assert.deepEqual(buildNav(SIMPLE, 'instructor').brand, {
 		name: 'learniq',
@@ -1942,6 +1971,7 @@ test('the simple navigation opens with the brand block, named after the instance
 	assert.ok(!/Zuiddrecht|Gemeente|school/i.test(JSON.stringify(SIMPLE.nav.brand)))
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-instance-has-no-theming-answer
 test('a theming value the instance does not answer stays empty, never a guess', () => {
 	assert.deepEqual(buildNav(SIMPLE, 'instructor', null).brand, {
 		name: 'learniq',
@@ -1951,6 +1981,7 @@ test('a theming value the instance does not answer stays empty, never a guess', 
 	assert.equal(buildNav(SIMPLE, 'instructor', { name: 'X' }).brand.logo, '')
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-button-follows-the-role
 test('the primary button opens the register of today, for the Today roles only', () => {
 	for (const role of TODAY_ROLES) {
 		const action = buildNav(SIMPLE, role).primaryAction
@@ -1997,6 +2028,7 @@ test('both profiles keep the page search, a second way to every page (WCAG 2.4.5
 	assert.equal(build(SIMPLE, 'instructor').nav.pageSearch, true)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-the-columns-hold-what-the-board-draws
 test('Today sits in two columns as the board draws it', () => {
 	const placed = (id) => TEACHER.layout.find((item) => item.widgetId === id)
 	// LqDashboard has no week strip: the main column is the lessons of today
@@ -2053,6 +2085,7 @@ test('My lessons today reads her own lessons and fills a register in place', () 
 	assert.match(routes, /'todayFirst#lessons', 'url' => '\/api\/today\/lessons'/)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-the-two-lists-open-what-they-show
 test('the two lists on Today open what they show', () => {
 	const pages = build(SIMPLE, 'instructor').pages
 	const pageOf = (name) => pages.find((candidate) => candidate.id === name)
@@ -2108,6 +2141,7 @@ test('the two lists on Today open what they show', () => {
 	assert.equal(flags.content.viewAllRoute.name, card.content.actions[0].route.name)
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-the-brand-block-shows-the-emblem-not-the-wordmark
 test('the brand block shows the emblem, not the whole wordmark, when the set ships one', () => {
 	// The board's brand block holds the shield only; the theming logo is the
 	// full wordmark, which then stood twice beside the app name (seen live on
@@ -2266,9 +2300,6 @@ test('pupils and guardians get Report a concern as a button on their start page,
 		const full = build(FULL, role).pages.find((item) => item.id === 'Dashboard')
 		assert.equal(full.config?.headerActions, undefined, role)
 	}
-	// The start page hands the buttons to its dashboard.
-	const source = readText('src/views/LearniqDashboards.vue')
-	assert.match(source, /:headerActions="headerActions"/)
 })
 
 /**
@@ -2326,6 +2357,9 @@ test('learners and guardians get no Learners caption', () => {
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-teacher-switches-today-to-the-mentor-view
+// @spec openspec/specs/dashboard/spec.md#scenario-mevrouw-kramer-as-mentor
+// @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansen-opens-today
 test('Today offers the role choice Docent | Mentor as the board draws it', () => {
 	assert.deepEqual(
 		TODAY.config.views.map((view) => [view.id, view.label]),
@@ -2340,12 +2374,17 @@ test('Today offers the role choice Docent | Mentor as the board draws it', () =>
 	}
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-jeroen-smit-opens-today
 test('a head gets the School today view, the first card with her tiles right under it, and no Teacher view', () => {
 	// Board vaartveld/LqRoleC: the teamleider's Today has no view switch and
 	// no teacher widgets; the head's four tiles sit right under the first card.
 	const counts = '/apps/learniq/api/today/counts'
 	const condition = (id) => TODAY.config.views.find((view) => view.id === id).visibleWhen
-	assert.deepEqual(condition('school'), { endpoint: counts, field: 'role', op: 'eq', value: 'head' })
+	// The head's view is decided from her role without a request (learniq#3613), so its lists load at once;
+	// these are the roles FirstTodayRules::roleFor maps to head.
+	const school = TODAY.config.views.find((view) => view.id === 'school')
+	assert.equal(school.visibleWhen, undefined)
+	assert.deepEqual(school.visibleIf, { 'user.primaryRole': { in: ['administration-manager', 'team-lead', 'admin'] } })
 	assert.deepEqual(condition('teacher'), { endpoint: counts, field: 'role', op: 'neq', value: 'head' })
 	const rows = [...SCHOOL.layout].sort((a, b) => a.gridY - b.gridY).map((item) => [item.widgetId, item.gridX, item.gridWidth])
 	assert.deepEqual(rows, [
@@ -2586,4 +2625,56 @@ test('the People dashboard is a declared page whose lists open the people leaves
 		assert.equal(list.content.hideHeader, true, list.id)
 		assert.ok(list.content.emptyText, list.id)
 	}
+})
+
+// @spec openspec/specs/navigation/spec.md#scenario-the-set-up-lists-are-in-settings
+test('the settings foldout of the simple menu holds what the full one holds, and the set-up lists', () => {
+	const settingsIds = (layout) => shown(build(layout, 'admin'))
+		.filter((item) => sectionOf(item) === 'settings' && !isCaption(item))
+		.map((item) => item.id)
+	const simple = settingsIds(SIMPLE)
+	for (const id of settingsIds(FULL)) {
+		assert.ok(simple.includes(id), `${id} is in settings in the full structure but not in the simple one`)
+	}
+	for (const id of [
+		'CourseTemplatesMenu',
+		'ReportPeriodsMenu',
+		'RoomsMenu',
+		'DisplayScreensMenu',
+		'Locations',
+		'Schools',
+		'Staff',
+		'FeeItemsMenu',
+		'AdmissionsRoundsMenu',
+		'ConferenceRoundsMenu',
+		'CoursePackageImportMenu',
+		'CoursePackageExportMenu',
+		'DataExchange',
+	]) {
+		assert.ok(simple.includes(id), `${id} is not in the simple settings foldout`)
+	}
+})
+
+// @spec openspec/specs/navigation/spec.md#scenario-an-administrator-opens-learniq-on-the-simple-structure
+test('an administrator is not offered Courses, Assignments, the register of today or Enrolments as menu entries', () => {
+	const labels = mainOf(build(SIMPLE, 'admin')).map((item) => item.label)
+	for (const label of ['Courses', 'Assignments', 'Enrolments', "Today's register"]) {
+		assert.ok(!labels.includes(label), `${label} is a main entry for an administrator`)
+	}
+})
+
+// @spec openspec/specs/navigation/spec.md#scenario-a-list-that-left-the-menu-is-one-link-away
+test('Attendance offers a link to the register of today, and the page it names still has a route', () => {
+	const manifest = build(SIMPLE, 'instructor')
+	const page = manifest.pages.find((candidate) => candidate.id === 'AttendanceRecords')
+	assert.ok(page, 'the Attendance page is still in the manifest')
+	const link = (page.config.headerActions || []).find((action) => action.id === 'open-roll-call')
+	assert.ok(link, 'the Attendance page has no link to the register of today')
+	assert.equal(link.route, 'RollCall')
+	const target = manifest.pages.find((candidate) => candidate.id === link.route)
+	assert.ok(target?.route, 'the register of today has no address of its own')
+	assert.ok(
+		!shown(manifest).some((item) => item.route === 'RollCall'),
+		'the register of today is back in the menu, so it is not a list that left it',
+	)
 })

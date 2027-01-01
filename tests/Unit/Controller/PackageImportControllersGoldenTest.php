@@ -250,6 +250,7 @@ class PackageImportControllersGoldenTest extends TestCase {
 	 * Course package: no session, then the action check, the upload checks, and only then the tenant.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-the-package-import-stays-with-administrators
 	 */
 	public function testCoursePackageRefusalsInOrder(): void {
 		self::assertSame([401, ['error' => 'Not authenticated']], self::shape($this->coursePackage($this->caller(false, true, null), [])->import()));

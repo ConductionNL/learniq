@@ -57,6 +57,19 @@ test('Drama and Robotics both on Tuesday at 10:00 clash, and the slot is named',
 	assert.deepEqual(found, [{ first: 'Drama', second: 'Robotics', slot: TUE_10 }])
 })
 
+test('Scheikunde and Aardrijkskunde in the same Tuesday hour clash, named as the picker words it', () => {
+	const hour = { weekday: 2, start: '10:00', end: '10:50' }
+	const found = clashes(
+		[
+			{ id: 'scheikunde', label: 'Scheikunde', slots: [hour] },
+			{ id: 'aardrijkskunde', label: 'Aardrijkskunde', slots: [hour] },
+		],
+		[],
+	)
+	assert.deepEqual(found, [{ first: 'Scheikunde', second: 'Aardrijkskunde', slot: hour }])
+	assert.equal(slotLabel(found[0].slot, 'nl'), 'dinsdag 10:00–10:50')
+})
+
 test('an elective that meets during a core lesson clashes with that lesson', () => {
 	const found = clashes(
 		[{ id: 'drama', label: 'Drama', slots: [TUE_10] }],

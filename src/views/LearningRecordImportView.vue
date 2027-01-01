@@ -346,22 +346,35 @@ export default {
 }
 
 .learning-record-import__summary {
+	position: relative;
 	padding: calc(var(--default-grid-baseline, 8px) * 2);
 	border-radius: var(--border-radius, 4px);
 	background: var(--color-background-hover);
 	margin-bottom: calc(var(--default-grid-baseline, 8px) * 2);
 }
 
-.learning-record-import__summary--success {
-	border-left: 4px solid var(--color-success);
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.learning-record-import__summary--success::before,
+.learning-record-import__summary--warning::before,
+.learning-record-import__summary--error::before {
+	inset-block: var(--border-radius, 4px);
+	inset-inline-start: 0;
+	position: absolute;
+	content: '';
+	pointer-events: none;
+	border-inline-start: 4px solid;
 }
 
-.learning-record-import__summary--warning {
-	border-left: 4px solid var(--color-warning);
+.learning-record-import__summary--success::before {
+	border-inline-start-color: var(--color-success);
 }
 
-.learning-record-import__summary--error {
-	border-left: 4px solid var(--color-error);
+.learning-record-import__summary--warning::before {
+	border-inline-start-color: var(--color-warning);
+}
+
+.learning-record-import__summary--error::before {
+	border-inline-start-color: var(--color-error);
 }
 
 .learning-record-import__summary-status {

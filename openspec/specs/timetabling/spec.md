@@ -259,6 +259,8 @@ exceptions (lifecycle guard, cross-object write bridge, external-system bridge).
 
 #### Scenario: Render the timetabling surface declaratively with named views
 
+<!-- @e2e exclude code-structure rule: the manifest declares the pages and no PHP CRUD controller exists; each page's behaviour is its own scenario -->
+
 - **GIVEN** the `timetabling` frontend
 - **WHEN** it renders `Room`/`TimetableConflict`/`ExamAccommodation` index and detail surfaces
 - **THEN** they are driven by `src/manifest.json`, with `SubstitutionModal` and `TimetableConflictQueue` as
@@ -285,6 +287,7 @@ The system MUST provide `SessionsToday` and `SessionsThisWeek` as manifest-decla
 `TimetableConflictQueue` is a registered custom Vue component (`src/views/TimetableConflictQueue.vue`), not a manifest-declarative page. A `config`-kind change MUST NOT modify it; adding a per-teacher filter control there requires a `code`-kind change per ADR-032 and is explicitly deferred.
 
 #### Scenario: TimetableConflictQueue is unmodified by this change
+<!-- @e2e exclude A statement about one change's diff, checked when that change was reviewed: it has no runtime behaviour to test. The component itself is exercised by tests/unit-js/timetableConflictQueue.test.mjs. -->
 - **GIVEN** this change's diff
 - **WHEN** `src/views/TimetableConflictQueue.vue` is inspected
 - **THEN** it is unchanged; the per-teacher filter is tracked as a follow-up `code` change
@@ -347,6 +350,8 @@ A timetable import request without its own `groupMap` MUST send the kept map of 
 From a lesson's change dialog, a user who may change that lesson MUST be able to list the lessons of the same weekly slot (same group, course, weekday and start time) up to a chosen date, tick the ones to change, and apply one change (cancel, substitute teacher or other room) with one reason to all of them. The dialog MUST then show per lesson whether it was changed or refused, with the reason.
 
 #### Scenario: A coordinator cancels three weeks of a lesson
+
+<!-- @e2e tests/e2e/spec-coverage/timetabling-bulk-change-weeks.spec.ts -->
 
 - **GIVEN** "Wiskunde B, 4 havo" every Tuesday at 10:15, and its teacher away for three weeks
 - **WHEN** the coordinator opens next Tuesday's lesson, chooses "Cancel", then "Apply to more weeks", ticks the next three Tuesdays, gives the reason teacher absence and applies

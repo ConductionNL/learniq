@@ -13,7 +13,10 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { test } from 'node:test'
+
+const { libraryEntries } = createRequire(import.meta.url)('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 
 const root = new URL('../../', import.meta.url)
 
@@ -73,9 +76,14 @@ test('every string of the browser catalogue has a Dutch value, so the screens re
 test('the English browser catalogue ships only what differs from its key, and every such entry', () => {
 	const english = json('l10n/source/en.json').translations
 	const shipped = browserCatalogue('l10n/en.js')
-	assert.deepEqual(Object.entries(shipped).filter(([key, value]) => value === key), [])
+	// The library's strings ride in the same file; the app wins on a shared key.
+	const library = libraryEntries('en')
+	for (const key of Object.keys(english)) {
+		delete library[key]
+	}
+	assert.deepEqual(Object.entries(shipped).filter(([key, value]) => value === key && !(key in library)), [])
 	const differing = Object.fromEntries(Object.entries(english).filter(([key, value]) => value !== key))
-	assert.deepEqual(shipped, differing)
+	assert.deepEqual(shipped, { ...library, ...differing })
 })
 
 test('every schema name of the register is in the catalogue and has a Dutch name for its forms', () => {

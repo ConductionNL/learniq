@@ -9246,7 +9246,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "group-plan-subgroup",
-				"_note": "A GroupPlanSubgroup is a named instructieniveau split (intensief/basis/verdiept or custom) within a GroupPlan — its own differentiated goal, approach, and intended outcome. Body leads with the subgroup data (2-column) and a Related panel resolving the parent plan; the 'Learner context' KPI tile links to GroupPlanSubgroupLearnerContext.vue, the one named custom view resolving each member learner's active LearningPlan (the manifest's equality-only filter DSL cannot express the learnerIds array-membership lookup — design.md 'Why no stored link'). SupportRequests raised from this subgroup render as a standard equality-filtered object-list (originGroupPlanSubgroupId: @objectId) — no custom view needed for that reverse link. No comms leaves (no linkedTypes). Sidebar keeps metadata + audit-trail.",
+				"_note": "A GroupPlanSubgroup is a named instructieniveau split (intensief/basis/verdiept or custom) within a GroupPlan — its own differentiated goal, approach, and intended outcome. Body leads with the subgroup data (2-column) and a Related panel resolving the parent plan; the 'Learner context' header action opens GroupPlanSubgroupLearnerContext, a detail page over a staff-only endpoint that resolves each member learner's active LearningPlan (an array-membership lookup the equality-only filter DSL cannot express; design.md 'Why no stored link'). SupportRequests raised from this subgroup render as a standard equality-filtered object-list (originGroupPlanSubgroupId: @objectId) — no custom view needed for that reverse link. No comms leaves (no linkedTypes). Sidebar keeps metadata + audit-trail.",
 				"widgets": [
 					{
 						"id": "gps-data",
@@ -9256,33 +9256,6 @@
 							"columns": 2
 						},
 						"icon": "AccountBoxOutline"
-					},
-					{
-						"id": "gps-kpis",
-						"type": "stats-block",
-						"title": "Learner context",
-						"icon": "ChartBar",
-						"content": {
-							"entries": [
-								{
-									"title": "Learner context",
-									"register": "learniq",
-									"schema": "group-plan-subgroup",
-									"metric": "count",
-									"countLabel": "subgroup",
-									"filter": {
-										"id": "@objectId"
-									},
-									"route": {
-										"name": "GroupPlanSubgroupLearnerContext",
-										"query": {
-											"subgroupId": "@objectId"
-										}
-									}
-								}
-							]
-						},
-						"_note": "The only token-resolved (@objectId) deep link from a detail page to another named route this manifest dialect supports (stats-block entry.route, resolved by CnStatsBlockWidget) — same mechanism as LearnerProfileDetail's 'Dossier timeline' KPI tile (lprof-kpis-dossier-timeline). Clicking it opens GroupPlanSubgroupLearnerContext pre-scoped to this subgroup via the subgroupId query param."
 					},
 					{
 						"id": "gps-related",
@@ -9336,16 +9309,7 @@
 						"widgetId": "gps-data",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 5,
-						"showTitle": false
-					},
-					{
-						"id": "2",
-						"widgetId": "gps-kpis",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
+						"gridWidth": 12,
 						"gridHeight": 5,
 						"showTitle": false
 					},
@@ -9383,7 +9347,16 @@
 							]
 						}
 					]
-				}
+				},
+				"headerActions": [
+					{
+						"id": "subgroup-learner-context",
+						"label": "Learner context",
+						"icon": "AccountMultipleOutline",
+						"type": "navigate",
+						"target": "/group-plans/subgroups/@objectId/learner-context"
+					}
+				]
 			}
 		},
 		{
@@ -9476,14 +9449,57 @@
 		},
 		{
 			"id": "GroupPlanSubgroupLearnerContext",
-			"route": "/group-plans/subgroup-learner-context",
-			"type": "custom",
+			"route": "/group-plans/subgroups/:id/learner-context",
+			"type": "detail",
 			"title": "Subgroup learner context",
-			"component": "GroupPlanSubgroupLearnerContext",
-			"_note": "groepsplan (the one genuine custom-view exception for this capability): resolves each GroupPlanSubgroup member learner's active LearningPlan (if any) — the manifest's equality-only object-list filter DSL cannot express an array-membership match against learnerIds (design.md 'Why no stored link'). Reached via GroupPlanSubgroupDetail's 'Learner context' KPI tile (gps-kpis), which resolves @objectId into this route's subgroupId query parameter — the same token-resolved deep-link mechanism as LearnerProfileDetail's 'Dossier timeline' tile (lprof-kpis-dossier-timeline). Reads subgroupId from $route.query.subgroupId. No PHP CRUD controller — reads via the OpenRegister object API only.",
+			"_note": "groepsplan: each member learner of one subgroup and whether they already have an active LearningPlan, read as one record from learniq's staff-only GET /api/group-plan-subgroups/{id}/learner-context (entitySource endpoint). The lookup is resolved live against LearningPlan.learnerId, nothing is stored on the subgroup (design.md 'Why no stored link'). A reader who is not staff gets a 403 and an unknown subgroup a 404; both show the shared not-found state. Opened from the subgroup detail page's Learner context header action.",
 			"config": {
-				"register": "learniq",
-				"schema": "group-plan-subgroup"
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/group-plan-subgroups/{id}/learner-context"
+				},
+				"breadcrumb": {
+					"label": "Group plan subgroups",
+					"route": "GroupPlanSubgroups"
+				},
+				"widgets": [
+					{
+						"id": "subgroup-learners",
+						"type": "record-list",
+						"title": "Learners",
+						"content": {
+							"objectRows": {
+								"path": "members"
+							},
+							"presentation": "rows",
+							"title": "{learnerId}",
+							"meta": "{planKind}",
+							"pill": {
+								"field": "hasActivePlan",
+								"labels": {
+									"true": "Active learning plan",
+									"false": "No active learning plan"
+								},
+								"colorMap": {
+									"true": "success",
+									"false": "warning"
+								}
+							},
+							"emptyText": "This subgroup has no learners yet."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "subgroup-learners",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"showTitle": false
+					}
+				]
 			}
 		},
 		{
@@ -11030,10 +11046,115 @@
 		{
 			"id": "HourPlanActivities",
 			"route": "/teaching-activities",
-			"type": "custom",
+			"type": "index",
 			"title": "Teaching activities",
-			"component": "HourPlanActivities",
-			"_note": "timetabling-multi-year-hour-plan: the teaching activities a school year needs, derived from the hour plans by GET /api/hour-plans/activities, with CSV export for the timetabling system."
+			"config": {
+				"_note": "timetabling-multi-year-hour-plan: the teaching activities a school year needs, derived from the hour plans by GET /api/hour-plans/activities (HourPlanController), a row per group, course and period. The quick filters pick the school year, the five the old page's picker offered (the endpoint's academicYear parameter: empty is the next school year; current, previous, two-years-ago and after-next are relative to today). The Period column reads periodLabel, which the endpoint fills with Whole year when a line has no period. The groups whose programme has no active plan for their intake year are named above the rows, so a missing plan does not read as nothing to schedule. The two header actions download GET /api/hour-plans/activities.csv for the timetabling system (handlers exportNextYearActivities and exportCurrentYearActivities, wired in App.vue). Read only: the hour plans are edited on their own page, and Learniq places nothing in a week or a room. spec: openspec/specs/school-structure/spec.md#requirement-learniq-lists-the-teaching-activities-a-school-year-needs",
+				"showTitle": true,
+				"readOnly": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/hour-plans/activities",
+					"rowsPath": "activities",
+					"notePath": "cohortsWithoutPlanNames",
+					"noteText": "These groups have no active hour plan for their intake year: {groups}",
+					"refusedText": "Only teachers, team leads and compliance officers can read the teaching activities."
+				},
+				"columns": [
+					{
+						"key": "cohortName",
+						"label": "Group"
+					},
+					{
+						"key": "programmeYear",
+						"label": "Year of the programme"
+					},
+					{
+						"key": "courseName",
+						"label": "Course"
+					},
+					{
+						"key": "periodLabel",
+						"label": "Period"
+					},
+					{
+						"key": "contactHours",
+						"label": "Contact hours"
+					},
+					{
+						"key": "otherHours",
+						"label": "Other hours"
+					},
+					{
+						"key": "activityKind",
+						"label": "Kind of activity",
+						"enum": [
+							"lesson",
+							"practical",
+							"work-placement",
+							"self-study",
+							"exam"
+						],
+						"enumLabels": {
+							"lesson": "Lesson",
+							"practical": "Practical",
+							"work-placement": "Work placement",
+							"self-study": "Self study",
+							"exam": "Exam"
+						}
+					},
+					{
+						"key": "teacherIds",
+						"label": "Teachers",
+						"sortable": false
+					}
+				],
+				"quickFilters": [
+					{
+						"label": "Next school year",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "This school year",
+						"filter": {
+							"academicYear": "current"
+						}
+					},
+					{
+						"label": "Previous school year",
+						"filter": {
+							"academicYear": "previous"
+						}
+					},
+					{
+						"label": "Two school years ago",
+						"filter": {
+							"academicYear": "two-years-ago"
+						}
+					},
+					{
+						"label": "School year after next",
+						"filter": {
+							"academicYear": "after-next"
+						}
+					}
+				],
+				"headerActions": [
+					{
+						"id": "export-next-year-activities",
+						"label": "Export next school year as CSV",
+						"icon": "Download",
+						"handler": "exportNextYearActivities"
+					},
+					{
+						"id": "export-current-year-activities",
+						"label": "Export this school year as CSV",
+						"icon": "Download",
+						"handler": "exportCurrentYearActivities"
+					}
+				]
+			}
 		},
 		{
 			"id": "RoomUtilisationReport",

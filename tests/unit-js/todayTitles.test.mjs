@@ -48,23 +48,15 @@ test('every role dashboard is titled Today, with the date under it', () => {
 	assert.equal(nl.Today, 'Vandaag')
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-several-schools
 test('the line after the date says what the board says, in Dutch', () => {
 	for (const page of dashboards) {
-		const lines = page.config.subtitleByRole
+		const lines = page.config.subtitleByRole ?? { ...page.config.descriptionByRole, hr: page.config.descriptionSchool.without.hr }
 		assert.deepEqual(Object.keys(lines).sort(), Object.keys(boardLines).sort(), page.id)
 		for (const [role, english] of Object.entries(lines)) {
 			assert.equal(nl[english], boardLines[role], `${page.id} ${role}`)
 		}
 	}
-})
-
-test('the dashboard takes its title and subtitle from the page config', () => {
-	const source = read('src/views/LearniqDashboards.vue')
-	assert.match(source, /:title="pageTitle"/)
-	assert.match(source, /:greeting="greeting"/)
-	assert.match(source, /:description="pageSubtitle"/)
-	assert.match(source, /return this\.t\('learniq', this\.title\)/)
-	assert.doesNotMatch(source, /'Dashboard'\)/, 'no "<role> · Dashboard" title')
 })
 
 test('the dashboard card titles have their board wording in Dutch', () => {

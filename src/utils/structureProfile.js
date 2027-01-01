@@ -199,6 +199,12 @@ function orderConfig(config, order) {
  */
 function overlayConfig(page, overlay) {
 	const config = { ...(page.config || {}), ...(overlay.config || {}) }
+	// A null in the overlay's config takes the page's key out, as in `page`.
+	for (const [key, value] of Object.entries(overlay.config || {})) {
+		if (value === null) {
+			delete config[key]
+		}
+	}
 	patchConfig(config, overlay.configPatch)
 	appendConfig(config, overlay.configAppend)
 	orderConfig(config, overlay.configOrder)

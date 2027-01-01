@@ -49,6 +49,14 @@
                     "anna",
                     "compliance-officers"
                 ]
+            },
+            {
+                "findAll": [
+                    "c-1",
+                    "c-2",
+                    "c-3",
+                    "c-9"
+                ]
             }
         ]
     },
@@ -138,6 +146,14 @@
                     "jan",
                     "compliance-officers"
                 ]
+            },
+            {
+                "findAll": [
+                    "c-1",
+                    "c-2",
+                    "c-3",
+                    "c-9"
+                ]
             }
         ]
     },
@@ -219,6 +235,14 @@
                 "isInGroup": [
                     "sub",
                     "compliance-officers"
+                ]
+            },
+            {
+                "findAll": [
+                    "c-1",
+                    "c-2",
+                    "c-3",
+                    "c-9"
                 ]
             }
         ]
@@ -319,6 +343,14 @@
                 "isInGroup": [
                     "piet",
                     "compliance-officers"
+                ]
+            },
+            {
+                "findAll": [
+                    "c-1",
+                    "c-2",
+                    "c-3",
+                    "c-9"
                 ]
             }
         ]
@@ -437,6 +469,14 @@
                     "lead",
                     "team-leads"
                 ]
+            },
+            {
+                "findAll": [
+                    "c-1",
+                    "c-2",
+                    "c-3",
+                    "c-9"
+                ]
             }
         ]
     },
@@ -554,6 +594,14 @@
                     "officer",
                     "compliance-officers"
                 ]
+            },
+            {
+                "findAll": [
+                    "c-1",
+                    "c-2",
+                    "c-3",
+                    "c-9"
+                ]
             }
         ]
     },
@@ -665,6 +713,14 @@
         "asked": [
             {
                 "isAdmin": "root"
+            },
+            {
+                "findAll": [
+                    "c-1",
+                    "c-2",
+                    "c-3",
+                    "c-9"
+                ]
             }
         ]
     },
@@ -734,6 +790,14 @@
                 "isInGroup": [
                     "",
                     "compliance-officers"
+                ]
+            },
+            {
+                "findAll": [
+                    "c-1",
+                    "c-2",
+                    "c-3",
+                    "c-9"
                 ]
             }
         ]
@@ -841,6 +905,14 @@
                 "isInGroup": [
                     "forged",
                     "compliance-officers"
+                ]
+            },
+            {
+                "findAll": [
+                    "c-1",
+                    "c-2",
+                    "c-3",
+                    "c-9"
                 ]
             }
         ]

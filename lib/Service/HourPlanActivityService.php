@@ -91,7 +91,10 @@ class HourPlanActivityService implements HourPlanActivityServiceInterface {
 	 *
 	 * @param string $academicYear The school year, `YYYY-YYYY`.
 	 *
-	 * @return array{academicYear:string,activities:array<int,array<string,mixed>>,cohortsWithoutPlan:array<int,array<string,mixed>>}
+	 * `cohortsWithoutPlanNames` lists the names of those groups, so a page
+	 * can show them in one sentence without reading the objects.
+	 *
+	 * @return array{academicYear:string,activities:array<int,array<string,mixed>>,cohortsWithoutPlan:array<int,array<string,mixed>>,cohortsWithoutPlanNames:array<int,string>}
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-learniq-lists-the-teaching-activities-a-school-year-needs
 	 */
@@ -106,6 +109,9 @@ class HourPlanActivityService implements HourPlanActivityServiceInterface {
 			'academicYear' => $academicYear,
 			'activities' => $this->withCourseNames(activities: $year['activities'], courseIds: array_keys($year['courseNames'])),
 			'cohortsWithoutPlan' => $year['withoutPlan'],
+			'cohortsWithoutPlanNames' => array_values(
+				array_map(static fn (array $cohort): string => (string)($cohort['cohortName'] ?? ''), $year['withoutPlan'])
+			),
 		];
 	}//end forYear()
 

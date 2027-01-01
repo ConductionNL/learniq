@@ -377,6 +377,49 @@ class CatalogueSignUpServiceTest extends TestCase {
 	}//end testALearnerWithdrawsOnlyTheirOwnUntouchedSignUp()
 
 	/**
+	 * A programme withdraw ends every live enrolment of that programme, and
+	 * leaves the others alone.
+	 *
+	 * @return void
+	 */
+	public function testAProgrammeWithdrawEndsEveryLiveEnrolmentOfIt(): void {
+		$service = $this->service();
+		$this->store->rows['enrolment'] = [
+			['id' => 'e-1', 'learnerId' => 'p.ganpat', 'courseId' => 'c-excel', 'programmeId' => 'p-pm', 'source' => 'self', 'lifecycle' => 'active', 'progressPercent' => 0],
+			['id' => 'e-2', 'learnerId' => 'p.ganpat', 'courseId' => 'c-lead', 'programmeId' => 'p-pm', 'source' => 'self', 'lifecycle' => 'pending', 'progressPercent' => 0],
+			['id' => 'e-3', 'learnerId' => 'p.ganpat', 'courseId' => 'c-pm2', 'source' => 'self', 'lifecycle' => 'active', 'progressPercent' => 0],
+		];
+
+		$outcome = $service->withdrawProgramme(learner: $this->learner(), programmeId: 'p-pm');
+
+		self::assertSame(200, $outcome->status);
+		self::assertSame(['e-1', 'e-2'], $outcome->body['withdrawn']);
+		$byId = array_column($this->enrolments(), null, 'id');
+		self::assertSame('withdrawn', $byId['e-1']['lifecycle']);
+		self::assertSame('withdrawn', $byId['e-2']['lifecycle']);
+		self::assertSame('active', $byId['e-3']['lifecycle']);
+		self::assertSame('not-found', $service->withdrawProgramme(learner: $this->learner(), programmeId: 'p-pm')->reason);
+	}//end testAProgrammeWithdrawEndsEveryLiveEnrolmentOfIt()
+
+	/**
+	 * One enrolment with progress keeps the whole programme signed up.
+	 *
+	 * @return void
+	 */
+	public function testAProgrammeWithdrawChangesNothingWhenOneEnrolmentHasProgress(): void {
+		$service = $this->service();
+		$this->store->rows['enrolment'] = [
+			['id' => 'e-1', 'learnerId' => 'p.ganpat', 'courseId' => 'c-excel', 'programmeId' => 'p-pm', 'source' => 'self', 'lifecycle' => 'active', 'progressPercent' => 0],
+			['id' => 'e-2', 'learnerId' => 'p.ganpat', 'courseId' => 'c-lead', 'programmeId' => 'p-pm', 'source' => 'self', 'lifecycle' => 'active', 'progressPercent' => 30],
+		];
+
+		$outcome = $service->withdrawProgramme(learner: $this->learner(), programmeId: 'p-pm');
+
+		self::assertSame('not-withdrawable', $outcome->reason);
+		self::assertSame(['active', 'active'], array_column($this->enrolments(), 'lifecycle'));
+	}//end testAProgrammeWithdrawChangesNothingWhenOneEnrolmentHasProgress()
+
+	/**
 	 * The catalogue shows only published open courses, with the provider and
 	 * the learner's own enrolment, and filters on provider and search.
 	 *

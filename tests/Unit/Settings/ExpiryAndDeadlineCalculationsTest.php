@@ -233,6 +233,25 @@ class ExpiryAndDeadlineCalculationsTest extends TestCase {
 	}//end testACertificateThatLapsesInTwentyDaysIsExpiringSoon()
 
 	/**
+	 * An active enrolment due in 30 days carries a due date and 30 days remaining.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-the-learner-reads-the-deadline-of-a-mandatory-course
+	 */
+	public function testTheLearnerReadsThirtyDaysLeftOnAMandatoryCourse(): void {
+		$due       = self::fromNow(modify: '+30 days');
+		$enrolment = self::materialise(
+			schema: 'Enrolment',
+			record: ['lifecycle' => 'active', 'dueDate' => $due],
+			order: ['daysRemaining', 'isOverdue']
+		);
+
+		self::assertSame(30, $enrolment['daysRemaining']);
+		self::assertFalse($enrolment['isOverdue']);
+	}//end testTheLearnerReadsThirtyDaysLeftOnAMandatoryCourse()
+
+	/**
 	 * An active enrolment without a due date has no days remaining and is
 	 * never overdue.
 	 *

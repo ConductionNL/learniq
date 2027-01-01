@@ -123,6 +123,7 @@ class CoursePackageExportServiceTest extends TestCase {
 	 * (via the delegated ItemBank package), and resolves Material file bytes.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-exporting-a-course-produces-a-portable-common-cartridge-package
 	 */
 	public function testExportCommonCartridgeContainsManifestAndResolvedFiles(): void {
 		$zipBytes = $this->service()->exportCommonCartridge('course-1', 'teacher1');
@@ -149,6 +150,7 @@ class CoursePackageExportServiceTest extends TestCase {
 	 * base64-encoded resolved Material bytes for losslessness.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-exporting-a-course-produces-a-lossless-scholiq-native-json-tree
 	 */
 	public function testExportScholiqJsonProducesALosslessTree(): void {
 		$json = $this->service()->exportScholiqJson('course-1', 'teacher1');

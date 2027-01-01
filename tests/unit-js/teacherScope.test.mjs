@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { TEACHER_LISTS, teacherListSpec } from '../../src/utils/teacherLists.js'
 import {
 	appendFilter,
 	filterMatchesNothing,
@@ -100,6 +101,7 @@ test('each widget gets the filter of its schema', () => {
 	assert.deepEqual(filters.courses, { _ids: ['course-po'] })
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-coordinator-keeps-the-school-wide-view
 test('school-wide roles get no filter', () => {
 	assert.deepEqual(teacherWidgetFilters('ib-1', null), {
 		cohorts: {},
@@ -109,6 +111,7 @@ test('school-wide roles get no filter', () => {
 	})
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-teacher-without-a-group-sees-empty-lists
 test('a teacher without a group gets lists that match nothing, not the whole school', () => {
 	const filters = teacherWidgetFilters(
 		'juf-new',
@@ -149,20 +152,12 @@ test('every column of the teacher widgets is a field the schema has', () => {
 			'utf8',
 		),
 	)
-	const vue = readFileSync(
-		new URL('../../src/views/LearniqDashboards.vue', import.meta.url),
-		'utf8',
-	)
-	const widgets = [
-		...vue.matchAll(/<template #widget-teacher-[a-z]+>([\s\S]*?)<\/template>/g),
-	].map((m) => m[1])
-	assert.equal(widgets.length, 4)
+	assert.equal(TEACHER_LISTS.length, 4)
 
-	for (const widget of widgets) {
-		const schemaName = widget.match(/schema="([A-Za-z]+)"/)[1]
-		const columns = JSON.parse(
-			widget.match(/:columns="(\[[^\]]*\])"/)[1].replace(/'/g, '"'),
-		)
+	for (const list of TEACHER_LISTS) {
+		const { schema: schemaName, columns } = teacherListSpec(list, {
+			translate: (text) => text,
+		})
 		const schema = register.components.schemas[schemaName]
 		const fields = [
 			...Object.keys(schema.properties),
@@ -195,6 +190,7 @@ test('the scope holds the pupils of the cohorts the teacher teaches, and no othe
 	assert.deepEqual([...scope.learnerIds].sort(), ['noor', 'tim', 'vera'])
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-the-teacher-of-groep-7-sees-the-engagement-of-groep-7
 test('an engagement tile of a group teacher counts only the pupils of their groups', () => {
 	const source = {
 		register: 'learniq',
@@ -217,6 +213,7 @@ test('an engagement tile of a group teacher counts only the pupils of their grou
 	)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-coordinator-keeps-the-school-wide-tiles
 test('an engagement tile of a school-wide role keeps counting the whole school', () => {
 	const source = {
 		register: 'learniq',
@@ -228,6 +225,7 @@ test('an engagement tile of a school-wide role keeps counting the whole school',
 	assert.deepEqual(teacherTileSource(source, null, false), source)
 })
 
+// @spec openspec/specs/dashboard/spec.md#scenario-a-teacher-without-pupils-gets-no-school-wide-number
 test('an engagement tile never asks for the whole school while the scope loads or is empty', () => {
 	const source = {
 		register: 'learniq',
@@ -245,20 +243,23 @@ test('an engagement tile never asks for the whole school while the scope loads o
 	assert.equal(teacherTileSource(source, {}, false), null, 'no learner list')
 })
 
-test('the teacher view feeds both engagement tiles through the teacher scope', () => {
-	const vue = readFileSync(
-		new URL('../../src/views/LearniqDashboards.vue', import.meta.url),
+test('both engagement tiles of the teacher page are scoped through the teacher scope', () => {
+	const widget = readFileSync(
+		new URL('../../src/views/widgets/TeacherEngagementTileWidget.vue', import.meta.url),
 		'utf8',
 	)
-	const teacher = vue.slice(
-		vue.indexOf('teacherConfig() {'),
-		vue.indexOf('studentConfig() {'),
+	assert.match(
+		widget,
+		/sourceFor: \(source\) => teacherTileSource\(source, this\.scope, this\.pending\)/,
+		'the tile narrows its source to the scope',
 	)
-	const scoped = [...teacher.matchAll(/source: this\.teacherTile\(\{/g)]
-
-	assert.equal(scoped.length, 2, 'both engagement tiles go through teacherTile()')
+	const page = JSON.parse(
+		readFileSync(new URL('../../src/manifest.d/dashboard.json', import.meta.url), 'utf8'),
+	).pages.find((candidate) => candidate.id === 'DashboardTeacher')
+	const tiles = page.config.widgets.filter((item) => item.type === 'TeacherEngagementTileWidget')
+	assert.deepEqual(tiles.map((item) => item.content.tile), ['score', 'flags'])
 	assert.ok(
-		!/source: \{\s*register/.test(teacher),
+		!page.config.widgets.some((item) => item.type === 'stat' && item.content?.source?.schema === 'engagement-score'),
 		'no tile declares an unscoped source',
 	)
 })

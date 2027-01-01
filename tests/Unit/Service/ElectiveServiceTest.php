@@ -250,6 +250,25 @@ class ElectiveServiceTest extends TestCase {
 	}//end testIsOpen()
 
 	/**
+	 * A lesson that starts in 10 hours, with sign-up closing 12 hours before it, is closed to the learner.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-the-window-has-closed
+	 */
+	public function testTheWindowHasClosedTenHoursBeforeALesson(): void {
+		$service = $this->service(bySchema: []);
+		$now = new DateTimeImmutable('2026-10-06T05:20:00Z');
+		$window = $service->window(
+			offer: ['windowMode' => 'relative', 'opensDaysBefore' => 7, 'closesHoursBefore' => 12],
+			startsAt: '2026-10-06T15:20:00+00:00'
+		);
+
+		self::assertFalse(condition: $service->isOpen(window: $window, now: $now));
+		self::assertTrue(condition: $service->isOpen(window: $window, now: new DateTimeImmutable('2026-10-06T03:19:59Z')));
+	}//end testTheWindowHasClosedTenHoursBeforeALesson()
+
+	/**
 	 * Active sign-ups exclude withdrawn ones, other offers and, with a key, other lessons.
 	 *
 	 * @return void
