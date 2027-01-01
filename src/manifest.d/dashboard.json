@@ -1585,10 +1585,117 @@
 		{
 			"id": "AccessibilityStatement",
 			"route": "/accessibility",
-			"type": "custom",
+			"type": "detail",
 			"title": "Accessibility statement",
-			"component": "LearniqAccessibilityStatement",
-			"_note": "accessibility-conformance-statement: the toegankelijkheidsverklaring disclosure surface, mirrors LearniqCompliance's role as a purpose-built read surface over cross-schema data (the published AccessibilityStatement plus its linked AccessibilityLimitation rows). No generic lib index/detail analogue: no :id route param, this is a singleton disclosure page. Reachable by every authenticated user (no visibleIf role gate on its Accessibility nav entry) - hosts the persistent 'Report an accessibility problem' entry point that opens AccessibilityFeedbackCreate."
+			"_note": "declarative-pages-g1-1-accessibility-statement: the toegankelijkheidsverklaring as a declared detail page. Its one record is the published statement, read from GET /api/accessibility (singleton endpoint source, no :id); the criteria and summary of the same answer are attached to the record. Nothing published shows the shared not-found state. Reachable by every signed-in user; recording a criterion result stays with admin and compliance officer.",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/accessibility",
+					"singleton": true,
+					"recordPath": "statement",
+					"attach": {
+						"criteria": "criteria",
+						"summary": "summary"
+					}
+				},
+				"headerActions": [
+					{
+						"id": "report-problem",
+						"label": "Report an accessibility problem",
+						"href": "/apps/learniq/accessibility/feedback/new"
+					},
+					{
+						"id": "evidence-csv",
+						"label": "Download evidence as CSV",
+						"href": "/apps/learniq/api/accessibility/evidence?format=csv"
+					},
+					{
+						"id": "evidence-json",
+						"label": "Download evidence as JSON",
+						"href": "/apps/learniq/api/accessibility/evidence?format=json"
+					},
+					{
+						"id": "public-page",
+						"label": "Public statement page",
+						"href": "/apps/learniq/public/accessibility-statement",
+						"target": "_blank"
+					}
+				],
+				"showRelatedObjects": false,
+				"widgets": [
+					{
+						"id": "statement-facts",
+						"type": "facts",
+						"title": "Accessibility statement",
+						"content": {
+							"fields": [
+								{
+									"label": "Channel",
+									"path": "channelTitle"
+								},
+								{
+									"label": "Conformance status",
+									"path": "status"
+								},
+								{
+									"label": "Evaluation method",
+									"path": "evaluationMethod"
+								},
+								{
+									"label": "Evaluation date",
+									"path": "evaluationDate",
+									"format": "date"
+								},
+								{
+									"label": "Standard applied",
+									"path": "standardApplied"
+								},
+								{
+									"label": "Feedback contact",
+									"path": "feedbackContact"
+								},
+								{
+									"label": "Escalation route",
+									"path": "escalationRoute"
+								},
+								{
+									"label": "Last reviewed",
+									"path": "lastReviewedAt",
+									"format": "date"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "statement-facts",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
+				],
+				"relatedCollections": [
+					{
+						"title": "Known limitations",
+						"register": "learniq",
+						"schema": "accessibility-limitation",
+						"filter": {
+							"accessibilityStatementId": "@objectId"
+						},
+						"columns": [
+							"wcagCriterion",
+							"severity",
+							"affectedSurface",
+							"status",
+							"plannedFixDate"
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "AccessibilityLimitations",
