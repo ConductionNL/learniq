@@ -25,7 +25,9 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\TimetableRoomReads;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Learniq\Support\ObjectRow;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * and a room that cannot be read is left out.
  */
 #[CoversClass(TimetableRoomReads::class)]
+#[UsesClass(ObjectRow::class)]
 final class TimetableRoomReadsTest extends TestCase {
 
 	/**

@@ -26,14 +26,14 @@ namespace OCA\Learniq\Tests\Unit\Service\Today;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Service\Today\TodayMoment;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The moment reader returns null for empty or unreadable text, and otherwise the
  * same instant expressed in the time zone of now.
  */
-#[CoversClass(TodayMoment::class)]
+#[CoversTrait(TodayMoment::class)]
 final class TodayMomentTest extends TestCase {
 
 	/**
