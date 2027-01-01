@@ -128,18 +128,42 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The statement record the section context carries.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+		 */
 		statement() {
 			return sectionObject(this.cnSectionContext)
 		},
 
+		/**
+		 * The id of the shown statement.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+		 */
 		statementId() {
 			return this.statement?.id ?? this.statement?.['@self']?.id ?? ''
 		},
 
+		/**
+		 * The criteria rows, re-read after a save.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+		 */
 		criteria() {
 			return this.reloaded ?? this.statement?.criteria ?? []
 		},
 
+		/**
+		 * The pass, fail and other counts over the criteria.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+		 */
 		summary() {
 			return summarise(this.criteria)
 		},
@@ -148,6 +172,13 @@ export default {
 	watch: {
 		statementId: {
 			immediate: true,
+			/**
+			 * Load the dialog data once the statement is known, for editors only.
+			 *
+			 * @param {string} id The statement id.
+			 * @return {void}
+			 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+			 */
 			handler(id) {
 				if (id && this.canEdit) {
 					this.loadEditorData()
@@ -161,6 +192,7 @@ export default {
 		 * The limitations and result records the result dialog needs.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
 		 */
 		async loadEditorData() {
 			const store = useObjectStore()
@@ -173,14 +205,35 @@ export default {
 			this.records = await collectionOrEmpty(store, { type: RESULT_TYPE, query })
 		},
 
+		/**
+		 * The label of a result.
+		 *
+		 * @param {string} result The result value.
+		 * @return {string}
+		 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+		 */
 		resultLabel(result) {
 			return this.t('learniq', RESULT_LABELS[result] ?? RESULT_LABELS['not-tested'])
 		},
 
+		/**
+		 * Whether an evidence reference is a web link.
+		 *
+		 * @param {string|null} reference The evidence reference.
+		 * @return {boolean}
+		 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+		 */
 		isLink(reference) {
 			return typeof reference === 'string' && /^https?:\/\//.test(reference)
 		},
 
+		/**
+		 * The recorded result of a criterion, if any.
+		 *
+		 * @param {string} criterion The WCAG criterion.
+		 * @return {object|null}
+		 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
+		 */
 		recordOf(criterion) {
 			return recordFor(criterion, this.records)
 		},
@@ -189,6 +242,7 @@ export default {
 		 * After a recorded result, read the criteria and records again.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/declarative-pages-g1-1-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-accessibility-statement-page-is-a-declared-detail-page
 		 */
 		async onSaved() {
 			this.editing = null
