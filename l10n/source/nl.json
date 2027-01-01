@@ -7705,7 +7705,13 @@
         "Your sign-up": "Jouw aanmelding",
         "You are signed up.": "Je bent aangemeld.",
         "Your request is waiting for approval.": "Je aanvraag wacht op goedkeuring.",
-        "You withdrew your sign-up.": "Je aanmelding is ingetrokken."
+        "You withdrew your sign-up.": "Je aanmelding is ingetrokken.",
+        "No statistics computed yet: an item needs graded attempts before statistics exist.": "Nog geen statistieken: een item heeft eerst nagekeken pogingen nodig.",
+        "Answer options by group": "Antwoordopties per groep",
+        "No assessment": "Geen toets",
+        "Not enough attempts yet": "Nog niet genoeg pogingen",
+        "Not enough graded attempts yet": "Nog niet genoeg nagekeken pogingen",
+        "Pick an assessment to see its reliability, or no reliability figure was computed yet.": "Kies een toets om de betrouwbaarheid te zien, of er is nog geen betrouwbaarheid berekend."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

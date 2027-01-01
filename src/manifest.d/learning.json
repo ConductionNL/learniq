@@ -6874,10 +6874,160 @@
 		{
 			"id": "ItemAnalysisView",
 			"route": "/assessments/items/:itemId/analysis",
-			"type": "custom",
+			"type": "detail",
 			"title": "Item analysis",
-			"component": "ItemAnalysisView",
-			"_note": "assessment-item-pools-and-analysis: renders ItemStatistics (p-value, item-total correlation, distractor bars) for an Item across the Assessments it appears in, and AssessmentReliability for an Assessment (via ?assessmentId= query param). No declarative chart/statistics-panel primitive exists in this register. Linked from ItemAuthorView.vue. Staff-only (RBAC enforced server-side via x-property-rbac; view also gates client-side)."
+			"_note": "declarative-pages-g3-1-item-analysis-view (learniq#4623): the item's statistics per assessment, its distractor bars and an assessment's reliability, as a declared page over one endpoint (GET /api/items/{itemId}/analysis, read as the caller). item-statistics and assessment-reliability are staff-only by schema authorization, so a learner reads nothing; an item the reader cannot see renders the not-found state. The widgets share one endpointSource (nextcloud-vue#3767). The assessment filter replaces the former ?assessmentId= query.",
+			"config": {
+				"register": "learniq",
+				"schema": "item",
+				"objectId": "@route.itemId",
+				"readOnly": true,
+				"pageFilters": [
+					{
+						"key": "assessmentId",
+						"control": "select",
+						"label": "Assessment",
+						"optionsFrom": {
+							"register": "learniq",
+							"schema": "exam",
+							"valueField": "id",
+							"labelField": "title"
+						},
+						"clearable": true,
+						"placeholder": "No assessment"
+					}
+				],
+				"widgets": [
+					{
+						"id": "item-analysis-statistics",
+						"type": "object-table",
+						"title": "Statistics per assessment",
+						"icon": "ChartBoxOutline",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/items/@objectId/analysis",
+								"params": {
+									"assessmentId": "@workspace.assessmentId?"
+								},
+								"responsePath": "statistics"
+							},
+							"columns": [
+								{
+									"key": "assessmentId",
+									"label": "Assessment"
+								},
+								{
+									"key": "sampleSize",
+									"label": "Sample size"
+								},
+								{
+									"key": "pValue",
+									"label": "p-value (difficulty)"
+								},
+								{
+									"key": "itemTotalCorrelation",
+									"label": "Item-total correlation (discrimination)"
+								},
+								{
+									"key": "insufficientData",
+									"label": "Not enough attempts yet"
+								}
+							],
+							"emptyText": "No statistics computed yet: an item needs graded attempts before statistics exist."
+						}
+					},
+					{
+						"id": "item-analysis-distractors",
+						"type": "chart",
+						"title": "Answer options by group",
+						"icon": "ChartBar",
+						"content": {
+							"chartKind": "bar",
+							"endpointSource": {
+								"url": "/apps/learniq/api/items/@objectId/analysis",
+								"params": {
+									"assessmentId": "@workspace.assessmentId?"
+								},
+								"responsePath": "distractors",
+								"labelsPath": "option",
+								"series": [
+									{
+										"name": "High-scoring group",
+										"path": "highGroup"
+									},
+									{
+										"name": "Low-scoring group",
+										"path": "lowGroup"
+									}
+								]
+							}
+						}
+					},
+					{
+						"id": "item-analysis-reliability",
+						"type": "object-table",
+						"title": "Assessment reliability",
+						"icon": "ScaleBalance",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/items/@objectId/analysis",
+								"params": {
+									"assessmentId": "@workspace.assessmentId?"
+								},
+								"responsePath": "reliabilityRows"
+							},
+							"columns": [
+								{
+									"key": "cronbachAlpha",
+									"label": "Cronbach's alpha"
+								},
+								{
+									"key": "sampleSize",
+									"label": "Sample size"
+								},
+								{
+									"key": "itemCount",
+									"label": "Item count"
+								},
+								{
+									"key": "insufficientData",
+									"label": "Not enough graded attempts yet"
+								}
+							],
+							"emptyText": "Pick an assessment to see its reliability, or no reliability figure was computed yet."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "item-analysis-statistics",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5,
+						"showTitle": true
+					},
+					{
+						"id": "2",
+						"widgetId": "item-analysis-distractors",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 5,
+						"showTitle": true
+					},
+					{
+						"id": "3",
+						"widgetId": "item-analysis-reliability",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 5,
+						"showTitle": true
+					}
+				]
+			}
 		},
 		{
 			"id": "ProctoringSessions",

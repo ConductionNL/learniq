@@ -435,19 +435,14 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	})
 
 	authed('Item analysis', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/assessments/items/:itemId/analysis')).toBe(
-			'ItemAnalysisView',
-		)
+		// A declared detail page over GET /api/items/{itemId}/analysis (learniq#4623).
+		expect(manifestPageFor('/assessments/items/:itemId/analysis').type).toBe('detail')
 		const errors = collectFatalErrors(page)
 		const itemId = await ensureItem(page)
-		await openPage(
-			page,
-			`/assessments/items/${itemId}/analysis`,
-			'.item-analysis',
-		)
-		await expect(
-			page.locator('.item-analysis__section .cn-detail-card__title').first(),
-		).toHaveText(/Statistics per assessment/i)
+		await goTo(page, `/assessments/items/${itemId}/analysis`)
+		await expect(page.getByText(/Statistics per assessment/i).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		assertNoFatalErrors(errors)
 	})
 

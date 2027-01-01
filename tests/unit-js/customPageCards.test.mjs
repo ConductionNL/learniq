@@ -33,7 +33,6 @@ const views = {
 	ProctoringReviewQueue: 1,
 	PupilDossierTimelineView: 2,
 	CurriculumCoverageMatrixView: 3,
-	ItemAnalysisView: 2,
 	PeerReviewMarkingView: 3,
 	SubjectChoicePicker: 1,
 	MyLearningRecordView: 10,
