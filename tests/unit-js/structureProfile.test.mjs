@@ -1152,6 +1152,12 @@ function todayConfigFor(role) {
 	)
 	config.views = kept
 	config.widgets = config.widgets.filter((widget) => !dropped.has(widget.id))
+	// A null takes the base page's key out of the overlaid config.
+	for (const key of Object.keys(config)) {
+		if (config[key] === null) {
+			delete config[key]
+		}
+	}
 	return config
 }
 
