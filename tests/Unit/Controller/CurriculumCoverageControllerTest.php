@@ -33,12 +33,17 @@ use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The coverage endpoint answers the matrix and the gap list of a framework, and refuses a caller who cannot read it.
  */
 #[CoversClass(\OCA\Learniq\Controller\CurriculumCoverageController::class)]
+#[UsesClass(\OCA\Learniq\Service\CurriculumCoverageMatrixBuilder::class)]
+#[UsesClass(\OCA\Learniq\Service\CurriculumGapList::class)]
+#[UsesClass(\OCA\Learniq\Service\CurriculumGoalOutline::class)]
+#[UsesClass(\OCA\Learniq\Service\CompetencyTree::class)]
 class CurriculumCoverageControllerTest extends TestCase {
 
 	/**
