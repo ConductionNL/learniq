@@ -130,6 +130,7 @@ class TeacherNoteLearnerAccessTest extends TestCase {
 	 * Teachers read and write notes; the write groups are the lesson writers.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-teacher-reads-the-notes-of-a-lesson
 	 */
 	public function testTeachersReadAndWriteNotes(): void {
 		$schemas       = $this->schemas();

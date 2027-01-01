@@ -108,6 +108,7 @@ class TodayCountFactsTest extends TestCase {
 	 * The directeur at 9.05: seven of eight groups filled their register; a group without lessons is left out.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-the-directeur-at-905
 	 */
 	public function testRegistersFilledPerGroupReadsSevenOfEight(): void {
 		$groups = [];
@@ -163,6 +164,7 @@ class TodayCountFactsTest extends TestCase {
 	 * Cancelled lessons count once, even when two groups share the lesson.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-two-teachers-are-absent-on-monday
 	 */
 	public function testLessonsCancelledTodayCountsEachLessonOnce(): void {
 		$groups = [
@@ -180,6 +182,7 @@ class TodayCountFactsTest extends TestCase {
 	 * Hours without notice count per week from Monday 00:00, by the pupils counted, weighted by lesuren.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-jeroen-smits-tiles-on-monday
 	 */
 	public function testUnexcusedHoursCountsThisWeekAndLastWeek(): void {
 		$now     = new DateTimeImmutable('2026-10-07T10:00:00+02:00');
