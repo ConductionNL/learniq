@@ -200,13 +200,25 @@ class HourPlanController extends Controller {
 			return new JSONResponse(data: ['error' => 'The school year must read like 2026-2027.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$year = ($this->activities->forYear(academicYear: $academicYear) + ['currentAcademicYear' => $current]);
+		return $this->withPeriodLabels(year: ($this->activities->forYear(academicYear: $academicYear) + ['currentAcademicYear' => $current]));
+	}//end readYear()
+
+	/**
+	 * The activities of a year, each with the label its period column shows.
+	 *
+	 * @param array<string,mixed> $year The answer of the activities service.
+	 *
+	 * @return array<string,mixed> The same answer with a `periodLabel` on every activity.
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	private function withPeriodLabels(array $year): array {
 		foreach (($year['activities'] ?? []) as $index => $row) {
 			$year['activities'][$index]['periodLabel'] = $this->periodLabel(periodCode: (string) ($row['periodCode'] ?? ''));
 		}
 
 		return $year;
-	}//end readYear()
+	}//end withPeriodLabels()
 
 	/**
 	 * What the period column shows: the period code, or "Whole year" for a line with none.
