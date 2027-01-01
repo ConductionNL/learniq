@@ -882,6 +882,7 @@ MUST leave the lesson and the actions unchanged.
 - **THEN** hermiq answers `{available: false, reason: "feature-not-enabled"}`
 - **AND** the panel collapses to a note that AI help is switched off
 - **AND** no block is added to the lesson
+- @e2e exclude covered in part by tests/unit-js/lessonAssistPanel.test.mjs ('a feature that is not enabled also switches the panel off': the answer {available: false, reason: 'feature-not-enabled'} switches the panel off) (also no draft block is emitted) and tests/unit-js/lessonAssist.test.mjs ('each outcome carries its reason, and only ok carries the answer'). Not asserted: the note's wording
 
 #### Scenario: The model gives no usable answer
 
@@ -914,7 +915,7 @@ notice that says the same.
 - **THEN** learniq offers goals A and C as suggestions
 - **AND** index 7 is ignored
 - **AND** the request body held the three titles and no goal id
-<!-- @e2e exclude Covered by node tests in tests/unit-js/lessonAssist.test.mjs: "suggested indexes map back to goal ids; out-of-range, non-integer and repeated indexes are ignored" (index 0 and 2 give A and C, 7 is dropped) and "goal ids never leave learniq: titles go out in a fixed order, ids stay behind" (the request carries the titles, no id). -->
+- @e2e exclude covered by tests/unit-js/lessonAssist.test.mjs ('goal ids never leave learniq: titles go out in a fixed order, ids stay behind' and 'suggested indexes map back to goal ids; out-of-range, non-integer and repeated indexes are ignored', node unit tests, npm run test:js-unit) and tests/unit-js/lessonAssistPanel.test.mjs ('goal suggestions list the suggested goals, marking those already linked')
 
 #### Scenario: The first assist call asks for confirmation
 
@@ -923,6 +924,7 @@ notice that says the same.
 - **THEN** a dialog says the lesson text goes to an AI model and must not contain pupil data
 - **AND** the request is sent only after they choose to continue
 - **AND** a later action in the same browser runs without the dialog
+- @e2e exclude covered in part by tests/unit-js/lessonAssistPanel.test.mjs ('the first run waits for the notice, and runs once it is confirmed': no request before the notice is confirmed, one after; 'a cancelled notice runs nothing'; 'a confirmed notice holds for the session even when storage is blocked'). Not asserted: the dialog's wording, and a second action running without the dialog in the panel itself (only the stored confirmation is checked)
 
 ### Requirement: Every assist result is a draft the teacher keeps or discards
 
@@ -1232,12 +1234,14 @@ set or the folder no longer exists.
 - **WHEN** they choose it as their onboarding folder
 - **THEN** the setting holds that folder's file id
 - **AND** `GET /api/lesson-onboarding/folder` answers its id and the path `/Lessen inbox`
+<!-- @e2e exclude covered in part by OnboardingFolderSettingTest::testChooseStoresTheFolderId and OnboardingFolderSettingTest::testDescribeResolvesTheCurrentPath (phpunit): the setting holds the folder's file id and the path resolves back; the GET answer itself is the controller's -->
 
 #### Scenario: A file is not a folder
 
 - **GIVEN** a teacher who passes the path of a `.docx` file
 - **WHEN** the request is handled
 - **THEN** it is refused with 400 and the setting is unchanged
+<!-- @e2e exclude covered in part by OnboardingFolderSettingTest::testChooseRefusesAFileAMissingPathAndTheRoot (phpunit): a file, a missing path and the root are refused and nothing is stored; the 400 status is the controller's -->
 
 ### Requirement: A new Word or PowerPoint file in the folder is detected and the teacher is notified, and nothing is read
 
@@ -1293,6 +1297,7 @@ a row that belongs to another teacher (404) or that is not `detected` (409). Dis
 - **GIVEN** a detected row whose `teacherId` is another user
 - **WHEN** a teacher posts an import for it
 - **THEN** the answer is 404 and no lesson is created
+<!-- @e2e exclude covered by LessonOnboardingImporterTest::testRefusalsWriteNothing (phpunit): another teacher's row answers 404 not-found and nothing is written -->
 
 ### Requirement: A confirmed Word file becomes one lesson draft
 
@@ -1346,6 +1351,7 @@ and a truncated deck MUST say so there too. The lesson MUST be created as for a 
 - **WHEN** the teacher imports a `pptx` row
 - **THEN** the answer is 503 with `reason: reader-unavailable`
 - **AND** no lesson exists and the row stays `detected`
+<!-- @e2e exclude covered by LessonOnboardingImporterTest::testAPptxWithoutTheReaderLeavesTheRowDetected (phpunit): the import answers 503 with reason reader-unavailable, nothing is created and no transition runs -->
 
 ### Requirement: A teacher note is shown to staff in the composer and never rendered by the lesson player
 
@@ -1557,6 +1563,7 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 - **WHEN** a teacher uploads it on the import screen and chooses "Pakket importeren"
 - **THEN** the course has one new lesson with `contentType: scorm12` and a `contentRef` that points at the unpacked `index.html`
 - **AND** the import report lists the SCO as imported
+<!-- @e2e exclude covered in part by ScormCourseImporterTest::testASingleScoPackageBecomesOneScorm12Lesson (phpunit): the zip becomes one scorm12 lesson pointing at the unpacked index.html and the report lists the SCO as imported; the upload screen and the "Pakket importeren" button need a browser -->
 
 #### Scenario: A package with three SCOs
 

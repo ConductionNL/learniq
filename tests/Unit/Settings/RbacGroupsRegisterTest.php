@@ -206,6 +206,7 @@ class RbacGroupsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/rbac-groups/spec.md#scenario-a-schema-that-gets-a-real-block-has-the-decoy-key-removed-not-merely-superseded
+	 * @spec   openspec/specs/rbac-groups/spec.md#scenario-a-decoy-only-schema-has-no-leftover-authorization-shaped-key-after-this-change
 	 */
 	public function testNoSchemaCarriesTheDecoyAuthorizationKey(): void {
 		foreach ($this->config['components']['schemas'] as $name => $schema) {
@@ -213,12 +214,15 @@ class RbacGroupsRegisterTest extends TestCase {
 		}
 
 		$this->assertArrayHasKey('authorization', $this->config['components']['schemas']['DossierNote']);
+		$this->assertArrayNotHasKey('x-openregister-authorization', $this->config['components']['schemas']['SupportRequest']);
 
 	}//end testNoSchemaCarriesTheDecoyAuthorizationKey()
+
 	/**
 	 * The register cascade grants one read-write role and no delete key, so delete stays with the admin group.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/rbac-groups/spec.md#scenario-delete-is-admin-only-by-omission-not-by-an-explicit-rule
 	 */
 	public function testTheRegisterCascadeGrantsNoDeleteAndNamesNoLearnerGroup(): void {
 		$authorization = $this->config['components']['registers']['learniq']['authorization'] ?? null;

@@ -156,4 +156,26 @@ class CoursePlacesTest extends TestCase {
 		$this->assertSame(['note' => '3 places left', 'noteTone' => 'warning'], $places->note(3));
 		$this->assertSame(['note' => '4 places free', 'noteTone' => 'positive'], $places->note(4));
 	}//end testNoteWordsEachBand()
+
+	/**
+	 * A course day with 4 places and a booking for 3 has one place left; one with 6 places and no booking has six.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-academys-next-course-days
+	 */
+	public function testNextCourseDaysCountTheirPlacesLeft(): void {
+		$places = $this->places(
+			bookings: [['lifecycle' => 'confirmed', 'cohortId' => 'fgas', 'participantCount' => 3]]
+		);
+		$taken = $places->taken('ns');
+
+		$fgas = $places->left(4, $taken['fgas'] ?? 0);
+		$this->assertSame(1, $fgas);
+		$this->assertSame(['note' => 'One place left', 'noteTone' => 'warning'], $places->note($fgas));
+
+		$water = $places->left(6, $taken['water'] ?? 0);
+		$this->assertSame(6, $water);
+		$this->assertSame(['note' => '6 places free', 'noteTone' => 'positive'], $places->note($water));
+	}//end testNextCourseDaysCountTheirPlacesLeft()
 }//end class

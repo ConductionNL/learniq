@@ -39,6 +39,8 @@ class CallerTenantResolverTest extends TestCase {
 	 * tenant, never to the instance id (not a UUID, and no seeded row carries it).
 	 *
 	 * @return void
+	 * @spec   openspec/specs/tenancy/spec.md#scenario-an-unbound-user-lands-in-the-default-tenant
+	 * @spec   openspec/specs/tenancy/spec.md#scenario-a-bound-user-lands-in-their-own-tenant
 	 */
 	public function testResolveUsesTheBindingThenTheDefaultTenant(): void {
 		self::assertSame('tenant-a', $this->resolver(binding: 'tenant-a')->resolve(user: $this->user()));

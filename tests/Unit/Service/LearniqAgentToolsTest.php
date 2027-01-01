@@ -408,6 +408,8 @@ class LearniqAgentToolsTest extends TestCase {
 		self::assertSame('pupil1', $result['credentials'][0]['learnerId'], 'The user id enrolLearner takes, not the profile uuid.');
 		self::assertSame('Sam de Vries', $result['credentials'][0]['learnerDisplayName']);
 		self::assertSame('bhv-herhaling', $result['credentials'][0]['renewalCourseSlug']);
+		self::assertStringNotContainsString('secret', json_encode($result), 'no signature value crosses the boundary');
+		self::assertStringNotContainsString('openbadges3Payload', json_encode($result), 'no payload field crosses the boundary');
 		self::assertFalse($result['truncated']);
 	}//end testExpiringCredentialsAreAClosedProjection()
 
