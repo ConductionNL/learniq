@@ -115,7 +115,7 @@ class AdmissionsReviewBoardControllerTest extends TestCase {
 		$this->assertNull($rows['a6']['remaining']);
 		$this->assertSame('a6', $rows['a6']['applicant']);
 		$this->assertSame('mbo-toelatingsrecht', $rows['a6']['roundKind']);
-		$this->assertNull($rows['a7']['roundKind']);
+		$this->assertSame('unknown', $rows['a7']['roundKind']);
 		$this->assertNull($rows['a7']['remaining']);
 	}//end testJoinHandlesUncappedAndMissingRounds()
 

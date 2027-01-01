@@ -723,6 +723,7 @@
 					"url": "/apps/learniq/api/admissions/review-board",
 					"rowsPath": "results"
 				},
+				"readOnly": true,
 				"rowRoute": "ApplicationDetail",
 				"columns": [
 					{
@@ -731,12 +732,28 @@
 					},
 					{
 						"key": "roundKind",
-						"label": "Round"
+						"label": "Round",
+						"enum": [
+							"mbo-toelatingsrecht",
+							"vo-schooladvies-doorstroomtoets",
+							"generic",
+							"unknown"
+						],
+						"enumLabels": {
+							"mbo-toelatingsrecht": "MBO toelatingsrecht",
+							"vo-schooladvies-doorstroomtoets": "VO schooladvies/doorstroomtoets",
+							"generic": "Generic",
+							"unknown": "Unknown round"
+						}
 					},
 					{
 						"key": "deadline",
 						"label": "Deadline",
 						"type": "date"
+					},
+					{
+						"key": "capacity",
+						"label": "Capacity"
 					},
 					{
 						"key": "remaining",

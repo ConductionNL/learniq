@@ -73,3 +73,16 @@ test('the menu entry that reaches the page keeps its role gate', () => {
 	assert.ok(menu.includes('"route":"AdmissionsReviewBoard"'))
 	assert.ok(menu.includes('"coordinator"'))
 })
+
+// @spec openspec/changes/declarative-pages-g1-1-admissions-review-board/specs/enrolment/spec.md#scenario-the-review-board-is-a-manifest-index-over-an-endpoint
+test('the page is read-only and words the round kinds as the old view did', () => {
+	assert.equal(page.config.readOnly, true)
+	const column = page.config.columns.find((c) => c.key === 'roundKind')
+	assert.equal(column.enumLabels['mbo-toelatingsrecht'], 'MBO toelatingsrecht')
+	assert.equal(
+		column.enumLabels['vo-schooladvies-doorstroomtoets'],
+		'VO schooladvies/doorstroomtoets',
+	)
+	assert.equal(column.enumLabels.generic, 'Generic')
+	assert.equal(column.enumLabels.unknown, 'Unknown round')
+})

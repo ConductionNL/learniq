@@ -45,6 +45,8 @@ use Throwable;
  * @spec openspec/specs/enrolment/spec.md#scenario-a-coordinator-reviews-pending-applications-on-the-review-board
  */
 class AdmissionsReviewBoardController extends Controller {
+	private const PAGE = 500;
+
 	private const PENDING = 'intake-completed';
 
 	private const PLACED = ['placed', 'converted'];
@@ -115,7 +117,7 @@ class AdmissionsReviewBoardController extends Controller {
 			}
 		}
 
-		usort($rows, static fn (array $a, array $b): int => strcmp((string) $a['submittedAt'], (string) $b['submittedAt']));
+		usort($rows, static fn (array $a, array $b): int => strcmp((string) ($a['submittedAt'] ?? '~'), (string) ($b['submittedAt'] ?? '~')));
 
 		return $rows;
 	}//end join()
@@ -151,7 +153,7 @@ class AdmissionsReviewBoardController extends Controller {
 		return [
 			'id'          => ($application['id'] ?? ($application['uuid'] ?? null)),
 			'applicant'   => self::applicantName(application: $application),
-			'roundKind'   => ($round['kind'] ?? null),
+			'roundKind'   => ($round['kind'] ?? 'unknown'),
 			'deadline'    => ($round['applicationDeadline'] ?? null),
 			'capacity'    => ($round['capacity'] ?? null),
 			'remaining'   => self::seatsLeft(capacity: ($round['capacity'] ?? null), placed: $round['placed']),
@@ -203,26 +205,46 @@ class AdmissionsReviewBoardController extends Controller {
 	}//end idOf()
 
 	/**
-	 * Every object of a schema as an array.
+	 * Every object of a schema as an array, read page by page.
 	 *
 	 * @param string $schema The schema slug.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function read(string $schema): array {
-		$rows = $this->objectService->findAll(config: ['filters' => ['register' => 'learniq', 'schema' => $schema], 'limit' => 1000]);
+		$out    = [];
+		$offset = 0;
+		do {
+			$page    = $this->page(schema: $schema, offset: $offset);
+			$out     = array_merge($out, $page['rows']);
+			$offset += self::PAGE;
+		} while ($page['count'] >= self::PAGE);
 
-		$out = [];
-		foreach ($rows as $row) {
+		return $out;
+	}//end read()
+
+	/**
+	 * One page of a schema's objects.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param int    $offset Rows to skip.
+	 *
+	 * @return array{count: int, rows: array<int,array<string,mixed>>} The rows read and the arrays among them.
+	 */
+	private function page(string $schema, int $offset): array {
+		$filters = ['register' => 'learniq', 'schema' => $schema];
+		$found   = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => self::PAGE, 'offset' => $offset]);
+		$rows    = [];
+		foreach ($found as $row) {
 			if ($row instanceof JsonSerializable) {
 				$row = $row->jsonSerialize();
 			}
 
 			if (is_array($row) === true) {
-				$out[] = $row;
+				$rows[] = $row;
 			}
 		}
 
-		return $out;
-	}//end read()
+		return ['count' => count($found), 'rows' => $rows];
+	}//end page()
 }//end class
