@@ -43,31 +43,76 @@ final class GroupTrendMatrix {
 	 * @spec openspec/specs/student-analytics/spec.md#requirement-cohortgroup-test-score-trend-renders-as-a-heat-map-over-existing-data
 	 */
 	public function build(array $cohorts, array $entries): array {
-		$names = $this->namesById(cohorts: $cohorts);
-		$sums = $this->tally(entries: $entries);
-
-		$periods = [];
-		$rows = [];
-		$cells = [];
-		foreach ($sums as $cohortId => $byPeriod) {
-			$cohortId = (string)$cohortId;
-			$rows[] = ['id' => $cohortId, 'label' => ($names[$cohortId] ?? $cohortId)];
-			foreach ($byPeriod as $period => $tally) {
-				$periods[(string)$period] = true;
-				$cells[$cohortId][(string)$period] = round($tally['sum'] / (float)$tally['count'], 2);
-			}
-		}
-
-		usort($rows, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
-		$periodKeys = array_map('strval', array_keys($periods));
-		sort($periodKeys, SORT_NATURAL);
+		$cells = $this->averages(sums: $this->tally(entries: $entries));
 
 		return [
-			'rows'    => $rows,
-			'columns' => array_map(static fn (string $period): array => ['key' => $period, 'label' => $period], $periodKeys),
+			'rows'    => $this->rows(cells: $cells, names: $this->namesById(cohorts: $cohorts)),
+			'columns' => $this->columns(cells: $cells),
 			'cells'   => $cells,
 		];
 	}//end build()
+
+	/**
+	 * One row per cohort with an average, by label.
+	 *
+	 * @param array<string,array<string,float>> $cells The averages.
+	 * @param array<string,string>              $names The cohort names by id.
+	 *
+	 * @return array<int,array<string,string>>
+	 *
+	 * @spec openspec/specs/student-analytics/spec.md#requirement-cohortgroup-test-score-trend-renders-as-a-heat-map-over-existing-data
+	 */
+	private function rows(array $cells, array $names): array {
+		$rows = [];
+		foreach (array_keys($cells) as $cohortId) {
+			$rows[] = ['id' => (string)$cohortId, 'label' => ($names[(string)$cohortId] ?? (string)$cohortId)];
+		}
+
+		usort($rows, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
+
+		return $rows;
+	}//end rows()
+
+	/**
+	 * One column per period, in natural order.
+	 *
+	 * @param array<string,array<string,float>> $cells The averages.
+	 *
+	 * @return array<int,array<string,string>>
+	 *
+	 * @spec openspec/specs/student-analytics/spec.md#requirement-cohortgroup-test-score-trend-renders-as-a-heat-map-over-existing-data
+	 */
+	private function columns(array $cells): array {
+		$periods = [];
+		foreach ($cells as $byPeriod) {
+			$periods += array_fill_keys(array_map('strval', array_keys($byPeriod)), true);
+		}
+
+		$keys = array_map('strval', array_keys($periods));
+		sort($keys, SORT_NATURAL);
+
+		return array_map(static fn (string $period): array => ['key' => $period, 'label' => $period], $keys);
+	}//end columns()
+
+	/**
+	 * The average per cohort and period.
+	 *
+	 * @param array<string,array<string,array{sum: float, count: int}>> $sums The tally.
+	 *
+	 * @return array<string,array<string,float>>
+	 *
+	 * @spec openspec/specs/student-analytics/spec.md#requirement-cohortgroup-test-score-trend-renders-as-a-heat-map-over-existing-data
+	 */
+	private function averages(array $sums): array {
+		$cells = [];
+		foreach ($sums as $cohortId => $byPeriod) {
+			foreach ($byPeriod as $period => $tally) {
+				$cells[(string)$cohortId][(string)$period] = round($tally['sum'] / (float)$tally['count'], 2);
+			}
+		}
+
+		return $cells;
+	}//end averages()
 
 	/**
 	 * The cohort names by id.
