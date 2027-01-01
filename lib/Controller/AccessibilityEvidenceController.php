@@ -127,7 +127,8 @@ class AccessibilityEvidenceController extends Controller {
 	 *
 	 * The declared detail page reads this as its one record (`statement`) and
 	 * the criteria and summary beside it. Only a published statement is served,
-	 * with the same public fields as the export.
+	 * with the same public fields as the export plus its tenant, which a
+	 * recorded criterion result carries.
 	 *
 	 * @return JSONResponse The table, 404 when nothing is published, 503 when the register cannot be read.
 	 *
@@ -141,7 +142,11 @@ class AccessibilityEvidenceController extends Controller {
 				return new JSONResponse(data: ['error' => 'No accessibility statement is published.'], statusCode: Http::STATUS_NOT_FOUND);
 			}
 
-			return new JSONResponse(data: $this->evidence->forStatement(statement: $published));
+			// The signed-in page records criterion results against the statement's tenant.
+			$table = $this->evidence->forStatement(statement: $published);
+			$table['statement']['tenant_id'] = $published['tenant_id'] ?? null;
+
+			return new JSONResponse(data: $table);
 		} catch (Throwable $failure) {
 			$this->logger->error(
 				'AccessibilityEvidenceController: the statement could not be read: ' . $failure->getMessage(),

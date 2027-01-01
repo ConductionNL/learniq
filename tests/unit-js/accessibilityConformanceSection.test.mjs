@@ -84,3 +84,13 @@ test('after a recorded result the criteria are read again', async () => {
 	assert.deepEqual(section.criteria, [{ criterion: '1.4.3', result: 'pass' }])
 	assert.equal(loads, 1)
 })
+
+test('a failed reload after a save does not throw', async () => {
+	const section = instance(record)
+	section.editing = record.criteria[0]
+	stubs.get = async () => { throw new Error('offline') }
+	await section.onSaved()
+	assert.equal(section.editing, null)
+	assert.equal(section.reloadFailed, true)
+	assert.deepEqual(section.criteria.map((row) => row.criterion), ['1.1.1', '1.4.3'])
+})

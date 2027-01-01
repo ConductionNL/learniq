@@ -14,7 +14,7 @@
  * verified by PHPUnit (AccessibilityStatementPublishGuardTest) — those
  * scenarios carry `@e2e exclude` in the spec.
  *
- * This file proves the DECLARATIVE pages (LearniqAccessibilityStatement.vue,
+ * This file proves the DECLARATIVE pages (the AccessibilityStatement detail page,
  * the AccessibilityLimitation index, and the AccessibilityFeedbackCreate
  * no-id create-mode route) resolve and render without a fatal error, and —
  * where the register/seed state allows — that the mandatory-field labels,
@@ -46,12 +46,9 @@ import { createObject } from '../or-api.ts'
 // the NC shell with an empty app body — while index-pages.spec.ts and
 // detail-pages.spec.ts, which use the plain path form, passed 206/206.
 const STATEMENT_URL = '/index.php/apps/learniq/accessibility'
-
-// The view this spec drives, named after the component file it covers. The
-// URL is unchanged — this makes the spec-to-component link readable in
-// executable code rather than only in the prose above (gate-26 matches a
-// page against its component stem, and the stem appeared only in comments).
-const LearniqAccessibilityStatement = STATEMENT_URL
+// The declared AccessibilityStatement detail page, which replaced the
+// hand-written view of that name; the URL is unchanged.
+const AccessibilityStatementPage = STATEMENT_URL
 
 const LIMITATIONS_INDEX_URL = '/index.php/apps/learniq/accessibility/limitations'
 const FEEDBACK_INDEX_URL = '/index.php/apps/learniq/accessibility/feedback'
@@ -92,7 +89,7 @@ test.describe('accessibility-conformance — the toegankelijkheidsverklaring sta
 	}) => {
 		const errors = collectFatalErrors(page)
 
-		await page.goto(LearniqAccessibilityStatement)
+		await page.goto(AccessibilityStatementPage)
 		// Readiness signal: the Vue root has rendered. NOT `networkidle` — it
 		// can never settle on Nextcloud (the notification poll keeps a request
 		// in flight all session), so it silently burns its full 30 s out of
@@ -110,7 +107,7 @@ test.describe('accessibility-conformance — the toegankelijkheidsverklaring sta
 	test('a published statement shows channel identity, status, evaluation method/date, standard applied, feedback contact, and escalation route', async ({
 		loggedInPage: page,
 	}) => {
-		await page.goto(LearniqAccessibilityStatement)
+		await page.goto(AccessibilityStatementPage)
 		await page.waitForSelector('body', { timeout: 15_000 })
 		await page.waitForLoadState('domcontentloaded')
 
@@ -136,14 +133,15 @@ test.describe('accessibility-conformance — the toegankelijkheidsverklaring sta
 	test('the "Report an accessibility problem" entry point is always present, regardless of whether a statement is published', async ({
 		loggedInPage: page,
 	}) => {
-		await page.goto(LearniqAccessibilityStatement)
+		await page.goto(AccessibilityStatementPage)
 		await page.waitForSelector('body', { timeout: 15_000 })
 		await page.waitForLoadState('domcontentloaded')
 
+		// The header action when a statement is published, and the ungated
+		// navigation entry AccessibilityReportMenu on every page, also when the
+		// detail page shows its not-found state.
 		await expect(
-			page
-				.getByRole('button', { name: /Report an accessibility problem/i })
-				.first(),
+			page.getByText(/Report an accessibility problem/i).first(),
 		).toBeVisible()
 	})
 })
@@ -248,7 +246,7 @@ test.describe('accessibility-conformance — reporting a barrier (AccessibilityF
 	}) => {
 		const errors = collectFatalErrors(page)
 
-		await page.goto(LearniqAccessibilityStatement)
+		await page.goto(AccessibilityStatementPage)
 		// Readiness signal: the Vue root has rendered. NOT `networkidle` —
 		// see ADR-074 rule 4 / hydra gate 58.
 		await expect(page.locator('#learniq-app')).not.toBeEmpty({ timeout: 20_000 })

@@ -24,6 +24,9 @@
 				)
 			}}
 		</p>
+		<p v-if="reloadFailed" class="accessibility-conformance__reload-failed">
+			{{ t('learniq', 'The result was saved, but the table could not be refreshed. Reload the page to see it.') }}
+		</p>
 		<table class="accessibility-conformance__table">
 			<thead>
 				<tr>
@@ -119,6 +122,7 @@ export default {
 	data() {
 		return {
 			reloaded: null,
+			reloadFailed: false,
 			limitations: [],
 			records: [],
 			editing: null,
@@ -246,9 +250,14 @@ export default {
 		 */
 		async onSaved() {
 			this.editing = null
-			const response = await axios.get(generateUrl('/apps/learniq/api/accessibility'))
-			this.reloaded = response.data?.criteria ?? this.reloaded
-			await this.loadEditorData()
+			try {
+				const response = await axios.get(generateUrl('/apps/learniq/api/accessibility'))
+				this.reloaded = response.data?.criteria ?? this.reloaded
+				await this.loadEditorData()
+			} catch {
+				// The saved result stands; only the refresh of the table failed.
+				this.reloadFailed = true
+			}
 		},
 	},
 }

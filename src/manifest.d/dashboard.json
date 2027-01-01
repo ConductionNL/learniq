@@ -1946,7 +1946,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "accessibility-feedback",
-				"_note": "accessibility-conformance-statement: a dedicated no-id detail route so CnDetailPage's isCreateMode (ADR-062) opens an empty create form - the same pattern as course-evaluation's ImprovementActionCreate. Reached from LearniqAccessibilityStatement.vue's persistent 'Report an accessibility problem' entry point. Creation is open to any authenticated user (AccessibilityFeedback carries no x-openregister-authorization.create restriction) - the opposite RBAC posture from the statement/limitation authoring pages above, deliberately (design.md Decision 3). Vue Router 4 ranks this static 'new' segment above AccessibilityFeedbackDetail's dynamic :id segment regardless of declaration order."
+				"_note": "accessibility-conformance-statement: a dedicated no-id detail route so CnDetailPage's isCreateMode (ADR-062) opens an empty create form - the same pattern as course-evaluation's ImprovementActionCreate. Reached from the AccessibilityStatement page's header action and from the ungated AccessibilityReportMenu navigation entry, which stays available when no statement is published. Creation is open to any authenticated user (AccessibilityFeedback carries no x-openregister-authorization.create restriction) - the opposite RBAC posture from the statement/limitation authoring pages above, deliberately (design.md Decision 3). Vue Router 4 ranks this static 'new' segment above AccessibilityFeedbackDetail's dynamic :id segment regardless of declaration order."
 			}
 		},
 		{

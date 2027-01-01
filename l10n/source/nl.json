@@ -1,5 +1,6 @@
 {
     "translations": {
+        "The result was saved, but the table could not be refreshed. Reload the page to see it.": "Het resultaat is opgeslagen, maar de tabel kon niet worden ververst. Herlaad de pagina om het te zien.",
         "All learners": "Alle leerlingen",
         "Exam assessor assignment": "Toewijzing examinator",
         "Assess a practical exam": "Een praktijkexamen beoordelen",

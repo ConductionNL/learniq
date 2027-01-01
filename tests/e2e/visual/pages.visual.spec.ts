@@ -263,9 +263,9 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 	})
 
 	authed('Accessibility statement', async ({ loggedInPage: page }) => {
-		expect(manifestComponentFor('/accessibility')).toBe(
-			'LearniqAccessibilityStatement',
-		)
+		// A declared detail page over the singleton statement endpoint.
+		expect(manifestPageFor('/accessibility').type).toBe('detail')
+		expect(manifestComponentFor('/accessibility')).toBeNull()
 		const errors = collectFatalErrors(page)
 		await goTo(page, '/accessibility')
 		await expect(page.locator('.app-content').first()).toBeVisible({

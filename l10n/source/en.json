@@ -1,5 +1,6 @@
 {
     "translations": {
+        "The result was saved, but the table could not be refreshed. Reload the page to see it.": "The result was saved, but the table could not be refreshed. Reload the page to see it.",
         "Marketplace": "Marketplace",
         "All learners": "All learners",
         "Help and explanation": "Help and explanation",

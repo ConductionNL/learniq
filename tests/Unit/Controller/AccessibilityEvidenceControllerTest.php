@@ -240,13 +240,14 @@ class AccessibilityEvidenceControllerTest extends TestCase {
 	 */
 	public function testTheStatementPageReadsThePublishedStatement(): void {
 		$draft = ['id' => 'statement-0', 'channelTitle' => 'Draft', 'lifecycle' => 'draft', 'approvedBy' => 'someone'];
-		$response = $this->controller(statements: [$draft, self::published() + ['approvedBy' => 'Noor Yilmaz']])->statement();
+		$response = $this->controller(statements: [$draft, self::published() + ['approvedBy' => 'Noor Yilmaz', 'tenant_id' => 'tenant-7']])->statement();
 
 		self::assertSame(200, $response->getStatus());
 		$body = $response->getData();
 		self::assertSame('statement-1', $body['statement']['id']);
 		self::assertSame('Learniq', $body['statement']['channelTitle']);
 		self::assertArrayNotHasKey('approvedBy', $body['statement']);
+		self::assertSame('tenant-7', $body['statement']['tenant_id']);
 		self::assertCount(50, $body['criteria']);
 		self::assertSame(50, $body['summary']['total']);
 	}//end testTheStatementPageReadsThePublishedStatement()

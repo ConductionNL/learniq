@@ -810,6 +810,14 @@
 									}
 								},
 								{
+									"id": "AccessibilityReportMenu",
+									"label": "Report an accessibility problem",
+									"route": "AccessibilityFeedbackCreate",
+									"order": 35,
+									"icon": "HumanWheelchair",
+									"description": "Tell us about a barrier you ran into"
+								},
+								{
 									"id": "AiProcessingDisclosureMenu",
 									"label": "AI processing disclosure",
 									"route": "AiProcessingDisclosure",
