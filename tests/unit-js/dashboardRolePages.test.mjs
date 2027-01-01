@@ -147,3 +147,20 @@ test('the two Today cards read their own endpoint only when the page gives them 
 		assert.doesNotMatch(source, /decisionCards\(this\.today|registrationCard\(this\.today/, `${name} renders from the combined answer`)
 	}
 })
+
+test('the landing page shows the reader\'s default view only, with the grids of the role pages', () => {
+	const page = pages.find((candidate) => candidate.id === 'Dashboard')
+	assert.equal(page.type, 'dashboard')
+	assert.equal(page.route, '/')
+	assert.equal(page.component, undefined, 'it mounts no component')
+	const roles = { admin: 'DashboardAdmin', teacher: 'DashboardTeacher', student: 'DashboardStudent' }
+	assert.deepEqual(page.config.views.map((view) => view.id), Object.keys(roles))
+	for (const view of page.config.views) {
+		const rolePage = pages.find((candidate) => candidate.id === roles[view.id])
+		assert.deepEqual(view.widgets, rolePage.config.widgets, `${view.id} widgets`)
+		assert.deepEqual(view.layout, rolePage.config.layout, `${view.id} layout`)
+		assert.deepEqual(view.visibleWhen, { endpoint: '/apps/learniq/api/dashboard-roles', field: 'default', op: 'eq', value: view.id }, `${view.id} shows only as the default`)
+	}
+	assert.equal(page.config.title, 'Today')
+	assert.equal(page.config.greeting, 'date')
+})
