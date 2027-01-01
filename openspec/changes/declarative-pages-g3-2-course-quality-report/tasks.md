@@ -1,0 +1,4 @@
+- [x] Write the OpenSpec change `openspec/changes/declarative-pages-g3-2-course-quality-report/`
+- [ ] Endpoint `GET /api/course-evaluation/free-text` flattening free-text answers (with the campaign to prefill), with its PHPUnit test
+- [ ] `CourseQualityReport`: declare as reports page (score trend table with course and teacher filters, free-text table, Draft improvement action header action)
+- [ ] Delete `CourseQualityReport` and its CSS, and update or remove its specs and e2e coverage
