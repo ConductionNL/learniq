@@ -4206,6 +4206,7 @@ OC.L10N.register(
         "_{shown} of {total} call_::_{shown} of {total} calls_": ["{shown} van {total} aanroep","{shown} van {total} aanroepen"],
         "_{count} package · {installed} installed_::_{count} packages · {installed} installed_": ["{count} pakket · {installed} geïnstalleerd","{count} pakketten · {installed} geïnstalleerd"],
         "__nextcloud-vue-l10n__": "1",
+        "Tell us about a barrier you ran into": "Meld een drempel waar je tegenaan liep",
         "The result was saved, but the table could not be refreshed. Reload the page to see it.": "Het resultaat is opgeslagen, maar de tabel kon niet worden ververst. Herlaad de pagina om het te zien.",
         "All learners": "Alle leerlingen",
         "Exam assessor assignment": "Toewijzing examinator",
