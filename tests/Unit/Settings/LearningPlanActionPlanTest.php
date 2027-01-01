@@ -82,6 +82,7 @@ class LearningPlanActionPlanTest extends TestCase {
 	 * names the learner and its coordinator.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-coordinator-writes-an-action-plan-for-a-pupil
 	 */
 	public function testAnActionPlanIsADraftNamingLearnerAndCoordinator(): void {
 		$plan = $this->json(path: 'lib/Settings/learniq_register.json')['components']['schemas']['LearningPlan'];

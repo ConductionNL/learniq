@@ -63,6 +63,7 @@ class PersonalNumberMatchTest extends TestCase {
 	 * PATCH the number, GET it back, match an upload row on it.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-an-upload-row-is-matched-on-the-personal-number
 	 */
 	public function testAnUploadRowMatchesOnTheStoredPersonalNumber(): void {
 		$store = self::store();

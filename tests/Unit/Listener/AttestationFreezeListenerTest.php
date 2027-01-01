@@ -107,6 +107,7 @@ class AttestationFreezeListenerTest extends TestCase {
 	 * A compliance officer cannot change the score of a signed attestation.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-a-compliance-officer-edits-a-signed-attestation
 	 */
 	public function testAnEditOfASignedScoreIsRefused(): void {
 		$event = $this->update($this->attestation('signed'), $this->attestation('signed', ['score' => 10]));
@@ -135,6 +136,8 @@ class AttestationFreezeListenerTest extends TestCase {
 	 * @param mixed  $value Its new value.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-attestation-captured-with-provenance
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-an-administrator-edits-a-signed-attestation
 	 */
 	#[DataProvider('evidence')]
 	public function testEveryEvidenceFieldIsFrozen(string $field, mixed $value): void {
@@ -159,6 +162,7 @@ class AttestationFreezeListenerTest extends TestCase {
 	 * A drafted attestation is still corrected freely.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-a-drafted-attestation-is-corrected
 	 */
 	public function testADraftedAttestationStaysEditable(): void {
 		$event = $this->update($this->attestation('drafted'), $this->attestation('drafted', ['courseId' => 'course-2']));
@@ -181,6 +185,7 @@ class AttestationFreezeListenerTest extends TestCase {
 	 * Revoking writes the lifecycle and the reason, and passes.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-revoke-with-a-reason
 	 */
 	public function testRevokingWithAReasonPasses(): void {
 		$event = $this->update(

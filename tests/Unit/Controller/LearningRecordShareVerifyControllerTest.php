@@ -200,6 +200,7 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 	 * no-scheduled-transition shape.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portable-learning-record/spec.md#scenario-an-expired-share-is-denied-even-though-its-lifecycle-is-still-active
 	 */
 	public function testExpiredShareIsDeniedDespiteActiveLifecycle(): void {
 		$this->objectsBySchemaId['learning-record-share:share-3'] = [

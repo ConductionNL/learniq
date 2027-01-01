@@ -722,7 +722,9 @@ test('the full profile is exactly the plain manifest build', () => {
 	// 361 with SchoolActivities (school-activities-staff-side); 363 with
 	// ExamObjections and ExamObjectionDetail (exam-committee-today-and-keuzedelen T3);
 	// 364 with InvoicesNeedingAttention (academy-invoices-on-the-portal T3);
-	// 363 once the screen address page became a dialog (secret-address-card).
+	// 363 once the screen address page became a dialog (secret-address-card);
+	// 362 once the risk dashboard became the open view of BsaProgressFlags;
+	// 363 with CourseQualityFreeText (declarative-pages-g3-2-course-quality-report).
 	assert.equal(plain.pages.length, 363)
 })
 

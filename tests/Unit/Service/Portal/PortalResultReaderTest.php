@@ -104,6 +104,7 @@ class PortalResultReaderTest extends TestCase {
 	 * only later: not released.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-a-graded-attempt-waits-for-the-published-grade
 	 */
 	public function testNothingIsShownBeforeRelease(): void {
 		$this->register->put('grade-entry', 'ge-1', ['lifecycle' => 'concept']);

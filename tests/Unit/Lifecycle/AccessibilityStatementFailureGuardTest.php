@@ -116,6 +116,7 @@ class AccessibilityStatementFailureGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/governance-wcag-evidence-report/specs/accessibility-evidence/spec.md#scenario-a-failure-needs-a-limitation
+	 * @spec   openspec/specs/accessibility-evidence/spec.md#scenario-a-failure-needs-a-limitation
 	 */
 	public function testAFailureWithoutALimitationIsRefusedWithTheCriterion(): void {
 		$configs = [];

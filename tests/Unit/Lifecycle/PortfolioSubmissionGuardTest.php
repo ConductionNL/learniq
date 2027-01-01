@@ -87,6 +87,7 @@ class PortfolioSubmissionGuardTest extends TestCase {
 	 * two-section template where the learner only covered one section blocks submit.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/eportfolio/spec.md#scenario-submission-is-refused-when-a-required-section-has-no-evidence
 	 */
 	public function testMissingSectionEvidenceRefused(): void {
 		$template = [

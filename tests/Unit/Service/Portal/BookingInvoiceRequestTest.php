@@ -165,6 +165,7 @@ class BookingInvoiceRequestTest extends TestCase {
 	 * and the invoice id stored with status open.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-three-places-on-f-gassen
 	 */
 	public function testAConfirmedBookingAsksForOneInvoiceAndKeepsItsReference(): void {
 		$ref = $this->service()->requestFor(booking: self::booking());
@@ -216,6 +217,7 @@ class BookingInvoiceRequestTest extends TestCase {
 	 * school without an administration asks nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-no-price-no-invoice
 	 */
 	public function testNothingIsAskedWithoutAPriceADebtorOrAnAdministration(): void {
 		$this->assertNull(actual: $this->service(course: ['id' => 'course-fgas', 'name' => 'F-gassen'])->requestFor(booking: self::booking()));
@@ -279,6 +281,7 @@ class BookingInvoiceRequestTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-raise-names-the-companys-kvk-number
 	 */
 	public function testTheDebtorCarriesTheCompanysKvkNumber(): void {
 		$company = ['name' => 'Jansen Installatietechniek', 'contactEmail' => 'linda@jansen.example'];
@@ -326,6 +329,7 @@ class BookingInvoiceRequestTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-f-2026-1122-is-paid
 	 */
 	public function testASettledInvoiceMarksItsBookingPaid(): void {
 		$this->assertTrue(condition: $this->service()->markPaid(request: self::settled()));
@@ -349,6 +353,7 @@ class BookingInvoiceRequestTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-school-contribution-is-not-a-booking
 	 */
 	public function testOnlyALearniqCourseBookingIsMarkedPaid(): void {
 		$service = $this->service();

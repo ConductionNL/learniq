@@ -45,6 +45,7 @@ class ParentReportCardDownloadTest extends TestCase {
 	 * The guardian's report cards opt in to the file download.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/report-card/spec.md#scenario-a-guardian-downloads-her-childs-report-card
 	 */
 	public function testTheReportCardsCollectionDeclaresFilesDownload(): void {
 		self::assertTrue($this->collections()['parentReportCards']['filesDownload'] ?? false);
@@ -55,6 +56,7 @@ class ParentReportCardDownloadTest extends TestCase {
 	 * the child join, so a card of a child who is not hers is never served.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/report-card/spec.md#scenario-another-childs-report-card
 	 */
 	public function testTheDownloadIsScopedToTheGuardiansOwnChildren(): void {
 		$collection = $this->collections()['parentReportCards'];

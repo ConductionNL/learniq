@@ -78,6 +78,8 @@ class CredentialReadAccessTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-hr-and-compliance-officers-read-every-certificate-of-their-school
+	 * @spec   openspec/specs/certification/spec.md#scenario-the-holder-reads-their-own-certificate
+	 * @spec   openspec/specs/certification/spec.md#scenario-another-learner-cannot-read-it
 	 */
 	public function testOnlyTheHolderReadsItBesideTheOfficers(): void {
 		$rule = self::shippedAuthorization(slug: 'credential');

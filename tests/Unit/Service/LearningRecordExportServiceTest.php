@@ -251,6 +251,7 @@ class LearningRecordExportServiceTest extends TestCase {
 	 * field is touched by export (export never reads/writes them).
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portable-learning-record/spec.md#scenario-an-exported-credential-entry-carries-the-original-unmodified-signed-payload
 	 */
 	public function testCredentialEntriesAreVerbatim(): void {
 		$proof = ['type' => 'DataIntegrityProof', 'jws' => 'exact-signature-bytes'];
@@ -295,6 +296,7 @@ class LearningRecordExportServiceTest extends TestCase {
 	 * saving an unsigned export.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portable-learning-record/spec.md#scenario-generation-fails-closed-and-blocks-the-transition-on-error
 	 */
 	public function testFailedGenerationBlocksTransition(): void {
 		$this->aggregationService->method('compose')->willReturn($this->emptyComposition());

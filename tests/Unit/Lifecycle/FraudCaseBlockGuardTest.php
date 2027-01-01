@@ -74,6 +74,7 @@ class FraudCaseBlockGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-exam-board-case-handling/specs/grading/spec.md#scenario-a-linked-fraudcase-blocks-publish-and-republish
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-a-fraud-proven-decision-invalidates-the-blocked-still-concept-entry
 	 */
 	public function testOpenFraudCaseBlocksPublish(): void {
 		foreach (['reported', 'hearing-scheduled', 'heard'] as $state) {

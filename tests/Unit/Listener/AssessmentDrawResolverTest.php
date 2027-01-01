@@ -305,6 +305,7 @@ class AssessmentDrawResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-each-learner-gets-their-own-random-draw-from-the-item-pool
+	 * @spec   openspec/specs/assessment/spec.md#scenario-two-learners-start-the-same-random-draw-test
 	 */
 	public function testTwoLearnersEachGetTheirOwnDraw(): void {
 		$this->seed(
@@ -736,6 +737,7 @@ class AssessmentDrawResolverTest extends TestCase {
 	 * A later update event never redraws: the drawn snapshot stays as it was.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/assessment/spec.md#scenario-the-drawn-snapshot-survives-a-later-edit-to-the-source-assessment
 	 */
 	public function testALaterUpdateEventLeavesTheDrawnSnapshotAlone(): void {
 		$this->seed(

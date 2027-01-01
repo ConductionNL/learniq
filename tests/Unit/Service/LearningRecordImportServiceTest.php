@@ -225,6 +225,7 @@ class LearningRecordImportServiceTest extends TestCase {
 	 * throws rather than saving partial entries.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portable-learning-record/spec.md#scenario-an-unrecognisable-file-fails-closed-without-partial-data
 	 */
 	public function testUnparseableFileSetsErrorMessageAndBlocks(): void {
 		$service = $this->makeService(rawContent: '{not valid json');

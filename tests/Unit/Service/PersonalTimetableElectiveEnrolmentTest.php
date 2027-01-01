@@ -104,6 +104,7 @@ class PersonalTimetableElectiveEnrolmentTest extends TestCase {
 	 * Drama lessons of the cohort that holds them.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-student-choice/spec.md#scenario-a-chosen-elective-appears
 	 */
 	public function testAChosenElectiveAppearsInTheTimetable(): void {
 		$source = $this->createMock(type: TimetableSource::class);
@@ -127,6 +128,7 @@ class PersonalTimetableElectiveEnrolmentTest extends TestCase {
 	 * for the course.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-student-choice/spec.md#scenario-a-withdrawn-enrolment-disappears
 	 */
 	public function testAnEndedEnrolmentBringsNoLessons(): void {
 		foreach (['withdrawn', 'completed', 'failed'] as $lifecycle) {
@@ -149,6 +151,7 @@ class PersonalTimetableElectiveEnrolmentTest extends TestCase {
 	 * A course she attends through her cohort and also through an enrolment lists each lesson once.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-student-choice/spec.md#scenario-no-duplicates
 	 */
 	public function testALessonReachedTwiceIsListedOnce(): void {
 		$source = $this->createMock(type: TimetableSource::class);

@@ -59,6 +59,7 @@ class LearningPlanEvaluationOutcomesTest extends TestCase {
 	 * same-status outcomes, and goals without an id, change nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-coordinator-records-the-evaluation
 	 */
 	public function testOnlyAMappedDifferentStatusChangesAGoal(): void {
 		$goals = [

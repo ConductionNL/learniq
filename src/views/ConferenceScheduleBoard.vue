@@ -5,8 +5,8 @@
  ConferenceScheduleBoard — the coordinator's manual-override board
  (parent-conferences).
 
- A custom view (the "custom view only where a manifest page can't render it"
- exception, matching RolloverWizard): for a selected ConferenceRound, lists
+ The one body section of the declared dashboard page of the same name (the page
+ draws the header): for a selected ConferenceRound, lists
  every `waitlisted` ConferenceSignup together with the unmet teacher-request
  recorded by ConferenceScheduleGenerator (the algorithm records this in
  `notes` — see design.md task 4.4), offers a manual ConferenceSlot creation
@@ -24,8 +24,6 @@
 -->
 <template>
 	<div class="conference-schedule-board lq-board-page">
-		<CnPageHeader :title="t('learniq', 'Conference schedule board')" />
-
 		<CnDetailCard>
 			<div class="conference-schedule-board__toolbar">
 				<NcSelect
@@ -136,7 +134,7 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
+import { CnDetailCard } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -158,7 +156,6 @@ export default {
 
 	components: {
 		CnDetailCard,
-		CnPageHeader,
 		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,

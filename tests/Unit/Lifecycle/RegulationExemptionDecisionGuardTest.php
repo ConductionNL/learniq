@@ -72,6 +72,7 @@ class RegulationExemptionDecisionGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-an-officer-grants-it-with-a-rationale
+	 * @spec   openspec/specs/compliance-exemptions/spec.md#scenario-an-officer-grants-it-with-a-rationale
 	 */
 	public function testAnOfficerGrantsWithARationale(): void {
 		self::assertAllowed($this->guard()->check(self::GRANT, 'grant', 'officer-2'));
@@ -83,6 +84,7 @@ class RegulationExemptionDecisionGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-grant-without-a-rationale-is-refused
+	 * @spec   openspec/specs/compliance-exemptions/spec.md#scenario-grant-without-a-rationale-is-refused
 	 */
 	public function testAGrantWithoutARationaleIsRefused(): void {
 		foreach (['grant', 'reject'] as $action) {
@@ -97,6 +99,7 @@ class RegulationExemptionDecisionGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-a-requester-cannot-grant-their-own-request
+	 * @spec   openspec/specs/compliance-exemptions/spec.md#scenario-a-requester-cannot-grant-their-own-request
 	 */
 	public function testARequesterCannotGrantTheirOwnRequest(): void {
 		$verdict = $this->guard()->check(array_merge(self::GRANT, ['requestedBy' => 'officer-2']), 'grant', 'officer-2');

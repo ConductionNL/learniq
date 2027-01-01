@@ -106,6 +106,7 @@ class PlanninqTimetableSourceTest extends TestCase {
 	 * A cohort's lessons come from planninq in learniq's session shape.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-source/spec.md#scenario-a-cohorts-lessons-come-from-planninq
 	 */
 	public function testCohortLessonsComeFromPlanninq(): void {
 		$source = new PlanninqTimetableSource($this->appManager(true), $this->dispatcher());
@@ -148,6 +149,7 @@ class PlanninqTimetableSourceTest extends TestCase {
 	 * A silent or refusing planninq raises instead of reading as an empty timetable.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-source/spec.md#scenario-planninq-does-not-answer
 	 */
 	public function testSilentOrRefusingPlanninqRaises(): void {
 		foreach (['silent' => 'did not answer', 'refuse' => 'refused'] as $mode => $message) {
@@ -167,6 +169,8 @@ class PlanninqTimetableSourceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-a-resolver-picks-planninq-when-it-is-installed-req-001
+	 * @spec   openspec/specs/timetable-source/spec.md#scenario-planninq-installed
+	 * @spec   openspec/specs/timetable-source/spec.md#scenario-planninq-absent-or-switched-off
 	 */
 	public function testResolverPicksTheSource(): void {
 		$local = new LocalSessionTimetableSource($this->createMock(ObjectService::class));
