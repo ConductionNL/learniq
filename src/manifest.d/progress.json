@@ -3589,8 +3589,7 @@
 						"content": {
 							"label": "Invited",
 							"objectField": "invitationCount",
-							"icon": "AccountMultipleOutline",
-							"emptyText": "0"
+							"icon": "AccountMultipleOutline"
 						}
 					},
 					{
@@ -3600,8 +3599,7 @@
 						"content": {
 							"label": "Answered",
 							"objectField": "responseCount",
-							"icon": "Check",
-							"emptyText": "0"
+							"icon": "Check"
 						}
 					},
 					{
@@ -3614,6 +3612,32 @@
 							"icon": "StarOutline",
 							"emptyText": "Shown from 5 answers, so nobody can be recognised."
 						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "campaign-invited",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "2",
+						"widgetId": "campaign-answered",
+						"gridX": 4,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "3",
+						"widgetId": "campaign-mean",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
 					}
 				]
 			}
