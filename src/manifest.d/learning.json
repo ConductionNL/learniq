@@ -8087,10 +8087,20 @@
 		{
 			"id": "GradeImpactDetail",
 			"route": "/grades/entries/:id/impact",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Grade impact",
-			"component": "GradeImpactDetail",
-			"_note": "Grade impact detail (factor breakdown + override history). Could be type:\"detail\" once secondary panels lift into widgets."
+			"_note": "Grade impact of one GradeEntry. A type:dashboard page with no grid widgets: the page owns the header; the body is ONE kind:'section' widget (GradeImpactDetail) that reads the route :id, because the what-if forecast is computed in the browser and never saved. Could be type:\"detail\" once the forecast lifts into a widget.",
+			"config": {
+				"widgets": [],
+				"layout": [],
+				"bodyWidgets": [
+					{
+						"id": "grade-impact",
+						"component": "GradeImpactDetail",
+						"placement": "after-grid"
+					}
+				]
+			}
 		},
 		{
 			"id": "CourseTemplates",

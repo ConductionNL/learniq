@@ -13,7 +13,8 @@
   is still in the future, i.e. the entry has published but its scheduled
   visibility window (grade-visibility-scheduling) has not opened yet.
 
-  Route param: :id (GradeEntry UUID).
+  Route param: :id (GradeEntry UUID). The one body section of the declared
+  dashboard page of the same name (the page draws the header).
   Uses Options API + direct fetch (no custom Pinia store modules).
 
   SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +41,6 @@
 		<!-- Content -->
 		<template v-else-if="entry">
 			<header class="grade-impact__header">
-				<CnPageHeader :title="t('learniq', 'Grade impact')" />
 				<p class="grade-impact__meta">
 					{{
 						t('learniq', 'Component: {id}', {
@@ -236,7 +236,7 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
+import { CnDetailCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcTextField } from '@nextcloud/vue'
 import { forecastAverage } from '../utils/gradeForecast.js'
@@ -244,7 +244,7 @@ import { readObject, readRequiredObject } from '../utils/registerRequests.js'
 
 export default {
 	name: 'GradeImpactDetail',
-	components: { CnDetailCard, CnPageHeader, NcTextField },
+	components: { CnDetailCard, NcTextField },
 
 	props: {
 		/**
@@ -252,7 +252,7 @@ export default {
 		 */
 		id: {
 			type: String,
-			required: true,
+			default: '',
 		},
 	},
 
@@ -276,6 +276,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The GradeEntry UUID: the prop when the page passes it, else the
+		 * route's :id param (the page mounts this as a dashboard body section).
+		 *
+		 * @return {string}
+		 */
+		entryId() {
+			return this.id || this.$route?.params?.id || ''
+		},
+
 		/**
 		 * The average with the possible next mark, and whether it would pass.
 		 * Computed in the browser from the published grades on the page; never saved.
@@ -409,10 +419,10 @@ export default {
 	},
 
 	watch: {
-		id: {
+		entryId: {
 			immediate: true,
 			/**
-			 * React to the GradeEntry id prop changing by loading all data.
+			 * React to the GradeEntry id changing by loading all data.
 			 *
 			 * @param {string} newId New GradeEntry UUID
 			 * @return {void}

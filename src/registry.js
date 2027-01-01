@@ -665,7 +665,6 @@ export default {
 	MyEvaluationsView: page(MyEvaluationsView),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
-	GradeImpactDetail: page(GradeImpactDetail),
 	GroupTrendHeatmap: page(GroupTrendHeatmap),
 	HourPlanEditor: page(HourPlanEditor),
 	RoomUtilisationReport: page(RoomUtilisationReport),
@@ -787,6 +786,11 @@ export default {
 	// --- Body sections (manifest `config.bodyWidgets`), resolved by
 	//     CnBodySections. Not grid widgets, so not counted by the
 	//     custom-widget ratchet. ---
+	GradeImpactDetail: {
+		kind: 'section',
+		component: GradeImpactDetail,
+		_note: 'Body section of the declarative type:"dashboard" GradeImpactDetail page: the grade, its lifecycle pill, the period average, the final-grade impact and the what-if forecast of one GradeEntry, read with the route :id. A section because the what-if forecast is computed in the browser and never saved.',
+	},
 	AssignmentHandInStatus: {
 		kind: 'section',
 		component: AssignmentHandInStatus,
