@@ -1623,6 +1623,14 @@
 					}
 				],
 				"showRelatedObjects": false,
+				"bodyWidgets": [
+					{
+						"id": "accessibility-conformance",
+						"component": "AccessibilityConformance",
+						"title": "Conformance per WCAG criterion",
+						"placement": "after-data"
+					}
+				],
 				"widgets": [
 					{
 						"id": "statement-facts",

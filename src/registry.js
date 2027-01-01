@@ -33,6 +33,10 @@ const ExamCaseDecisions = lazyComponent(
 	() => import('./components/sections/ExamCaseDecisions.vue'),
 	'ExamCaseDecisions',
 )
+const AccessibilityConformance = lazyComponent(
+	() => import('./components/sections/AccessibilityConformance.vue'),
+	'AccessibilityConformance',
+)
 const CredentialWalletOffer = lazyComponent(
 	() => import('./components/sections/CredentialWalletOffer.vue'),
 	'CredentialWalletOffer',
@@ -832,6 +836,11 @@ export default {
 		kind: 'section',
 		component: ExamCaseDecisions,
 		_note: 'The decision forms on ExemptionCaseDetail and FraudCaseDetail: start the assessment, grant or reject with a rationale, schedule and hold the hearing, decide with a verdict and sanction, dismiss, and withdraw an exemption request. The forms render for the exam board only; withdrawing is open to staff too.',
+	},
+	AccessibilityConformance: {
+		kind: 'section',
+		component: AccessibilityConformance,
+		_note: 'Conformance per WCAG criterion on the declared AccessibilityStatement page: the summary and the criteria the endpoint source attached to the statement; admins and compliance officers record a result through CriterionResultDialog.',
 	},
 	CredentialWalletOffer: {
 		kind: 'section',
