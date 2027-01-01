@@ -1,0 +1,133 @@
+<?php
+
+/**
+ * Tests for the enrolment forecast matrix.
+ *
+ * @category Tests
+ * @package  OCA\Learniq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2027 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Learniq\Tests\Unit\Service;
+
+use InvalidArgumentException;
+use OCA\Learniq\Service\EnrolmentForecastMatrix;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The rates and intake of a scenario as a data-matrix answer, and one cell edit.
+ *
+ * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
+ */
+#[CoversClass(EnrolmentForecastMatrix::class)]
+class EnrolmentForecastMatrixTest extends TestCase {
+
+	private const SCENARIO = [
+		'name' => 'Basis',
+		'rates' => [
+			['programmeId' => 'p-havo', 'programmeYear' => 1, 'upRate' => 0.9, 'repeatRate' => 0.08, 'leaveRate' => 0.02],
+			['programmeId' => 'p-vwo', 'programmeYear' => 2, 'upRate' => 0.85, 'repeatRate' => 0.1],
+		],
+		'intake' => [
+			['programmeId' => 'p-havo', 'expected' => 120],
+		],
+	];
+
+	private const NAMES = ['p-havo' => 'havo', 'p-vwo' => 'vwo'];
+
+	/**
+	 * The rates come out as one row per entry, labelled with the programme and year.
+	 *
+	 * @return void
+	 */
+	public function testTheRatesBecomeOneRowPerEntryWithTheirCells(): void {
+		$matrix = (new EnrolmentForecastMatrix())->matrix(scenario: self::SCENARIO, part: 'rates', programmeNames: self::NAMES);
+
+		$this->assertSame([['id' => '0', 'label' => 'havo 1'], ['id' => '1', 'label' => 'vwo 2']], $matrix['rows']);
+		$this->assertSame([['key' => 'upRate'], ['key' => 'repeatRate'], ['key' => 'leaveRate']], $matrix['columns']);
+		$this->assertSame(['upRate' => 0.9, 'repeatRate' => 0.08, 'leaveRate' => 0.02], $matrix['cells']['0']);
+		$this->assertNull($matrix['cells']['1']['leaveRate'], 'a missing rate is an empty cell');
+	}
+
+	/**
+	 * The intake row carries no programme year, and an unknown programme shows its id.
+	 *
+	 * @return void
+	 */
+	public function testTheIntakeIsLabelledByProgrammeAndFallsBackToTheId(): void {
+		$service = new EnrolmentForecastMatrix();
+
+		$matrix = $service->matrix(scenario: self::SCENARIO, part: 'intake', programmeNames: self::NAMES);
+		$this->assertSame([['id' => '0', 'label' => 'havo']], $matrix['rows']);
+		$this->assertSame(['0' => ['expected' => 120]], $matrix['cells']);
+
+		$unnamed = $service->matrix(scenario: self::SCENARIO, part: 'intake', programmeNames: []);
+		$this->assertSame('p-havo', $unnamed['rows'][0]['label']);
+	}
+
+	/**
+	 * A scenario without entries gives an empty matrix with its columns.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyScenarioGivesAnEmptyMatrix(): void {
+		$matrix = (new EnrolmentForecastMatrix())->matrix(scenario: [], part: 'intake', programmeNames: []);
+
+		$this->assertSame(['rows' => [], 'columns' => [['key' => 'expected']], 'cells' => []], $matrix);
+	}
+
+	/**
+	 * An edit writes only the one cell and keeps the rest of the scenario.
+	 *
+	 * @return void
+	 */
+	public function testAnEditWritesOneCellAndKeepsTheRest(): void {
+		$service = new EnrolmentForecastMatrix();
+
+		$rates = $service->withCell(scenario: self::SCENARIO, part: 'rates', row: '1', column: 'leaveRate', value: '0.05');
+		$this->assertSame(0.05, $rates['rates'][1]['leaveRate']);
+		$this->assertSame(self::SCENARIO['rates'][0], $rates['rates'][0]);
+		$this->assertSame(self::SCENARIO['intake'], $rates['intake']);
+		$this->assertSame('Basis', $rates['name']);
+
+		$intake = $service->withCell(scenario: self::SCENARIO, part: 'intake', row: '0', column: 'expected', value: '140');
+		$this->assertSame(140, $intake['intake'][0]['expected']);
+	}
+
+	/**
+	 * Invalid edits are refused with a reason.
+	 *
+	 * @return void
+	 */
+	public function testInvalidEditsAreRefused(): void {
+		$service = new EnrolmentForecastMatrix();
+		$cases   = [
+			['rates', '0', 'upRate', '1.5', 'A rate is a share from 0 to 1.'],
+			['rates', '0', 'upRate', 'abc', 'A number is required.'],
+			['intake', '0', 'expected', '12.5', 'An intake is a whole number of learners, 0 or more.'],
+			['intake', '0', 'expected', '-1', 'An intake is a whole number of learners, 0 or more.'],
+			['rates', '7', 'upRate', '0.5', 'Unknown row: 7'],
+			['rates', 'x', 'upRate', '0.5', 'Unknown row: x'],
+			['rates', '0', 'expected', '5', 'Unknown column: expected'],
+			['years', '0', 'upRate', '0.5', 'Unknown part: years'],
+		];
+		foreach ($cases as [$part, $row, $column, $value, $message]) {
+			try {
+				$service->withCell(scenario: self::SCENARIO, part: $part, row: $row, column: $column, value: $value);
+				$this->fail('No refusal for '.$part.'/'.$row.'/'.$column.'='.$value);
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame($message, $e->getMessage());
+			}
+		}
+	}
+}
