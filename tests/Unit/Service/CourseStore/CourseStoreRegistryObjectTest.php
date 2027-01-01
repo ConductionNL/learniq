@@ -106,6 +106,7 @@ class CourseStoreRegistryObjectTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/course-management/spec.md
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-teacher-finds-a-shared-course
 	 */
 	public function testASharedHavoCourseCardShowsTitleLineAndAuthor(): void {
 		$package                                  = $this->package();

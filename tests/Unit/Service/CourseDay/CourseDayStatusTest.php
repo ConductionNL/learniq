@@ -45,6 +45,7 @@ class CourseDayStatusTest extends TestCase {
 	 * Four of six is open; the sixth booking makes it go ahead.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-the-sixth-booking
 	 */
 	public function testTheSixthBookingMakesTheDayGoAhead(): void {
 		self::assertSame('open', self::dayStatusOf(['participants' => 4]));

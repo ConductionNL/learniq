@@ -70,6 +70,8 @@ test('no page, menu entry or registry entry is left for App health', () => {
 	assert.equal(/ScholiqAdminHealth/.test(registry), false)
 })
 
+// @spec openspec/specs/navigation/spec.md#scenario-a-former-learning-leaf-still-opens
+// @spec openspec/specs/navigation/spec.md#scenario-former-leaf-routes-remain-directly-deep-linkable
 test('the courses, enrolments and credentials leaves stay deep-linkable', () => {
 	assert.deepEqual(routeOf('Courses'), ['/courses'])
 	assert.deepEqual(routeOf('Enrolments'), ['/enrolments'])
