@@ -459,7 +459,7 @@ export default {
 			} catch (err) {
 				// eslint-disable-next-line no-console
 				console.error('[CourseQualityReport] export error', err)
-				showError(t('learniq', 'The export could not be made.'))
+				showError(this.t('learniq', 'The export could not be made.'))
 			} finally {
 				this.exporting = false
 			}
