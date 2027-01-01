@@ -751,6 +751,7 @@ Sharing is the ADR-023 action `course-package.share` (seed `["admin", "team-lead
 Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (default register `learniq`) and MUST search and resolve shared courses only through OpenRegister's `GenericStoreService`. `GET /api/store/items` MUST answer `{outcome, cards, kinds, builtIn}`; each card MUST carry `slug`, `title`, `description`, `subject`, `level`, `goals`, `language`, `license`, `author`, `version`, `typeName` and `kind`, and nothing else. With no registry configured it MUST answer `not_configured` without a network call.
 
 #### Scenario: No registry configured
+<!-- @e2e exclude covered in part by tests/Unit/Controller/StoreControllerTest.php::testNoRegistryAnswersNotConfiguredWithNoCards (phpunit): the Store search answers the plane's not_configured outcome with an empty card list. Not asserted here: that no request leaves the server, which OpenRegister's GenericStoreService decides -->
 - **GIVEN** `registry_url` is empty for learniq
 - **WHEN** a signed-in user opens the Marketplace page
 - **THEN** the response outcome is `not_configured`, the card list is empty, and no request left the server
