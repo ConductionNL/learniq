@@ -168,6 +168,23 @@ class StoreControllerTest extends TestCase {
 	}//end testSearchGoesThroughTheStorePlane()
 
 	/**
+	 * Without a registry the plane's not_configured answer reaches the page as it is, with no cards.
+	 *
+	 * @return void
+	 * @spec   openspec/specs/course-management/spec.md#scenario-no-registry-configured
+	 */
+	public function testNoRegistryAnswersNotConfiguredWithNoCards(): void {
+		$this->storeService->expects(self::once())->method('search')
+			->willReturn(['outcome' => 'not_configured', 'cards' => []]);
+
+		$response = $this->controller(true, ['q' => 'betoog'])->search();
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame('not_configured', $response->getData()['outcome']);
+		self::assertSame([], $response->getData()['cards']);
+	}//end testNoRegistryAnswersNotConfiguredWithNoCards()
+
+	/**
 	 * A plane failure is a generic unreachable outcome, never an error body.
 	 *
 	 * @return void
