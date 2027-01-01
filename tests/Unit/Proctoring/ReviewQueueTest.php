@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Proctoring;
 
+use OCA\Learniq\Proctoring\FlagDecision;
+use OCA\Learniq\Proctoring\ReviewContext;
 use OCA\Learniq\Proctoring\ReviewQueue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -27,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  * Rows are one per pending flag; a decision changes exactly one pending flag.
  */
 #[CoversClass(ReviewQueue::class)]
+#[CoversClass(ReviewContext::class)]
+#[CoversClass(FlagDecision::class)]
 class ReviewQueueTest extends TestCase {
 
 	/**
@@ -87,7 +91,7 @@ class ReviewQueueTest extends TestCase {
 	public function testDecidedFlagsChangesOnlyTheNamedFlag(): void {
 		$session = $this->sessions()[0];
 
-		$flags = (new ReviewQueue())->decidedFlags(session: $session, flagId: 'f-1', decision: 'annulled');
+		$flags = (new ReviewQueue())->decidedFlags(session: $session, decision: new FlagDecision(flagId: 'f-1', decision: 'annulled'));
 
 		$this->assertNotNull($flags);
 		$this->assertSame('annulled', $flags[0]['reviewDecision']);
@@ -101,10 +105,10 @@ class ReviewQueueTest extends TestCase {
 		$queue = new ReviewQueue();
 		$session = $this->sessions()[0];
 
-		$this->assertNull($queue->decidedFlags(session: $session, flagId: 'f-2', decision: 'annulled'));
-		$this->assertNull($queue->decidedFlags(session: $session, flagId: 'nope', decision: 'allowed'));
-		$this->assertNull($queue->decidedFlags(session: $session, flagId: 'f-1', decision: 'pending'));
-		$this->assertNull($queue->decidedFlags(session: $session, flagId: '', decision: 'allowed'));
+		$this->assertNull($queue->decidedFlags(session: $session, decision: new FlagDecision(flagId: 'f-2', decision: 'annulled')));
+		$this->assertNull($queue->decidedFlags(session: $session, decision: new FlagDecision(flagId: 'nope', decision: 'allowed')));
+		$this->assertNull($queue->decidedFlags(session: $session, decision: new FlagDecision(flagId: 'f-1', decision: 'pending')));
+		$this->assertNull($queue->decidedFlags(session: $session, decision: new FlagDecision(flagId: '', decision: 'allowed')));
 	}
 
 	/**
@@ -127,9 +131,11 @@ class ReviewQueueTest extends TestCase {
 
 		$rows = $queue->withContext(
 			rows: $rows,
-			results: ['r-1' => ['assessmentId' => 'e-1', 'startedAt' => '2026-12-01T09:53:30Z']],
-			titles: ['e-1' => 'Final exam'],
-			names: ['anna' => 'Anna de Vries', 'bram' => ' '],
+			context: new ReviewContext(
+				results: ['r-1' => ['assessmentId' => 'e-1', 'startedAt' => '2026-12-01T09:53:30Z']],
+				titles: ['e-1' => 'Final exam'],
+				names: ['anna' => 'Anna de Vries', 'bram' => ' '],
+			),
 		);
 
 		$this->assertSame('Final exam', $rows[1]['assessmentTitle']);
@@ -149,9 +155,10 @@ class ReviewQueueTest extends TestCase {
 
 		$rows = $queue->withContext(
 			rows: $rows,
-			results: ['r' => ['assessmentTitle' => 'Quiz', 'assessmentId' => 'e', 'startedAt' => '2026-12-01T10:00:00Z']],
-			titles: ['e' => 'Other'],
-			names: [],
+			context: new ReviewContext(
+				results: ['r' => ['assessmentTitle' => 'Quiz', 'assessmentId' => 'e', 'startedAt' => '2026-12-01T10:00:00Z']],
+				titles: ['e' => 'Other'],
+			),
 		);
 
 		$this->assertSame('Quiz', $rows[0]['assessmentTitle']);

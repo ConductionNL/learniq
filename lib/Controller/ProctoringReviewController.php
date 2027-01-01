@@ -33,6 +33,8 @@ namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Listener\ProctoringFlagReviewGuard;
+use OCA\Learniq\Proctoring\FlagDecision;
+use OCA\Learniq\Proctoring\ReviewContextReader;
 use OCA\Learniq\Proctoring\ReviewQueue;
 use OCA\Learniq\Proctoring\ReviewSessions;
 use OCP\AppFramework\Controller;
@@ -42,7 +44,6 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserManager;
 use OCP\IUserSession;
 use Throwable;
 
@@ -58,20 +59,20 @@ class ProctoringReviewController extends Controller
     /**
      * Constructor.
      *
-     * @param IRequest       $request      The request.
-     * @param IUserSession   $userSession  The caller.
-     * @param IGroupManager  $groupManager Staff and admin checks.
-     * @param IUserManager   $userManager  Learners' display names.
-     * @param ReviewSessions $sessions     OpenRegister reads and the save.
-     * @param ReviewQueue    $queue        Rows and decisions.
+     * @param IRequest            $request      The request.
+     * @param IUserSession        $userSession  The caller.
+     * @param IGroupManager       $groupManager Staff and admin checks.
+     * @param ReviewSessions      $sessions     OpenRegister reads and the save.
+     * @param ReviewQueue         $queue        Rows and decisions.
+     * @param ReviewContextReader $context      Names, titles and start times.
      */
     public function __construct(
         IRequest $request,
         private readonly IUserSession $userSession,
         private readonly IGroupManager $groupManager,
-        private readonly IUserManager $userManager,
         private readonly ReviewSessions $sessions,
         private readonly ReviewQueue $queue,
+        private readonly ReviewContextReader $context,
     ) {
         parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -96,29 +97,28 @@ class ProctoringReviewController extends Controller
 
         $sessions = $this->sessions->sessions();
         if ($sessions === null) {
-            return new JSONResponse(data: ['error' => 'Proctoring sessions could not be read.'], statusCode: Http::STATUS_BAD_GATEWAY);
+            return $this->error(message: 'Proctoring sessions could not be read.', status: Http::STATUS_BAD_GATEWAY);
         }
 
         $rows = $this->queue->rows(sessions: $sessions);
 
-        return new JSONResponse(data: ['results' => $this->withContext(rows: $rows)]);
+        return new JSONResponse(data: ['results' => $this->queue->withContext(rows: $rows, context: $this->context->read(rows: $rows))]);
 
     }//end index()
 
 
     /**
-     * Decide one pending flag: `allowed` or `annulled`.
+     * Decide one pending flag; the body's `decision` is `allowed` or `annulled`.
      *
      * @param string $sessionId The session id.
      * @param string $flagId    The flag id.
-     * @param string $decision  `allowed` or `annulled`.
      *
      * @return JSONResponse The decided flag, or an error.
      *
      * @spec openspec/specs/assessment/spec.md#requirement-staff-reach-the-proctoring-flag-review-page
      */
     #[NoAdminRequired]
-    public function decide(string $sessionId, string $flagId, string $decision=''): JSONResponse
+    public function decide(string $sessionId, string $flagId): JSONResponse
     {
         $denied = $this->deniedToStaff();
         if ($denied !== null) {
@@ -127,29 +127,42 @@ class ProctoringReviewController extends Controller
 
         $session = $this->sessions->one(schema: ReviewSessions::SESSION, id: $sessionId);
         if ($session === null) {
-            return new JSONResponse(data: ['error' => 'Proctoring session not found.'], statusCode: Http::STATUS_NOT_FOUND);
+            return $this->error(message: 'Proctoring session not found.', status: Http::STATUS_NOT_FOUND);
         }
 
-        $flags = $this->queue->decidedFlags(session: $session, flagId: $flagId, decision: $decision);
-        if ($flags === null) {
-            return new JSONResponse(
-                data: ['error' => 'This flag cannot be decided: it is unknown, already decided, or the decision is not allow or annul.'],
-                statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-            );
-        }
+        $decision = new FlagDecision(flagId: $flagId, decision: (string) $this->request->getParam('decision', ''));
 
-        try {
-            $this->sessions->saveFlags(sessionId: $sessionId, session: $session, flags: $flags);
-        } catch (Throwable $e) {
-            return new JSONResponse(
-                data: ['error' => 'The decision was not saved: '.$e->getMessage()],
-                statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-            );
-        }
-
-        return new JSONResponse(data: ['sessionId' => $sessionId, 'flagId' => $flagId, 'reviewDecision' => $decision]);
+        return $this->record(session: $session, decision: $decision);
 
     }//end decide()
+
+
+    /**
+     * Save the decision on the session, or say why it cannot be.
+     *
+     * @param array<string, mixed> $session  The stored session.
+     * @param FlagDecision         $decision The flag and the decision.
+     *
+     * @return JSONResponse The decided flag, or an error.
+     */
+    private function record(array $session, FlagDecision $decision): JSONResponse
+    {
+        $flags = $this->queue->decidedFlags(session: $session, decision: $decision);
+        if ($flags === null) {
+            $message = 'This flag cannot be decided: it is unknown, already decided, or the decision is not allow or annul.';
+            return $this->error(message: $message, status: Http::STATUS_UNPROCESSABLE_ENTITY);
+        }
+
+        $session['flags'] = $flags;
+        try {
+            $this->sessions->save(sessionId: $this->queue->idOf(session: $session), session: $session);
+        } catch (Throwable $e) {
+            return $this->error(message: 'The decision was not saved: '.$e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
+        }
+
+        return new JSONResponse(data: ['flagId' => $decision->flagId, 'reviewDecision' => $decision->decision]);
+
+    }//end record()
 
 
     /**
@@ -161,57 +174,48 @@ class ProctoringReviewController extends Controller
     {
         $user = $this->userSession->getUser();
         if ($user === null) {
-            return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+            return $this->error(message: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
         }
 
-        $uid = $user->getUID();
-        if ($this->groupManager->isAdmin($uid) === true) {
-            return null;
+        if ($this->isStaff(uid: $user->getUID()) === false) {
+            return $this->error(message: 'Only an instructor or compliance officer can review proctoring flags.', status: Http::STATUS_FORBIDDEN);
         }
 
-        foreach (ProctoringFlagReviewGuard::STAFF_GROUPS as $group) {
-            if ($this->groupManager->isInGroup($uid, $group) === true) {
-                return null;
-            }
-        }
-
-        return new JSONResponse(
-            data: ['error' => 'Only an instructor or compliance officer can review proctoring flags.'],
-            statusCode: Http::STATUS_FORBIDDEN
-        );
+        return null;
 
     }//end deniedToStaff()
 
 
     /**
-     * The rows with names, titles and minutes, each looked up once.
+     * Whether the user is an admin or in a staff group.
      *
-     * @param array<int, array<string, mixed>> $rows Rows from the queue.
+     * @param string $uid The user id.
      *
-     * @return array<int, array<string, mixed>> The rows with context.
+     * @return bool True for staff.
      */
-    private function withContext(array $rows): array
+    private function isStaff(string $uid): bool
     {
-        $results = [];
-        $titles  = [];
-        $names   = [];
-        foreach ($rows as $row) {
-            $resultId = $row['assessmentResultId'];
-            if ($resultId !== '' && array_key_exists($resultId, $results) === false) {
-                $results[$resultId] = ($this->sessions->one(schema: ReviewSessions::RESULT, id: $resultId) ?? []);
-                $examId = (string) ($results[$resultId]['assessmentId'] ?? '');
-                if ($examId !== '' && array_key_exists($examId, $titles) === false) {
-                    $titles[$examId] = (string) ($this->sessions->one(schema: ReviewSessions::EXAM, id: $examId)['title'] ?? '');
-                }
-            }
+        $groups = array_filter(
+            ProctoringFlagReviewGuard::STAFF_GROUPS,
+            fn (string $group): bool => $this->groupManager->isInGroup($uid, $group)
+        );
 
-            $uid = $row['learnerId'];
-            if ($uid !== '' && array_key_exists($uid, $names) === false) {
-                $names[$uid] = (string) ($this->userManager->getDisplayName($uid) ?? '');
-            }
-        }
+        return $this->groupManager->isAdmin($uid) === true || $groups !== [];
 
-        return $this->queue->withContext(rows: $rows, results: $results, titles: $titles, names: $names);
+    }//end isStaff()
 
-    }//end withContext()
+
+    /**
+     * An error response.
+     *
+     * @param string $message What went wrong.
+     * @param int    $status  The HTTP status.
+     *
+     * @return JSONResponse The response.
+     */
+    private function error(string $message, int $status): JSONResponse
+    {
+        return new JSONResponse(data: ['error' => $message], statusCode: $status);
+
+    }//end error()
 }//end class

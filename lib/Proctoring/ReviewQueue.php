@@ -41,8 +41,6 @@ class ReviewQueue
 
     public const PENDING = 'pending';
 
-    public const DECISIONS = ['allowed', 'annulled'];
-
 
     /**
      * One row per pending flag, oldest flag first.
@@ -57,28 +55,7 @@ class ReviewQueue
     {
         $rows = [];
         foreach ($sessions as $session) {
-            $sessionId = $this->idOf(session: $session);
-            if ($sessionId === '') {
-                continue;
-            }
-
-            foreach ($this->flagsOf(session: $session) as $flag) {
-                $flagId = (string) ($flag['flagId'] ?? '');
-                if ($flagId === '' || $this->isPending(flag: $flag) === false) {
-                    continue;
-                }
-
-                $rows[] = [
-                    'id'                 => $sessionId.'--'.$flagId,
-                    'sessionId'          => $sessionId,
-                    'flagId'             => $flagId,
-                    'kind'               => (string) ($flag['kind'] ?? ''),
-                    'occurredAt'         => $flag['occurredAt'] ?? null,
-                    'learnerId'          => (string) ($session['learnerId'] ?? ''),
-                    'provider'           => (string) ($session['provider'] ?? ''),
-                    'assessmentResultId' => (string) ($session['assessmentResultId'] ?? ''),
-                ];
-            }
+            array_push($rows, ...$this->sessionRows(session: $session));
         }
 
         usort(
@@ -92,40 +69,23 @@ class ReviewQueue
 
 
     /**
-     * The rows with what a reviewer reads: the learner's name, the
-     * assessment's title and the whole minutes since the attempt started.
-     * A lookup that is missing leaves the id, and no minutes.
+     * The rows with the learner's name, the assessment's title and the whole
+     * minutes since the attempt started. A missing lookup leaves the id.
      *
-     * @param array<int, array<string, mixed>>    $rows    Rows from rows().
-     * @param array<string, array<string, mixed>> $results Assessment results by id.
-     * @param array<string, string>               $titles  Assessment titles by assessment id.
-     * @param array<string, string>               $names   Display names by user id.
+     * @param array<int, array<string, mixed>> $rows    Rows from rows().
+     * @param ReviewContext                    $context The lookups.
      *
      * @return array<int, array<string, mixed>> The rows with context.
      *
      * @spec openspec/specs/assessment/spec.md#requirement-staff-reach-the-proctoring-flag-review-page
      */
-    public function withContext(array $rows, array $results, array $titles, array $names): array
+    public function withContext(array $rows, ReviewContext $context): array
     {
         foreach ($rows as $index => $row) {
-            $result = ($results[$row['assessmentResultId']] ?? []);
-            $title  = (string) ($result['assessmentTitle'] ?? '');
-            if ($title === '') {
-                $title = ($titles[(string) ($result['assessmentId'] ?? '')] ?? '');
-            }
-
-            $name = ($names[$row['learnerId']] ?? '');
-            if ($title === '') {
-                $title = $row['assessmentResultId'];
-            }
-
-            if (trim($name) === '') {
-                $name = $row['learnerId'];
-            }
-
-            $rows[$index]['assessmentTitle'] = $title;
-            $rows[$index]['learnerName']     = $name;
-            $rows[$index]['minutesIn']       = $this->minutesIn(occurredAt: $row['occurredAt'], startedAt: ($result['startedAt'] ?? null));
+            $rows[$index]['assessmentTitle'] = $context->titleFor(row: $row);
+            $rows[$index]['learnerName']     = $context->nameFor(row: $row);
+            $started = $context->startedAtFor(row: $row);
+            $rows[$index]['minutesIn'] = $this->minutesIn(occurredAt: ($row['occurredAt'] ?? null), startedAt: $started);
         }
 
         return $rows;
@@ -134,66 +94,25 @@ class ReviewQueue
 
 
     /**
-     * Whole minutes from the start of the attempt to the flag, or null.
-     *
-     * @param mixed $occurredAt When the flag happened.
-     * @param mixed $startedAt  When the attempt started.
-     *
-     * @return int|null The minutes, or null when either is missing or the flag came first.
-     */
-    private function minutesIn(mixed $occurredAt, mixed $startedAt): ?int
-    {
-        if (is_string($occurredAt) === false || is_string($startedAt) === false) {
-            return null;
-        }
-
-        $flag  = strtotime($occurredAt);
-        $start = strtotime($startedAt);
-        if ($flag === false || $start === false || $flag < $start) {
-            return null;
-        }
-
-        return intdiv(($flag - $start), 60);
-
-    }//end minutesIn()
-
-
-    /**
      * The session's flags with one pending flag decided, or null when the
      * decision is not allowed or annulled, or the flag is missing or decided.
      *
      * @param array<string, mixed> $session  The stored ProctoringSession.
-     * @param string               $flagId   The flag to decide.
-     * @param string               $decision `allowed` or `annulled`.
+     * @param FlagDecision         $decision The flag and the decision.
      *
      * @return array<int, array<string, mixed>>|null The flags to save.
      *
      * @spec openspec/specs/assessment/spec.md#requirement-staff-reach-the-proctoring-flag-review-page
      */
-    public function decidedFlags(array $session, string $flagId, string $decision): ?array
+    public function decidedFlags(array $session, FlagDecision $decision): ?array
     {
-        if (in_array($decision, self::DECISIONS, true) === false) {
+        $flags = $this->flagsOf(session: $session);
+        $index = $this->pendingIndex(flags: $flags, flagId: $decision->flagId);
+        if ($decision->isValid() === false || $index === null) {
             return null;
         }
 
-        $found = false;
-        $flags = [];
-        foreach ($this->flagsOf(session: $session) as $flag) {
-            if ((string) ($flag['flagId'] ?? '') === $flagId && $flagId !== '') {
-                if ($this->isPending(flag: $flag) === false) {
-                    return null;
-                }
-
-                $flag['reviewDecision'] = $decision;
-                $found = true;
-            }
-
-            $flags[] = $flag;
-        }
-
-        if ($found === false) {
-            return null;
-        }
+        $flags[$index]['reviewDecision'] = $decision->decision;
 
         return $flags;
 
@@ -212,19 +131,136 @@ class ReviewQueue
     public function idOf(array $session): string
     {
         $self = $session['@self'] ?? [];
-        if (is_array($self) === true && is_string($self['id'] ?? null) === true && $self['id'] !== '') {
-            return $self['id'];
+        if (is_array($self) === false) {
+            $self = [];
         }
 
-        foreach (['id', 'uuid'] as $key) {
-            if (is_string($session[$key] ?? null) === true && $session[$key] !== '') {
-                return $session[$key];
+        foreach ([($self['id'] ?? null), ($session['id'] ?? null), ($session['uuid'] ?? null)] as $candidate) {
+            if (is_string($candidate) === true && $candidate !== '') {
+                return $candidate;
             }
         }
 
         return '';
 
     }//end idOf()
+
+
+    /**
+     * The rows of one session: one per pending flag with an id.
+     *
+     * @param array<string, mixed> $session The session.
+     *
+     * @return array<int, array<string, mixed>> The rows.
+     */
+    private function sessionRows(array $session): array
+    {
+        if ($this->idOf(session: $session) === '') {
+            return [];
+        }
+
+        $rows = [];
+        foreach ($this->flagsOf(session: $session) as $flag) {
+            if ((string) ($flag['flagId'] ?? '') !== '' && $this->isPending(flag: $flag) === true) {
+                $rows[] = $this->row(session: $session, flag: $flag);
+            }
+        }
+
+        return $rows;
+
+    }//end sessionRows()
+
+
+    /**
+     * The row of one flag.
+     *
+     * @param array<string, mixed> $session The session.
+     * @param array<string, mixed> $flag    The flag.
+     *
+     * @return array<string, mixed> The row.
+     */
+    private function row(array $session, array $flag): array
+    {
+        $sessionId = $this->idOf(session: $session);
+        $flagId    = (string) $flag['flagId'];
+
+        return [
+            'id'                 => $sessionId.'--'.$flagId,
+            'sessionId'          => $sessionId,
+            'flagId'             => $flagId,
+            'kind'               => (string) ($flag['kind'] ?? ''),
+            'occurredAt'         => ($flag['occurredAt'] ?? null),
+            'learnerId'          => (string) ($session['learnerId'] ?? ''),
+            'provider'           => (string) ($session['provider'] ?? ''),
+            'assessmentResultId' => (string) ($session['assessmentResultId'] ?? ''),
+        ];
+
+    }//end row()
+
+
+    /**
+     * The index of the pending flag with this id, or null.
+     *
+     * @param array<int, array<string, mixed>> $flags  The flags.
+     * @param string                           $flagId The flag id.
+     *
+     * @return int|null The index.
+     */
+    private function pendingIndex(array $flags, string $flagId): ?int
+    {
+        foreach ($flags as $index => $flag) {
+            if ($flagId !== '' && (string) ($flag['flagId'] ?? '') === $flagId && $this->isPending(flag: $flag) === true) {
+                return $index;
+            }
+        }
+
+        return null;
+
+    }//end pendingIndex()
+
+
+    /**
+     * Whole minutes from the start of the attempt to the flag, or null.
+     *
+     * @param mixed $occurredAt When the flag happened.
+     * @param mixed $startedAt  When the attempt started.
+     *
+     * @return int|null The minutes, or null when either is missing or the flag came first.
+     */
+    private function minutesIn(mixed $occurredAt, mixed $startedAt): ?int
+    {
+        $flag  = $this->timestamp(value: $occurredAt);
+        $start = $this->timestamp(value: $startedAt);
+        if ($flag === null || $start === null || $flag < $start) {
+            return null;
+        }
+
+        return intdiv(($flag - $start), 60);
+
+    }//end minutesIn()
+
+
+    /**
+     * A time string as a Unix timestamp, or null.
+     *
+     * @param mixed $value The stored time.
+     *
+     * @return int|null The timestamp.
+     */
+    private function timestamp(mixed $value): ?int
+    {
+        if (is_string($value) === false) {
+            return null;
+        }
+
+        $time = strtotime($value);
+        if ($time === false) {
+            return null;
+        }
+
+        return $time;
+
+    }//end timestamp()
 
 
     /**

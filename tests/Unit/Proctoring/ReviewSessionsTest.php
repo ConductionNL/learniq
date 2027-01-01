@@ -82,9 +82,9 @@ class ReviewSessionsTest extends TestCase {
 	}
 
 	/**
-	 * A save sends the new flags for the session's uuid, without its @self block.
+	 * A save sends the session for its uuid, without its @self block.
 	 */
-	public function testSaveFlagsWritesTheFlagsToTheSession(): void {
+	public function testSaveWritesTheSession(): void {
 		$entity = $this->createStub(ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 's-1', 'flags' => [['flagId' => 'f', 'reviewDecision' => 'allowed']]]);
 		$objects = $this->createMock(ObjectService::class);
@@ -96,10 +96,9 @@ class ReviewSessionsTest extends TestCase {
 			->willReturn($entity);
 		$sessions = new ReviewSessions(objectService: $objects, logger: $this->createStub(LoggerInterface::class));
 
-		$saved = $sessions->saveFlags(
+		$saved = $sessions->save(
 			sessionId: 's-1',
-			session: ['@self' => ['id' => 's-1'], 'learnerId' => 'anna', 'flags' => []],
-			flags: [['flagId' => 'f', 'reviewDecision' => 'allowed']],
+			session: ['@self' => ['id' => 's-1'], 'learnerId' => 'anna', 'flags' => [['flagId' => 'f', 'reviewDecision' => 'allowed']]],
 		);
 
 		$this->assertSame('allowed', $saved['flags'][0]['reviewDecision']);
