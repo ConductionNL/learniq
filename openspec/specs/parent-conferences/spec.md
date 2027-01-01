@@ -369,11 +369,13 @@ The conference rounds, conference slots and school calendar lists MUST declare t
 - **GIVEN** a round whose lifecycle is `booking-closed`
 - **WHEN** a teacher reads the list of rounds in Dutch
 - **THEN** the status reads "Boeken gesloten"
+<!-- @e2e exclude covered by tests/unit-js/conferenceScreensReadWords.test.mjs 'a round\'s status reads as a word: booking-closed reads "Boeken gesloten" in the round list' (node unit test, npm run test:js-unit): the round list shows its status and the schema label translates to the Dutch word -->
 
 #### Scenario: The school calendar reads dates
 - **GIVEN** a school event that starts at "2025-12-18T17:30:00+01:00"
 - **WHEN** a coordinator opens the school calendar
 - **THEN** the start reads as a date, not as the stored timestamp
+<!-- @e2e exclude covered in part by tests/unit-js/conferenceScreensReadWords.test.mjs 'the school calendar reads its dates as dates' (node unit test, npm run test:js-unit): the calendar page formats its start and end columns as dates; the rendered text needs a browser -->
 
 ### Requirement: The teacher availability list reads words
 The teacher availability list MUST show the round by name, the teacher by display name, the free time blocks as days and times in the reader's language and time zone, and the status as a label. It MUST NOT show the round's uuid, the teacher's user id or the stored JSON of the blocks. The server MUST write the teacher's display name on the availability on every create and update, replacing a value a client sends, and an upgrade MUST write it on stored availabilities.

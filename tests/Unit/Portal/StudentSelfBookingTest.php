@@ -106,6 +106,8 @@ class StudentSelfBookingTest extends TestCase {
 	 * moment and "Kies een tijd" button, nothing it works out itself.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fenna-reads-her-mentors-message-and-chooses-a-time
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-parent-evening-sends-no-pupil-message
 	 */
 	public function testHerInvitationIsAMessageWithChooseATimeUnderIt(): void {
 		$notices = (new StudentSelfBooking())->conferenceCollections()[1];

@@ -58,6 +58,7 @@ class CurriculumCoverageRegisterTest extends TestCase {
 	 * description that keeps coverage apart from attainment.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-teacher-reads-coverage-a-learner-does-not
 	 */
 	public function testCoverageSchemaIsReadOnlyStaffOnlyAndLifecycleFree(): void {
 		self::assertSame('curriculum-coverage', $this->schema['slug']);

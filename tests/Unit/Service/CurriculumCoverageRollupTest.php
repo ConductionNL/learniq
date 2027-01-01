@@ -217,6 +217,7 @@ class CurriculumCoverageRollupTest extends TestCase {
 	 * without nulls and with an integer zero.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-recompute-writes-only-what-changed-and-removes-vanished-buckets
 	 */
 	public function testRecomputeUpsertsOnlyChangedRows(): void {
 		$this->seedOneGoal();

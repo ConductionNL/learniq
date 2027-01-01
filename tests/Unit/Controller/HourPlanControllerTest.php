@@ -52,6 +52,7 @@ class HourPlanControllerTest extends TestCase {
 	 * @param string            $today  Today, `Y-m-d`.
 	 * @param string            $start  The school's `school_year_start`.
 	 * @param string|null       $asked  The year forYear must be asked for, or null for any.
+	 * @param string            $course The course name of the one activity.
 	 *
 	 * @return HourPlanController
 	 */
@@ -60,7 +61,8 @@ class HourPlanControllerTest extends TestCase {
 		array $groups = [],
 		string $today = '2026-10-21',
 		string $start = '08-01',
-		?string $asked = null
+		?string $asked = null,
+		string $course = 'Welding, basic'
 	): HourPlanController {
 		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
@@ -96,7 +98,7 @@ class HourPlanControllerTest extends TestCase {
 						'cohortId'      => 'c-mv2a',
 						'cohortName'    => 'MV2A',
 						'programmeYear' => 2,
-						'courseName'    => 'Welding, basic',
+						'courseName'    => $course,
 						'periodCode'    => 'P1',
 						'contactHours'  => 40,
 						'otherHours'    => 0,
@@ -267,6 +269,29 @@ class HourPlanControllerTest extends TestCase {
 			actual: $response->render()
 		);
 	}//end testStaffDownloadsTheActivitiesAsCsv()
+
+	/**
+	 * A course name a spreadsheet would run as a formula is written as text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+	 */
+	public function testACellThatLeadsWithAFormulaCharacterIsNeutralised(): void {
+		$cells = [
+			'=1+1'   => "'=1+1",
+			'+SUM(A)' => "'+SUM(A)",
+			'-2+3'   => "'-2+3",
+			'@cmd'   => "'@cmd",
+			"\tx"    => "'\tx",
+			"\rx"    => "\"'\rx\"",
+		];
+		foreach ($cells as $course => $written) {
+			$response = $this->controller(uid: 'coord', groups: ['instructors'], course: $course)->activitiesCsv(academicYear: '2026-2027');
+			$rows     = explode(separator: "\n", string: $response->render());
+			self::assertStringContainsString(needle: ','.$written.',P1,', haystack: $rows[1]);
+		}
+	}//end testACellThatLeadsWithAFormulaCharacterIsNeutralised()
 
 	/**
 	 * The CSV is refused as the list is: a learner, no caller, an unreadable year.

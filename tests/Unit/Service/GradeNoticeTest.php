@@ -97,6 +97,7 @@ class GradeNoticeTest extends TestCase {
 	 * The board's line and text (vaartveld/Berichten); the spec's e2e exclusion names this test.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fenna-reads-her-english-reading-test
 	 */
 	public function testTheBoardsMessage(): void {
 		$notice = new GradeNotice();
@@ -109,6 +110,7 @@ class GradeNoticeTest extends TestCase {
 	 * A judgement in words names no number; a missing average leaves its sentence out. The spec's e2e exclusion names this test.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-judgement-in-words-names-no-number
 	 */
 	public function testWordsAndAMissingAverage(): void {
 		$notice = new GradeNotice();

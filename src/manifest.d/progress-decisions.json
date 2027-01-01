@@ -17,7 +17,7 @@
 					"id": "BsaRiskDashboardMenu",
 					"label": "Risk dashboard",
 					"icon": "ViewDashboardOutline",
-					"route": "BsaRiskDashboard",
+					"route": "BsaProgressFlags",
 					"order": 610,
 					"visibleIf": {
 						"user.primaryRole": {
@@ -396,6 +396,27 @@
 				"register": "learniq",
 				"schema": "bsa-progress-flag",
 				"readOnly": true,
+				"defaultFilters": {
+					"lifecycle": "open"
+				},
+				"actions": [
+					{
+						"id": "draft-warning",
+						"label": "Draft warning",
+						"icon": "FileDocumentEditOutline",
+						"handler": "navigate",
+						"route": "BsaWarningDetail",
+						"params": {
+							"id": "new"
+						},
+						"query": {
+							"learnerId": "{learnerId}",
+							"programmeId": "{programmeId}",
+							"academicYear": "{academicYear}",
+							"bsaProgressFlagId": "{id}"
+						}
+					}
+				],
 				"columns": [
 					{
 						"key": "learnerId",
@@ -867,14 +888,6 @@
 					}
 				]
 			}
-		},
-		{
-			"id": "BsaRiskDashboard",
-			"route": "/study-progress/risk-dashboard",
-			"type": "custom",
-			"title": "BSA risk dashboard",
-			"component": "BsaRiskDashboard",
-			"_note": "bsa-study-progress-guard (story bsa-risico-dashboard, 10071): the one genuine custom-view exception for study-progress — a coordinator/study-advisor view of open BsaProgressFlags against their trajectory's norm/window, with a link to draft a BsaWarning for a listed learner. Every other study-progress object is declarative index/detail pages."
 		}
 	]
 }

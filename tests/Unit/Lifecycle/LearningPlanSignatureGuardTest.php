@@ -143,6 +143,7 @@ class LearningPlanSignatureGuardTest extends TestCase {
 	 * A co-sign by a parent on the learner's own profile counts.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-co-sign-by-the-learners-parent-activates-the-plan
 	 */
 	public function testACoSignByAParentOnTheLearnersProfileActivatesThePlan(): void {
 		$this->store->rows['signature'] = [
@@ -167,6 +168,7 @@ class LearningPlanSignatureGuardTest extends TestCase {
 	 * A co-sign by someone who is a parent of another learner does not count.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-co-sign-by-another-pupils-parent-is-refused
 	 */
 	public function testACoSignByAParentOfAnotherLearnerIsRefused(): void {
 		$this->store->rows['signature'] = [
@@ -181,6 +183,7 @@ class LearningPlanSignatureGuardTest extends TestCase {
 	 * The template is found, so its required signers apply: no signatures, no activation.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-plan-without-the-required-signatures-stays-in-draft
 	 */
 	public function testAPlanWithoutSignaturesStaysInDraftWhenTheTemplateRequiresThem(): void {
 		$this->store->rows['signature'] = [];
@@ -195,6 +198,7 @@ class LearningPlanSignatureGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#requirement-the-learners-own-signature-is-required-and-counted-when-the-template-asks-for-it
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-plan-waits-for-the-learners-own-signature
 	 */
 	public function testAPlanWaitsForTheLearnersOwnSignature(): void {
 		$this->store->rows['learning-plan-template'][0]['requiredSignerRoles'] = ['learner', 'parent', 'coordinator'];

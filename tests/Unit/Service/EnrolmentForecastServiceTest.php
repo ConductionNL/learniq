@@ -115,6 +115,7 @@ class EnrolmentForecastServiceTest extends TestCase {
 	 * Rates that do not add up to one are refused, naming the programme year.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/student-analytics/spec.md#scenario-rates-that-do-not-add-up-are-refused
 	 */
 	public function testRatesMustAddUpToOne(): void {
 		$this->expectException(InvalidArgumentException::class);

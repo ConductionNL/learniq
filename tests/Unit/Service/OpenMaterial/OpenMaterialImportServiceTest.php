@@ -112,6 +112,7 @@ class OpenMaterialImportServiceTest extends TestCase {
 	 * The spec's scenario: a linked Wikiwijs arrangement stores its attribution.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/open-learning-material/spec.md#scenario-a-linked-wikiwijs-arrangement-stores-its-attribution
 	 */
 	public function testALinkedArrangementStoresItsAttribution(): void {
 		$this->client->method('find')->willReturn(self::WIKIWIJS);
@@ -150,6 +151,7 @@ class OpenMaterialImportServiceTest extends TestCase {
 	 * An ND record without a mode becomes a link with no file.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/open-learning-material/spec.md#scenario-a-no-derivatives-record-can-only-be-linked
 	 */
 	public function testANoDerivativesRecordIsLinked(): void {
 		$this->client->method('find')->willReturn($this->openPdf(licence: 'CC-BY-NC-ND-3.0'));
@@ -165,6 +167,7 @@ class OpenMaterialImportServiceTest extends TestCase {
 	 * The spec's scenario: a restricted file never lands.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/open-learning-material/spec.md#scenario-a-restricted-file-never-lands
 	 */
 	public function testARestrictedFileNeverLands(): void {
 		$this->client->method('find')->willReturn(array_merge($this->openPdf(licence: 'CC-BY-4.0'), ['accessRights' => 'RestrictedAccess']));

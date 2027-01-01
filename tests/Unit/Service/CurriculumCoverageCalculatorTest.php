@@ -136,6 +136,7 @@ class CurriculumCoverageCalculatorTest extends TestCase {
 	 * uncovered goal are listed.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-goal-taught-but-never-tested-shows-as-a-gap-in-assessment
 	 */
 	public function testCountsPlannedAndAssessedSeparately(): void {
 		$total = $this->rows()['fw|*|all|'];
@@ -158,6 +159,7 @@ class CurriculumCoverageCalculatorTest extends TestCase {
 	 * Only leaves count, in tree order; a domain reference covers nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-domain-node-and-archived-rows-do-not-count
 	 */
 	public function testOnlyLeafGoalsCount(): void {
 		$total = $this->rows()['fw|*|all|'];
@@ -209,6 +211,7 @@ class CurriculumCoverageCalculatorTest extends TestCase {
 	 * counts in every year.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-goals-set-per-groep-land-in-the-right-columns
 	 */
 	public function testBucketsCoverEveryYearAndSubjectPlusTotals(): void {
 		$rows = $this->rows();
@@ -228,6 +231,7 @@ class CurriculumCoverageCalculatorTest extends TestCase {
 	 * not declare reads as none and never beats a real one.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-the-deepest-depth-wins
 	 */
 	public function testDeepestDepthWinsAndStaleDepthReadsAsNone(): void {
 		$total = $this->rows()['fw|*|all|'];
@@ -249,6 +253,7 @@ class CurriculumCoverageCalculatorTest extends TestCase {
 	 * A framework with no goals still has exactly one total row.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-an-empty-framework-still-has-a-total-row
 	 */
 	public function testEmptyFrameworkStillGetsATotalRow(): void {
 		$rows = $this->calculator->compute(['id' => 'fw-empty', 'proficiencyLevels' => []], ['goals' => [], 'planned' => [], 'assessed' => [], 'now' => self::NOW]);

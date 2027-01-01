@@ -86,6 +86,7 @@ class CompliancePolicyRecordAccessTest extends TestCase {
 	 * compliance officer role cannot create, update or delete these records.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/ai-locality-guarantee/spec.md#scenario-a-reader-cannot-edit
 	 */
 	public function testOnlyTheComplianceOfficerWrites(): void {
 		$schemas = $this->schemas();

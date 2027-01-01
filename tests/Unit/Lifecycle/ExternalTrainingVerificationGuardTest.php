@@ -104,6 +104,7 @@ class ExternalTrainingVerificationGuardTest extends TestCase {
 	 * Happy path: officer in a verifier group, evidence present, not self → allowed.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/external-training-recording/spec.md#scenario-a-second-officer-verifies-a-learners-certificate
 	 */
 	public function testValidVerificationIsAllowed(): void {
 		$result = $this->makeGuard(['compliance-officers'])->check($this->recordWithEvidence(submittedBy: 'learner-1'), 'verify', 'officer-1');
@@ -127,6 +128,7 @@ class ExternalTrainingVerificationGuardTest extends TestCase {
 	 * No evidence attachment present → denied even for a valid verifier.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/external-training-recording/spec.md#scenario-verification-without-evidence-is-refused
 	 */
 	public function testNoEvidenceAttachmentDenied(): void {
 		$this->assertFalse($this->makeGuard(['hr'], true, 0)->check($this->recordWithEvidence(), 'verify', 'hr-1')->isAllowed());
@@ -146,6 +148,7 @@ class ExternalTrainingVerificationGuardTest extends TestCase {
 	 * Self-verification (verifier == submitter) → denied.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/external-training-recording/spec.md#scenario-no-self-verification
 	 */
 	public function testSelfVerificationDenied(): void {
 		$result = $this->makeGuard(['admin'])->check($this->recordWithEvidence(submittedBy: 'officer-1'), 'verify', 'officer-1');

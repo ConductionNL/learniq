@@ -110,6 +110,7 @@ class AiFeatureGovernanceIsDelegatedTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/ai-surface/spec.md#scenario-the-avg-art-30-processing-carrier-is-retained
+	 * @spec   openspec/specs/ai-surface/spec.md#scenario-settings-still-shows-the-avg-art-30-ai-processing-block
 	 */
 	public function testTheProcessingDeclarationIsRetained(): void {
 		$processing = $this->aiFeatureSchema()['x-openregister-processing'];

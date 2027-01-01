@@ -60,6 +60,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * A successful API response carries the installed version and keeps its body.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/api-contract/spec.md#scenario-a-successful-api-call-names-its-version
 	 */
 	public function testApiResponseCarriesTheVersionHeader(): void {
 		$response = $this->decorate(path: '/apps/learniq/api/things', response: new JSONResponse(data: ['id' => 1]));
@@ -88,6 +89,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * A JSON error becomes problem details and keeps the members it had.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/api-contract/spec.md#scenario-a-not-found-error-becomes-problem-details
 	 */
 	public function testJsonErrorBecomesProblemDetails(): void {
 		$response = $this->decorate(
@@ -189,6 +191,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * An unversioned API path keeps answering and names its `/api/v1/` successor.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/api-contract/spec.md#scenario-an-unversioned-path-names-its-successor
 	 */
 	public function testUnversionedPathAnnouncesItsSuccessor(): void {
 		$response = $this->decorate(path: '/apps/learniq/api/things/7/parts', response: new JSONResponse(data: ['id' => 7]));
@@ -203,6 +206,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * A versioned API path is not deprecated, and still carries the version.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/api-contract/spec.md#scenario-the-versioned-path-answers-the-same-request
 	 */
 	public function testVersionedPathIsNotDeprecated(): void {
 		$headers = $this->headersOf(response: $this->decorate(path: '/apps/learniq/api/v1/things/7', response: new JSONResponse(data: [])));
@@ -216,6 +220,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * A path that speaks a protocol defined elsewhere keeps that protocol's formats.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/api-contract/spec.md#scenario-a-protocol-path-is-left-alone
 	 */
 	public function testStandardProtocolPathIsUntouched(): void {
 		$response = $this->decorate(path: '/apps/learniq/api/lrs/statements', response: new JSONResponse(data: ['error' => 'x'], statusCode: 400));

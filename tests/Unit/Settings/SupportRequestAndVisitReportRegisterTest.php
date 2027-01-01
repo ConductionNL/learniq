@@ -119,6 +119,7 @@ class SupportRequestAndVisitReportRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-tlv-application-is-made-for-a-support-request-and-points-back-to-it
+	 * @spec   openspec/specs/learning-plan/spec.md#scenario-a-tlv-application-without-a-support-request-is-refused
 	 */
 	public function testATlvApplicationWithoutASupportRequestIsRefused(): void {
 		$payload = ['arrangementType' => 'Plaatsing in het speciaal basisonderwijs', 'tenant_id' => self::TENANT];
@@ -188,6 +189,7 @@ class SupportRequestAndVisitReportRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-coach-writes-up-a-visit-or-a-three-way-conversation-for-a-placement
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-coach-records-a-three-way-conversation
 	 */
 	public function testACoachRecordsAThreeWayConversation(): void {
 		$schema  = $this->schema(name: 'BpvVisitReport');

@@ -63,6 +63,7 @@ class HomeworkCourseNameCopyTest extends TestCase {
 	 * The assignment is covered and reads its course's name.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-leesverslag-for-nederlands
 	 */
 	public function testTheAssignmentReadsItsCourseName(): void {
 		$copies = $this->copies();

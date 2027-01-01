@@ -659,6 +659,7 @@ class SetupControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec   openspec/specs/first-time-setup/spec.md#scenario-the-status-ids-match-the-manifest
 	 */
 	public function testStatusReportsEveryManifestStepId(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
@@ -699,6 +700,7 @@ class SetupControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec   openspec/specs/first-time-setup/spec.md#scenario-an-unknown-dataset-is-refused
 	 */
 	public function testAnUnknownPostedSetIsRefusedAndNothingLoads(): void {
 		$written = $this->captureWrites();
@@ -717,6 +719,7 @@ class SetupControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec   openspec/specs/first-time-setup/spec.md#scenario-a-failed-load-leaves-the-step-open
 	 */
 	public function testAFailedCardLoadStoresNothing(): void {
 		$written = $this->captureWrites();
@@ -734,6 +737,7 @@ class SetupControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/wizard-drops-the-removal-step/specs/example-sets/spec.md
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-nothing-loaded
 	 */
 	public function testTheAdminPageListsNothingWhenNothingWasLoaded(): void {
 		self::assertSame(['sets' => []], $this->exampleSetsController()->exampleSets()->getData());

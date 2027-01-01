@@ -44,6 +44,7 @@ class DemoDatesTest extends TestCase {
 	 * The offset is the whole weeks from the boards' Monday to the load's Monday.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-load-three-weeks-after-the-boards-week
 	 */
 	public function testTheOffsetIsWholeWeeksToTheLoadsMonday(): void {
 		self::assertSame(0, (new DemoDates())->offsetFor(new DateTimeImmutable('2026-10-05T07:00:00+02:00')));

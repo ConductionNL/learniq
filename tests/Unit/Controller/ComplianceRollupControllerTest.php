@@ -145,6 +145,7 @@ class ComplianceRollupControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-rule-coverage-table/specs/compliance-rule-coverage/spec.md#scenario-the-department-filter-narrows-the-table
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-the-department-filter-narrows-the-table
 	 */
 	public function testTheFiguresPerRuleAndPerDepartment(): void {
 		$all = $this->controller()->regulations();
@@ -165,6 +166,8 @@ class ComplianceRollupControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-rule-coverage-table/specs/compliance-rule-coverage/spec.md#scenario-a-learner-cannot-read-the-table
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-a-learner-cannot-read-the-table
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-a-learner-may-not-read-the-roll-up
 	 */
 	public function testALearnerCannotReadTheTable(): void {
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(signedIn: false)->regulations()->getStatus());
