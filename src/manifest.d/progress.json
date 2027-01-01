@@ -2466,7 +2466,7 @@
 									"label": "Rank"
 								},
 								{
-									"key": "learnerId",
+									"key": "learnerName",
 									"label": "Learner"
 								},
 								{

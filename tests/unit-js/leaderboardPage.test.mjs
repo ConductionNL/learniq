@@ -47,7 +47,7 @@ test('the ranking is a table on the authorizing endpoint for the chosen cohort',
 		url: '/apps/learniq/api/leaderboard/@workspace.cohort',
 		responsePath: 'results',
 	})
-	assert.deepEqual(table.content.columns.map((c) => c.key), ['rank', 'learnerId', 'level', 'totalPoints'])
+	assert.deepEqual(table.content.columns.map((c) => c.key), ['rank', 'learnerName', 'level', 'totalPoints'])
 	assert.ok(table.content.emptyText)
 })
 

@@ -4,7 +4,7 @@
 
 ### Requirement: The leaderboard page is manifest config
 
-The page `LeaderboardView` on `/engagement/leaderboard` SHALL be a manifest entry of type `dashboard` and SHALL no longer be a routed `type: "custom"` page. A page filter SHALL offer the active leaderboards by name, valued by their `cohortId`. A table widget SHALL read the ranking for the chosen cohort from `GET /api/leaderboard/{cohortId}`, showing rank, learner, level and points, so the rights check stays the controller's. The opt-out switch SHALL be a registered widget on the page that reads and writes the caller's own `leaderboardoptout` preference.
+The page `LeaderboardView` on `/engagement/leaderboard` SHALL be a manifest entry of type `dashboard` and SHALL no longer be a routed `type: "custom"` page. A page filter SHALL offer the active leaderboards by name, valued by their `cohortId`. A table widget SHALL read the ranking for the chosen cohort from `GET /api/leaderboard/{cohortId}`, showing rank, the learner's display name (the controller adds `learnerName`, falling back to the id), level and points, so the rights check stays the controller's. The opt-out switch SHALL be a registered widget on the page that reads and writes the caller's own `leaderboardoptout` preference.
 
 #### Scenario: A cohort member opens the page
 

@@ -67,6 +67,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUserManager;
 use OCP\IUserSession;
 
 /**
@@ -113,12 +114,14 @@ class LeaderboardController extends Controller {
 	 * @param CallerGroups $caller      The user session and the group manager.
 	 * @param ObjectService $objectService OR object query/persistence.
 	 * @param IConfig $config Nextcloud config (opt-out preference reads).
+	 * @param IUserManager|null $userManager Display names of the ranked learners.
 	 */
 	public function __construct(
 		IRequest $request,
 		CallerGroups $caller,
 		private readonly ObjectService $objectService,
 		private readonly IConfig $config,
+		private readonly ?IUserManager $userManager=null,
 	) {
 		$this->userSession = $caller->userSession;
 		$this->groupManager = $caller->groupManager;
@@ -446,10 +449,29 @@ class LeaderboardController extends Controller {
 
 		return [
 			'learnerId' => $learnerId,
+			'learnerName' => $this->displayNameOf(learnerId: $learnerId),
 			'totalPoints' => $totalPoints,
 			'level' => $levelName,
 		];
 	}//end rankingEntry()
+
+	/**
+	 * The name a ranked learner is shown with: their Nextcloud display name, else their id.
+	 *
+	 * @param string $learnerId NC user ID.
+	 *
+	 * @return string The display name, or the id when the account has none.
+	 *
+	 * @spec openspec/changes/declarative-pages-g3-2-leaderboard-view/specs/engagement/spec.md#requirement-the-leaderboard-page-is-manifest-config
+	 */
+	private function displayNameOf(string $learnerId): string {
+		$name = $this->userManager?->getDisplayName($learnerId);
+		if ($name === null || $name === '') {
+			return $learnerId;
+		}
+
+		return $name;
+	}//end displayNameOf()
 
 	/**
 	 * True when the learner has set the standing leaderboard opt-out preference.
