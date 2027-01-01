@@ -44,7 +44,7 @@ test.describe('bsa-study-progress-guard — BSA risk dashboard', () => {
 		await page.waitForLoadState('domcontentloaded')
 
 		// The dashboard heading or its empty/error/loading state must be
-		// present (page resolved the custom BsaRiskDashboard component, not a
+		// present (the page resolved to the BsaRiskDashboard index page, not a
 		// blank/404 shell).
 		const bodyText = await page.innerText('body')
 		expect(bodyText.trim().length).toBeGreaterThan(0)
