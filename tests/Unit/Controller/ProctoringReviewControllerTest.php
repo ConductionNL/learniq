@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\ProctoringReviewController;
+use OCA\Learniq\Proctoring\ReviewContextReader;
 use OCA\Learniq\Proctoring\ReviewQueue;
 use OCA\Learniq\Proctoring\ReviewSessions;
 use OCP\AppFramework\Http;
@@ -58,11 +59,12 @@ class ProctoringReviewControllerTest extends TestCase {
 	/**
 	 * The controller for a caller in the given groups (null: nobody signed in).
 	 *
-	 * @param list<string>|null $groups The caller's groups.
+	 * @param list<string>|null $groups   The caller's groups.
+	 * @param string            $decision The body's decision.
 	 *
 	 * @return ProctoringReviewController
 	 */
-	private function controller(?array $groups): ProctoringReviewController {
+	private function controller(?array $groups, string $decision = ''): ProctoringReviewController {
 		$session = $this->createStub(IUserSession::class);
 		if ($groups !== null) {
 			$user = $this->createStub(IUser::class);
@@ -76,13 +78,16 @@ class ProctoringReviewControllerTest extends TestCase {
 		$users = $this->createStub(IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap([['anna', 'Anna de Vries']]);
 
+		$request = $this->createStub(IRequest::class);
+		$request->method('getParam')->willReturnMap([['decision', '', $decision]]);
+
 		return new ProctoringReviewController(
-			request: $this->createStub(IRequest::class),
+			request: $request,
 			userSession: $session,
 			groupManager: $groupManager,
-			userManager: $users,
 			sessions: $this->sessions,
 			queue: new ReviewQueue(),
+			context: new ReviewContextReader(sessions: $this->sessions, userManager: $users),
 		);
 	}
 
@@ -116,7 +121,7 @@ class ProctoringReviewControllerTest extends TestCase {
 	public function testIndexRefusesNonStaff(): void {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller(groups: ['learners'])->index()->getStatus());
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(groups: null)->index()->getStatus());
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller(groups: [])->decide(sessionId: 's-1', flagId: 'f-1', decision: 'allowed')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller(groups: [], decision: 'allowed')->decide(sessionId: 's-1', flagId: 'f-1')->getStatus());
 	}
 
 	/**
@@ -134,12 +139,11 @@ class ProctoringReviewControllerTest extends TestCase {
 	public function testDecideSavesTheDecision(): void {
 		$sessions = $this->createMock(ReviewSessions::class);
 		$sessions->method('one')->willReturn($this->session());
-		$sessions->expects($this->once())->method('saveFlags')
-			->with('s-1', $this->session(), [['flagId' => 'f-1', 'kind' => 'tab-hidden', 'occurredAt' => '2026-12-01T10:14:00Z', 'reviewDecision' => 'annulled']])
-			->willReturn([]);
+		$saved = ['flags' => [['flagId' => 'f-1', 'kind' => 'tab-hidden', 'occurredAt' => '2026-12-01T10:14:00Z', 'reviewDecision' => 'annulled']]] + $this->session();
+		$sessions->expects($this->once())->method('save')->with('s-1', $saved)->willReturn([]);
 		$this->sessions = $sessions;
 
-		$response = $this->controller(groups: ['compliance-officers'])->decide(sessionId: 's-1', flagId: 'f-1', decision: 'annulled');
+		$response = $this->controller(groups: ['compliance-officers'], decision: 'annulled')->decide(sessionId: 's-1', flagId: 'f-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('annulled', $response->getData()['reviewDecision']);
@@ -150,12 +154,11 @@ class ProctoringReviewControllerTest extends TestCase {
 	 */
 	public function testDecideRefusesWhatCannotBeDecided(): void {
 		$this->sessions->method('one')->willReturnCallback(fn (string $schema, string $id): ?array => $id === 's-1' ? $this->session() : null);
-		$this->sessions->method('saveFlags')->willThrowException(new RuntimeException('refused by guard'));
-		$controller = $this->controller(groups: ['instructors']);
+		$this->sessions->method('save')->willThrowException(new RuntimeException('refused by guard'));
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->decide(sessionId: 'gone', flagId: 'f-1', decision: 'allowed')->getStatus());
-		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $controller->decide(sessionId: 's-1', flagId: 'f-1', decision: 'maybe')->getStatus());
-		$refused = $controller->decide(sessionId: 's-1', flagId: 'f-1', decision: 'allowed');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(groups: ['instructors'], decision: 'allowed')->decide(sessionId: 'gone', flagId: 'f-1')->getStatus());
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $this->controller(groups: ['instructors'], decision: 'maybe')->decide(sessionId: 's-1', flagId: 'f-1')->getStatus());
+		$refused = $this->controller(groups: ['instructors'], decision: 'allowed')->decide(sessionId: 's-1', flagId: 'f-1');
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
 		$this->assertStringContainsString('refused by guard', $refused->getData()['error']);
 	}

@@ -81,28 +81,12 @@ class ReviewSessions
         $rows   = [];
         $offset = 0;
         do {
-            try {
-                $page = $this->objectService->findAll(
-                    config: [
-                        'filters' => ['register' => self::REGISTER, 'schema' => self::SESSION],
-                        'limit'   => self::READ_LIMIT,
-                        'offset'  => $offset,
-                    ],
-                    _rbac: false,
-                    _multitenancy: false
-                );
-            } catch (Throwable $e) {
-                $this->logger->warning('Learniq: proctoring session read failed', ['reason' => $e->getMessage()]);
+            $page = $this->page(offset: $offset);
+            if ($page === null) {
                 return null;
             }
 
-            foreach ($page as $object) {
-                $row = $this->toArray(object: $object);
-                if ($row !== null) {
-                    $rows[] = $row;
-                }
-            }
-
+            array_push($rows, ...array_values(array_filter(array_map(fn (mixed $object): ?array => $this->toArray(object: $object), $page))));
             $offset += self::READ_LIMIT;
             $full    = (count($page) >= self::READ_LIMIT);
         } while ($full === true);
@@ -129,52 +113,62 @@ class ReviewSessions
         }
 
         try {
-            $found = $this->objectService->find(
-                id: $id,
-                options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-                _rbac: false,
-                _multitenancy: false
-            );
+            $options = new ObjectFindOptions(register: self::REGISTER, schema: $schema);
+            return $this->toArray(object: $this->objectService->find(id: $id, options: $options, _rbac: false, _multitenancy: false));
         } catch (Throwable $e) {
             $this->logger->info('Learniq: proctoring review lookup failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
             return null;
         }
 
-        return $this->toArray(object: $found);
-
     }//end one()
 
 
     /**
-     * Save a session's flags. The guard on the save decides whether the
-     * caller may, and throws when not.
+     * Save a session with its new flags. The guard on the save decides
+     * whether the caller may, and throws when not.
      *
-     * @param string                           $sessionId The session id.
-     * @param array<string, mixed>             $session   The stored session.
-     * @param array<int, array<string, mixed>> $flags     The flags to save.
+     * @param string               $sessionId The session id.
+     * @param array<string, mixed> $session   The session with its new flags.
      *
      * @return array<string, mixed>|null The saved session.
      *
      * @spec openspec/specs/assessment/spec.md#requirement-staff-reach-the-proctoring-flag-review-page
      */
-    public function saveFlags(string $sessionId, array $session, array $flags): ?array
+    public function save(string $sessionId, array $session): ?array
     {
-        $session['flags'] = $flags;
         unset($session['@self']);
-
-        $saved = $this->objectService->saveObject(
-            object: $session,
-            options: new ObjectSaveOptions(
-                target: new ObjectFindTarget(register: self::REGISTER, schema: self::SESSION),
-                uuid: $sessionId
-            ),
-            _rbac: false,
-            _multitenancy: false
+        $options = new ObjectSaveOptions(
+            target: new ObjectFindTarget(register: self::REGISTER, schema: self::SESSION),
+            uuid: $sessionId
         );
 
-        return $this->toArray(object: $saved);
+        return $this->toArray(object: $this->objectService->saveObject(object: $session, options: $options, _rbac: false, _multitenancy: false));
 
-    }//end saveFlags()
+    }//end save()
+
+
+    /**
+     * One page of sessions, or null when the read failed.
+     *
+     * @param int $offset The first row.
+     *
+     * @return array<int, mixed>|null The objects.
+     */
+    private function page(int $offset): ?array
+    {
+        $config = [
+            'filters' => ['register' => self::REGISTER, 'schema' => self::SESSION],
+            'limit'   => self::READ_LIMIT,
+            'offset'  => $offset,
+        ];
+        try {
+            return $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
+        } catch (Throwable $e) {
+            $this->logger->warning('Learniq: proctoring session read failed', ['reason' => $e->getMessage()]);
+            return null;
+        }
+
+    }//end page()
 
 
     /**
