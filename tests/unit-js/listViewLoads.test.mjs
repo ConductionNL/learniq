@@ -21,7 +21,6 @@ const stubs = {
 }
 
 const admissions = await loadSfcScript('src/views/AdmissionsReviewBoard.vue', stubs)
-const heatmap = await loadSfcScript('src/views/GroupTrendHeatmap.vue', stubs)
 const quality = await loadSfcScript('src/views/CourseQualityReport.vue', stubs)
 
 const calls = []
@@ -111,34 +110,6 @@ test('the review board reports the first failed read', async () => {
 	errors = []
 	await view(admissions).loadData()
 	assert.equal(errors[0][1].message, 'Application fetch failed: 500')
-})
-
-test('the heat map keeps only published grade entries with a cohort', async () => {
-	const entries = `${API}/grade-entry?_limit=500&lifecycle=published`
-	answers[`${API}/Cohort?_limit=200`] = response(200, { results: [{ id: 'c1' }] })
-	answers[entries] = response(200, { results: [
-		{ id: 'e1', lifecycle: 'published', cohortId: 'c1' },
-		{ id: 'e2', lifecycle: 'draft', cohortId: 'c1' },
-		{ id: 'e3', lifecycle: 'published', cohortId: '' },
-	] })
-	const ctx = view(heatmap)
-	await ctx.loadData()
-	assert.deepEqual(calls.map(([url, init]) => [url, init]), [[`${API}/Cohort?_limit=200`, OCS], [entries, OCS]])
-	assert.deepEqual(ctx.cohorts, [{ id: 'c1' }])
-	assert.deepEqual(ctx.gradeEntries.map((e) => e.id), ['e1'])
-	assert.equal(ctx.error, null)
-	assert.equal(ctx.loading, false)
-
-	for (const [url, message] of [[`${API}/Cohort?_limit=200`, 'Cohort fetch failed: 404'], [entries, 'GradeEntry fetch failed: 404']]) {
-		errors = []
-		answers = { [url]: response(404) }
-		const failed = view(heatmap)
-		await failed.loadData()
-		assert.equal(failed.error, 'Failed to load grade trend data. Please try again.')
-		assert.equal(errors[0][0], '[GroupTrendHeatmap] loadData error')
-		assert.equal(errors[0][1].message, message)
-		assert.equal(failed.loading, false)
-	}
 })
 
 test('the quality report reads courses and campaigns; a refused read leaves an empty list', async () => {

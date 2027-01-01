@@ -10,17 +10,14 @@
  * detection + idempotency, and the "no AI/ML call" guarantee are all
  * backend/lifecycle behaviours verified by PHPUnit (EngagementScoreEvaluatorTest,
  * EngagementSignalHandlerTest) — they carry `@e2e exclude` on their respective
- * scenarios in the spec. Here we assert the one declarative custom-view
- * exception this change adds (GroupTrendHeatmap), mirroring
- * bsa-study-progress-guard's BsaRiskDashboard e2e coverage pattern in
- * study-progress.spec.ts.
+ * scenarios in the spec. Here we assert the group trend page, a manifest
+ * dashboard over a data matrix (GroupTrendHeatmap).
  *
  * Assertions are DOM-based; the admin session comes from the global setup. No
  * seeded GradeEntry/Cohort fixtures are assumed — the page renders its
- * declared empty state when there is no published GradeEntry data, which
- * still proves the page resolved the custom GroupTrendHeatmap component and
- * the cohort x period aggregation ran to completion, not a blank/404/error
- * shell.
+ * matrix card with its empty text when there is no published GradeEntry
+ * data, which still proves the page resolved and the trend endpoint answered,
+ * not a blank/404/error shell.
  */
 import { expect, test } from '../fixtures.ts'
 
@@ -62,35 +59,16 @@ test.describe('learning-progress-and-analytics — Group trend heat map', () => 
 		// ADR-074 rule 4 / hydra gate 58 (e2e-networkidle).
 		await expect(page.locator('#learniq-app')).not.toBeEmpty({ timeout: 20_000 })
 
-		// The page heading or its loading/empty/error state must be present
-		// (page resolved the custom GroupTrendHeatmap component, not a
-		// blank/404 shell).
+		// The page must have rendered something (not a blank/404 shell).
 		const bodyText = await page.innerText('body')
 		expect(bodyText.trim().length).toBeGreaterThan(0)
 
-		const loading = page.locator('.group-trend-heatmap__loading')
-		await loading.waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {})
-
-		// Exactly one of: the heat map table, or the declared empty state, must
-		// be visible — proving the cohort x period aggregation ran to
-		// completion either way.
-		const table = page.locator('.group-trend-heatmap__table')
-		const emptyState = page.locator('.group-trend-heatmap__empty')
-		const errorState = page.locator('.group-trend-heatmap__error')
-
-		const hasError = await errorState.isVisible().catch(() => false)
-		if (hasError === false) {
-			const hasTable = await table
-				.isVisible({ timeout: 15_000 })
-				.catch(() => false)
-			const hasEmpty = await emptyState
-				.isVisible({ timeout: 5_000 })
-				.catch(() => false)
-			expect(
-				hasTable || hasEmpty,
-				'expected either the heat map table or the empty state to be visible',
-			).toBeTruthy()
-		}
+		// The page is a manifest dashboard over a data matrix: its card title is
+		// there whether the matrix holds grades or shows its empty text.
+		await expect(
+			page.getByText('Average published grade per cohort and grading period, sourced from existing grade data.').first(),
+			'expected the group trend matrix card to be visible',
+		).toBeVisible({ timeout: 15_000 })
 
 		const fatal = errors.filter(
 			(e) =>

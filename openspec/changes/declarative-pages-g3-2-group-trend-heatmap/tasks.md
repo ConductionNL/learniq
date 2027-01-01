@@ -1,0 +1,4 @@
+- [x] Write the OpenSpec change `openspec/changes/declarative-pages-g3-2-group-trend-heatmap/`
+- [x] The trend endpoint `GET /api/analytics/group-trend` with its PHPUnit tests
+- [x] `GroupTrendHeatmap`: declare as dashboard/reports page with the data matrix over the endpoint
+- [x] Delete `GroupTrendHeatmap` and its specs; the cell colour bands are dropped (a follow-up can add a value-band option)

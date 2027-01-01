@@ -5008,6 +5008,7 @@ OC.L10N.register(
         "Average published grade per cohort and grading period, sourced from existing grade data.": "Gemiddeld gepubliceerd cijfer per cohort en beoordelingsperiode, gebaseerd op bestaande cijfergegevens.",
         "Loading grade trends...": "Cijfertrends laden...",
         "No published grade entries found yet — the heat map will fill in as cohorts are graded.": "Nog geen gepubliceerde cijfers gevonden. De heatmap vult zich naarmate cohorten worden beoordeeld.",
+        "No published grades yet. The heat map fills in as cohorts are graded.": "Nog geen gepubliceerde cijfers. De heatmap vult zich naarmate cohorten worden beoordeeld.",
         "Cohort": "Cohort",
         "Period {period}": "Periode {period}",
         "Failed to load grade trend data. Please try again.": "Laden van cijfertrendgegevens mislukt. Probeer het opnieuw.",
