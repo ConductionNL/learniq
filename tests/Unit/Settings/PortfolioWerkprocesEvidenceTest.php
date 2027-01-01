@@ -59,6 +59,7 @@ class PortfolioWerkprocesEvidenceTest extends TestCase {
 	 * Scenario: A BPV learner evidences a confirmed WerkprocesAssessment.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/eportfolio/spec.md#scenario-a-bpv-learner-evidences-a-confirmed-werkprocesassessment
 	 */
 	public function testAnEntryEvidencesAWerkprocesAssessment(): void {
 		$this->assertNull(self::schemaError(slug: 'portfolio-entry', payload: self::entry(kind: 'werkproces-assessment', assessmentId: self::UUID)));

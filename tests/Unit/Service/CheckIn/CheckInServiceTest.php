@@ -150,6 +150,7 @@ class CheckInServiceTest extends TestCase {
 	 * code for another window do not.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-an-old-photo-of-the-code-does-not-work
 	 */
 	public function testTheRotatingCodeLivesTwoSteps(): void {
 		$codes = $this->codes();
@@ -180,6 +181,7 @@ class CheckInServiceTest extends TestCase {
 	 * self check-in, marked by the learner.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-learner-scans-the-code-at-the-start-of-the-lesson
 	 */
 	public function testALearnerChecksInPresent(): void {
 		$service = $this->service();
@@ -196,6 +198,7 @@ class CheckInServiceTest extends TestCase {
 	 * After the grace minutes the record is late.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-learner-checks-in-after-the-grace-period
 	 */
 	public function testAfterTheGracePeriodTheRecordIsLate(): void {
 		$this->now = self::NOW + 600;
@@ -209,6 +212,7 @@ class CheckInServiceTest extends TestCase {
 	 * Each refusal answers its reason and writes nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/attendance/spec.md#scenario-a-learner-of-another-group-is-refused
 	 */
 	public function testRefusalsWriteNothing(): void {
 		$code = $this->codes()->current(windowId: 'win-1', mode: 'rotating-qr');

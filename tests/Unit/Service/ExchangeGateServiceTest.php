@@ -247,6 +247,7 @@ class ExchangeGateServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-what-may-leave-is-decided-by-learniq-per-mapping
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-a-statutory-export-without-a-mapping
 	 */
 	public function testAStatutoryExportWithoutAMapping(): void {
 		$this->learners();
@@ -266,6 +267,7 @@ class ExchangeGateServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-what-may-leave-is-decided-by-learniq-per-mapping
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-a-record-misses-its-birth-date
 	 */
 	public function testARecordMissesItsBirthDate(): void {
 		$this->learners();
@@ -286,6 +288,7 @@ class ExchangeGateServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-the-gate-refuses-an-oso-or-swv-file-until-a-parent-approved-it
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-no-parent-approved-yet
 	 */
 	public function testAnSwvFileWaitsForAParent(): void {
 		$this->assertSame('parent-review-pending', $this->gate->evaluate('job-3', 'swv', 'export', 'support-request/sr-1', [])['code']);
@@ -319,6 +322,7 @@ class ExchangeGateServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-job-for-a-partner-gated-target-cannot-run-before-approval
 	 * @spec openspec/specs/data-exchange/spec.md#scenario-approval-unblocks-the-run-transition
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-a-partner-link-awaits-approval
 	 */
 	public function testAPartnerLinkAwaitsApproval(): void {
 		$this->rows['learniq/dossier-review'] = [['id' => 'dr-1', 'exchangeJobId' => 'job-4', 'status' => 'approved']];
@@ -338,6 +342,7 @@ class ExchangeGateServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#scenario-a-rod-job-requiring-a-teldatum-check-cannot-run-before-confirmation
 	 * @spec openspec/specs/data-exchange/spec.md#scenario-confirmation-unblocks-the-run-transition
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-the-teldatum-is-not-confirmed
 	 */
 	public function testTheTeldatumIsNotConfirmed(): void {
 		$this->learners();
@@ -354,6 +359,7 @@ class ExchangeGateServiceTest extends TestCase {
 	 * A leerplicht report waits until a person took up the flag.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-nobody-took-up-the-flag
 	 */
 	public function testNobodyTookUpTheFlag(): void {
 		$this->rows['learniq/attendance-flag'] = [['id' => 'flag-1', 'lifecycle' => 'open', 'learnerId' => 'pupil-1', 'windowStart' => '2026-09-01', 'windowEnd' => '2026-09-28', 'metricValue' => 17, 'breachingRecordIds' => [], 'interventions' => []]];

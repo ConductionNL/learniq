@@ -102,6 +102,7 @@ class NextStepResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#scenario-a-learner-who-fails-is-sent-to-a-refresher
+	 * @spec   openspec/specs/content-adaptive-path/spec.md#scenario-a-learner-who-fails-is-sent-to-a-refresher
 	 */
 	public function testALearnerWhoFailsIsSentToTheRefresher(): void {
 		$resolver = $this->resolver();
@@ -117,6 +118,7 @@ class NextStepResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#scenario-a-learner-who-passes-continues
+	 * @spec   openspec/specs/content-adaptive-path/spec.md#scenario-a-learner-who-passes-continues
 	 */
 	public function testALearnerWhoPassesContinues(): void {
 		$resolver = $this->resolver();

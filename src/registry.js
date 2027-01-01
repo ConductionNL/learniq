@@ -207,13 +207,6 @@ const CoursePreviewView = lazyComponent(
 	() => import('./views/CoursePreviewView.vue'),
 	'CoursePreviewView',
 )
-// course-evaluation: the one genuine new custom view this change adds — a
-// coordinator/opleidingscommissie view of a course's CourseQualityScore
-// trend over time, response rate, and raw free-text answers.
-const CourseQualityReport = lazyComponent(
-	() => import('./views/CourseQualityReport.vue'),
-	'CourseQualityReport',
-)
 // curriculum-coverage-matrix-view: goals by year with planned and assessed
 // marked, plus the gap list per subject and year (read-only CnDataMatrix).
 const CurriculumCoverageMatrixView = lazyComponent(
@@ -664,13 +657,10 @@ export default {
 	AdmissionsReviewBoard: page(AdmissionsReviewBoard),
 	AssessmentScoringView: page(AssessmentScoringView),
 	BookConferenceSlotsView: page(BookConferenceSlotsView),
-	ConferenceScheduleBoard: page(ConferenceScheduleBoard),
 	ContactHoursReport: page(ContactHoursReport),
 	CourseBuilder: page(CourseBuilder),
 	CoursePackageImportView: page(CoursePackageImportView),
-	EnrolmentForecastView: page(EnrolmentForecastView),
 	MyEvaluationsView: page(MyEvaluationsView),
-	CourseQualityReport: page(CourseQualityReport),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
 	GradeImpactDetail: page(GradeImpactDetail),
@@ -795,6 +785,16 @@ export default {
 	// --- Body sections (manifest `config.bodyWidgets`), resolved by
 	//     CnBodySections. Not grid widgets, so not counted by the
 	//     custom-widget ratchet. ---
+	ConferenceScheduleBoard: {
+		kind: 'section',
+		component: ConferenceScheduleBoard,
+		_note: 'Body section of the declarative type:"dashboard" ConferenceScheduleBoard page (parent-conferences): the waitlisted signups of a selected round with their unmet teacher request, the manual slot action and the regenerate trigger. A section because the round picker, the waitlist and the two writes act on one round together, which no stat, chart or table widget expresses.',
+	},
+	EnrolmentForecastView: {
+		kind: 'section',
+		component: EnrolmentForecastView,
+		_note: 'Body section of the declarative type:"dashboard" EnrolmentForecast page (timetabling-enrolment-forecast): the scenario picker, the editable rates and intake matrices, the compute action and the forecast tables. A section because the scenario is one editable record whose compute action posts it and rereads it, which no stat, chart or table widget expresses.',
+	},
 	AssignmentHandInStatus: {
 		kind: 'section',
 		component: AssignmentHandInStatus,

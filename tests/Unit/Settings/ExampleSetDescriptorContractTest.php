@@ -225,6 +225,10 @@ class ExampleSetDescriptorContractTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#scenario-a-dangling-reference-fails-the-contract-test
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-regulation-row-with-its-code-as-slug-passes
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-regulation-row-with-the-envelope-form-fails-the-pattern
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-two-rows-with-the-same-code
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-a-set-that-ships-avg
 	 */
 	public function testEveryKindOfDefectIsReported(): void {
 		$fixture = json_decode((string)file_get_contents(self::root() . '/tests/fixtures/profiles/po.json'), true);

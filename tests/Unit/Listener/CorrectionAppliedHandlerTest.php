@@ -143,6 +143,7 @@ class CorrectionAppliedHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/governance-four-eyes/spec.md#scenario-a-second-person-approves-a-correction
+	 * @spec   openspec/specs/governance-four-eyes/spec.md#scenario-an-auditor-reads-the-trail
 	 */
 	public function testARepublishOnAnApprovalAppliesIt(): void {
 		$this->handler(corrections: [self::APPROVED])->handle(self::published());

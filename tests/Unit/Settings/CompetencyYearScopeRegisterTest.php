@@ -62,6 +62,7 @@ class CompetencyYearScopeRegisterTest extends TestCase {
 	 * items, bounded length, empty by default.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-kerndoel-is-allocated-to-two-year-levels
 	 */
 	public function testApplicableYearsIsAnOptionalFreeLabelArray(): void {
 		$property = $this->schema['properties']['applicableYears'];
@@ -99,6 +100,7 @@ class CompetencyYearScopeRegisterTest extends TestCase {
 	 * properties are untouched, and the schema version moved to 0.2.0.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-competency-stored-before-this-change-applies-to-every-year
 	 */
 	public function testNewPropertiesAreAdditiveAndOptional(): void {
 		self::assertSame(['frameworkId', 'code', 'title', 'tenant_id'], $this->schema['required']);
@@ -117,6 +119,7 @@ class CompetencyYearScopeRegisterTest extends TestCase {
 	 * importer and the coverage rollup read one source.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-years-set-on-a-domain-node-apply-to-its-kerndoelen
 	 */
 	public function testDescriptionsStateTheInheritanceRule(): void {
 		$years   = $this->schema['properties']['applicableYears'];

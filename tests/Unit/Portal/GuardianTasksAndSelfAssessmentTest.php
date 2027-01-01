@@ -54,6 +54,7 @@ class GuardianTasksAndSelfAssessmentTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-fatimas-overview
 	 */
 	public function testTheGuardianTaskIsOnePerChildAndNamesTheChild(): void {
 		$manifest = self::manifest(audience: 'parent');
@@ -115,6 +116,7 @@ class GuardianTasksAndSelfAssessmentTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-fills-in-her-own-estimate-per-work-process
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-nu-invullen
 	 */
 	public function testSheFillsInOnlyHerOwnEstimate(): void {
 		$manifest = self::manifest(audience: 'student');

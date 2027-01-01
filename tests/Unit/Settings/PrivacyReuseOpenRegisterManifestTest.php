@@ -76,6 +76,7 @@ class PrivacyReuseOpenRegisterManifestTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-privacy-requests-live-in-openregisters-data-subject-request-register
+	 * @spec   openspec/specs/avg-verwerkingsregister/spec.md#scenario-the-index-reads-openregisters-register
 	 */
 	public function testThePrivacyRequestPagesReadOpenRegistersRegister(): void {
 		foreach (['DataSubjectRequests', 'DataSubjectRequestDetail'] as $id) {
@@ -92,6 +93,7 @@ class PrivacyReuseOpenRegisterManifestTest extends TestCase {
 	 * The overview is a typed dashboard page, and no custom component backs it.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-compliance-officer-opens-the-overview
 	 */
 	public function testTheOverviewIsATypedDashboardWithNoCustomComponent(): void {
 		$page = $this->page(fragment: 'dashboard.json', id: 'PrivacyGovernanceDashboard');

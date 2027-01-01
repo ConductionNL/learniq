@@ -77,6 +77,10 @@ class AuditPackBuilderGoldenTest extends TestCase {
 	 * Every scenario's pack and calls equal the recorded golden.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-audit-pack-exported-for-a-regulation
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-an-auditor-opens-the-pack
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-an-auditor-reads-an-untouched-pack
+	 * @spec   openspec/specs/compliance-audit/spec.md#scenario-an-auditor-reads-a-pack-with-a-broken-chain
 	 */
 	public function testEveryScenarioBuildsTheRecordedPack(): void {
 		$actual = [];

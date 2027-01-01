@@ -133,6 +133,7 @@ class RolloverControllerProposeMappingTest extends TestCase {
 	 * the query, and the year is checked only after the action.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-a-caller-without-the-action
 	 */
 	public function testRefusedCallersReadNothing(): void {
 		$unchecked = $this->createMock(ActionAuthService::class);

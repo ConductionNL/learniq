@@ -77,6 +77,8 @@ class ExamSittingOverviewTest extends TestCase {
 	 * A requested accommodation, one for another exam and one for a learner outside the class are left out.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-extra-time-lengthens-the-end
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-an-unapproved-accommodation-is-ignored
 	 */
 	public function testApprovedAccommodationsApplyAndOthersDoNot(): void {
 		$rows = $this->overview()->overview(sittingId: 'sit-1')['accommodations'];
@@ -94,6 +96,8 @@ class ExamSittingOverviewTest extends TestCase {
 	 * One confirmed and one declined of two needed leaves one open place.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-an-invigilator-is-assigned-and-confirms
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-a-decline-reopens-the-slot
 	 */
 	public function testADeclineLeavesAnOpenPlace(): void {
 		$inv = $this->overview()->overview(sittingId: 'sit-1')['invigilators'];
@@ -108,6 +112,7 @@ class ExamSittingOverviewTest extends TestCase {
 	 * Only people available for the whole sitting and not already booked are offered; a decline frees the person.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-schedule/spec.md#scenario-an-unavailable-invigilator-is-not-offered
 	 */
 	public function testOnlyAvailableUnbookedPeopleAreOffered(): void {
 		self::assertSame(['inv-b'], $this->overview()->availableInvigilators(sittingId: 'sit-1'));

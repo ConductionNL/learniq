@@ -115,6 +115,7 @@ class PortalPublicIndexTest extends TestCase {
 	 * The academy's courses carry their next run, its days and the other runs.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-academys-f-gassen-course
 	 */
 	public function testTheAcademyShowsItsCoursesWithTheirNextDates(): void {
 		$courses = $this->items(portal: 'warmtepompacademie', type: 'course');
@@ -163,6 +164,7 @@ class PortalPublicIndexTest extends TestCase {
 	 * The primary school's calendar: school-wide days still to come only.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-groups-own-day-stays-private
 	 */
 	public function testThePrimarySchoolShowsItsSchoolWideDaysToCome(): void {
 		$days = $this->items(portal: 'wilgenboom', type: 'event');
@@ -234,6 +236,7 @@ class PortalPublicIndexTest extends TestCase {
 	 * the namespace map matches the sets' generated uuids.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-each-example-portal-its-own-set
 	 */
 	public function testEachExamplePortalShowsOnlyItsOwnSet(): void {
 		self::assertSame(
@@ -296,6 +299,7 @@ class PortalPublicIndexTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-the-f-gassen-course-page
 	 */
 	public function testACourseHasAPageOfItsOwn(): void {
 		$monday = new DateTimeImmutable(self::MONDAY);
@@ -346,6 +350,7 @@ class PortalPublicIndexTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-another-portals-course-has-no-page-here
 	 */
 	public function testOnlyWhatTheIndexListsHasAPage(): void {
 		$monday = new DateTimeImmutable(self::MONDAY);
@@ -371,6 +376,7 @@ class PortalPublicIndexTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-toetsweek-1-for-4-havo
 	 */
 	public function testAPublicTestWeekIsInTheIndexWithoutNames(): void {
 		$tests = $this->items(portal: 'vaartveld', type: 'test');

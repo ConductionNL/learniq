@@ -326,6 +326,7 @@ class PointAwardTriggerHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/engagement/spec.md#scenario-republishing-a-revised-gradeentry-does-not-duplicate-the-award
+	 * @spec   openspec/specs/engagement/spec.md#scenario-no-pointrulekind-exists-for-peer-review
 	 */
 	public function testRepublishDoesNotDuplicateAward(): void {
 		$now = new DateTime('2026-07-15 10:00:00', new DateTimeZone('Europe/Amsterdam'));

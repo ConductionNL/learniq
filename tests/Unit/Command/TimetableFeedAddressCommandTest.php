@@ -68,6 +68,7 @@ class TimetableFeedAddressCommandTest extends TestCase {
 	 * Without options the address is on the instance's own base.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-calendar-feed/spec.md#scenario-a-seed-subscribes-a-pupils-calendar-to-her-timetable
 	 */
 	public function testPrintsTheInstanceAddress(): void {
 		$tester = $this->runCommand(exists: true);
@@ -99,6 +100,7 @@ class TimetableFeedAddressCommandTest extends TestCase {
 	 * An unknown user is refused and no token is issued.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/timetable-calendar-feed/spec.md#scenario-an-unknown-user-is-refused
 	 */
 	public function testUnknownUserIsRefused(): void {
 		$tester = $this->runCommand(exists: false, issues: 0);

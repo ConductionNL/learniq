@@ -127,6 +127,7 @@ class ProcessingCoverageTest extends TestCase {
 	 * Grades appear in the record under assessment and results, as public task.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/avg-verwerkingsregister/spec.md#scenario-grades-appear-in-the-record
 	 */
 	public function testGradesAreAssessmentAndResults(): void {
 		foreach (['GradeEntry', 'FinalGrade', 'ReportCard'] as $name) {

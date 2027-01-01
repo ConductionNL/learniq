@@ -132,6 +132,7 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-primary-school-set-is-one-consistent-school
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-an-absence-belongs-to-the-pupils-own-class-and-teacher
 	 */
 	public function testEveryMarkBelongsToThePupilsOwnClassAndTeacher(): void {
 		$sessions  = self::by(self::of('session'), 'uuid');
@@ -191,6 +192,7 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-primary-school-set-is-one-consistent-school
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-report-card-and-the-attendance-list-agree-primary-school-set-is-one-consistent-school
 	 */
 	public function testReportCardsCountTheMarksOfTheirPeriod(): void {
 		$sessions = self::by(self::of('session'), 'uuid');
@@ -242,6 +244,7 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-primary-school-set-loads-and-removes-cleanly
 	 * @spec openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size-primary-school-set-loads-and-removes-cleanly
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-removal-covers-every-object-once-primary-school-set-loads-and-removes-cleanly
 	 */
 	public function testTheServiceOffersAndRemovesExactlyThisSet(): void {
 		$appManager = $this->createMock(IAppManager::class);
@@ -287,6 +290,7 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#scenario-the-file-is-reproducible
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-file-is-reproducible-primary-school-set-loads-and-removes-cleanly
 	 */
 	public function testTheFileIsWhatTheGeneratorProduces(): void {
 		$python = trim((string)shell_exec('command -v python3 2>/dev/null'));
@@ -340,6 +344,7 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/example-sets-are-the-four-schools/specs/example-sets/spec.md#requirement-each-example-set-is-the-school-its-portal-was-designed-for
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-the-po-set-holds-the-hulstkamp-familys-autumn
 	 */
 	public function testTheWilgenboomStoryIsInTheData(): void {
 		self::assertSame('Basisschool De Wilgenboom', self::of('school')[0]['name']);
