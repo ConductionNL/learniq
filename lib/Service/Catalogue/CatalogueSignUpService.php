@@ -274,11 +274,8 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 			return new PortalOutcome(status: Http::STATUS_NOT_FOUND, body: ['error' => 'not_found'], reason: 'not-found');
 		}
 
-		foreach ($ids as $id) {
-			$enrolment = $this->read(schema: self::ENROLMENT, id: $id);
-			if ($enrolment === null || $this->isWithdrawable(enrolment: $enrolment) === false) {
-				return new PortalOutcome(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => 'not_withdrawable'], reason: 'not-withdrawable');
-			}
+		if ($this->allWithdrawable(ids: $ids) === false) {
+			return new PortalOutcome(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => 'not_withdrawable'], reason: 'not-withdrawable');
 		}
 
 		foreach ($ids as $id) {
@@ -287,6 +284,24 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 
 		return new PortalOutcome(status: Http::STATUS_OK, body: ['programmeId' => $programmeId, 'withdrawn' => $ids, 'lifecycle' => 'withdrawn']);
 	}//end withdrawProgramme()
+
+	/**
+	 * Whether every one of these enrolments exists and may be withdrawn.
+	 *
+	 * @param array<int, string> $ids The enrolment uuids.
+	 *
+	 * @return bool
+	 */
+	private function allWithdrawable(array $ids): bool {
+		foreach ($ids as $id) {
+			$enrolment = $this->read(schema: self::ENROLMENT, id: $id);
+			if ($enrolment === null || $this->isWithdrawable(enrolment: $enrolment) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end allWithdrawable()
 
 	/**
 	 * Whether an enrolment is the learner's own live self sign-up with no progress.
