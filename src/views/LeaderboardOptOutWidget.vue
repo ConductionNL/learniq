@@ -65,6 +65,7 @@ export default {
 		 * The preference URL of the opt-out.
 		 *
 		 * @return {string}
+		 * @spec openspec/specs/engagement/spec.md#scenario-a-cohort-member-opens-an-active-leaderboard-and-can-opt-out-from-within-it
 		 */
 		url() {
 			return generateUrl('/apps/learniq/api/preferences/{key}', {
