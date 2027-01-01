@@ -126,6 +126,7 @@ created or updated — not via a `TimedJob` (ADR-022).
 - **THEN** it reads `0`, not an error, even when `totalPublishedLessonCount` is also `0`
 
 #### Scenario: Progress percentage is visible on the learner's My-learning dashboard
+<!-- @e2e exclude covered by tests/unit-js/myMandatoryTraining.test.mjs 'an enrolment with a progress percentage shows it as a percentage bar on the learner dashboard' (node unit test on the widget source, npm run test:js-unit); the widget is not rendered in a browser -->
 - **GIVEN** a learner with an active `Enrolment` whose `progressPercent` is `40`
 - **WHEN** they open their My-learning dashboard
 - **THEN** the enrolment's progress is shown as a percentage, sourced from `Enrolment.progressPercent`
