@@ -37,6 +37,7 @@ use OCA\Learniq\Listener\FraudCaseDecisionHandler;
 use OCA\Learniq\Listener\LearnerMergeHandler;
 use OCA\Learniq\Listener\Registrar\CaseListenerRegistrar;
 use OCA\Learniq\Listener\SupportRequestSubmitHandler;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -60,7 +61,15 @@ class CaseListenerRegistrarTest extends TestCase {
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new CaseListenerRegistrar())->register($context);
+
+		// Transition handlers narrowed to register learniq are filtered
+		// subscriptions behind OpenRegister's proxy listener (learniq#3608).
+		$calls = array_values(array_filter($calls, static fn (array $call): bool => str_ends_with($call[1], 'ObjectEventProxyListener') === false));
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$calls[] = [ObjectTransitionedEvent::class, $entry['listener']];
+		}
 
 		return $calls;
 	}//end registrations()

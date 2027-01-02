@@ -30,6 +30,7 @@ use OCA\Learniq\Listener\CredentialWalletTransitionListener;
 use OCA\Learniq\Listener\MunicipalityFeedbackStampListener;
 use OCA\Learniq\Listener\Registrar\LifecycleWriteListenerRegistrar;
 use OCA\Learniq\Listener\ReportCardPdfTransitionListener;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -53,7 +54,15 @@ class LifecycleWriteListenerRegistrarTest extends TestCase {
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new LifecycleWriteListenerRegistrar())->register($context);
+
+		// Transition writers narrowed to register learniq are filtered
+		// subscriptions behind OpenRegister's proxy listener (learniq#3608).
+		$calls = array_values(array_filter($calls, static fn (array $call): bool => str_ends_with($call[1], 'ObjectEventProxyListener') === false));
+		foreach (ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class) as $entry) {
+			$calls[] = [ObjectTransitionedEvent::class, $entry['listener']];
+		}
 
 		return $calls;
 	}//end registrations()

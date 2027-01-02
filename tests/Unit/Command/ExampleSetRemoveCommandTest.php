@@ -108,11 +108,11 @@ class ExampleSetRemoveCommandTest extends TestCase {
 		$application = new Application();
 		$application->setAutoExit(false);
 		if ($purge !== null) {
-			$application->add($purge);
+			self::addCommand(application: $application, command: $purge);
 		}
 
 		$command = new ExampleSetRemoveCommand($profiles);
-		$application->add($command);
+		self::addCommand(application: $application, command: $command);
 
 		return new CommandTester($application->find('learniq:example-set:remove'));
 	}//end tester()
@@ -203,4 +203,21 @@ class ExampleSetRemoveCommandTest extends TestCase {
 		self::assertSame(1, $alone->execute(['id' => 'po', '--apply' => true]));
 		self::assertStringContainsString("OpenRegister's openregister:objects:purge command is not available", $alone->getDisplay());
 	}//end testAMissingPurgeCommandIsReported()
+
+	/**
+	 * Add a command to the application: addCommand() on symfony/console 7.4 and later, add() before that.
+	 *
+	 * @param Application $application The console application.
+	 * @param Command     $command     The command to add.
+	 *
+	 * @return void
+	 */
+	private static function addCommand(Application $application, Command $command): void {
+		if (method_exists($application, 'addCommand') === true) {
+			$application->addCommand($command);
+			return;
+		}
+
+		$application->add($command);
+	}//end addCommand()
 }//end class

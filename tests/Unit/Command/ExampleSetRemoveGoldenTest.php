@@ -65,10 +65,10 @@ class ExampleSetRemoveGoldenTest extends TestCase {
 			$application->setAutoExit(false);
 			if ($withPurge === true) {
 				$purge = self::fakePurge(exit: $purgeExit);
-				$application->add($purge);
+				self::addCommand(application: $application, command: $purge);
 			}
 
-			$application->add(new ExampleSetRemoveCommand($this->profiles()));
+			self::addCommand(application: $application, command: new ExampleSetRemoveCommand($this->profiles()));
 			$tester = new CommandTester($application->find('learniq:example-set:remove'));
 			$exit = $tester->execute($input);
 			$actual[$name] = ['exit' => $exit, 'display' => $tester->getDisplay(), 'purge' => $purge?->received];
@@ -149,4 +149,21 @@ class ExampleSetRemoveGoldenTest extends TestCase {
 		);
 		return $profiles;
 	}//end profiles()
+
+	/**
+	 * Add a command to the application: addCommand() on symfony/console 7.4 and later, add() before that.
+	 *
+	 * @param Application $application The console application.
+	 * @param Command     $command     The command to add.
+	 *
+	 * @return void
+	 */
+	private static function addCommand(Application $application, Command $command): void {
+		if (method_exists($application, 'addCommand') === true) {
+			$application->addCommand($command);
+			return;
+		}
+
+		$application->add($command);
+	}//end addCommand()
 }//end class

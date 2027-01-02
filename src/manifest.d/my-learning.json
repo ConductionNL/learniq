@@ -494,10 +494,67 @@
 		{
 			"id": "LearningRecordShareVerifyView",
 			"route": "/learning-record-shares/:id/verify",
-			"type": "custom",
+			"type": "detail",
 			"title": "Verify learning record share",
-			"component": "LearningRecordShareVerifyView",
-			"_note": "portable-learning-record: public verification page for a LearningRecordShare's shared bundle, modeled directly on the existing CredentialVerify page's minimal, anonymous-verifier shape. Calls the public GET /api/learning-record-shares/{id}/verify endpoint — never a session-authenticated OR object read. type='custom' pages have no manifest-level `mode` (that key only applies to type='detail'/'form'); the underlying PageController#index/#catchAll route is `@NoAdminRequired` (not `#[PublicPage]`), so reaching this SPA route today still requires an NC session — the identical, pre-existing limitation CredentialVerify's own 'anonymous proof page' already carries, not a regression introduced here."
+			"_note": "portable-learning-record: public (anonymous) verification page for a LearningRecordShare's shared bundle, read as one record from the public GET /api/learning-record-shares/{id}/verify (entitySource endpoint). The endpoint answers every denial (expired, revoked, unreadable, unknown) as a 404 with a reason, and the shared not-found state says the text declared for that reason in notFoundReasons.",
+			"config": {
+				"mode": "public",
+				"showTitle": true,
+				"readOnly": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/learning-record-shares/{id}/verify"
+				},
+				"notFoundReasons": {
+					"reasonPath": "reason",
+					"messages": {
+						"unknown": "This link does not exist.",
+						"revoked": "This share has been revoked by the learner.",
+						"expired": "This share has expired.",
+						"unreadable": "The underlying record could not be read."
+					},
+					"default": "This link is no longer valid."
+				},
+				"widgets": [
+					{
+						"id": "share-issuer",
+						"type": "stat",
+						"title": "Issuer",
+						"content": {
+							"label": "Issuer",
+							"objectField": "bundle.issuerDid",
+							"icon": "ShieldCheckOutline",
+							"caption": "This bundle was signed by the issuing school and has not been tampered with."
+						}
+					},
+					{
+						"id": "share-generated-at",
+						"type": "stat",
+						"title": "Generated at",
+						"content": {
+							"label": "Generated at",
+							"objectField": "bundle.generatedAt",
+							"icon": "ClockOutline"
+						}
+					},
+					{
+						"id": "share-record",
+						"type": "data",
+						"title": "Full record content",
+						"content": {
+							"columns": 1
+						}
+					}
+				],
+				"layout": [
+					{ "id": "1", "widgetId": "share-issuer", "gridX": 0, "gridY": 0, "gridWidth": 6, "gridHeight": 2 },
+					{ "id": "2", "widgetId": "share-generated-at", "gridX": 6, "gridY": 0, "gridWidth": 6, "gridHeight": 2 },
+					{ "id": "3", "widgetId": "share-record", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 5 }
+				],
+				"sidebar": {
+					"enabled": false
+				}
+			}
 		},
 		{
 			"id": "LearnerHome",
