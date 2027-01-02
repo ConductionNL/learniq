@@ -125,6 +125,12 @@ class RoomUseReportTemplateTest extends TestCase {
 
 			$this->assertSame('grouped', $section['type']);
 			$this->assertArrayHasKey($section['groupBy'], $this->properties);
+			if (isset($section['columnBy']) === true) {
+				$this->assertArrayHasKey($section['columnBy'], $this->properties);
+				$this->assertSame('sum', $section['metric']);
+				$this->assertSame('integer', $this->properties[$section['field']]['type']);
+				continue;
+			}
 			foreach ($section['metrics'] as $column) {
 				if (isset($column['expression']) === true) {
 					preg_match_all('/(?:SUM|AVG)\(([A-Za-z]+)\)/', $column['expression'], $named);
@@ -141,6 +147,6 @@ class RoomUseReportTemplateTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(['use-per-room', 'use-per-week', 'lessons-without-room'], $keys);
+		$this->assertSame(['use-per-room', 'use-per-week', 'use-per-weekday-hour', 'lessons-without-room'], $keys);
 	}//end testSectionsUseRealProperties()
 }//end class

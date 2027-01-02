@@ -129,6 +129,40 @@ class RoomUseParityTest extends TestCase {
 	}//end testLessonsWithoutARoomAreCountedTheSame()
 
 	/**
+	 * The weekday by hour grid: the template's minutes per weekday and start hour, over 60 minutes for each room, are the old share.
+	 *
+	 * Holds for lessons that start on the hour and end within it; a lesson
+	 * running into the next hour is booked under its start hour by the
+	 * template and spread over both hours by the old code (named in the proposal).
+	 *
+	 * @return void
+	 */
+	public function testTheWeekdayHourGridMatchesForLessonsWithinOneClockHour(): void {
+		$sessions = [
+			['id' => 's-1', 'startsAt' => '2026-04-20T09:00:00+02:00', 'endsAt' => '2026-04-20T10:00:00+02:00', 'roomId' => 'r-a'],
+			['id' => 's-2', 'startsAt' => '2026-04-20T09:00:00+02:00', 'endsAt' => '2026-04-20T09:30:00+02:00', 'roomId' => 'r-b'],
+			['id' => 's-3', 'startsAt' => '2026-04-21T13:00:00+02:00', 'endsAt' => '2026-04-21T14:00:00+02:00', 'roomId' => 'r-a'],
+		];
+
+		$old = [];
+		foreach ($this->service(sessions: $sessions)->forPeriod(from: '2026-04-20', to: '2026-04-27')['grid'] as $day) {
+			foreach ($day['hours'] as $cell) {
+				if ($cell['share'] > 0) {
+					$old[$day['weekday']][$cell['hour']] = $cell['share'];
+				}
+			}
+		}
+
+		$new = array_map(
+			static fn (array $hours): array => array_map(static fn (int $minutes): float => round(($minutes / (60 * count(self::ROOMS))), 3), $hours),
+			$this->templateWeekdayHourMinutes(sessions: $sessions)
+		);
+
+		$this->assertSame([0 => [9 => 0.75], 1 => [13 => 0.5]], $old);
+		$this->assertSame($old, $new);
+	}//end testTheWeekdayHourGridMatchesForLessonsWithinOneClockHour()
+
+	/**
 	 * The hours in use per room id that the old service reports for the fixture week.
 	 *
 	 * @param list<array<string,mixed>> $sessions The lessons.
@@ -211,6 +245,57 @@ class RoomUseParityTest extends TestCase {
 
 		return $count;
 	}//end templateCount()
+
+	/**
+	 * The minutes per weekday and start hour that the template's `use-per-weekday-hour` section gives.
+	 *
+	 * Stand-in for the engine's pivot over the materialised `sessionWeekday`
+	 * and `sessionStartHour` calculations, evaluated here with the same
+	 * `formatDate` formats (`N`, `G`) the register declares.
+	 *
+	 * @param list<array<string,mixed>> $sessions The lessons.
+	 *
+	 * @return array<int,array<int,int>>
+	 */
+	private function templateWeekdayHourMinutes(array $sessions): array {
+		$section = $this->section(key: 'use-per-weekday-hour');
+		$this->assertSame(['sessionWeekday', 'sessionStartHour', 'sum', 'durationMinutes'], [$section['groupBy'], $section['columnBy'], $section['metric'], $section['field']]);
+		$register     = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true);
+		$calculations = $register['components']['schemas']['Session']['x-openregister-calculations'];
+
+		$minutes = [];
+		foreach ($sessions as $session) {
+			if ($this->passesFixedFilters(session: $session) === false) {
+				continue;
+			}
+
+			$start   = new DateTimeImmutable((string) $session['startsAt']);
+			$weekday = $this->calculatedNumber(date: $start, expression: $calculations['sessionWeekday']['expression']);
+			$hour    = $this->calculatedNumber(date: $start, expression: $calculations['sessionStartHour']['expression']);
+			$minutes[$weekday][$hour] = ($minutes[$weekday][$hour] ?? 0) + $this->durationMinutes(session: $session);
+		}
+
+		return $minutes;
+	}//end templateWeekdayHourMinutes()
+
+	/**
+	 * A `{op: [{formatDate: [startsAt, fmt]}, n]}` calculation, evaluated for one start.
+	 *
+	 * @param DateTimeImmutable   $date       The session start.
+	 * @param array<string,mixed> $expression The calculation expression.
+	 *
+	 * @return int
+	 */
+	private function calculatedNumber(DateTimeImmutable $date, array $expression): int {
+		$operator = (string) array_key_first($expression);
+		[$format, $operand] = [$expression[$operator][0]['formatDate'][1], (int) $expression[$operator][1]];
+		$value = (int) $date->format($format);
+
+		return match ($operator) {
+			'-' => ($value - $operand),
+			'*' => ($value * $operand),
+		};
+	}//end calculatedNumber()
 
 	/**
 	 * Whether a session passes the template's data-source filters that take no parameter.

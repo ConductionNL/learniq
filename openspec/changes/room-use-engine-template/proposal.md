@@ -20,7 +20,7 @@ The template `room-use` reads `Session` objects for the chosen period (`dateFiel
 - Occupancy rate and open hours are not in this slice: open hours come from the opening-hours setting, which the engine cannot read as data yet.
 - Average fill (group size against capacity) is not in this slice: group size lives on the cohort, not on the session.
 - The room kind and building filters need a join to `Room` and are left out for now.
-- The weekday by hour grid is left out for now. The count of lessons without a room is the section `lessons-without-room` (a `total` count of sessions whose `roomId` is null); the old report's list of the first such lessons is not in the template, the screen can link to the sessions filtered the same way.
+- The weekday by hour grid is the section `use-per-weekday-hour`: minutes in use pivoted by `sessionWeekday` (0 is Monday, as in the old grid) and `sessionStartHour`, two calculations materialised on Session from `startsAt` with `formatDate` (register 0.112.0 to 0.113.0). The screen divides a cell by 60 minutes times the rooms shown times the opening days, as the old share did. Deliberate difference: a lesson is booked under the hour it starts in, where the old code spread it over every clock hour it covers. Stored sessions get the two values on their next save or OpenRegister's temporal sweep. The count of lessons without a room is the section `lessons-without-room` (a `total` count of sessions whose `roomId` is null); the old report's list of the first such lessons is not in the template, the screen can link to the sessions filtered the same way.
 - The `source` parameter for Planninq's task schema is not in this slice; the template reads learniq's own sessions.
 
 ## Parity test result

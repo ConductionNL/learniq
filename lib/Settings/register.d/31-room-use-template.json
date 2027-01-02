@@ -105,6 +105,15 @@
                         ]
                     },
                     {
+                        "key": "use-per-weekday-hour",
+                        "title": "Minutes in use per weekday and start hour",
+                        "type": "grouped",
+                        "groupBy": "sessionWeekday",
+                        "columnBy": "sessionStartHour",
+                        "metric": "sum",
+                        "field": "durationMinutes"
+                    },
+                    {
                         "key": "lessons-without-room",
                         "title": "Lessons without a room",
                         "type": "total",
