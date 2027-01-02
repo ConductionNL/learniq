@@ -306,6 +306,7 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Room use report and its opening hours (timetabling-room-utilisation).
         // Staff groups only, checked in the body.
         ['name' => 'roomUtilisation#report', 'url' => '/api/reports/room-use', 'verb' => 'GET'],
+        ['name' => 'roomUtilisation#openHoursForPeriod', 'url' => '/api/reports/room-use/open-hours', 'verb' => 'GET'],
         ['name' => 'roomUtilisation#openingHours', 'url' => '/api/reports/room-use/opening-hours', 'verb' => 'GET'],
         ['name' => 'roomUtilisation#saveOpeningHours', 'url' => '/api/reports/room-use/opening-hours', 'verb' => 'PUT'],
         // One change on several weeks (timetabling-bulk-change-weeks): the lessons of a
