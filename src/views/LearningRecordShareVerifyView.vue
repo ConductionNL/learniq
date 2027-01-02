@@ -113,37 +113,11 @@ export default {
 		deniedReasonLabel() {
 			const labels = {
 				unknown: this.t('learniq', 'This link does not exist.'),
-				not_found: this.t('learniq', 'This link does not exist.'),
-				revoked: this.t(
-					'learniq',
-					'This share has been revoked by the learner.',
-				),
-
+				revoked: this.t('learniq', 'This share has been revoked by the learner.'),
 				expired: this.t('learniq', 'This share has expired.'),
-				unreadable: this.t(
-					'learniq',
-					'The underlying record could not be read.',
-				),
-
-				export_not_found: this.t(
-					'learniq',
-					'The underlying record could not be found.',
-				),
-
-				bundle_unreadable: this.t(
-					'learniq',
-					'The underlying record could not be read.',
-				),
-
-				signature_invalid: this.t(
-					'learniq',
-					"This record's signature could not be verified — it may have been altered.",
-				),
+				unreadable: this.t('learniq', 'The underlying record could not be read.'),
 			}
-			return (
-				labels[this.reason]
-				?? this.t('learniq', 'This link is no longer valid.')
-			)
+			return labels[this.reason] ?? this.t('learniq', 'This link is no longer valid.')
 		},
 	},
 

@@ -36,7 +36,7 @@ class LearningRecordShareVerifyPageControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			initialState: $initialState,
 		);
-		$response = $controller->show(id: 'share-1');
+		$response = $controller->open(shareId: 'share-1');
 
 		$this->assertSame('index', $response->getTemplateName());
 		$this->assertSame('learniq', $response->getApp());
@@ -49,7 +49,7 @@ class LearningRecordShareVerifyPageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePageRouteIsPublicAndRateLimited(): void {
-		$method = new \ReflectionMethod(LearningRecordShareVerifyPageController::class, 'show');
+		$method = new \ReflectionMethod(LearningRecordShareVerifyPageController::class, 'open');
 		$attributes = array_map(static fn (\ReflectionAttribute $attribute): string => $attribute->getName(), $method->getAttributes());
 
 		$this->assertContains(PublicPage::class, $attributes);

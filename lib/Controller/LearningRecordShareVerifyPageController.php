@@ -73,18 +73,23 @@ class LearningRecordShareVerifyPageController extends Controller {
 	 * Hands the page script the id and nothing from the share: an unknown id gets the
 	 * same page, which then shows why the share cannot be verified.
 	 *
-	 * @param string $id LearningRecordShare UUID.
+	 * @param string $shareId LearningRecordShare UUID.
 	 *
 	 * @return TemplateResponse The app's template in Nextcloud's public layout.
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-a-public-verification-page-resolves-an-active-unexpired-share-and-denies-otherwise
 	 */
-	#[NoCSRFRequired]
 	#[PublicPage]
 	#[AnonRateLimit(limit: 60, period: 60)]
-	public function show(string $id): TemplateResponse {
-		$this->initialState->provideInitialState('share-verify-id', $id);
+	#[NoCSRFRequired]
+	public function open(string $shareId): TemplateResponse {
+		$this->initialState->provideInitialState(key: 'share-verify-id', data: $shareId);
 
-		return new TemplateResponse(AppIdentity::APP_ID, self::TEMPLATE, [], TemplateResponse::RENDER_AS_PUBLIC);
-	}//end show()
+		return new TemplateResponse(
+			appName: AppIdentity::APP_ID,
+			templateName: self::TEMPLATE,
+			params: [],
+			renderAs: TemplateResponse::RENDER_AS_PUBLIC,
+		);
+	}//end open()
 }//end class
