@@ -42,7 +42,7 @@ type ManifestPage = {
 	route?: string
 	type?: string
 	component?: string
-	config?: { schema?: string }
+	config?: { schema?: string; widgets?: unknown[] }
 }
 
 const PAGES: ManifestPage[] =
@@ -336,25 +336,23 @@ test.describe('declarative frontends with named custom views', () => {
 		await assertNoCrudController(page, ['exemption-case', 'fraud-case'])
 	})
 
-	// @e2e openspec/specs/pupil-dossier/spec.md#pages-are-manifest-declared-with-one-shared-timeline-view-exception
-	test('pupil-dossier: PupilDossierTimelineView is the only custom page', async ({
-		loggedInPage: page,
-	}) => {
-		assertDeclarativeExcept(
-			['/pupil-dossier'],
-			[['/pupil-dossier/timeline', 'PupilDossierTimelineView']],
-		)
-		const base = await resolveAppBase(page)
-
-		await page.goto(`${base}/pupil-dossier/timeline`)
-		await expect(page.locator('.pupil-dossier-timeline')).toBeVisible({
-			timeout: 20_000,
-		})
-
-		await assertRouteAnswers(page)
-		await assertNoCrudController(page, [
-			'dossier-note',
+	// @e2e openspec/changes/declarative-pages-mixed-pupil-dossier-timeline-view/specs/navigation/spec.md#scenario-the-dossier-timeline-is-a-detail-page-of-the-learner
+	test('pupil-dossier: every page is declarative, the timeline is a detail page of the learner', async () => {
+		assertDeclarativeExcept(['/pupil-dossier'], [])
+		const timeline = PAGES.find((p) => p.id === 'PupilDossierTimelineView')
+		expect(timeline?.type).toBe('detail')
+		expect(timeline?.route).toBe('/pupil-dossier/timeline/:id')
+		const config = timeline?.config as Record<string, unknown>
+		expect(config.schema).toBe('learner-profile')
+		const widgets = config.widgets as Array<Record<string, unknown>>
+		const feed = widgets.find((w) => w.type === 'timeline')
+		const related = (feed?.content as { related: Array<{ schema: string }> }).related
+		expect(related.map((r) => r.schema).sort()).toEqual([
 			'behaviour-incident',
+			'deliberation-record',
+			'dossier-note',
+			'learning-plan',
+			'support-request',
 			'wellbeing-check-in',
 		])
 	})

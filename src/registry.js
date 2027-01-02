@@ -387,13 +387,6 @@ const PortfolioReviewView = lazyComponent(
 	() => import('./views/PortfolioReviewView.vue'),
 	'PortfolioReviewView',
 )
-// pupil-dossier-notes: the one genuine new custom view this change adds —
-// the chronological DossierNote/BehaviourIncident/WellbeingCheckIn +
-// LearningPlan/SupportRequest/DeliberationRecord merge for one learner.
-const PupilDossierTimelineView = lazyComponent(
-	() => import('./views/PupilDossierTimelineView.vue'),
-	'PupilDossierTimelineView',
-)
 const QtiImportView = lazyComponent(
 	() => import('./views/QtiImportView.vue'),
 	'QtiImportView',
@@ -682,7 +675,6 @@ export default {
 	},
 	PortfolioBuilder: page(PortfolioBuilder),
 	PortfolioReviewView: page(PortfolioReviewView),
-	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
 	RolloverWizard: page(RolloverWizard),
 	LearniqAccessibilityStatement: page(LearniqAccessibilityStatement),

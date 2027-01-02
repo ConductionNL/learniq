@@ -629,14 +629,104 @@
 		},
 		{
 			"id": "PupilDossierTimelineView",
-			"route": "/pupil-dossier/timeline",
-			"type": "custom",
+			"route": "/pupil-dossier/timeline/:id",
+			"type": "detail",
 			"title": "Pupil dossier timeline",
-			"component": "PupilDossierTimelineView",
-			"_note": "pupil-dossier-notes (the one genuine custom-view exception for this capability): merges DossierNote + BehaviourIncident + WellbeingCheckIn with the existing LearningPlan/SupportRequest/DeliberationRecord care-chain objects into one chronological feed for a single learner — no object-list widget filter can merge more than one schema (verified: the manifest's object-list/stats-block/data/integration/related widget types are all single-schema). Reached via the 'Dossier timeline' KPI tile on LearnerProfileDetail (lprof-kpis-dossier-timeline), which passes the profile's ncUserId (@object.ncUserId) as this route's learnerId query parameter — the only token-resolved deep-link mechanism the v2 action dialect has for a detail-page-to-custom-page link at HEAD (open-page/navigate header actions do not carry the current object id; verified against actionsDispatcher.js). Reads learnerId from $route.query.learnerId; shows a learner-picker empty state when absent (e.g. direct navigation).",
 			"config": {
 				"register": "learniq",
-				"schema": "learner-profile"
+				"schema": "learner-profile",
+				"_note": "pupil-dossier-notes: one learner's dossier notes, behaviour incidents, wellbeing check-ins and the care chain (learning plans, support requests and the deliberation records of those requests) in one chronological feed, newest first. A detail page of the learner profile with one timeline widget; each source is a related schema matched on the profile's ncUserId (learnerId on the row), and the deliberation records are reached through the learner's support requests (via). Reached from LearnerProfileDetail's 'Dossier timeline' header action.",
+				"widgets": [
+					{
+						"id": "pdt-timeline",
+						"type": "timeline",
+						"title": "Dossier timeline",
+						"icon": "History",
+						"content": {
+							"title": "Dossier timeline",
+							"order": "desc",
+							"related": [
+								{
+									"schema": "dossier-note",
+									"register": "learniq",
+									"field": "learnerId",
+									"hostField": "ncUserId",
+									"dateField": "date",
+									"label": "Dossier note",
+									"titleField": "category",
+									"limit": 200
+								},
+								{
+									"schema": "behaviour-incident",
+									"register": "learniq",
+									"field": "learnerId",
+									"hostField": "ncUserId",
+									"dateField": "occurredAt",
+									"label": "Behaviour incident",
+									"titleField": "what",
+									"limit": 200
+								},
+								{
+									"schema": "wellbeing-check-in",
+									"register": "learniq",
+									"field": "learnerId",
+									"hostField": "ncUserId",
+									"dateField": "submittedAt",
+									"label": "Wellbeing check-in",
+									"titleField": "comment",
+									"limit": 200
+								},
+								{
+									"schema": "learning-plan",
+									"register": "learniq",
+									"field": "learnerId",
+									"hostField": "ncUserId",
+									"dateField": "@self.created",
+									"label": "Learning plan",
+									"titleField": "kind",
+									"limit": 200
+								},
+								{
+									"schema": "support-request",
+									"register": "learniq",
+									"field": "learnerId",
+									"hostField": "ncUserId",
+									"dateField": "@self.created",
+									"label": "Support request",
+									"titleField": "supportDomain",
+									"limit": 200
+								},
+								{
+									"schema": "deliberation-record",
+									"register": "learniq",
+									"field": "supportRequestId",
+									"dateField": "recordedAt",
+									"label": "Deliberation record",
+									"titleField": "outcome",
+									"limit": 200,
+									"via": {
+										"schema": "support-request",
+										"register": "learniq",
+										"field": "learnerId",
+										"hostField": "ncUserId"
+									}
+								}
+							],
+							"emptyText": "This learner has no dossier notes, incidents, check-ins, or care-chain records yet."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "pdt-timeline",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					}
+				]
 			}
 		}
 	]

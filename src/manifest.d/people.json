@@ -4482,6 +4482,13 @@
 				"showWidgetActions": false,
 				"headerActions": [
 					{
+						"id": "dossier-timeline",
+						"label": "Dossier timeline",
+						"icon": "History",
+						"type": "navigate",
+						"target": "/pupil-dossier/timeline/@objectId"
+					},
+					{
 						"id": "new-dossier-note",
 						"label": "New note",
 						"icon": "NoteTextOutline",
