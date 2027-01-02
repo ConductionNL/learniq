@@ -21,6 +21,7 @@ namespace OCA\Learniq\Tests\Unit\Proctoring;
 
 use OCA\Learniq\Proctoring\ReviewSessions;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -102,5 +103,48 @@ class ReviewSessionsTest extends TestCase {
 		);
 
 		$this->assertSame('allowed', $saved['flags'][0]['reviewDecision']);
+	}
+
+	/**
+	 * A full first page is followed by the next page; a failing later page makes the whole read null.
+	 */
+	public function testSessionsPagesUntilAShortPage(): void {
+		$full = array_fill(0, 500, ['id' => 's']);
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->exactly(2))->method('findAll')
+			->with($this->callback(static fn (array $config): bool => in_array($config['offset'], [0, 500], true)), false, false)
+			->willReturnOnConsecutiveCalls($full, [['id' => 'last']]);
+
+		$sessions = (new ReviewSessions(objectService: $objects, logger: $this->createStub(LoggerInterface::class)))->sessions();
+
+		$this->assertCount(501, $sessions);
+		$this->assertSame(['id' => 'last'], $sessions[500]);
+	}
+
+	/**
+	 * A second page that fails is not a partial list.
+	 */
+	public function testSessionsIsNullWhenALaterPageFails(): void {
+		$objects = $this->createStub(ObjectService::class);
+		$objects->method('findAll')->willReturnOnConsecutiveCalls(
+			array_fill(0, 500, ['id' => 's']),
+			$this->throwException(new RuntimeException('down'))
+		);
+
+		$this->assertNull((new ReviewSessions(objectService: $objects, logger: $this->createStub(LoggerInterface::class)))->sessions());
+	}
+
+	/**
+	 * The guard's refusal comes back as its reason; a save that works gives null.
+	 */
+	public function testSaveUnlessRefusedReturnsTheGuardReason(): void {
+		$entity = $this->createStub(ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn(['id' => 's-1']);
+		$objects = $this->createStub(ObjectService::class);
+		$objects->method('saveObject')->willReturnOnConsecutiveCalls($entity, $this->throwException(new HookStoppedException('Only staff decide a flag.')));
+		$sessions = new ReviewSessions(objectService: $objects, logger: $this->createStub(LoggerInterface::class));
+
+		$this->assertNull($sessions->saveUnlessRefused(sessionId: 's-1', session: ['flags' => []]));
+		$this->assertSame('Only staff decide a flag.', $sessions->saveUnlessRefused(sessionId: 's-1', session: ['flags' => []]));
 	}
 }
