@@ -144,12 +144,10 @@
 </template>
 
 <script>
-import { useEndpointSource } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
-import { inject, ref, watch } from 'vue'
-import { courseName, dayOf } from '../../services/contactHoursCsv.js'
-import { rememberContactHours } from '../../services/contactHoursExport.js'
+import { courseName } from '../../services/contactHoursCsv.js'
+import { useContactHoursReport } from '../../services/useContactHoursReport.js'
 
 export default {
 	name: 'ContactHoursCohortsWidget',
@@ -162,32 +160,16 @@ export default {
 		content: { type: Object, default: () => ({}) },
 	},
 
+	/**
+	 * Read the report for the dashboard's window and the typed group, and hand
+	 * what it shows to the page's Export CSV action.
+	 *
+	 * @param {object} props The component props.
+	 * @return {object}
+	 * @spec openspec/changes/declarative-pages-g3-1-contact-hours-report/specs/attendance/spec.md#requirement-the-contact-hours-report-is-a-declared-reports-page
+	 */
 	setup(props) {
-		const rangeRaw = inject('cnDashboardDateRange', ref(null))
-		const group = ref('')
-		const unwrap = (v) =>
-			v && typeof v === 'object' && 'value' in v ? v.value : v
-		const window = () => {
-			const range = unwrap(rangeRaw) || {}
-			return { from: dayOf(range.from), to: dayOf(range.to) }
-		}
-		// The endpoint reads Y-m-d days; no request until the range has both.
-		const source = () => {
-			const declared = props.content?.endpointSource
-			const { from, to } = window()
-			if (!declared || !from || !to) return null
-			const params = { ...(declared.params || {}), from, to }
-			if (group.value) params.cohortId = group.value
-			return { ...declared, params }
-		}
-		const { data, loading, error } = useEndpointSource(source, {})
-		// The page's Export CSV header action downloads what this widget shows.
-		watch(
-			data,
-			(report) => rememberContactHours(report, unwrap(rangeRaw) || {}),
-			{ immediate: true },
-		)
-		return { data, loading, error, group }
+		return useContactHoursReport(props)
 	},
 
 	data() {
@@ -195,7 +177,12 @@ export default {
 	},
 
 	computed: {
-		/** @return {Array<object>} The groups of the report. */
+		/**
+		 * The groups of the report.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/declarative-pages-g3-1-contact-hours-report/specs/attendance/spec.md#requirement-the-contact-hours-report-is-a-declared-reports-page
+		 */
 		cohorts() {
 			return this.data?.cohorts || []
 		},
@@ -205,7 +192,11 @@ export default {
 		t,
 		n,
 		courseName,
-		/** Read the report again for the typed group, or for all groups. */
+		/**
+		 * Read the report again for the typed group, or for all groups.
+		 *
+		 * @spec openspec/changes/declarative-pages-g3-1-contact-hours-report/specs/attendance/spec.md#requirement-the-contact-hours-report-is-a-declared-reports-page
+		 */
 		applyGroup() {
 			this.group = this.groupInput.trim()
 		},
@@ -214,6 +205,7 @@ export default {
 		 * Show or hide a group's learners.
 		 *
 		 * @param {string} cohortId The group.
+		 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-who-attended-too-little-is-marked
 		 */
 		toggle(cohortId) {
 			this.open = { ...this.open, [cohortId]: !this.open[cohortId] }
@@ -224,6 +216,7 @@ export default {
 		 *
 		 * @param {number|null} value Hours.
 		 * @return {string}
+		 * @spec openspec/specs/attendance/spec.md#requirement-a-coordinator-compares-owed-given-and-attended-contact-hours
 		 */
 		hours(value) {
 			if (value === null || value === undefined) return '–'

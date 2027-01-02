@@ -20,6 +20,7 @@ let shown = null
  * @param {object|null} report The endpoint's answer.
  * @param {{from?: string, to?: string}} range The window it was read for.
  * @return {void}
+ * @spec openspec/changes/declarative-pages-g3-1-contact-hours-report/specs/attendance/spec.md#requirement-the-contact-hours-report-is-a-declared-reports-page
  */
 export function rememberContactHours(report, range) {
 	shown = report ? { report, from: range?.from || '', to: range?.to || '' } : null
@@ -29,6 +30,7 @@ export function rememberContactHours(report, range) {
  * The file the export writes, or null while no report is shown.
  *
  * @return {{name: string, text: string}|null}
+ * @spec openspec/changes/declarative-pages-g3-1-contact-hours-report/specs/attendance/spec.md#requirement-the-contact-hours-report-is-a-declared-reports-page
  */
 export function contactHoursFile() {
 	if (!shown) return null
@@ -43,6 +45,7 @@ export function contactHoursFile() {
  *
  * @param {Document} [doc] The document to create the link in.
  * @return {boolean} Whether a file was offered.
+ * @spec openspec/changes/declarative-pages-g3-1-contact-hours-report/specs/attendance/spec.md#requirement-the-contact-hours-report-is-a-declared-reports-page
  */
 export function exportContactHours(doc = globalThis.document) {
 	const file = contactHoursFile()

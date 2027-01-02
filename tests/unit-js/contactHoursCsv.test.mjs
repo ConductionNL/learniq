@@ -148,3 +148,37 @@ test('a range bound becomes the local calendar day the endpoint reads', async ()
 	assert.equal(dayOf(null), '')
 	assert.equal(dayOf('not a date'), '')
 })
+
+test('the request carries the window days and the group, and waits for both days', async () => {
+	const { rangeDays, reportSource } =
+		await import('../../src/services/contactHoursCsv.js')
+	const declared = { url: '/apps/learniq/api/reports/contact-hours' }
+	const local = (y, m, d) => new Date(y, m - 1, d).toISOString()
+	assert.deepEqual(
+		rangeDays({ from: local(2026, 8, 1), to: local(2026, 12, 31) }),
+		{ from: '2026-08-01', to: '2026-12-31' },
+	)
+	assert.deepEqual(rangeDays(null), { from: '', to: '' })
+	assert.equal(
+		reportSource({ declared, from: '', to: '2026-12-31', group: '' }),
+		null,
+	)
+	assert.equal(
+		reportSource({
+			declared: null,
+			from: '2026-08-01',
+			to: '2026-12-31',
+			group: '',
+		}),
+		null,
+	)
+	assert.deepEqual(
+		reportSource({ declared, from: '2026-08-01', to: '2026-12-31', group: '' }),
+		{ ...declared, params: { from: '2026-08-01', to: '2026-12-31' } },
+	)
+	assert.deepEqual(
+		reportSource({ declared, from: '2026-08-01', to: '2026-12-31', group: 'c1' })
+			.params.cohortId,
+		'c1',
+	)
+})
