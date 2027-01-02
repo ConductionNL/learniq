@@ -234,7 +234,7 @@ class KeyManagementService implements KeyManagementServiceInterface {
 	public function resolvePublicKeyByFingerprint(string $tenantId, string $fingerprint): ?string {
 		// Check the active key first.
 		$activePublicKey = $this->activePublicKey(tenantId: $tenantId);
-		if ($activePublicKey !== '' && $this->fingerprintOf(pem: $activePublicKey) === $fingerprint) {
+		if ($activePublicKey !== '' && hash_equals($this->fingerprintOf(pem: $activePublicKey), $fingerprint) === true) {
 			return $activePublicKey;
 		}
 
@@ -251,7 +251,7 @@ class KeyManagementService implements KeyManagementServiceInterface {
 	 */
 	private function archivedKeyWithFingerprint(string $tenantId, string $fingerprint): ?string {
 		foreach (($this->archivedKeys(tenantId: $tenantId) ?? []) as $pemEntry) {
-			if (is_string($pemEntry) === true && $this->fingerprintOf(pem: $pemEntry) === $fingerprint) {
+			if (is_string($pemEntry) === true && hash_equals($this->fingerprintOf(pem: $pemEntry), $fingerprint) === true) {
 				return $pemEntry;
 			}
 		}
