@@ -20,7 +20,7 @@ The template `room-use` reads `Session` objects for the chosen period (`dateFiel
 - Occupancy rate and open hours are not in this slice: open hours come from the opening-hours setting, which the engine cannot read as data yet.
 - Average fill (group size against capacity) is not in this slice: group size lives on the cohort, not on the session.
 - The room kind and building filters need a join to `Room` and are left out for now.
-- The weekday by hour grid and the count of lessons without a room are left out for now.
+- The weekday by hour grid is left out for now. The count of lessons without a room is the section `lessons-without-room` (a `total` count of sessions whose `roomId` is null); the old report's list of the first such lessons is not in the template, the screen can link to the sessions filtered the same way.
 - The `source` parameter for Planninq's task schema is not in this slice; the template reads learniq's own sessions.
 
 ## Parity test result

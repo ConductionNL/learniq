@@ -103,6 +103,17 @@
                                 "direction": "asc"
                             }
                         ]
+                    },
+                    {
+                        "key": "lessons-without-room",
+                        "title": "Lessons without a room",
+                        "type": "total",
+                        "metric": "count",
+                        "filters": {
+                            "roomId": {
+                                "isnull": true
+                            }
+                        }
                     }
                 ],
                 "formats": [

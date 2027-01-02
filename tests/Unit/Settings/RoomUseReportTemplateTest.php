@@ -114,9 +114,17 @@ class RoomUseReportTemplateTest extends TestCase {
 		$keys = [];
 		foreach ($this->template['sections'] as $section) {
 			$keys[] = $section['key'];
+			$this->assertArrayNotHasKey('register', $section, 'A template has one data source.');
+			if ($section['type'] === 'total') {
+				$this->assertSame('count', $section['metric']);
+				foreach (array_keys($section['filters']) as $field) {
+					$this->assertArrayHasKey($field, $this->properties);
+				}
+				continue;
+			}
+
 			$this->assertSame('grouped', $section['type']);
 			$this->assertArrayHasKey($section['groupBy'], $this->properties);
-			$this->assertArrayNotHasKey('register', $section, 'A template has one data source.');
 			foreach ($section['metrics'] as $column) {
 				if (isset($column['expression']) === true) {
 					preg_match_all('/(?:SUM|AVG)\(([A-Za-z]+)\)/', $column['expression'], $named);
@@ -133,6 +141,6 @@ class RoomUseReportTemplateTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(['use-per-room', 'use-per-week'], $keys);
+		$this->assertSame(['use-per-room', 'use-per-week', 'lessons-without-room'], $keys);
 	}//end testSectionsUseRealProperties()
 }//end class

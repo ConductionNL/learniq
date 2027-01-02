@@ -112,6 +112,23 @@ class RoomUseParityTest extends TestCase {
 	}//end testACancelledLessonIsLeftOutByTheServiceAndTheTemplate()
 
 	/**
+	 * A lesson without a room is counted once by the service and by the template's `lessons-without-room` section.
+	 *
+	 * @return void
+	 */
+	public function testLessonsWithoutARoomAreCountedTheSame(): void {
+		$sessions = [
+			['id' => 's-1', 'startsAt' => '2026-04-20T09:00:00+02:00', 'endsAt' => '2026-04-20T10:00:00+02:00', 'roomId' => 'r-a'],
+			['id' => 's-2', 'startsAt' => '2026-04-21T09:00:00+02:00', 'endsAt' => '2026-04-21T10:00:00+02:00'],
+			['id' => 's-3', 'startsAt' => '2026-04-22T09:00:00+02:00', 'endsAt' => '2026-04-22T10:00:00+02:00', 'roomId' => null],
+		];
+
+		$old = $this->service(sessions: $sessions)->forPeriod(from: '2026-04-20', to: '2026-04-27');
+		$this->assertSame(2, $old['unassigned']['count']);
+		$this->assertSame(2, $this->templateCount(key: 'lessons-without-room', sessions: $sessions));
+	}//end testLessonsWithoutARoomAreCountedTheSame()
+
+	/**
 	 * The hours in use per room id that the old service reports for the fixture week.
 	 *
 	 * @param list<array<string,mixed>> $sessions The lessons.
@@ -159,6 +176,41 @@ class RoomUseParityTest extends TestCase {
 
 		return array_map(static fn (int $sum): float => round(($sum / 60), (int) $hours[0]['decimals']), $minutes);
 	}//end templateHoursPerRoom()
+
+	/**
+	 * The count a template `total` section gives: the sessions that pass its own filters and the template's.
+	 *
+	 * Stand-in for the engine's `isnull` filter: `true` keeps a session whose
+	 * field is absent or null.
+	 *
+	 * @param string                    $key      The section key.
+	 * @param list<array<string,mixed>> $sessions The lessons.
+	 *
+	 * @return int
+	 */
+	private function templateCount(string $key, array $sessions): int {
+		$section = $this->section(key: $key);
+		$this->assertSame('total', $section['type']);
+		$this->assertSame('count', $section['metric']);
+
+		$count = 0;
+		foreach ($sessions as $session) {
+			if ($this->passesFixedFilters(session: $session) === false) {
+				continue;
+			}
+
+			foreach ($section['filters'] as $field => $filter) {
+				$isNull = (($session[$field] ?? null) === null);
+				if ($isNull !== (bool) $filter['isnull']) {
+					continue 2;
+				}
+			}
+
+			$count++;
+		}
+
+		return $count;
+	}//end templateCount()
 
 	/**
 	 * Whether a session passes the template's data-source filters that take no parameter.
