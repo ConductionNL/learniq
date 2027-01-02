@@ -31,46 +31,16 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Controller;
 
-use OCA\Learniq\Kernel\AppIdentity;
-use OCA\Learniq\Service\CallerActions;
-use OCA\Learniq\Service\EnrolmentForecastMatrix;
-use OCA\Learniq\Support\ReadsForecastScenario;
-use OCA\OpenRegister\Service\ObjectService;
-use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 
 /**
  * Exports the stored forecast of an enrolment-forecast scenario as a CSV download.
  *
  * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
  */
-class EnrolmentForecastExportController extends Controller {
-
-	use ReadsForecastScenario;
-
-	public const ACTION = EnrolmentForecastController::ACTION;
-	private const REGISTER = 'learniq';
-	private const SCHEMA = 'enrolment-forecast';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IRequest                $request       HTTP request.
-	 * @param CallerActions           $caller        The user session and the ADR-023 action matrix.
-	 * @param ObjectService           $objectService Reads the scenario as the caller.
-	 * @param EnrolmentForecastMatrix $matrices      Writes the forecast as CSV.
-	 */
-	public function __construct(
-		IRequest $request,
-		private readonly CallerActions $caller,
-		private readonly ObjectService $objectService,
-		private readonly EnrolmentForecastMatrix $matrices,
-	) {
-		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-	}//end __construct()
+class EnrolmentForecastExportController extends EnrolmentForecastScenarioController {
 
 	/**
 	 * The stored forecast of a scenario as a CSV download.
@@ -93,15 +63,25 @@ class EnrolmentForecastExportController extends Controller {
 			return $this->scenarioNotFound();
 		}
 
+		$csv = $this->matrices->csv(scenario: $forecast);
+
+		return new DataDownloadResponse(data: $csv, filename: $this->fileName(forecast: $forecast), contentType: 'text/csv');
+	}//end export()
+
+	/**
+	 * The file name of the export, with the target year when the scenario has one.
+	 *
+	 * @param array<string, mixed> $forecast The scenario.
+	 *
+	 * @return string The file name.
+	 */
+	private function fileName(array $forecast): string {
 		$result = (array) ($forecast['result'] ?? []);
 		$year   = preg_replace('/[^0-9A-Za-z-]/', '', (string) ($result['targetYear'] ?? ($forecast['targetYear'] ?? '')));
-		$csv    = $this->matrices->csv(scenario: $forecast);
-
-		$suffix = '';
-		if ($year !== '') {
-			$suffix = '-'.$year;
+		if ($year === '') {
+			return 'enrolment-forecast.csv';
 		}
 
-		return new DataDownloadResponse(data: $csv, filename: 'enrolment-forecast'.$suffix.'.csv', contentType: 'text/csv');
-	}//end export()
+		return 'enrolment-forecast-'.$year.'.csv';
+	}//end fileName()
 }//end class

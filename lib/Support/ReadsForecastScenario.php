@@ -46,7 +46,7 @@ trait ReadsForecastScenario {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller may go on.
 	 */
-	private function refusal(): ?JSONResponse {
+	protected function refusal(): ?JSONResponse {
 		$user = $this->caller->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
@@ -66,7 +66,7 @@ trait ReadsForecastScenario {
 	 *
 	 * @return JSONResponse
 	 */
-	private function scenarioNotFound(): JSONResponse {
+	protected function scenarioNotFound(): JSONResponse {
 		return new JSONResponse(data: ['error' => 'This scenario cannot be found, or you cannot see it.'], statusCode: Http::STATUS_NOT_FOUND);
 	}//end scenarioNotFound()
 
@@ -77,21 +77,29 @@ trait ReadsForecastScenario {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function load(string $id): ?array {
-		try {
-			$row = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA));
-		} catch (Throwable $exception) {
-			unset($exception);
-			return null;
-		}
-
+	protected function load(string $id): ?array {
+		$row = $this->findScenario(id: $id);
 		if ($row === null) {
 			return null;
 		}
 
-		$data       = (array) $row->jsonSerialize();
-		$data['id'] = (string) ($data['id'] ?? $id);
-
-		return $data;
+		return (array) $row->jsonSerialize() + ['id' => $id];
 	}//end load()
+
+	/**
+	 * The scenario object as the caller may read it.
+	 *
+	 * @param string $id The scenario.
+	 *
+	 * @return object|null The object, or null when it is missing or not readable.
+	 */
+	private function findScenario(string $id): ?object {
+		$options = new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA);
+		try {
+			return $this->objectService->find(id: $id, options: $options);
+		} catch (Throwable $exception) {
+			unset($exception);
+			return null;
+		}
+	}//end findScenario()
 }//end trait

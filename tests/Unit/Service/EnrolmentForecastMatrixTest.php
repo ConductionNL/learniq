@@ -21,6 +21,7 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Learniq\Service\EnrolmentForecastCellEdit;
+use OCA\Learniq\Service\EnrolmentForecastCsv;
 use OCA\Learniq\Service\EnrolmentForecastMatrix;
 use OCA\Learniq\Service\EnrolmentForecastPartRead;
 use OCP\IL10N;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
  */
 #[CoversClass(EnrolmentForecastMatrix::class)]
+#[CoversClass(EnrolmentForecastCsv::class)]
 #[UsesClass(EnrolmentForecastCellEdit::class)]
 #[UsesClass(EnrolmentForecastPartRead::class)]
 class EnrolmentForecastMatrixTest extends TestCase {

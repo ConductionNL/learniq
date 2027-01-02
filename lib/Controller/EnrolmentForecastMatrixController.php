@@ -32,20 +32,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Controller;
 
 use InvalidArgumentException;
-use OCA\Learniq\Kernel\AppIdentity;
-use OCA\Learniq\Service\CallerActions;
 use OCA\Learniq\Service\EnrolmentForecastCellEdit;
-use OCA\Learniq\Service\EnrolmentForecastMatrix;
 use OCA\Learniq\Service\EnrolmentForecastPartRead;
-use OCA\Learniq\Support\ReadsForecastScenario;
 use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\ObjectService;
-use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 use Throwable;
 
 /**
@@ -53,31 +46,9 @@ use Throwable;
  *
  * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
  */
-class EnrolmentForecastMatrixController extends Controller {
+class EnrolmentForecastMatrixController extends EnrolmentForecastScenarioController {
 
-	use ReadsForecastScenario;
 	use SavesInSchema;
-
-	public const ACTION = EnrolmentForecastController::ACTION;
-	private const REGISTER = 'learniq';
-	private const SCHEMA = 'enrolment-forecast';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IRequest                $request       HTTP request.
-	 * @param CallerActions           $caller        The user session and the ADR-023 action matrix.
-	 * @param ObjectService           $objectService Reads and writes the scenario as the caller.
-	 * @param EnrolmentForecastMatrix $matrices      Reads and edits the rates and intake as a matrix.
-	 */
-	public function __construct(
-		IRequest $request,
-		private readonly CallerActions $caller,
-		private readonly ObjectService $objectService,
-		private readonly EnrolmentForecastMatrix $matrices,
-	) {
-		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-	}//end __construct()
 
 	/**
 	 * The rates or the intake of a scenario as a data-matrix answer.
@@ -128,25 +99,36 @@ class EnrolmentForecastMatrixController extends Controller {
 		}
 
 		$row      = (string) $this->request->getParam('row', '');
-		$separator = strrpos($row, ':');
-		$forecast  = null;
-		if ($separator !== false) {
-			$forecast = $this->load(id: substr($row, 0, $separator));
-		}
-
+		$forecast = $this->scenarioOfRow(row: $row);
 		if ($forecast === null) {
 			return $this->scenarioNotFound();
 		}
 
 		$edit = new EnrolmentForecastCellEdit(
 			part: $part,
-			row: substr($row, (int) $separator + 1),
+			row: substr($row, (int) strrpos($row, ':') + 1),
 			column: (string) $this->request->getParam('column', ''),
 			value: $this->request->getParam('value')
 		);
 
 		return $this->store(forecast: $forecast, edit: $edit);
 	}//end saveCell()
+
+	/**
+	 * The scenario a row id names.
+	 *
+	 * @param string $row The row id, `<scenario id>:<index>`.
+	 *
+	 * @return array<string, mixed>|null The scenario, or null when the id names none the caller can read.
+	 */
+	private function scenarioOfRow(string $row): ?array {
+		$separator = strrpos($row, ':');
+		if ($separator === false) {
+			return null;
+		}
+
+		return $this->load(id: substr($row, 0, $separator));
+	}//end scenarioOfRow()
 
 	/**
 	 * The answer of one part of a scenario.

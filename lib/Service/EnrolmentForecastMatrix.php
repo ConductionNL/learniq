@@ -96,13 +96,24 @@ class EnrolmentForecastMatrix {
 			}
 		}
 
+		return ['rows' => $rows, 'columns' => $this->editableColumns(columns: $columns), 'cells' => $cells];
+	}//end matrix()
+
+	/**
+	 * The editable columns of a part as the matrix answer lists them, with their labels.
+	 *
+	 * @param array<string,string> $columns Column key => value kind.
+	 *
+	 * @return list<array{key: string, label: string}>
+	 */
+	private function editableColumns(array $columns): array {
 		$list = [];
 		foreach (array_keys($columns) as $key) {
-			$list[] = ['key' => $key, 'label' => $this->labelOf(key: $key)];
+			$list[] = ['key' => (string) $key, 'label' => $this->labelOf(key: (string) $key)];
 		}
 
-		return ['rows' => $rows, 'columns' => $list, 'cells' => $cells];
-	}//end matrix()
+		return $list;
+	}//end editableColumns()
 
 	/**
 	 * The stored forecast of a scenario as a read-only matrix.
@@ -137,9 +148,6 @@ class EnrolmentForecastMatrix {
 	/**
 	 * The stored forecast of a scenario as CSV, in the columns the old page exported.
 	 *
-	 * Every cell is quoted, a quote inside a value is doubled, and a value that a
-	 * spreadsheet would read as a formula gets a leading quote.
-	 *
 	 * @param array<string,mixed> $scenario The scenario record, with its `result`.
 	 *
 	 * @return string The CSV text, a header row first.
@@ -147,12 +155,7 @@ class EnrolmentForecastMatrix {
 	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
 	 */
 	public function csv(array $scenario): string {
-		$text = [];
-		foreach ($this->csvLines(scenario: $scenario) as $line) {
-			$text[] = implode(',', array_map(fn ($cell): string => $this->csvCell(value: (string) $cell), $line));
-		}
-
-		return implode("\n", $text);
+		return (new EnrolmentForecastCsv())->render(scenario: $scenario);
 	}//end csv()
 
 	/**
@@ -216,18 +219,15 @@ class EnrolmentForecastMatrix {
 		$cells = [];
 		foreach ($entries as $entry) {
 			$entry = (array) $entry;
-			$id    = (string) ($entry['programmeId'] ?? '').'-'.(string) ($entry['programmeYear'] ?? '');
-			$label = trim((string) ($entry['programmeName'] ?? '').' '.(string) ($entry['programmeYear'] ?? ''));
+			$id    = $this->yearId(entry: $entry);
 
-			$rows[]     = ['id' => $id, 'label' => $label];
+			$rows[]     = ['id' => $id, 'label' => $this->yearLabel(entry: $entry)];
 			$cells[$id] = $this->figures(entry: $entry);
 		}
 
-		return [
-			'rows'    => $rows,
-			'columns' => $this->columnList(labels: ['learners' => $this->l10n->t('Learners'), 'groupsNeeded' => $this->l10n->t('Groups needed')]),
-			'cells'   => $cells,
-		];
+		$labels = ['learners' => $this->l10n->t('Learners'), 'groupsNeeded' => $this->l10n->t('Groups needed')];
+
+		return ['rows' => $rows, 'columns' => $this->columnList(labels: $labels), 'cells' => $cells];
 	}//end years()
 
 	/**
@@ -242,8 +242,8 @@ class EnrolmentForecastMatrix {
 		$cells = [];
 		foreach ($entries as $entry) {
 			$entry = (array) $entry;
-			$id    = (string) ($entry['programmeId'] ?? '').'-'.(string) ($entry['programmeYear'] ?? '').'-'.(string) ($entry['courseId'] ?? '');
-			$label = trim((string) ($entry['programmeName'] ?? '').' '.(string) ($entry['programmeYear'] ?? '')).', '.(string) ($entry['courseName'] ?? '');
+			$id    = $this->yearId(entry: $entry).'-'.(string) ($entry['courseId'] ?? '');
+			$label = $this->yearLabel(entry: $entry).', '.(string) ($entry['courseName'] ?? '');
 
 			$rows[]     = ['id' => $id, 'label' => $label];
 			$cells[$id] = $this->figures(entry: $entry) + ['estimate' => $this->estimateText(entry: $entry)];
@@ -253,6 +253,28 @@ class EnrolmentForecastMatrix {
 
 		return ['rows' => $rows, 'columns' => $this->columnList(labels: $labels), 'cells' => $cells];
 	}//end subjects()
+
+	/**
+	 * The id of a programme year in the stored result.
+	 *
+	 * @param array<string,mixed> $entry A `programmeYears` or `subjects` entry.
+	 *
+	 * @return string `<programme id>-<programme year>`.
+	 */
+	private function yearId(array $entry): string {
+		return (string) ($entry['programmeId'] ?? '').'-'.(string) ($entry['programmeYear'] ?? '');
+	}//end yearId()
+
+	/**
+	 * The label of a programme year in the stored result.
+	 *
+	 * @param array<string,mixed> $entry A `programmeYears` or `subjects` entry.
+	 *
+	 * @return string The programme name and year.
+	 */
+	private function yearLabel(array $entry): string {
+		return trim((string) ($entry['programmeName'] ?? '').' '.(string) ($entry['programmeYear'] ?? ''));
+	}//end yearLabel()
 
 	/**
 	 * The learners and groups of one entry of the stored result.
@@ -298,68 +320,6 @@ class EnrolmentForecastMatrix {
 
 		return $list;
 	}//end columnList()
-
-	/**
-	 * The lines of the CSV: a header, then a line per programme year and per subject.
-	 *
-	 * @param array<string,mixed> $scenario The scenario record, with its `result`.
-	 *
-	 * @return list<list<mixed>>
-	 */
-	private function csvLines(array $scenario): array {
-		$result = (array) ($scenario['result'] ?? []);
-		$name   = (string) ($result['scenario'] ?? ($scenario['name'] ?? ''));
-		$lines  = [['scenario', 'programme', 'year', 'subject', 'learners', 'estimated', 'groups']];
-		foreach ((array) ($result['programmeYears'] ?? []) as $row) {
-			$row     = (array) $row;
-			$lines[] = [$name, $row['programmeName'] ?? '', $row['programmeYear'] ?? '', '', $row['learners'] ?? '', '', $row['groupsNeeded'] ?? ''];
-		}
-
-		foreach ((array) ($result['subjects'] ?? []) as $row) {
-			$row     = (array) $row;
-			$lines[] = [
-				$name,
-				$row['programmeName'] ?? '',
-				$row['programmeYear'] ?? '',
-				$row['courseName'] ?? '',
-				$row['learners'] ?? '',
-				$this->estimatedWord(row: $row),
-				$row['groupsNeeded'] ?? '',
-			];
-		}
-
-		return $lines;
-	}//end csvLines()
-
-	/**
-	 * Whether a subject of the CSV is estimated, as the old export wrote it.
-	 *
-	 * @param array<string,mixed> $row The subject entry.
-	 *
-	 * @return string `yes`, or an empty string.
-	 */
-	private function estimatedWord(array $row): string {
-		if (($row['isEstimated'] ?? false) === true) {
-			return 'yes';
-		}
-
-		return '';
-	}//end estimatedWord()
-
-	/**
-	 * One CSV cell: quoted, with a formula-looking value neutralised.
-	 *
-	 * @param string $value The cell as text.
-	 *
-	 * @return string The quoted cell.
-	 */
-	private function csvCell(string $value): string {
-		if ($value !== '' && strpos('=+-@', $value[0]) !== false) {
-			$value = "'".$value;
-		}
-
-		return '"'.str_replace('"', '""', $value).'"';
-	}//end csvCell()
 
 	/**
 	 * The translated label of a column, as the old page showed it.
