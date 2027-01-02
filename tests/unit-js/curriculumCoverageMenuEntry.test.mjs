@@ -58,7 +58,7 @@ test('the Curriculum coverage report has a menu entry that routes to its page', 
 	const pages = DOCUMENTS.flatMap((doc) => doc.pages || [])
 	const page = pages.find((candidate) => candidate.id === ROUTE)
 	assert.ok(page, 'the entry routes to a declared page')
-	assert.equal(page.type, 'custom')
+	assert.equal(page.type, 'dashboard')
 })
 
 test('no card of the Reports page opens the Curriculum coverage report', () => {

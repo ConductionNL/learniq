@@ -2117,10 +2117,119 @@
 		{
 			"id": "CurriculumCoverageMatrix",
 			"route": "/curriculum/coverage",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Curriculum coverage",
-			"component": "CurriculumCoverageMatrixView",
-			"_note": "curriculum-coverage-matrix-view: the one custom view for reading curriculum coverage. A read-only CnDataMatrix of a framework's goals (rows, grouped under their domains) by year label (columns), each cell saying planned, assessed, both or neither, plus the gap list per subject and year. Reads the CurriculumCoverage rows curriculum-coverage-rollup keeps current; computes nothing. A menu entry next to Curriculum, deliberately NOT a Reports card (ADR-112: a report is a card or an entry, never both)."
+			"_note": "curriculum-coverage-matrix-view: a framework's goals (rows, grouped under their domains) by year label (columns), each cell saying planned, assessed, both or neither. Two page pickers (framework, subject) write the workspace; the read-only data-matrix reads GET /api/curriculum/coverage with them. Reads the CurriculumCoverage rows curriculum-coverage-rollup keeps current; computes nothing. A menu entry next to Curriculum, deliberately NOT a Reports card (ADR-112: a report is a card or an entry, never both).",
+			"config": {
+				"register": "learniq",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"widgets": [
+					{
+						"id": "coverage-framework",
+						"title": "Framework",
+						"type": "workspace-filter",
+						"content": {
+							"label": "Framework",
+							"writes": "@workspace.frameworkId",
+							"style": "select",
+							"endpointSource": {
+								"url": "/apps/learniq/api/curriculum/coverage/frameworks"
+							}
+						}
+					},
+					{
+						"id": "coverage-subject",
+						"title": "Subject",
+						"type": "workspace-filter",
+						"content": {
+							"label": "Subject",
+							"writes": "@workspace.subject",
+							"style": "select",
+							"default": "all",
+							"endpointSource": {
+								"url": "/apps/learniq/api/curriculum/coverage/subjects",
+								"params": {
+									"frameworkId": "@workspace.frameworkId"
+								}
+							}
+						}
+					},
+					{
+						"id": "coverage-gaps",
+						"title": "Gaps per subject and year",
+						"type": "grouped-cards",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/curriculum/coverage/gaps",
+								"params": {
+									"frameworkId": "@workspace.frameworkId"
+								}
+							},
+							"groupTitle": "{title}",
+							"itemTitle": "{title}",
+							"itemMeta": "{meta}",
+							"columns": 2,
+							"emptyText": "No gaps: every goal is planned and assessed."
+						}
+					},
+					{
+						"id": "coverage-matrix",
+						"title": "Curriculum coverage",
+						"type": "data-matrix",
+						"content": {
+							"rowHeader": "Goal",
+							"readOnly": true,
+							"emptyText": "No goals to show for this framework yet.",
+							"source": {
+								"url": "/apps/learniq/api/curriculum/coverage",
+								"params": {
+									"frameworkId": "@workspace.frameworkId",
+									"subject": "@workspace.subject"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "coverage-framework",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 2,
+						"widgetId": "coverage-subject",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": 3,
+						"widgetId": "coverage-matrix",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					},
+					{
+						"id": 4,
+						"widgetId": "coverage-gaps",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
+				]
+			}
 		},
 		{
 			"id": "CurriculumPlans",

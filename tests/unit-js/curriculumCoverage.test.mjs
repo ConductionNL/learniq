@@ -278,9 +278,9 @@ const json = (path) => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'))
 test('the page is a menu entry and not a Reports card', () => {
 	const learning = json('src/manifest.d/learning.json')
 	const page = learning.pages.find((p) => p.id === 'CurriculumCoverageMatrix')
-	assert.equal(page.type, 'custom')
+	assert.equal(page.type, 'dashboard')
 	assert.equal(page.route, '/curriculum/coverage')
-	assert.equal(page.component, 'CurriculumCoverageMatrixView')
+	assert.equal(page.component, undefined)
 
 	const group = learning.menu.find((m) => m.id === 'GroupLearning')
 	const entry = group.children.find((c) => c.route === 'CurriculumCoverageMatrix')
@@ -295,10 +295,7 @@ test('the page is a menu entry and not a Reports card', () => {
 	)
 
 	const registry = readFileSync(resolve(ROOT, 'src/registry.js'), 'utf8')
-	assert.match(
-		registry,
-		/CurriculumCoverageMatrixView: page\(CurriculumCoverageMatrixView\)/,
-	)
+	assert.ok(!registry.includes('CurriculumCoverageMatrixView'), 'the hand-written view is gone')
 })
 
 test('the goal tree reads uuids, treats a self, missing or inactive parent as a root, and orders ties by code', () => {
@@ -410,4 +407,25 @@ test('subject options sort by name and add no subject last, only when such rows 
 		{ id: 'all', label: 'All subjects' },
 		{ id: 'none', label: 'No subject' },
 	])
+})
+
+test('the page reads the coverage endpoint through two pickers and a read-only data matrix', () => {
+	const learning = json('src/manifest.d/learning.json')
+	const page = learning.pages.find((p) => p.id === 'CurriculumCoverageMatrix')
+	const byId = Object.fromEntries(page.config.widgets.map((w) => [w.id, w]))
+	assert.equal(byId['coverage-framework'].type, 'workspace-filter')
+	assert.equal(byId['coverage-framework'].content.writes, '@workspace.frameworkId')
+	assert.equal(byId['coverage-subject'].content.writes, '@workspace.subject')
+	const matrix = byId['coverage-matrix']
+	assert.equal(matrix.type, 'data-matrix')
+	assert.equal(matrix.content.readOnly, true)
+	assert.equal(matrix.content.source.url, '/apps/learniq/api/curriculum/coverage')
+	assert.deepEqual(matrix.content.source.params, {
+		frameworkId: '@workspace.frameworkId',
+		subject: '@workspace.subject',
+	})
+	const gaps = byId['coverage-gaps']
+	assert.equal(gaps.type, 'grouped-cards')
+	assert.equal(gaps.content.endpointSource.url, '/apps/learniq/api/curriculum/coverage/gaps')
+	assert.equal(page.config.layout.length, 4)
 })

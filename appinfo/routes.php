@@ -483,6 +483,12 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'todayFirst#examCommittee', 'url' => '/api/today/exam-committee', 'verb' => 'GET'],
         // Messages from parents on Today (today-first-per-school-role T5): the newest conversations through portaliq, read only.
         ['name' => 'todayMessages#parentMessages', 'url' => '/api/today/parent-messages', 'verb' => 'GET'],
+        // Curriculum coverage page: one framework's matrix and gap list, read with the caller's rights.
+        // Controller: CurriculumCoverageController (slug: curriculum-coverage).
+        ['name' => 'curriculumCoverage#show', 'url' => '/api/curriculum/coverage', 'verb' => 'GET'],
+        ['name' => 'curriculumCoverage#gaps', 'url' => '/api/curriculum/coverage/gaps', 'verb' => 'GET'],
+        ['name' => 'curriculumCoverage#frameworks', 'url' => '/api/curriculum/coverage/frameworks', 'verb' => 'GET'],
+        ['name' => 'curriculumCoverage#subjects', 'url' => '/api/curriculum/coverage/subjects', 'verb' => 'GET'],
         // Course catalogue (enrolment-catalogue-self-signup): the signed-in
         // learner lists what they may sign up for, signs up for a course or a
         // programme, and withdraws an own sign-up; every write is for the
