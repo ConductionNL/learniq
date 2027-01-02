@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
 	lessonsWithoutRoom,
+	roomUseReport,
 	roomUseRequest,
 	roomUseRows,
 	weekdayHourShares,
@@ -169,4 +170,84 @@ test('a period without open hours has no occupancy', () => {
 		withOccupancy([{ roomId: 'r', minutesInUse: 60 }], 0)[0].occupancy,
 		null,
 	)
+})
+
+test('the report keeps every filtered room, adds occupancy and divides the grid by the opening days', () => {
+	const report = roomUseReport({
+		rooms: [
+			{
+				id: 'r-gym',
+				name: 'Gym',
+				kind: 'gym',
+				buildingCode: 'A',
+				capacity: 30,
+			},
+			{
+				id: 'r-lab',
+				name: 'Lab',
+				kind: 'lab',
+				buildingCode: 'A',
+				capacity: 20,
+			},
+			{
+				id: 'r-b',
+				name: 'Other',
+				kind: 'gym',
+				buildingCode: 'B',
+				capacity: 10,
+			},
+		],
+		filters: { building: 'A' },
+		perRoom: { table: { rows: [['r-gym', 4, 480, 8, 120]] } },
+		weekdayHour: {
+			table: {
+				columns: ['sessionWeekday', '9', 'Total'],
+				rows: [
+					['0', 120, 120],
+					['Total', 120, null],
+				],
+			},
+		},
+		withoutRoom: { groups: [{ key: 'Lessons without a room', value: 1 }] },
+		openHours: {
+			teachingDays: 4,
+			openHoursPerRoom: 36,
+			weekdays: [{ weekday: 0, opens: 480, closes: 1020, days: 2 }],
+		},
+	})
+	assert.deepEqual(
+		report.rooms.map((row) => [row.roomId, row.hoursInUse, row.occupancy]),
+		[
+			['r-gym', 8, Math.round((8 / 36) * 1000) / 1000],
+			['r-lab', 0, 0],
+		],
+	)
+	assert.equal(report.rooms[0].fill, null)
+	assert.deepEqual(report.grid, [{ weekday: 0, hours: [{ hour: 9, share: 0.5 }] }])
+	assert.deepEqual(report.unassigned, { count: 1, sessions: [] })
+	assert.equal(report.teachingDays, 4)
+	assert.equal(report.openHoursPerRoom, 36)
+})
+
+test('a weekday seen twice in the period is not clipped before it is divided by its days', () => {
+	const grid = weekdayHourShares(
+		{
+			table: {
+				columns: ['sessionWeekday', '9', 'Total'],
+				rows: [['0', 180, 180]],
+			},
+		},
+		{ rooms: 1, days: (weekday) => (weekday === 0 ? 2 : 1) },
+	)
+	assert.equal(grid[0].hours[0].share, 1)
+	const half = weekdayHourShares(
+		{
+			table: {
+				columns: ['sessionWeekday', '9', 'Total'],
+				rows: [['0', 60, 60]],
+			},
+		},
+		{ rooms: 1, days: () => 2 },
+	)
+	assert.equal(half[0].hours[0].share, 0.5)
 })

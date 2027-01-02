@@ -88,7 +88,7 @@ export function lessonsWithoutRoom(section) {
  * over 60 minutes for every room shown and every such opening day.
  *
  * @param {object} section The section block the engine answered with.
- * @param {{rooms: number, days?: number}} capacity How many rooms are shown and how many of each weekday the period holds.
+ * @param {{rooms: number, days?: number|function(number): number}} capacity How many rooms are shown, and how many of each weekday the period holds (one number, or a function of the weekday).
  * @return {Array<{weekday: number, hours: Array<{hour: number, share: number}>}>} One entry per weekday, in the engine's order.
  * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
  */
@@ -98,14 +98,20 @@ export function weekdayHourShares(section, capacity) {
 	if (!Array.isArray(columns) || !Array.isArray(rows)) {
 		return []
 	}
-	const perCell =
-		60 * Math.max(0, capacity.rooms) * Math.max(1, capacity.days ?? 1)
+	const daysOf =
+		typeof capacity.days === 'function'
+			? capacity.days
+			: () => capacity.days ?? 1
 	const hours = columns.slice(1, -1).map(Number)
 	return rows
 		.filter((cells) => cells[0] !== PIVOT_TOTAL)
 		.map((cells) => ({
 			weekday: Number(cells[0]),
 			hours: hours.map((hour, index) => {
+				const perCell =
+					60
+					* Math.max(0, capacity.rooms)
+					* Math.max(1, daysOf(Number(cells[0])) || 1)
 				const minutes = Number(cells[index + 1])
 				const share =
 					perCell > 0 && Number.isFinite(minutes)
@@ -139,4 +145,66 @@ export function withOccupancy(rows, openHoursPerRoom) {
 					: null,
 		}))
 		.sort((a, b) => (b.occupancy ?? 0) - (a.occupancy ?? 0))
+}
+
+/**
+ * The room use report in the shape the Reports screen draws, from the engine's sections.
+ *
+ * Every room the filters keep gets a row, also a room without lessons (the
+ * engine only answers rooms that have some). `fill` stays null: the average
+ * fill has no engine section yet (see the OpenSpec change).
+ *
+ * @param {object} parts The pieces.
+ * @param {Array<object>} parts.rooms The Room objects.
+ * @param {{roomKind?: string, building?: string}} parts.filters The screen's room filters.
+ * @param {object} parts.perRoom The `use-per-room` section.
+ * @param {object} parts.weekdayHour The `use-per-weekday-hour` section.
+ * @param {object} parts.withoutRoom The `lessons-without-room` section.
+ * @param {{teachingDays: number, openHoursPerRoom: number, weekdays: Array<{weekday: number, days: number}>}} parts.openHours The open hours of the period.
+ * @return {object} `{rooms, grid, unassigned, openHoursPerRoom, teachingDays}`.
+ * @spec openspec/changes/room-use-engine-template/proposal.md
+ */
+export function roomUseReport(parts) {
+	const filters = parts.filters || {}
+	const kept = (parts.rooms || []).filter(
+		(room) =>
+			(!filters.roomKind || room.kind === filters.roomKind)
+			&& (!filters.building || room.buildingCode === filters.building),
+	)
+	const used = new Map(roomUseRows(parts.perRoom).map((row) => [row.roomId, row]))
+	const openHours = Number(parts.openHours?.openHoursPerRoom) || 0
+	const rows = withOccupancy(
+		kept.map((room) => {
+			const id = String(room.id ?? room.uuid ?? '')
+			const row = used.get(id)
+			return {
+				roomId: id,
+				name: String(room.name ?? ''),
+				code: room.code ?? null,
+				kind: room.kind ?? null,
+				buildingCode: room.buildingCode ?? null,
+				capacity: room.capacity ?? null,
+				minutesInUse: row ? row.minutesInUse : 0,
+				hoursInUse: row ? Math.round((row.minutesInUse / 60) * 10) / 10 : 0,
+				hoursOpen: openHours,
+				fill: null,
+			}
+		}),
+		openHours,
+	)
+	const daysPerWeekday = new Map(
+		(parts.openHours?.weekdays || []).map((day) => [day.weekday, day.days]),
+	)
+	const grid = weekdayHourShares(parts.weekdayHour, {
+		rooms: kept.length,
+		days: (weekday) => daysPerWeekday.get(weekday) || 1,
+	})
+
+	return {
+		rooms: rows,
+		grid,
+		unassigned: { count: lessonsWithoutRoom(parts.withoutRoom), sessions: [] },
+		openHoursPerRoom: openHours,
+		teachingDays: Number(parts.openHours?.teachingDays) || 0,
+	}
 }
