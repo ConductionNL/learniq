@@ -13,24 +13,52 @@ import {
 	roomUseReport,
 	roomUseRequest,
 	roomUseRows,
+	sectionOf,
 	weekdayHourShares,
 	withOccupancy,
 } from '../../src/utils/roomUseEngine.js'
 
-test('the request names the template, the json format and the period', () => {
+test('the request names the template, the json format and the period, and asks for every section', () => {
 	const body = roomUseRequest({ from: '2026-09-01', to: '2026-09-30' })
 	assert.deepEqual(body, {
 		templateId: 'room-use',
 		format: 'json',
-		section: 'use-per-room',
 		dateRange: { from: '2026-09-01', to: '2026-09-30' },
+		parameters: {},
 	})
+	assert.equal(
+		roomUseRequest({ from: 'a', to: 'b' }, 'use-per-room').section,
+		'use-per-room',
+	)
 })
 
-test('a room and a cohort narrow the request, an empty one does not', () => {
-	const body = roomUseRequest({ from: 'a', to: 'b', roomId: 'r1', cohortId: '' })
-	assert.equal(body.roomId, 'r1')
-	assert.equal('cohortId' in body, false)
+test('the filters go in the parameters map, an empty one is left out', () => {
+	const body = roomUseRequest({
+		from: 'a',
+		to: 'b',
+		roomId: 'r1',
+		cohortId: '',
+		roomKind: 'lab',
+		building: 'B1',
+	})
+	assert.deepEqual(body.parameters, {
+		roomId: 'r1',
+		roomKind: 'lab',
+		building: 'B1',
+	})
+	assert.equal('roomId' in body, false)
+})
+
+test('a section is picked from the document by its key', () => {
+	const document = {
+		sections: [
+			{ key: 'use-per-room', groups: [] },
+			{ key: 'lessons-without-room', groups: [{ value: 2 }] },
+		],
+	}
+	assert.equal(sectionOf(document, 'lessons-without-room').groups[0].value, 2)
+	assert.equal(sectionOf(document, 'nope'), null)
+	assert.equal(sectionOf(null, 'use-per-room'), null)
 })
 
 test('the rows of the section become one object per room', () => {
@@ -137,18 +165,6 @@ test('a share never passes 1 and no rooms gives 0', () => {
 	assert.equal(weekdayHourShares(section, { rooms: 1 })[0].hours[0].share, 1)
 	assert.equal(weekdayHourShares(section, { rooms: 0 })[0].hours[0].share, 0)
 	assert.deepEqual(weekdayHourShares({}, { rooms: 2 }), [])
-})
-
-test('a room kind and a building are passed as the template parameters of the same name', () => {
-	const body = roomUseRequest({
-		from: 'a',
-		to: 'b',
-		roomKind: 'lab',
-		building: 'B1',
-	})
-	assert.equal(body.roomKind, 'lab')
-	assert.equal(body.building, 'B1')
-	assert.equal('roomId' in body, false)
 })
 
 test('occupancy is minutes in use over the open minutes, most used first', () => {

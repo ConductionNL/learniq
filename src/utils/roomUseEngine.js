@@ -22,27 +22,43 @@ const METRIC_KEYS = [
 /**
  * The body of the engine request for one period and, optionally, one room, cohort, room kind or building.
  *
+ * The engine reads template parameters from `parameters` only; without a
+ * `section` it answers the whole document, so one request gives every section.
+ *
  * @param {{from: string, to: string, roomId?: string, cohortId?: string, roomKind?: string, building?: string}} query The period and filters.
- * @param {string} [section] The section to read; defaults to `use-per-room`.
- * @return {object} The JSON body for POST /api/reports/generate.
+ * @param {string} [section] One section to read; all of them when left out.
+ * @return {object} The JSON body for POST /apps/openregister/api/reports/generate.
  * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
  */
-export function roomUseRequest(query, section = 'use-per-room') {
+export function roomUseRequest(query, section) {
 	const body = {
 		templateId: ROOM_USE_TEMPLATE,
 		format: 'json',
-		section,
 		dateRange: { from: query.from, to: query.to },
+		parameters: {},
 	}
-	if (query.roomId) {
-		body.roomId = query.roomId
+	if (section) {
+		body.section = section
 	}
-	for (const name of ['cohortId', 'roomKind', 'building']) {
+	for (const name of ['roomId', 'cohortId', 'roomKind', 'building']) {
 		if (query[name]) {
-			body[name] = query[name]
+			body.parameters[name] = query[name]
 		}
 	}
 	return body
+}
+
+/**
+ * One section of the engine's json document, by its key.
+ *
+ * @param {object} document The document the engine answered with.
+ * @param {string} key The section key.
+ * @return {object|null} The section, or null when the document has none by that key.
+ * @spec openspec/changes/room-use-engine-template/proposal.md
+ */
+export function sectionOf(document, key) {
+	const sections = Array.isArray(document?.sections) ? document.sections : []
+	return sections.find((section) => section?.key === key) || null
 }
 
 /**
