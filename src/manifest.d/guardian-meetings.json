@@ -735,10 +735,20 @@
 		{
 			"id": "ConferenceScheduleBoard",
 			"route": "/conferences/schedule-board",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Conference schedule board",
-			"component": "ConferenceScheduleBoard",
-			"_note": "The coordinator's manual-override board (the 'custom view only where a manifest page can't render it' exception): lists waitlisted ConferenceSignups per round with the unmet teacher-request, a manual ConferenceSlot creation action, and a regenerate trigger. ConferenceScheduleGenerator (server-side) runs the greedy solver when regenerate fires."
+			"_note": "The coordinator's manual-override board: lists waitlisted ConferenceSignups per round with the unmet teacher-request, a manual ConferenceSlot creation action, and a regenerate trigger. ConferenceScheduleGenerator (server-side) runs the greedy solver when regenerate fires. A type:dashboard page with no grid widgets: the page owns the header; the body is ONE kind:'section' widget (ConferenceScheduleBoard) because the round picker, the waitlist and the two writes act on one round together.",
+			"config": {
+				"widgets": [],
+				"layout": [],
+				"bodyWidgets": [
+					{
+						"id": "conference-schedule-board",
+						"component": "ConferenceScheduleBoard",
+						"placement": "after-grid"
+					}
+				]
+			}
 		}
 	]
 }

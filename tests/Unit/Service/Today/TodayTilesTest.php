@@ -218,6 +218,7 @@ class TodayTilesTest extends TestCase {
 	 * notice this week, cancelled lessons and pupils with three fails, in that order.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-jeroen-smits-tiles-on-monday
 	 */
 	public function testTheHeadOfASecondarySchoolCountsTheTeamLeadersTiles(): void {
 		$service = $this->service(role: 'team-lead', segment: 'vo', time: '10:15');
@@ -309,6 +310,7 @@ class TodayTilesTest extends TestCase {
 	 * Pieter Jansen's Mentor view: four tiles over 3HV-B only (board vaartveld/LqRoleB).
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-tiles-on-monday
 	 */
 	public function testTheMentorCountsHerMentorGroupInFourTiles(): void {
 		$service = $this->service(role: 'instructor', segment: 'vo', time: '10:15');

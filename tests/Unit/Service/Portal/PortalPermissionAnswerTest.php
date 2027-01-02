@@ -220,6 +220,7 @@ class PortalPermissionAnswerTest extends TestCase {
 	 * An answer after the deadline is refused as closed.
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-an-answer-after-the-deadline
 	 */
 	public function testAnAnswerAfterTheDeadlineIsRefused(): void {
 		$outcome = $this->answers()->answer(guardianRef: self::GUARDIAN, trust: 'low', body: self::body(), now: new DateTimeImmutable('2026-10-17T08:00:00+02:00'));

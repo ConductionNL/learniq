@@ -176,6 +176,7 @@ class MentorTalksTest extends TestCase {
 	 * The days of next week, the first four times by name and one line for the rest.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-talks-for-3hv-b
 	 */
 	public function testTheDaysListTheFirstFourTimesAndOneLineForTheRest(): void {
 		$card = $this->card();
@@ -200,6 +201,7 @@ class MentorTalksTest extends TestCase {
 	 * The planned count, the room, and who still has to choose.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-talks-for-3hv-b
 	 */
 	public function testTheCardCountsThePlannedTalksAndThePupilsWithoutATime(): void {
 		$card = $this->card();
@@ -258,6 +260,7 @@ class MentorTalksTest extends TestCase {
 	 * A mentor of no group, or with no slots next week, gets an empty card.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-no-talks-next-week
 	 */
 	public function testNoTalksNextWeekGivesNoDays(): void {
 		$talks = new MentorTalks(l10n: $this->l10n());

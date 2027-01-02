@@ -88,6 +88,7 @@ class LessonsDroppedTodayTest extends TestCase {
 	 * The board's two absent teachers: one row each, the most hours on top, the groups listed with "en".
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-two-teachers-are-absent-on-monday
 	 */
 	public function testOneRowPerTeacherMostHoursFirst(): void {
 		$groups = [

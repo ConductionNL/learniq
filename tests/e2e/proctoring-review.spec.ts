@@ -8,7 +8,7 @@
  * Covers:
  *   @e2e openspec/specs/assessment/spec.md#scenario-a-teacher-opens-the-queue
  *   @e2e openspec/specs/assessment/spec.md#scenario-a-learner-does-not-see-the-entry
- *   @e2e openspec/specs/assessment/spec.md#scenario-a-decided-flag-shows-who-decided
+ *   @e2e openspec/specs/assessment/spec.md#scenario-a-decided-flag-leaves-the-queue
  *   @e2e openspec/specs/assessment/spec.md#scenario-a-learner-tries-to-allow-their-own-flag
  *   @e2e openspec/specs/assessment/spec.md#scenario-native-test-mode-still-appends-a-flag
  */
@@ -74,9 +74,8 @@ async function openQueueFromMenu(page: Page): Promise<void> {
 }
 
 test.describe('proctoring flag review queue', () => {
-	// Serial: the queue test needs the third pending flag the first test appends;
-	// with only the two seeded flags, deciding both empties the queue and the
-	// session card (with its 'Annulled by' line) leaves the page.
+	// Serial: the queue test counts the rows after the first test appended a
+	// third pending flag, and decides two of them.
 	test.describe.configure({ mode: 'serial' })
 
 	const fx = new LiveFixtures()
@@ -150,32 +149,43 @@ test.describe('proctoring flag review queue', () => {
 	})
 
 	// @e2e openspec/specs/assessment/spec.md#scenario-a-teacher-opens-the-queue
-	// @e2e openspec/specs/assessment/spec.md#scenario-a-decided-flag-shows-who-decided
+	// @e2e openspec/specs/assessment/spec.md#scenario-a-decided-flag-leaves-the-queue
 	test('an instructor opens the queue from the menu, allows one flag and annuls another', async ({
 		browser,
 	}) => {
 		test.setTimeout(180_000)
 		const page = await signInAs(browser, teacher)
+		// nextcloud-vue's first-open "Support <app>" note greets a fresh user.
+		await page.addLocatorHandler(
+			page.locator('[data-testid-modal="cn-support-dialog"]'),
+			async (dialog) => {
+				await dialog.getByRole('button', { name: /close/i }).first().click()
+			},
+		)
 		await openQueueFromMenu(page)
 
-		const card = page
-			.locator('.proctoring-review-queue__session')
-			.filter({ hasText: learner.id })
-		await expect(card).toBeVisible({ timeout: 60_000 })
+		// One row per open flag of this learner's session.
+		const rows = page.getByRole('row').filter({ hasText: learner.id })
 		const open = (await fx.read('proctoring-session', sessionId)).flags.filter(
 			(f: Record<string, string>) => f.reviewDecision === 'pending',
 		).length
-		await expect(card).toContainText(`${open} open flags`)
+		await expect(rows).toHaveCount(open, { timeout: 60_000 })
 
-		const row = (kind: RegExp) =>
-			card.locator('.proctoring-review-queue__flag').filter({ hasText: kind })
-		await row(/tab/i).getByRole('button', { name: 'Allow' }).click()
-		await expect(row(/tab/i)).toContainText(/Allowed by .+ on /)
-		await row(/full ?screen/i)
-			.getByRole('button', { name: 'Annul' })
+		const row = (kind: RegExp) => rows.filter({ hasText: kind })
+		const choose = async (kind: RegExp, action: RegExp) => {
+			await row(kind).getByRole('button', { name: /actions|acties/i }).click()
+			await page.getByRole('menuitem', { name: action }).click()
+		}
+		await choose(/Switched tab/, /^(Allow|Toestaan)$/)
+		await expect(row(/Switched tab/)).toHaveCount(0)
+		await choose(/Left full screen/, /^(Annul|Annuleren)$/)
+		// Annul asks first.
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: /annul|confirm|bevestig|ok/i })
+			.last()
 			.click()
-		await expect(row(/full ?screen/i)).toContainText(/Annulled by .+ on /)
-		await expect(row(/tab/i).getByRole('button')).toHaveCount(0)
+		await expect(row(/Left full screen/)).toHaveCount(0)
 
 		const stored = await fx.read('proctoring-session', sessionId)
 		const byId = Object.fromEntries(

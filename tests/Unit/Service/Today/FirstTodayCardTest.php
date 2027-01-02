@@ -48,6 +48,7 @@ class FirstTodayCardTest extends TestCase {
 	 * Meester Daan's open register names the two parent reports and opens the roll call.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-meester-daan-before-845
 	 */
 	public function testTheOpenRegisterNamesTheParentReports(): void {
 		$card = $this->card()->describe(
