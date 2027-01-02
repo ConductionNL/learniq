@@ -29,6 +29,11 @@ const AssignmentPeerReviewAllocation = lazyComponent(
 	() => import('./components/sections/AssignmentPeerReviewAllocation.vue'),
 	'AssignmentPeerReviewAllocation',
 )
+// declarative-pages-mixed-gradebook-view: the batch publish panel of the gradebook page.
+const GradebookPublishPanel = lazyComponent(
+	() => import('./components/sections/GradebookPublishPanel.vue'),
+	'GradebookPublishPanel',
+)
 const ExamCaseDecisions = lazyComponent(
 	() => import('./components/sections/ExamCaseDecisions.vue'),
 	'ExamCaseDecisions',
@@ -778,6 +783,11 @@ export default {
 		kind: 'section',
 		component: EnrolmentForecastView,
 		_note: 'Body section of the declarative type:"dashboard" EnrolmentForecast page (timetabling-enrolment-forecast): the scenario picker, the editable rates and intake matrices, the compute action and the forecast tables. A section because the scenario is one editable record whose compute action posts it and rereads it, which no stat, chart or table widget expresses.',
+	},
+	GradebookPublishPanel: {
+		kind: 'section',
+		component: GradebookPublishPanel,
+		_note: 'Publish marks on the declared GradebookView page (declarative-pages-mixed-gradebook-view): pick a column, preview how its concept marks are spread, confirm and publish them one by one with a report of the refused ones. Self-fetches the plan, its grade entries, the scale and learner names from the route\'s cohort and plan.',
 	},
 	AssignmentHandInStatus: {
 		kind: 'section',
