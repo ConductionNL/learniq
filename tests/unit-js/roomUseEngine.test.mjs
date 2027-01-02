@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// The room use report is read from OpenRegister's report engine: the request
+// names the template and the period, and the rows come back per room.
+//
+// Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { roomUseRequest, roomUseRows } from '../../src/utils/roomUseEngine.js'
+
+test('the request names the template, the json format and the period', () => {
+	const body = roomUseRequest({ from: '2026-09-01', to: '2026-09-30' })
+	assert.deepEqual(body, {
+		templateId: 'room-use',
+		format: 'json',
+		section: 'use-per-room',
+		dateRange: { from: '2026-09-01', to: '2026-09-30' },
+	})
+})
+
+test('a room and a cohort narrow the request, an empty one does not', () => {
+	const body = roomUseRequest({ from: 'a', to: 'b', roomId: 'r1', cohortId: '' })
+	assert.equal(body.roomId, 'r1')
+	assert.equal('cohortId' in body, false)
+})
+
+test('the rows of the section become one object per room', () => {
+	const rows = roomUseRows({
+		table: {
+			columns: ['roomId', 'Lessons', 'Minutes in use', 'Hours in use', 'Average lesson (minutes)'],
+			rows: [['r1', 4, 240, 4, 60], ['r2', 1, 45, 0.8, 45]],
+		},
+	})
+	assert.deepEqual(rows, [
+		{ roomId: 'r1', lessons: 4, minutesInUse: 240, hoursInUse: 4, averageLessonMinutes: 60 },
+		{ roomId: 'r2', lessons: 1, minutesInUse: 45, hoursInUse: 0.8, averageLessonMinutes: 45 },
+	])
+})
+
+test('a missing value reads as zero and a section without a table as no rows', () => {
+	assert.equal(roomUseRows({ table: { rows: [['r1', null]] } })[0].lessons, 0)
+	assert.deepEqual(roomUseRows({}), [])
+	assert.deepEqual(roomUseRows(null), [])
+})
