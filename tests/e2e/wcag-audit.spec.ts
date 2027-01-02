@@ -102,7 +102,6 @@ const PAGE_PARAM_SCHEMAS: Record<
 	GradeImpactDetail: { id: { schema: 'grade-entry' } },
 	RapportvergaderingReviewView: { id: { schema: 'report-period' } },
 	HourPlanEditor: { id: { schema: 'hour-plan' } },
-	LearningRecordShareVerifyView: { id: { schema: 'learning-record-share' } },
 	PortfolioBuilder: { id: { schema: 'portfolio' } },
 	PortfolioReviewView: { id: { schema: 'portfolio' } },
 	GradebookView: { planId: { schema: 'curriculum-plan' } },
