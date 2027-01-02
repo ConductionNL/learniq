@@ -4,7 +4,7 @@
  * Gate-19 e2e coverage — school-year-rollover spec UI scenario.
  *
  * Covers (UI-observable surface):
- *   @e2e openspec/specs/school-year-rollover/spec.md#executor-is-notified-on-completion
+ *   @e2e openspec/specs/school-year-rollover/spec.md#scenario-executor-is-notified-on-completion
  *
  * The plan lifecycle gate, side-effect-free preview, cohort creation/archival,
  * enrolment carry-over, OSO outflow queueing, idempotency/resume, and
@@ -21,7 +21,7 @@ import { expect, test } from '../fixtures.ts'
 const WIZARD_URL = '/index.php/apps/learniq/structure/rollover'
 
 test.describe('school-year-rollover — rollover wizard page', () => {
-	// @e2e openspec/specs/school-year-rollover/spec.md#executor-is-notified-on-completion
+	// @e2e openspec/specs/school-year-rollover/spec.md#scenario-executor-is-notified-on-completion
 	test('rollover wizard page renders the mapping editor without a fatal error', async ({
 		loggedInPage: page,
 	}) => {

@@ -5,15 +5,15 @@ import { apiUrl } from '../base-url.ts'
  * Gate-19 e2e coverage — nextcloud-app spec UI scenarios.
  *
  * Covers:
- *   @e2e openspec/specs/nextcloud-app/spec.md#reading-current-settings
- *   @e2e openspec/specs/nextcloud-app/spec.md#persisting-a-changed-setting
- *   @e2e openspec/specs/nextcloud-app/spec.md#admin-panel-hosts-the-pickers
+ *   @e2e openspec/specs/nextcloud-app/spec.md#scenario-reading-current-settings
+ *   @e2e openspec/specs/nextcloud-app/spec.md#scenario-persisting-a-changed-setting
+ *   @e2e openspec/specs/nextcloud-app/spec.md#scenario-admin-panel-hosts-the-pickers
  *   @e2e openspec/specs/nextcloud-app/spec.md#requirement-configure-default-register-and-ai-features-via-openregister-backed-pickers
- *   @e2e openspec/specs/nextcloud-app/spec.md#admin-rotates-the-signing-key
- *   @e2e openspec/specs/nextcloud-app/spec.md#admin-panel-hosts-the-pickers
- *   @e2e openspec/specs/nextcloud-app/spec.md#admin-rotates-the-signing-key
- *   @e2e openspec/specs/nextcloud-app/spec.md#preferences-reflect-current-overrides
- *   @e2e openspec/specs/nextcloud-app/spec.md#user-disables-a-notification-type
+ *   @e2e openspec/specs/nextcloud-app/spec.md#scenario-admin-rotates-the-signing-key
+ *   @e2e openspec/specs/nextcloud-app/spec.md#scenario-admin-panel-hosts-the-pickers
+ *   @e2e openspec/specs/nextcloud-app/spec.md#scenario-admin-rotates-the-signing-key
+ *   @e2e openspec/specs/nextcloud-app/spec.md#scenario-preferences-reflect-current-overrides
+ *   @e2e openspec/specs/nextcloud-app/spec.md#scenario-user-disables-a-notification-type
  *
  * All tests use the admin session provided by the global setup.
  * REST calls are REST-for-setup only; assertions are DOM-based.
@@ -48,7 +48,7 @@ const APP_URL = '/index.php/apps/learniq/'
 const PREFS_API = '/index.php/apps/openregister/api/notification-preferences'
 
 test.describe('nextcloud-app — Settings API and admin settings UI', () => {
-	// @e2e openspec/specs/nextcloud-app/spec.md#reading-current-settings
+	// @e2e openspec/specs/nextcloud-app/spec.md#scenario-reading-current-settings
 	test('reading-current-settings: GET /api/settings returns register, openregisters, isAdmin', async ({
 		loggedInPage: page,
 	}) => {
@@ -71,7 +71,7 @@ test.describe('nextcloud-app — Settings API and admin settings UI', () => {
 		expect(body.openregisters).toBeTruthy()
 	})
 
-	// @e2e openspec/specs/nextcloud-app/spec.md#persisting-a-changed-setting
+	// @e2e openspec/specs/nextcloud-app/spec.md#scenario-persisting-a-changed-setting
 	test('persisting-a-changed-setting: POST /api/settings persists register key and echoes merged settings', async ({
 		loggedInPage: page,
 	}) => {
@@ -107,7 +107,7 @@ test.describe('nextcloud-app — Settings API and admin settings UI', () => {
 		).toBeVisible()
 	})
 
-	// @e2e openspec/specs/nextcloud-app/spec.md#admin-panel-hosts-the-pickers
+	// @e2e openspec/specs/nextcloud-app/spec.md#scenario-admin-panel-hosts-the-pickers
 	test('loading-the-register-picker: admin settings view shows populated register combobox', async ({
 		loggedInPage: page,
 	}) => {
@@ -208,7 +208,7 @@ test.describe('nextcloud-app — Settings API and admin settings UI', () => {
 		await expect(page.locator('text=Credential Signing')).toBeVisible()
 	})
 
-	// @e2e openspec/specs/nextcloud-app/spec.md#admin-rotates-the-signing-key
+	// @e2e openspec/specs/nextcloud-app/spec.md#scenario-admin-rotates-the-signing-key
 	test('rotating-the-signing-key: clicking Rotate signing key shows success or failure message', async ({
 		loggedInPage: page,
 	}) => {
@@ -280,7 +280,7 @@ test.describe('nextcloud-app — Settings API and admin settings UI', () => {
 })
 
 test.describe('nextcloud-app — per-user notification preferences', () => {
-	// @e2e openspec/specs/nextcloud-app/spec.md#preferences-reflect-current-overrides
+	// @e2e openspec/specs/nextcloud-app/spec.md#scenario-preferences-reflect-current-overrides
 	test('preferences-reflect-current-overrides: GET notification-preferences is queryable and per-user dialog wires to it', async ({
 		loggedInPage: page,
 	}) => {
@@ -301,7 +301,7 @@ test.describe('nextcloud-app — per-user notification preferences', () => {
 		expect(bodyText.trim().length).toBeGreaterThan(0)
 	})
 
-	// @e2e openspec/specs/nextcloud-app/spec.md#user-disables-a-notification-type
+	// @e2e openspec/specs/nextcloud-app/spec.md#scenario-user-disables-a-notification-type
 	test('user-disables-a-notification-type: PUT notification-preferences accepts an override write', async ({
 		loggedInPage: page,
 	}) => {

@@ -10,7 +10,7 @@
  * found it.
  *
  * Covers:
- *   @e2e openspec/specs/ai-locality-guarantee/spec.md#a-school-sets-its-locality-policy
+ *   @e2e openspec/specs/ai-locality-guarantee/spec.md#scenario-a-school-sets-its-locality-policy
  *
  * @spec openspec/specs/ai-locality-guarantee/spec.md
  */
@@ -23,7 +23,7 @@ const POLICIES =
 const HEADERS = { 'OCS-APIRequest': 'true' }
 
 test.describe('ai-locality-guarantee: a school sets its locality policy', () => {
-	// @e2e openspec/specs/ai-locality-guarantee/spec.md#a-school-sets-its-locality-policy
+	// @e2e openspec/specs/ai-locality-guarantee/spec.md#scenario-a-school-sets-its-locality-policy
 	test('a-school-sets-its-locality-policy: choosing on-premises only and saving stores the policy', async ({
 		loggedInPage: page,
 	}) => {

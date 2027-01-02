@@ -4,7 +4,7 @@
  * Gate-19 e2e coverage — external-training-recording spec UI scenarios.
  *
  * Covers (UI-observable surface):
- *   @e2e openspec/specs/external-training-recording/spec.md#learner-self-reports-a-conference-with-a-certificate
+ *   @e2e openspec/specs/external-training-recording/spec.md#scenario-learner-self-reports-a-conference-with-a-certificate
  *
  * The verification gate, bulk entry, manual-credential issuance, notification
  * delivery, and coverage-predicate scenarios are backend/lifecycle behaviours
@@ -20,7 +20,7 @@ import { expect, test } from '../fixtures.ts'
 const RECORDS_URL = '/index.php/apps/learniq/compliance/external-training'
 
 test.describe('external-training-recording — records index page', () => {
-	// @e2e openspec/specs/external-training-recording/spec.md#learner-self-reports-a-conference-with-a-certificate
+	// @e2e openspec/specs/external-training-recording/spec.md#scenario-learner-self-reports-a-conference-with-a-certificate
 	test('records index page renders without a fatal error', async ({
 		loggedInPage: page,
 	}) => {

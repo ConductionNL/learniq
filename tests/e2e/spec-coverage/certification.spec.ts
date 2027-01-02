@@ -4,8 +4,8 @@
  * Gate-19 e2e coverage — certification and expiry, the wedge's third flow.
  *
  * Covers (UI-observable surface):
- *   @e2e openspec/specs/certification/spec.md#credential-issued-with-verifiable-url
- *   @e2e openspec/specs/certification/spec.md#daily-expiry-detection-dispatches-tiered-notifications
+ *   @e2e openspec/specs/certification/spec.md#scenario-credential-issued-with-verifiable-url
+ *   @e2e openspec/specs/certification/spec.md#scenario-daily-expiry-detection-dispatches-tiered-notifications
  *
  * The daily detection job, the tiered notification cascade, wallet offers and
  * revocation propagation are backend behaviours with PHPUnit cover and are
@@ -19,14 +19,14 @@ import { expect, test } from '../fixtures.ts'
 import { openAndExpectSchemaLoads, watchConsole } from './wedge-helpers.ts'
 
 test.describe('certification — credentials and expiry', () => {
-	// @e2e openspec/specs/certification/spec.md#credential-issued-with-verifiable-url
+	// @e2e openspec/specs/certification/spec.md#scenario-credential-issued-with-verifiable-url
 	test('the credentials index reads the Credential schema', async ({
 		loggedInPage: page,
 	}) => {
 		await openAndExpectSchemaLoads(page, '/credentials', 'credential')
 	})
 
-	// @e2e openspec/specs/certification/spec.md#daily-expiry-detection-dispatches-tiered-notifications
+	// @e2e openspec/specs/certification/spec.md#scenario-daily-expiry-detection-dispatches-tiered-notifications
 	test('the credentials index exposes the expiry field to filter or sort on', async ({
 		loggedInPage: page,
 	}) => {
@@ -60,7 +60,7 @@ test.describe('certification — credentials and expiry', () => {
 		).toBeDefined()
 	})
 
-	// @e2e openspec/specs/certification/spec.md#credential-issued-with-verifiable-url
+	// @e2e openspec/specs/certification/spec.md#scenario-credential-issued-with-verifiable-url
 	test('the credentials index renders without a fatal error', async ({
 		loggedInPage: page,
 	}) => {

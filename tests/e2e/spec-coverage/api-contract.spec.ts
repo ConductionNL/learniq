@@ -5,12 +5,12 @@
  * Gate-19 e2e coverage: the API contract every endpoint meets.
  *
  * Covers:
- *   @e2e openspec/specs/api-contract/spec.md#a-successful-api-call-names-its-version
- *   @e2e openspec/specs/api-contract/spec.md#a-not-found-error-becomes-problem-details
- *   @e2e openspec/specs/api-contract/spec.md#anyone-can-read-the-api-description
- *   @e2e openspec/specs/api-contract/spec.md#an-unversioned-path-names-its-successor
- *   @e2e openspec/specs/api-contract/spec.md#the-versioned-path-answers-the-same-request
- *   @e2e openspec/specs/api-contract/spec.md#a-protocol-path-is-left-alone
+ *   @e2e openspec/specs/api-contract/spec.md#scenario-a-successful-api-call-names-its-version
+ *   @e2e openspec/specs/api-contract/spec.md#scenario-a-not-found-error-becomes-problem-details
+ *   @e2e openspec/specs/api-contract/spec.md#scenario-anyone-can-read-the-api-description
+ *   @e2e openspec/specs/api-contract/spec.md#scenario-an-unversioned-path-names-its-successor
+ *   @e2e openspec/specs/api-contract/spec.md#scenario-the-versioned-path-answers-the-same-request
+ *   @e2e openspec/specs/api-contract/spec.md#scenario-a-protocol-path-is-left-alone
  *
  * @spec openspec/specs/api-contract/spec.md
  */
@@ -23,7 +23,7 @@ const API = '/index.php/apps/learniq/api'
 const HEADERS = { 'OCS-APIRequest': 'true' }
 
 test.describe('api-contract: versioning, problem details and the OpenAPI document', () => {
-	// @e2e openspec/specs/api-contract/spec.md#a-successful-api-call-names-its-version
+	// @e2e openspec/specs/api-contract/spec.md#scenario-a-successful-api-call-names-its-version
 	test('a-successful-api-call-names-its-version: the response carries API-Version', async ({
 		loggedInPage: page,
 	}) => {
@@ -39,7 +39,7 @@ test.describe('api-contract: versioning, problem details and the OpenAPI documen
 		expect((await document.json()).info.version).toBe(version)
 	})
 
-	// @e2e openspec/specs/api-contract/spec.md#a-not-found-error-becomes-problem-details
+	// @e2e openspec/specs/api-contract/spec.md#scenario-a-not-found-error-becomes-problem-details
 	test('a-not-found-error-becomes-problem-details: a 404 leaves as application/problem+json', async ({
 		loggedInPage: page,
 	}) => {
@@ -60,7 +60,7 @@ test.describe('api-contract: versioning, problem details and the OpenAPI documen
 		})
 	})
 
-	// @e2e openspec/specs/api-contract/spec.md#anyone-can-read-the-api-description
+	// @e2e openspec/specs/api-contract/spec.md#scenario-anyone-can-read-the-api-description
 	test('anyone-can-read-the-api-description: the OpenAPI document is public with open CORS', async () => {
 		const anonymous = await playwrightRequest.newContext({
 			storageState: { cookies: [], origins: [] },
@@ -77,7 +77,7 @@ test.describe('api-contract: versioning, problem details and the OpenAPI documen
 		}
 	})
 
-	// @e2e openspec/specs/api-contract/spec.md#an-unversioned-path-names-its-successor
+	// @e2e openspec/specs/api-contract/spec.md#scenario-an-unversioned-path-names-its-successor
 	test('an-unversioned-path-names-its-successor: the old path answers and points at /api/v1', async ({
 		loggedInPage: page,
 	}) => {
@@ -91,7 +91,7 @@ test.describe('api-contract: versioning, problem details and the OpenAPI documen
 		)
 	})
 
-	// @e2e openspec/specs/api-contract/spec.md#the-versioned-path-answers-the-same-request
+	// @e2e openspec/specs/api-contract/spec.md#scenario-the-versioned-path-answers-the-same-request
 	test('the-versioned-path-answers-the-same-request: /api/v1 returns the same body without Deprecation', async ({
 		loggedInPage: page,
 	}) => {
@@ -106,7 +106,7 @@ test.describe('api-contract: versioning, problem details and the OpenAPI documen
 		expect(await versioned.json()).toEqual(await old.json())
 	})
 
-	// @e2e openspec/specs/api-contract/spec.md#a-protocol-path-is-left-alone
+	// @e2e openspec/specs/api-contract/spec.md#scenario-a-protocol-path-is-left-alone
 	test('a-protocol-path-is-left-alone: an xAPI path keeps its own error body and headers', async () => {
 		const anonymous = await playwrightRequest.newContext({
 			storageState: { cookies: [], origins: [] },

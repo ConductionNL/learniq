@@ -19,8 +19,8 @@
  *
  * First run 2026-09-29 against the shared dev instance (learniq + integriq).
  *
- * @e2e openspec/specs/integrations/spec.md#the-page-lists-only-learniqs-rows
- * @e2e openspec/specs/integrations/spec.md#add-integration-goes-to-integriq
+ * @e2e openspec/specs/integrations/spec.md#scenario-the-page-lists-only-learniqs-rows
+ * @e2e openspec/specs/integrations/spec.md#scenario-add-integration-goes-to-integriq
  * @e2e openspec/specs/course-management/spec.md#scenario-an-administrator-sees-lti-as-working
  */
 

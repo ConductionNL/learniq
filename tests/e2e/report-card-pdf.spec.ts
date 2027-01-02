@@ -28,8 +28,8 @@
  *   4. "Render the PDF again" leaves the card with one PDF, the new one.
  *
  * Covers:
- *   @e2e openspec/specs/report-card/spec.md#a-guardian-downloads-her-childs-report-card (flow 2)
- *   @e2e openspec/specs/report-card/spec.md#another-childs-report-card (flow 3)
+ *   @e2e openspec/specs/report-card/spec.md#scenario-a-guardian-downloads-her-childs-report-card (flow 2)
+ *   @e2e openspec/specs/report-card/spec.md#scenario-another-childs-report-card (flow 3)
  *
  * @spec openspec/specs/report-card/spec.md
  */

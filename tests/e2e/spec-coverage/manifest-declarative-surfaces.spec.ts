@@ -229,7 +229,7 @@ test.describe('declarative frontends with named custom views', () => {
 	 * hides the race it appears to fix.)
 	 */
 
-	// @e2e openspec/specs/parent-conferences/spec.md#booking-and-coordinator-resolution-use-the-two-named-custom-views-only
+	// @e2e openspec/specs/parent-conferences/spec.md#scenario-booking-and-coordinator-resolution-use-the-two-named-custom-views-only
 	test('parent-conferences: BookConferenceSlotsView is one of exactly two custom pages, and it renders', async ({
 		loggedInPage: page,
 	}) => {
@@ -248,7 +248,7 @@ test.describe('declarative frontends with named custom views', () => {
 		})
 	})
 
-	// @e2e openspec/specs/parent-conferences/spec.md#booking-and-coordinator-resolution-use-the-two-named-custom-views-only
+	// @e2e openspec/specs/parent-conferences/spec.md#scenario-booking-and-coordinator-resolution-use-the-two-named-custom-views-only
 	test('parent-conferences: ConferenceScheduleBoard renders and no PHP CRUD controller answers', async ({
 		loggedInPage: page,
 	}) => {
@@ -275,7 +275,7 @@ test.describe('declarative frontends with named custom views', () => {
 		])
 	})
 
-	// @e2e openspec/specs/timetabling/spec.md#render-the-timetabling-surface-declaratively-with-named-views
+	// @e2e openspec/specs/timetabling/spec.md#scenario-render-the-timetabling-surface-declaratively-with-named-views
 	test('timetabling: TimetableConflictQueue is the only custom page', async ({
 		loggedInPage: page,
 	}) => {
@@ -307,7 +307,7 @@ test.describe('declarative frontends with named custom views', () => {
 		])
 	})
 
-	// @e2e openspec/specs/exam-board/spec.md#pages-are-manifest-declared-with-one-shared-dossier-view-exception
+	// @e2e openspec/specs/exam-board/spec.md#scenario-pages-are-manifest-declared-with-one-shared-dossier-view-exception
 	test('exam-board: every page is declared, the case pages mount the decision section', async ({
 		loggedInPage: page,
 	}) => {
@@ -336,7 +336,7 @@ test.describe('declarative frontends with named custom views', () => {
 		await assertNoCrudController(page, ['exemption-case', 'fraud-case'])
 	})
 
-	// @e2e openspec/specs/pupil-dossier/spec.md#pages-are-manifest-declared-with-one-shared-timeline-view-exception
+	// @e2e openspec/specs/pupil-dossier/spec.md#scenario-pages-are-manifest-declared-with-one-shared-timeline-view-exception
 	test('pupil-dossier: PupilDossierTimelineView is the only custom page', async ({
 		loggedInPage: page,
 	}) => {
@@ -359,7 +359,7 @@ test.describe('declarative frontends with named custom views', () => {
 		])
 	})
 
-	// @e2e openspec/specs/report-card/spec.md#pages-and-custom-views-are-manifest-declared
+	// @e2e openspec/specs/report-card/spec.md#scenario-pages-and-custom-views-are-manifest-declared
 	test('report-card: RapportvergaderingReviewView is the only custom page', async ({
 		loggedInPage: page,
 	}) => {
@@ -376,7 +376,7 @@ test.describe('declarative frontends with named custom views', () => {
 		await assertNoCrudController(page, ['report-period', 'report-card'])
 	})
 
-	// @e2e openspec/specs/bpv/spec.md#pages-are-manifest-declared-with-one-signing-exception
+	// @e2e openspec/specs/bpv/spec.md#scenario-pages-are-manifest-declared-with-one-signing-exception
 	test('bpv: the signing view is the only custom page', async ({
 		loggedInPage: page,
 	}) => {
