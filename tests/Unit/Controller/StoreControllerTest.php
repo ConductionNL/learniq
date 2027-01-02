@@ -171,6 +171,7 @@ class StoreControllerTest extends TestCase {
 	 * A plane failure is a generic unreachable outcome, never an error body.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-private-registry-address-is-refused
 	 */
 	public function testASearchFailureIsUnreachable(): void {
 		$this->storeService->method('search')->willThrowException(new \RuntimeException('secret upstream detail'));
