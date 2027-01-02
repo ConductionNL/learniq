@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
+require_once __DIR__.'/../../Support/TestDoubles.php';
+
 use OCA\Learniq\Lifecycle\AssessmentScoringHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;

@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Support;
 
+require_once __DIR__.'/TestDoubles.php';
+
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
