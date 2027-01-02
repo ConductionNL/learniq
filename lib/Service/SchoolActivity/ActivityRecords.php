@@ -106,9 +106,10 @@ class ActivityRecords {
 				return null;
 			}
 
-			$rows    = array_merge($rows, $this->arraysOf(objects: $objects));
-			$offset += self::READ_LIMIT;
-		} while (count($objects) >= self::READ_LIMIT);
+			$rows     = array_merge($rows, $this->arraysOf(objects: $objects));
+			$offset  += self::READ_LIMIT;
+			$pageSize = count($objects);
+		} while ($pageSize >= self::READ_LIMIT);
 
 		return $rows;
 	}//end rows()
