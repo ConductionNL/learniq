@@ -58,3 +58,58 @@ export function roomUseRows(section) {
 		return row
 	})
 }
+
+/** The label the engine gives the column-totals row of a pivot section. */
+const PIVOT_TOTAL = 'Total'
+
+/**
+ * The count of the `lessons-without-room` section.
+ *
+ * A `total` section answers one group, `{key: <title>, value}`; a table with
+ * one row of label and value is read the same way.
+ *
+ * @param {object} section The section block the engine answered with.
+ * @return {number} The number of lessons without a room, 0 when the engine gave none.
+ * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
+ */
+export function lessonsWithoutRoom(section) {
+	const group = Array.isArray(section?.groups) ? section.groups[0] : null
+	const cell = group ? group.value : section?.table?.rows?.[0]?.[1]
+	const value = Number(cell)
+	return Number.isFinite(value) ? value : 0
+}
+
+/**
+ * The `use-per-weekday-hour` pivot as the share of the rooms in use per weekday and start hour.
+ *
+ * The engine answers minutes per cell; the old report's share is those minutes
+ * over 60 minutes for every room shown and every such opening day.
+ *
+ * @param {object} section The section block the engine answered with.
+ * @param {{rooms: number, days?: number}} capacity How many rooms are shown and how many of each weekday the period holds.
+ * @return {Array<{weekday: number, hours: Array<{hour: number, share: number}>}>} One entry per weekday, in the engine's order.
+ * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
+ */
+export function weekdayHourShares(section, capacity) {
+	const columns = section?.table?.columns
+	const rows = section?.table?.rows
+	if (!Array.isArray(columns) || !Array.isArray(rows)) {
+		return []
+	}
+	const perCell =
+		60 * Math.max(0, capacity.rooms) * Math.max(1, capacity.days ?? 1)
+	const hours = columns.slice(1, -1).map(Number)
+	return rows
+		.filter((cells) => cells[0] !== PIVOT_TOTAL)
+		.map((cells) => ({
+			weekday: Number(cells[0]),
+			hours: hours.map((hour, index) => {
+				const minutes = Number(cells[index + 1])
+				const share =
+					perCell > 0 && Number.isFinite(minutes)
+						? Math.min(1, minutes / perCell)
+						: 0
+				return { hour, share: Math.round(share * 1000) / 1000 }
+			}),
+		}))
+}

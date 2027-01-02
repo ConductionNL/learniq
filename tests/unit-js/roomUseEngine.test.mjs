@@ -8,7 +8,12 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { roomUseRequest, roomUseRows } from '../../src/utils/roomUseEngine.js'
+import {
+	lessonsWithoutRoom,
+	roomUseRequest,
+	roomUseRows,
+	weekdayHourShares,
+} from '../../src/utils/roomUseEngine.js'
 
 test('the request names the template, the json format and the period', () => {
 	const body = roomUseRequest({ from: '2026-09-01', to: '2026-09-30' })
@@ -29,13 +34,34 @@ test('a room and a cohort narrow the request, an empty one does not', () => {
 test('the rows of the section become one object per room', () => {
 	const rows = roomUseRows({
 		table: {
-			columns: ['roomId', 'Lessons', 'Minutes in use', 'Hours in use', 'Average lesson (minutes)'],
-			rows: [['r1', 4, 240, 4, 60], ['r2', 1, 45, 0.8, 45]],
+			columns: [
+				'roomId',
+				'Lessons',
+				'Minutes in use',
+				'Hours in use',
+				'Average lesson (minutes)',
+			],
+			rows: [
+				['r1', 4, 240, 4, 60],
+				['r2', 1, 45, 0.8, 45],
+			],
 		},
 	})
 	assert.deepEqual(rows, [
-		{ roomId: 'r1', lessons: 4, minutesInUse: 240, hoursInUse: 4, averageLessonMinutes: 60 },
-		{ roomId: 'r2', lessons: 1, minutesInUse: 45, hoursInUse: 0.8, averageLessonMinutes: 45 },
+		{
+			roomId: 'r1',
+			lessons: 4,
+			minutesInUse: 240,
+			hoursInUse: 4,
+			averageLessonMinutes: 60,
+		},
+		{
+			roomId: 'r2',
+			lessons: 1,
+			minutesInUse: 45,
+			hoursInUse: 0.8,
+			averageLessonMinutes: 45,
+		},
 	])
 })
 
@@ -43,4 +69,67 @@ test('a missing value reads as zero and a section without a table as no rows', (
 	assert.equal(roomUseRows({ table: { rows: [['r1', null]] } })[0].lessons, 0)
 	assert.deepEqual(roomUseRows({}), [])
 	assert.deepEqual(roomUseRows(null), [])
+})
+
+test('the count of lessons without a room is read from the total section', () => {
+	assert.equal(
+		lessonsWithoutRoom({
+			groups: [{ key: 'Lessons without a room', value: 3 }],
+		}),
+		3,
+	)
+	assert.equal(
+		lessonsWithoutRoom({
+			table: {
+				columns: ['Label', 'Count'],
+				rows: [['Lessons without a room', '2']],
+			},
+		}),
+		2,
+	)
+	assert.equal(lessonsWithoutRoom({}), 0)
+})
+
+test('the weekday by hour pivot becomes shares, without the totals row', () => {
+	const grid = weekdayHourShares(
+		{
+			table: {
+				columns: ['sessionWeekday', '9', '13', 'Total'],
+				rows: [
+					['0', 90, null, 90],
+					['1', null, 60, 60],
+					['Total', 90, 60, null],
+				],
+			},
+		},
+		{ rooms: 2 },
+	)
+	assert.deepEqual(grid, [
+		{
+			weekday: 0,
+			hours: [
+				{ hour: 9, share: 0.75 },
+				{ hour: 13, share: 0 },
+			],
+		},
+		{
+			weekday: 1,
+			hours: [
+				{ hour: 9, share: 0 },
+				{ hour: 13, share: 0.5 },
+			],
+		},
+	])
+})
+
+test('a share never passes 1 and no rooms gives 0', () => {
+	const section = {
+		table: {
+			columns: ['sessionWeekday', '9', 'Total'],
+			rows: [['0', 500, 500]],
+		},
+	}
+	assert.equal(weekdayHourShares(section, { rooms: 1 })[0].hours[0].share, 1)
+	assert.equal(weekdayHourShares(section, { rooms: 0 })[0].hours[0].share, 0)
+	assert.deepEqual(weekdayHourShares({}, { rooms: 2 }), [])
 })
