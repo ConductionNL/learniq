@@ -25,6 +25,7 @@ use OCA\Learniq\Service\EnrolmentForecastMatrix;
 use OCA\Learniq\Service\EnrolmentForecastPartRead;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
  */
 #[CoversClass(EnrolmentForecastMatrix::class)]
+#[UsesClass(EnrolmentForecastCellEdit::class)]
+#[UsesClass(EnrolmentForecastPartRead::class)]
 class EnrolmentForecastMatrixTest extends TestCase {
 
 	private const SCENARIO = [
