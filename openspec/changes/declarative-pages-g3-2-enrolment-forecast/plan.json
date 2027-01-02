@@ -1,0 +1,15 @@
+{
+  "change": "declarative-pages-g3-2-enrolment-forecast",
+  "project": "learniq",
+  "repo": "ConductionNL/learniq",
+  "base_branch": "main",
+  "tracking_issue": 4630,
+  "feature_branch": "feature/4630/declarative-pages-g3-2-enrolment-forecast",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Bump @conduction/nextcloud-vue to a release carrying nextcloud-vue#3767.", "status": "pending"},
+    {"id": 2, "title": "Declare EnrolmentForecast as a reports page with scenario list and compute action.", "status": "pending"},
+    {"id": 3, "title": "Delete EnrolmentForecastView, its CSS and specs.", "status": "pending"},
+    {"id": 4, "title": "Write the OpenSpec change.", "status": "done"}
+  ]
+}
