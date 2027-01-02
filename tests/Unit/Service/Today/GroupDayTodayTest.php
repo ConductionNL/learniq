@@ -114,6 +114,7 @@ class GroupDayTodayTest extends TestCase {
 	 * The mentor reads her own lessons and the changed ones, in order; the others are left out.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-3hv-b-on-monday-mentors-today-lists-what-happens-in-her-mentor-groups
 	 */
 	public function testTheMentorReadsHerOwnAndTheChangedLessonsInOrder(): void {
 		$marks  = [
@@ -177,6 +178,7 @@ class GroupDayTodayTest extends TestCase {
 	 * A register's line names up to three pupils by given name, with minutes late, and counts beyond that.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-3hv-b-on-monday-mentors-today-lists-what-happens-in-her-mentor-groups
 	 */
 	public function testTheRegisterLineNamesUpToThreePupils(): void {
 		$day   = new GroupDayToday(l10n: $this->l10n());

@@ -63,6 +63,7 @@ class ParentMessagesTest extends TestCase {
 	 * The newest three by their last message, newest first, each with its last line.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-3hv-b-on-monday-mentors-today-lists-what-parents-and-colleagues-wrote-about
 	 */
 	public function testTheNewestThreeByTheirLastMessage(): void {
 		$threads = [

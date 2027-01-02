@@ -27,6 +27,7 @@ use OCA\Learniq\Service\ContractBindings;
 use OCA\Learniq\Service\ServiceRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -34,6 +35,7 @@ use ReflectionClass;
  * Registering the Service component binds every Kernel contract to its implementation.
  */
 #[CoversClass(ServiceRegistrar::class)]
+#[UsesClass(ContractBindings::class)]
 final class ServiceRegistrarTest extends TestCase {
 
 	/**
