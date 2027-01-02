@@ -3,6 +3,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+import {
+	lessonsWithoutRoom,
+	roomUseRequest,
+	roomUseRows,
+	sectionOf,
+} from '../../src/utils/roomUseEngine.js'
 import { expect, test } from './fixtures.ts'
 import { createObject } from './or-api.ts'
 
@@ -66,17 +72,26 @@ test.describe('Room use', () => {
 		await lesson(`Lab ${suffix}`, '09:00', '10:00', { roomId: lab })
 		await lesson(`Buiten ${suffix}`, '10:00', '11:00', { location: 'Sportveld' })
 
-		const res = await page.request.get(
-			`/index.php/apps/learniq/api/reports/room-use?from=${day}&to=${day}`,
+		const res = await page.request.post(
+			'/index.php/apps/openregister/api/reports/generate',
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+				data: roomUseRequest({ from: day, to: day }),
+			},
 		)
 		expect(res.ok()).toBeTruthy()
-		const body = await res.json()
+		const document = await res.json()
 		const rows = Object.fromEntries(
-			body.rooms.map((r: { roomId: string }) => [r.roomId, r]),
+			roomUseRows(sectionOf(document, 'use-per-room')).map((r) => [
+				r.roomId,
+				r,
+			]),
 		)
 		expect(rows[gym as string].hoursInUse).toBe(8)
 		expect(rows[lab as string].hoursInUse).toBe(1)
-		expect(body.unassigned.count).toBeGreaterThanOrEqual(1)
+		expect(
+			lessonsWithoutRoom(sectionOf(document, 'lessons-without-room')),
+		).toBeGreaterThanOrEqual(1)
 
 		await page.goto('/index.php/apps/learniq/reports/room-use', {
 			waitUntil: 'domcontentloaded',

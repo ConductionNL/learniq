@@ -32,7 +32,6 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 /**
  * Staff read the report; only team leads and compliance officers write the opening hours.
@@ -51,11 +50,10 @@ class RoomUtilisationControllerTest extends TestCase {
 	 *
 	 * @param string|null       $uid    The caller.
 	 * @param array<int,string> $groups The caller's groups.
-	 * @param bool              $down   Whether the timetable source fails.
 	 *
 	 * @return RoomUtilisationController
 	 */
-	private function controller(?string $uid, array $groups = [], bool $down = false, bool $admin = false): RoomUtilisationController {
+	private function controller(?string $uid, array $groups = [], bool $admin = false): RoomUtilisationController {
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
@@ -70,11 +68,6 @@ class RoomUtilisationControllerTest extends TestCase {
 
 		$report = $this->createMock(RoomUtilisationService::class);
 		$report->method('parseDay')->willReturnCallback(static fn (string $d): ?\DateTimeImmutable => preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) === 1 ? new \DateTimeImmutable($d) : null);
-		if ($down === true) {
-			$report->method('forPeriod')->willThrowException(new RuntimeException('planninq silent'));
-		} else {
-			$report->method('forPeriod')->willReturnCallback(static fn (string $from, string $to): array => ['from' => $from, 'to' => $to, 'rooms' => []]);
-		}
 
 		$report->method('openHoursForPeriod')->willReturnCallback(static fn (string $from, string $to): array => ['from' => $from, 'to' => $to, 'teachingDays' => 0]);
 
@@ -97,22 +90,6 @@ class RoomUtilisationControllerTest extends TestCase {
 			openingHours: new OpeningHoursSettings($config)
 		);
 	}//end controller()
-
-	/**
-	 * A teacher reads a week; the last day is inclusive; a learner is refused.
-	 *
-	 * @return void
-	 */
-	public function testReport(): void {
-		$ok = $this->controller(uid: 't', groups: ['instructors'])->report(from: '2026-04-20', to: '2026-04-24');
-		self::assertSame(Http::STATUS_OK, $ok->getStatus());
-		self::assertSame('2026-04-25', $ok->getData()['to']);
-
-		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(uid: 'p', groups: ['learners'])->report(from: '2026-04-20', to: '2026-04-24')->getStatus());
-		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(uid: null)->report(from: '2026-04-20', to: '2026-04-24')->getStatus());
-		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller(uid: 't', groups: ['instructors'])->report(from: '2026-04-24', to: '2026-04-20')->getStatus());
-		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller(uid: 't', groups: ['instructors'], down: true)->report(from: '2026-04-20', to: '2026-04-24')->getStatus());
-	}//end testReport()
 
 	/**
 	 * A teacher reads a period's open hours with the last day inclusive; a learner and a bad window are refused.
