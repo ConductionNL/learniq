@@ -62,7 +62,7 @@ class EnrolmentForecastMatrixController extends EnrolmentForecastScenarioControl
 	 */
 	#[NoAdminRequired]
 	public function matrix(string $part, string $scenario=''): JSONResponse {
-		$refusal = $this->refusal();
+		$refusal = $this->requireForecastUse();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -93,7 +93,7 @@ class EnrolmentForecastMatrixController extends EnrolmentForecastScenarioControl
 	 */
 	#[NoAdminRequired]
 	public function saveCell(string $part): JSONResponse {
-		$refusal = $this->refusal();
+		$refusal = $this->requireForecastUse();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -104,15 +104,25 @@ class EnrolmentForecastMatrixController extends EnrolmentForecastScenarioControl
 			return $this->scenarioNotFound();
 		}
 
-		$edit = new EnrolmentForecastCellEdit(
+		return $this->store(forecast: $forecast, edit: $this->editOf(part: $part, row: $row));
+	}//end saveCell()
+
+	/**
+	 * The cell edit a request asks for.
+	 *
+	 * @param string $part `rates` or `intake`.
+	 * @param string $row  The row id, `<scenario id>:<index>`.
+	 *
+	 * @return EnrolmentForecastCellEdit The edit, with the entry index of the row and the column and value sent.
+	 */
+	private function editOf(string $part, string $row): EnrolmentForecastCellEdit {
+		return new EnrolmentForecastCellEdit(
 			part: $part,
 			row: substr($row, (int) strrpos($row, ':') + 1),
 			column: (string) $this->request->getParam('column', ''),
 			value: $this->request->getParam('value')
 		);
-
-		return $this->store(forecast: $forecast, edit: $edit);
-	}//end saveCell()
+	}//end editOf()
 
 	/**
 	 * The scenario a row id names.

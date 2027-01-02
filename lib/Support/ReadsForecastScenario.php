@@ -46,7 +46,7 @@ trait ReadsForecastScenario {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller may go on.
 	 */
-	protected function refusal(): ?JSONResponse {
+	protected function requireForecastUse(): ?JSONResponse {
 		$user = $this->caller->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
@@ -59,7 +59,7 @@ trait ReadsForecastScenario {
 		}
 
 		return null;
-	}//end refusal()
+	}//end requireForecastUse()
 
 	/**
 	 * The answer for a scenario that is not there or that the caller cannot see.

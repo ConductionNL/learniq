@@ -53,7 +53,7 @@ class EnrolmentForecastExportController extends EnrolmentForecastScenarioControl
 	 */
 	#[NoAdminRequired]
 	public function export(string $id): DataDownloadResponse|JSONResponse {
-		$refusal = $this->refusal();
+		$refusal = $this->requireForecastUse();
 		if ($refusal !== null) {
 			return $refusal;
 		}

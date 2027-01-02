@@ -96,20 +96,31 @@ final class EnrolmentForecastCsv {
 	private function subjectLines(string $name, array $rows): array {
 		$lines = [];
 		foreach ($rows as $row) {
-			$row     = (array) $row;
-			$lines[] = [
-				$name,
-				$row['programmeName'] ?? '',
-				$row['programmeYear'] ?? '',
-				$row['courseName'] ?? '',
-				$row['learners'] ?? '',
-				$this->estimatedWord(row: $row),
-				$row['groupsNeeded'] ?? '',
-			];
+			$lines[] = $this->subjectLine(name: $name, row: (array) $row);
 		}
 
 		return $lines;
 	}//end subjectLines()
+
+	/**
+	 * The CSV line of one subject.
+	 *
+	 * @param string              $name The scenario name.
+	 * @param array<string,mixed> $row  The subject entry.
+	 *
+	 * @return list<mixed>
+	 */
+	private function subjectLine(string $name, array $row): array {
+		return [
+			$name,
+			$row['programmeName'] ?? '',
+			$row['programmeYear'] ?? '',
+			$row['courseName'] ?? '',
+			$row['learners'] ?? '',
+			$this->estimatedWord(row: $row),
+			$row['groupsNeeded'] ?? '',
+		];
+	}//end subjectLine()
 	/**
 	 * Whether a subject of the CSV is estimated, as the old export wrote it.
 	 *

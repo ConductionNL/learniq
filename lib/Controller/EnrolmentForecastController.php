@@ -83,7 +83,7 @@ class EnrolmentForecastController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function compute(string $id): JSONResponse {
-		$refusal = $this->refusal();
+		$refusal = $this->requireForecastUse();
 		if ($refusal !== null) {
 			return $refusal;
 		}
