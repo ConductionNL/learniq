@@ -11,7 +11,7 @@
                 },
                 "name": "Room use",
                 "slug": "room-use",
-                "description": "How much each room is used in a chosen period: the lessons held in it, the hours they take, and the average lesson length. Read from learniq's sessions, so a room's figures are the lessons the timetable shows for it.",
+                "description": "How much each room is used in a chosen period: the lessons held in it, the hours they take, and the average lesson length. Read from learniq's sessions, so a room's figures are the lessons the timetable shows for it; a cancelled lesson is not use and is left out.",
                 "app": "learniq",
                 "dateField": "startsAt",
                 "parameters": [
@@ -35,6 +35,9 @@
                         },
                         "cohortId": {
                             "$param": "cohortId"
+                        },
+                        "lifecycle": {
+                            "ne": "cancelled"
                         }
                     }
                 },

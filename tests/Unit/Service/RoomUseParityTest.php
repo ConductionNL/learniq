@@ -7,7 +7,8 @@
  * section is evaluated here by a small stand-in: group the sessions by the
  * section's `groupBy`, add the section's metrics. The fixture holds lessons
  * that sit inside the opening hours, so clipping plays no part and the two
- * sides must agree; a second case names the one difference the first slice has.
+ * sides must agree; further cases pin the lesson clipped to the opening hours
+ * (a deliberate difference) and the cancelled lesson (left out on both sides).
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Service
@@ -96,19 +97,19 @@ class RoomUseParityTest extends TestCase {
 	}//end testALessonOutsideOpeningHoursIsCountedWholeByTheTemplate()
 
 	/**
-	 * A cancelled lesson is not use: the service leaves it out, the template reads every session.
+	 * A cancelled lesson is not use: the service and the template both leave it out.
 	 *
 	 * @return void
 	 */
-	public function testACancelledLessonIsCountedByTheTemplateButNotByTheService(): void {
+	public function testACancelledLessonIsLeftOutByTheServiceAndTheTemplate(): void {
 		$sessions = [
-			['id' => 's-1', 'startsAt' => '2026-04-20T09:00:00+02:00', 'endsAt' => '2026-04-20T10:00:00+02:00', 'roomId' => 'r-a'],
+			['id' => 's-1', 'startsAt' => '2026-04-20T09:00:00+02:00', 'endsAt' => '2026-04-20T10:00:00+02:00', 'roomId' => 'r-a', 'lifecycle' => 'scheduled'],
 			['id' => 's-2', 'startsAt' => '2026-04-21T09:00:00+02:00', 'endsAt' => '2026-04-21T10:00:00+02:00', 'roomId' => 'r-a', 'lifecycle' => 'cancelled'],
 		];
 
 		$this->assertSame(['r-a' => 1.0], $this->oldHoursPerRoom(sessions: $sessions));
-		$this->assertSame(['r-a' => 2.0], $this->templateHoursPerRoom(sessions: $sessions));
-	}//end testACancelledLessonIsCountedByTheTemplateButNotByTheService()
+		$this->assertSame(['r-a' => 1.0], $this->templateHoursPerRoom(sessions: $sessions));
+	}//end testACancelledLessonIsLeftOutByTheServiceAndTheTemplate()
 
 	/**
 	 * The hours in use per room id that the old service reports for the fixture week.
@@ -148,12 +149,50 @@ class RoomUseParityTest extends TestCase {
 
 		$minutes = [];
 		foreach ($sessions as $session) {
+			if ($this->passesFixedFilters(session: $session) === false) {
+				continue;
+			}
+
 			$key = (string) ($session[$section['groupBy']] ?? '');
 			$minutes[$key] = ($minutes[$key] ?? 0) + $this->durationMinutes(session: $session);
 		}
 
 		return array_map(static fn (int $sum): float => round(($sum / 60), (int) $hours[0]['decimals']), $minutes);
 	}//end templateHoursPerRoom()
+
+	/**
+	 * Whether a session passes the template's data-source filters that take no parameter.
+	 *
+	 * Stand-in for the engine's filter: a scalar is an equality and `ne` a
+	 * difference; a `$param` marker is left out because the fixture binds none.
+	 *
+	 * @param array<string,mixed> $session The lesson.
+	 *
+	 * @return bool
+	 */
+	private function passesFixedFilters(array $session): bool {
+		$fragment = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Settings/register.d/31-room-use-template.json'), true);
+		foreach ($fragment['components']['objects'][0]['dataSource']['filters'] as $field => $filter) {
+			if (is_array($filter) === true && array_key_exists('$param', $filter) === true) {
+				continue;
+			}
+
+			$value = ($session[$field] ?? null);
+			if (is_array($filter) === true && array_key_exists('ne', $filter) === true) {
+				if ($value === $filter['ne']) {
+					return false;
+				}
+
+				continue;
+			}
+
+			if ($value !== $filter) {
+				return false;
+			}
+		}//end foreach
+
+		return true;
+	}//end passesFixedFilters()
 
 	/**
 	 * A section of the shipped template.

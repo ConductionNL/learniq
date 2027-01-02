@@ -74,7 +74,7 @@ class RoomUseReportTemplateTest extends TestCase {
 	}//end testTemplateIsOwnedByLearniq()
 
 	/**
-	 * Every filter of the single data source is bound to a declared parameter on a real property.
+	 * Every filter of the single data source is on a real property: a declared parameter, or a fixed `ne` on a value the property can hold.
 	 *
 	 * @return void
 	 */
@@ -84,12 +84,26 @@ class RoomUseReportTemplateTest extends TestCase {
 		$parameters = array_column($this->template['parameters'], 'name');
 		foreach ($source['filters'] as $property => $filter) {
 			$this->assertArrayHasKey($property, $this->properties);
+			if (array_key_exists('ne', $filter) === true) {
+				$this->assertContains($filter['ne'], ($this->properties[$property]['enum'] ?? []));
+				continue;
+			}
+
 			$this->assertContains($filter['$param'], $parameters);
 		}
 
 		$required = array_filter($this->template['parameters'], static fn (array $p): bool => $p['required']);
 		$this->assertSame([], array_values($required), 'The report renders for every room without a parameter.');
 	}//end testDataSourceFiltersAreDeclaredParameters()
+
+	/**
+	 * A cancelled lesson is not use, so the data source leaves it out as the old report did.
+	 *
+	 * @return void
+	 */
+	public function testCancelledLessonsAreLeftOut(): void {
+		$this->assertSame(['ne' => 'cancelled'], $this->template['dataSource']['filters']['lifecycle']);
+	}//end testCancelledLessonsAreLeftOut()
 
 	/**
 	 * Each section groups and measures properties the schema really has.

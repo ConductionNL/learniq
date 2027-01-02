@@ -24,6 +24,6 @@ The template `room-use` reads `Session` objects for the chosen period (`dateFiel
 - The `source` parameter for Planninq's task schema is not in this slice; the template reads learniq's own sessions.
 
 ## Parity test result
-`RoomUseParityTest` runs the old `RoomUtilisationService` and a stand-in for the template's `use-per-room` section over one fixture. For lessons inside the opening hours the hours in use per room are equal. Two more deliberate differences, found by the test and pinned by it:
+`RoomUseParityTest` runs the old `RoomUtilisationService` and a stand-in for the template's `use-per-room` section over one fixture. For lessons inside the opening hours the hours in use per room are equal. Two more cases, found by the test and pinned by it:
 - The template counts a lesson whole; the old code clips it to the opening hours (a 07:00 to 09:00 lesson is 2 hours in the template and 1 hour in the old report).
-- The template reads every session; the old code leaves out cancelled lessons. Until the data source can filter on the lifecycle, a cancelled lesson is counted.
+- Cancelled lessons: no longer a difference. The data source filters `lifecycle` with `{"ne": "cancelled"}` (an operator OpenRegister's aggregation filters take), so a cancelled lesson is left out on both sides, and the parity test pins that.
