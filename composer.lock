@@ -979,24 +979,24 @@
         },
         {
             "name": "composer/spdx-licenses",
-            "version": "1.5.9",
+            "version": "1.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/spdx-licenses.git",
-                "reference": "edf364cefe8c43501e21e88110aac10b284c3c9f"
+                "reference": "5ecd0cb4177696f9fd48f1605dda81db3dee7889"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/spdx-licenses/zipball/edf364cefe8c43501e21e88110aac10b284c3c9f",
-                "reference": "edf364cefe8c43501e21e88110aac10b284c3c9f",
+                "url": "https://api.github.com/repos/composer/spdx-licenses/zipball/5ecd0cb4177696f9fd48f1605dda81db3dee7889",
+                "reference": "5ecd0cb4177696f9fd48f1605dda81db3dee7889",
                 "shasum": ""
             },
             "require": {
-                "php": "^5.3.2 || ^7.0 || ^8.0"
+                "php": "^7.2 || ^8.0"
             },
             "require-dev": {
                 "phpstan/phpstan": "^1.11",
-                "symfony/phpunit-bridge": "^3 || ^7"
+                "symfony/phpunit-bridge": "^6.4.25 || ^7.3.3 || ^8.0"
             },
             "type": "library",
             "extra": {
@@ -1039,7 +1039,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/spdx-licenses/issues",
-                "source": "https://github.com/composer/spdx-licenses/tree/1.5.9"
+                "source": "https://github.com/composer/spdx-licenses/tree/1.6.0"
             },
             "funding": [
                 {
@@ -1049,13 +1049,9 @@
                 {
                     "url": "https://github.com/composer",
                     "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/composer/composer",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2025-05-12T21:07:07+00:00"
+            "time": "2026-04-08T20:18:39+00:00"
         },
         {
             "name": "composer/xdebug-handler",
@@ -1171,16 +1167,16 @@
         },
         {
             "name": "conduction/hydra-gates",
-            "version": "v1.20.0",
+            "version": "v1.21.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ConductionNL/.github.git",
-                "reference": "07aa956e0bacd059af5179066f058a88fcc48552"
+                "reference": "a9ab3a43da41565172e3525b0e7ab21123f60054"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ConductionNL/.github/zipball/07aa956e0bacd059af5179066f058a88fcc48552",
-                "reference": "07aa956e0bacd059af5179066f058a88fcc48552",
+                "url": "https://api.github.com/repos/ConductionNL/.github/zipball/a9ab3a43da41565172e3525b0e7ab21123f60054",
+                "reference": "a9ab3a43da41565172e3525b0e7ab21123f60054",
                 "shasum": ""
             },
             "require": {
@@ -1219,9 +1215,9 @@
             "support": {
                 "docs": "https://github.com/ConductionNL/.github/blob/main/hydra-gates/README.md",
                 "issues": "https://github.com/ConductionNL/.github/issues",
-                "source": "https://github.com/ConductionNL/.github/tree/v1.20.0"
+                "source": "https://github.com/ConductionNL/.github/tree/v1.21.0"
             },
-            "time": "2026-12-27T21:48:46+00:00"
+            "time": "2026-12-28T09:33:24+00:00"
         },
         {
             "name": "consolidation/annotated-command",
@@ -1578,16 +1574,16 @@
         },
         {
             "name": "cyclonedx/cyclonedx-library",
-            "version": "v4.0.0",
+            "version": "v5.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CycloneDX/cyclonedx-php-library.git",
-                "reference": "c95a371894c4e32bea42bfa024f2ab5092cbb292"
+                "reference": "67afe06a53fb28e5c80437b24474fd60cac4b29e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-library/zipball/c95a371894c4e32bea42bfa024f2ab5092cbb292",
-                "reference": "c95a371894c4e32bea42bfa024f2ab5092cbb292",
+                "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-library/zipball/67afe06a53fb28e5c80437b24474fd60cac4b29e",
+                "reference": "67afe06a53fb28e5c80437b24474fd60cac4b29e",
                 "shasum": ""
             },
             "require": {
@@ -1595,7 +1591,7 @@
                 "ext-json": "*",
                 "ext-libxml": "*",
                 "opis/json-schema": "^2.0",
-                "php": "^8.1"
+                "php": "^8.3"
             },
             "conflict": {
                 "composer/spdx-licenses": "<1.5"
@@ -1612,7 +1608,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "4.x-dev"
+                    "dev-master": "5.x-dev"
                 },
                 "composer-normalize": {
                     "indent-size": 4,
@@ -1669,27 +1665,27 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-02-17T11:46:50+00:00"
+            "time": "2026-11-25T11:22:47+00:00"
         },
         {
             "name": "cyclonedx/cyclonedx-php-composer",
-            "version": "v7.0.0",
+            "version": "v7.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CycloneDX/cyclonedx-php-composer.git",
-                "reference": "39706996613e0f01661421d23337c9cedb499f84"
+                "reference": "3880e8468e4c52ccc5d3638b4a1009196f6584a6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-composer/zipball/39706996613e0f01661421d23337c9cedb499f84",
-                "reference": "39706996613e0f01661421d23337c9cedb499f84",
+                "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-composer/zipball/3880e8468e4c52ccc5d3638b4a1009196f6584a6",
+                "reference": "3880e8468e4c52ccc5d3638b4a1009196f6584a6",
                 "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^2.3",
                 "composer/spdx-licenses": "^1.5.7",
                 "cyclonedx/cyclonedx-library": "^4.0 || ^5.0",
-                "package-url/packageurl-php": "^1.0 || ^2.0",
+                "package-url/packageurl-php": "^1.0 || ^2.0 || ^3.0",
                 "php": "^8.3"
             },
             "require-dev": {
@@ -1747,7 +1743,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-01T15:29:00+00:00"
+            "time": "2026-12-28T12:45:59+00:00"
         },
         {
             "name": "danog/advanced-json-rpc",
@@ -3386,16 +3382,16 @@
         },
         {
             "name": "opis/json-schema",
-            "version": "2.6.0",
+            "version": "2.6.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opis/json-schema.git",
-                "reference": "8458763e0dd0b6baa310e04f1829fc73da4e8c8a"
+                "reference": "fa37275e1604aee00d2868a22c432302e4455751"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opis/json-schema/zipball/8458763e0dd0b6baa310e04f1829fc73da4e8c8a",
-                "reference": "8458763e0dd0b6baa310e04f1829fc73da4e8c8a",
+                "url": "https://api.github.com/repos/opis/json-schema/zipball/fa37275e1604aee00d2868a22c432302e4455751",
+                "reference": "fa37275e1604aee00d2868a22c432302e4455751",
                 "shasum": ""
             },
             "require": {
@@ -3445,22 +3441,22 @@
             ],
             "support": {
                 "issues": "https://github.com/opis/json-schema/issues",
-                "source": "https://github.com/opis/json-schema/tree/2.6.0"
+                "source": "https://github.com/opis/json-schema/tree/2.6.3"
             },
-            "time": "2025-10-17T12:46:48+00:00"
+            "time": "2026-11-24T20:14:32+00:00"
         },
         {
             "name": "opis/string",
-            "version": "2.1.0",
+            "version": "2.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opis/string.git",
-                "reference": "3e4d2aaff518ac518530b89bb26ed40f4503635e"
+                "reference": "56523d2610f4bf77b7400644b4cadf578b157a11"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opis/string/zipball/3e4d2aaff518ac518530b89bb26ed40f4503635e",
-                "reference": "3e4d2aaff518ac518530b89bb26ed40f4503635e",
+                "url": "https://api.github.com/repos/opis/string/zipball/56523d2610f4bf77b7400644b4cadf578b157a11",
+                "reference": "56523d2610f4bf77b7400644b4cadf578b157a11",
                 "shasum": ""
             },
             "require": {
@@ -3507,22 +3503,22 @@
             ],
             "support": {
                 "issues": "https://github.com/opis/string/issues",
-                "source": "https://github.com/opis/string/tree/2.1.0"
+                "source": "https://github.com/opis/string/tree/2.2.0"
             },
-            "time": "2025-10-17T12:38:41+00:00"
+            "time": "2026-11-24T21:41:01+00:00"
         },
         {
             "name": "opis/uri",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opis/uri.git",
-                "reference": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+                "reference": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opis/uri/zipball/0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a",
-                "reference": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a",
+                "url": "https://api.github.com/repos/opis/uri/zipball/d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47",
+                "reference": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47",
                 "shasum": ""
             },
             "require": {
@@ -3570,34 +3566,37 @@
             ],
             "support": {
                 "issues": "https://github.com/opis/uri/issues",
-                "source": "https://github.com/opis/uri/tree/1.1.0"
+                "source": "https://github.com/opis/uri/tree/1.2.0"
             },
-            "time": "2021-05-22T15:57:08+00:00"
+            "time": "2026-11-24T20:01:02+00:00"
         },
         {
             "name": "package-url/packageurl-php",
-            "version": "1.1.2",
+            "version": "3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/package-url/packageurl-php.git",
-                "reference": "32058ad61f0d8b457fa26e7860bbd8b903196d3f"
+                "reference": "b95e3208bb1285d76fc788ee57a8a9c4cb037e5f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/package-url/packageurl-php/zipball/32058ad61f0d8b457fa26e7860bbd8b903196d3f",
-                "reference": "32058ad61f0d8b457fa26e7860bbd8b903196d3f",
+                "url": "https://api.github.com/repos/package-url/packageurl-php/zipball/b95e3208bb1285d76fc788ee57a8a9c4cb037e5f",
+                "reference": "b95e3208bb1285d76fc788ee57a8a9c4cb037e5f",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.3 || ^8.0"
+                "php": "^8.3"
             },
             "require-dev": {
                 "ext-json": "*",
-                "phpunit/phpunit": "9.6.16",
+                "phpunit/phpunit": "12.5.50",
                 "roave/security-advisories": "dev-latest"
             },
             "type": "library",
             "extra": {
+                "branch-alias": {
+                    "dev-main": "3.x-dev"
+                },
                 "composer-normalize": {
                     "indent-size": 4,
                     "indent-style": "space"
@@ -3630,7 +3629,7 @@
             ],
             "support": {
                 "issues": "https://github.com/package-url/packageurl-php/issues",
-                "source": "https://github.com/package-url/packageurl-php/tree/1.1.2"
+                "source": "https://github.com/package-url/packageurl-php/tree/3.0.0"
             },
             "funding": [
                 {
@@ -3638,7 +3637,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-02-05T11:20:07+00:00"
+            "time": "2026-12-28T12:09:39+00:00"
         },
         {
             "name": "pdepend/pdepend",
@@ -4651,16 +4650,16 @@
         },
         {
             "name": "phpunit/php-code-coverage",
-            "version": "14.7.2",
+            "version": "14.7.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                "reference": "022e3b1a89074124fb67c4f5fb64bfe93ba6b3b1"
+                "reference": "f67d86d0fb16dc2cb23b32fd2aa80f2f279a4b2c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/022e3b1a89074124fb67c4f5fb64bfe93ba6b3b1",
-                "reference": "022e3b1a89074124fb67c4f5fb64bfe93ba6b3b1",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/f67d86d0fb16dc2cb23b32fd2aa80f2f279a4b2c",
+                "reference": "f67d86d0fb16dc2cb23b32fd2aa80f2f279a4b2c",
                 "shasum": ""
             },
             "require": {
@@ -4678,7 +4677,7 @@
                 "sebastian/version": "^7.1.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.5.5"
+                "phpunit/phpunit": "^13.5.6"
             },
             "suggest": {
                 "ext-pcov": "PHP extension that provides line coverage",
@@ -4716,7 +4715,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-code-coverage/issues",
                 "security": "https://github.com/sebastianbergmann/php-code-coverage/security/policy",
-                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.7.2"
+                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.7.3"
             },
             "funding": [
                 {
@@ -4732,7 +4731,7 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-12-25T11:13:58+00:00"
+            "time": "2026-12-29T05:16:29+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -5029,16 +5028,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "13.5.6",
+            "version": "13.5.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "cec4af361fc0d39ea676e0320d8a74806c2730f7"
+                "reference": "ccc1b6a882b5cc684ea992cd5b82e2e3c07b8c32"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/cec4af361fc0d39ea676e0320d8a74806c2730f7",
-                "reference": "cec4af361fc0d39ea676e0320d8a74806c2730f7",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/ccc1b6a882b5cc684ea992cd5b82e2e3c07b8c32",
+                "reference": "ccc1b6a882b5cc684ea992cd5b82e2e3c07b8c32",
                 "shasum": ""
             },
             "require": {
@@ -5051,7 +5050,7 @@
                 "phar-io/manifest": "^2.0.4",
                 "phar-io/version": "^3.2.1",
                 "php": ">=8.4.1",
-                "phpunit/php-code-coverage": "^14.7.2",
+                "phpunit/php-code-coverage": "^14.7.3",
                 "phpunit/php-file-iterator": "^7.0.2",
                 "phpunit/php-invoker": "^7.0.0",
                 "phpunit/php-text-template": "^6.0.1",
@@ -5069,7 +5068,7 @@
                 "sebastian/type": "^7.0.2",
                 "sebastian/version": "^7.1.0",
                 "sebastian/version-requirement": "^1.0.0",
-                "staabm/side-effects-detector": "^1.0.5"
+                "staabm/side-effects-detector": "^1.0.6"
             },
             "bin": [
                 "phpunit"
@@ -5109,7 +5108,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.5.6"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.5.7"
             },
             "funding": [
                 {
@@ -5117,7 +5116,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-25T13:20:21+00:00"
+            "time": "2026-12-29T06:18:20+00:00"
         },
         {
             "name": "psalm/plugin-laravel",

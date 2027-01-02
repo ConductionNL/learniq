@@ -572,6 +572,7 @@ class LtiAgsScorePollJobTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-returned-grade-lands-on-the-placement-that-launched-it
+	 * @spec openspec/specs/course-management/spec.md#scenario-two-lessons-use-the-same-tool
 	 */
 	public function testLineItemPicksThePlacement(): void {
 		// The deployment lookup would answer placement-1 (the fixture).

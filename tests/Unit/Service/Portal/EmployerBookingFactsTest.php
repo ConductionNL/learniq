@@ -286,6 +286,7 @@ class EmployerBookingFactsTest extends TestCase {
 	 * The steps of a booking that waits for a birth date (board Detail).
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-confirmed-exam-booking-waits-for-one-birth-date
 	 */
 	public function testTheStepsOfABookingThatWaitsForADetail(): void {
 		$steps = (new EmployerBookingSteps(
