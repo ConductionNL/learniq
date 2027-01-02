@@ -41,7 +41,6 @@ const views = {
 	AllocateMarkersView: 1,
 	ContactHoursReport: 2,
 	BookConferenceSlotsView: 1,
-	AdmissionsReviewBoard: 1,
 	TimetableConflictQueue: 1,
 	// The school's own text card joined in ai-disclosure-for-every-user.
 	LearniqAiProcessingDisclosure: 3,

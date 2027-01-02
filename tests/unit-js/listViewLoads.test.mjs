@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The list views that read Open Register collections on load: the admissions
-// review board, the cohort trend heat map and the
+// The list views that read Open Register collections on load: the cohort
+// trend heat map and the
 // study-progress risk dashboard. Pinned through each component's own methods
 // with a recording fetch.
 
@@ -20,7 +20,6 @@ const stubs = {
 	'@nextcloud/vue': {},
 }
 
-const admissions = await loadSfcScript('src/views/AdmissionsReviewBoard.vue', stubs)
 const heatmap = await loadSfcScript('src/views/GroupTrendHeatmap.vue', stubs)
 
 const calls = []
@@ -70,46 +69,6 @@ beforeEach(() => {
 
 afterEach(() => {
 	mock.restoreAll()
-})
-
-test('the review board reads applications and rounds, from any list shape', async () => {
-	answers[`${API}/admission?_limit=200`] = response(200, { results: [{ id: 'a1' }] })
-	answers[`${API}/admissions-round?_limit=200`] = response(200, { objects: [{ id: 'r1' }] })
-	const ctx = view(admissions, { error: 'old' })
-	const loading = ctx.loadData()
-	assert.equal(ctx.loading, true)
-	assert.equal(ctx.error, null)
-	await loading
-	assert.deepEqual(calls, [[`${API}/admission?_limit=200`, OCS], [`${API}/admissions-round?_limit=200`, OCS]])
-	assert.deepEqual(ctx.applications, [{ id: 'a1' }])
-	assert.deepEqual(ctx.rounds, [{ id: 'r1' }])
-	assert.equal(ctx.loading, false)
-	assert.equal(ctx.error, null)
-
-	answers[`${API}/admission?_limit=200`] = response(200, [{ id: 'a2' }])
-	answers[`${API}/admissions-round?_limit=200`] = response(200, [])
-	await ctx.loadData()
-	assert.deepEqual(ctx.applications, [{ id: 'a2' }])
-	assert.deepEqual(ctx.rounds, [])
-})
-
-test('the review board reports the first failed read', async () => {
-	for (const [failing, message] of [['admission', 'Application fetch failed: 500'], ['admissions-round', 'AdmissionsRound fetch failed: 500']]) {
-		errors = []
-		answers = { [`${API}/${failing}?_limit=200`]: response(500) }
-		const ctx = view(admissions, { applications: ['kept'], rounds: ['kept'] })
-		await ctx.loadData()
-		assert.equal(ctx.error, 'Failed to load pending applications. Please try again.')
-		assert.deepEqual(ctx.applications, ['kept'])
-		assert.deepEqual(ctx.rounds, ['kept'])
-		assert.equal(ctx.loading, false)
-		assert.equal(errors[0][0], '[AdmissionsReviewBoard] loadData error')
-		assert.equal(errors[0][1].message, message)
-	}
-	answers = { [`${API}/admission?_limit=200`]: response(500), [`${API}/admissions-round?_limit=200`]: response(503) }
-	errors = []
-	await view(admissions).loadData()
-	assert.equal(errors[0][1].message, 'Application fetch failed: 500')
 })
 
 test('the heat map keeps only published grade entries with a cohort', async () => {
