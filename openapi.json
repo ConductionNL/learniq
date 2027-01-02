@@ -462,6 +462,10 @@
         {
             "name": "proctoring-review",
             "description": "The proctoring review queue: pending flags and their decisions."
+        },
+        {
+            "name": "skills-gap",
+            "description": "Compares the competencies a programme or role requires with the ones a learner has attained."
         }
     ],
     "paths": {
@@ -5968,6 +5972,60 @@
                 }
             }
         },
+        "/reports/room-use/open-hours": {
+            "get": {
+                "operationId": "room-utilisation-open-hours",
+                "summary": "The hours the rooms are open over a period",
+                "description": "The hours a room is open over a period, for the occupancy rate on the engine's figures: teaching days, open hours per room and weekdays. Needs a signed-in Nextcloud user with access to the report.",
+                "tags": [
+                    "room-utilisation"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "description": "First day, `Y-m-d`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "description": "Last day, `Y-m-d` (inclusive).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/rollover/propose": {
             "get": {
                 "operationId": "rollover-propose-mapping",
@@ -10315,6 +10373,126 @@
                     },
                     "502": {
                         "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/course-evaluation/free-text": {
+            "get": {
+                "operationId": "course-evaluation-free-text",
+                "summary": "The free-text answers of a course",
+                "description": "The free-text answers of a course and its latest campaign. A `scoreId` names one row of the quality report's score trend instead; its course and teacher are read from that row. Read as the caller. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "course-evaluation-answer"
+                ],
+                "parameters": [
+                    {
+                        "name": "courseId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The course.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "teacherId",
+                        "in": "query",
+                        "required": false,
+                        "description": "One teacher, or empty for every teacher.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "scoreId",
+                        "in": "query",
+                        "required": false,
+                        "description": "One row of the quality report's score trend, instead of a course and teacher.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/skills-gap": {
+            "get": {
+                "operationId": "skills-gap-show",
+                "summary": "The skills gap of the caller, a learner or a cohort",
+                "description": "The required competencies compared with the attained ones, for the caller, for another learner or for a cohort (a cohort wins over a learner). Needs a signed-in Nextcloud user who may read that comparison.",
+                "tags": [
+                    "skills-gap"
+                ],
+                "parameters": [
+                    {
+                        "name": "learnerId",
+                        "in": "query",
+                        "required": false,
+                        "description": "Another learner (optional).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "cohortId",
+                        "in": "query",
+                        "required": false,
+                        "description": "A cohort (optional; wins over the learner).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
