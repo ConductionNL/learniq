@@ -14,13 +14,6 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildManifest } from '../../node_modules/@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import { passesContextPredicates } from '../../node_modules/@conduction/nextcloud-vue/src/utils/visibleIfContext.js'
-import {
-	minutesIn,
-	nameOrId,
-	openFlagCount,
-	sessionPath,
-	withDecision,
-} from '../../src/utils/proctoringFlags.js'
 import { buildWorkspaceRuntime } from '../../src/utils/workspaceRuntime.js'
 
 const dir = new URL('../../src/manifest.d/', import.meta.url)
@@ -100,52 +93,45 @@ test('the page is routable and the sessions list links to it', () => {
 	const { manifest } = manifestFor('instructor')
 	const page = manifest.pages.find((p) => p.id === 'ProctoringReviewQueue')
 	assert.equal(page.route, '/assessments/proctoring/review')
-	assert.equal(page.component, 'ProctoringReviewQueue')
+	assert.equal(page.type, 'index', 'the review queue is a declared index page, not a custom view')
+	assert.equal(page.component, undefined)
 	const sessions = manifest.pages.find((p) => p.id === 'ProctoringSessions')
 	const link = (sessions.config.headerActions || []).find((a) => a.route === 'ProctoringReviewQueue')
 	assert.ok(link, 'ProctoringSessions has no header link to the review page')
 	assert.equal(link.handler, 'navigate')
 })
 
-test('a decision sends the decision alone; the server stamps who and when', () => {
-	const flags = [
-		{ flagId: 'f1', kind: 'tab-hidden', reviewDecision: 'pending' },
-		{ flagId: 'f2', kind: 'window-blur', reviewDecision: 'allowed', reviewedBy: 'ann', reviewedAt: '2026-10-06T08:00:00Z' },
-	]
-
-	const sent = withDecision(flags, 'f1', 'annulled')
-
-	assert.deepEqual(sent[0], { flagId: 'f1', kind: 'tab-hidden', reviewDecision: 'annulled' })
-	assert.deepEqual(sent[1], flags[1], 'another flag changed')
-	assert.equal(flags[0].reviewDecision, 'pending', 'the stored flags were changed in place')
-})
-
-test('open flags are the pending ones, and a flag without a decision is open', () => {
-	assert.equal(openFlagCount({ flags: [{ reviewDecision: 'pending' }, {}, { reviewDecision: 'allowed' }] }), 2)
-	assert.equal(openFlagCount({}), 0)
-	assert.equal(openFlagCount(null), 0)
-})
-
-test('minutes into the attempt are rounded down, and absent without a start', () => {
-	assert.equal(minutesIn('2026-10-06T10:14:59Z', '2026-10-06T10:02:00Z'), 12)
-	assert.equal(minutesIn('2026-10-06T10:02:30Z', '2026-10-06T10:02:00Z'), 0)
-	assert.equal(minutesIn('2026-10-06T10:14:00Z', null), null)
-	assert.equal(minutesIn('2026-10-06T10:00:00Z', '2026-10-06T10:02:00Z'), null)
-	assert.equal(minutesIn('not a date', '2026-10-06T10:02:00Z'), null)
-})
-
-test('a name falls back to the user id, never to an empty line', () => {
-	assert.equal(nameOrId({ ann: 'Ann de Vries' }, 'ann'), 'Ann de Vries')
-	assert.equal(nameOrId({ ann: '  ' }, 'ann'), 'ann')
-	assert.equal(nameOrId({}, 'bob'), 'bob')
-	assert.equal(nameOrId({}, null), '')
-})
-
-test('a decision is saved on the session the list returned, by its id', () => {
-	// An OpenRegister list row carries `id` and `@self.id`, and no `uuid`.
-	const row = { id: '7a050f0f-8cc2-47c6-99a0-8d91130d78e8', '@self': { id: '7a050f0f-8cc2-47c6-99a0-8d91130d78e8' } }
-	assert.equal(
-		sessionPath(row),
-		'/apps/openregister/api/objects/learniq/proctoring-session/7a050f0f-8cc2-47c6-99a0-8d91130d78e8',
+test('the page lists the pending flags from the review endpoint', () => {
+	const { manifest } = manifestFor('instructor')
+	const { config } = manifest.pages.find((p) => p.id === 'ProctoringReviewQueue')
+	assert.equal(config.entitySource, 'endpoint')
+	assert.equal(config.sourceConfig.url, '/apps/learniq/api/proctoring/review-queue')
+	assert.equal(config.sourceConfig.rowsPath, 'results')
+	assert.deepEqual(
+		config.columns.map((c) => c.key),
+		['assessmentTitle', 'learnerName', 'kind', 'occurredAt', 'minutesIn', 'provider'],
 	)
+	const kind = config.columns.find((c) => c.key === 'kind')
+	assert.equal(kind.enumLabels['tab-hidden'], 'Switched tab or minimised the window')
+})
+
+test('a decision sends the decision alone to the flag\'s own route; the server stamps who and when', () => {
+	const { manifest } = manifestFor('instructor')
+	const { config } = manifest.pages.find((p) => p.id === 'ProctoringReviewQueue')
+	const byId = Object.fromEntries(config.actions.map((a) => [a.id, a]))
+	for (const [id, decision] of [['allow-flag', 'allowed'], ['annul-flag', 'annulled']]) {
+		const action = byId[id]
+		assert.ok(action, id)
+		assert.equal(action.type, 'api-call')
+		assert.equal(action.method, 'POST')
+		assert.equal(action.url, '/apps/learniq/api/proctoring/sessions/@object.sessionId/flags/@object.flagId/decision')
+		assert.deepEqual(action.payload, { decision }, `${id} sends more than the decision`)
+	}
+	assert.equal(byId['annul-flag'].confirm, true, 'annulling asks first')
+})
+
+test('the decision route exists and is answered by the review controller', () => {
+	const routes = readFileSync(new URL('../../appinfo/routes.php', import.meta.url), 'utf8')
+	assert.match(routes, /'proctoringReview#index', 'url' => '\/api\/proctoring\/review-queue', 'verb' => 'GET'/)
+	assert.match(routes, /'proctoringReview#decide', 'url' => '\/api\/proctoring\/sessions\/\{sessionId\}\/flags\/\{flagId\}\/decision', 'verb' => 'POST'/)
 })

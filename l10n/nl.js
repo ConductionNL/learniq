@@ -11629,7 +11629,11 @@ OC.L10N.register(
         "Your sign-up": "Jouw aanmelding",
         "You are signed up.": "Je bent aangemeld.",
         "Your request is waiting for approval.": "Je aanvraag wacht op goedkeuring.",
-        "You withdrew your sign-up.": "Je aanmelding is ingetrokken."
+        "You withdrew your sign-up.": "Je aanmelding is ingetrokken.",
+        "Minutes in": "Minuten na start",
+        "The flag is allowed.": "De markering is toegestaan.",
+        "The flag is annulled. Annulling a flag does not invalidate the result; use the assessment result page for a next step.": "De markering is geannuleerd. Dat maakt het resultaat niet ongeldig; gebruik de resultaatpagina van de toets voor een volgende stap.",
+        "Only an instructor or compliance officer can review proctoring flags.": "Alleen een docent of compliance officer kan proctoringmarkeringen beoordelen."
     },
     "nplurals=2; plural=(n != 1);"
 )
