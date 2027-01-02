@@ -1,6 +1,7 @@
 <!--
   MyLearningRecordView.vue
-  Custom page component for the MyLearningRecordView manifest page (type: custom).
+  Body section of the declarative MyLearningRecordView detail page: the page
+  supplies the header and title, this mounts through config.bodyWidgets.
 
   The learner's aggregate portable-learning-record dashboard: composes
   LearningRecordAggregationService's live, read-only view (via the bespoke
@@ -21,17 +22,14 @@
 
 <template>
 	<div class="my-learning-record lq-board-page">
-		<header class="my-learning-record__header">
-			<CnPageHeader :title="t('learniq', 'My learning record')" />
-			<p class="my-learning-record__intro">
-				{{
-					t(
-						'learniq',
-						'Everything you have earned, everywhere in Learniq — composed live, read-only. Nothing here can be edited or deleted from this page.',
-					)
-				}}
-			</p>
-		</header>
+		<p class="my-learning-record__intro">
+			{{
+				t(
+					'learniq',
+					'Everything you have earned, everywhere in Learniq — composed live, read-only. Nothing here can be edited or deleted from this page.',
+				)
+			}}
+		</p>
 
 		<p v-if="loading" class="my-learning-record__loading">
 			{{ t('learniq', 'Loading your record…') }}
@@ -378,13 +376,13 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
+import { CnDetailCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { transitionUrl as objectTransitionUrl } from '../utils/customPages.js'
 
 export default {
 	name: 'MyLearningRecordView',
-	components: { CnDetailCard, CnPageHeader },
+	components: { CnDetailCard },
 
 	data() {
 		return {
