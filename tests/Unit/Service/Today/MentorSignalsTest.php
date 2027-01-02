@@ -131,6 +131,7 @@ class MentorSignalsTest extends TestCase {
 	 * One signal per pupil, its kind the first that applies, listed in the order of kinds.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-3hv-b-on-monday-mentors-today-lists-the-signals-in-her-class-one
 	 */
 	public function testOneSignalPerPupilInTheOrderOfKinds(): void {
 		$signals = (new MentorSignals())->signals(
@@ -151,6 +152,8 @@ class MentorSignalsTest extends TestCase {
 	 * The lines and pills as the board draws them.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-3hv-b-on-monday-mentors-today-lists-the-signals-in-her-class-one
+	 * @spec openspec/specs/dashboard/spec.md#scenario-a-pupil-reported-ill-today
 	 */
 	public function testTheRowsReadAsTheBoard(): void {
 		$service = new MentorSignals();

@@ -98,6 +98,7 @@ class ReviewTodayTest extends TestCase {
 	 * Her assignments only, with what came in, what she marked and what the deadline says.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansens-reading-reports
 	 */
 	public function testSheSeesWhatSheHasToMarkPerAssignment(): void {
 		$now = new DateTimeImmutable('2026-10-05 10:15', new DateTimeZone('Europe/Amsterdam'));
@@ -192,6 +193,7 @@ class ReviewTodayTest extends TestCase {
 	 * A second marker counts the hand-ins allocated to her on another group's assignment, less those she marked.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-anna-bakker-marks-the-betoog-of-3hv-b-as-second-marker
 	 */
 	public function testASecondMarkerCountsTheHandInsAllocatedToHer(): void {
 		$now = new DateTimeImmutable('2026-10-08 10:15', new DateTimeZone('Europe/Amsterdam'));

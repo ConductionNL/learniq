@@ -109,6 +109,7 @@ class StoreRegistrySettingsControllerTest extends TestCase {
 	 * Connecting stores the three keys, the token as sensitive.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-an-administrator-connects-a-registry
 	 */
 	public function testConnectingStoresTheTokenAsSensitive(): void {
 		$response = $this->controller(['url' => ' https://store.example.nl ', 'register' => 'learniq', 'token' => 'YOUR_TOKEN_HERE'])->update();
@@ -176,6 +177,7 @@ class StoreRegistrySettingsControllerTest extends TestCase {
 	 * @param array<string, string> $params The request.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-malformed-address-is-refused
 	 */
 	#[DataProvider('malformed')]
 	public function testMalformedInputIsRefused(array $params): void {

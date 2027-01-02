@@ -145,6 +145,7 @@ class OnboardingFolderSettingTest extends TestCase {
 	 * The stored id resolves to the folder's current path; a vanished folder reads as none.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-teacher-picks-a-folder
 	 */
 	public function testDescribeResolvesTheCurrentPath(): void {
 		$this->config->method('getUserValue')->willReturn('4711');

@@ -174,10 +174,6 @@ const ConferenceScheduleBoard = lazyComponent(
 	() => import('./views/ConferenceScheduleBoard.vue'),
 	'ConferenceScheduleBoard',
 )
-const ContactHoursReport = lazyComponent(
-	() => import('./views/ContactHoursReport.vue'),
-	'ContactHoursReport',
-)
 // course-authoring-ux: the two genuine new custom views this change adds —
 // the Course/Module/Lesson tree editor and the per-lesson block composer.
 // Everything else (CourseTemplate index/detail) is a declarative manifest
@@ -391,10 +387,6 @@ const PortfolioReviewView = lazyComponent(
 	() => import('./views/PortfolioReviewView.vue'),
 	'PortfolioReviewView',
 )
-const ProctoringReviewQueue = lazyComponent(
-	() => import('./views/ProctoringReviewQueue.vue'),
-	'ProctoringReviewQueue',
-)
 // pupil-dossier-notes: the one genuine new custom view this change adds —
 // the chronological DossierNote/BehaviourIncident/WellbeingCheckIn +
 // LearningPlan/SupportRequest/DeliberationRecord merge for one learner.
@@ -435,10 +427,6 @@ const SelfAssessmentView = lazyComponent(
 const SignatureView = lazyComponent(
 	() => import('./views/SignatureView.vue'),
 	'SignatureView',
-)
-const SkillsGapDashboard = lazyComponent(
-	() => import('./views/SkillsGapDashboard.vue'),
-	'SkillsGapDashboard',
 )
 // timetabling-standby-slots: the standby planning grid.
 const SubjectChoicePicker = lazyComponent(
@@ -657,11 +645,8 @@ export default {
 	AdmissionsReviewBoard: page(AdmissionsReviewBoard),
 	AssessmentScoringView: page(AssessmentScoringView),
 	BookConferenceSlotsView: page(BookConferenceSlotsView),
-	ConferenceScheduleBoard: page(ConferenceScheduleBoard),
-	ContactHoursReport: page(ContactHoursReport),
 	CourseBuilder: page(CourseBuilder),
 	CoursePackageImportView: page(CoursePackageImportView),
-	EnrolmentForecastView: page(EnrolmentForecastView),
 	MyEvaluationsView: page(MyEvaluationsView),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
@@ -680,7 +665,11 @@ export default {
 	ReissueCertificatesView: page(ReissueCertificatesView),
 	CoursePreviewView: page(CoursePreviewView),
 	AllocateMarkersView: page(AllocateMarkersView),
-	MyLearningRecordView: page(MyLearningRecordView),
+	MyLearningRecordView: {
+		kind: 'section',
+		component: MyLearningRecordView,
+		_note: 'Body section of the declarative MyLearningRecordView detail page (portable-learning-record): the composed record, the export panel and the share panel. A section because export and share write through learniq\'s own endpoints and read their result back, which no stat or table widget expresses.',
+	},
 	MyTimetable: page(MyTimetable),
 	PeerReviewMarkingView: page(PeerReviewMarkingView),
 	// The People dashboard's fast finder (learniq#4154). It searches several
@@ -693,7 +682,6 @@ export default {
 	},
 	PortfolioBuilder: page(PortfolioBuilder),
 	PortfolioReviewView: page(PortfolioReviewView),
-	ProctoringReviewQueue: page(ProctoringReviewQueue),
 	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
 	RolloverWizard: page(RolloverWizard),
@@ -779,7 +767,6 @@ export default {
 		_note: 'Progress through each programme the learner is enrolled in; mandatory courses counted, optional ones apart.',
 	},
 	SelfAssessmentView: page(SelfAssessmentView),
-	SkillsGapDashboard: page(SkillsGapDashboard),
 	SubjectChoicePicker: page(SubjectChoicePicker),
 	TakeAssessmentView: page(TakeAssessmentView),
 	TimetableConflictQueue: page(TimetableConflictQueue),
@@ -787,6 +774,16 @@ export default {
 	// --- Body sections (manifest `config.bodyWidgets`), resolved by
 	//     CnBodySections. Not grid widgets, so not counted by the
 	//     custom-widget ratchet. ---
+	ConferenceScheduleBoard: {
+		kind: 'section',
+		component: ConferenceScheduleBoard,
+		_note: 'Body section of the declarative type:"dashboard" ConferenceScheduleBoard page (parent-conferences): the waitlisted signups of a selected round with their unmet teacher request, the manual slot action and the regenerate trigger. A section because the round picker, the waitlist and the two writes act on one round together, which no stat, chart or table widget expresses.',
+	},
+	EnrolmentForecastView: {
+		kind: 'section',
+		component: EnrolmentForecastView,
+		_note: 'Body section of the declarative type:"dashboard" EnrolmentForecast page (timetabling-enrolment-forecast): the scenario picker, the editable rates and intake matrices, the compute action and the forecast tables. A section because the scenario is one editable record whose compute action posts it and rereads it, which no stat, chart or table widget expresses.',
+	},
 	AssignmentHandInStatus: {
 		kind: 'section',
 		component: AssignmentHandInStatus,

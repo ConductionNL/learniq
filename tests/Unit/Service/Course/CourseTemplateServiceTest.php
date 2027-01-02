@@ -212,6 +212,7 @@ class CourseTemplateServiceTest extends TestCase {
 	 * Lessons for every module come from one query on the list of module ids.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-the-course-builder-reads-all-lessons-of-a-course-in-one-query
 	 */
 	public function testStructureReadsAllLessonsInOneQuery(): void {
 		[$records, $modules, $lessons] = $this->tree();
@@ -431,6 +432,7 @@ class CourseTemplateServiceTest extends TestCase {
 	 * A failure half way removes everything already created, newest first.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-failed-instantiation-leaves-no-partial-course-behind
 	 */
 	public function testAFailedInstantiationRemovesWhatItCreated(): void {
 		$service = $this->service(records: $this->templateRecords(withPlan: true), failAt: 5);

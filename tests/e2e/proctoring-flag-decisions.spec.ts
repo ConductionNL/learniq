@@ -5,7 +5,8 @@
  * assessment: the proctoring flag review queue, flag wording and decisions.
  * proctoring-review.spec.ts covers who reaches the queue and the allow / annul
  * round trip; this file covers how a flag reads, what an annulment stamps
- * (and leaves alone), and that a decision stays.
+ * (and leaves alone), and that a decision stays. The queue is a declared index
+ * page: one row per pending flag, decided from the row's actions menu.
  *
  * Covers:
  *   @e2e openspec/specs/assessment/spec.md#scenario-a-flag-reads-as-a-sentence
@@ -13,6 +14,7 @@
  *   @e2e openspec/specs/assessment/spec.md#scenario-a-decision-is-not-changed-afterwards
  */
 
+import type { Locator, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 
 import { expect, test } from './fixtures.ts'
@@ -21,6 +23,18 @@ import { apiAs, LiveFixtures, signInAs } from './live-fixtures.ts'
 const SESSIONS =
 	'/index.php/apps/openregister/api/objects/learniq/proctoring-session'
 const QUEUE = '/index.php/apps/learniq/assessments/proctoring/review'
+
+/**
+ * Choose a row action from a queue row's actions menu.
+ *
+ * @param page   The signed-in page.
+ * @param row    The flag's row.
+ * @param action The menu item's name.
+ */
+async function decide(page: Page, row: Locator, action: RegExp): Promise<void> {
+	await row.getByRole('button', { name: /actions|acties/i }).click()
+	await page.getByRole('menuitem', { name: action }).click()
+}
 
 test.describe('proctoring flags: wording and decisions', () => {
 	test.describe.configure({ mode: 'serial' })
@@ -91,22 +105,17 @@ test.describe('proctoring flags: wording and decisions', () => {
 		// Signed in as admin: on a sqlite sandbox a non-admin's single-result read
 		// fails (JSON_CONTAINS), and the minutes come from that read.
 		await page.goto(QUEUE)
-		const card = page
-			.locator('.proctoring-review-queue__session')
-			.filter({ hasText: learner.id })
-		await expect(card).toBeVisible({ timeout: 60_000 })
-		const tab = card
-			.locator('.proctoring-review-queue__flag')
-			.filter({ hasText: 'Switched tab or minimised the window' })
-		await expect(tab).toBeVisible()
-		await expect(tab).toContainText('after 12 minutes')
+		const rows = page.getByRole('row').filter({ hasText: learner.id })
+		const tab = rows.filter({ hasText: 'Switched tab or minimised the window' })
+		await expect(tab).toBeVisible({ timeout: 60_000 })
+		await expect(tab.getByRole('cell', { name: '12', exact: true })).toBeVisible()
 		// The raw kind value is never what the reviewer reads.
-		await expect(card).not.toContainText('tab-hidden')
+		await expect(rows.filter({ hasText: 'tab-hidden' })).toHaveCount(0)
 		await expect(
-			card
-				.locator('.proctoring-review-queue__flag')
-				.filter({ hasText: 'Window lost focus' }),
-		).toContainText('after 15 minutes')
+			rows
+				.filter({ hasText: 'Window lost focus' })
+				.getByRole('cell', { name: '15', exact: true }),
+		).toBeVisible()
 	})
 
 	// @e2e openspec/specs/assessment/spec.md#scenario-a-reviewer-annuls-a-flag
@@ -116,15 +125,18 @@ test.describe('proctoring flags: wording and decisions', () => {
 		const before = await fx.read('assessment-result', resultId)
 		const page = await signInAs(browser, officer)
 		await page.goto(QUEUE)
-		const card = page
-			.locator('.proctoring-review-queue__session')
+		const row = page
+			.getByRole('row')
 			.filter({ hasText: learner.id })
-		const row = card
-			.locator('.proctoring-review-queue__flag')
 			.filter({ hasText: 'Window lost focus' })
-		await row.getByRole('button', { name: 'Annul' }).click()
-		await expect(row).toContainText(/Annulled by .+ on /)
-		await expect(row.getByRole('button')).toHaveCount(0)
+		await decide(page, row, /^(Annul|Annuleren)$/)
+		// Annul asks first.
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: /annul|confirm|bevestig|ok/i })
+			.last()
+			.click()
+		await expect(row).toHaveCount(0)
 
 		const stored = await fx.read('proctoring-session', sessionId)
 		const flag = stored.flags.find(
@@ -149,14 +161,12 @@ test.describe('proctoring flags: wording and decisions', () => {
 	}) => {
 		const page = await signInAs(browser, officer)
 		await page.goto(QUEUE)
-		const card = page
-			.locator('.proctoring-review-queue__session')
+		const row = page
+			.getByRole('row')
 			.filter({ hasText: learner.id })
-		const row = card
-			.locator('.proctoring-review-queue__flag')
 			.filter({ hasText: 'Switched tab or minimised the window' })
-		await row.getByRole('button', { name: 'Allow' }).click()
-		await expect(row).toContainText(/Allowed by .+ on /)
+		await decide(page, row, /^(Allow|Toestaan)$/)
+		await expect(row).toHaveCount(0)
 
 		// Writing the opposite decision on the allowed flag is refused ...
 		const api = await apiAs(officer.id, officer.password)
@@ -177,13 +187,12 @@ test.describe('proctoring flags: wording and decisions', () => {
 				(f: Record<string, string>) => f.flagId === `a-${fx.run}`,
 			).reviewDecision,
 		).toBe('allowed')
+		// ... and the decided flag stays out of the queue after a reload.
 		await page.reload()
 		await expect(
-			page
-				.locator('.proctoring-review-queue__flag')
-				.filter({ hasText: 'Switched tab or minimised the window' })
-				.first(),
-		).toContainText(/Allowed by .+ on /)
+			page.getByRole('row').filter({ hasText: learner.id }).first(),
+		).toBeVisible({ timeout: 60_000 })
+		await expect(row).toHaveCount(0)
 		await page.context().close()
 	})
 })

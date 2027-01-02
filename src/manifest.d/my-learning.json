@@ -471,10 +471,25 @@
 		{
 			"id": "MyLearningRecordView",
 			"route": "/learning-records/me",
-			"type": "custom",
+			"type": "detail",
 			"title": "My learning record",
-			"component": "MyLearningRecordView",
-			"_note": "portable-learning-record: the learner's aggregate dashboard — LearningRecordAggregationService's live composition, read-only, plus the export action (generate + coverage report + download link) and a share panel (create with mandatory expiry, list, revoke). Mirrors CoursePackageImportView/SkillsGapDashboard's bar for a genuine non-CRUD interaction; no PHP CRUD controller beyond the read-only /api/learning-records/me composition endpoint."
+			"_note": "portable-learning-record: the learner's aggregate dashboard, LearningRecordAggregationService's live composition, read-only, plus the export action (generate + coverage report + download link) and a share panel (create with mandatory expiry, list, revoke). A detail page over the one read-only /api/learning-records/me answer (singleton, no :id); the composed sections and the two write panels are one registered body section.",
+			"config": {
+				"showTitle": true,
+				"readOnly": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/learning-records/me",
+					"singleton": true
+				},
+				"bodyWidgets": [
+					{
+						"id": "my-learning-record",
+						"component": "MyLearningRecordView",
+						"placement": "before-body"
+					}
+				]
+			}
 		},
 		{
 			"id": "LearningRecordShareVerifyView",

@@ -303,6 +303,7 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Room use report and its opening hours (timetabling-room-utilisation).
         // Staff groups only, checked in the body.
         ['name' => 'roomUtilisation#report', 'url' => '/api/reports/room-use', 'verb' => 'GET'],
+        ['name' => 'roomUtilisation#openHoursForPeriod', 'url' => '/api/reports/room-use/open-hours', 'verb' => 'GET'],
         ['name' => 'roomUtilisation#openingHours', 'url' => '/api/reports/room-use/opening-hours', 'verb' => 'GET'],
         ['name' => 'roomUtilisation#saveOpeningHours', 'url' => '/api/reports/room-use/opening-hours', 'verb' => 'PUT'],
         // One change on several weeks (timetabling-bulk-change-weeks): the lessons of a
@@ -330,6 +331,9 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'elective#signUp', 'url' => '/api/electives/{offerId}/sign-up', 'verb' => 'POST', 'requirements' => ['offerId' => '[^/]+']],
         ['name' => 'elective#roster', 'url' => '/api/electives/{offerId}/roster', 'verb' => 'GET', 'requirements' => ['offerId' => '[^/]+']],
         ['name' => 'elective#place', 'url' => '/api/electives/{offerId}/place', 'verb' => 'POST', 'requirements' => ['offerId' => '[^/]+']],
+        // declarative-pages-g1-1-proctoring-review-queue: the rows and the flag decision of the declared review queue page.
+        ['name' => 'proctoringReview#index', 'url' => '/api/proctoring/review-queue', 'verb' => 'GET'],
+        ['name' => 'proctoringReview#decide', 'url' => '/api/proctoring/sessions/{sessionId}/flags/{flagId}/decision', 'verb' => 'POST'],
         // school-activities-staff-side: the staff side of portaliq's term-long activities, behind activity.manage.
         ['name' => 'schoolActivity#index', 'url' => '/api/school-activities', 'verb' => 'GET'],
         // School-activities-create-close-supervise: create, close and supervisors, so portaliq's admin can drop its staff routes.
@@ -492,6 +496,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'catalogue#withdrawProgramme', 'url' => '/api/catalogue/programmes/{id}/withdraw', 'verb' => 'POST'],
         // Learner context of a group plan subgroup (staff): each member learner and their active learning plan.
         ['name' => 'subgroupLearnerContext#show', 'url' => '/api/group-plan-subgroups/{id}/learner-context', 'verb' => 'GET'],
+        // Skills gap of the caller, of a learner (manager or staff) or of a cohort (staff).
+        ['name' => 'skillsGap#show', 'url' => '/api/skills-gap', 'verb' => 'GET'],
         // Programme progress of the signed-in learner (enrolment-programme-mandatory-per-person).
         ['name' => 'programmeProgress#mine', 'url' => '/api/programmes/progress', 'verb' => 'GET'],
         // Portal catalogue receivers (pattern of #1096 and #1142): assertion
@@ -642,6 +648,10 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // external-system contract (mirrors credentialVerify#verify).
         // Controller: LearningRecordShareVerifyController (slug: learningRecordShareVerify).
         ['name' => 'learningRecordShareVerify#verify', 'url' => '/api/learning-record-shares/{id}/verify', 'verb' => 'GET'],
+
+        // The readable page a browser is sent to from a share link (learning-record-share-verify-404).
+        // Public, and before the SPA catch-all so it loads without a session.
+        ['name' => 'learningRecordShareVerifyPage#open', 'url' => '/learning-record-shares/{shareId}/verify', 'verb' => 'GET', 'requirements' => ['shareId' => '[^/]+']],
 
         // SPA catch-all — Vue history mode; specific routes MUST precede this.
         ['name' => 'page#catchAll', 'url' => '/{path}', 'verb' => 'GET', 'requirements' => ['path' => '.+'], 'defaults' => ['path' => '']],
