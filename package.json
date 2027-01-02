@@ -41,7 +41,7 @@
   ],
   "dependencies": {
     "@babel/core": "^7.29.21",
-    "@babel/preset-env": "^7.29.17",
+    "@babel/preset-env": "^7.29.20",
     "@conduction/nextcloud-vue": "2.313.0-dev.48",
     "@nextcloud/auth": "^2.5.0",
     "@nextcloud/axios": "~2.6.0",
@@ -56,7 +56,7 @@
     "babel-loader": "^10.1.1",
     "dexie": "^4.4.7",
     "dompurify": "^3.5.2",
-    "gridstack": "^14.1.1",
+    "gridstack": "^14.2.0",
     "marked": "^18.4.5",
     "path-browserify": "^1.0.1",
     "pinia": "^4.1.1",
