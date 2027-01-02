@@ -174,10 +174,6 @@ const ConferenceScheduleBoard = lazyComponent(
 	() => import('./views/ConferenceScheduleBoard.vue'),
 	'ConferenceScheduleBoard',
 )
-const ContactHoursReport = lazyComponent(
-	() => import('./views/ContactHoursReport.vue'),
-	'ContactHoursReport',
-)
 // course-authoring-ux: the two genuine new custom views this change adds —
 // the Course/Module/Lesson tree editor and the per-lesson block composer.
 // Everything else (CourseTemplate index/detail) is a declarative manifest
@@ -649,7 +645,6 @@ export default {
 	AdmissionsReviewBoard: page(AdmissionsReviewBoard),
 	AssessmentScoringView: page(AssessmentScoringView),
 	BookConferenceSlotsView: page(BookConferenceSlotsView),
-	ContactHoursReport: page(ContactHoursReport),
 	CourseBuilder: page(CourseBuilder),
 	CoursePackageImportView: page(CoursePackageImportView),
 	MyEvaluationsView: page(MyEvaluationsView),
