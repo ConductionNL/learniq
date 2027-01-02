@@ -148,7 +148,7 @@ import { useEndpointSource } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import { inject, ref, watch } from 'vue'
-import { courseName } from '../../services/contactHoursCsv.js'
+import { courseName, dayOf } from '../../services/contactHoursCsv.js'
 import { rememberContactHours } from '../../services/contactHoursExport.js'
 
 export default {
@@ -167,16 +167,20 @@ export default {
 		const group = ref('')
 		const unwrap = (v) =>
 			v && typeof v === 'object' && 'value' in v ? v.value : v
+		const window = () => {
+			const range = unwrap(rangeRaw) || {}
+			return { from: dayOf(range.from), to: dayOf(range.to) }
+		}
+		// The endpoint reads Y-m-d days; no request until the range has both.
 		const source = () => {
 			const declared = props.content?.endpointSource
-			if (!declared) return null
-			const params = { ...(declared.params || {}) }
+			const { from, to } = window()
+			if (!declared || !from || !to) return null
+			const params = { ...(declared.params || {}), from, to }
 			if (group.value) params.cohortId = group.value
 			return { ...declared, params }
 		}
-		const { data, loading, error } = useEndpointSource(source, {
-			ctx: () => ({ range: unwrap(rangeRaw) || {} }),
-		})
+		const { data, loading, error } = useEndpointSource(source, {})
 		// The page's Export CSV header action downloads what this widget shows.
 		watch(
 			data,

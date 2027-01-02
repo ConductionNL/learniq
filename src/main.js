@@ -91,7 +91,7 @@ registerDashboardWidget('contact-hours-cohorts', {
 	renderer: ContactHoursCohortsWidget,
 	form: null,
 	defaultContent: {},
-	displayName: 'Contact hours per group',
+	displayName: 'Per group',
 	icon: 'CalendarClockOutline',
 })
 

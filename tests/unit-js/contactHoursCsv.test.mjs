@@ -124,10 +124,6 @@ test('the page is a declared reports page with the registered widget, the window
 		widget.content.endpointSource.url,
 		'/apps/learniq/api/reports/contact-hours',
 	)
-	assert.deepEqual(widget.content.endpointSource.params, {
-		from: '@range.from',
-		to: '@range.to',
-	})
 	const button = page.config.headerButtons.find(
 		(entry) => entry.label === 'Export CSV',
 	)
@@ -141,4 +137,14 @@ test('the page is a declared reports page with the registered widget, the window
 		/registerDashboardWidget\('contact-hours-cohorts'/,
 	)
 	assert.doesNotMatch(read('src/registry.js'), /ContactHoursReport/)
+})
+
+test('a range bound becomes the local calendar day the endpoint reads', async () => {
+	const { dayOf } = await import('../../src/services/contactHoursCsv.js')
+	assert.equal(dayOf('2026-08-01'), '2026-08-01')
+	const local = new Date(2026, 9, 3, 0, 0, 0)
+	assert.equal(dayOf(local.toISOString()), '2026-10-03')
+	assert.equal(dayOf(''), '')
+	assert.equal(dayOf(null), '')
+	assert.equal(dayOf('not a date'), '')
 })

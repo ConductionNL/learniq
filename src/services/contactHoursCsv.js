@@ -98,3 +98,19 @@ export function csvText(rows) {
 export function csvFileName(from, to) {
 	return `contact-hours-${from}-${to}.csv`
 }
+
+/**
+ * The local calendar day of a range bound, as Y-m-d. The dashboard's range is
+ * an ISO timestamp (local midnight in UTC), and the endpoint reads days only.
+ *
+ * @param {string|null|undefined} value The range bound.
+ * @return {string} The day, or '' when the bound is missing or no date.
+ */
+export function dayOf(value) {
+	if (!value) return ''
+	if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) return ''
+	const pad = (n) => String(n).padStart(2, '0')
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}

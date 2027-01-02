@@ -4837,24 +4837,8 @@
 					"dateRange": {
 						"enabled": true,
 						"persistKey": "learniq.contactHours.range",
-						"presets": [
-							{
-								"id": "last-90",
-								"label": "Last 90 days",
-								"days": 90
-							},
-							{
-								"id": "last-365",
-								"label": "Last 365 days",
-								"days": 365
-							},
-							{
-								"id": "custom",
-								"label": "Custom"
-							}
-						],
 						"default": {
-							"preset": "last-365"
+							"preset": "last-90"
 						}
 					}
 				},
@@ -4862,14 +4846,10 @@
 					{
 						"id": "contact-hours-cohorts",
 						"type": "contact-hours-cohorts",
-						"title": "Contact hours per group",
+						"title": "Per group",
 						"content": {
 							"endpointSource": {
-								"url": "/apps/learniq/api/reports/contact-hours",
-								"params": {
-									"from": "@range.from",
-									"to": "@range.to"
-								}
+								"url": "/apps/learniq/api/reports/contact-hours"
 							}
 						}
 					}
