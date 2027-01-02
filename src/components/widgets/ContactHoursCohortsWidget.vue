@@ -37,7 +37,12 @@
 			data-testid="contact-hours-cohort">
 			<h3>{{ cohort.cohortName }}</h3>
 			<p v-if="!cohort.hasHourPlan" class="contact-hours__note">
-				{{ t('learniq', 'This group has no active hour plan, so owed hours are missing.') }}
+				{{
+					t(
+						'learniq',
+						'This group has no active hour plan, so owed hours are missing.',
+					)
+				}}
 			</p>
 			<table class="contact-hours__table">
 				<thead>
@@ -66,7 +71,9 @@
 						<td>{{ hours(course.given) }}</td>
 						<td>
 							{{ hours(course.difference) }}
-							<strong v-if="course.short">{{ t('learniq', 'short') }}</strong>
+							<strong v-if="course.short">{{
+								t('learniq', 'short')
+							}}</strong>
 						</td>
 					</tr>
 					<tr class="contact-hours__total">
@@ -80,7 +87,11 @@
 				</tbody>
 			</table>
 			<NcButton @click="toggle(cohort.cohortId)">
-				{{ open[cohort.cohortId] ? t('learniq', 'Hide learners') : t('learniq', 'Show learners') }}
+				{{
+					open[cohort.cohortId]
+						? t('learniq', 'Hide learners')
+						: t('learniq', 'Show learners')
+				}}
 			</NcButton>
 			<table
 				v-if="open[cohort.cohortId]"
@@ -108,8 +119,21 @@
 							<td>{{ learner.learnerId }}</td>
 							<td>{{ courseName(cohort, course.courseId) }}</td>
 							<td>
-								{{ n('learniq', '{attended} of {given} hour', '{attended} of {given} hours', Number(course.given ?? 0), { attended: hours(course.attended), given: hours(course.given) }) }}
-								<strong v-if="course.below">{{ t('learniq', 'below the margin') }}</strong>
+								{{
+									n(
+										'learniq',
+										'{attended} of {given} hour',
+										'{attended} of {given} hours',
+										Number(course.given ?? 0),
+										{
+											attended: hours(course.attended),
+											given: hours(course.given),
+										},
+									)
+								}}
+								<strong v-if="course.below">{{
+									t('learniq', 'below the margin')
+								}}</strong>
 							</td>
 						</tr>
 					</template>
@@ -124,7 +148,6 @@ import { useEndpointSource } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import { inject, ref, watch } from 'vue'
-
 import { courseName } from '../../services/contactHoursCsv.js'
 import { rememberContactHours } from '../../services/contactHoursExport.js'
 
@@ -138,10 +161,12 @@ export default {
 		 */
 		content: { type: Object, default: () => ({}) },
 	},
+
 	setup(props) {
 		const rangeRaw = inject('cnDashboardDateRange', ref(null))
 		const group = ref('')
-		const unwrap = (v) => ((v && typeof v === 'object' && 'value' in v) ? v.value : v)
+		const unwrap = (v) =>
+			v && typeof v === 'object' && 'value' in v ? v.value : v
 		const source = () => {
 			const declared = props.content?.endpointSource
 			if (!declared) return null
@@ -153,18 +178,25 @@ export default {
 			ctx: () => ({ range: unwrap(rangeRaw) || {} }),
 		})
 		// The page's Export CSV header action downloads what this widget shows.
-		watch(data, (report) => rememberContactHours(report, unwrap(rangeRaw) || {}), { immediate: true })
+		watch(
+			data,
+			(report) => rememberContactHours(report, unwrap(rangeRaw) || {}),
+			{ immediate: true },
+		)
 		return { data, loading, error, group }
 	},
+
 	data() {
 		return { groupInput: '', open: {} }
 	},
+
 	computed: {
 		/** @return {Array<object>} The groups of the report. */
 		cohorts() {
 			return this.data?.cohorts || []
 		},
 	},
+
 	methods: {
 		t,
 		n,
@@ -173,6 +205,7 @@ export default {
 		applyGroup() {
 			this.group = this.groupInput.trim()
 		},
+
 		/**
 		 * Show or hide a group's learners.
 		 *
@@ -181,6 +214,7 @@ export default {
 		toggle(cohortId) {
 			this.open = { ...this.open, [cohortId]: !this.open[cohortId] }
 		},
+
 		/**
 		 * Hours with one decimal, or a dash when missing.
 		 *
@@ -189,7 +223,9 @@ export default {
 		 */
 		hours(value) {
 			if (value === null || value === undefined) return '–'
-			return Number(value).toLocaleString(undefined, { maximumFractionDigits: 1 })
+			return Number(value).toLocaleString(undefined, {
+				maximumFractionDigits: 1,
+			})
 		},
 	},
 }

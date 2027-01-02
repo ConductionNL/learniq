@@ -12,7 +12,15 @@
  */
 
 /** The CSV columns. */
-export const CSV_HEADER = ['group', 'course', 'owed', 'given', 'difference', 'learner', 'attended']
+export const CSV_HEADER = [
+	'group',
+	'course',
+	'owed',
+	'given',
+	'difference',
+	'learner',
+	'attended',
+]
 
 /**
  * A course's name within a group's report, or its id when the group lacks it.
@@ -22,7 +30,10 @@ export const CSV_HEADER = ['group', 'course', 'owed', 'given', 'difference', 'le
  * @return {string}
  */
 export function courseName(cohort, courseId) {
-	return (cohort.courses || []).find((course) => course.courseId === courseId)?.courseName || courseId
+	return (
+		(cohort.courses || []).find((course) => course.courseId === courseId)
+			?.courseName || courseId
+	)
 }
 
 /**
@@ -36,11 +47,27 @@ export function contactHoursRows(report) {
 	const rows = [[...CSV_HEADER]]
 	for (const cohort of report?.cohorts || []) {
 		for (const course of cohort.courses || []) {
-			rows.push([cohort.cohortName, course.courseName, course.owed ?? '', course.given, course.difference ?? '', '', ''])
+			rows.push([
+				cohort.cohortName,
+				course.courseName,
+				course.owed ?? '',
+				course.given,
+				course.difference ?? '',
+				'',
+				'',
+			])
 		}
 		for (const learner of cohort.learners || []) {
 			for (const course of learner.courses || []) {
-				rows.push([cohort.cohortName, courseName(cohort, course.courseId), '', course.given, '', learner.learnerId, course.attended])
+				rows.push([
+					cohort.cohortName,
+					courseName(cohort, course.courseId),
+					'',
+					course.given,
+					'',
+					learner.learnerId,
+					course.attended,
+				])
 			}
 		}
 	}
@@ -55,7 +82,9 @@ export function contactHoursRows(report) {
  */
 export function csvText(rows) {
 	return rows
-		.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(','))
+		.map((row) =>
+			row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(','),
+		)
 		.join('\n')
 }
 

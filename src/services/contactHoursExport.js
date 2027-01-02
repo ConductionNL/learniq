@@ -32,7 +32,10 @@ export function rememberContactHours(report, range) {
  */
 export function contactHoursFile() {
 	if (!shown) return null
-	return { name: csvFileName(shown.from, shown.to), text: csvText(contactHoursRows(shown.report)) }
+	return {
+		name: csvFileName(shown.from, shown.to),
+		text: csvText(contactHoursRows(shown.report)),
+	}
 }
 
 /**
