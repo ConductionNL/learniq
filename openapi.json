@@ -10147,7 +10147,64 @@
                         },
                         "content": {
                             "application/json": {
-                                "schema": {}
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "results": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "description": "The session id and the flag id, joined by two dashes."
+                                                    },
+                                                    "sessionId": {
+                                                        "type": "string",
+                                                        "description": "The proctoring session."
+                                                    },
+                                                    "flagId": {
+                                                        "type": "string",
+                                                        "description": "The flag in that session."
+                                                    },
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "description": "What happened, such as tab-hidden or fullscreen-exit."
+                                                    },
+                                                    "occurredAt": {
+                                                        "type": "string",
+                                                        "description": "When the flag happened."
+                                                    },
+                                                    "learnerId": {
+                                                        "type": "string",
+                                                        "description": "The learner's user id."
+                                                    },
+                                                    "learnerName": {
+                                                        "type": "string",
+                                                        "description": "The learner's display name, or the user id."
+                                                    },
+                                                    "provider": {
+                                                        "type": "string",
+                                                        "description": "The proctoring provider."
+                                                    },
+                                                    "assessmentResultId": {
+                                                        "type": "string",
+                                                        "description": "The attempt."
+                                                    },
+                                                    "assessmentTitle": {
+                                                        "type": "string",
+                                                        "description": "The assessment's title, or the result id."
+                                                    },
+                                                    "minutesIn": {
+                                                        "type": "integer",
+                                                        "description": "Whole minutes since the attempt started, or null.",
+                                                        "nullable": true
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     },
@@ -10167,7 +10224,7 @@
             "post": {
                 "operationId": "proctoring-review-decide",
                 "summary": "Decide one pending proctoring flag",
-                "description": "Allow or annul one pending flag: 404 for an unknown session, 422 for an unknown or decided flag, another decision, or a save the flag guard refuses. The server records who decided and when; the assessment result is not changed. Needs a signed-in Nextcloud user.",
+                "description": "Allow or annul one pending flag: 404 for an unknown session, 422 for an unknown or decided flag, another decision, or a save the flag guard refuses; 502 when the save fails for another reason, without its detail. The server records who decided and when; the assessment result is not changed. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "proctoring-review"
                 ],
@@ -10224,7 +10281,23 @@
                         },
                         "content": {
                             "application/json": {
-                                "schema": {}
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "flagId": {
+                                            "type": "string",
+                                            "description": "The decided flag."
+                                        },
+                                        "reviewDecision": {
+                                            "type": "string",
+                                            "enum": [
+                                                "allowed",
+                                                "annulled"
+                                            ],
+                                            "description": "The recorded decision."
+                                        }
+                                    }
+                                }
                             }
                         }
                     },
@@ -10239,6 +10312,9 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
                     }
                 }
             }

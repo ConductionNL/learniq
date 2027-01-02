@@ -147,7 +147,7 @@ class ProctoringReviewControllerTest extends TestCase {
 		$sessions = $this->createMock(ReviewSessions::class);
 		$sessions->method('one')->willReturn($this->session());
 		$saved = ['flags' => [['flagId' => 'f-1', 'kind' => 'tab-hidden', 'occurredAt' => '2026-12-01T10:14:00Z', 'reviewDecision' => 'annulled']]] + $this->session();
-		$sessions->expects($this->once())->method('save')->with('s-1', $saved)->willReturn([]);
+		$sessions->expects($this->once())->method('saveUnlessRefused')->with('s-1', $saved)->willReturn(null);
 		$this->sessions = $sessions;
 
 		$response = $this->controller(groups: ['compliance-officers'], decision: 'annulled')->decide(sessionId: 's-1', flagId: 'f-1');
@@ -161,12 +161,25 @@ class ProctoringReviewControllerTest extends TestCase {
 	 */
 	public function testDecideRefusesWhatCannotBeDecided(): void {
 		$this->sessions->method('one')->willReturnCallback(fn (string $schema, string $id): ?array => $id === 's-1' ? $this->session() : null);
-		$this->sessions->method('save')->willThrowException(new RuntimeException('refused by guard'));
+		$this->sessions->method('saveUnlessRefused')->willReturn('refused by guard');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(groups: ['instructors'], decision: 'allowed')->decide(sessionId: 'gone', flagId: 'f-1')->getStatus());
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $this->controller(groups: ['instructors'], decision: 'maybe')->decide(sessionId: 's-1', flagId: 'f-1')->getStatus());
 		$refused = $this->controller(groups: ['instructors'], decision: 'allowed')->decide(sessionId: 's-1', flagId: 'f-1');
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
 		$this->assertStringContainsString('refused by guard', $refused->getData()['error']);
+	}
+
+	/**
+	 * Any other save failure is a bad gateway whose text does not leak.
+	 */
+	public function testDecideHidesAnUnexpectedSaveError(): void {
+		$this->sessions->method('one')->willReturn($this->session());
+		$this->sessions->method('saveUnlessRefused')->willThrowException(new RuntimeException('SQLSTATE[HY000] secret detail'));
+
+		$response = $this->controller(groups: ['instructors'], decision: 'allowed')->decide(sessionId: 's-1', flagId: 'f-1');
+
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
+		$this->assertStringNotContainsString('SQLSTATE', $response->getData()['error']);
 	}
 }
