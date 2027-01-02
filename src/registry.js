@@ -267,10 +267,6 @@ const LearningRecordImportView = lazyComponent(
 	() => import('./views/LearningRecordImportView.vue'),
 	'LearningRecordImportView',
 )
-const LearningRecordShareVerifyView = lazyComponent(
-	() => import('./views/LearningRecordShareVerifyView.vue'),
-	'LearningRecordShareVerifyView',
-)
 // accessibility-conformance-statement: the toegankelijkheidsverklaring
 // disclosure surface — a purpose-built read surface over the published
 // AccessibilityStatement plus its linked AccessibilityLimitation rows
@@ -657,7 +653,6 @@ export default {
 	ItemAnalysisView: page(ItemAnalysisView),
 	ItemAuthorView: page(ItemAuthorView),
 	LearningRecordImportView: page(LearningRecordImportView),
-	LearningRecordShareVerifyView: page(LearningRecordShareVerifyView),
 	LessonComposer: page(LessonComposer),
 	LessonPlayer: page(LessonPlayer),
 	MarkSubmissionView: page(MarkSubmissionView),
