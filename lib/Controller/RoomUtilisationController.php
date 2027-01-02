@@ -148,6 +148,37 @@ class RoomUtilisationController extends Controller {
 	}//end report()
 
 	/**
+	 * The hours a room is open over a period, for the occupancy rate on the engine's figures.
+	 *
+	 * @param string $from First day, `Y-m-d`.
+	 * @param string $to   Last day, `Y-m-d` (inclusive).
+	 *
+	 * @return JSONResponse 200 with teachingDays, openHoursPerRoom and weekdays; 400 for a bad window; 401 or 403 for the wrong caller.
+	 *
+	 * @spec openspec/changes/room-use-engine-template/proposal.md
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function openHoursForPeriod(string $from = '', string $to = ''): JSONResponse {
+		$refusal = $this->refusal(groups: self::READERS);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$start = $this->report->parseDay(day: $from);
+		$last = $this->report->parseDay(day: $to);
+		if ($start === null || $last === null || $last < $start || $start->diff($last)->days > self::MAX_DAYS) {
+			return new JSONResponse(
+				data: ['error' => 'Pick a first and a last day, at most 400 days apart.'],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		$data = $this->report->openHoursForPeriod(from: $start->format('Y-m-d'), to: $last->modify('+1 day')->format('Y-m-d'));
+		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
+	}//end openHoursForPeriod()
+
+	/**
 	 * The opening hours the report counts from.
 	 *
 	 * @return JSONResponse 200 with the opening hours and whether the caller may change them.
