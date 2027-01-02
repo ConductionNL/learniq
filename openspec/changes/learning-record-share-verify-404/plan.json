@@ -1,0 +1,15 @@
+{
+  "change": "learning-record-share-verify-404",
+  "project": "learniq",
+  "repo": "ConductionNL/learniq",
+  "base_branch": "main",
+  "tracking_issue": 4668,
+  "feature_branch": "feature/4668/learning-record-share-verify-404",
+  "created": "2027-01-02",
+  "tasks": [
+    {"id": 1, "title": "1. Denials answer 404 with a reason", "status": "done"},
+    {"id": 2, "title": "2. Public page route for the verify page", "status": "done"},
+    {"id": 3, "title": "3. Current view reads the reason from the 404", "status": "done"},
+    {"id": 4, "title": "4. OpenSpec change and tests", "status": "done"}
+  ]
+}

@@ -648,6 +648,10 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Controller: LearningRecordShareVerifyController (slug: learningRecordShareVerify).
         ['name' => 'learningRecordShareVerify#verify', 'url' => '/api/learning-record-shares/{id}/verify', 'verb' => 'GET'],
 
+        // The readable page a browser is sent to from a share link (learning-record-share-verify-404).
+        // Public, and before the SPA catch-all so it loads without a session.
+        ['name' => 'learningRecordShareVerifyPage#open', 'url' => '/learning-record-shares/{shareId}/verify', 'verb' => 'GET', 'requirements' => ['shareId' => '[^/]+']],
+
         // SPA catch-all — Vue history mode; specific routes MUST precede this.
         ['name' => 'page#catchAll', 'url' => '/{path}', 'verb' => 'GET', 'requirements' => ['path' => '.+'], 'defaults' => ['path' => '']],
     ],
