@@ -145,6 +145,8 @@ class ParentConferenceDirectBookingTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/conference-answer-notice/specs/parent-conferences/spec.md
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-the-teacher-acknowledges-and-fatima-reads-it-in-her-inbox
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-decline-tells-the-guardian-why
 	 */
 	public function testTheGuardianHearsWhenTheTeacherAnswersABooking(): void {
 		$extras = new ParentPortalCollections();

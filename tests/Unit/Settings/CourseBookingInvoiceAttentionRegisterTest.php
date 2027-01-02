@@ -119,6 +119,8 @@ class CourseBookingInvoiceAttentionRegisterTest extends TestCase {
 	 * The administration's page lists exactly those bookings, read only.
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-booking-without-a-price
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-open-and-paid-invoices-stay-off-the-list
 	 */
 	public function testTheAdministrationsPageListsThoseBookings(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.d/learning.json'), true);

@@ -314,6 +314,7 @@ class LtiToolPlacementControllerTest extends TestCase {
 	 * Without integriq the launch answers 503 and raises nothing.
 	 *
 	 * @return void
+	 * @spec openspec/specs/course-management/spec.md#scenario-without-integriq-the-lesson-says-why
 	 */
 	public function testWithoutIntegriqAnswers503(): void {
 		$response = $this->controller(integriq: false)->launch(placementId: 'pl1');

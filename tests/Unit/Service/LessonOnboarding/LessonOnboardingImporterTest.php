@@ -282,6 +282,7 @@ class LessonOnboardingImporterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-another-teacher-s-row-cannot-be-imported
+	 * @spec openspec/specs/course-management/spec.md#scenario-another-teachers-row-cannot-be-imported
 	 */
 	public function testRefusalsWriteNothing(): void {
 		$this->objectWriter->expects($this->never())->method('create');

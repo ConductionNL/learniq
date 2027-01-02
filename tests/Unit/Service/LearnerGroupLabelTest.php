@@ -133,6 +133,7 @@ class LearnerGroupLabelTest extends TestCase {
 	 *
 	 * @return void
 	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-vera-reads-as-groep-7-meester-daan
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-vera-reads-as-groep-7--meester-daan
 	 */
 	public function testTheReadableCopiesCoverTheLearnerProfile(): void {
 		$copies = new ReadableCopies(objectService: $this->objects(), users: $this->users());
@@ -148,6 +149,7 @@ class LearnerGroupLabelTest extends TestCase {
 	 * The re-stamp writes a moved line once, and nothing when it already holds.
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-vera-reads-as-groep-7--meester-daan
 	 */
 	public function testTheRestampWritesOnlyAMovedLine(): void {
 		$restamp = new LearnerGroupLabelRestamp(objectService: $this->objects(), users: $this->users(), logger: new NullLogger());
