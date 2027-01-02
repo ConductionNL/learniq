@@ -357,6 +357,31 @@ test.describe('declarative frontends with named custom views', () => {
 		])
 	})
 
+	// @e2e openspec/changes/declarative-pages-mixed-pupil-dossier-timeline-view/specs/navigation/spec.md#scenario-what-the-old-page-offered-is-still-reachable
+	test('pupil-dossier: the learner page opens the timeline, and every source is read for that learner', async () => {
+		const learner = PAGES.find((p) => p.id === 'LearnerProfileDetail')
+		const actions = (learner?.config as { headerActions?: Array<Record<string, unknown>> } | undefined)?.headerActions ?? []
+		const open = actions.find((a) => a.id === 'dossier-timeline')
+		expect(open?.type).toBe('navigate')
+		expect(open?.target).toBe('/pupil-dossier/timeline/@objectId')
+
+		const timeline = PAGES.find((p) => p.id === 'PupilDossierTimelineView')
+		const widgets = (timeline?.config as { widgets: Array<Record<string, unknown>> }).widgets
+		const feed = widgets.find((w) => w.type === 'timeline')
+		const content = feed?.content as { order?: string, related: Array<Record<string, unknown>> }
+		expect(content.order).toBe('desc')
+		for (const source of content.related) {
+			// The learner's own rows match its ncUserId; deliberation records are reached through its support requests.
+			const match = (source.via ?? source) as Record<string, unknown>
+			expect(match.field, `${source.schema} matches the learner`).toBe('learnerId')
+			expect(match.hostField, `${source.schema} matches the learner`).toBe('ncUserId')
+			expect(source.dateField, `${source.schema} has a date`).toBeTruthy()
+		}
+		const deliberation = content.related.find((r) => r.schema === 'deliberation-record')
+		expect((deliberation?.via as Record<string, unknown>).schema).toBe('support-request')
+		expect(deliberation?.field).toBe('supportRequestId')
+	})
+
 	// @e2e openspec/specs/report-card/spec.md#pages-and-custom-views-are-manifest-declared
 	test('report-card: RapportvergaderingReviewView is the only custom page', async ({
 		loggedInPage: page,
