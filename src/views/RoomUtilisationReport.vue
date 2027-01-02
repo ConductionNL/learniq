@@ -289,6 +289,19 @@ import { roomUseReport, roomUseRequest, sectionOf } from '../utils/roomUseEngine
 const BASE = '/apps/learniq/api/reports/room-use'
 const ENGINE = '/apps/openregister/api/reports/generate'
 
+/**
+ * The first and last day of the current work week, as dates.
+ *
+ * @return {{fromDate: Date, toDate: Date}}
+ */
+function thisWeek() {
+	const week = workWeekOf(new Date())
+	return {
+		fromDate: new Date(week.from + 'T00:00:00'),
+		toDate: new Date(week.to + 'T00:00:00'),
+	}
+}
+
 export default {
 	name: 'RoomUtilisationReport',
 
@@ -305,10 +318,8 @@ export default {
 	},
 
 	data() {
-		const week = workWeekOf(new Date())
 		return {
-			fromDate: new Date(week.from + 'T00:00:00'),
-			toDate: new Date(week.to + 'T00:00:00'),
+			...thisWeek(),
 			kind: null,
 			building: null,
 			buildingOptions: [],
@@ -408,32 +419,7 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const period = {
-					from: this.isoDay(this.fromDate),
-					to: this.isoDay(this.toDate),
-				}
-				const [engine, openHours] = await Promise.all([
-					axios.post(
-						generateUrl(ENGINE),
-						roomUseRequest({
-							...period,
-							roomKind: this.kind || undefined,
-							building: this.building || undefined,
-						}),
-					),
-					axios.get(generateUrl(BASE + '/open-hours'), { params: period }),
-				])
-				this.report = roomUseReport({
-					rooms: this.roomObjects,
-					filters: {
-						roomKind: this.kind || undefined,
-						building: this.building || undefined,
-					},
-					perRoom: sectionOf(engine.data, 'use-per-room'),
-					weekdayHour: sectionOf(engine.data, 'use-per-weekday-hour'),
-					withoutRoom: sectionOf(engine.data, 'lessons-without-room'),
-					openHours: openHours.data,
-				})
+				this.report = await this.fetchReport()
 			} catch (e) {
 				this.report = null
 				this.error =
@@ -442,6 +428,47 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The room use report of the chosen window and filters, from the engine.
+		 *
+		 * @return {Promise<object>} The report the page shows.
+		 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
+		 */
+		async fetchReport() {
+			const filters = {
+				roomKind: this.kind || undefined,
+				building: this.building || undefined,
+			}
+			const [document, openHours] = await this.readEngine(filters)
+			return roomUseReport({
+				rooms: this.roomObjects,
+				filters,
+				perRoom: sectionOf(document, 'use-per-room'),
+				weekdayHour: sectionOf(document, 'use-per-weekday-hour'),
+				withoutRoom: sectionOf(document, 'lessons-without-room'),
+				openHours,
+			})
+		},
+
+		/**
+		 * The engine's document and the open hours for the chosen window.
+		 *
+		 * @param {{roomKind?: string, building?: string}} filters The filters.
+		 * @return {Promise<[object, object]>} The document and the open hours.
+		 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
+		 */
+		async readEngine(filters) {
+			const period = {
+				from: this.isoDay(this.fromDate),
+				to: this.isoDay(this.toDate),
+			}
+			const [engine, openHours] = await Promise.all([
+				axios.post(generateUrl(ENGINE), roomUseRequest({ ...period, ...filters })),
+				axios.get(generateUrl(BASE + '/open-hours'), { params: period }),
+			])
+			return [engine.data, openHours.data]
 		},
 
 		/**

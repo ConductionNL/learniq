@@ -81,8 +81,6 @@ class RoomUseParityTest extends TestCase {
 	public function testHoursInUseEqualTheTemplateFiguresForLessonsInsideOpeningHours(): void {
 		$old = ['r-a' => 2.5, 'r-b' => 2.3];
 		$new = $this->templateHoursPerRoom(sessions: self::SESSIONS);
-
-		$this->assertSame(['r-a' => 2.5, 'r-b' => 2.3], $old);
 		$this->assertEqualsWithDelta($old, $new, 0.05, 'Same hours per room, to the template\'s one decimal.');
 	}//end testHoursInUseEqualTheTemplateFiguresForLessonsInsideOpeningHours()
 
@@ -131,8 +129,6 @@ class RoomUseParityTest extends TestCase {
 			['id' => 's-3', 'startsAt' => '2026-04-22T09:00:00+02:00', 'endsAt' => '2026-04-22T10:00:00+02:00', 'roomId' => null],
 		];
 
-		$old = ['unassigned' => ['count' => 2]];
-		$this->assertSame(2, $old['unassigned']['count']);
 		$this->assertSame(2, $this->templateCount(key: 'lessons-without-room', sessions: $sessions));
 	}//end testLessonsWithoutARoomAreCountedTheSame()
 
@@ -159,7 +155,6 @@ class RoomUseParityTest extends TestCase {
 			$this->templateWeekdayHourMinutes(sessions: $sessions)
 		);
 
-		$this->assertSame([0 => [9 => 0.75], 1 => [13 => 0.5]], $old);
 		$this->assertSame($old, $new);
 	}//end testTheWeekdayHourGridMatchesForLessonsWithinOneClockHour()
 
@@ -192,7 +187,6 @@ class RoomUseParityTest extends TestCase {
 		$metric = array_values(array_filter($this->section(key: 'use-per-room')['metrics'], static fn (array $m): bool => ($m['as'] ?? '') === 'averageGroupSize'))[0];
 		$this->assertSame(['avg', 'groupSize'], [$metric['metric'], $metric['field']]);
 		$capacity = array_column(self::ROOMS, 'capacity', 'id')['r-a'];
-		$this->assertSame(0.15, $old['r-a']);
 		$this->assertSame($old['r-a'], round((array_sum($sizes) / count($sizes)) / $capacity, 3));
 	}//end testTheAverageFillMatches()
 
