@@ -60,7 +60,6 @@ const views = {
 	ItemAuthorView: 2,
 	LeaderboardView: 1,
 	LearningPlanEditorView: 1,
-	LearningRecordShareVerifyView: 2,
 	PortfolioBuilder: 3,
 	QtiImportView: 1,
 	ReissueCertificatesView: 1,

@@ -24,7 +24,7 @@
  *
  * This file proves the declarative index/detail pages and the three named
  * custom views (MyLearningRecordView.vue, LearningRecordImportView.vue,
- * LearningRecordShareVerifyView.vue) resolve and render without a fatal
+ * the LearningRecordShareVerifyView detail page) resolve and render without a fatal
  * error, mirroring eportfolio.spec.ts's/course-package-import-export's own
  * lightweight smoke-coverage pattern — no seeded LearningRecordExport/
  * LearningRecordShare/LearningRecordImport fixtures are assumed; the admin
@@ -208,7 +208,7 @@ test.describe('portable-learning-record — custom views resolve (registry.js wi
 		// The public verify endpoint fail-closes on an unknown share id
 		// (LearningRecordShareVerifyControllerTest::testUnknownShareIsDenied) —
 		// the page's own denied-state copy should surface, not a blank shell.
-		expect(bodyText).toContain('could not be verified')
+		expect(bodyText).toContain('This link does not exist.')
 
 		assertNoFatalErrors(errors)
 	})
