@@ -112,6 +112,7 @@ export default {
 		 */
 		deniedReasonLabel() {
 			const labels = {
+				unknown: this.t('learniq', 'This link does not exist.'),
 				not_found: this.t('learniq', 'This link does not exist.'),
 				revoked: this.t(
 					'learniq',
@@ -119,6 +120,11 @@ export default {
 				),
 
 				expired: this.t('learniq', 'This share has expired.'),
+				unreadable: this.t(
+					'learniq',
+					'The underlying record could not be read.',
+				),
+
 				export_not_found: this.t(
 					'learniq',
 					'The underlying record could not be found.',
@@ -147,11 +153,26 @@ export default {
 
 	methods: {
 		/**
+		 * The reason a denied answer gives, or null when it gives none.
+		 *
+		 * @param {Response} resp The non-2xx answer.
+		 * @return {Promise<string|null>}
+		 * @spec openspec/specs/portable-learning-record/spec.md#scenario-an-expired-share-is-denied-even-though-its-lifecycle-is-still-active
+		 */
+		async denialReason(resp) {
+			try {
+				const json = await resp.json()
+				return json?.reason ?? null
+			} catch {
+				return null
+			}
+		},
+
+		/**
 		 * Call the public verification endpoint and render its result.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-valid-unexpired-share-resolves-to-the-shared-bundle
-		 * @spec openspec/specs/portable-learning-record/spec.md#scenario-an-expired-share-is-denied-even-though-its-lifecycle-is-still-active
 		 */
 		async verify() {
 			this.loading = true
@@ -167,6 +188,7 @@ export default {
 					},
 				})
 
+				// A denial is a 404 with `{ reason }` (expired, revoked, unreadable or unknown).
 				// Guard on `resp.ok` BEFORE parsing. A non-2xx from this endpoint is
 				// not necessarily JSON — an uncaught server-side exception makes
 				// Nextcloud render an HTML error page, and `resp.json()` on that
@@ -177,7 +199,7 @@ export default {
 				if (resp.ok === false) {
 					this.valid = false
 					this.bundle = null
-					this.reason = null
+					this.reason = await this.denialReason(resp)
 					return
 				}
 
