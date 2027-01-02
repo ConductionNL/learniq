@@ -156,7 +156,7 @@ const AssessmentScoringView = lazyComponent(
 	() => import('./views/AssessmentScoringView.vue'),
 	'AssessmentScoringView',
 )
-// learniq#947: CohortGradebookView, ExportRequestView,
+// learniq#947: ExportRequestView,
 // LearningPlanEditorView, QtiImportView, SignatureView and
 // SubmitWorkView are thin views for the custom pages that named a library
 // component directly and so opened as "This page is empty".
@@ -170,10 +170,6 @@ const BookConferenceSlotsView = lazyComponent(
 const CheckInPage = lazyComponent(
 	() => import('./views/CheckInPage.vue'),
 	'CheckInPage',
-)
-const CohortGradebookView = lazyComponent(
-	() => import('./views/CohortGradebookView.vue'),
-	'CohortGradebookView',
 )
 const ConferenceScheduleBoard = lazyComponent(
 	() => import('./views/ConferenceScheduleBoard.vue'),
@@ -651,7 +647,6 @@ export default {
 		},
 	},
 	CheckInPage: page(CheckInPage),
-	CohortGradebookView: page(CohortGradebookView),
 	ExportRequestView: page(ExportRequestView),
 	LearningPlanEditorView: page(LearningPlanEditorView),
 	QtiImportView: page(QtiImportView),

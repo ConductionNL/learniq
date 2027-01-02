@@ -287,7 +287,7 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 	 * Learner-attributed teaching records: the learner reads their own rows,
 	 * teaching staff read them for rosters, gradebooks and progress views.
 	 * Enrolment, GradeEntry and FinalGrade add instructors and team-leads
-	 * beyond their declared audience because CohortGradebookView and
+	 * beyond their declared audience because the gradebook page and
 	 * GradeImpactDetail read them; Enrolment keeps hr, compliance-officers and administration-managers
 	 * for the admin dashboard; ReportCard adds instructors for the teacher
 	 * comment in RapportvergaderingReviewView; EngagementRiskFlag is read by
