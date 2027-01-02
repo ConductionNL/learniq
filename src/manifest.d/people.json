@@ -3449,6 +3449,7 @@
 							"from": "active",
 							"to": "merged",
 							"action": "merge",
+							"groups": ["hr", "compliance-officers"],
 							"label": "Merge into another account",
 							"confirm": "Merge this learner into the account you picked? Their records move to that account and this one is closed.",
 							"variant": "error",
