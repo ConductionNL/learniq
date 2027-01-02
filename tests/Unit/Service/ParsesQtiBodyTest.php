@@ -83,6 +83,16 @@ final class ParsesQtiBodyTest extends TestCase {
 	}//end testABodyThatIsNotWellFormedGivesNull()
 
 	/**
+	 * An empty or blank body is refused quietly with null, and nothing is thrown.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyBodyGivesNullAndThrowsNothing(): void {
+		self::assertNull(actual: self::parse(body: ''));
+		self::assertNull(actual: self::parse(body: "  \n\t "));
+	}//end testAnEmptyBodyGivesNullAndThrowsNothing()
+
+	/**
 	 * Parsing a bad body leaves the caller's libxml error setting as it was and collects no errors.
 	 *
 	 * @return void
