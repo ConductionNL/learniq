@@ -145,7 +145,7 @@ test.describe('ADR-111 demo data', () => {
 		).toEqual(['po', 'vo', 'mbo', 'he', 'corporate', 'training'])
 	})
 
-	// @e2e openspec/specs/first-time-setup/spec.md#a-call-without-a-body-keeps-working
+	// @e2e openspec/specs/first-time-setup/spec.md#scenario-a-call-without-a-body-keeps-working
 	// The dataset is stored through /api/setup/config first, then the load is posted without a body.
 	test('installing the demo data reports HOW MUCH landed, not just success', async ({
 		page,

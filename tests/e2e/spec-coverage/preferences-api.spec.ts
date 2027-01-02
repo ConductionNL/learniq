@@ -5,9 +5,9 @@
  * Gate-19 e2e coverage: the per-user preferences API.
  *
  * Covers:
- *   @e2e openspec/specs/preferences-api/spec.md#unauthenticated-read-rejected
- *   @e2e openspec/specs/preferences-api/spec.md#key-is-sanitized
- *   @e2e openspec/specs/preferences-api/spec.md#empty-value-clears-the-preference
+ *   @e2e openspec/specs/preferences-api/spec.md#scenario-unauthenticated-read-rejected
+ *   @e2e openspec/specs/preferences-api/spec.md#scenario-key-is-sanitized
+ *   @e2e openspec/specs/preferences-api/spec.md#scenario-empty-value-clears-the-preference
  *
  * @spec openspec/specs/preferences-api/spec.md
  */
@@ -22,7 +22,7 @@ const HEADERS = { 'OCS-APIRequest': 'true' }
 test.describe('preferences-api: per-user preference values', () => {
 	test.describe.configure({ mode: 'serial' })
 
-	// @e2e openspec/specs/preferences-api/spec.md#unauthenticated-read-rejected
+	// @e2e openspec/specs/preferences-api/spec.md#scenario-unauthenticated-read-rejected
 	test('unauthenticated-read-rejected: a request without a session is refused with 401', async () => {
 		const anonymous = await playwrightRequest.newContext({
 			storageState: { cookies: [], origins: [] },
@@ -37,7 +37,7 @@ test.describe('preferences-api: per-user preference values', () => {
 		}
 	})
 
-	// @e2e openspec/specs/preferences-api/spec.md#key-is-sanitized
+	// @e2e openspec/specs/preferences-api/spec.md#scenario-key-is-sanitized
 	test('key-is-sanitized: unsafe characters are dropped and the key is read in the pref_ namespace', async ({
 		loggedInPage: page,
 	}) => {
@@ -72,7 +72,7 @@ test.describe('preferences-api: per-user preference values', () => {
 		})
 	})
 
-	// @e2e openspec/specs/preferences-api/spec.md#empty-value-clears-the-preference
+	// @e2e openspec/specs/preferences-api/spec.md#scenario-empty-value-clears-the-preference
 	test('empty-value-clears-the-preference: setting an empty value deletes it and reads back null', async ({
 		loggedInPage: page,
 	}) => {

@@ -8,8 +8,8 @@
  * OpenRegister's (OR-PA-7/OR-PA-8); these tests assert only the Learniq admin
  * settings surface that surfaces the register slice and deep-links to it.
  *
- *   @e2e openspec/specs/avg-verwerkingsregister/spec.md#privacy-officer-browses-scholiqs-register-slice
- *   @e2e openspec/specs/avg-verwerkingsregister/spec.md#fresh-install-seeds-the-register-as-drafts
+ *   @e2e openspec/specs/avg-verwerkingsregister/spec.md#scenario-privacy-officer-browses-scholiqs-register-slice
+ *   @e2e openspec/specs/avg-verwerkingsregister/spec.md#scenario-fresh-install-seeds-the-register-as-drafts
  *
  * All tests use the admin session provided by the global setup. REST calls are
  * setup-only; assertions are DOM-based.
@@ -23,7 +23,7 @@ import { expect, test } from '../fixtures.ts'
 const SETTINGS_URL = '/index.php/apps/learniq/settings'
 
 test.describe('avg-verwerkingsregister — AVG Art. 30 compliance section', () => {
-	// @e2e openspec/specs/avg-verwerkingsregister/spec.md#privacy-officer-browses-scholiqs-register-slice
+	// @e2e openspec/specs/avg-verwerkingsregister/spec.md#scenario-privacy-officer-browses-scholiqs-register-slice
 	test('compliance section surfaces the register slice scoped to scholiq', async ({
 		loggedInPage: page,
 	}) => {
@@ -52,7 +52,7 @@ test.describe('avg-verwerkingsregister — AVG Art. 30 compliance section', () =
 		}
 	})
 
-	// @e2e openspec/specs/avg-verwerkingsregister/spec.md#fresh-install-seeds-the-register-as-drafts
+	// @e2e openspec/specs/avg-verwerkingsregister/spec.md#scenario-fresh-install-seeds-the-register-as-drafts
 	test('controller identity & accountability deep-link is offered, not blocked', async ({
 		loggedInPage: page,
 	}) => {

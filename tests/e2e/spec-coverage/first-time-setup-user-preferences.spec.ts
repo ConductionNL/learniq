@@ -5,7 +5,7 @@
  * Gate-19 e2e coverage: the page carries the reader's stored preferences.
  *
  * Covers:
- *   @e2e openspec/specs/first-time-setup/spec.md#stored-preferences-travel-with-the-page
+ *   @e2e openspec/specs/first-time-setup/spec.md#scenario-stored-preferences-travel-with-the-page
  *
  * @spec openspec/specs/first-time-setup/spec.md
  */
@@ -20,7 +20,7 @@ const STORED = { cn_date_display: 'relative', cn_landing_page: 'ag-landing' }
 const CARRIED = { cndatedisplay: 'relative', cnlandingpage: 'ag-landing' }
 
 test.describe('first-time-setup: stored preferences travel with the page', () => {
-	// @e2e openspec/specs/first-time-setup/spec.md#stored-preferences-travel-with-the-page
+	// @e2e openspec/specs/first-time-setup/spec.md#scenario-stored-preferences-travel-with-the-page
 	test('stored-preferences-travel-with-the-page: initial state holds them and the shell does not ask the endpoint', async ({
 		loggedInPage: page,
 	}) => {

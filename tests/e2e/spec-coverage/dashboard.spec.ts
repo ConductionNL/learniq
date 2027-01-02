@@ -9,8 +9,8 @@
  *     instructor-sees-the-teacher-dashboard and multi-role-user-switches-view.
  *     The spec now requires three group-gated menu items and no in-page role
  *     switcher, and no current scenario matches what that test asserts.
- *   @e2e openspec/specs/dashboard/spec.md#single-cndashboardpage-per-route
- *   @e2e openspec/specs/dashboard/spec.md#widgets-declared-on-the-manifest-page
+ *   @e2e openspec/specs/dashboard/spec.md#scenario-single-cndashboardpage-per-route
+ *   @e2e openspec/specs/dashboard/spec.md#scenario-widgets-declared-on-the-manifest-page
  *
  * The role-aware dashboard is a single LearniqDashboards component (one
  * CnDashboardPage) reached from a single "Dashboards" menu entry; it selects the
@@ -31,7 +31,7 @@ const APP_URL = '/index.php/apps/learniq/'
 const LearniqDashboards = APP_URL
 
 test.describe('dashboard — role-aware dashboard surface', () => {
-	// @e2e openspec/specs/dashboard/spec.md#single-cndashboardpage-per-route
+	// @e2e openspec/specs/dashboard/spec.md#scenario-single-cndashboardpage-per-route
 	test('single-cndashboardpage-per-route: no dashboard-in-dashboard nesting', async ({
 		loggedInPage: page,
 	}) => {
@@ -65,7 +65,7 @@ test.describe('dashboard — role-aware dashboard surface', () => {
 		expect(exactDashboardHeadings).toBeLessThan(3)
 	})
 
-	// @e2e openspec/specs/dashboard/spec.md#widgets-declared-on-the-manifest-page
+	// @e2e openspec/specs/dashboard/spec.md#scenario-widgets-declared-on-the-manifest-page
 	test('widgets-declared-on-the-manifest-page: manifest dashboard page declares per-widget slots', async ({
 		loggedInPage: page,
 	}) => {
