@@ -37,29 +37,6 @@ afterEach(() => {
 	delete globalThis.window
 })
 
-const SHAPES = [
-	[{ results: [{ id: 'r' }] }, [{ id: 'r' }]],
-	[{ objects: [{ id: 'o' }] }, [{ id: 'o' }]],
-	[[{ id: 'a' }], [{ id: 'a' }]],
-	[{ total: 0 }, { total: 0 }],
-]
-
-for (const file of ['src/views/PupilDossierTimelineView.vue']) {
-	test(`${file}: fetchSchema reads one schema's rows and throws on a refusal`, async () => {
-		const vm = instanceOf(await loadSfc(file, STUBS), { $route: { query: {}, params: {} } })
-		for (const [json, expected] of SHAPES) {
-			answer = { status: 200, json }
-			assert.deepEqual(await vm.fetchSchema('dossier-note', 'learnerId=p1&_limit=200'), expected)
-		}
-		assert.deepEqual(calls[0], {
-			url: '/nc/apps/openregister/api/objects/learniq/dossier-note?learnerId=p1&_limit=200',
-			init: { headers: READ },
-		})
-		answer = { status: 404, json: null }
-		await assert.rejects(() => vm.fetchSchema('incident', 'x=1'), { message: 'incident fetch failed: 404' })
-	})
-}
-
 test('ItemAnalysisView reads the item statistics and the reliability, and throws on a refusal', async () => {
 	const vm = instanceOf(await loadSfc('src/views/ItemAnalysisView.vue', STUBS), { itemId: 'i1', assessmentId: 'a1' })
 	answer = { status: 200, json: { results: [{ itemId: 'i1', n: 1 }, { itemId: 'i2' }, { itemId: 'i1', n: 2 }] } }

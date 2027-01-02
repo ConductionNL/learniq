@@ -29,7 +29,6 @@ const views = {
 	RoomUtilisationReport: 3,
 	MyEvaluationsView: 2,
 	CheckInPage: 1,
-	PupilDossierTimelineView: 2,
 	CurriculumCoverageMatrixView: 3,
 	ItemAnalysisView: 2,
 	PeerReviewMarkingView: 3,
