@@ -4813,10 +4813,48 @@
 		{
 			"id": "ContactHoursReport",
 			"route": "/reports/contact-hours",
-			"type": "custom",
+			"type": "reports",
 			"title": "Contact hours",
-			"component": "ContactHoursReport",
-			"_note": "timetabling-contact-hours: GET /api/reports/contact-hours behind report.contact-hours; opened from the Reports page card (category attendance)."
+			"_note": "timetabling-contact-hours, declared since learniq#4622: GET /api/reports/contact-hours behind report.contact-hours (the rights check stays on the endpoint); opened from the Reports page card (category attendance). The window is the grid's dateRange, the per-group tables with the learner list are the app-registered widget type contact-hours-cohorts (no library widget nests a table per group), and Export CSV is a header action whose registry handler downloads what that widget shows.",
+			"config": {
+				"headerActions": [
+					{
+						"id": "export-csv",
+						"label": "Export CSV",
+						"handler": "exportContactHours"
+					}
+				],
+				"headerButtons": [
+					{
+						"label": "Export CSV",
+						"action": "export-csv",
+						"icon": "Download"
+					}
+				],
+				"widgetsSection": {
+					"title": "Contact hours",
+					"description": "Per group and course the contact hours owed by the hour plan, the hours given and the hours each learner attended.",
+					"dateRange": {
+						"enabled": true,
+						"persistKey": "learniq.contactHours.range",
+						"default": {
+							"preset": "last-90"
+						}
+					}
+				},
+				"widgets": [
+					{
+						"id": "contact-hours-cohorts",
+						"type": "contact-hours-cohorts",
+						"title": "Per group",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/reports/contact-hours"
+							}
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": "TimetableConflicts",

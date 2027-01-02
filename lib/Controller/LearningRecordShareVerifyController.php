@@ -116,6 +116,20 @@ class LearningRecordShareVerifyController extends Controller {
 	}//end registerFailedVerification()
 
 
+	/**
+	 * The reason a share id that resolves to nothing is denied with.
+	 *
+	 * @var string
+	 */
+	private const REASON_UNKNOWN = 'unknown';
+
+	/**
+	 * The reason a share whose record cannot be read or trusted is denied with.
+	 *
+	 * @var string
+	 */
+	private const REASON_UNREADABLE = 'unreadable';
+
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const SHARE_SCHEMA = 'learning-record-share';
 	private const EXPORT_SCHEMA = 'learning-record-export';
@@ -148,13 +162,14 @@ class LearningRecordShareVerifyController extends Controller {
 	 *
 	 * @param string $id LearningRecordShare UUID.
 	 *
-	 * @return JSONResponse `{valid: true, bundle: {...}}` on success, `{valid: false, reason}` otherwise.
+	 * @return JSONResponse `{valid: true, bundle: {...}}` on success, 404 with `{reason}` (expired, revoked, unreadable or unknown) on every denial.
 	 *
 	 * @NoCSRFRequired
 	 * @PublicPage
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-valid-unexpired-share-resolves-to-the-shared-bundle
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-an-expired-share-is-denied-even-though-its-lifecycle-is-still-active
+	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-a-public-verification-page-resolves-an-active-unexpired-share-and-denies-otherwise
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
@@ -166,18 +181,34 @@ class LearningRecordShareVerifyController extends Controller {
 			// A share UUID that resolves to nothing is a guess. Enumerating
 			// these would leak which learners have shared which records.
 			$this->registerFailedVerification();
-			return new JSONResponse(['valid' => false, 'reason' => 'not_found'], 404);
+			return new JSONResponse(['reason' => self::REASON_UNKNOWN], 404);
 		}
 
 		$verification = $this->verifyShare(share: $share);
 		if ($verification->reason !== null) {
-			return new JSONResponse(['valid' => false, 'reason' => $verification->reason], 200);
+			return new JSONResponse(['reason' => $this->publicReason(reason: $verification->reason)], 404);
 		}
 
 		$this->stampAccess(share: $share);
 
 		return new JSONResponse(['valid' => true, 'bundle' => $verification->bundle], 200);
 	}//end verify()
+
+	/**
+	 * The reason a denial is answered with: revoked, expired, unreadable (no export, no readable
+	 * bundle or a bad signature) or unknown.
+	 *
+	 * @param string $reason The check's own refusal reason.
+	 *
+	 * @return string One of revoked, expired, unreadable.
+	 */
+	private function publicReason(string $reason): string {
+		if ($reason === 'revoked' || $reason === 'expired') {
+			return $reason;
+		}
+
+		return self::REASON_UNREADABLE;
+	}//end publicReason()
 
 	/**
 	 * Verify a found share: not revoked, not expired, its export found, and
