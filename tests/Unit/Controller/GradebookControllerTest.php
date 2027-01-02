@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -101,15 +102,17 @@ class GradebookControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(static fn (string $uid): ?string => ($uid === 'anna' ? 'Anna de Vries' : null));
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 
 		return new GradebookController(
 			request: $request,
+			l10n: $l10n,
 			userSession: $session,
-			users: $users,
 			objects: $objects,
-			matrix: new GradebookMatrix(),
+			matrix: new GradebookMatrix(users: $users),
 			entryBody: new GradebookEntryBody(),
 		);
 	}//end controller()
@@ -125,20 +128,20 @@ class GradebookControllerTest extends TestCase {
 	}//end testSignedOutIs401AndAnUnknownPlanIs404()
 
 	/**
-	 * The cells carry names, the published mark read only and the concept mark editable.
+	 * The cells carry the names and each learner's live mark.
 	 *
 	 * @return void
 	 */
-	public function testCellsCarryNamesAndFlagPublishedMarks(): void {
+	public function testCellsCarryNamesAndMarks(): void {
 		$data = $this->controller(userId: 'teacher')->cells(cohortId: 'co1', planId: 'p1')->getData();
 
 		self::assertSame([['id' => 'anna', 'label' => 'Anna de Vries'], ['id' => 'bob', 'label' => 'bob']], $data['rows']);
-		self::assertSame([['id' => 'c1', 'label' => 'Exam']], $data['columns']);
+		self::assertSame([['key' => 'c1', 'label' => 'Exam']], $data['columns']);
 		self::assertSame(
-			[['row' => 'anna', 'column' => 'c1', 'value' => 8.0, 'readOnly' => true], ['row' => 'bob', 'column' => 'c1', 'value' => 5.0, 'readOnly' => false]],
+			['anna' => ['c1' => 8.0], 'bob' => ['c1' => 5.0]],
 			$data['cells']
 		);
-	}//end testCellsCarryNamesAndFlagPublishedMarks()
+	}//end testCellsCarryNamesAndMarks()
 
 	/**
 	 * A typed mark on a concept entry updates that entry; the grader is the caller.
@@ -165,7 +168,9 @@ class GradebookControllerTest extends TestCase {
 	public function testAPublishedMarkIsRefused(): void {
 		$controller = $this->controller(userId: 'teacher', params: ['row' => 'anna', 'column' => 'c1', 'value' => '3']);
 
-		self::assertSame(Http::STATUS_CONFLICT, $controller->save(cohortId: 'co1', planId: 'p1')->getStatus());
+		$response = $controller->save(cohortId: 'co1', planId: 'p1');
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		self::assertSame('This mark is published. Revise it on the grade itself.', $response->getData()['error']);
 		self::assertSame(8, $this->store->rows['grade-entry'][0]['value']);
 	}//end testAPublishedMarkIsRefused()
 

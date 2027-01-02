@@ -5,9 +5,8 @@
  *
  * Builds the rows, columns and cells the data-matrix page widget reads for
  * one cohort and one curriculum plan: a row per learner of the cohort, a
- * column per plan component, a cell per learner and component that holds the
- * live grade entry's mark. A published mark is flagged read only, so the
- * page cannot overwrite it.
+ * column per plan component, and the live grade entry's mark per learner and
+ * component, in the shape the widget reads: `cells[rowId][columnKey]`.
  *
  * @category Service
  * @package  OCA\Learniq\Service
@@ -29,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
+use OCP\IUserManager;
+
 /**
  * The gradebook as rows, columns and cells.
  *
@@ -36,7 +37,17 @@ namespace OCA\Learniq\Service;
  */
 class GradebookMatrix {
 
-	private const PUBLISHED = 'published';
+	/**
+	 * Constructor.
+	 *
+	 * @param IUserManager $users Learner display names.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly IUserManager $users,
+	) {
+	}//end __construct()
 
 	/**
 	 * Lifecycle states whose entry no longer counts as the learner's mark.
@@ -49,17 +60,16 @@ class GradebookMatrix {
 	 * @param list<mixed>                $learnerIds The cohort's learner user ids.
 	 * @param list<array<string, mixed>> $components The plan's components.
 	 * @param list<array<string, mixed>> $entries    The grade entries of the cohort and plan.
-	 * @param array<string, string>      $names      Display names by user id.
 	 *
-	 * @return array{rows: list<array<string, mixed>>, columns: list<array<string, mixed>>, cells: list<array<string, mixed>>}
+	 * @return array{rows: list<array<string, mixed>>, columns: list<array<string, mixed>>, cells: array<string, array<string, float|null>>}
 	 *
 	 * @spec openspec/changes/declarative-pages-mixed-gradebook-view/specs/grading/spec.md
 	 */
-	public function build(array $learnerIds, array $components, array $entries, array $names): array {
+	public function build(array $learnerIds, array $components, array $entries): array {
 		$index = $this->liveEntries(entries: $entries);
 		$rows = [];
 		foreach (array_values(array_unique(array_filter($learnerIds, 'is_string'))) as $learnerId) {
-			$name = (string)($names[$learnerId] ?? '');
+			$name = (string)($this->users->getDisplayName(uid: $learnerId) ?? '');
 			$rows[] = ['id' => $learnerId, 'label' => $this->orElse(value: $name, fallback: $learnerId)];
 		}
 
@@ -71,7 +81,7 @@ class GradebookMatrix {
 			}
 
 			$label = (string)($component['label'] ?? '');
-			$columns[] = ['id' => $key, 'label' => $this->orElse(value: $label, fallback: $key)];
+			$columns[] = ['key' => $key, 'label' => $this->orElse(value: $label, fallback: $key)];
 		}
 
 		return ['rows' => $rows, 'columns' => $columns, 'cells' => $this->cells(rows: $rows, columns: $columns, index: $index)];
@@ -114,30 +124,23 @@ class GradebookMatrix {
 	}//end liveEntries()
 
 	/**
-	 * One cell per row and column; an empty one has no value and is editable.
+	 * The mark of each row and column; an empty cell is null.
 	 *
 	 * @param list<array<string, mixed>>         $rows    The rows.
 	 * @param list<array<string, mixed>>         $columns The columns.
 	 * @param array<string, array<string, mixed>> $index   The live entries.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return array<string, array<string, float|null>>
 	 */
 	private function cells(array $rows, array $columns, array $index): array {
 		$cells = [];
 		foreach ($rows as $row) {
 			foreach ($columns as $column) {
-				$entry = $index[$row['id'] . '|' . $column['id']] ?? null;
-				$value = null;
+				$entry = $index[$row['id'] . '|' . $column['key']] ?? null;
+				$cells[$row['id']][$column['key']] = null;
 				if ($entry !== null && is_numeric($entry['value'] ?? null) === true) {
-					$value = (float)$entry['value'];
+					$cells[$row['id']][$column['key']] = (float)$entry['value'];
 				}
-
-				$cells[] = [
-					'row' => $row['id'],
-					'column' => $column['id'],
-					'value' => $value,
-					'readOnly' => $entry !== null && ($entry['lifecycle'] ?? '') === self::PUBLISHED,
-				];
 			}
 		}
 

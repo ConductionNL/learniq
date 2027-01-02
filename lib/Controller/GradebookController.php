@@ -39,8 +39,8 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUserManager;
 use OCP\IUserSession;
 
 /**
@@ -58,8 +58,8 @@ class GradebookController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest          $request     The request.
+	 * @param IL10N             $l10n        Translations for the words a refused save shows.
 	 * @param IUserSession      $userSession The signed-in user.
-	 * @param IUserManager      $users       Learner display names.
 	 * @param ObjectService     $objects     OpenRegister object access.
 	 * @param GradebookMatrix   $matrix      Rows, columns and cells.
 	 * @param GradebookEntryBody $entryBody  The GradeEntry body of a typed mark.
@@ -68,8 +68,8 @@ class GradebookController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
+		private readonly IL10N $l10n,
 		private readonly IUserSession $userSession,
-		private readonly IUserManager $users,
 		private readonly ObjectService $objects,
 		private readonly GradebookMatrix $matrix,
 		private readonly GradebookEntryBody $entryBody,
@@ -100,17 +100,11 @@ class GradebookController extends Controller {
 		}
 
 		$learnerIds = array_values(array_filter(($cohort['learnerIds'] ?? []), 'is_string'));
-		$names = [];
-		foreach ($learnerIds as $learnerId) {
-			$names[$learnerId] = (string)($this->users->getDisplayName(uid: $learnerId) ?? '');
-		}
-
 		return new JSONResponse(
 			data: $this->matrix->build(
 				learnerIds: $learnerIds,
 				components: array_values(array_filter(($plan['components'] ?? []), 'is_array')),
 				entries: $this->entries(cohortId: $cohortId, planId: $planId),
-				names: $names,
 			)
 		);
 	}//end cells()
@@ -148,13 +142,19 @@ class GradebookController extends Controller {
 			raw: $this->request->getParam('value', '')
 		);
 		if ($cell === null) {
-			return new JSONResponse(data: ['error' => 'invalid_mark'], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(
+				data: ['error' => $this->l10n->t('Type a number as the mark.')],
+				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
+			);
 		}
 
 		$entries = $this->entries(cohortId: $cohortId, planId: $planId);
 		$existing = $this->existing(entries: $entries, learnerId: $learnerId, componentId: (string)$cell['component']['componentId']);
 		if ($existing !== null && ($existing['lifecycle'] ?? '') === 'published') {
-			return new JSONResponse(data: ['error' => 'published'], statusCode: Http::STATUS_CONFLICT);
+			return new JSONResponse(
+				data: ['error' => $this->l10n->t('This mark is published. Revise it on the grade itself.')],
+				statusCode: Http::STATUS_CONFLICT
+			);
 		}
 
 		$body = $this->entryBody->build(

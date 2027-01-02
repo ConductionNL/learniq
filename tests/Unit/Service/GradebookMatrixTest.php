@@ -4,8 +4,8 @@
  * Learniq GradebookMatrix tests
  *
  * Pins how a cohort and plan become the rows, columns and cells of the
- * gradebook page: learners as rows, plan components as columns, superseded
- * entries left out and a published mark read only.
+ * gradebook page: learners as rows, plan components as columns, and superseded
+ * entries left out.
  *
  * @category Test
  * @package  OCA\Learniq\Tests\Unit\Service
@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\GradebookMatrix;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,50 +37,51 @@ use PHPUnit\Framework\TestCase;
 class GradebookMatrixTest extends TestCase {
 
 	/**
+	 * The matrix over a user directory that knows Anna only.
+	 *
+	 * @return GradebookMatrix
+	 */
+	private function matrix(): GradebookMatrix {
+		$users = $this->createStub(IUserManager::class);
+		$users->method('getDisplayName')->willReturnCallback(static fn (string $uid): ?string => ($uid === 'anna' ? 'Anna de Vries' : null));
+
+		return new GradebookMatrix(users: $users);
+	}//end matrix()
+
+	/**
 	 * Rows follow the learners and take their names, columns follow the components.
 	 *
 	 * @return void
 	 */
 	public function testRowsAndColumnsFollowTheCohortAndPlan(): void {
-		$matrix = (new GradebookMatrix())->build(
+		$matrix = $this->matrix()->build(
 			learnerIds: ['anna', 'bob', 'anna', 7],
 			components: [['componentId' => 'c1', 'label' => 'Exam'], ['componentId' => 'c2'], ['label' => 'no id']],
 			entries: [],
-			names: ['anna' => 'Anna de Vries', 'bob' => ''],
 		);
 
 		$this->assertSame([['id' => 'anna', 'label' => 'Anna de Vries'], ['id' => 'bob', 'label' => 'bob']], $matrix['rows']);
-		$this->assertSame([['id' => 'c1', 'label' => 'Exam'], ['id' => 'c2', 'label' => 'c2']], $matrix['columns']);
-		$this->assertCount(4, $matrix['cells']);
+		$this->assertSame([['key' => 'c1', 'label' => 'Exam'], ['key' => 'c2', 'label' => 'c2']], $matrix['columns']);
+		$this->assertSame(['anna' => ['c1' => null, 'c2' => null], 'bob' => ['c1' => null, 'c2' => null]], $matrix['cells']);
 	}//end testRowsAndColumnsFollowTheCohortAndPlan()
 
 	/**
-	 * A concept mark is editable, a published one is read only, an empty cell has no value.
+	 * Each cell holds its live mark as a number; an empty cell is null.
 	 *
 	 * @return void
 	 */
-	public function testPublishedMarksAreReadOnlyAndEmptyCellsAreOpen(): void {
-		$matrix = (new GradebookMatrix())->build(
-			learnerIds: ['anna', 'bob'],
+	public function testCellsHoldTheLiveMarkAsANumber(): void {
+		$matrix = $this->matrix()->build(
+			learnerIds: ['anna', 'bob', 'cy'],
 			components: [['componentId' => 'c1']],
 			entries: [
 				['learnerId' => 'anna', 'componentId' => 'c1', 'value' => '7.5', 'lifecycle' => 'published'],
 				['learnerId' => 'bob', 'componentId' => 'c1', 'value' => 6, 'lifecycle' => 'concept'],
 			],
-			names: [],
 		);
 
-		$this->assertSame(
-			[
-				['row' => 'anna', 'column' => 'c1', 'value' => 7.5, 'readOnly' => true],
-				['row' => 'bob', 'column' => 'c1', 'value' => 6.0, 'readOnly' => false],
-			],
-			$matrix['cells'],
-		);
-
-		$empty = (new GradebookMatrix())->build(learnerIds: ['cy'], components: [['componentId' => 'c1']], entries: [], names: []);
-		$this->assertSame([['row' => 'cy', 'column' => 'c1', 'value' => null, 'readOnly' => false]], $empty['cells']);
-	}//end testPublishedMarksAreReadOnlyAndEmptyCellsAreOpen()
+		$this->assertSame(['anna' => ['c1' => 7.5], 'bob' => ['c1' => 6.0], 'cy' => ['c1' => null]], $matrix['cells']);
+	}//end testCellsHoldTheLiveMarkAsANumber()
 
 	/**
 	 * A revised or invalidated entry does not count; the entry after it does.
@@ -87,7 +89,7 @@ class GradebookMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testSupersededEntriesAreIgnored(): void {
-		$matrix = (new GradebookMatrix())->build(
+		$matrix = $this->matrix()->build(
 			learnerIds: ['anna'],
 			components: [['componentId' => 'c1']],
 			entries: [
@@ -95,10 +97,8 @@ class GradebookMatrixTest extends TestCase {
 				['learnerId' => 'anna', 'componentId' => 'c1', 'value' => 5, 'lifecycle' => 'invalidated'],
 				['learnerId' => 'anna', 'componentId' => 'c1', 'value' => 8, 'lifecycle' => 'concept'],
 			],
-			names: [],
 		);
 
-		$this->assertSame(8.0, $matrix['cells'][0]['value']);
-		$this->assertFalse($matrix['cells'][0]['readOnly']);
+		$this->assertSame(8.0, $matrix['cells']['anna']['c1']);
 	}//end testSupersededEntriesAreIgnored()
 }//end class
