@@ -115,3 +115,28 @@ export function weekdayHourShares(section, capacity) {
 			}),
 		}))
 }
+
+/**
+ * The engine's rows per room with the occupancy rate added, most used first.
+ *
+ * The rate is the minutes in use over the open minutes of the period (from
+ * GET /api/reports/room-use/open-hours), rounded to three decimals as the old
+ * report did; it is null when the period has no open hours.
+ *
+ * @param {Array<{roomId: string, minutesInUse: number}>} rows The rows from roomUseRows.
+ * @param {number} openHoursPerRoom The open hours per room of the period.
+ * @return {Array<object>} The rows with `occupancy`, sorted by it, highest first.
+ * @spec openspec/changes/room-use-engine-template/proposal.md
+ */
+export function withOccupancy(rows, openHoursPerRoom) {
+	const openMinutes = Math.round(Number(openHoursPerRoom) * 60)
+	return rows
+		.map((row) => ({
+			...row,
+			occupancy:
+				openMinutes > 0
+					? Math.round((row.minutesInUse / openMinutes) * 1000) / 1000
+					: null,
+		}))
+		.sort((a, b) => (b.occupancy ?? 0) - (a.occupancy ?? 0))
+}

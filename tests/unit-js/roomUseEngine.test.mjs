@@ -13,6 +13,7 @@ import {
 	roomUseRequest,
 	roomUseRows,
 	weekdayHourShares,
+	withOccupancy,
 } from '../../src/utils/roomUseEngine.js'
 
 test('the request names the template, the json format and the period', () => {
@@ -144,4 +145,28 @@ test('a room kind and a building are passed as the template parameters of the sa
 	assert.equal(body.roomKind, 'lab')
 	assert.equal(body.building, 'B1')
 	assert.equal('roomId' in body, false)
+})
+
+test('occupancy is minutes in use over the open minutes, most used first', () => {
+	const rows = withOccupancy(
+		[
+			{ roomId: 'r-lab', minutesInUse: 120 },
+			{ roomId: 'r-gym', minutesInUse: 480 },
+		],
+		36,
+	)
+	assert.deepEqual(
+		rows.map((row) => [row.roomId, row.occupancy]),
+		[
+			['r-gym', Math.round((8 / 36) * 1000) / 1000],
+			['r-lab', Math.round((2 / 36) * 1000) / 1000],
+		],
+	)
+})
+
+test('a period without open hours has no occupancy', () => {
+	assert.equal(
+		withOccupancy([{ roomId: 'r', minutesInUse: 60 }], 0)[0].occupancy,
+		null,
+	)
 })
