@@ -107,6 +107,9 @@ class SchemaSlugRegressionTest extends TestCase {
 				continue;
 			}
 
+			// A translation key such as $this->l10n->t('Course') is a label, not a schema slug.
+			$contents = (string) preg_replace("/->t\\(\\s*'[^']*'/", '->t(', $contents);
+
 			// Match the PascalCase name as a single-quoted PHP string literal.
 			// Pattern: (?<![A-Za-z\\]) to avoid matching inside namespaces or classnames.
 			$pattern = "/'" . preg_quote($forbidden, '/') . "'/";
