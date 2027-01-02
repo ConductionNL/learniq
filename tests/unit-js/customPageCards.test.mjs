@@ -56,7 +56,6 @@ const views = {
 	CohortGradebookView: 1,
 	CourseBuilder: 3,
 	CoursePreviewView: 1,
-	GradeImpactDetail: 4,
 	HourPlanEditor: 2,
 	ItemAuthorView: 2,
 	LeaderboardView: 1,

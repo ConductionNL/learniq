@@ -227,9 +227,10 @@ const FlowDetailSidebar = lazyComponent(
 	() => import('./views/flows/FlowDetailSidebar.vue'),
 	'FlowDetailSidebar',
 )
-const GradeImpactDetail = lazyComponent(
-	() => import('./views/GradeImpactDetail.vue'),
-	'GradeImpactDetail',
+// declarative-pages-g1-1-grade-impact-detail: body section on GradeImpactDetail.
+const GradeImpact = lazyComponent(
+	() => import('./components/sections/GradeImpact.vue'),
+	'GradeImpact',
 )
 // learning-progress-and-analytics: cohort x period grade-trend heat map —
 // the one genuine new custom view this change adds.
@@ -650,7 +651,6 @@ export default {
 	MyEvaluationsView: page(MyEvaluationsView),
 	CurriculumCoverageMatrixView: page(CurriculumCoverageMatrixView),
 	ExternalTrainingBulkRecordView: page(ExternalTrainingBulkRecordView),
-	GradeImpactDetail: page(GradeImpactDetail),
 	GroupTrendHeatmap: page(GroupTrendHeatmap),
 	HourPlanEditor: page(HourPlanEditor),
 	RoomUtilisationReport: page(RoomUtilisationReport),
@@ -783,6 +783,11 @@ export default {
 		kind: 'section',
 		component: EnrolmentForecastView,
 		_note: 'Body section of the declarative type:"dashboard" EnrolmentForecast page (timetabling-enrolment-forecast): the scenario picker, the editable rates and intake matrices, the compute action and the forecast tables. A section because the scenario is one editable record whose compute action posts it and rereads it, which no stat, chart or table widget expresses.',
+	},
+	GradeImpact: {
+		kind: 'section',
+		component: GradeImpact,
+		_note: 'Body section of the declared GradeImpactDetail page: the effective weight and points of one grade entry, the average of its period, the learner\'s final grade and a what-if forecast that is never saved. A section because these are computed in the browser over other grade entries, the curriculum plan and the final grade, which no field or table widget expresses.',
 	},
 	AssignmentHandInStatus: {
 		kind: 'section',
