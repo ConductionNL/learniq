@@ -298,12 +298,33 @@ class PublicTestScheduleIndex {
 		$weights = [];
 		foreach ((array)($plan['components'] ?? []) as $entry) {
 			if (is_array($entry) === true && ($entry['componentId'] ?? null) === $component && is_numeric($entry['weight'] ?? null) === true) {
-				$weights[] = $entry['weight'] + 0;
+				$weights[] = self::numberOf(weight: $entry['weight']);
 			}
 		}
 
 		return $weights;
 	}//end componentWeights()
+
+	/**
+	 * A numeric weight as a number: an int or float as given, a numeric string as the int
+	 * or float it spells.
+	 *
+	 * @param int|float|string $weight A value is_numeric() accepted.
+	 *
+	 * @return float|int
+	 */
+	private static function numberOf(int|float|string $weight): float|int {
+		if (is_string($weight) === false) {
+			return $weight;
+		}
+
+		$asInt = filter_var($weight, FILTER_VALIDATE_INT);
+		if ($asInt !== false) {
+			return $asInt;
+		}
+
+		return (float)$weight;
+	}//end numberOf()
 
 	/**
 	 * One row of a schema by id, or [] when there is none.
