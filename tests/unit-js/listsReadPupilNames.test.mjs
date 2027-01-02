@@ -211,9 +211,14 @@ test('a failing batch read still names every pupil by its own read', async () =>
 
 // --- the manifest -------------------------------------------------------
 
+// Lists pupils see. They are not staff lists, and the leaderboard's projection
+// deliberately carries the id only, so pupils do not learn each other's names
+// (openspec/changes/archive/2026-07-16-engagement-gamification/design.md).
+const PUPIL_FACING = new Set(['LeaderboardView/leaderboard-rankings'])
+
 test('no staff list shows a bare learner id', () => {
 	const bare = []
-	for (const list of allLists()) {
+	for (const list of allLists().filter((l) => !PUPIL_FACING.has(l.where))) {
 		for (const c of list.columns || []) {
 			if (!LEARNER_KEYS.includes(keyOf(c))) {
 				continue

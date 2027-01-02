@@ -253,9 +253,9 @@ const ItemAuthorView = lazyComponent(
 // engagement-gamification: the one genuine new custom view this change adds —
 // the opt-in, opt-out-respecting leaderboard ranking (LeaderboardController's
 // response); every other engagement object is a declarative manifest page.
-const LeaderboardView = lazyComponent(
-	() => import('./views/LeaderboardView.vue'),
-	'LeaderboardView',
+const LeaderboardOptOutWidget = lazyComponent(
+	() => import('./views/LeaderboardOptOutWidget.vue'),
+	'LeaderboardOptOutWidget',
 )
 // nav-restructure-dashboards (supersedes ADR-044 cards-collapse): the Learning
 // and People groups land on domain dashboards instead of tile-grid card pages.
@@ -652,7 +652,6 @@ export default {
 	RoomUtilisationReport: page(RoomUtilisationReport),
 	ItemAnalysisView: page(ItemAnalysisView),
 	ItemAuthorView: page(ItemAuthorView),
-	LeaderboardView: page(LeaderboardView),
 	LearningRecordImportView: page(LearningRecordImportView),
 	LessonComposer: page(LessonComposer),
 	LessonPlayer: page(LessonPlayer),
@@ -669,6 +668,12 @@ export default {
 	PeerReviewMarkingView: page(PeerReviewMarkingView),
 	// The People dashboard's fast finder (learniq#4154). It searches several
 	// schemas at once and classifies the query, which no built-in widget does.
+	// @custom-widget-ratchet exclude the Leaderboard page became a declared dashboard; the opt-out switch writes a user preference, which no built-in widget does
+	LeaderboardOptOutWidget: {
+		kind: 'widget',
+		component: LeaderboardOptOutWidget,
+		_note: 'The hide-me switch of the declared Leaderboard page (learniq#4628): reads and writes the caller\'s own leaderboardoptout preference through /api/preferences/{key}.',
+	},
 	// @custom-widget-ratchet exclude the People dashboard became a declared page; its finder is the one part no built-in expresses
 	GlobalSearchWidget: {
 		kind: 'widget',

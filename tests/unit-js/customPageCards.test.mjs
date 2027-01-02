@@ -59,7 +59,6 @@ const views = {
 	GradeImpactDetail: 4,
 	HourPlanEditor: 2,
 	ItemAuthorView: 2,
-	LeaderboardView: 1,
 	LearningPlanEditorView: 1,
 	PortfolioBuilder: 3,
 	QtiImportView: 1,
