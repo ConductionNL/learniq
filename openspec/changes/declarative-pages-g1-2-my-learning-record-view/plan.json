@@ -1,0 +1,16 @@
+{
+  "change": "declarative-pages-g1-2-my-learning-record-view",
+  "project": "learniq",
+  "repo": "ConductionNL/learniq",
+  "base_branch": "main",
+  "tracking_issue": 4642,
+  "feature_branch": "feature/4642/declarative-pages-g1-2-my-learning-record-view",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Bump @conduction/nextcloud-vue", "status": "todo"},
+    {"id": 2, "title": "Declare the detail page and aggregate widgets", "status": "todo"},
+    {"id": 3, "title": "Export and share panels", "status": "todo"},
+    {"id": 4, "title": "Delete the hand-written view", "status": "todo"},
+    {"id": 5, "title": "Spec delta and tests", "status": "todo"}
+  ]
+}
