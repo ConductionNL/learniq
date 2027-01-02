@@ -49,7 +49,7 @@ class EnrolmentForecastExportControllerTest extends TestCase {
 	 * @param bool $allowed  Whether the caller holds the forecast action.
 	 * @param bool $signedIn Whether a user is signed in.
 	 *
-	 * @return EnrolmentForecastMatrixController
+	 * @return EnrolmentForecastExportController
 	 */
 	private function controller(bool $allowed=true, bool $signedIn=true): EnrolmentForecastExportController {
 		$session = $this->createMock(IUserSession::class);
