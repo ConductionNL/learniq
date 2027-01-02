@@ -154,15 +154,39 @@ class ProctoringReviewController extends Controller
         }
 
         $session['flags'] = $flags;
-        try {
-            $this->sessions->save(sessionId: $this->queue->idOf(session: $session), session: $session);
-        } catch (Throwable $e) {
-            return $this->error(message: 'The decision was not saved: '.$e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
+        $failed = $this->saveFailure(session: $session);
+        if ($failed !== null) {
+            return $failed;
         }
 
         return new JSONResponse(data: ['flagId' => $decision->flagId, 'reviewDecision' => $decision->decision]);
 
     }//end record()
+
+
+    /**
+     * Save the session; null when it saved, else the error. Only the flag
+     * guard's refusal shows its message; any other failure hides its detail.
+     *
+     * @param array<string, mixed> $session The session with its new flags.
+     *
+     * @return JSONResponse|null The error.
+     */
+    private function saveFailure(array $session): ?JSONResponse
+    {
+        try {
+            $refusal = $this->sessions->saveUnlessRefused(sessionId: $this->queue->idOf(session: $session), session: $session);
+        } catch (Throwable $e) {
+            return $this->error(message: 'The decision was not saved.', status: Http::STATUS_BAD_GATEWAY);
+        }
+
+        if ($refusal !== null) {
+            return $this->error(message: 'The decision was not saved: '.$refusal, status: Http::STATUS_UNPROCESSABLE_ENTITY);
+        }
+
+        return null;
+
+    }//end saveFailure()
 
 
     /**

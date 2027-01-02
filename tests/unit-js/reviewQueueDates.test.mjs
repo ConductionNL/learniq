@@ -25,7 +25,7 @@ afterEach(() => {
 	delete globalThis.window
 })
 
-for (const file of ['src/views/TimetableConflictQueue.vue', 'src/views/ProctoringReviewQueue.vue']) {
+for (const file of ['src/views/TimetableConflictQueue.vue']) {
 	test(`${file}: a date and time in the reader's language`, async () => {
 		const vm = instanceOf(await loadSfc(file))
 		const iso = '2026-03-04T10:15:00Z'

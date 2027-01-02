@@ -1752,6 +1752,7 @@
         "Workaround": "Omweg",
         "Year-End Credit Norm (EC)": "Norm aan het eind van het jaar (EC)",
         "eduPerson Affiliation": "eduPerson-relatie",
+        "Gap": "Ontbreekt",
         "Lesson not found": "Les niet gevonden",
         "Regulation not found": "Verplichting niet gevonden",
         "cohort": "groep",
@@ -2652,7 +2653,8 @@
         ],
         "External id": "Extern id",
         "Last synchronised": "Laatst gesynchroniseerd",
-        "Changes in last sync": "Wijzigingen bij laatste synchronisatie"
+        "Changes in last sync": "Wijzigingen bij laatste synchronisatie",
+        "Only an instructor or compliance officer can review proctoring flags.": "Alleen een docent of compliance officer kan proctoringmarkeringen beoordelen."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

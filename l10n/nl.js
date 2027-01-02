@@ -639,7 +639,6 @@ OC.L10N.register(
         "No widgets configured": "Geen widgets geconfigureerd",
         "Not set": "Niet ingesteld",
         "Not run": "Niet uitgevoerd",
-        "Load": "Laden",
         "Load again": "Opnieuw laden",
         "Load {name}": "{name} laden",
         "Loaded.": "Geladen.",
@@ -9367,6 +9366,14 @@ OC.L10N.register(
         "Feature": "Functie",
         "Flagged {when}": "Gesignaleerd {when}",
         "Gap": "Ontbreekt",
+        "Load": "Laden",
+        "{below} of {total} below the target level": "{below} van {total} onder het streefniveau",
+        "Cohort (id)": "Cohort (id)",
+        "Learner (Nextcloud user id)": "Leerling (Nextcloud-gebruikers-id)",
+        "Programme gaps": "Hiaten in het programma",
+        "Role gaps": "Hiaten in de rol",
+        "Where the cohort is thin": "Waar het cohort zwak is",
+        "Whose skills gap": "Van wie de vaardigheidshiaten",
         "High-scoring group": "Hoogscorende groep",
         "If nothing opened, use the button below.": "Opende er niets? Gebruik dan de knop hieronder.",
         "Information about the current Learniq installation": "Gegevens over deze learniq-installatie",
@@ -11631,7 +11638,11 @@ OC.L10N.register(
         "Your sign-up": "Jouw aanmelding",
         "You are signed up.": "Je bent aangemeld.",
         "Your request is waiting for approval.": "Je aanvraag wacht op goedkeuring.",
-        "You withdrew your sign-up.": "Je aanmelding is ingetrokken."
+        "You withdrew your sign-up.": "Je aanmelding is ingetrokken.",
+        "Minutes in": "Minuten na start",
+        "The flag is allowed.": "De markering is toegestaan.",
+        "The flag is annulled. Annulling a flag does not invalidate the result; use the assessment result page for a next step.": "De markering is geannuleerd. Dat maakt het resultaat niet ongeldig; gebruik de resultaatpagina van de toets voor een volgende stap.",
+        "Only an instructor or compliance officer can review proctoring flags.": "Alleen een docent of compliance officer kan proctoringmarkeringen beoordelen."
     },
     "nplurals=2; plural=(n != 1);"
 )
