@@ -49,6 +49,13 @@ class RoomUseReportTemplateTest extends TestCase {
 	private array $properties;
 
 	/**
+	 * The whole learniq register, for the schemas a relation path reaches.
+	 *
+	 * @var array<string,mixed>
+	 */
+	private array $register = [];
+
+	/**
 	 * Load the fragment and the register schema.
 	 *
 	 * @return void
@@ -58,6 +65,7 @@ class RoomUseReportTemplateTest extends TestCase {
 		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true, 512, JSON_THROW_ON_ERROR);
 		$this->template = $fragment['components']['objects'][0];
 		$this->properties = $register['components']['schemas']['Session']['properties'];
+		$this->register   = $register;
 	}//end setUp()
 
 	/**
@@ -83,6 +91,14 @@ class RoomUseReportTemplateTest extends TestCase {
 		$this->assertSame('Session', $source['schema']);
 		$parameters = array_column($this->template['parameters'], 'name');
 		foreach ($source['filters'] as $property => $filter) {
+			if (str_contains($property, '.') === true) {
+				[$relation, $field] = explode('.', $property, 2);
+				$this->assertSame('Room', ($this->properties[$relation]['$ref'] ?? null), 'A relation path starts at a reference.');
+				$this->assertArrayHasKey($field, $this->register['components']['schemas']['Room']['properties']);
+				$this->assertContains($filter['$param'], $parameters);
+				continue;
+			}
+
 			$this->assertArrayHasKey($property, $this->properties);
 			if (array_key_exists('ne', $filter) === true) {
 				$this->assertContains($filter['ne'], ($this->properties[$property]['enum'] ?? []));

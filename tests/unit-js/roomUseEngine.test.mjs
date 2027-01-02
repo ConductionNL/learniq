@@ -133,3 +133,15 @@ test('a share never passes 1 and no rooms gives 0', () => {
 	assert.equal(weekdayHourShares(section, { rooms: 0 })[0].hours[0].share, 0)
 	assert.deepEqual(weekdayHourShares({}, { rooms: 2 }), [])
 })
+
+test('a room kind and a building are passed as the template parameters of the same name', () => {
+	const body = roomUseRequest({
+		from: 'a',
+		to: 'b',
+		roomKind: 'lab',
+		building: 'B1',
+	})
+	assert.equal(body.roomKind, 'lab')
+	assert.equal(body.building, 'B1')
+	assert.equal('roomId' in body, false)
+})

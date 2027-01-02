@@ -24,6 +24,16 @@
                         "name": "cohortId",
                         "type": "string",
                         "required": false
+                    },
+                    {
+                        "name": "roomKind",
+                        "type": "string",
+                        "required": false
+                    },
+                    {
+                        "name": "building",
+                        "type": "string",
+                        "required": false
                     }
                 ],
                 "dataSource": {
@@ -38,6 +48,12 @@
                         },
                         "lifecycle": {
                             "ne": "cancelled"
+                        },
+                        "roomId.kind": {
+                            "$param": "roomKind"
+                        },
+                        "roomId.buildingCode": {
+                            "$param": "building"
                         }
                     }
                 },

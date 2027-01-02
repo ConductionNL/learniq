@@ -14,9 +14,9 @@ export const ROOM_USE_TEMPLATE = 'room-use'
 const METRIC_KEYS = ['lessons', 'minutesInUse', 'hoursInUse', 'averageLessonMinutes']
 
 /**
- * The body of the engine request for one period and, optionally, one room or cohort.
+ * The body of the engine request for one period and, optionally, one room, cohort, room kind or building.
  *
- * @param {{from: string, to: string, roomId?: string, cohortId?: string}} query The period and filters.
+ * @param {{from: string, to: string, roomId?: string, cohortId?: string, roomKind?: string, building?: string}} query The period and filters.
  * @param {string} [section] The section to read; defaults to `use-per-room`.
  * @return {object} The JSON body for POST /api/reports/generate.
  * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
@@ -31,8 +31,10 @@ export function roomUseRequest(query, section = 'use-per-room') {
 	if (query.roomId) {
 		body.roomId = query.roomId
 	}
-	if (query.cohortId) {
-		body.cohortId = query.cohortId
+	for (const name of ['cohortId', 'roomKind', 'building']) {
+		if (query[name]) {
+			body[name] = query[name]
+		}
 	}
 	return body
 }
