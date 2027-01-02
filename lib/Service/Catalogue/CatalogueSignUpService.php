@@ -191,8 +191,8 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	private function pendingCourseIds(ProgrammeEnrolment $enrolment, string $userId): array {
 		$mine = $this->reader->enrolmentsByCourse(userId: $userId);
 		$pending = [];
-		foreach (array_unique(array_map('strval', (array)($enrolment->programme['courseIds'] ?? []))) as $courseId) {
-			if ($courseId === '' || in_array(($mine[$courseId]['lifecycle'] ?? ''), CatalogueReader::LIVE_STATES, true) === true) {
+		foreach (array_diff(array_unique(array_map('strval', (array)($enrolment->programme['courseIds'] ?? []))), ['']) as $courseId) {
+			if (in_array(($mine[$courseId]['lifecycle'] ?? ''), CatalogueReader::LIVE_STATES, true) === true) {
 				continue;
 			}
 
@@ -450,7 +450,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-course-or-programme-says-whether-learners-may-sign-up
 	 */
 	private function savedUuid(mixed $saved): string {
-		if (is_object($saved) === true && method_exists($saved, 'getUuid') === true) {
+		if (is_callable([$saved, 'getUuid']) === true) {
 			return (string)$saved->getUuid();
 		}
 
