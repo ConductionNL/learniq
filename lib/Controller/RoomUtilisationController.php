@@ -114,11 +114,36 @@ class RoomUtilisationController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function openHoursForPeriod(string $from = '', string $to = ''): JSONResponse {
-		$refusal = $this->refusal(groups: self::READERS);
-		if ($refusal !== null) {
-			return $refusal;
+		$window = $this->guardedWindow(from: $from, to: $to);
+		if ($window instanceof JSONResponse) {
+			return $window;
 		}
 
+		$data = $this->report->openHoursForPeriod(from: $window[0], to: $window[1]);
+		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
+	}//end openHoursForPeriod()
+
+	/**
+	 * The window of a reader, or the answer that refuses the caller.
+	 *
+	 * @param string $from First day, `Y-m-d`.
+	 * @param string $to   Last day, `Y-m-d` (inclusive).
+	 *
+	 * @return array{0:string,1:string}|JSONResponse The window, or the refusal.
+	 */
+	private function guardedWindow(string $from, string $to): array|JSONResponse {
+		return ($this->refusal(groups: self::READERS) ?? $this->window(from: $from, to: $to));
+	}//end guardedWindow()
+
+	/**
+	 * The window a caller asked for, as its first day and the day after its last.
+	 *
+	 * @param string $from First day, `Y-m-d`.
+	 * @param string $to   Last day, `Y-m-d` (inclusive).
+	 *
+	 * @return array{0:string,1:string}|JSONResponse The window, or the 400 for a bad one.
+	 */
+	private function window(string $from, string $to): array|JSONResponse {
 		$start = $this->report->parseDay(day: $from);
 		$last = $this->report->parseDay(day: $to);
 		if ($start === null || $last === null || $last < $start || $start->diff($last)->days > self::MAX_DAYS) {
@@ -128,9 +153,8 @@ class RoomUtilisationController extends Controller {
 			);
 		}
 
-		$data = $this->report->openHoursForPeriod(from: $start->format('Y-m-d'), to: $last->modify('+1 day')->format('Y-m-d'));
-		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
-	}//end openHoursForPeriod()
+		return [$start->format('Y-m-d'), $last->modify('+1 day')->format('Y-m-d')];
+	}//end window()
 
 	/**
 	 * The opening hours the report counts from.

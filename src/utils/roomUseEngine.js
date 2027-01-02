@@ -28,7 +28,7 @@ const METRIC_KEYS = [
  * @param {{from: string, to: string, roomId?: string, cohortId?: string, roomKind?: string, building?: string}} query The period and filters.
  * @param {string} [section] One section to read; all of them when left out.
  * @return {object} The JSON body for POST /apps/openregister/api/reports/generate.
- * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
+ * @spec openspec/changes/room-use-engine-template/specs/school-structure/spec.md
  */
 export function roomUseRequest(query, section) {
 	const body = {
@@ -40,12 +40,25 @@ export function roomUseRequest(query, section) {
 	if (section) {
 		body.section = section
 	}
+	body.parameters = filterParameters(query)
+	return body
+}
+
+/**
+ * The filters a query names, as the template's parameters.
+ *
+ * @param {object} query The period and filters.
+ * @return {object} The parameters that are set.
+ * @spec openspec/changes/room-use-engine-template/specs/school-structure/spec.md
+ */
+function filterParameters(query) {
+	const parameters = {}
 	for (const name of ['roomId', 'cohortId', 'roomKind', 'building']) {
 		if (query[name]) {
-			body.parameters[name] = query[name]
+			parameters[name] = query[name]
 		}
 	}
-	return body
+	return parameters
 }
 
 /**
@@ -66,7 +79,7 @@ export function sectionOf(document, key) {
  *
  * @param {object} section The section block the engine answered with.
  * @return {Array<{roomId: string, lessons: number, minutesInUse: number, hoursInUse: number, averageLessonMinutes: number, averageGroupSize: number}>} One row per room, in the engine's order.
- * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
+ * @spec openspec/changes/room-use-engine-template/specs/school-structure/spec.md
  */
 export function roomUseRows(section) {
 	const rows = section?.table?.rows
@@ -94,7 +107,7 @@ const PIVOT_TOTAL = 'Total'
  *
  * @param {object} section The section block the engine answered with.
  * @return {number} The number of lessons without a room, 0 when the engine gave none.
- * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
+ * @spec openspec/changes/room-use-engine-template/specs/school-structure/spec.md
  */
 export function lessonsWithoutRoom(section) {
 	const group = Array.isArray(section?.groups) ? section.groups[0] : null
@@ -112,7 +125,7 @@ export function lessonsWithoutRoom(section) {
  * @param {object} section The section block the engine answered with.
  * @param {{rooms: number, days?: number|function(number): number}} capacity How many rooms are shown, and how many of each weekday the period holds (one number, or a function of the weekday).
  * @return {Array<{weekday: number, hours: Array<{hour: number, share: number}>}>} One entry per weekday, in the engine's order.
- * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
+ * @spec openspec/changes/room-use-engine-template/specs/school-structure/spec.md
  */
 export function weekdayHourShares(section, capacity) {
 	const columns = section?.table?.columns
@@ -197,17 +210,10 @@ export function roomUseReport(parts) {
 	const openHours = Number(parts.openHours?.openHoursPerRoom) || 0
 	const rows = withOccupancy(
 		kept.map((room) => {
-			const id = String(room.id ?? room.uuid ?? room['@self']?.id ?? '')
-			const row = used.get(id)
+			const row = used.get(roomKey(room))
 			return {
-				roomId: id,
-				name: String(room.name ?? ''),
-				code: room.code ?? null,
-				kind: room.kind ?? null,
-				buildingCode: room.buildingCode ?? null,
-				capacity: room.capacity ?? null,
-				minutesInUse: row ? row.minutesInUse : 0,
-				hoursInUse: row ? Math.round((row.minutesInUse / 60) * 10) / 10 : 0,
+				...roomIdentity(room),
+				...rowUsage(row),
 				hoursOpen: openHours,
 				fill: fillOf(row, room.capacity),
 			}
@@ -229,6 +235,44 @@ export function roomUseReport(parts) {
 		openHoursPerRoom: openHours,
 		teachingDays: Number(parts.openHours?.teachingDays) || 0,
 	}
+}
+
+/**
+ * The key the engine's rows and the room list share.
+ *
+ * @param {object} room The room.
+ * @return {string} The room's id.
+ * @spec openspec/changes/room-use-engine-template/proposal.md
+ */
+function roomKey(room) {
+	return String(room.id ?? room.uuid ?? room['@self']?.id ?? '')
+}
+
+/**
+ * Who a room is: its key, name and the fields that may be missing.
+ *
+ * @param {object} room The room.
+ * @return {object} The identity part of a room's row.
+ * @spec openspec/changes/room-use-engine-template/proposal.md
+ */
+function roomIdentity(room) {
+	const identity = { roomId: roomKey(room), name: String(room.name ?? '') }
+	for (const field of ['code', 'kind', 'buildingCode', 'capacity']) {
+		identity[field] = room[field] ?? null
+	}
+	return identity
+}
+
+/**
+ * The minutes and hours a room is in use, zero without an engine row.
+ *
+ * @param {object|undefined} row The engine's row for the room.
+ * @return {{minutesInUse: number, hoursInUse: number}} The usage.
+ * @spec openspec/changes/room-use-engine-template/proposal.md
+ */
+function rowUsage(row) {
+	const minutes = row ? row.minutesInUse : 0
+	return { minutesInUse: minutes, hoursInUse: Math.round((minutes / 60) * 10) / 10 }
 }
 
 /**

@@ -70,6 +70,21 @@ class RoomUtilisationService implements RoomUtilisationServiceInterface {
 	#[\Override]
 	public function openHoursForPeriod(string $from, string $to): array {
 		$days = $this->teachingDays(window: [$from, $to], settings: $this->openingHours->get());
+		return [
+			'teachingDays' => count($days),
+			'openHoursPerRoom' => round(array_sum(array_column($days, 'minutes')) / 60, 1),
+			'weekdays' => $this->weekdayRanges(days: $days),
+		];
+	}//end openHoursForPeriod()
+
+	/**
+	 * The widest opening hours and the number of teaching days per weekday.
+	 *
+	 * @param array<string,array{weekday:int,opens:int,closes:int,minutes:int}> $days The teaching days.
+	 *
+	 * @return list<array{weekday:int,opens:int,closes:int,days:int}>
+	 */
+	private function weekdayRanges(array $days): array {
 		$weekdays = [];
 		foreach ($days as $day) {
 			$weekday = $day['weekday'];
@@ -80,12 +95,8 @@ class RoomUtilisationService implements RoomUtilisationServiceInterface {
 		}
 
 		ksort($weekdays);
-		return [
-			'teachingDays' => count($days),
-			'openHoursPerRoom' => round(array_sum(array_column($days, 'minutes')) / 60, 1),
-			'weekdays' => array_values($weekdays),
-		];
-	}//end openHoursForPeriod()
+		return array_values($weekdays);
+	}//end weekdayRanges()
 
 	/**
 	 * The teaching days of the window with their opening hours in minutes of the day.
