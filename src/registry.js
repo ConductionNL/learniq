@@ -653,7 +653,6 @@ export default {
 	AdmissionsReviewBoard: page(AdmissionsReviewBoard),
 	AssessmentScoringView: page(AssessmentScoringView),
 	BookConferenceSlotsView: page(BookConferenceSlotsView),
-	ConferenceScheduleBoard: page(ConferenceScheduleBoard),
 	ContactHoursReport: page(ContactHoursReport),
 	CourseBuilder: page(CourseBuilder),
 	CoursePackageImportView: page(CoursePackageImportView),
@@ -782,6 +781,11 @@ export default {
 	// --- Body sections (manifest `config.bodyWidgets`), resolved by
 	//     CnBodySections. Not grid widgets, so not counted by the
 	//     custom-widget ratchet. ---
+	ConferenceScheduleBoard: {
+		kind: 'section',
+		component: ConferenceScheduleBoard,
+		_note: 'Body section of the declarative type:"dashboard" ConferenceScheduleBoard page (parent-conferences): the waitlisted signups of a selected round with their unmet teacher request, the manual slot action and the regenerate trigger. A section because the round picker, the waitlist and the two writes act on one round together, which no stat, chart or table widget expresses.',
+	},
 	AssignmentHandInStatus: {
 		kind: 'section',
 		component: AssignmentHandInStatus,

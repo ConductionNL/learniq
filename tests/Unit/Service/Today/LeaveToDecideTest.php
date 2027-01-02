@@ -90,6 +90,7 @@ class LeaveToDecideTest extends TestCase {
 	 * answer says how many wait.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-two-requests-wait-for-jeroen-smit
 	 */
 	public function testTheBoardsTwoRequestsTheOneToDecideFirstOnTop(): void {
 		$profiles = [

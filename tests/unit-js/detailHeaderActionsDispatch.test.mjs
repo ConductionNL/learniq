@@ -83,6 +83,7 @@ function run(action) {
 const detailActions = manifest.pages
 	.filter((p) => p.type === 'detail')
 	.flatMap((p) => (p.config?.headerActions ?? []).map((a) => ({ pageId: p.id, action: a })))
+	.filter(({ action }) => action.href === undefined)
 	.filter(({ action }) => !['api-call', 'open-form', 'toggle', 'open-modal', 'export', 'object-op', 'agent', 'run-node'].includes(action.type))
 
 test('the detail-page header actions under test exist', () => {

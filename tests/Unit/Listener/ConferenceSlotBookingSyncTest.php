@@ -82,6 +82,7 @@ class ConferenceSlotBookingSyncTest extends TestCase {
 	 * slot, while the declined slot keeps who booked it.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-the-teacher-declines-with-a-note
 	 */
 	public function testADeclinedTimeTellsTheParentWhyAndIsFreeAgain(): void {
 		$declined = array_merge($this->bookedSlot(), ['lifecycle' => 'declined', 'declineNote' => 'Ik ben die avond ziek.']);
@@ -311,6 +312,7 @@ class ConferenceSlotBookingSyncTest extends TestCase {
 	 * closed round, or in a round that no longer exists, with the exact refusal.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-late-cancel-is-refused
 	 */
 	public function testEveryLatePortalCancelIsRefusedWithTheSameAnswer(): void {
 		$acknowledged = array_merge($this->bookedSlot(), ['lifecycle' => 'acknowledged']);

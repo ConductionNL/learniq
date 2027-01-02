@@ -725,7 +725,8 @@ test('the full profile is exactly the plain manifest build', () => {
 	// 363 once the screen address page became a dialog (secret-address-card);
 	// 362 once the risk dashboard became the open view of BsaProgressFlags;
 	// 363 with CourseQualityFreeText (declarative-pages-g3-2-course-quality-report).
-	assert.equal(plain.pages.length, 363)
+	// 364 with EnrolmentForecastDetail (declarative-pages-g3-2-enrolment-forecast).
+	assert.equal(plain.pages.length, 364)
 })
 
 test('menu-layout.json holds no profile key, so the full profile cannot gain an overlay', () => {

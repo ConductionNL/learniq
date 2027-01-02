@@ -45,6 +45,7 @@ import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOut
 import Briefcase from 'vue-material-design-icons/Briefcase.vue'
 import BriefcaseCheckOutline from 'vue-material-design-icons/BriefcaseCheckOutline.vue'
 import BriefcaseOutline from 'vue-material-design-icons/BriefcaseOutline.vue'
+import Calculator from 'vue-material-design-icons/Calculator.vue'
 import Calendar from 'vue-material-design-icons/Calendar.vue'
 import CalendarAccount from 'vue-material-design-icons/CalendarAccount.vue'
 import CalendarAccountOutline from 'vue-material-design-icons/CalendarAccountOutline.vue'
@@ -177,6 +178,7 @@ import Table from 'vue-material-design-icons/Table.vue'
 import TableCheck from 'vue-material-design-icons/TableCheck.vue'
 import TableClock from 'vue-material-design-icons/TableClock.vue'
 import TableColumn from 'vue-material-design-icons/TableColumn.vue'
+import TableEdit from 'vue-material-design-icons/TableEdit.vue'
 import Target from 'vue-material-design-icons/Target.vue'
 import TargetVariant from 'vue-material-design-icons/TargetVariant.vue'
 import TextBoxOutline from 'vue-material-design-icons/TextBoxOutline.vue'
@@ -225,6 +227,7 @@ export default {
 	Briefcase,
 	BriefcaseCheckOutline,
 	BriefcaseOutline,
+	Calculator,
 	Calendar,
 	CalendarAccount,
 	CalendarAccountOutline,
@@ -357,6 +360,7 @@ export default {
 	TableCheck,
 	TableClock,
 	TableColumn,
+	TableEdit,
 	Target,
 	TargetVariant,
 	TextBoxOutline,

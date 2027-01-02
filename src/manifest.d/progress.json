@@ -3655,6 +3655,7 @@
 			"title": "Enrolment forecast",
 			"_note": "declarative-pages-g3-2-enrolment-forecast: the forecast scenarios (enrolment-forecast schema); Copy is the built-in row action, a row opens EnrolmentForecastDetail. Opened from the Reports page card (category progress).",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "enrolment-forecast",
 				"columns": [
