@@ -56,7 +56,6 @@ const views = {
 	CoursePackageImportView: 2,
 	MarkSubmissionView: 6,
 	LessonComposer: 1,
-	CohortGradebookView: 1,
 	CourseBuilder: 3,
 	CoursePreviewView: 1,
 	GradeImpactDetail: 4,

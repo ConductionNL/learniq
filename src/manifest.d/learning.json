@@ -8078,11 +8078,64 @@
 		},
 		{
 			"id": "GradebookView",
-			"route": "/grades/cohort/:cohortId/plan/:planId",
-			"type": "custom",
+			"route": "/grades/cohort/:id/plan/:planId",
+			"type": "detail",
 			"title": "Gradebook",
-			"component": "CohortGradebookView",
-			"_note": "Mounts CohortGradebookView (learniq#947): CnDataMatrix of cohort learners by plan components; a typed mark saves a concept GradeEntry."
+			"config": {
+				"register": "learniq",
+				"schema": "cohort",
+				"_note": "declarative-pages-mixed-gradebook-view: a detail page of the cohort (an unknown or unreadable cohort is the shared not-found state) with the plan id from the route. The matrix reads GET /api/gradebook/cells (learners, plan components, marks) and a typed mark POSTs to the same route, which saves a concept GradeEntry and refuses a published one. The batch publish panel is the registered section GradebookPublishPanel.",
+				"layout": [
+					{
+						"widgetId": "gradebook-matrix",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
+				],
+				"widgets": [
+					{
+						"id": "gradebook-matrix",
+						"title": "Gradebook",
+						"type": "data-matrix",
+						"content": {
+							"rowHeader": "Learner",
+							"cellType": "number",
+							"emptyText": "No learners in this group.",
+							"source": {
+								"url": "/apps/learniq/api/gradebook/cells",
+								"params": {
+									"cohortId": "@objectId",
+									"planId": "@route.planId"
+								}
+							},
+							"cells": {
+								"valueField": "value"
+							},
+							"save": {
+								"url": "/apps/learniq/api/gradebook/cells",
+								"method": "POST",
+								"payload": {
+									"cohortId": "@route.id",
+									"planId": "@route.planId",
+									"row": "{object.row}",
+									"column": "{object.column}",
+									"value": "{value}"
+								}
+							}
+						}
+					}
+				],
+				"bodyWidgets": [
+					{
+						"id": "gradebook-publish",
+						"component": "GradebookPublishPanel",
+						"title": "Publish marks",
+						"placement": "after-data"
+					}
+				]
+			}
 		},
 		{
 			"id": "GradeImpactDetail",

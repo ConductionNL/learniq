@@ -15,3 +15,10 @@ The gradebook on `/grades/cohort/:cohortId/plan/:planId` is a routed `type: "cus
 
 - `src/manifest.d/learning.json`, `src/registry.js`, `src/views/CohortGradebookView.vue` and its specs; `@conduction/nextcloud-vue` must be a release carrying #3770, #3772, #3780 and #3781.
 - Spec `grading`: the gradebook requirement names the declared page instead of a custom view.
+
+## Deliberate differences from the old page
+
+- The averages row under the columns is gone: the data-matrix widget has no totals row.
+- A published mark is not greyed out in the grid; typing over it is refused by the server with the words "This mark is published. Revise it on the grade itself."
+- The route names the cohort `:id` (the page's record) instead of `:cohortId`; the address itself is unchanged.
+- The matrix and the save run on the server (`GET` and `POST /api/gradebook/cells`) with the caller's own OpenRegister rights, instead of several browser calls.

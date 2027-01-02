@@ -23,7 +23,7 @@ const PROFILES = [
 ]
 
 const SCREENS = [
-	{ file: 'src/views/CohortGradebookView.vue', extra: {} },
+	{ file: 'src/components/sections/GradebookPublishPanel.vue', extra: {} },
 	{ file: 'src/components/sections/AssignmentHandInStatus.vue', extra: { missing: ['u1'] } },
 ]
 

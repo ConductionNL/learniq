@@ -517,8 +517,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Gradebook page (declarative-pages-mixed-gradebook-view): the cohort plan's
         // learners, components and marks for the matrix widget, and one typed mark
         // saved as a concept GradeEntry. Controller: GradebookController (slug: gradebook).
-        ['name' => 'gradebook#cells', 'url' => '/api/gradebook/{cohortId}/{planId}/cells', 'verb' => 'GET'],
-        ['name' => 'gradebook#save', 'url' => '/api/gradebook/{cohortId}/{planId}/cells', 'verb' => 'POST'],
+        ['name' => 'gradebook#cells', 'url' => '/api/gradebook/cells', 'verb' => 'GET'],
+        ['name' => 'gradebook#save', 'url' => '/api/gradebook/cells', 'verb' => 'POST'],
 
         // Exam schedule (timetabling-exam-schedule): a sitting's accommodations and
         // invigilator places, and who is available to invigilate it. Planner groups only.
