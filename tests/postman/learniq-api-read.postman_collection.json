@@ -7654,7 +7654,7 @@
 			"name": "roomUtilisation",
 			"item": [
 				{
-					"name": "GET /api/reports/room-use (admin)",
+					"name": "GET /api/reports/room-use/open-hours (admin)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -7671,7 +7671,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/learniq/api/reports/room-use",
+							"raw": "{{base_url}}/index.php/apps/learniq/api/reports/room-use/open-hours",
 							"host": [
 								"{{base_url}}"
 							],
@@ -7681,7 +7681,8 @@
 								"learniq",
 								"api",
 								"reports",
-								"room-use"
+								"room-use",
+								"open-hours"
 							]
 						},
 						"auth": {
@@ -7706,7 +7707,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/reports/room-use as admin answers 400\", function () {",
+									"pm.test(\"GET /api/reports/room-use/open-hours as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
 									"pm.test(\"admin answers JSON\", function () {",
@@ -7724,7 +7725,7 @@
 					]
 				},
 				{
-					"name": "GET /api/reports/room-use (non-admin refused)",
+					"name": "GET /api/reports/room-use/open-hours (non-admin refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -7741,7 +7742,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/learniq/api/reports/room-use",
+							"raw": "{{base_url}}/index.php/apps/learniq/api/reports/room-use/open-hours",
 							"host": [
 								"{{base_url}}"
 							],
@@ -7751,7 +7752,8 @@
 								"learniq",
 								"api",
 								"reports",
-								"room-use"
+								"room-use",
+								"open-hours"
 							]
 						},
 						"auth": {
@@ -7776,7 +7778,7 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/reports/room-use refuses a non-admin caller (403)\", function () {",
+									"pm.test(\"GET /api/reports/room-use/open-hours refuses a non-admin caller (403)\", function () {",
 									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test('the refusal leaks no data', function () {",
@@ -7788,7 +7790,7 @@
 					]
 				},
 				{
-					"name": "GET /api/reports/room-use (anonymous refused)",
+					"name": "GET /api/reports/room-use/open-hours (anonymous refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
 					},
@@ -7805,7 +7807,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/index.php/apps/learniq/api/reports/room-use",
+							"raw": "{{base_url}}/index.php/apps/learniq/api/reports/room-use/open-hours",
 							"host": [
 								"{{base_url}}"
 							],
@@ -7815,7 +7817,8 @@
 								"learniq",
 								"api",
 								"reports",
-								"room-use"
+								"room-use",
+								"open-hours"
 							]
 						},
 						"auth": {

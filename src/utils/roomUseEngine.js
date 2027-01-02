@@ -245,7 +245,7 @@ export function roomUseReport(parts) {
  * @spec openspec/changes/room-use-engine-template/proposal.md
  */
 function roomKey(room) {
-	return String(room.id ?? room.uuid ?? '')
+	return String(room.id ?? room.uuid ?? room['@self']?.id ?? '')
 }
 
 /**

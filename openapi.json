@@ -5823,11 +5823,11 @@
                 }
             }
         },
-        "/reports/room-use": {
+        "/reports/room-use/open-hours": {
             "get": {
-                "operationId": "room-utilisation-report",
-                "summary": "Room use over a period",
-                "description": "Room use over a period. Needs a signed-in Nextcloud user.",
+                "operationId": "room-utilisation-open-hours-for-period",
+                "summary": "The hours a room is open over a period",
+                "description": "The hours a room is open over a period, for the occupancy rate on the report engine's room use figures. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "room-utilisation"
                 ],
@@ -5846,24 +5846,6 @@
                         "in": "query",
                         "required": false,
                         "description": "Last day, `Y-m-d` (inclusive).",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "kind",
-                        "in": "query",
-                        "required": false,
-                        "description": "Only rooms of this kind.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "building",
-                        "in": "query",
-                        "required": false,
-                        "description": "Only rooms in this building.",
                         "schema": {
                             "type": "string"
                         }
@@ -5888,9 +5870,6 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "503": {
-                        "$ref": "#/components/responses/Problem503"
                     }
                 }
             }

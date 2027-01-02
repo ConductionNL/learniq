@@ -284,8 +284,23 @@ import {
 } from '@nextcloud/vue'
 import { listRows, objectsUrl } from '../utils/customPages.js'
 import { heatLevel, percent, roomsCsv, workWeekOf } from '../utils/roomUse.js'
+import { roomUseReport, roomUseRequest, sectionOf } from '../utils/roomUseEngine.js'
 
 const BASE = '/apps/learniq/api/reports/room-use'
+const ENGINE = '/apps/openregister/api/reports/generate'
+
+/**
+ * The first and last day of the current work week, as dates.
+ *
+ * @return {{fromDate: Date, toDate: Date}}
+ */
+function thisWeek() {
+	const week = workWeekOf(new Date())
+	return {
+		fromDate: new Date(week.from + 'T00:00:00'),
+		toDate: new Date(week.to + 'T00:00:00'),
+	}
+}
 
 export default {
 	name: 'RoomUtilisationReport',
@@ -303,13 +318,12 @@ export default {
 	},
 
 	data() {
-		const week = workWeekOf(new Date())
 		return {
-			fromDate: new Date(week.from + 'T00:00:00'),
-			toDate: new Date(week.to + 'T00:00:00'),
+			...thisWeek(),
 			kind: null,
 			building: null,
 			buildingOptions: [],
+			roomObjects: [],
 			loading: false,
 			error: '',
 			report: null,
@@ -405,15 +419,7 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const res = await axios.get(generateUrl(BASE), {
-					params: {
-						from: this.isoDay(this.fromDate),
-						to: this.isoDay(this.toDate),
-						kind: this.kind || undefined,
-						building: this.building || undefined,
-					},
-				})
-				this.report = res.data
+				this.report = await this.fetchReport()
 			} catch (e) {
 				this.report = null
 				this.error =
@@ -422,6 +428,47 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The room use report of the chosen window and filters, from the engine.
+		 *
+		 * @return {Promise<object>} The report the page shows.
+		 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
+		 */
+		async fetchReport() {
+			const filters = {
+				roomKind: this.kind || undefined,
+				building: this.building || undefined,
+			}
+			const [document, openHours] = await this.readEngine(filters)
+			return roomUseReport({
+				rooms: this.roomObjects,
+				filters,
+				perRoom: sectionOf(document, 'use-per-room'),
+				weekdayHour: sectionOf(document, 'use-per-weekday-hour'),
+				withoutRoom: sectionOf(document, 'lessons-without-room'),
+				openHours,
+			})
+		},
+
+		/**
+		 * The engine's document and the open hours for the chosen window.
+		 *
+		 * @param {{roomKind?: string, building?: string}} filters The filters.
+		 * @return {Promise<[object, object]>} The document and the open hours.
+		 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
+		 */
+		async readEngine(filters) {
+			const period = {
+				from: this.isoDay(this.fromDate),
+				to: this.isoDay(this.toDate),
+			}
+			const [engine, openHours] = await Promise.all([
+				axios.post(generateUrl(ENGINE), roomUseRequest({ ...period, ...filters })),
+				axios.get(generateUrl(BASE + '/open-hours'), { params: period }),
+			])
+			return [engine.data, openHours.data]
 		},
 
 		/**
@@ -435,14 +482,14 @@ export default {
 				const res = await axios.get(generateUrl(objectsUrl('room')), {
 					params: { _limit: 1000 },
 				})
+				this.roomObjects = listRows(res.data)
 				this.buildingOptions = [
 					...new Set(
-						listRows(res.data)
-							.map((r) => r.buildingCode)
-							.filter(Boolean),
+						this.roomObjects.map((r) => r.buildingCode).filter(Boolean),
 					),
 				].sort()
 			} catch {
+				this.roomObjects = []
 				this.buildingOptions = []
 			}
 		},

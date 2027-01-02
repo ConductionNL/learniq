@@ -3,9 +3,10 @@
 /**
  * Learniq Room Utilisation Controller
  *
- * The room use report (timetabling-room-utilisation):
- * `GET /api/reports/room-use?from=&to=&kind=&building=` for `instructors`,
- * `team-leads` and `compliance-officers`, and the opening hours it counts from,
+ * The room use report (timetabling-room-utilisation), whose figures come from
+ * OpenRegister's report engine (template `room-use`): the open hours of a period
+ * at `GET /api/reports/room-use/open-hours?from=&to=` for `instructors`,
+ * `team-leads` and `compliance-officers`, and the opening hours they count from,
  * readable by the same groups and written by `team-leads` and
  * `compliance-officers` at `GET|PUT /api/reports/room-use/opening-hours`.
  * Every group check is in the method body (gate 7).
@@ -42,7 +43,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
-use RuntimeException;
 
 /**
  * Serves the room use report and its opening hours.
@@ -100,43 +100,6 @@ class RoomUtilisationController extends Controller {
 		$this->groupManager = $caller->groupManager;
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * Room use over a period.
-	 *
-	 * @param string      $from     First day, `Y-m-d`.
-	 * @param string      $to       Last day, `Y-m-d` (inclusive).
-	 * @param string|null $kind     Only rooms of this kind.
-	 * @param string|null $building Only rooms in this building.
-	 *
-	 * @return JSONResponse 200 with the report; 400 for a bad window; 401 or 403 for the wrong caller; 503 when the timetable cannot be read.
-	 *
-	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
-	 */
-	#[NoAdminRequired]
-	#[NoCSRFRequired]
-	public function report(string $from = '', string $to = '', ?string $kind = null, ?string $building = null): JSONResponse {
-		$window = $this->guardedWindow(from: $from, to: $to);
-		if ($window instanceof JSONResponse) {
-			return $window;
-		}
-
-		try {
-			$data = $this->report->forPeriod(
-				from: $window[0],
-				to: $window[1],
-				kind: $kind,
-				building: $building
-			);
-		} catch (RuntimeException $exception) {
-			return new JSONResponse(
-				data: ['error' => 'The timetable could not be read: ' . $exception->getMessage()],
-				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-			);
-		}
-
-		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
-	}//end report()
 
 	/**
 	 * The hours a room is open over a period, for the occupancy rate on the engine's figures.

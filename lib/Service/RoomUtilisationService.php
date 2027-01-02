@@ -3,17 +3,11 @@
 /**
  * Learniq Room Utilisation Service
  *
- * How well rooms are used over a period (timetabling-room-utilisation): per
- * room the hours in use (lessons that were not cancelled, clipped to opening
- * hours), the hours the building is open (opening hours per weekday on
- * teaching days, holidays left out), the occupancy rate and the average fill
- * (group size against capacity), plus a weekday by hour grid of the share of
- * rooms in use and the lessons that have no room at all.
- *
- * Lessons come from the current timetable source: planninq's school timetable
- * when planninq is installed (decision D10), learniq's own Session otherwise.
- * A planninq lesson names its room by `roomReference`, which is matched to a
- * learniq Room by `Room.code`. Rooms stay learniq objects. Nothing is stored.
+ * The hours rooms are open over a period (timetabling-room-utilisation): the
+ * opening hours per weekday on the period's teaching days, with the holidays
+ * and closed study days of the report periods left out. The room use figures
+ * themselves come from OpenRegister's report engine (template `room-use`);
+ * the screen divides them by these open hours. Nothing is stored.
  *
  * @category Service
  * @package  OCA\Learniq\Service
@@ -37,13 +31,11 @@ namespace OCA\Learniq\Service;
 
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\RoomUtilisationServiceInterface;
-use OCA\Learniq\Kernel\Contracts\TimetableSourceResolverInterface;
 use OCA\OpenRegister\Service\ObjectService;
-use RuntimeException;
 use Throwable;
 
 /**
- * Computes room use over a period.
+ * Computes the open hours of a period for the room use report.
  *
  * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
  */
@@ -52,73 +44,18 @@ class RoomUtilisationService implements RoomUtilisationServiceInterface {
 	private const REGISTER = 'learniq';
 
 	/**
-	 * How many lessons without a room the report lists by name.
-	 */
-	private const UNASSIGNED_LISTED = 50;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService           $objectService Rooms, cohorts and report periods (caller's RBAC).
-	 * @param TimetableSourceResolverInterface $sources       Where lessons are read from.
+	 * @param ObjectService           $objectService Report periods (caller's RBAC).
 	 * @param OpeningHoursSettings    $openingHours  Opening hours per weekday.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
-		private readonly TimetableSourceResolverInterface $sources,
 		private readonly OpeningHoursSettings $openingHours,
 	) {
 	}//end __construct()
-
-	/**
-	 * Room use from `$from` (inclusive) to `$to` (exclusive), both `Y-m-d`.
-	 *
-	 * @param string      $from     First day.
-	 * @param string      $to       Day after the last day.
-	 * @param string|null $kind     Only rooms of this kind, or null.
-	 * @param string|null $building Only rooms in this building, or null.
-	 *
-	 * @return array<string,mixed> `rooms`, `grid`, `unassigned`, `openHoursPerRoom`, `teachingDays`, `source`.
-	 *
-	 * @throws RuntimeException When the timetable source does not answer.
-	 *
-	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
-	 */
-	#[\Override]
-	public function forPeriod(string $from, string $to, ?string $kind = null, ?string $building = null): array {
-		$days = $this->teachingDays(window: [$from, $to], settings: $this->openingHours->get());
-		$rooms = $this->rooms(filters: $this->roomFilters(wanted: ['kind' => $kind, 'buildingCode' => $building]));
-		$groupSizes = $this->groupSizes();
-
-		$source = $this->sources->current();
-		$sessions = $source->sessionsForCohorts(
-			cohortIds: array_keys($groupSizes),
-			from: $from . 'T00:00:00+00:00',
-			to: $to . 'T00:00:00+00:00'
-		);
-
-		$tally = new RoomUseTally(rooms: $rooms, days: $days, groupSizes: $groupSizes);
-		$this->addAll(tally: $tally, sessions: $sessions);
-
-		return ['from' => $from, 'to' => $to] + $tally->report(unassignedLimit: self::UNASSIGNED_LISTED) + ['source' => $source->name()];
-	}//end forPeriod()
-
-	/**
-	 * Count every lesson in its learniq room.
-	 *
-	 * @param RoomUseTally                   $tally    The report totals.
-	 * @param array<int,array<string,mixed>> $sessions The lessons.
-	 *
-	 * @return void
-	 */
-	private function addAll(RoomUseTally $tally, array $sessions): void {
-		$roomByCode = $this->roomsByCode();
-		foreach ($sessions as $session) {
-			$tally->add(session: $session, roomId: $this->roomOf(session: $session, roomByCode: $roomByCode));
-		}
-	}//end addAll()
 
 	/**
 	 * The hours a room is open in a window: the teaching days, the open hours per room and the window per weekday.
@@ -318,89 +255,6 @@ class RoomUtilisationService implements RoomUtilisationServiceInterface {
 		[$hours, $minutes] = array_pad(explode(':', $time), 2, '0');
 		return ((int)$hours * 60) + (int)$minutes;
 	}//end minutesOf()
-
-	/**
-	 * The room filters that were given: null and '' mean no filter.
-	 *
-	 * @param array<string,string|null> $wanted Value per room field.
-	 *
-	 * @return array<string,string>
-	 */
-	private function roomFilters(array $wanted): array {
-		return array_filter($wanted, static fn (?string $value): bool => $value !== null && $value !== '');
-	}//end roomFilters()
-
-	/**
-	 * The rooms that match the filters.
-	 *
-	 * @param array<string,string> $filters Equality filters on room fields.
-	 *
-	 * @return array<string,array<string,mixed>> Rooms keyed by id.
-	 */
-	private function rooms(array $filters): array {
-		$rooms = [];
-		foreach ($this->read(schema: 'room', filters: $filters) as $room) {
-			$id = (string)($room['id'] ?? ($room['uuid'] ?? ''));
-			// Defensive: never count a room the filter should have left out.
-			$outside = array_diff_assoc(array_intersect_key($room, $filters), $filters);
-			if ($id !== '' && $outside === []) {
-				$rooms[$id] = $room;
-			}
-		}
-
-		return $rooms;
-	}//end rooms()
-
-	/**
-	 * Every room keyed by its code, for planninq lessons that name a room by code.
-	 *
-	 * @return array<string,string> Room id by code.
-	 */
-	private function roomsByCode(): array {
-		$out = [];
-		foreach ($this->read(schema: 'room', filters: []) as $room) {
-			$code = (string)($room['code'] ?? '');
-			if ($code !== '') {
-				$out[$code] = (string)($room['id'] ?? ($room['uuid'] ?? ''));
-			}
-		}
-
-		return $out;
-	}//end roomsByCode()
-
-	/**
-	 * The group size of every cohort, keyed by cohort id.
-	 *
-	 * @return array<string,int>
-	 */
-	private function groupSizes(): array {
-		$sizes = [];
-		foreach ($this->read(schema: 'cohort', filters: []) as $cohort) {
-			$id = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
-			if ($id !== '') {
-				$sizes[$id] = count((array)($cohort['learnerIds'] ?? []));
-			}
-		}
-
-		return $sizes;
-	}//end groupSizes()
-
-	/**
-	 * The learniq room of a lesson: its `roomId`, or its planninq room code.
-	 *
-	 * @param array<string,mixed> $session    The lesson.
-	 * @param array<string,string> $roomByCode Room id by code.
-	 *
-	 * @return string The room id, or '' when the lesson has no room.
-	 */
-	private function roomOf(array $session, array $roomByCode): string {
-		$roomId = (string)($session['roomId'] ?? '');
-		if ($roomId !== '') {
-			return $roomId;
-		}
-
-		return ($roomByCode[(string)($session['roomReference'] ?? '')] ?? '');
-	}//end roomOf()
 
 	/**
 	 * Read learniq objects as plain arrays.

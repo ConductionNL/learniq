@@ -271,3 +271,14 @@ test('a weekday seen twice in the period is not clipped before it is divided by 
 	)
 	assert.equal(half[0].hours[0].share, 0.5)
 })
+
+test('a room object read as OpenRegister answers it is matched by its @self id', () => {
+	const report = roomUseReport({
+		rooms: [{ '@self': { id: 'r-x' }, name: 'X', capacity: 10 }],
+		perRoom: { table: { rows: [['r-x', 1, 60, 1, 60, 5]] } },
+		openHours: { openHoursPerRoom: 10 },
+	})
+	assert.equal(report.rooms[0].roomId, 'r-x')
+	assert.equal(report.rooms[0].hoursInUse, 1)
+	assert.equal(report.rooms[0].fill, 0.5)
+})
