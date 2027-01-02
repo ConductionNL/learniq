@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Proctoring;
 
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -145,6 +146,30 @@ class ReviewSessions
         return $this->toArray(object: $this->objectService->saveObject(object: $session, options: $options, _rbac: false, _multitenancy: false));
 
     }//end save()
+
+
+    /**
+     * Save a session, or return the flag guard's refusal. Any other failure
+     * is thrown, so its detail never reaches the caller as a reason.
+     *
+     * @param string               $sessionId The session id.
+     * @param array<string, mixed> $session   The session with its new flags.
+     *
+     * @return string|null Null when saved, else the guard's refusal.
+     *
+     * @spec openspec/specs/assessment/spec.md#requirement-staff-reach-the-proctoring-flag-review-page
+     */
+    public function saveUnlessRefused(string $sessionId, array $session): ?string
+    {
+        try {
+            $this->save(sessionId: $sessionId, session: $session);
+        } catch (HookStoppedException $refusal) {
+            return $refusal->getMessage();
+        }
+
+        return null;
+
+    }//end saveUnlessRefused()
 
 
     /**

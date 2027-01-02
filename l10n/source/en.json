@@ -6983,7 +6983,11 @@
         "Your sign-up": "Your sign-up",
         "You are signed up.": "You are signed up.",
         "Your request is waiting for approval.": "Your request is waiting for approval.",
-        "You withdrew your sign-up.": "You withdrew your sign-up."
+        "You withdrew your sign-up.": "You withdrew your sign-up.",
+        "Minutes in": "Minutes in",
+        "The flag is allowed.": "The flag is allowed.",
+        "The flag is annulled. Annulling a flag does not invalidate the result; use the assessment result page for a next step.": "The flag is annulled. Annulling a flag does not invalidate the result; use the assessment result page for a next step.",
+        "Only an instructor or compliance officer can review proctoring flags.": "Only an instructor or compliance officer can review proctoring flags."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

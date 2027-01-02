@@ -78,17 +78,12 @@ test.describe('proctoring flag detail', () => {
 		// through the result, which a plain staff user cannot fetch one by one
 		// on a SQLite instance (no JSON_CONTAINS); an administrator can.
 		await page.goto(QUEUE)
-		const card = page
-			.locator('.proctoring-review-queue__session')
-			.filter({ hasText: learner.id })
-		await expect(card).toBeVisible({ timeout: 60_000 })
-		const flag = card
-			.locator('.proctoring-review-queue__flag')
-			.filter({ hasText: 'Switched tab or minimised the window' })
-		await expect(flag).toBeVisible()
+		const rows = page.getByRole('row').filter({ hasText: learner.id })
+		const flag = rows.filter({ hasText: 'Switched tab or minimised the window' })
+		await expect(flag).toBeVisible({ timeout: 60_000 })
 		// 12 whole minutes (the 30 seconds are dropped), not 13.
-		await expect(flag).toContainText(/after 12 minutes/)
-		await expect(flag).not.toContainText('tab-hidden')
+		await expect(flag.getByRole('cell', { name: '12', exact: true })).toBeVisible()
+		await expect(rows.filter({ hasText: 'tab-hidden' })).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/assessment/spec.md#scenario-a-reviewer-annuls-a-flag
@@ -99,15 +94,19 @@ test.describe('proctoring flag detail', () => {
 		const before = await fx.read('assessment-result', resultId)
 		const page = await signInAs(browser, officer)
 		await page.goto(QUEUE)
-		const card = page
-			.locator('.proctoring-review-queue__session')
+		const row = page
+			.getByRole('row')
 			.filter({ hasText: learner.id })
-		const row = card
-			.locator('.proctoring-review-queue__flag')
 			.filter({ hasText: 'Left full screen' })
-		await row.getByRole('button', { name: 'Annul' }).click()
-		await expect(row).toContainText(/Annulled by .+ on /)
-		await expect(row.getByRole('button')).toHaveCount(0)
+		await row.getByRole('button', { name: /actions|acties/i }).click()
+		await page.getByRole('menuitem', { name: /^(Annul|Annuleren)$/ }).click()
+		// Annul asks first.
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: /annul|confirm|bevestig|ok/i })
+			.last()
+			.click()
+		await expect(row).toHaveCount(0)
 
 		const stored = await fx.read('proctoring-session', sessionId)
 		const flag = stored.flags.find(
