@@ -10199,6 +10199,14 @@
                         "readOnly": true,
                         "nullable": true,
                         "x-notes": "Materialised value of the sessionStartHour calculation, written by OpenRegister on every save and by its temporal sweep. Declared so the value is stored: OpenRegister discards a materialised calculation that has no backing property, and does not compute it on read either. Never edit by hand. The clock hour the lesson starts in (0 to 23), in the offset startsAt carries; the room-use report groups its weekday by hour grid on it."
+                    },
+                    "groupSize": {
+                        "type": "integer",
+                        "title": "Group size",
+                        "description": "Calculated automatically from this record; it cannot be edited.",
+                        "readOnly": true,
+                        "nullable": true,
+                        "x-notes": "Materialised value of the groupSize calculation, written by OpenRegister on every save and by its temporal sweep. Declared so the value is stored: OpenRegister discards a materialised calculation that has no backing property, and does not compute it on read either. Never edit by hand. The number of learnerRefs, null for a lesson without a cohort; the room-use report averages it per room for the average fill."
                     }
                 },
                 "x-openregister-lifecycle": {
@@ -10368,6 +10376,30 @@
                                     ]
                                 },
                                 1
+                            ]
+                        }
+                    },
+                    "groupSize": {
+                        "type": "integer",
+                        "materialise": true,
+                        "expression": {
+                            "if": [
+                                {
+                                    "eq": [
+                                        {
+                                            "prop": "cohortId"
+                                        },
+                                        null
+                                    ]
+                                },
+                                null,
+                                {
+                                    "length": [
+                                        {
+                                            "prop": "learnerRefs"
+                                        }
+                                    ]
+                                }
                             ]
                         }
                     }

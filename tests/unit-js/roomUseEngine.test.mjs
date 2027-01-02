@@ -42,10 +42,11 @@ test('the rows of the section become one object per room', () => {
 				'Minutes in use',
 				'Hours in use',
 				'Average lesson (minutes)',
+				'Average group size',
 			],
 			rows: [
-				['r1', 4, 240, 4, 60],
-				['r2', 1, 45, 0.8, 45],
+				['r1', 4, 240, 4, 60, 22.5],
+				['r2', 1, 45, 0.8, 45, null],
 			],
 		},
 	})
@@ -56,6 +57,7 @@ test('the rows of the section become one object per room', () => {
 			minutesInUse: 240,
 			hoursInUse: 4,
 			averageLessonMinutes: 60,
+			averageGroupSize: 22.5,
 		},
 		{
 			roomId: 'r2',
@@ -63,6 +65,7 @@ test('the rows of the section become one object per room', () => {
 			minutesInUse: 45,
 			hoursInUse: 0.8,
 			averageLessonMinutes: 45,
+			averageGroupSize: 0,
 		},
 	])
 })
@@ -198,7 +201,7 @@ test('the report keeps every filtered room, adds occupancy and divides the grid 
 			},
 		],
 		filters: { building: 'A' },
-		perRoom: { table: { rows: [['r-gym', 4, 480, 8, 120]] } },
+		perRoom: { table: { rows: [['r-gym', 4, 480, 8, 120, 24]] } },
 		weekdayHour: {
 			table: {
 				columns: ['sessionWeekday', '9', 'Total'],
@@ -222,7 +225,8 @@ test('the report keeps every filtered room, adds occupancy and divides the grid 
 			['r-lab', 0, 0],
 		],
 	)
-	assert.equal(report.rooms[0].fill, null)
+	assert.equal(report.rooms[0].fill, 0.8)
+	assert.equal(report.rooms[1].fill, null)
 	assert.deepEqual(report.grid, [{ weekday: 0, hours: [{ hour: 9, share: 0.5 }] }])
 	assert.deepEqual(report.unassigned, { count: 1, sessions: [] })
 	assert.equal(report.teachingDays, 4)

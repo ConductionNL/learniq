@@ -56,6 +56,16 @@ class RoomUseParityTest extends TestCase {
 	];
 
 	/**
+	 * The cohorts the fixture reads: their learners give the group size.
+	 *
+	 * @var list<array<string,mixed>>
+	 */
+	private const COHORTS = [
+		['id' => 'c-1', 'learnerIds' => ['l1', 'l2', 'l3', 'l4', 'l5', 'l6']],
+		['id' => 'c-2', 'learnerIds' => ['l1', 'l2', 'l3']],
+	];
+
+	/**
 	 * Lessons inside the default opening hours (Monday to Thursday, 08:00 to 17:00).
 	 *
 	 * @var list<array<string,mixed>>
@@ -161,6 +171,39 @@ class RoomUseParityTest extends TestCase {
 		$this->assertSame([0 => [9 => 0.75], 1 => [13 => 0.5]], $old);
 		$this->assertSame($old, $new);
 	}//end testTheWeekdayHourGridMatchesForLessonsWithinOneClockHour()
+
+	/**
+	 * The average fill: the template's average `groupSize` per room over the room's capacity is the old fill.
+	 *
+	 * `groupSize` is the materialised length of a session's `learnerRefs`,
+	 * which the server fills with its cohort's learners; the fixture writes it
+	 * the same way, and a lesson without a cohort has none.
+	 *
+	 * @return void
+	 */
+	public function testTheAverageFillMatches(): void {
+		$sessions = [
+			['id' => 's-1', 'startsAt' => '2026-04-20T09:00:00+02:00', 'endsAt' => '2026-04-20T10:00:00+02:00', 'roomId' => 'r-a', 'cohortId' => 'c-1'],
+			['id' => 's-2', 'startsAt' => '2026-04-21T09:00:00+02:00', 'endsAt' => '2026-04-21T10:00:00+02:00', 'roomId' => 'r-a', 'cohortId' => 'c-2'],
+			['id' => 's-3', 'startsAt' => '2026-04-22T09:00:00+02:00', 'endsAt' => '2026-04-22T10:00:00+02:00', 'roomId' => 'r-a'],
+		];
+
+		$old = array_column($this->service(sessions: $sessions)->forPeriod(from: '2026-04-20', to: '2026-04-27')['rooms'], 'fill', 'roomId');
+
+		$cohorts = array_column(self::COHORTS, 'learnerIds', 'id');
+		$sizes   = [];
+		foreach ($sessions as $session) {
+			if (isset($session['cohortId']) === true) {
+				$sizes[] = count($cohorts[$session['cohortId']]);
+			}
+		}
+
+		$metric = array_values(array_filter($this->section(key: 'use-per-room')['metrics'], static fn (array $m): bool => ($m['as'] ?? '') === 'averageGroupSize'))[0];
+		$this->assertSame(['avg', 'groupSize'], [$metric['metric'], $metric['field']]);
+		$capacity = array_column(self::ROOMS, 'capacity', 'id')['r-a'];
+		$this->assertSame(0.15, $old['r-a']);
+		$this->assertSame($old['r-a'], round((array_sum($sizes) / count($sizes)) / $capacity, 3));
+	}//end testTheAverageFillMatches()
 
 	/**
 	 * The hours in use per room id that the old service reports for the fixture week.
@@ -377,6 +420,10 @@ class RoomUseParityTest extends TestCase {
 				$schema = $config['filters']['schema'];
 				if ($schema === 'room') {
 					return OrEntityFactory::makeMany(self::ROOMS, 'room');
+				}
+
+				if ($schema === 'cohort') {
+					return OrEntityFactory::makeMany(self::COHORTS, 'cohort');
 				}
 
 				return [];

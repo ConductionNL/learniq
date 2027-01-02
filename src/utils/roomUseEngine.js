@@ -11,7 +11,13 @@
 export const ROOM_USE_TEMPLATE = 'room-use'
 
 /** The template's columns after the room, in the order its metrics are declared. */
-const METRIC_KEYS = ['lessons', 'minutesInUse', 'hoursInUse', 'averageLessonMinutes']
+const METRIC_KEYS = [
+	'lessons',
+	'minutesInUse',
+	'hoursInUse',
+	'averageLessonMinutes',
+	'averageGroupSize',
+]
 
 /**
  * The body of the engine request for one period and, optionally, one room, cohort, room kind or building.
@@ -43,7 +49,7 @@ export function roomUseRequest(query, section = 'use-per-room') {
  * The rows of the `use-per-room` section as objects, by room.
  *
  * @param {object} section The section block the engine answered with.
- * @return {Array<{roomId: string, lessons: number, minutesInUse: number, hoursInUse: number, averageLessonMinutes: number}>} One row per room, in the engine's order.
+ * @return {Array<{roomId: string, lessons: number, minutesInUse: number, hoursInUse: number, averageLessonMinutes: number, averageGroupSize: number}>} One row per room, in the engine's order.
  * @spec openspec/changes/room-use-engine-template/specs/room-use-report/spec.md
  */
 export function roomUseRows(section) {
@@ -151,8 +157,8 @@ export function withOccupancy(rows, openHoursPerRoom) {
  * The room use report in the shape the Reports screen draws, from the engine's sections.
  *
  * Every room the filters keep gets a row, also a room without lessons (the
- * engine only answers rooms that have some). `fill` stays null: the average
- * fill has no engine section yet (see the OpenSpec change).
+ * engine only answers rooms that have some). `fill` is the average group
+ * size over the room's capacity, null without either.
  *
  * @param {object} parts The pieces.
  * @param {Array<object>} parts.rooms The Room objects.
@@ -187,7 +193,7 @@ export function roomUseReport(parts) {
 				minutesInUse: row ? row.minutesInUse : 0,
 				hoursInUse: row ? Math.round((row.minutesInUse / 60) * 10) / 10 : 0,
 				hoursOpen: openHours,
-				fill: null,
+				fill: fillOf(row, room.capacity),
 			}
 		}),
 		openHours,
@@ -207,4 +213,21 @@ export function roomUseReport(parts) {
 		openHoursPerRoom: openHours,
 		teachingDays: Number(parts.openHours?.teachingDays) || 0,
 	}
+}
+
+/**
+ * The average fill of a room: its average group size over its capacity.
+ *
+ * @param {object|undefined} row The engine's row for the room.
+ * @param {number|null} capacity The room's capacity.
+ * @return {number|null} The fill to three decimals, or null without lessons of a group or a capacity.
+ * @spec openspec/changes/room-use-engine-template/proposal.md
+ */
+function fillOf(row, capacity) {
+	const size = row ? row.averageGroupSize : 0
+	const seats = Number(capacity)
+	if (!(size > 0) || !(seats > 0)) {
+		return null
+	}
+	return Math.round((size / seats) * 1000) / 1000
 }

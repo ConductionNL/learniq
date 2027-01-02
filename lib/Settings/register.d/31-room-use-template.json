@@ -86,6 +86,12 @@
                                 "field": "durationMinutes",
                                 "as": "averageLessonMinutes",
                                 "label": "Average lesson (minutes)"
+                            },
+                            {
+                                "metric": "avg",
+                                "field": "groupSize",
+                                "as": "averageGroupSize",
+                                "label": "Average group size"
                             }
                         ],
                         "orderBy": [
