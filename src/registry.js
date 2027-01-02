@@ -670,7 +670,11 @@ export default {
 	ReissueCertificatesView: page(ReissueCertificatesView),
 	CoursePreviewView: page(CoursePreviewView),
 	AllocateMarkersView: page(AllocateMarkersView),
-	MyLearningRecordView: page(MyLearningRecordView),
+	MyLearningRecordView: {
+		kind: 'section',
+		component: MyLearningRecordView,
+		_note: 'Body section of the declarative MyLearningRecordView detail page (portable-learning-record): the composed record, the export panel and the share panel. A section because export and share write through learniq\'s own endpoints and read their result back, which no stat or table widget expresses.',
+	},
 	MyTimetable: page(MyTimetable),
 	PeerReviewMarkingView: page(PeerReviewMarkingView),
 	// The People dashboard's fast finder (learniq#4154). It searches several
