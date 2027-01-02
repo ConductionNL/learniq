@@ -121,6 +121,47 @@ class RoomUtilisationService implements RoomUtilisationServiceInterface {
 	}//end addAll()
 
 	/**
+	 * The hours a room is open in a window: the teaching days, the open hours per room and the window per weekday.
+	 *
+	 * @param string $from First day, `Y-m-d`.
+	 * @param string $to   Day after the last day, `Y-m-d`.
+	 *
+	 * @return array{teachingDays:int,openHoursPerRoom:float,weekdays:list<array{weekday:int,opens:int,closes:int,days:int}>}
+	 *
+	 * @spec openspec/changes/room-use-engine-template/proposal.md
+	 */
+	#[\Override]
+	public function openHoursForPeriod(string $from, string $to): array {
+		$days = $this->teachingDays(window: [$from, $to], settings: $this->openingHours->get());
+		return [
+			'teachingDays' => count($days),
+			'openHoursPerRoom' => round(array_sum(array_column($days, 'minutes')) / 60, 1),
+			'weekdays' => $this->weekdayRanges(days: $days),
+		];
+	}//end openHoursForPeriod()
+
+	/**
+	 * The widest opening hours and the number of teaching days per weekday.
+	 *
+	 * @param array<string,array{weekday:int,opens:int,closes:int,minutes:int}> $days The teaching days.
+	 *
+	 * @return list<array{weekday:int,opens:int,closes:int,days:int}>
+	 */
+	private function weekdayRanges(array $days): array {
+		$weekdays = [];
+		foreach ($days as $day) {
+			$weekday = $day['weekday'];
+			$weekdays[$weekday] ??= ['weekday' => $weekday, 'opens' => $day['opens'], 'closes' => $day['closes'], 'days' => 0];
+			$weekdays[$weekday]['opens'] = min($weekdays[$weekday]['opens'], $day['opens']);
+			$weekdays[$weekday]['closes'] = max($weekdays[$weekday]['closes'], $day['closes']);
+			$weekdays[$weekday]['days']++;
+		}
+
+		ksort($weekdays);
+		return array_values($weekdays);
+	}//end weekdayRanges()
+
+	/**
 	 * The teaching days of the window with their opening hours in minutes of the day.
 	 *
 	 * @param array{0:string,1:string} $window   First day and the day after the last day, `Y-m-d`.

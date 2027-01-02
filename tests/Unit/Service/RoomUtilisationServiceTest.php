@@ -171,6 +171,25 @@ class RoomUtilisationServiceTest extends TestCase {
 	}//end testOpenHoursAndHoursInUse()
 
 	/**
+	 * The open hours for a period equal the report's, with the window per weekday the screen divides by.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/room-use-engine-template/proposal.md
+	 */
+	public function testOpenHoursForPeriodMatchTheReport(): void {
+		$service = $this->service();
+		$report  = $service->forPeriod(from: '2026-04-20', to: '2026-04-25');
+		$open    = $service->openHoursForPeriod(from: '2026-04-20', to: '2026-04-25');
+
+		self::assertSame($report['teachingDays'], $open['teachingDays']);
+		self::assertSame($report['openHoursPerRoom'], $open['openHoursPerRoom']);
+		self::assertSame([0, 1, 2, 3], array_column($open['weekdays'], 'weekday'));
+		self::assertSame([1, 1, 1, 1], array_column($open['weekdays'], 'days'));
+		self::assertSame(array_column($report['grid'], 'weekday'), array_column($open['weekdays'], 'weekday'));
+	}//end testOpenHoursForPeriodMatchTheReport()
+
+	/**
 	 * The lesson without a room is counted and named.
 	 *
 	 * @return void
