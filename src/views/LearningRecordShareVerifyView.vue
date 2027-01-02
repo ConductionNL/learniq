@@ -143,44 +143,40 @@ export default {
 		},
 
 		/**
+		 * Show the endpoint's answer: a denial is a non-2xx with `{ reason }`, read safely because an
+		 * uncaught server error renders an HTML page that `resp.json()` cannot parse.
+		 *
+		 * @param {Response} resp The endpoint's answer.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-valid-unexpired-share-resolves-to-the-shared-bundle
+		 */
+		async showAnswer(resp) {
+			if (resp.ok === false) {
+				this.valid = false
+				this.bundle = null
+				this.reason = await this.denialReason(resp)
+				return
+			}
+
+			const json = await resp.json()
+			this.valid = json.valid === true
+			this.bundle = json.bundle ?? null
+			this.reason = json.reason ?? null
+		},
+
+		/**
 		 * Call the public verification endpoint and render its result.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-valid-unexpired-share-resolves-to-the-shared-bundle
+		 * @spec openspec/specs/portable-learning-record/spec.md#scenario-an-expired-share-is-denied-even-though-its-lifecycle-is-still-active
 		 */
 		async verify() {
 			this.loading = true
+			const url = generateUrl(`/apps/learniq/api/learning-record-shares/${this.shareId}/verify`)
 
 			try {
-				const url = generateUrl(
-					`/apps/learniq/api/learning-record-shares/${this.shareId}/verify`,
-				)
-				const resp = await fetch(url, {
-					headers: {
-						'OCS-APIREQUEST': 'true',
-						Accept: 'application/json',
-					},
-				})
-
-				// A denial is a 404 with `{ reason }` (expired, revoked, unreadable or unknown).
-				// Guard on `resp.ok` BEFORE parsing. A non-2xx from this endpoint is
-				// not necessarily JSON — an uncaught server-side exception makes
-				// Nextcloud render an HTML error page, and `resp.json()` on that
-				// throws `SyntaxError: Unexpected token '<', "<!DOCTYPE "...`, which
-				// lands in the catch below as a console error instead of the denied
-				// state the user should see. A failed verification IS the denied
-				// state, so render it rather than treating it as a client crash.
-				if (resp.ok === false) {
-					this.valid = false
-					this.bundle = null
-					this.reason = await this.denialReason(resp)
-					return
-				}
-
-				const json = await resp.json()
-				this.valid = json.valid === true
-				this.bundle = json.bundle ?? null
-				this.reason = json.reason ?? null
+				await this.showAnswer(await fetch(url, { headers: { 'OCS-APIREQUEST': 'true', Accept: 'application/json' } }))
 			} catch (err) {
 				this.valid = false
 				this.reason = null
