@@ -8087,10 +8087,104 @@
 		{
 			"id": "GradeImpactDetail",
 			"route": "/grades/entries/:id/impact",
-			"type": "custom",
+			"type": "detail",
 			"title": "Grade impact",
-			"component": "GradeImpactDetail",
-			"_note": "Grade impact detail (factor breakdown + override history). Could be type:\"detail\" once secondary panels lift into widgets."
+			"config": {
+				"register": "learniq",
+				"schema": "grade-entry",
+				"_note": "declarative-pages-g1-1-grade-impact-detail: what one grade entry does to the learner's average. The entry's own fields and status pill are widgets; the effective weight, the period average, the final grade and the what-if forecast are computed in the browser over other records, so they are the one registered section GradeImpact.",
+				"statusPill": {
+					"field": "lifecycle",
+					"labels": {
+						"concept": "Concept",
+						"published": "Published",
+						"revised": "Revised",
+						"invalidated": "Invalidated"
+					},
+					"colorMap": {
+						"published": "success",
+						"revised": "purple",
+						"invalidated": "error"
+					}
+				},
+				"breadcrumb": {
+					"label": "Grade entries",
+					"route": "GradeEntries"
+				},
+				"headerMeta": "entered by {grader|user} on {gradedAt|longdate}",
+				"widgets": [
+					{
+						"id": "gimpact-facts",
+						"type": "facts",
+						"title": "This grade",
+						"content": {
+							"fields": [
+								{
+									"as": "title",
+									"path": "value",
+									"format": "number",
+									"decimals": 1
+								},
+								{
+									"path": "componentId",
+									"label": "Part"
+								},
+								{
+									"path": "period",
+									"label": "Period"
+								},
+								{
+									"path": "weight",
+									"label": "Weight"
+								},
+								{
+									"path": "grader",
+									"label": "Entered by",
+									"format": "user"
+								},
+								{
+									"path": "gradedAt",
+									"label": "Entered on",
+									"format": "longdatetime"
+								},
+								{
+									"path": "visibleFrom",
+									"label": "Visible from",
+									"format": "longdate",
+									"emptyValue": "on publishing"
+								},
+								{
+									"path": "comment",
+									"label": "Comment"
+								}
+							],
+							"columns": 2
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "gimpact-facts",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"showTitle": false
+					}
+				],
+				"bodyWidgets": [
+					{
+						"id": "gimpact-impact",
+						"component": "GradeImpact",
+						"title": "What this grade does",
+						"placement": "after-data",
+						"props": {
+							"gradeEntryId": "@objectId"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": "CourseTemplates",

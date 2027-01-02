@@ -77,7 +77,7 @@ test.describe('grade impact page', () => {
 
 		await page.goto(`${APP}/grades/entries/${entryId}/impact`)
 		const impact = page.locator('.grade-impact')
-		await expect(impact.getByText('Grade impact').first()).toBeVisible({
+		await expect(impact.getByText('This grade').first()).toBeVisible({
 			timeout: 30_000,
 		})
 

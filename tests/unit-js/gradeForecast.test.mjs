@@ -64,8 +64,8 @@ test('the pass mark is the final-grade rule, else the Dutch 5.5', () => {
 	assert.equal(passMark(null), 5.5)
 })
 
-test('the grade page renders the forecast and saves nothing', () => {
-	const view = readFileSync(resolve(root, 'src/views/GradeImpactDetail.vue'), 'utf8')
+test('the grade impact section renders the forecast and saves nothing', () => {
+	const view = readFileSync(resolve(root, 'src/components/sections/GradeImpact.vue'), 'utf8')
 
 	assert.match(view, /forecastAverage\(/)
 	assert.match(view, /t\('learniq', 'What would one more mark do\?'\)/)

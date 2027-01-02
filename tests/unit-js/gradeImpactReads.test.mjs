@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The reads of the grade impact page, pinned call by call: the grade entry
+// The reads of the grade impact section, pinned call by call: the grade entry
 // (a refusal throws), its curriculum plan, the other published entries of
 // the period and the final grade (a refusal leaves each untouched).
 //
@@ -35,12 +35,12 @@ afterEach(() => {
 })
 
 /**
- * A grade impact page instance.
+ * A grade impact section instance.
  *
  * @return {Promise<object>} The instance.
  */
 async function page() {
-	return instanceOf(await loadSfc('src/views/GradeImpactDetail.vue', STUBS), { id: 'g1' })
+	return instanceOf(await loadSfc('src/components/sections/GradeImpact.vue', STUBS), { gradeEntryId: 'g1' })
 }
 
 test('the grade entry is read, wrapped or bare, and a refusal throws', async () => {

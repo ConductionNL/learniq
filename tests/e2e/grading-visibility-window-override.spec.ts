@@ -80,11 +80,14 @@ test.describe('grade visibility window', () => {
 		)
 
 		await page.goto(`${APP}/grades/entries/${entryId}/impact`)
-		const badge = page.locator('.grade-impact__lifecycle-badge')
-		await expect(badge).toBeVisible({ timeout: 30_000 })
-		await expect(badge).toHaveText('published')
-		await expect(badge).not.toHaveClass(/--scheduled/)
-		await expect(page.getByText('Visible to the learner from')).toHaveCount(0)
+		// The page's status pill shows the lifecycle; the impact section adds a
+		// scheduled notice only while the window has not opened.
+		const impact = page.locator('.grade-impact')
+		await expect(impact.locator('.grade-impact__dl-row').first()).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(page.getByText('Published').first()).toBeVisible()
+		await expect(impact.locator('.grade-impact__scheduled')).toHaveCount(0)
 	})
 
 	// The control: the same grade with a window that opens tomorrow is held back.
@@ -97,9 +100,10 @@ test.describe('grade visibility window', () => {
 		)
 
 		await page.goto(`${APP}/grades/entries/${entryId}/impact`)
-		const badge = page.locator('.grade-impact__lifecycle-badge')
-		await expect(badge).toBeVisible({ timeout: 30_000 })
-		await expect(badge).toHaveText('scheduled')
-		await expect(page.getByText('Visible to the learner from')).toBeVisible()
+		const scheduled = page.locator('.grade-impact__scheduled')
+		await expect(scheduled).toBeVisible({ timeout: 30_000 })
+		await expect(scheduled).toContainText(
+			'Scheduled: visible to the learner from',
+		)
 	})
 })

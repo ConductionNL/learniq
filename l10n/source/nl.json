@@ -7705,7 +7705,9 @@
         "Your sign-up": "Jouw aanmelding",
         "You are signed up.": "Je bent aangemeld.",
         "Your request is waiting for approval.": "Je aanvraag wacht op goedkeuring.",
-        "You withdrew your sign-up.": "Je aanmelding is ingetrokken."
+        "You withdrew your sign-up.": "Je aanmelding is ingetrokken.",
+        "What this grade does": "Wat dit cijfer doet",
+        "Scheduled: visible to the learner from {date}": "Gepland: zichtbaar voor de leerling vanaf {date}"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

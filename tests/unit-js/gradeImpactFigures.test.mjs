@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The figures of the grade impact page: the weight a grade carries, the
-// points it contributes and the average of its period, read from the page's
+// The figures of the grade impact section: the weight a grade carries, the
+// points it contributes and the average of its period, read from the section's
 // own computed properties with a hand-made instance.
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
@@ -16,13 +16,13 @@ import { instanceOf, loadSfc } from './support/loadSfc.mjs'
 const STUBS = { '@nextcloud/router': { generateUrl: (url) => `/nc${url}` } }
 
 /**
- * A grade impact page instance with the given state.
+ * A grade impact section instance with the given state.
  *
  * @param {object} state The entry, plan and period entries.
  * @return {Promise<object>} The instance.
  */
 async function page(state) {
-	return instanceOf(await loadSfc('src/views/GradeImpactDetail.vue', STUBS), { id: 'g1', ...state })
+	return instanceOf(await loadSfc('src/components/sections/GradeImpact.vue', STUBS), { gradeEntryId: 'g1', ...state })
 }
 
 test('a grade of 7,5 with weight 2 contributes 15 points and averages with its period', async () => {
