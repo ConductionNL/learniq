@@ -34,13 +34,18 @@ trait ParsesQtiBody {
 
 	/**
 	 * Parse a QTI 2.1 item body XML string, suppressing libxml warnings for
-	 * a malformed body (returns null instead).
+	 * a malformed or blank body (returns null instead).
 	 *
 	 * @param string $qtiBody Raw QTI 2.1 XML body.
 	 *
 	 * @return DOMDocument|null
 	 */
 	private function parseQtiBody(string $qtiBody): ?DOMDocument {
+		// DOMDocument::loadXML() throws a ValueError on an empty string instead of returning false.
+		if (trim($qtiBody) === '') {
+			return null;
+		}
+
 		$previousSetting = libxml_use_internal_errors(true);
 		$doc = new DOMDocument();
 		$loaded = $doc->loadXML($qtiBody);
