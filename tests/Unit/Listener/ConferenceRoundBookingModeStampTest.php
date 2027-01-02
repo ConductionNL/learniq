@@ -47,6 +47,7 @@ class ConferenceRoundBookingModeStampTest extends TestCase {
 	 * A primary school's new round books directly.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-primary-schools-new-round-books-directly
 	 */
 	public function testAPrimarySchoolRoundBooksDirectly(): void {
 		$event = $this->create([]);
@@ -128,6 +129,7 @@ class ConferenceRoundBookingModeStampTest extends TestCase {
 	 * A round stored before the mode existed reads as preference.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-an-old-round-keeps-the-preference-flow
 	 */
 	public function testAnOldRoundWithoutAModeKeepsThePreferenceFlow(): void {
 		$this->assertSame('preference', (new ConferenceBookingMode())->modeOf(['name' => 'Oudergesprekken 2025']));

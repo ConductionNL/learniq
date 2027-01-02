@@ -9,6 +9,7 @@
  * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
  */
 
+import { exportContactHours } from './services/contactHoursExport.js'
 import { placementPhaseMover } from './utils/placementPhaseMove.js'
 
 /**
@@ -29,4 +30,6 @@ export default {
 	// The placement board drops a card through the manual move, never by
 	// writing the server's phase (bpv-coach-today-and-placement-board T4).
 	movePlacementPhase: { kind: 'handler', handler: placementPhaseMover(http) },
+	// The contact hours page's Export CSV header action (learniq#4622).
+	exportContactHours: { kind: 'handler', handler: () => exportContactHours() },
 }

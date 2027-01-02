@@ -151,6 +151,7 @@ class EmployerSitePagesTest extends TestCase {
 	 * may book, which are matched on the location claim; nothing is joined.
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-another-companys-messages-stay-out
 	 */
 	public function testEveryReadIsHerCompanysOwn(): void {
 		foreach (self::manifest()['collections'] as $collection) {

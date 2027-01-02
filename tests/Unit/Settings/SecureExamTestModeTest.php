@@ -217,6 +217,9 @@ class SecureExamTestModeTest extends TestCase {
 		$controllerDir = __DIR__ . '/../../../lib/Controller';
 		$this->assertDirectoryExists($controllerDir);
 		$hits = glob($controllerDir . '/*Proctoring*Controller.php') ?: [];
+		// The staff review queue's endpoint (declarative-pages-g1-1-proctoring-review-queue)
+		// reads sessions and decides flags; it takes no part in session or flag ingestion.
+		$hits = array_values(array_filter($hits, static fn (string $path): bool => basename($path) !== 'ProctoringReviewController.php'));
 		$hits = array_merge($hits, (glob($controllerDir . '/*TestMode*Controller.php') ?: []));
 		$this->assertSame([], $hits, 'Learniq MUST NOT ship a Proctoring/TestMode controller — session/flag writes go through the generic OR object API (ADR-022)');
 

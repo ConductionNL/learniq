@@ -108,9 +108,10 @@ function surfaces(state, all = false) {
 	for (const page of pages) {
 		const reachable = shownRoutes.has(page.id)
 		if (page.type === 'reports' && reachable) {
-			const cards = all
-				? BASE.pages.find((p) => p.id === page.id).config.cards
-				: page.config.cards
+			const cards =
+				(all
+					? BASE.pages.find((p) => p.id === page.id)?.config?.cards
+					: page.config.cards) || []
 			for (const card of cards) out.add(`report:${card.id}`)
 		}
 		for (const widget of page.config?.widgets || []) {
@@ -344,7 +345,7 @@ test('a card carries the workspace gate of the menu entry on its route', () => {
 	for (const doc of [BASE, ...FRAGMENTS]) {
 		for (const page of doc.pages || []) {
 			const cards = [
-				...(page.type === 'reports' ? page.config.cards : []),
+				...(page.type === 'reports' ? page.config.cards || [] : []),
 				...(page.config?.widgets || [])
 					.filter((w) => w.type === 'nav-card-grid')
 					.flatMap((w) => w.content?.entries || []),

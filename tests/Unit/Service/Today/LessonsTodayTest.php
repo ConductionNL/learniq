@@ -104,6 +104,7 @@ class LessonsTodayTest extends TestCase {
 	 * Her own lessons only, a free hour between them, and the register state of each.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-jansen-at-the-break
 	 */
 	public function testSheSeesHerOwnLessonsWithWhatEachRegisterSays(): void {
 		$group = self::group(
@@ -143,6 +144,7 @@ class LessonsTodayTest extends TestCase {
 	 * A lesson still to come that holds a test names it and reads Test; a filled one keeps its register state.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-sander-boss-so
 	 */
 	public function testALessonWithATestSaysSo(): void {
 		$group = self::group(
@@ -205,6 +207,7 @@ class LessonsTodayTest extends TestCase {
 	 * A cancelled lesson does not name its test and stays cancelled.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-sander-boss-so
 	 */
 	public function testACancelledLessonDoesNotNameItsTest(): void {
 		$cancelled = self::lesson(id: 's5', hour: 5, start: '12:40', end: '13:30', title: 'Nederlands', courseId: 'nl');

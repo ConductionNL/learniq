@@ -38,6 +38,7 @@ export const buildManifest = (...a) => globalThis.__boot.buildManifest(...a)
 export const installIntegrationRegistry = call('installIntegrationRegistry')
 export const registerBuiltinDashboardWidgets = call('registerBuiltinDashboardWidgets')
 export const registerBuiltinIntegrations = call('registerBuiltinIntegrations')
+export const registerDashboardWidget = call('registerDashboardWidget')
 export const registerIcons = call('registerIcons')
 export const registerLeafIntegrations = call('registerLeafIntegrations')
 export const registerTranslations = (...a) => globalThis.__boot.registerTranslations(...a)`,
@@ -137,13 +138,15 @@ test('boot seeds the widget catalog and the integrations in order, then the icon
 
 	assert.deepEqual(booted.calls.map(([name]) => name), [
 		'registerBuiltinDashboardWidgets',
+		'registerDashboardWidget',
 		'installIntegrationRegistry',
 		'registerBuiltinIntegrations',
 		'registerLeafIntegrations',
 		'registerIcons',
 		'registerTranslations',
 	])
-	assert.equal(booted.calls[4][1], appIcons)
+	assert.equal(booted.calls[1][1], 'contact-hours-cohorts')
+	assert.equal(booted.calls[5][1], appIcons)
 	assert.deepEqual(booted.translationsAsked, ['learniq'])
 })
 
