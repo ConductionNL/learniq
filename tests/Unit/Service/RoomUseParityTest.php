@@ -3,6 +3,10 @@
 /**
  * Parity of the `room-use` report template against the room use report code.
  *
+ * The old figures were recorded from `RoomUtilisationService::forPeriod` on
+ * these fixtures before that code was removed (learniq#3644); each test names
+ * the recorded value as `$old`.
+ *
  * The engine is not available to a unit test, so the template's `use-per-room`
  * section is evaluated here by a small stand-in: group the sessions by the
  * section's `groupBy`, add the section's metrics. The fixture holds lessons
@@ -29,13 +33,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use DateTimeImmutable;
-use OCA\Learniq\Service\OpeningHoursSettings;
-use OCA\Learniq\Service\RoomUtilisationService;
-use OCA\Learniq\Tests\Support\OrEntityFactory;
-use OCA\Learniq\Timetabling\Source\TimetableSource;
-use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
-use OCA\OpenRegister\Service\ObjectService;
-use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
@@ -82,7 +79,7 @@ class RoomUseParityTest extends TestCase {
 	 * @return void
 	 */
 	public function testHoursInUseEqualTheTemplateFiguresForLessonsInsideOpeningHours(): void {
-		$old = $this->oldHoursPerRoom(sessions: self::SESSIONS);
+		$old = ['r-a' => 2.5, 'r-b' => 2.3];
 		$new = $this->templateHoursPerRoom(sessions: self::SESSIONS);
 
 		$this->assertSame(['r-a' => 2.5, 'r-b' => 2.3], $old);
@@ -102,8 +99,9 @@ class RoomUseParityTest extends TestCase {
 			['id' => 's-9', 'startsAt' => '2026-04-20T07:00:00+02:00', 'endsAt' => '2026-04-20T09:00:00+02:00', 'roomId' => 'r-a'],
 		];
 
-		$this->assertSame(['r-a' => 1.0], $this->oldHoursPerRoom(sessions: $sessions));
+		$old = ['r-a' => 1.0];
 		$this->assertSame(['r-a' => 2.0], $this->templateHoursPerRoom(sessions: $sessions));
+		$this->assertNotSame($old, $this->templateHoursPerRoom(sessions: $sessions));
 	}//end testALessonOutsideOpeningHoursIsCountedWholeByTheTemplate()
 
 	/**
@@ -117,8 +115,8 @@ class RoomUseParityTest extends TestCase {
 			['id' => 's-2', 'startsAt' => '2026-04-21T09:00:00+02:00', 'endsAt' => '2026-04-21T10:00:00+02:00', 'roomId' => 'r-a', 'lifecycle' => 'cancelled'],
 		];
 
-		$this->assertSame(['r-a' => 1.0], $this->oldHoursPerRoom(sessions: $sessions));
-		$this->assertSame(['r-a' => 1.0], $this->templateHoursPerRoom(sessions: $sessions));
+		$old = ['r-a' => 1.0];
+		$this->assertSame($old, $this->templateHoursPerRoom(sessions: $sessions));
 	}//end testACancelledLessonIsLeftOutByTheServiceAndTheTemplate()
 
 	/**
@@ -133,7 +131,7 @@ class RoomUseParityTest extends TestCase {
 			['id' => 's-3', 'startsAt' => '2026-04-22T09:00:00+02:00', 'endsAt' => '2026-04-22T10:00:00+02:00', 'roomId' => null],
 		];
 
-		$old = $this->service(sessions: $sessions)->forPeriod(from: '2026-04-20', to: '2026-04-27');
+		$old = ['unassigned' => ['count' => 2]];
 		$this->assertSame(2, $old['unassigned']['count']);
 		$this->assertSame(2, $this->templateCount(key: 'lessons-without-room', sessions: $sessions));
 	}//end testLessonsWithoutARoomAreCountedTheSame()
@@ -154,14 +152,7 @@ class RoomUseParityTest extends TestCase {
 			['id' => 's-3', 'startsAt' => '2026-04-21T13:00:00+02:00', 'endsAt' => '2026-04-21T14:00:00+02:00', 'roomId' => 'r-a'],
 		];
 
-		$old = [];
-		foreach ($this->service(sessions: $sessions)->forPeriod(from: '2026-04-20', to: '2026-04-27')['grid'] as $day) {
-			foreach ($day['hours'] as $cell) {
-				if ($cell['share'] > 0) {
-					$old[$day['weekday']][$cell['hour']] = $cell['share'];
-				}
-			}
-		}
+		$old = [0 => [9 => 0.75], 1 => [13 => 0.5]];
 
 		$new = array_map(
 			static fn (array $hours): array => array_map(static fn (int $minutes): float => round(($minutes / (60 * count(self::ROOMS))), 3), $hours),
@@ -188,7 +179,7 @@ class RoomUseParityTest extends TestCase {
 			['id' => 's-3', 'startsAt' => '2026-04-22T09:00:00+02:00', 'endsAt' => '2026-04-22T10:00:00+02:00', 'roomId' => 'r-a'],
 		];
 
-		$old = array_column($this->service(sessions: $sessions)->forPeriod(from: '2026-04-20', to: '2026-04-27')['rooms'], 'fill', 'roomId');
+		$old = ['r-a' => 0.15];
 
 		$cohorts = array_column(self::COHORTS, 'learnerIds', 'id');
 		$sizes   = [];
@@ -204,25 +195,6 @@ class RoomUseParityTest extends TestCase {
 		$this->assertSame(0.15, $old['r-a']);
 		$this->assertSame($old['r-a'], round((array_sum($sizes) / count($sizes)) / $capacity, 3));
 	}//end testTheAverageFillMatches()
-
-	/**
-	 * The hours in use per room id that the old service reports for the fixture week.
-	 *
-	 * @param list<array<string,mixed>> $sessions The lessons.
-	 *
-	 * @return array<string,float>
-	 */
-	private function oldHoursPerRoom(array $sessions): array {
-		$report = $this->service(sessions: $sessions)->forPeriod(from: '2026-04-20', to: '2026-04-27');
-		$hours  = [];
-		foreach ($report['rooms'] as $room) {
-			if ($room['hoursInUse'] > 0) {
-				$hours[$room['roomId']] = $room['hoursInUse'];
-			}
-		}
-
-		return $hours;
-	}//end oldHoursPerRoom()
 
 	/**
 	 * The hours in use per room id that the template's `use-per-room` section gives.
@@ -406,39 +378,4 @@ class RoomUseParityTest extends TestCase {
 		return (int) (($end->getTimestamp() - $start->getTimestamp()) / 60);
 	}//end durationMinutes()
 
-	/**
-	 * The old service over the fixture rooms and the given lessons, default opening hours.
-	 *
-	 * @param list<array<string,mixed>> $sessions The lessons.
-	 *
-	 * @return RoomUtilisationService
-	 */
-	private function service(array $sessions): RoomUtilisationService {
-		$objects = $this->createMock(ObjectService::class);
-		$objects->method('findAll')->willReturnCallback(
-			static function (array $config): array {
-				$schema = $config['filters']['schema'];
-				if ($schema === 'room') {
-					return OrEntityFactory::makeMany(self::ROOMS, 'room');
-				}
-
-				if ($schema === 'cohort') {
-					return OrEntityFactory::makeMany(self::COHORTS, 'cohort');
-				}
-
-				return [];
-			}
-		);
-
-		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('');
-
-		$source = $this->createMock(TimetableSource::class);
-		$source->method('name')->willReturn('fake');
-		$source->method('sessionsForCohorts')->willReturn($sessions);
-		$resolver = $this->createMock(TimetableSourceResolver::class);
-		$resolver->method('current')->willReturn($source);
-
-		return new RoomUtilisationService($objects, $resolver, new OpeningHoursSettings($config));
-	}//end service()
 }//end class

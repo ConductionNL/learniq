@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for RoomUtilisationService and RoomUseTally.
+ * Tests for RoomUtilisationService: the open hours of a period.
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Service
@@ -25,12 +25,7 @@ use OCA\Learniq\Tests\Support\OrFilterMatch;
 use OCA\Learniq\Service\OpeningHoursSettings;
 use OCA\Learniq\Service\RoomUtilisationService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
-use OCA\Learniq\Timetabling\Source\LocalSessionTimetableSource;
-use OCA\Learniq\Timetabling\Source\PlanninqTimetableSource;
-use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
 use OCA\OpenRegister\Service\ObjectService;
-use OCP\App\IAppManager;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -86,12 +81,8 @@ class RoomUtilisationServiceTest extends TestCase {
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $key === OpeningHoursSettings::CONFIG_KEY ? $this->openingHoursJson : 'auto'
 		);
-		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('isInstalled')->willReturn(false);
-
 		return new RoomUtilisationService(
 			$objects,
-			new TimetableSourceResolver($config, new LocalSessionTimetableSource($objects), new PlanninqTimetableSource($appManager, $this->createMock(IEventDispatcher::class))),
 			new OpeningHoursSettings($config)
 		);
 	}//end service()
@@ -148,76 +139,21 @@ class RoomUtilisationServiceTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Holidays add no open hours; cancelled lessons add no use; lessons are clipped to opening hours.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/school-structure/spec.md#scenario-a-deputy-head-checks-the-gyms
-	 */
-	public function testOpenHoursAndHoursInUse(): void {
-		$out = $this->service()->forPeriod(from: '2026-04-20', to: '2026-04-25');
-
-		// Monday to Thursday; Friday is Koningsdag.
-		self::assertSame(4, $out['teachingDays']);
-		self::assertSame(36.0, $out['openHoursPerRoom']);
-
-		$rooms = array_column($out['rooms'], null, 'roomId');
-		self::assertSame(8.0, $rooms['r-gym']['hoursInUse']);
-		self::assertSame(2.0, $rooms['r-lab']['hoursInUse']);
-		self::assertSame(round(8 / 36, 3), $rooms['r-gym']['occupancy']);
-		self::assertSame(0.8, $rooms['r-gym']['fill']);
-		self::assertSame(1.0, $rooms['r-lab']['fill']);
-		self::assertSame('r-gym', $out['rooms'][0]['roomId'], 'most used first');
-	}//end testOpenHoursAndHoursInUse()
-
-	/**
-	 * The open hours for a period equal the report's, with the window per weekday the screen divides by.
+	 * The open hours for a period, with the window per weekday the screen divides by.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/room-use-engine-template/proposal.md
 	 */
 	public function testOpenHoursForPeriodMatchTheReport(): void {
-		$service = $this->service();
-		$report  = $service->forPeriod(from: '2026-04-20', to: '2026-04-25');
-		$open    = $service->openHoursForPeriod(from: '2026-04-20', to: '2026-04-25');
+		$open = $this->service()->openHoursForPeriod(from: '2026-04-20', to: '2026-04-25');
 
-		self::assertSame($report['teachingDays'], $open['teachingDays']);
-		self::assertSame($report['openHoursPerRoom'], $open['openHoursPerRoom']);
+		// Monday to Thursday; Friday is Koningsdag. Recorded from the old report's teachingDays and openHoursPerRoom.
+		self::assertSame(4, $open['teachingDays']);
+		self::assertSame(36.0, $open['openHoursPerRoom']);
 		self::assertSame([0, 1, 2, 3], array_column($open['weekdays'], 'weekday'));
 		self::assertSame([1, 1, 1, 1], array_column($open['weekdays'], 'days'));
-		self::assertSame(array_column($report['grid'], 'weekday'), array_column($open['weekdays'], 'weekday'));
 	}//end testOpenHoursForPeriodMatchTheReport()
-
-	/**
-	 * The lesson without a room is counted and named.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/school-structure/spec.md#scenario-unassigned-lessons-are-named
-	 */
-	public function testLessonsWithoutARoomAreCounted(): void {
-		$out = $this->service()->forPeriod(from: '2026-04-20', to: '2026-04-25');
-
-		self::assertSame(1, $out['unassigned']['count']);
-		self::assertSame('s-5', $out['unassigned']['sessions'][0]['id']);
-	}//end testLessonsWithoutARoomAreCounted()
-
-	/**
-	 * The grid holds the share of rooms in use per weekday and hour.
-	 *
-	 * @return void
-	 */
-	public function testGrid(): void {
-		$out = $this->service()->forPeriod(from: '2026-04-20', to: '2026-04-25');
-		$monday = $out['grid'][0];
-
-		self::assertSame(0, $monday['weekday']);
-		$byHour = array_column($monday['hours'], 'share', 'hour');
-		// One of two rooms in use from 08:00 to 16:00 on the one Monday.
-		self::assertSame(0.5, $byHour[8]);
-		self::assertSame(0.0, $byHour[16]);
-	}//end testGrid()
 
 	/**
 	 * Filters narrow the rooms; study days close rooms when the setting says so.
@@ -225,16 +161,13 @@ class RoomUtilisationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFiltersAndStudyDays(): void {
-		$out = $this->service()->forPeriod(from: '2026-04-20', to: '2026-04-25', kind: 'lab');
-		self::assertSame(['r-lab'], array_column($out['rooms'], 'roomId'));
-
 		$this->openingHoursJson = (string)json_encode(
 			[
 				'weekdays' => ['monday' => ['opens' => '08:00', 'closes' => '17:00'], 'wednesday' => ['opens' => '08:00', 'closes' => '12:00']],
 				'closedOnStudyDays' => true,
 			]
 		);
-		$closed = $this->service()->forPeriod(from: '2026-04-20', to: '2026-04-25');
+		$closed = $this->service()->openHoursForPeriod(from: '2026-04-20', to: '2026-04-25');
 		// Only Monday: Wednesday 22 April is a study day, the rest closed.
 		self::assertSame(1, $closed['teachingDays']);
 		self::assertSame(9.0, $closed['openHoursPerRoom']);

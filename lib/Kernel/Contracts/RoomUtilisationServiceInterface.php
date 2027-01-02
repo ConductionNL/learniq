@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Kernel\Contracts;
 
 use DateTimeImmutable;
-use RuntimeException;
 
 /**
  * Contract of RoomUtilisationService.
@@ -39,22 +38,6 @@ use RuntimeException;
  * @spec exclude Structural contract, no functional requirement.
  */
 interface RoomUtilisationServiceInterface {
-
-	/**
-	 * Room use from `$from` (inclusive) to `$to` (exclusive), both `Y-m-d`.
-	 *
-	 * @param string      $from     First day.
-	 * @param string      $to       Day after the last day.
-	 * @param string|null $kind     Only rooms of this kind, or null.
-	 * @param string|null $building Only rooms in this building, or null.
-	 *
-	 * @return array<string,mixed> `rooms`, `grid`, `unassigned`, `openHoursPerRoom`, `teachingDays`, `source`.
-	 *
-	 * @throws RuntimeException When the timetable source does not answer.
-	 *
-	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
-	 */
-	public function forPeriod(string $from, string $to, ?string $kind = null, ?string $building = null): array;
 
 	/**
 	 * The hours a room is open from `$from` (inclusive) to `$to` (exclusive), both `Y-m-d`.
