@@ -76,6 +76,8 @@ class RoomUtilisationControllerTest extends TestCase {
 			$report->method('forPeriod')->willReturnCallback(static fn (string $from, string $to): array => ['from' => $from, 'to' => $to, 'rooms' => []]);
 		}
 
+		$report->method('openHoursForPeriod')->willReturnCallback(static fn (string $from, string $to): array => ['from' => $from, 'to' => $to, 'teachingDays' => 0]);
+
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (string $a, string $k, string $d = ''): string => ($this->stored[$k] ?? $d));
 		$config->method('setValueString')->willReturnCallback(
@@ -111,6 +113,21 @@ class RoomUtilisationControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller(uid: 't', groups: ['instructors'])->report(from: '2026-04-24', to: '2026-04-20')->getStatus());
 		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller(uid: 't', groups: ['instructors'], down: true)->report(from: '2026-04-20', to: '2026-04-24')->getStatus());
 	}//end testReport()
+
+	/**
+	 * A teacher reads a period's open hours with the last day inclusive; a learner and a bad window are refused.
+	 *
+	 * @return void
+	 */
+	public function testOpenHoursForPeriod(): void {
+		$ok = $this->controller(uid: 't', groups: ['instructors'])->openHoursForPeriod(from: '2026-04-20', to: '2026-04-24');
+		self::assertSame(Http::STATUS_OK, $ok->getStatus());
+		self::assertSame(['from' => '2026-04-20', 'to' => '2026-04-25', 'teachingDays' => 0], $ok->getData());
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(uid: 'p', groups: ['learners'])->openHoursForPeriod(from: '2026-04-20', to: '2026-04-24')->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(uid: null)->openHoursForPeriod(from: '2026-04-20', to: '2026-04-24')->getStatus());
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller(uid: 't', groups: ['instructors'])->openHoursForPeriod(from: '2026-04-24', to: '2026-04-20')->getStatus());
+	}//end testOpenHoursForPeriod()
 
 	/**
 	 * Only team leads and compliance officers write the opening hours; bad values are refused.

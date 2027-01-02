@@ -57,6 +57,21 @@ interface RoomUtilisationServiceInterface {
 	public function forPeriod(string $from, string $to, ?string $kind = null, ?string $building = null): array;
 
 	/**
+	 * The hours a room is open from `$from` (inclusive) to `$to` (exclusive), both `Y-m-d`.
+	 *
+	 * The room-use report template on OpenRegister's engine gives the hours in
+	 * use; the screen divides them by this figure to show the occupancy rate.
+	 *
+	 * @param string $from First day.
+	 * @param string $to   Day after the last day.
+	 *
+	 * @return array{teachingDays:int,openHoursPerRoom:float,weekdays:list<array{weekday:int,opens:int,closes:int,days:int}>}
+	 *
+	 * @spec openspec/changes/room-use-engine-template/proposal.md
+	 */
+	public function openHoursForPeriod(string $from, string $to): array;
+
+	/**
 	 * A `Y-m-d` day at midnight, or null when it is not a real date.
 	 *
 	 * @param string $day The day.
