@@ -75,6 +75,17 @@ class LearnerMergeTransitionRegisterTest extends TestCase {
 	}//end testTheMergeTransitionAsksForTheSurvivor()
 
 	/**
+	 * Only hr and compliance officers may run the merge; any other caller is refused server-side.
+	 *
+	 * @return void
+	 */
+	public function testOnlyHrAndComplianceOfficersMayMerge(): void {
+		$merge = $this->profile()['x-openregister-lifecycle']['transitions']['merge'];
+
+		$this->assertSame(['hr', 'compliance-officers'], $merge['authorization']);
+	}//end testOnlyHrAndComplianceOfficersMayMerge()
+
+	/**
 	 * The input points at another learner profile, so a picker can resolve it.
 	 *
 	 * @return void

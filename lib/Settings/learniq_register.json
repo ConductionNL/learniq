@@ -7999,6 +7999,10 @@
                             "from": "active",
                             "to": "merged",
                             "description": "Merges this profile into another LearnerProfile. The surviving profile is referenced via mergedInto. LearnerMergeGuard refuses the merge unless mergedInto names another active profile and the two accounts hold no open enrolment in the same course; LearnerMergeHandler then moves the merged account's records to the surviving profile.",
+                            "authorization": [
+                                "hr",
+                                "compliance-officers"
+                            ],
                             "requires": "OCA\\Learniq\\Lifecycle\\LearnerMergeGuard",
                             "label": "Merge into another account",
                             "inputs": [
