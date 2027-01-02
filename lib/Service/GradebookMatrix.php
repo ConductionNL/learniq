@@ -52,12 +52,15 @@ class GradebookMatrix {
 	 * @param array<string, string>      $names      Display names by user id.
 	 *
 	 * @return array{rows: list<array<string, mixed>>, columns: list<array<string, mixed>>, cells: list<array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/declarative-pages-mixed-gradebook-view/specs/grading/spec.md
 	 */
 	public function build(array $learnerIds, array $components, array $entries, array $names): array {
 		$index = $this->liveEntries(entries: $entries);
 		$rows = [];
 		foreach (array_values(array_unique(array_filter($learnerIds, 'is_string'))) as $learnerId) {
-			$rows[] = ['id' => $learnerId, 'label' => ($names[$learnerId] ?? '') !== '' ? $names[$learnerId] : $learnerId];
+			$name = (string)($names[$learnerId] ?? '');
+			$rows[] = ['id' => $learnerId, 'label' => $this->orElse(value: $name, fallback: $learnerId)];
 		}
 
 		$columns = [];
@@ -68,11 +71,27 @@ class GradebookMatrix {
 			}
 
 			$label = (string)($component['label'] ?? '');
-			$columns[] = ['id' => $key, 'label' => $label !== '' ? $label : $key];
+			$columns[] = ['id' => $key, 'label' => $this->orElse(value: $label, fallback: $key)];
 		}
 
 		return ['rows' => $rows, 'columns' => $columns, 'cells' => $this->cells(rows: $rows, columns: $columns, index: $index)];
 	}//end build()
+
+	/**
+	 * The value, or the fallback when the value is empty.
+	 *
+	 * @param string $value    The value.
+	 * @param string $fallback The fallback.
+	 *
+	 * @return string
+	 */
+	private function orElse(string $value, string $fallback): string {
+		if ($value === '') {
+			return $fallback;
+		}
+
+		return $value;
+	}//end orElse()
 
 	/**
 	 * The entry of each learner and component that still counts, by "learner|component".
@@ -108,7 +127,11 @@ class GradebookMatrix {
 		foreach ($rows as $row) {
 			foreach ($columns as $column) {
 				$entry = $index[$row['id'] . '|' . $column['id']] ?? null;
-				$value = ($entry !== null && is_numeric($entry['value'] ?? null) === true) ? (float)$entry['value'] : null;
+				$value = null;
+				if ($entry !== null && is_numeric($entry['value'] ?? null) === true) {
+					$value = (float)$entry['value'];
+				}
+
 				$cells[] = [
 					'row' => $row['id'],
 					'column' => $column['id'],

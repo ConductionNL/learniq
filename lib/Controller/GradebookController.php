@@ -3,7 +3,9 @@
 /**
  * Learniq Gradebook Controller
  *
- * The gradebook of one cohort and plan as rows, columns and cells, and the save of one typed mark as a concept GradeEntry. Every read and write runs with the caller's own OpenRegister rights.
+ * The gradebook of one cohort and plan as rows, columns and cells, and the save
+ * of one typed mark as a concept GradeEntry. Every read and write runs with the
+ * caller's own OpenRegister rights.
  *
  * @category Controller
  * @package  OCA\Learniq\Controller
@@ -146,7 +148,8 @@ class GradebookController extends Controller {
 			return new JSONResponse(data: ['error' => 'invalid_mark'], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
-		$existing = $this->existing(entries: $this->entries(cohortId: $cohortId, planId: $planId), learnerId: $learnerId, componentId: (string)$component['componentId']);
+		$entries = $this->entries(cohortId: $cohortId, planId: $planId);
+		$existing = $this->existing(entries: $entries, learnerId: $learnerId, componentId: (string)$component['componentId']);
 		if ($existing !== null && ($existing['lifecycle'] ?? '') === 'published') {
 			return new JSONResponse(data: ['error' => 'published'], statusCode: Http::STATUS_CONFLICT);
 		}
@@ -160,11 +163,16 @@ class GradebookController extends Controller {
 			grader: $user->getUID(),
 			gradedAt: (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 		);
+		$uuid = null;
+		if ($existing !== null) {
+			$uuid = (string)$existing['id'];
+		}
+
 		$saved = $this->objects->saveObject(
 			object: $body,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER, schema: 'grade-entry'),
-				uuid: $existing === null ? null : (string)$existing['id']
+				uuid: $uuid
 			),
 			_rbac: true
 		);
@@ -212,7 +220,10 @@ class GradebookController extends Controller {
 
 		$entries = [];
 		foreach ($rows as $row) {
-			$row = is_object($row) === true && method_exists($row, 'jsonSerialize') === true ? $row->jsonSerialize() : $row;
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = $row->jsonSerialize();
+			}
+
 			if (is_array($row) === true) {
 				$row['id'] = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 				$entries[] = $row;

@@ -38,9 +38,15 @@ class GradebookEntryBody {
 	 * @param mixed $raw The typed value.
 	 *
 	 * @return float|null
+	 *
+	 * @spec openspec/changes/declarative-pages-mixed-gradebook-view/specs/grading/spec.md
 	 */
 	public function parseMark(mixed $raw): ?float {
-		$text = str_replace(',', '.', trim((string)(is_scalar($raw) === true ? $raw : '')));
+		if (is_scalar($raw) === false) {
+			return null;
+		}
+
+		$text = str_replace(',', '.', trim((string)$raw));
 		if ($text === '' || is_numeric($text) === false) {
 			return null;
 		}
@@ -55,6 +61,8 @@ class GradebookEntryBody {
 	 * @param string               $componentId The component id.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/declarative-pages-mixed-gradebook-view/specs/grading/spec.md
 	 */
 	public function component(array $plan, string $componentId): ?array {
 		foreach (($plan['components'] ?? []) as $component) {
@@ -78,6 +86,8 @@ class GradebookEntryBody {
 	 * @param string               $gradedAt  ISO date-time.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/declarative-pages-mixed-gradebook-view/specs/grading/spec.md
 	 */
 	public function build(array $plan, array $component, string $cohortId, string $learnerId, float $value, string $grader, string $gradedAt): array {
 		return [
