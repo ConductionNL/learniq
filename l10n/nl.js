@@ -5487,6 +5487,8 @@ OC.L10N.register(
         "No report cards composed yet.": "Nog geen rapporten samengesteld.",
         "Subject choice": "Vakkenkeuze",
         "My timetable": "Mijn rooster",
+        "My week": "Mijn week",
+        "Your lessons this week, with the changes.": "Je lessen van deze week, met de wijzigingen.",
         "Learning record exports": "Exports leerresultaten",
         "Learning record export": "Export leerresultaten",
         "Coverage report": "Dekkingsrapport",

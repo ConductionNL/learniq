@@ -2,7 +2,8 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- MyTimetable — the signed-in user's personal timetable (personal-timetable).
+ MyTimetableWeekWidget — the signed-in user's personal timetable (personal-timetable),
+ the widget the declared MyTimetable dashboard page mounts (learniq#4634).
 
  A read-only week view over the caller's OWN scheduled Session objects. The
  backend (TimetableController::mine) resolves the caller's cohorts (as a teacher
@@ -16,11 +17,16 @@
  @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
 -->
 <template>
-	<div class="my-timetable lq-board-page">
+	<div class="my-timetable">
 		<div class="my-timetable__header">
-			<CnPageHeader
-				:title="pageTitle"
-				:description="mode === 'grid' ? gridCaption : ''" />
+			<div v-if="mode === 'grid'" class="my-timetable__heading">
+				<h2 class="my-timetable__title" data-testid="timetable-grid-title">
+					{{ t('learniq', 'Week timetable') }}
+				</h2>
+				<p class="my-timetable__caption">
+					{{ gridCaption }}
+				</p>
+			</div>
 			<div class="my-timetable__controls">
 				<!-- week-timetable-grid T3: a mentor switches to her mentor class's week
 				     (board vaartveld/LqBoard: "Mijn rooster | Mentorklas H4b"). -->
@@ -350,7 +356,6 @@
 <script>
 import {
 	CnDetailCard,
-	CnPageHeader,
 	CnSecretAddressCard,
 	CnSegmentedControl,
 	CnWeekGrid,
@@ -370,17 +375,17 @@ import CalendarSync from 'vue-material-design-icons/CalendarSync.vue'
 import ChevronLeft from 'vue-material-design-icons/ChevronLeft.vue'
 import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import NoteTextOutline from 'vue-material-design-icons/NoteTextOutline.vue'
-import LessonNoteDialog from '../dialogs/LessonNoteDialog.vue'
-import SubstitutionModal from '../dialogs/SubstitutionModal.vue'
+import LessonNoteDialog from '../../dialogs/LessonNoteDialog.vue'
+import SubstitutionModal from '../../dialogs/SubstitutionModal.vue'
 import {
 	fetchCohortTimetable,
 	fetchMentorClasses,
 	fetchMyStandby,
 	fetchMyTimetable,
 	isLearniqSession,
-} from '../api/timetable.js'
-import { calendarFeedCardProps } from '../utils/calendarFeedCard.js'
-import { joinUrl } from '../utils/onlineLesson.js'
+} from '../../api/timetable.js'
+import { calendarFeedCardProps } from '../../utils/calendarFeedCard.js'
+import { joinUrl } from '../../utils/onlineLesson.js'
 import {
 	defaultTimetableMode,
 	isoWeek,
@@ -389,7 +394,7 @@ import {
 	weekGridItems,
 	weekRangeWords,
 	withBreaks,
-} from '../utils/weekGrid.js'
+} from '../../utils/weekGrid.js'
 
 /**
  * Compute the Monday (00:00, local) of the week containing `date`.
@@ -407,13 +412,12 @@ function mondayOf(date) {
 }
 
 export default {
-	name: 'MyTimetable',
+	name: 'MyTimetableWeekWidget',
 	components: {
 		CalendarSync,
 		ChevronLeft,
 		ChevronRight,
 		CnDetailCard,
-		CnPageHeader,
 		CnSegmentedControl,
 		CnSecretAddressCard,
 		CnWeekGrid,
@@ -510,18 +514,6 @@ export default {
 				{ id: 'week', label: t('learniq', 'Week') },
 				{ id: 'today', label: t('learniq', 'Today') },
 			]
-		},
-
-		/**
-		 * The page title: "Week timetable" over the lesson-hour grid, else "My timetable".
-		 *
-		 * @return {string}
-		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
-		 */
-		pageTitle() {
-			return this.mode === 'grid'
-				? t('learniq', 'Week timetable')
-				: t('learniq', 'My timetable')
 		},
 
 		/**
@@ -648,6 +640,12 @@ export default {
 			)
 		},
 
+		/**
+		 * The days the week or today view draws, each with its sessions.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+		 */
 		visibleDays() {
 			if (this.mode === 'today') {
 				const todayCol = this.days.find((d) => d.isToday)
@@ -769,7 +767,7 @@ export default {
 					this.weekStart.toISOString(),
 					this.weekEnd.toISOString(),
 				)
-			} catch (e) {
+			} catch {
 				this.error = t(
 					'learniq',
 					'The timetable service is unavailable. Please try again later.',
@@ -1003,6 +1001,16 @@ export default {
 
 <style scoped lang="scss">
 .my-timetable {
+	&__title {
+		margin: 0;
+		font-size: 1.25em;
+	}
+
+	&__caption {
+		margin: 0;
+		color: var(--color-text-maxcontrast);
+	}
+
 	&__header {
 		display: flex;
 		flex-wrap: wrap;

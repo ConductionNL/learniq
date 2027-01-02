@@ -47,7 +47,6 @@ const views = {
 	ExportRequestView: 1,
 	LessonPlayer: 1,
 	ConferenceScheduleBoard: 2,
-	MyTimetable: 2,
 	RapportvergaderingReviewView: 1,
 	TimetableLookup: 2,
 	PortfolioReviewView: 2,

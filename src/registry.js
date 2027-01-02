@@ -368,9 +368,9 @@ const MyLearningRecordView = lazyComponent(
 	() => import('./views/MyLearningRecordView.vue'),
 	'MyLearningRecordView',
 )
-const MyTimetable = lazyComponent(
-	() => import('./views/MyTimetable.vue'),
-	'MyTimetable',
+const MyTimetableWeekWidget = lazyComponent(
+	() => import('./views/widgets/MyTimetableWeekWidget.vue'),
+	'MyTimetableWeekWidget',
 )
 const PeerReviewMarkingView = lazyComponent(
 	() => import('./views/PeerReviewMarkingView.vue'),
@@ -447,7 +447,7 @@ const TakeAssessmentView = lazyComponent(
 )
 // timetabling-and-substitution: the one genuine new routed custom view this
 // change adds — the scheduling-coordinator's TimetableConflict review queue.
-// SubstitutionModal.vue is a plain dialog imported directly by MyTimetable.vue
+// SubstitutionModal.vue is a plain dialog imported directly by MyTimetableWeekWidget.vue
 // (mirrors ComposeReportPeriodModal's shape), not registered here. Room,
 // TimetableConflict, and ExamAccommodation index/detail pages are declarative
 // manifest pages.
@@ -671,7 +671,6 @@ export default {
 	CoursePreviewView: page(CoursePreviewView),
 	AllocateMarkersView: page(AllocateMarkersView),
 	MyLearningRecordView: page(MyLearningRecordView),
-	MyTimetable: page(MyTimetable),
 	PeerReviewMarkingView: page(PeerReviewMarkingView),
 	// The People dashboard's fast finder (learniq#4154). It searches several
 	// schemas at once and classifies the query, which no built-in widget does.
@@ -766,6 +765,12 @@ export default {
 		kind: 'widget',
 		component: MyProgrammeProgressWidget,
 		_note: 'Progress through each programme the learner is enrolled in; mandatory courses counted, optional ones apart.',
+	},
+	// @custom-widget-ratchet exclude My timetable became a declared page; its week reads three learniq endpoints and opens learniq's own dialogs
+	MyTimetableWeekWidget: {
+		kind: 'widget',
+		component: MyTimetableWeekWidget,
+		_note: 'The signed-in user\'s own week: whose timetable, week navigation, views, changes, the calendar feed and the session actions (join, note, manage).',
 	},
 	SelfAssessmentView: page(SelfAssessmentView),
 	SubjectChoicePicker: page(SubjectChoicePicker),

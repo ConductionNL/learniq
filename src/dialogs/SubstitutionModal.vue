@@ -19,7 +19,7 @@
  Session is `scheduled`, or `substitute-teacher-in-progress` when
  `in-progress`, per which `from` state matches.
 
- Opened from MyTimetable.vue for a Session the caller may manage.
+ Opened from MyTimetableWeekWidget.vue for a Session the caller may manage.
 
  @spec openspec/specs/timetabling/spec.md#requirement-frontend-is-declarative-with-named-custom-views
  @spec openspec/specs/timetabling/spec.md#scenario-a-cohort-teacher-cancels-a-session-with-a-reason
