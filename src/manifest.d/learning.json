@@ -7052,10 +7052,102 @@
 		{
 			"id": "ProctoringReviewQueue",
 			"route": "/assessments/proctoring/review",
-			"type": "custom",
-			"title": "Proctoring review queue",
-			"component": "ProctoringReviewQueue",
-			"_note": "Proctoring review queue with playback annotations + flagged events. No lib analogue."
+			"type": "index",
+			"title": "Proctoring: review flags",
+			"config": {
+				"_note": "declarative-pages-g1-1-proctoring-review-queue (learniq#4639): a declared index over GET /api/proctoring/review-queue (ProctoringReviewController::index), one row per flag still pending, oldest first, with the learner's name, the assessment's title and the whole minutes into the attempt. Allow and Annul POST the decision to /api/proctoring/sessions/{sessionId}/flags/{flagId}/decision; the endpoint answers only instructors, compliance officers and admins, and the save goes through OpenRegister where ProctoringFlagReviewGuard stamps who decided and when. A decision never changes the result (EU AI Act Art. 14). spec: openspec/specs/assessment/spec.md#requirement-staff-reach-the-proctoring-flag-review-page",
+				"showTitle": true,
+				"description": "Review flagged proctoring events. Decisions are recorded for compliance; no result is altered automatically (EU AI Act Art. 14).",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/proctoring/review-queue",
+					"rowsPath": "results",
+					"refusedText": "Only an instructor or compliance officer can review proctoring flags."
+				},
+				"emptyText": "No sessions with pending flags.",
+				"showAdd": false,
+				"showDeleteAction": false,
+				"showEditAction": false,
+				"showCopyAction": false,
+				"showViewAction": false,
+				"showMassImport": false,
+				"showMassCopy": false,
+				"showMassDelete": false,
+				"showMassExport": false,
+				"columns": [
+					{
+						"key": "assessmentTitle",
+						"label": "Assessment"
+					},
+					{
+						"key": "learnerName",
+						"label": "Learner"
+					},
+					{
+						"key": "kind",
+						"label": "What happened",
+						"enum": [
+							"tab-hidden",
+							"fullscreen-exit",
+							"window-blur",
+							"concurrent-session-detected",
+							"blocked-navigation"
+						],
+						"enumLabels": {
+							"tab-hidden": "Switched tab or minimised the window",
+							"fullscreen-exit": "Left full screen",
+							"window-blur": "Window lost focus",
+							"concurrent-session-detected": "Opened in a second tab or window",
+							"blocked-navigation": "Tried to leave the test page"
+						}
+					},
+					{
+						"key": "occurredAt",
+						"label": "When",
+						"formatter": "datetime"
+					},
+					{
+						"key": "minutesIn",
+						"label": "Minutes in",
+						"widget": "number"
+					},
+					{
+						"key": "provider",
+						"label": "Provider"
+					}
+				],
+				"actions": [
+					{
+						"id": "allow-flag",
+						"label": "Allow",
+						"icon": "Check",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/learniq/api/proctoring/sessions/@object.sessionId/flags/@object.flagId/decision",
+						"payload": {
+							"decision": "allowed"
+						},
+						"refresh": true,
+						"successMessage": "The flag is allowed.",
+						"errorMessage": "The decision could not be saved."
+					},
+					{
+						"id": "annul-flag",
+						"label": "Annul",
+						"icon": "CloseCircleOutline",
+						"type": "api-call",
+						"method": "POST",
+						"confirm": true,
+						"url": "/apps/learniq/api/proctoring/sessions/@object.sessionId/flags/@object.flagId/decision",
+						"payload": {
+							"decision": "annulled"
+						},
+						"refresh": true,
+						"successMessage": "The flag is annulled. Annulling a flag does not invalidate the result; use the assessment result page for a next step.",
+						"errorMessage": "The decision could not be saved."
+					}
+				]
+			}
 		},
 		{
 			"id": "ImportQtiModal",

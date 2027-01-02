@@ -387,10 +387,6 @@ const PortfolioReviewView = lazyComponent(
 	() => import('./views/PortfolioReviewView.vue'),
 	'PortfolioReviewView',
 )
-const ProctoringReviewQueue = lazyComponent(
-	() => import('./views/ProctoringReviewQueue.vue'),
-	'ProctoringReviewQueue',
-)
 // pupil-dossier-notes: the one genuine new custom view this change adds —
 // the chronological DossierNote/BehaviourIncident/WellbeingCheckIn +
 // LearningPlan/SupportRequest/DeliberationRecord merge for one learner.
@@ -431,10 +427,6 @@ const SelfAssessmentView = lazyComponent(
 const SignatureView = lazyComponent(
 	() => import('./views/SignatureView.vue'),
 	'SignatureView',
-)
-const SkillsGapDashboard = lazyComponent(
-	() => import('./views/SkillsGapDashboard.vue'),
-	'SkillsGapDashboard',
 )
 // timetabling-standby-slots: the standby planning grid.
 const SubjectChoicePicker = lazyComponent(
@@ -686,7 +678,6 @@ export default {
 	},
 	PortfolioBuilder: page(PortfolioBuilder),
 	PortfolioReviewView: page(PortfolioReviewView),
-	ProctoringReviewQueue: page(ProctoringReviewQueue),
 	PupilDossierTimelineView: page(PupilDossierTimelineView),
 	RapportvergaderingReviewView: page(RapportvergaderingReviewView),
 	RolloverWizard: page(RolloverWizard),
@@ -772,7 +763,6 @@ export default {
 		_note: 'Progress through each programme the learner is enrolled in; mandatory courses counted, optional ones apart.',
 	},
 	SelfAssessmentView: page(SelfAssessmentView),
-	SkillsGapDashboard: page(SkillsGapDashboard),
 	SubjectChoicePicker: page(SubjectChoicePicker),
 	TakeAssessmentView: page(TakeAssessmentView),
 	TimetableConflictQueue: page(TimetableConflictQueue),
