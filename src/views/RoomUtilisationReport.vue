@@ -284,8 +284,10 @@ import {
 } from '@nextcloud/vue'
 import { listRows, objectsUrl } from '../utils/customPages.js'
 import { heatLevel, percent, roomsCsv, workWeekOf } from '../utils/roomUse.js'
+import { roomUseReport, roomUseRequest, sectionOf } from '../utils/roomUseEngine.js'
 
 const BASE = '/apps/learniq/api/reports/room-use'
+const ENGINE = '/apps/openregister/api/reports/generate'
 
 export default {
 	name: 'RoomUtilisationReport',
@@ -310,6 +312,7 @@ export default {
 			kind: null,
 			building: null,
 			buildingOptions: [],
+			roomObjects: [],
 			loading: false,
 			error: '',
 			report: null,
@@ -405,15 +408,32 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const res = await axios.get(generateUrl(BASE), {
-					params: {
-						from: this.isoDay(this.fromDate),
-						to: this.isoDay(this.toDate),
-						kind: this.kind || undefined,
+				const period = {
+					from: this.isoDay(this.fromDate),
+					to: this.isoDay(this.toDate),
+				}
+				const [engine, openHours] = await Promise.all([
+					axios.post(
+						generateUrl(ENGINE),
+						roomUseRequest({
+							...period,
+							roomKind: this.kind || undefined,
+							building: this.building || undefined,
+						}),
+					),
+					axios.get(generateUrl(BASE + '/open-hours'), { params: period }),
+				])
+				this.report = roomUseReport({
+					rooms: this.roomObjects,
+					filters: {
+						roomKind: this.kind || undefined,
 						building: this.building || undefined,
 					},
+					perRoom: sectionOf(engine.data, 'use-per-room'),
+					weekdayHour: sectionOf(engine.data, 'use-per-weekday-hour'),
+					withoutRoom: sectionOf(engine.data, 'lessons-without-room'),
+					openHours: openHours.data,
 				})
-				this.report = res.data
 			} catch (e) {
 				this.report = null
 				this.error =
@@ -435,14 +455,14 @@ export default {
 				const res = await axios.get(generateUrl(objectsUrl('room')), {
 					params: { _limit: 1000 },
 				})
+				this.roomObjects = listRows(res.data)
 				this.buildingOptions = [
 					...new Set(
-						listRows(res.data)
-							.map((r) => r.buildingCode)
-							.filter(Boolean),
+						this.roomObjects.map((r) => r.buildingCode).filter(Boolean),
 					),
 				].sort()
 			} catch {
+				this.roomObjects = []
 				this.buildingOptions = []
 			}
 		},

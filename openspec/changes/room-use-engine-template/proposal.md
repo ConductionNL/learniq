@@ -27,3 +27,7 @@ The template `room-use` reads `Session` objects for the chosen period (`dateFiel
 `RoomUseParityTest` runs the old `RoomUtilisationService` and a stand-in for the template's `use-per-room` section over one fixture. For lessons inside the opening hours the hours in use per room are equal. Two more cases, found by the test and pinned by it:
 - The template counts a lesson whole; the old code clips it to the opening hours (a 07:00 to 09:00 lesson is 2 hours in the template and 1 hour in the old report).
 - Cancelled lessons: no longer a difference. The data source filters `lifecycle` with `{"ne": "cancelled"}` (an operator OpenRegister's aggregation filters take), so a cancelled lesson is left out on both sides, and the parity test pins that.
+
+## Screen on the engine
+The Reports screen (`RoomUtilisationReport.vue`) now reads one json document from `POST /apps/openregister/api/reports/generate` (template `room-use`, filters in `parameters`) and the open hours from `GET /api/reports/room-use/open-hours`, and `roomUseReport` in `src/utils/roomUseEngine.js` assembles the same `rooms`, `grid`, `unassigned`, `openHoursPerRoom` and `teachingDays` the screen drew before. The list of the first lessons without a room is empty now: only their count comes from the engine.
+

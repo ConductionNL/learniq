@@ -197,7 +197,7 @@ export function roomUseReport(parts) {
 	const openHours = Number(parts.openHours?.openHoursPerRoom) || 0
 	const rows = withOccupancy(
 		kept.map((room) => {
-			const id = String(room.id ?? room.uuid ?? '')
+			const id = String(room.id ?? room.uuid ?? room['@self']?.id ?? '')
 			const row = used.get(id)
 			return {
 				roomId: id,
