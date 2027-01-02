@@ -205,6 +205,7 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 	 * hold the teacher.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-running-it-again-adds-only-what-is-missing
 	 */
 	public function testRunningAgainAddsOnlyWhatIsMissing(): void {
 		$this->store->rows['conference-slot'] = [
@@ -299,6 +300,7 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 	 * other groups' pupils do not get it instead.
 	 *
 	 * @return void
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-teacher-of-a-group-without-invited-pupils-offers-nobody-a-time
 	 */
 	public function testATaughtGroupWithoutInvitedPupilsOffersNobody(): void {
 		$round = ['invitedLearnerRefs' => [self::SEM]] + $this->round();

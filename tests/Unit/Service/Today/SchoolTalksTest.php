@@ -112,6 +112,7 @@ class SchoolTalksTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-the-mentor-talks-over-the-school
+	 * @spec openspec/specs/dashboard/spec.md#scenario-the-teamleider-sees-how-far-the-talks-are-planned
 	 */
 	public function testCountsTheInvitedPupilsWithATime(): void {
 		$groups = [

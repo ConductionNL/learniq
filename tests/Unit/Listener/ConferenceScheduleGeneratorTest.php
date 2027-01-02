@@ -278,6 +278,7 @@ class ConferenceScheduleGeneratorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-teacher-enters-and-submits-their-own-free-times-for-a-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-draft-availability-is-not-used
 	 */
 	public function testADraftAvailabilityIsNotUsed(): void {
 		$block = [['startsAt' => '2026-11-12T18:00:00+01:00', 'endsAt' => '2026-11-12T20:00:00+01:00']];

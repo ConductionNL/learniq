@@ -189,9 +189,8 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 
 		$response = $this->controller->verify('share-2');
 
-		self::assertFalse($response->getData()['valid']);
-		self::assertSame('revoked', $response->getData()['reason']);
-		self::assertArrayNotHasKey('bundle', $response->getData());
+		self::assertSame(404, $response->getStatus());
+		self::assertSame(['reason' => 'revoked'], $response->getData());
 	}//end testRevokedShareIsDenied()
 
 	/**
@@ -211,8 +210,8 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 
 		$response = $this->controller->verify('share-3');
 
-		self::assertFalse($response->getData()['valid']);
-		self::assertSame('expired', $response->getData()['reason']);
+		self::assertSame(404, $response->getStatus());
+		self::assertSame(['reason' => 'expired'], $response->getData());
 	}//end testExpiredShareIsDeniedDespiteActiveLifecycle()
 
 	/**
@@ -242,20 +241,19 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 
 		$response = $this->controller->verify('share-4');
 
-		self::assertFalse($response->getData()['valid']);
-		self::assertSame('signature_invalid', $response->getData()['reason']);
+		self::assertSame(404, $response->getStatus());
+		self::assertSame(['reason' => 'unreadable'], $response->getData());
 	}//end testSignatureInvalidShareIsDenied()
 
 	/**
-	 * An unknown share id is denied with `not_found`.
+	 * An unknown share id is denied with the reason `unknown`.
 	 *
 	 * @return void
 	 */
 	public function testUnknownShareIsDenied(): void {
 		$response = $this->controller->verify('does-not-exist');
 
-		self::assertFalse($response->getData()['valid']);
-		self::assertSame('not_found', $response->getData()['reason']);
+		self::assertSame(['reason' => 'unknown'], $response->getData());
 		self::assertSame(404, $response->getStatus());
 	}//end testUnknownShareIsDenied()
 
@@ -297,8 +295,7 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 		$response = $controller->verify('any-id');
 
 		self::assertInstanceOf(JSONResponse::class, $response);
-		self::assertFalse($response->getData()['valid']);
-		self::assertSame('not_found', $response->getData()['reason']);
+		self::assertSame(['reason' => 'unknown'], $response->getData());
 		self::assertSame(404, $response->getStatus());
 	}//end testThrowingObjectServiceIsDeniedRatherThanPropagated()
 
@@ -354,7 +351,7 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 
 	/**
 	 * Every refusal after the share is found, in check order, and the one
-	 * acceptance: each answers 200 with its reason, never a bundle, and only
+	 * acceptance: each answers 404 with its reason, never a bundle, and only
 	 * the signature is checked with the export's own JWS, bundle and tenant.
 	 *
 	 * @return void
@@ -373,15 +370,15 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 			'expired'              => [['isExpired' => true] + $good, $export, '{}', 'expired'],
 			'expired as string'    => [['isExpired' => 'true'] + $good, $export, '{"x":1}', 'valid'],
 			'no lifecycle'         => [['lifecycle' => null] + $good, $export, '{"x":1}', 'valid'],
-			'no export id'         => [['learningRecordExportId' => ''] + $good, $export, '{}', 'export_not_found'],
-			'missing export id'    => [['learningRecordExportId' => null] + $good, $export, '{}', 'export_not_found'],
-			'unknown export'       => [['learningRecordExportId' => 'other'] + $good, $export, '{}', 'export_not_found'],
-			'no bundle ref'        => [$good, ['bundleRef' => ''] + $export, '{}', 'bundle_unreadable'],
-			'no owner'             => [$good, ['learnerId' => ''] + $export, '{}', 'bundle_unreadable'],
-			'not json'             => [$good, $export, 'nope', 'bundle_unreadable'],
-			'json scalar'          => [$good, $export, '42', 'bundle_unreadable'],
-			'no signature'         => [$good, ['bundleSignature' => ''] + $export, '{"x":1}', 'signature_invalid'],
-			'bad signature'        => [$good, ['bundleSignature' => 'bad'] + $export, '{"x":1}', 'signature_invalid'],
+			'no export id'         => [['learningRecordExportId' => ''] + $good, $export, '{}', 'unreadable'],
+			'missing export id'    => [['learningRecordExportId' => null] + $good, $export, '{}', 'unreadable'],
+			'unknown export'       => [['learningRecordExportId' => 'other'] + $good, $export, '{}', 'unreadable'],
+			'no bundle ref'        => [$good, ['bundleRef' => ''] + $export, '{}', 'unreadable'],
+			'no owner'             => [$good, ['learnerId' => ''] + $export, '{}', 'unreadable'],
+			'not json'             => [$good, $export, 'nope', 'unreadable'],
+			'json scalar'          => [$good, $export, '42', 'unreadable'],
+			'no signature'         => [$good, ['bundleSignature' => ''] + $export, '{"x":1}', 'unreadable'],
+			'bad signature'        => [$good, ['bundleSignature' => 'bad'] + $export, '{"x":1}', 'unreadable'],
 		];
 
 		foreach ($cases as $name => [$share, $exportRow, $content, $reason]) {
@@ -405,13 +402,14 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 
 			$response = $controller->verify('s');
 
-			self::assertSame(200, $response->getStatus(), $name);
 			if ($reason === 'valid') {
+				self::assertSame(200, $response->getStatus(), $name);
 				self::assertSame(['valid' => true, 'bundle' => ['x' => 1]], $response->getData(), $name);
 				continue;
 			}
 
-			self::assertSame(['valid' => false, 'reason' => $reason], $response->getData(), $name);
+			self::assertSame(404, $response->getStatus(), $name);
+			self::assertSame(['reason' => $reason], $response->getData(), $name);
 		}
 	}//end testEveryRefusalReasonInCheckOrder()
 
@@ -442,7 +440,9 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 				logger: $this->createMock(LoggerInterface::class),
 			);
 
-			self::assertSame(['valid' => false, 'reason' => 'bundle_unreadable'], $controller->verify('s')->getData());
+			$response = $controller->verify('s');
+			self::assertSame(404, $response->getStatus());
+			self::assertSame(['reason' => 'unreadable'], $response->getData());
 		}
 	}//end testABundleThatIsNotAReadableFileIsUnreadable()
 

@@ -87,6 +87,7 @@ final class MentorTalkRemindersTest extends TestCase {
 	 * A first reminder writes the mark and its moment once, on the invitation's uuid, without the id fields.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-reminds-the-11-pupils-without-a-time
 	 */
 	public function testAFirstReminderWritesTheMarkOnce(): void {
 		$invitation = ['id' => 'inv-1', 'uuid' => 'ignored', '@self' => ['id' => 'x'], 'learnerRef' => 'lp-1', 'status' => 'open'];
@@ -146,6 +147,7 @@ final class MentorTalkRemindersTest extends TestCase {
 	 * Only a booked, acknowledged or confirmed slot counts as a chosen time.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-pieter-reminds-the-11-pupils-without-a-time
 	 */
 	public function testThePupilsWithoutAChosenTime(): void {
 		$groups = [['cohort' => ['learnerIds' => ['p1', 'p2', 'p3', 'p4', 'p5']]]];
