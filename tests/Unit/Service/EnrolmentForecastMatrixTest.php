@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use InvalidArgumentException;
+use OCA\Learniq\Service\EnrolmentForecastCellEdit;
 use OCA\Learniq\Service\EnrolmentForecastMatrix;
+use OCA\Learniq\Service\EnrolmentForecastPartRead;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -65,7 +67,7 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRatesBecomeOneRowPerEntryWithTheirCells(): void {
-		$matrix = $this->service()->matrix(scenario: self::SCENARIO, part: 'rates', programmeNames: self::NAMES);
+		$matrix = $this->service()->matrix(scenario: self::SCENARIO, read: new EnrolmentForecastPartRead(part: 'rates', programmeNames: self::NAMES));
 
 		$this->assertSame([['id' => 's-1:0', 'label' => 'havo 1'], ['id' => 's-1:1', 'label' => 'vwo 2']], $matrix['rows']);
 		$this->assertSame([['key' => 'upRate', 'label' => 'nl:Moves up'], ['key' => 'repeatRate', 'label' => 'nl:Repeats'], ['key' => 'leaveRate', 'label' => 'nl:Leaves']], $matrix['columns']);
@@ -81,11 +83,11 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	public function testTheIntakeIsLabelledByProgrammeAndFallsBackToTheId(): void {
 		$service = $this->service();
 
-		$matrix = $service->matrix(scenario: self::SCENARIO, part: 'intake', programmeNames: self::NAMES);
+		$matrix = $service->matrix(scenario: self::SCENARIO, read: new EnrolmentForecastPartRead(part: 'intake', programmeNames: self::NAMES));
 		$this->assertSame([['id' => 's-1:0', 'label' => 'havo']], $matrix['rows']);
 		$this->assertSame(['s-1:0' => ['expected' => 120]], $matrix['cells']);
 
-		$unnamed = $service->matrix(scenario: self::SCENARIO, part: 'intake', programmeNames: []);
+		$unnamed = $service->matrix(scenario: self::SCENARIO, read: new EnrolmentForecastPartRead(part: 'intake', programmeNames: []));
 		$this->assertSame('p-havo', $unnamed['rows'][0]['label']);
 	}
 
@@ -95,7 +97,7 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyScenarioGivesAnEmptyMatrix(): void {
-		$matrix = $this->service()->matrix(scenario: [], part: 'intake', programmeNames: []);
+		$matrix = $this->service()->matrix(scenario: [], read: new EnrolmentForecastPartRead(part: 'intake', programmeNames: []));
 
 		$this->assertSame(['rows' => [], 'columns' => [['key' => 'expected', 'label' => 'nl:Expected learners']], 'cells' => []], $matrix);
 	}
@@ -108,13 +110,13 @@ class EnrolmentForecastMatrixTest extends TestCase {
 	public function testAnEditWritesOneCellAndKeepsTheRest(): void {
 		$service = $this->service();
 
-		$rates = $service->withCell(scenario: self::SCENARIO, part: 'rates', row: '1', column: 'leaveRate', value: '0.05');
+		$rates = $service->withCell(scenario: self::SCENARIO, edit: new EnrolmentForecastCellEdit(part: 'rates', row: '1', column: 'leaveRate', value: '0.05'));
 		$this->assertSame(0.05, $rates['rates'][1]['leaveRate']);
 		$this->assertSame(self::SCENARIO['rates'][0], $rates['rates'][0]);
 		$this->assertSame(self::SCENARIO['intake'], $rates['intake']);
 		$this->assertSame('Basis', $rates['name']);
 
-		$intake = $service->withCell(scenario: self::SCENARIO, part: 'intake', row: '0', column: 'expected', value: '140');
+		$intake = $service->withCell(scenario: self::SCENARIO, edit: new EnrolmentForecastCellEdit(part: 'intake', row: '0', column: 'expected', value: '140'));
 		$this->assertSame(140, $intake['intake'][0]['expected']);
 	}
 
@@ -130,6 +132,7 @@ class EnrolmentForecastMatrixTest extends TestCase {
 			['rates', '0', 'upRate', 'abc', 'A number is required.'],
 			['intake', '0', 'expected', '12.5', 'An intake is a whole number of learners, 0 or more.'],
 			['intake', '0', 'expected', '-1', 'An intake is a whole number of learners, 0 or more.'],
+			['intake', '0', 'expected', '1e30', 'An intake is a whole number of learners, 0 or more.'],
 			['rates', '7', 'upRate', '0.5', 'Unknown row: 7'],
 			['rates', 'x', 'upRate', '0.5', 'Unknown row: x'],
 			['rates', '0', 'expected', '5', 'Unknown column: expected'],
@@ -137,7 +140,7 @@ class EnrolmentForecastMatrixTest extends TestCase {
 		];
 		foreach ($cases as [$part, $row, $column, $value, $message]) {
 			try {
-				$service->withCell(scenario: self::SCENARIO, part: $part, row: $row, column: $column, value: $value);
+				$service->withCell(scenario: self::SCENARIO, edit: new EnrolmentForecastCellEdit(part: $part, row: $row, column: $column, value: $value));
 				$this->fail('No refusal for '.$part.'/'.$row.'/'.$column.'='.$value);
 			} catch (InvalidArgumentException $e) {
 				$this->assertSame($message, $e->getMessage());
@@ -208,5 +211,21 @@ class EnrolmentForecastMatrixTest extends TestCase {
 			]),
 			$this->service()->csv(scenario: $scenario)
 		);
+	}
+
+	/**
+	 * A name that a spreadsheet would read as a formula is written as text.
+	 *
+	 * @return void
+	 */
+	public function testACsvCellThatLooksLikeAFormulaIsNeutralised(): void {
+		$scenario = ['name' => '=1+1', 'result' => [
+			'programmeYears' => [['programmeName' => '@SUM(A1)', 'programmeYear' => 2, 'learners' => 1, 'groupsNeeded' => 1]],
+			'subjects' => [],
+		]];
+
+		$lines = explode("\n", $this->service()->csv(scenario: $scenario));
+
+		$this->assertSame('"\'=1+1","\'@SUM(A1)","2","","1","","1"', $lines[1]);
 	}
 }

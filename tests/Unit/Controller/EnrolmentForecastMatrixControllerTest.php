@@ -50,10 +50,13 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 	 *
 	 * @param bool $allowed  Whether the caller holds the forecast action.
 	 * @param bool $signedIn Whether a user is signed in.
+	 * @param array<string, mixed> $params The request parameters of a cell edit.
 	 *
 	 * @return EnrolmentForecastMatrixController
 	 */
-	private function controller(bool $allowed=true, bool $signedIn=true): EnrolmentForecastMatrixController {
+	private function controller(bool $allowed=true, bool $signedIn=true, array $params=[]): EnrolmentForecastMatrixController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => $params[$key] ?? $default);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
 		$auth = $this->createMock(ActionAuthService::class);
@@ -79,7 +82,7 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 		);
 
 		return new EnrolmentForecastMatrixController(
-			request: $this->createMock(IRequest::class),
+			request: $request,
 			caller: new CallerActions(userSession: $session, actionAuth: $auth),
 			objectService: $objects,
 			matrices: new EnrolmentForecastMatrix($this->createMock(IL10N::class))
@@ -130,7 +133,7 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACellEditIsStored(): void {
-		$response = $this->controller()->saveCell('intake', 'scenario-1:0', 'expected', '140');
+		$response = $this->controller(params: ['row' => 'scenario-1:0', 'column' => 'expected', 'value' => '140'])->saveCell('intake');
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 		self::assertSame(['value' => 140], $response->getData());
@@ -144,13 +147,13 @@ class EnrolmentForecastMatrixControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEndpointsRefuse(): void {
-		$refused = $this->controller()->saveCell('rates', 'scenario-1:0', 'upRate', '1.5');
+		$refused = $this->controller(params: ['row' => 'scenario-1:0', 'column' => 'upRate', 'value' => '1.5'])->saveCell('rates');
 		self::assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
 		self::assertSame('A rate is a share from 0 to 1.', $refused->getData()['error']);
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->saveCell('rates', 'nope:0', 'upRate', '0.5')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(params: ['row' => 'nope:0', 'column' => 'upRate', 'value' => '0.5'])->saveCell('rates')->getStatus());
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->matrix('rates', 'boom')->getStatus());
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->saveCell('rates', 'no-separator', 'upRate', '0.5')->getStatus());
-		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(false)->saveCell('rates', 'scenario-1:0', 'upRate', '0.5')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(params: ['row' => 'no-separator', 'column' => 'upRate', 'value' => '0.5'])->saveCell('rates')->getStatus());
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(false, params: ['row' => 'scenario-1:0', 'column' => 'upRate', 'value' => '0.5'])->saveCell('rates')->getStatus());
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(false)->matrix('rates', 'scenario-1')->getStatus());
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(true, false)->matrix('rates', 'scenario-1')->getStatus());
 		self::assertSame([], $this->saves);

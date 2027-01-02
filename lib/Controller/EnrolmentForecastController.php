@@ -32,16 +32,14 @@ use InvalidArgumentException;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\EnrolmentForecastServiceInterface;
 use OCA\Learniq\Service\CallerActions;
+use OCA\Learniq\Support\ReadsForecastScenario;
 use OCA\Learniq\Support\SavesInSchema;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
-use Throwable;
 
 /**
  * Compute a forecast scenario.
@@ -50,6 +48,7 @@ use Throwable;
  */
 class EnrolmentForecastController extends Controller {
 
+	use ReadsForecastScenario;
 	use SavesInSchema;
 
 	public const ACTION = 'report.enrolment-forecast';
@@ -84,20 +83,14 @@ class EnrolmentForecastController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function compute(string $id): JSONResponse {
-		$user = $this->caller->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		try {
-			$this->caller->actionAuth->requireAction(user: $user, action: self::ACTION);
-		} catch (OCSForbiddenException $exception) {
-			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		$refusal = $this->refusal();
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$forecast = $this->load(id: $id);
 		if ($forecast === null) {
-			return new JSONResponse(data: ['error' => 'This scenario cannot be found, or you cannot see it.'], statusCode: Http::STATUS_NOT_FOUND);
+			return $this->scenarioNotFound();
 		}
 
 		try {
@@ -111,29 +104,4 @@ class EnrolmentForecastController extends Controller {
 
 		return new JSONResponse(data: $result);
 	}//end compute()
-
-	/**
-	 * The scenario, read as the caller.
-	 *
-	 * @param string $id The scenario.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function load(string $id): ?array {
-		try {
-			$row = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA));
-		} catch (Throwable $exception) {
-			unset($exception);
-			return null;
-		}
-
-		if ($row === null) {
-			return null;
-		}
-
-		$data = (array)$row->jsonSerialize();
-		$data['id'] = (string)($data['id'] ?? $id);
-
-		return $data;
-	}//end load()
 }//end class

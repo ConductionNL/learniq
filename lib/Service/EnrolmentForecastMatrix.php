@@ -54,6 +54,11 @@ class EnrolmentForecastMatrix {
 	];
 
 	/**
+	 * The most learners one intake cell may hold.
+	 */
+	private const MAX_INTAKE = 100000;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N $l10n Translates the column labels.
@@ -70,9 +75,8 @@ class EnrolmentForecastMatrix {
 	 * scenario: the widget's save call carries the row id and no page token.
 	 * The label is the programme name, with the programme year for the rates.
 	 *
-	 * @param array<string,mixed> $scenario       The scenario record.
-	 * @param string              $part           `rates` or `intake`.
-	 * @param array<string,string> $programmeNames Programme id => name.
+	 * @param array<string,mixed>       $scenario The scenario record.
+	 * @param EnrolmentForecastPartRead $read     The part and the programme names.
 	 *
 	 * @return array{rows: list<array{id: string, label: string}>, columns: list<array<string, string>>, cells: array<string, array<string, mixed>>}
 	 *
@@ -80,31 +84,24 @@ class EnrolmentForecastMatrix {
 	 *
 	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
 	 */
-	public function matrix(array $scenario, string $part, array $programmeNames): array {
-		$columns = $this->columnsOf(part: $part);
+	public function matrix(array $scenario, EnrolmentForecastPartRead $read): array {
+		$columns = $this->columnsOf(part: $read->part);
 		$prefix  = (string) ($scenario['id'] ?? '').':';
 		$rows    = [];
 		$cells   = [];
-		foreach (array_values((array) ($scenario[$part] ?? [])) as $index => $entry) {
-			$entry        = (array) $entry;
-			$programmeId  = (string) ($entry['programmeId'] ?? '');
-			$label        = $programmeNames[$programmeId] ?? $programmeId;
-			if ($part === 'rates' && isset($entry['programmeYear']) === true) {
-				$label .= ' '.(string) $entry['programmeYear'];
-			}
-
-			$rows[] = ['id' => $prefix.$index, 'label' => $label];
+		foreach (array_values((array) ($scenario[$read->part] ?? [])) as $index => $entry) {
+			$rows[] = ['id' => $prefix.$index, 'label' => $this->rowLabel(entry: (array) $entry, read: $read)];
 			foreach (array_keys($columns) as $key) {
-				$cells[$prefix.$index][$key] = $entry[$key] ?? null;
+				$cells[$prefix.$index][$key] = ((array) $entry)[$key] ?? null;
 			}
 		}
 
-		return [
-			'rows'    => $rows,
-			'columns' => array_map(fn (string $key): array => ['key' => $key, 'label' => $this->labelOf(key: $key)], array_keys($columns)),
-			'cells'   => $cells,
-		];
+		$list = [];
+		foreach (array_keys($columns) as $key) {
+			$list[] = ['key' => $key, 'label' => $this->labelOf(key: $key)];
+		}
 
+		return ['rows' => $rows, 'columns' => $list, 'cells' => $cells];
 	}//end matrix()
 
 	/**
@@ -125,54 +122,23 @@ class EnrolmentForecastMatrix {
 	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
 	 */
 	public function result(array $scenario, string $part): array {
-		if ($part !== 'years' && $part !== 'subjects') {
-			throw new InvalidArgumentException('Unknown part: '.$part);
+		$result = (array) ($scenario['result'] ?? []);
+		if ($part === 'years') {
+			return $this->years(entries: (array) ($result['programmeYears'] ?? []));
 		}
 
-		$result  = (array) ($scenario['result'] ?? []);
-		$entries = (array) ($result['programmeYears'] ?? []);
-		$columns = ['learners' => $this->l10n->t('Learners'), 'groupsNeeded' => $this->l10n->t('Groups needed')];
 		if ($part === 'subjects') {
-			$entries = (array) ($result['subjects'] ?? []);
-			$columns = ['learners' => $this->l10n->t('Learners'), 'estimate' => $this->l10n->t('Estimate'), 'groupsNeeded' => $this->l10n->t('Groups needed')];
+			return $this->subjects(entries: (array) ($result['subjects'] ?? []));
 		}
 
-		$rows  = [];
-		$cells = [];
-		foreach ($entries as $entry) {
-			$entry = (array) $entry;
-			$id    = (string) ($entry['programmeId'] ?? '').'-'.(string) ($entry['programmeYear'] ?? '');
-			$label = trim((string) ($entry['programmeName'] ?? '').' '.(string) ($entry['programmeYear'] ?? ''));
-			if ($part === 'subjects') {
-				$id   .= '-'.(string) ($entry['courseId'] ?? '');
-				$label .= ', '.(string) ($entry['courseName'] ?? '');
-			}
-
-			$rows[]     = ['id' => $id, 'label' => $label];
-			$cells[$id] = [
-				'learners'     => $entry['learners'] ?? null,
-				'groupsNeeded' => $entry['groupsNeeded'] ?? null,
-			];
-			if ($part === 'subjects') {
-				$cells[$id]['estimate'] = '';
-				if (($entry['isEstimated'] ?? false) === true) {
-					$cells[$id]['estimate'] = $this->l10n->t('estimated');
-				}
-			}
-		}
-
-		$columnList = [];
-		foreach ($columns as $key => $label) {
-			$columnList[] = ['key' => $key, 'label' => $label];
-		}
-
-		return ['rows' => $rows, 'columns' => $columnList, 'cells' => $cells];
+		throw new InvalidArgumentException('Unknown part: '.$part);
 	}//end result()
 
 	/**
 	 * The stored forecast of a scenario as CSV, in the columns the old page exported.
 	 *
-	 * Every cell is quoted; a quote inside a value is doubled.
+	 * Every cell is quoted, a quote inside a value is doubled, and a value that a
+	 * spreadsheet would read as a formula gets a leading quote.
 	 *
 	 * @param array<string,mixed> $scenario The scenario record, with its `result`.
 	 *
@@ -181,6 +147,166 @@ class EnrolmentForecastMatrix {
 	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
 	 */
 	public function csv(array $scenario): string {
+		$text = [];
+		foreach ($this->csvLines(scenario: $scenario) as $line) {
+			$text[] = implode(',', array_map(fn ($cell): string => $this->csvCell(value: (string) $cell), $line));
+		}
+
+		return implode("\n", $text);
+	}//end csv()
+
+	/**
+	 * The scenario with one cell of one part set to a new value.
+	 *
+	 * @param array<string,mixed>        $scenario The scenario record.
+	 * @param EnrolmentForecastCellEdit $edit     The cell and its new value.
+	 *
+	 * @return array<string,mixed> The scenario with the cell written.
+	 *
+	 * @throws InvalidArgumentException When the part, row, column or value is not valid.
+	 *
+	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
+	 */
+	public function withCell(array $scenario, EnrolmentForecastCellEdit $edit): array {
+		$columns = $this->columnsOf(part: $edit->part);
+		if (isset($columns[$edit->column]) === false) {
+			throw new InvalidArgumentException('Unknown column: '.$edit->column);
+		}
+
+		$entries = array_values((array) ($scenario[$edit->part] ?? []));
+		if (ctype_digit($edit->row) === false || isset($entries[(int) $edit->row]) === false) {
+			throw new InvalidArgumentException('Unknown row: '.$edit->row);
+		}
+
+		$entry = (array) $entries[(int) $edit->row];
+		$entry[$edit->column]      = $this->valueOf(kind: $columns[$edit->column], value: $edit->value);
+		$entries[(int) $edit->row] = $entry;
+		$scenario[$edit->part]     = $entries;
+
+		return $scenario;
+	}//end withCell()
+
+	/**
+	 * The label of one row of the rates or the intake.
+	 *
+	 * @param array<string,mixed>       $entry The entry of the part.
+	 * @param EnrolmentForecastPartRead $read  The part and the programme names.
+	 *
+	 * @return string The programme name (its id when unnamed), with the programme year for the rates.
+	 */
+	private function rowLabel(array $entry, EnrolmentForecastPartRead $read): string {
+		$programmeId = (string) ($entry['programmeId'] ?? '');
+		$label       = $read->programmeNames[$programmeId] ?? $programmeId;
+		if ($read->part === 'rates' && isset($entry['programmeYear']) === true) {
+			$label .= ' '.(string) $entry['programmeYear'];
+		}
+
+		return $label;
+	}//end rowLabel()
+
+	/**
+	 * The learners and groups per programme year as a matrix.
+	 *
+	 * @param array<int,mixed> $entries The `programmeYears` of the stored result.
+	 *
+	 * @return array{rows: list<array{id: string, label: string}>, columns: list<array<string, string>>, cells: array<string, array<string, mixed>>}
+	 */
+	private function years(array $entries): array {
+		$rows  = [];
+		$cells = [];
+		foreach ($entries as $entry) {
+			$entry = (array) $entry;
+			$id    = (string) ($entry['programmeId'] ?? '').'-'.(string) ($entry['programmeYear'] ?? '');
+			$label = trim((string) ($entry['programmeName'] ?? '').' '.(string) ($entry['programmeYear'] ?? ''));
+
+			$rows[]     = ['id' => $id, 'label' => $label];
+			$cells[$id] = $this->figures(entry: $entry);
+		}
+
+		return [
+			'rows'    => $rows,
+			'columns' => $this->columnList(labels: ['learners' => $this->l10n->t('Learners'), 'groupsNeeded' => $this->l10n->t('Groups needed')]),
+			'cells'   => $cells,
+		];
+	}//end years()
+
+	/**
+	 * The learners and groups per programme year and subject as a matrix.
+	 *
+	 * @param array<int,mixed> $entries The `subjects` of the stored result.
+	 *
+	 * @return array{rows: list<array{id: string, label: string}>, columns: list<array<string, string>>, cells: array<string, array<string, mixed>>}
+	 */
+	private function subjects(array $entries): array {
+		$rows  = [];
+		$cells = [];
+		foreach ($entries as $entry) {
+			$entry = (array) $entry;
+			$id    = (string) ($entry['programmeId'] ?? '').'-'.(string) ($entry['programmeYear'] ?? '').'-'.(string) ($entry['courseId'] ?? '');
+			$label = trim((string) ($entry['programmeName'] ?? '').' '.(string) ($entry['programmeYear'] ?? '')).', '.(string) ($entry['courseName'] ?? '');
+
+			$rows[]     = ['id' => $id, 'label' => $label];
+			$cells[$id] = $this->figures(entry: $entry) + ['estimate' => $this->estimateText(entry: $entry)];
+		}
+
+		$labels = ['learners' => $this->l10n->t('Learners'), 'estimate' => $this->l10n->t('Estimate'), 'groupsNeeded' => $this->l10n->t('Groups needed')];
+
+		return ['rows' => $rows, 'columns' => $this->columnList(labels: $labels), 'cells' => $cells];
+	}//end subjects()
+
+	/**
+	 * The learners and groups of one entry of the stored result.
+	 *
+	 * @param array<string,mixed> $entry The entry.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function figures(array $entry): array {
+		return [
+			'learners'     => $entry['learners'] ?? null,
+			'groupsNeeded' => $entry['groupsNeeded'] ?? null,
+		];
+	}//end figures()
+
+	/**
+	 * Whether the numbers of a subject are estimated, in words.
+	 *
+	 * @param array<string,mixed> $entry The subject entry.
+	 *
+	 * @return string The translated word, or an empty string.
+	 */
+	private function estimateText(array $entry): string {
+		if (($entry['isEstimated'] ?? false) === true) {
+			return $this->l10n->t('estimated');
+		}
+
+		return '';
+	}//end estimateText()
+
+	/**
+	 * Column keys and labels as the matrix answer lists them.
+	 *
+	 * @param array<string,string> $labels Column key => label.
+	 *
+	 * @return list<array{key: string, label: string}>
+	 */
+	private function columnList(array $labels): array {
+		$list = [];
+		foreach ($labels as $key => $label) {
+			$list[] = ['key' => (string) $key, 'label' => $label];
+		}
+
+		return $list;
+	}//end columnList()
+
+	/**
+	 * The lines of the CSV: a header, then a line per programme year and per subject.
+	 *
+	 * @param array<string,mixed> $scenario The scenario record, with its `result`.
+	 *
+	 * @return list<list<mixed>>
+	 */
+	private function csvLines(array $scenario): array {
 		$result = (array) ($scenario['result'] ?? []);
 		$name   = (string) ($result['scenario'] ?? ($scenario['name'] ?? ''));
 		$lines  = [['scenario', 'programme', 'year', 'subject', 'learners', 'estimated', 'groups']];
@@ -190,66 +316,50 @@ class EnrolmentForecastMatrix {
 		}
 
 		foreach ((array) ($result['subjects'] ?? []) as $row) {
-			$row       = (array) $row;
-			$estimated = '';
-			if (($row['isEstimated'] ?? false) === true) {
-				$estimated = 'yes';
-			}
-
+			$row     = (array) $row;
 			$lines[] = [
 				$name,
 				$row['programmeName'] ?? '',
 				$row['programmeYear'] ?? '',
 				$row['courseName'] ?? '',
 				$row['learners'] ?? '',
-				$estimated,
+				$this->estimatedWord(row: $row),
 				$row['groupsNeeded'] ?? '',
 			];
 		}
 
-		$text = [];
-		foreach ($lines as $line) {
-			$quoted = array_map(static fn ($cell): string => '"'.str_replace('"', '""', (string) $cell).'"', $line);
-			$text[] = implode(',', $quoted);
-		}
-
-		return implode("\n", $text);
-	}//end csv()
+		return $lines;
+	}//end csvLines()
 
 	/**
-	 * The scenario with one cell of one part set to a new value.
+	 * Whether a subject of the CSV is estimated, as the old export wrote it.
 	 *
-	 * @param array<string,mixed> $scenario The scenario record.
-	 * @param string              $part     `rates` or `intake`.
-	 * @param string              $row      The entry's index in the part.
-	 * @param string              $column   The column key.
-	 * @param mixed               $value    The new value.
+	 * @param array<string,mixed> $row The subject entry.
 	 *
-	 * @return array<string,mixed> The scenario with the cell written.
-	 *
-	 * @throws InvalidArgumentException When the part, row, column or value is not valid.
-	 *
-	 * @spec openspec/changes/declarative-pages-g3-2-enrolment-forecast/specs/navigation/spec.md#requirement-the-enrolment-forecast-is-manifest-configuration
+	 * @return string `yes`, or an empty string.
 	 */
-	public function withCell(array $scenario, string $part, string $row, string $column, mixed $value): array {
-		$columns = $this->columnsOf(part: $part);
-		if (isset($columns[$column]) === false) {
-			throw new InvalidArgumentException('Unknown column: '.$column);
+	private function estimatedWord(array $row): string {
+		if (($row['isEstimated'] ?? false) === true) {
+			return 'yes';
 		}
 
-		$entries = array_values((array) ($scenario[$part] ?? []));
-		if (ctype_digit($row) === false || isset($entries[(int) $row]) === false) {
-			throw new InvalidArgumentException('Unknown row: '.$row);
+		return '';
+	}//end estimatedWord()
+
+	/**
+	 * One CSV cell: quoted, with a formula-looking value neutralised.
+	 *
+	 * @param string $value The cell as text.
+	 *
+	 * @return string The quoted cell.
+	 */
+	private function csvCell(string $value): string {
+		if ($value !== '' && strpos('=+-@', $value[0]) !== false) {
+			$value = "'".$value;
 		}
 
-		$entry            = (array) $entries[(int) $row];
-		$entry[$column]   = $this->valueOf(kind: $columns[$column], value: $value);
-		$entries[(int) $row] = $entry;
-		$scenario[$part]  = $entries;
-
-		return $scenario;
-
-	}//end withCell()
+		return '"'.str_replace('"', '""', $value).'"';
+	}//end csvCell()
 
 	/**
 	 * The translated label of a column, as the old page showed it.
@@ -282,7 +392,6 @@ class EnrolmentForecastMatrix {
 		}
 
 		return self::COLUMNS[$part];
-
 	}//end columnsOf()
 
 	/**
@@ -301,20 +410,43 @@ class EnrolmentForecastMatrix {
 		}
 
 		if ($kind === 'rate') {
-			$rate = (float) $value;
-			if ($rate < 0.0 || $rate > 1.0) {
-				throw new InvalidArgumentException('A rate is a share from 0 to 1.');
-			}
-
-			return $rate;
+			return $this->rateOf(value: (float) $value);
 		}
 
-		$count = (float) $value;
-		if ($count < 0 || floor($count) !== $count) {
+		return $this->countOf(value: (float) $value);
+	}//end valueOf()
+
+	/**
+	 * A rate: a share from 0 to 1.
+	 *
+	 * @param float $value The value as sent.
+	 *
+	 * @return float The rate.
+	 *
+	 * @throws InvalidArgumentException When the value is outside 0 to 1.
+	 */
+	private function rateOf(float $value): float {
+		if ($value < 0.0 || $value > 1.0) {
+			throw new InvalidArgumentException('A rate is a share from 0 to 1.');
+		}
+
+		return $value;
+	}//end rateOf()
+
+	/**
+	 * An intake: a whole number of learners, 0 up to the limit.
+	 *
+	 * @param float $value The value as sent.
+	 *
+	 * @return int The count.
+	 *
+	 * @throws InvalidArgumentException When the value is not a whole number in range.
+	 */
+	private function countOf(float $value): int {
+		if ($value < 0 || $value > self::MAX_INTAKE || floor($value) !== $value) {
 			throw new InvalidArgumentException('An intake is a whole number of learners, 0 or more.');
 		}
 
-		return (int) $count;
-
-	}//end valueOf()
+		return (int) $value;
+	}//end countOf()
 }//end class
