@@ -127,6 +127,7 @@ class EntitlementPaymentSettledGuardTest extends TestCase {
 	 * A settled request for this fee and learner allows the grant, read without RBAC from shillinq.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-a-settled-contribution-unlocks-a-paid-course
 	 */
 	public function testASettledRequestForThisFeeAndLearnerAllowsTheGrant(): void {
 		self::assertAllowed($this->makeGuard(request: $this->request())->check($this->entitlement(), 'grant', 'admin'));
@@ -151,6 +152,7 @@ class EntitlementPaymentSettledGuardTest extends TestCase {
 	 * A settled request for another fee, another learner or another app refuses.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-a-request-for-another-learner-does-not-count
 	 */
 	public function testASettledRequestForSomethingElseRefuses(): void {
 		$others = [
@@ -170,6 +172,7 @@ class EntitlementPaymentSettledGuardTest extends TestCase {
 	 * Without shillinq installed the guard fails closed and reads nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-without-shillinq-nothing-is-granted
 	 */
 	public function testWithoutShillinqTheGuardFailsClosed(): void {
 		$verdict = $this->makeGuard(request: $this->request(), installed: false)->check($this->entitlement(), 'grant', 'admin');

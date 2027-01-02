@@ -224,6 +224,7 @@ class ExampleSetLoaderTest extends TestCase {
 	 * A finished removal counts the trashed objects and records the removal.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/example-sets/spec.md#scenario-removing-the-company-set
 	 */
 	public function testRemoveDone(): void {
 		$this->profiles->expects(self::once())->method('remove')->with('school')->willReturn(

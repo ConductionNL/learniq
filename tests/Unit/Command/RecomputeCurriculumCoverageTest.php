@@ -62,6 +62,7 @@ class RecomputeCurriculumCoverageTest extends TestCase {
 	 * Without an option every framework is recomputed and counted.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-an-administrator-fills-coverage-after-an-upgrade
 	 */
 	public function testRecomputesEveryFramework(): void {
 		$tester = new CommandTester(new RecomputeCurriculumCoverage($this->rollup()));

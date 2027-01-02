@@ -2726,16 +2726,106 @@
 			"config": {
 				"register": "learniq",
 				"schema": "improvement-action",
-				"_note": "course-evaluation: a dedicated no-id detail route so CnDetailPage's isCreateMode (ADR-062) opens an empty create form pre-filled from ?campaignId=&courseId= query params (CnDetailPage.createPrefill, filtered to the schema's own properties) -- reached from CourseQualityReport.vue's 'Draft improvement action' link. Vue Router 4 ranks this static 'new' segment above ImprovementActionDetail's dynamic :id segment regardless of declaration order."
+				"_note": "course-evaluation: a dedicated no-id detail route so CnDetailPage's isCreateMode (ADR-062) opens an empty create form pre-filled from ?campaignId=&courseId= query params (CnDetailPage.createPrefill, filtered to the schema's own properties) -- reached from the Draft improvement action header action on CourseQualityReport and CourseQualityFreeText. Vue Router 4 ranks this static 'new' segment above ImprovementActionDetail's dynamic :id segment regardless of declaration order."
 			}
 		},
 		{
 			"id": "CourseQualityReport",
 			"route": "/course-evaluation/quality-report",
-			"type": "custom",
+			"type": "index",
 			"title": "Course quality report",
-			"component": "CourseQualityReport",
-			"_note": "course-evaluation: the one genuine custom-view exception for this capability (mirrors GroupTrendHeatmap/LeaderboardView's precedent) -- a coordinator/opleidingscommissie view of a course's CourseQualityScore trend over time, response rate, and raw free-text answers, with a link to draft an ImprovementAction. Own in-page Course (and optional teacher) picker, since the manifest router only auto-binds :route params (not ?query=) to props -- reached via the Course evaluation menu with no id required."
+			"_note": "declarative-pages-g3-2-course-quality-report: the score trend per course (and teacher) and period, as an index over course-quality-score, read as the caller. A row opens CourseQualityFreeText, the free-text answers of that row's course and teacher. Draft improvement action opens ImprovementActionCreate.",
+			"config": {
+				"showTitle": true,
+				"register": "learniq",
+				"schema": "course-quality-score",
+				"readOnly": true,
+				"headerActions": [
+					{
+						"id": "draft-improvement-action",
+						"label": "Draft improvement action",
+						"icon": "ClipboardEditOutline",
+						"handler": "navigate",
+						"route": "ImprovementActionCreate"
+					}
+				],
+				"columns": [
+					{
+						"key": "courseId",
+						"label": "Course",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "learniq",
+							"schema": "course"
+						}
+					},
+					{
+						"key": "teacherId",
+						"label": "Teacher"
+					},
+					{
+						"key": "academicYear",
+						"label": "Academic year"
+					},
+					{
+						"key": "period",
+						"label": "Period"
+					},
+					{
+						"key": "averageOverallScore",
+						"label": "Average score"
+					},
+					{
+						"key": "responseCount",
+						"label": "Responses"
+					},
+					{
+						"key": "invitationCount",
+						"label": "Invitations"
+					},
+					{
+						"key": "responseRate",
+						"label": "Response rate"
+					}
+				],
+				"rowRoute": "CourseQualityFreeText"
+			}
+		},
+		{
+			"id": "CourseQualityFreeText",
+			"route": "/course-evaluation/quality-report/:id/free-text",
+			"type": "index",
+			"title": "Free-text answers",
+			"_note": "declarative-pages-g3-2-course-quality-report: the free-text answers of one score-trend row's course and teacher, from GET /api/course-evaluation/free-text?scoreId=, which reads the responses as the caller. Reached from a CourseQualityReport row.",
+			"config": {
+				"showTitle": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/learniq/api/course-evaluation/free-text",
+					"rowsPath": "results",
+					"scoreId": "@route.id"
+				},
+				"readOnly": true,
+				"headerActions": [
+					{
+						"id": "draft-improvement-action",
+						"label": "Draft improvement action",
+						"icon": "ClipboardEditOutline",
+						"handler": "navigate",
+						"route": "ImprovementActionCreate"
+					}
+				],
+				"columns": [
+					{
+						"key": "text",
+						"label": "Answer"
+					},
+					{
+						"key": "teacherId",
+						"label": "Teacher"
+					}
+				]
+			}
 		},
 		{
 			"id": "ProgressLanding",
@@ -3429,7 +3519,7 @@
 								{
 									"id": "BsaRiskDashboardMenu",
 									"label": "Risk dashboard",
-									"route": "BsaRiskDashboard",
+									"route": "BsaProgressFlags",
 									"order": 300,
 									"icon": "ViewDashboardOutline",
 									"description": "Study-progress risk overview",
@@ -3561,10 +3651,20 @@
 		{
 			"id": "EnrolmentForecast",
 			"route": "/reports/enrolment-forecast",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Enrolment forecast",
-			"component": "EnrolmentForecastView",
-			"_note": "timetabling-enrolment-forecast: scenarios on the enrolment-forecast schema; POST /api/enrolment-forecasts/{id}/compute behind report.enrolment-forecast; opened from the Reports page card (category progress)."
+			"_note": "timetabling-enrolment-forecast: scenarios on the enrolment-forecast schema; POST /api/enrolment-forecasts/{id}/compute behind report.enrolment-forecast; opened from the Reports page card (category progress). A type:dashboard page with no grid widgets: the page owns the header; the body is ONE kind:'section' widget (EnrolmentForecastView) because the scenario is one editable record that the compute action posts and rereads.",
+			"config": {
+				"widgets": [],
+				"layout": [],
+				"bodyWidgets": [
+					{
+						"id": "enrolment-forecast",
+						"component": "EnrolmentForecastView",
+						"placement": "after-grid"
+					}
+				]
+			}
 		},
 		{
 			"id": "EvaluationCampaignResults",

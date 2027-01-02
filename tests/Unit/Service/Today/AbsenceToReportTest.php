@@ -97,6 +97,7 @@ class AbsenceToReportTest extends TestCase {
 	 * requirement are left out, and a pupil with two flags is one row.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dashboard/spec.md#scenario-three-pupils-missed-16-lesson-hours-or-more
 	 */
 	public function testTheBoardsThreePupilsMostHoursFirst(): void {
 		$flags  = [

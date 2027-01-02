@@ -287,6 +287,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'contactHours#index', 'url' => '/api/reports/contact-hours', 'verb' => 'GET'],
         // Enrolment forecast (timetabling-enrolment-forecast): compute a scenario and store
         // its result on it. #[NoAdminRequired] + report.enrolment-forecast in the body.
+        // The free-text answers of one course's evaluation responses and its latest campaign (declarative-pages-g3-2-course-quality-report). Read as the caller.
+        ['name' => 'courseEvaluationFreeText#index', 'url' => '/api/course-evaluation/free-text', 'verb' => 'GET'],
         ['name' => 'enrolmentForecast#compute', 'url' => '/api/enrolment-forecasts/{id}/compute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         // Other timetables within the school's visibility policy
         // (timetabling-visibility-rules). The policy check is in the body.
@@ -331,6 +333,9 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'elective#signUp', 'url' => '/api/electives/{offerId}/sign-up', 'verb' => 'POST', 'requirements' => ['offerId' => '[^/]+']],
         ['name' => 'elective#roster', 'url' => '/api/electives/{offerId}/roster', 'verb' => 'GET', 'requirements' => ['offerId' => '[^/]+']],
         ['name' => 'elective#place', 'url' => '/api/electives/{offerId}/place', 'verb' => 'POST', 'requirements' => ['offerId' => '[^/]+']],
+        // declarative-pages-g1-1-proctoring-review-queue: the rows and the flag decision of the declared review queue page.
+        ['name' => 'proctoringReview#index', 'url' => '/api/proctoring/review-queue', 'verb' => 'GET'],
+        ['name' => 'proctoringReview#decide', 'url' => '/api/proctoring/sessions/{sessionId}/flags/{flagId}/decision', 'verb' => 'POST'],
         // school-activities-staff-side: the staff side of portaliq's term-long activities, behind activity.manage.
         ['name' => 'schoolActivity#index', 'url' => '/api/school-activities', 'verb' => 'GET'],
         // School-activities-create-close-supervise: create, close and supervisors, so portaliq's admin can drop its staff routes.
@@ -493,6 +498,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'catalogue#withdrawProgramme', 'url' => '/api/catalogue/programmes/{id}/withdraw', 'verb' => 'POST'],
         // Learner context of a group plan subgroup (staff): each member learner and their active learning plan.
         ['name' => 'subgroupLearnerContext#show', 'url' => '/api/group-plan-subgroups/{id}/learner-context', 'verb' => 'GET'],
+        // Skills gap of the caller, of a learner (manager or staff) or of a cohort (staff).
+        ['name' => 'skillsGap#show', 'url' => '/api/skills-gap', 'verb' => 'GET'],
         // Programme progress of the signed-in learner (enrolment-programme-mandatory-per-person).
         ['name' => 'programmeProgress#mine', 'url' => '/api/programmes/progress', 'verb' => 'GET'],
         // Portal catalogue receivers (pattern of #1096 and #1142): assertion

@@ -172,6 +172,7 @@ class ArchiveRetiredPaymentObjectsTest extends TestCase {
 	 * Every retired row lands in one JSON file, grouped by schema.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-a-schools-orders-are-kept-for-the-accountant
 	 */
 	public function testEveryRetiredRowIsWrittenToTheArchive(): void {
 		$this->rows = [
@@ -194,6 +195,7 @@ class ArchiveRetiredPaymentObjectsTest extends TestCase {
 	 * A second run writes nothing.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-a-second-upgrade-writes-nothing
 	 */
 	public function testASecondRunLeavesTheArchiveAlone(): void {
 		$this->rows = ['order' => [['id' => 'o-1']]];

@@ -121,6 +121,7 @@ class MigrateAppConfigKeysTest extends TestCase {
 	 * cannot pass simply because the step wrote nothing at all.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/app-metadata/spec.md#scenario-action-authorization-matrix-is-preserved-across-the-rename
 	 */
 	public function testAppOwnedKeysAreCopied(): void {
 		$wrote = [];

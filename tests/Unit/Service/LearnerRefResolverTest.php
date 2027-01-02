@@ -60,6 +60,7 @@ class LearnerRefResolverTest extends TestCase {
 	 * A profile is found by its ncUserId.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-portal-stamp-and-a-teacher-side-stamp-find-the-same-profile
 	 */
 	public function testResolvesTheProfileOfTheUser(): void {
 		$resolver = $this->makeResolver();

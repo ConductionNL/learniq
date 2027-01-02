@@ -35,6 +35,7 @@ class ActivityPlacesTest extends TestCase {
 	 * Capacity 20, two supervisors and 8 children each: 16 places.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-supervision-caps-the-places
 	 */
 	public function testSupervisionCapsThePlaces(): void {
 		$places = (new ActivityPlaces())->placesFor(activity: ['capacity' => 20, 'supervisorRefs' => ['juf-a', 'meester-b'], 'childrenPerSupervisor' => 8]);

@@ -185,6 +185,7 @@ class CredentialSigningServiceTest extends TestCase {
 	 * The Open Badges payload is identified, and so verified, by the credential's one verificationUrl.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/certification/spec.md#scenario-credential-issued-with-verifiable-url
 	 */
 	public function testTheOb3PayloadIsIdentifiedByTheCredentialsVerificationUrl(): void {
 		$payload = $this->makeService('tenant-1')->buildOb3Payload(

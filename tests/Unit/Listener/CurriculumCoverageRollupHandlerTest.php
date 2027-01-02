@@ -120,6 +120,7 @@ class CurriculumCoverageRollupHandlerTest extends TestCase {
 	 * and F2, nothing else.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-aligning-a-lesson-updates-the-coverage-of-that-framework-only
 	 */
 	public function testLessonSaveRecomputesTheFrameworksOfOldAndNewGoals(): void {
 		$this->rollup->expects(self::once())->method('frameworksForGoals')
@@ -202,6 +203,7 @@ class CurriculumCoverageRollupHandlerTest extends TestCase {
 	 * A failing recompute is logged and never rethrown into the save.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/competency/spec.md#scenario-a-failing-recompute-never-breaks-the-save
 	 */
 	public function testFailureNeverBreaksTheSave(): void {
 		$rollup = $this->createMock(CurriculumCoverageRollup::class);

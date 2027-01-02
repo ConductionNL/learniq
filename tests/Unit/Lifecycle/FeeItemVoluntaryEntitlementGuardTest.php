@@ -145,6 +145,7 @@ class FeeItemVoluntaryEntitlementGuardTest extends TestCase {
 	 * EntitlementPaymentSettledGuard allows once shillinq reports it settled.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/payments/spec.md#scenario-a-settled-contribution-unlocks-a-paid-course
 	 */
 	public function testNonVoluntaryFeeItemAllowsGrantWhenPaymentSettled(): void {
 		$guard = $this->makeGuard(

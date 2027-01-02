@@ -82,6 +82,7 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-recognised-company
 	 */
 	public function testARecognisedCompanyIsVerified(): void {
 		$seen     = null;
@@ -108,6 +109,7 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 * @spec   openspec/specs/bpv/spec.md#scenario-a-company-sbb-does-not-recognise
 	 */
 	public function testAnUnlistedCompanyIsRejectedAndAnEndedRecognitionExpired(): void {
 		$rejected = $this->provider(handler: static fn (TrainingCompanyLookupRequestedEvent $event) => $event->setAnswer(answer: ['found' => false]))
@@ -162,6 +164,7 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
+	 * @spec   openspec/specs/bpv/spec.md#scenario-integriq-has-no-sbb-source
 	 */
 	public function testIntegriqWithoutAnSbbSourceIsPendingWithTheReason(): void {
 		$refused = $this->provider(

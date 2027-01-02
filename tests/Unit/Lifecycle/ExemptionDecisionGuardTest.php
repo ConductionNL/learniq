@@ -114,6 +114,7 @@ class ExemptionDecisionGuardTest extends TestCase {
 	 * Neither field set blocks the transition.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-grant-or-reject-blocked-without-a-rationale-and-policy-reference
 	 */
 	public function testNeitherFieldSetBlocks(): void {
 		$object = ['id' => 'case-1', 'lifecycle' => 'granted'];

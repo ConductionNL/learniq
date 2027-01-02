@@ -22,18 +22,18 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Support;
 
+use PHPUnit\Framework\Attributes\CoversTrait;
 use OCA\Learniq\Support\ReadableObject;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * ReadableObject.
  */
-#[CoversClass(\OCA\Learniq\Support\ReadableObject::class)]
+#[CoversTrait(\OCA\Learniq\Support\ReadableObject::class)]
 class ReadableObjectTest extends TestCase {
 
 	/**

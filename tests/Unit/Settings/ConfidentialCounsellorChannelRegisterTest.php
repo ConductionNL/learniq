@@ -100,6 +100,8 @@ class ConfidentialCounsellorChannelRegisterTest extends TestCase {
 	 * reads; the group creates; the author-in-group updates and deletes.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-named-participant-reads-the-note-but-cannot-change-it
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-former-vertrouwenspersoon-loses-access
 	 */
 	public function testAuthorizationIsAuthorAndParticipantsOnly(): void {
 		$author = ['group' => self::GROUP, 'match' => ['authorId' => '$userId']];
@@ -124,6 +126,7 @@ class ConfidentialCounsellorChannelRegisterTest extends TestCase {
 	 * group of a conditional rule.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-school-leader-cannot-read-a-note
 	 */
 	public function testNoSchoolGroupReachesANote(): void {
 		foreach ($this->schema()['authorization'] as $action => $rules) {
@@ -160,6 +163,7 @@ class ConfidentialCounsellorChannelRegisterTest extends TestCase {
 	 * unsearchable, hard-deleting and not append-only.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-pupil-record-never-leads-to-a-confidential-note
 	 */
 	public function testTheSchemaIsStructurallyIsolated(): void {
 		$schema = $this->schema();
@@ -203,6 +207,7 @@ class ConfidentialCounsellorChannelRegisterTest extends TestCase {
 	 * and both pages point at the schema.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/confidential-counsel/spec.md#scenario-a-mentor-does-not-see-the-menu
 	 */
 	public function testTheMenuIsGatedOnTheConfidentialFlag(): void {
 		$fragment = json_decode(

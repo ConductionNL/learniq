@@ -191,6 +191,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-a-teacher-creates-the-chess-club
 	 */
 	public function testCreateSavesADraft(): void {
 		$saved = $this->planning()->create(
@@ -211,6 +212,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-an-activity-without-a-capacity-is-refused
 	 */
 	public function testAnInvalidDraftSavesNothing(): void {
 		$answer = $this->planning()->create(
@@ -228,6 +230,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-the-chess-club-closes
 	 */
 	public function testCloseWritesClosed(): void {
 		$saved = $this->planning()->close(activityId: 'act-1');
@@ -258,6 +261,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-a-third-supervisor-confirms-the-first-child-waiting
 	 */
 	public function testAThirdSupervisorConfirmsTheChildrenWhoWaitedLongest(): void {
 		$answer = $this->planning()->setSupervisors(activityId: 'act-1', supervisorRefs: ['juf-a', 'meester-b', 'juf-c', 'juf-c', '']);
@@ -293,6 +297,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 *
 	 * @return void
+	 * @spec   openspec/specs/school-activities/spec.md#scenario-one-supervisor-less-keeps-every-place
 	 */
 	public function testOneSupervisorLessKeepsEveryPlace(): void {
 		$answer = $this->planning()->setSupervisors(activityId: 'act-1', supervisorRefs: ['juf-a']);

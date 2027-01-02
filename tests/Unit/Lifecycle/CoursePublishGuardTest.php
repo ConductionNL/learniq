@@ -144,6 +144,7 @@ class CoursePublishGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-a-course-with-a-published-lesson-can-be-published
 	 */
 	public function testAPublishedLessonLetsTheCoursePublishThroughARegisterFaithfulRead(): void {
 		$store = new RegisterFaithfulStore();
@@ -168,6 +169,7 @@ class CoursePublishGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md
+	 * @spec   openspec/specs/nextcloud-app/spec.md#scenario-a-draft-lesson-another-courses-lesson-or-another-tenants-lesson-does-not-count
 	 */
 	public function testOnlyAPublishedLessonOfThisCourseAndTenantCounts(): void {
 		$store = new RegisterFaithfulStore();

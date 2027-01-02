@@ -146,6 +146,7 @@ class RegulationCoverageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-rule-coverage-table/specs/compliance-rule-coverage/spec.md#scenario-an-officer-compares-all-rules
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-an-officer-compares-all-rules
 	 */
 	public function testAnOfficerComparesAllRules(): void {
 		$rows = $this->coverage(covered: ['ann|AVG', 'bob|AVG', 'p-dee|AVG', 'ann|VCA', 'bob|BHV', 'ann|BIO'])->byRegulation(now: self::today());
@@ -201,6 +202,7 @@ class RegulationCoverageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-rule-coverage-table/specs/compliance-rule-coverage/spec.md#scenario-a-rule-with-nobody-in-scope
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-a-rule-with-nobody-in-scope
 	 */
 	public function testARuleWithNobodyInScope(): void {
 		$bySlug = array_column($this->coverage(covered: [])->byRegulation(now: self::today()), null, 'slug');
@@ -214,6 +216,7 @@ class RegulationCoverageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-rule-coverage-table/specs/compliance-rule-coverage/spec.md#scenario-the-department-filter-narrows-the-table
+	 * @spec   openspec/specs/compliance-rule-coverage/spec.md#scenario-the-department-filter-narrows-the-table
 	 */
 	public function testTheDepartmentFilterNarrowsTheTable(): void {
 		$rollup = $this->coverage(covered: ['ann|AVG', 'p-dee|AVG']);

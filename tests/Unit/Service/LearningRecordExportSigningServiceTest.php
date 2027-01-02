@@ -107,6 +107,8 @@ class LearningRecordExportSigningServiceTest extends TestCase {
 	 * A signed bundle's signature verifies against the tenant's own public key.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portable-learning-record/spec.md#scenario-the-signature-verifies-against-the-tenants-existing-public-key
+	 * @spec   openspec/specs/portable-learning-record/spec.md#scenario-the-downloaded-bundle-verifies-on-its-own
 	 */
 	public function testSignatureVerifiesAgainstTenantKey(): void {
 		$service = $this->makeService(tenantId: 'tenant-1');

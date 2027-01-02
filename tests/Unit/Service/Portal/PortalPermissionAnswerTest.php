@@ -150,6 +150,8 @@ class PortalPermissionAnswerTest extends TestCase {
 	 * Fatima answers yes for Vera: one response, naming her, the moment and her assurance.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-guardian-reports-an-absence-for-their-own-child
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-a-guardian-answers-for-her-own-child
 	 */
 	public function testAGuardianAnswersForHerOwnChild(): void {
 		$outcome = $this->answers()->answer(guardianRef: self::GUARDIAN, trust: 'substantial', body: self::body(), now: self::beforeDeadline());
@@ -176,6 +178,8 @@ class PortalPermissionAnswerTest extends TestCase {
 	 * A classmate is not hers to answer for, and nothing is stored.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-another-childs-record-is-refused
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-another-child-is-not-hers-to-answer-for
 	 */
 	public function testAnotherChildIsRefused(): void {
 		$outcome = $this->answers()->answer(guardianRef: self::GUARDIAN, trust: 'substantial', body: self::body(learnerRef: self::CLASSMATE), now: self::beforeDeadline());
@@ -201,6 +205,7 @@ class PortalPermissionAnswerTest extends TestCase {
 	 * A closed request takes no answer, and says so.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/portal-contribution/spec.md#scenario-an-answer-after-the-deadline
 	 */
 	public function testAClosedRequestIsRefused(): void {
 		$outcome = $this->answers(request: ['lifecycle' => 'closed'])->answer(guardianRef: self::GUARDIAN, trust: 'low', body: self::body(), now: self::beforeDeadline());
@@ -215,6 +220,7 @@ class PortalPermissionAnswerTest extends TestCase {
 	 * An answer after the deadline is refused as closed.
 	 *
 	 * @return void
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-an-answer-after-the-deadline
 	 */
 	public function testAnAnswerAfterTheDeadlineIsRefused(): void {
 		$outcome = $this->answers()->answer(guardianRef: self::GUARDIAN, trust: 'low', body: self::body(), now: new DateTimeImmutable('2026-10-17T08:00:00+02:00'));

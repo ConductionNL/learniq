@@ -133,6 +133,9 @@ class GradeEntryLearnerReadTest extends TestCase {
 	 * @param bool                 $readable Whether alice reads it.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-grade-held-back-until-tomorrow
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-grade-whose-moment-has-passed
+	 * @spec   openspec/specs/grading/spec.md#scenario-a-concept-grade
 	 */
 	#[DataProvider('entries')]
 	public function testALearnerReadsTheirOwnEntryOnlyOnceReleased(array $entry, bool $readable): void {

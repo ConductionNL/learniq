@@ -120,6 +120,7 @@ class ExamCaseInternalsWithheldTest extends TestCase {
 	 * records or the decision internals.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-the-accused-learner-reads-the-case-without-its-internals
 	 */
 	public function testTheAccusedReadsTheCaseWithoutItsInternals(): void {
 		$read = $this->readAs(userId: 'pupil-noor', groups: []);
@@ -137,6 +138,7 @@ class ExamCaseInternalsWithheldTest extends TestCase {
 	 * The reporter, an instructor, reads the case but not its internals.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/exam-board/spec.md#scenario-the-reporter-reads-the-case-without-its-internals
 	 */
 	public function testTheReporterReadsTheCaseWithoutItsInternals(): void {
 		$read = $this->readAs(userId: 'teacher-anna', groups: ['instructors']);

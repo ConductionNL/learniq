@@ -150,6 +150,7 @@ class DisplayScreenPublicControllerTest extends TestCase {
 	 * A revoked token resolves to no screen, so the answer is 404.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-revoked-address-shows-nothing
 	 */
 	public function testRevokedTokenIsNotFound(): void {
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(null)->data('screen-1.old')->getStatus());
@@ -183,6 +184,7 @@ class DisplayScreenPublicControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#scenario-the-hall-screen-shows-a-cancelled-lesson
+	 * @spec   openspec/specs/personal-timetable/spec.md#scenario-a-sick-teachers-reason-stays-private
 	 */
 	public function testCancelledLessonIsMarked(): void {
 		$lessons = $this->controller(['id' => 'screen-1', 'cohortIds' => ['c-4h']])->data('screen-1.secret')->getData()['lessons'];

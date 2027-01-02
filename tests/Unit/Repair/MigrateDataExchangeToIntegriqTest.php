@@ -227,6 +227,7 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 	 * An install with integriq: every job and the custom mapping move, once.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-an-install-with-integriq
 	 */
 	public function testAnInstallWithIntegriq(): void {
 		$this->givenRows();
@@ -282,6 +283,7 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 	 * An install without integriq: everything archived, nothing dispatched, not marked.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/data-exchange/spec.md#scenario-an-install-without-integriq
 	 */
 	public function testAnInstallWithoutIntegriq(): void {
 		$this->givenRows();

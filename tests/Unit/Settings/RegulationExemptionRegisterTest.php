@@ -59,6 +59,7 @@ class RegulationExemptionRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-an-officer-grants-it-with-a-rationale
+	 * @spec   openspec/specs/compliance-exemptions/spec.md#scenario-an-officer-grants-it-with-a-rationale
 	 */
 	public function testTheDecisionRunsTheGuardAndStampsTheDecider(): void {
 		$lifecycle = self::schema()['x-openregister-lifecycle'];
@@ -84,6 +85,7 @@ class RegulationExemptionRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-a-manager-requests-an-exemption
+	 * @spec   openspec/specs/compliance-exemptions/spec.md#scenario-a-manager-requests-an-exemption
 	 */
 	public function testOnlyOfficersHrAndTheRequesterReadAnExemption(): void {
 		$auth = self::shippedAuthorization(slug: 'regulation-exemption');

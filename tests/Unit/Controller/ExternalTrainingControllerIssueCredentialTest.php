@@ -101,6 +101,7 @@ class ExternalTrainingControllerIssueCredentialTest extends TestCase {
 	 * Credential schema requires, saved under the id its payload names.
 	 *
 	 * @return void
+	 * @spec   openspec/specs/external-training-recording/spec.md#scenario-external-bhv-certificate-enters-the-expiry-machinery
 	 */
 	public function testAVerifiedRecordGetsASignedCredential(): void {
 		$response = $this->controller(tenantHasKey: true)->issueCredential(recordId: 'record-1');
