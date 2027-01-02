@@ -54,3 +54,37 @@ test('every cell is quoted and a quote is doubled', () => {
 test('the file is named after the window', () => {
 	assert.equal(csvFileName('2026-08-01', '2027-01-02'), 'contact-hours-2026-08-01-2027-01-02.csv')
 })
+
+test('the export writes the report the widget shows, and nothing before', async () => {
+	const { contactHoursFile, rememberContactHours, exportContactHours } = await import('../../src/services/contactHoursExport.js')
+	rememberContactHours(null, {})
+	assert.equal(contactHoursFile(), null)
+	assert.equal(exportContactHours({}), false)
+	rememberContactHours(report, { from: '2026-08-01', to: '2026-12-31' })
+	const file = contactHoursFile()
+	assert.equal(file.name, 'contact-hours-2026-08-01-2026-12-31.csv')
+	assert.equal(file.text.split('\n').length, 5)
+	assert.ok(file.text.startsWith('"group","course","owed"'))
+})
+
+test('the page is a declared reports page with the registered widget, the window and the export', async () => {
+	const { readFileSync } = await import('node:fs')
+	const { fileURLToPath } = await import('node:url')
+	const read = (path) => readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8')
+	const pages = JSON.parse(read('src/manifest.d/learning.json')).pages || []
+	const page = pages.find((entry) => entry.id === 'ContactHoursReport')
+	assert.ok(page, 'the ContactHoursReport page is declared')
+	assert.equal(page.route, '/reports/contact-hours')
+	assert.equal(page.type, 'reports')
+	assert.equal(page.component, undefined)
+	assert.equal(page.config.widgetsSection.dateRange.enabled, true)
+	const widget = page.config.widgets.find((entry) => entry.type === 'contact-hours-cohorts')
+	assert.equal(widget.content.endpointSource.url, '/apps/learniq/api/reports/contact-hours')
+	assert.deepEqual(widget.content.endpointSource.params, { from: '@range.from', to: '@range.to' })
+	const button = page.config.headerButtons.find((entry) => entry.label === 'Export CSV')
+	const action = page.config.headerActions.find((entry) => entry.id === button.action)
+	assert.equal(action.handler, 'exportContactHours')
+	assert.match(read('src/handlers.js'), /exportContactHours: \{ kind: 'handler'/)
+	assert.match(read('src/main.js'), /registerDashboardWidget\('contact-hours-cohorts'/)
+	assert.doesNotMatch(read('src/registry.js'), /ContactHoursReport/)
+})

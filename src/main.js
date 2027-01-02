@@ -9,6 +9,7 @@ import {
 	installIntegrationRegistry,
 	registerBuiltinDashboardWidgets,
 	registerBuiltinIntegrations,
+	registerDashboardWidget,
 	registerIcons,
 	registerLeafIntegrations,
 	registerTranslations,
@@ -25,6 +26,7 @@ import { generateUrl } from '@nextcloud/router'
 import { createApp, h } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
+import ContactHoursCohortsWidget from './components/widgets/ContactHoursCohortsWidget.vue'
 import handlers from './handlers.js'
 import appIcons from './icons.js'
 import bundledManifest from './manifest.json'
@@ -81,6 +83,17 @@ import './assets/app.css'
 //      `audit-trail` with surfaces:['detail-page'] AND its config form, which
 //      the app-local copy did not have (`form: null`).
 registerBuiltinDashboardWidgets()
+
+// The contact hours page's per-group tables (learniq#4622): no library widget
+// nests a table per group with a learner list, so the app registers one.
+// Renderer only (form: null), so it stays out of the add-widget picker.
+registerDashboardWidget('contact-hours-cohorts', {
+	renderer: ContactHoursCohortsWidget,
+	form: null,
+	defaultContent: {},
+	displayName: 'Contact hours per group',
+	icon: 'CalendarClockOutline',
+})
 
 // Integration registry (ADR-019). learniq's manifest declares THREE
 // `type: "integration"` widgets — `cohort-talk` ("Class space") on
