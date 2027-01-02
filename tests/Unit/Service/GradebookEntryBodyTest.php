@@ -80,4 +80,20 @@ class GradebookEntryBodyTest extends TestCase {
 		self::assertSame('plan-scale', $fallback['gradeScaleId']);
 		self::assertNull($fallback['weight']);
 	}//end testTheBodyTargetsTheCellAndPrefersTheComponentScale()
+	/**
+	 * A cell is valid only for a learner of the cohort, a component of the plan and a number.
+	 *
+	 * @return void
+	 */
+	public function testACellNeedsALearnerOfTheCohortAComponentAndANumber(): void {
+		$plan = ['components' => [['componentId' => 'c1']]];
+		$cohort = ['learnerIds' => ['anna']];
+		$entry = new GradebookEntryBody();
+
+		self::assertSame(['component' => ['componentId' => 'c1'], 'mark' => 7.0], $entry->cell(plan: $plan, cohort: $cohort, learnerId: 'anna', componentId: 'c1', raw: '7'));
+		self::assertNull($entry->cell(plan: $plan, cohort: $cohort, learnerId: 'bob', componentId: 'c1', raw: '7'));
+		self::assertNull($entry->cell(plan: $plan, cohort: $cohort, learnerId: 'anna', componentId: 'c2', raw: '7'));
+		self::assertNull($entry->cell(plan: $plan, cohort: $cohort, learnerId: 'anna', componentId: 'c1', raw: 'x'));
+	}//end testACellNeedsALearnerOfTheCohortAComponentAndANumber()
+
 }//end class

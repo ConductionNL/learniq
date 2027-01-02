@@ -75,6 +75,29 @@ class GradebookEntryBody {
 	}//end component()
 
 	/**
+	 * A typed cell as its plan component and mark, or null when it is not a valid cell of the cohort and plan.
+	 *
+	 * @param array<string, mixed> $plan        The CurriculumPlan.
+	 * @param array<string, mixed> $cohort      The Cohort.
+	 * @param string               $learnerId   The learner.
+	 * @param string               $componentId The component id.
+	 * @param mixed                $raw         The typed value.
+	 *
+	 * @return array{component: array<string, mixed>, mark: float}|null
+	 *
+	 * @spec openspec/changes/declarative-pages-mixed-gradebook-view/specs/grading/spec.md
+	 */
+	public function cell(array $plan, array $cohort, string $learnerId, string $componentId, mixed $raw): ?array {
+		$component = $this->component(plan: $plan, componentId: $componentId);
+		$mark = $this->parseMark(raw: $raw);
+		if ($mark === null || $component === null || in_array($learnerId, ($cohort['learnerIds'] ?? []), true) === false) {
+			return null;
+		}
+
+		return ['component' => $component, 'mark' => $mark];
+	}//end cell()
+
+	/**
 	 * The concept GradeEntry of one learner and component.
 	 *
 	 * @param array<string, mixed> $plan      The CurriculumPlan, with its id.

@@ -27,8 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Controller;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Service\GradebookEntryBody;
 use OCA\Learniq\Service\GradebookMatrix;
@@ -142,26 +140,31 @@ class GradebookController extends Controller {
 		}
 
 		$learnerId = (string)$this->request->getParam('row', '');
-		$component = $this->entryBody->component(plan: $plan, componentId: (string)$this->request->getParam('column', ''));
-		$mark = $this->entryBody->parseMark(raw: $this->request->getParam('value', ''));
-		if ($mark === null || $component === null || in_array($learnerId, ($cohort['learnerIds'] ?? []), true) === false) {
+		$cell = $this->entryBody->cell(
+			plan: $plan,
+			cohort: $cohort,
+			learnerId: $learnerId,
+			componentId: (string)$this->request->getParam('column', ''),
+			raw: $this->request->getParam('value', '')
+		);
+		if ($cell === null) {
 			return new JSONResponse(data: ['error' => 'invalid_mark'], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$entries = $this->entries(cohortId: $cohortId, planId: $planId);
-		$existing = $this->existing(entries: $entries, learnerId: $learnerId, componentId: (string)$component['componentId']);
+		$existing = $this->existing(entries: $entries, learnerId: $learnerId, componentId: (string)$cell['component']['componentId']);
 		if ($existing !== null && ($existing['lifecycle'] ?? '') === 'published') {
 			return new JSONResponse(data: ['error' => 'published'], statusCode: Http::STATUS_CONFLICT);
 		}
 
 		$body = $this->entryBody->build(
 			plan: $plan,
-			component: $component,
+			component: $cell['component'],
 			cohortId: $cohortId,
 			learnerId: $learnerId,
-			value: $mark,
+			value: $cell['mark'],
 			grader: $user->getUID(),
-			gradedAt: (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			gradedAt: gmdate('c'),
 		);
 		$uuid = null;
 		if ($existing !== null) {
